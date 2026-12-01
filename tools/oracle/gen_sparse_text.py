@@ -3,6 +3,7 @@
 import argparse
 import importlib.util
 import platform
+from functools import reduce
 from pathlib import Path
 
 import numpy as np
@@ -21,10 +22,8 @@ MATRICES = tuple(np.array(a, dtype=complex) for a in (
 
 def tensor(letters: str) -> np.ndarray:
     """Build a dense tensor product independently of the GF(2) model."""
-    out = np.ones((1, 1), dtype=complex)
-    for letter in letters:
-        out = np.kron(out, MATRICES["IXYZ".index(letter)])
-    return out
+    return reduce(np.kron, (MATRICES["IXYZ".index(c)] for c in letters),
+                  np.ones((1, 1), dtype=complex))
 
 
 def generate() -> list[tuple]:
