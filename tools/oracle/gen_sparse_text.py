@@ -9,7 +9,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("model", ROOT / "tools/oracle/model.py")
-assert spec is not None and spec.loader is not None
+assert spec is not None
+assert spec.loader is not None
 M = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(M)
 SIGNS = ("+", "+i", "-", "-i")
@@ -72,7 +73,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    header = (f"# generator: tools/oracle/gen_sparse_text.py 1.0; python {platform.python_version()}; "
+    header = ("# generator: tools/oracle/gen_sparse_text.py 1.0; "
+              f"python {platform.python_version()}; "
               f"numpy {np.__version__}; sympy unused; date {args.date}\n# values are exact\n")
     rows = generate()
     (ROOT / "tests/data/sparse_text.tsv").write_text(
