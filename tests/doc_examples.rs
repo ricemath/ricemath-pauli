@@ -1,4 +1,4 @@
-//! Runnable README examples and coverage of the crate-root function index.
+//! Runnable README and guide examples, local links and the crate-root function index.
 
 #[test]
 fn readme_quick_start_block_1() -> Result<(), ricemath_pauli::Error> {
@@ -82,6 +82,8 @@ fn guide_rust_blocks_match_runnable_examples() {
         include_str!("../docs/guide/parse-pauli-strings-and-clifford-tableaux.md"),
         include_str!("../docs/guide/apply-clifford-gates-and-circuits.md"),
         include_str!("../docs/guide/conjugate-pauli-strings-and-compose-clifford-tableaux.md"),
+        include_str!("../docs/guide/synthesize-clifford-circuits.md"),
+        include_str!("../docs/guide/sample-uniform-random-clifford-tableaux.md"),
     ];
     for page in pages {
         let mut count = 0;
@@ -185,4 +187,108 @@ fn conjugate_pauli_strings_and_compose_clifford_tableaux_block_1() {
     compose(&combined, &undo, &mut identity).unwrap();
     assert_eq!(identity.to_string(), "+X,+Z");
     println!("Circuit then inverse: {identity}");
+}
+
+#[test]
+fn readme_and_guide_links_resolve() {
+    // Given documentation links, when resolving each relative target, then it exists locally.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap();
+            let path = page.parent().unwrap().join(target);
+            assert!(path.exists(), "{}: missing {target}", page.display());
+        }
+    }
+}
+
+#[test]
+fn guide_index_covers_readme_tasks_and_questions() {
+    // Given README task groups, when opening the index, then each has a page and question map.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    let readme = include_str!("../README.md");
+    let tasks = readme
+        .split("## What you can compute")
+        .nth(1)
+        .unwrap()
+        .split("## Install")
+        .next()
+        .unwrap();
+    for task in tasks.lines().filter(|line| line.starts_with("- [")) {
+        let target = task
+            .split_once("](docs/guide/")
+            .unwrap()
+            .1
+            .split(')')
+            .next()
+            .unwrap();
+        assert!(
+            index.contains(&format!("]({target})")),
+            "unindexed {target}"
+        );
+        assert!(root.join("docs/guide").join(target).is_file());
+    }
+    assert!(index.contains("## Which function do I need?"));
+    for question in ["CNOT", "commute", "inverse", "gate list", "random", "text"] {
+        assert!(
+            index.contains(question),
+            "missing question or synonym: {question}"
+        );
+    }
+}
+
+#[test]
+fn synthesize_clifford_circuits_block_1() {
+    // Given guide inputs, when running the example, then results and error behavior hold.
+    use ricemath_pauli::{
+        Error, Gate, Tableau, apply_circuit, apply_gate, synthesis_bound, synthesize,
+    };
+    // One qubit: four bit words and one sign word per tableau.
+    let mut target = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
+    apply_gate(&mut target, Gate::H(0)).unwrap();
+    let mut work = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
+    // The buffer must fit the bound even when the answer needs fewer gates.
+    assert!(matches!(
+        synthesize(&target, &mut work, &mut []),
+        Err(Error::BufferTooSmall { .. })
+    ));
+    let mut gates = vec![Gate::X(0); synthesis_bound(target.n()).unwrap()];
+    let count = synthesize(&target, &mut work, &mut gates).unwrap();
+    assert!(count <= gates.len());
+    assert_eq!(work.to_string(), "+X,+Z");
+    let mut rebuilt = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
+    apply_circuit(&mut rebuilt, &gates[..count]).unwrap();
+    assert_eq!(rebuilt.bits(), target.bits());
+    assert_eq!(rebuilt.signs(), target.signs());
+    println!("Rebuilt: {rebuilt}");
+}
+
+#[test]
+fn sample_uniform_random_clifford_tableaux_block_1() {
+    // Given guide inputs, when running the example, then results and error behavior hold.
+    use ricemath_pauli::{Error, Gate, Tableau, apply_gate, random_clifford};
+    // One qubit: four bit words and one sign word.
+    let mut out = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
+    // This scripted stream demonstrates the callback, not uniform randomness.
+    // For sampling, replace it with your independent uniform u64 word source.
+    let mut words = [1u64, 0, 0, 1, 0].into_iter();
+    random_clifford(&mut out, &mut || words.next().unwrap()).unwrap();
+    assert_eq!(out.to_string(), "+X,+Z");
+    println!("Scripted stream: {out}");
+    apply_gate(&mut out, Gate::H(0)).unwrap();
+    // A constant zero source cannot produce an allowed nonzero row.
+    assert!(matches!(
+        random_clifford(&mut out, &mut || 0),
+        Err(Error::InvalidInput { name: "rng", .. })
+    ));
+    assert_eq!(out.to_string(), "+X,+Z");
 }
