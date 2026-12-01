@@ -1,0 +1,27 @@
+name: circuit_ops
+module: circuit
+status: implemented
+row: PAULI-INVERT-AND-CANCEL-CIRCUIT
+functions: [invert_circuit, cancel_inverse_pairs]
+signatures: |
+  pub fn invert_circuit(n: usize, gates: &[Gate], out: &mut [Gate]) -> Result<(), Error>
+  pub fn cancel_inverse_pairs(n: usize, gates: &mut [Gate]) -> Result<usize, Error>
+summary: "invert a time-ordered gate list or cancel inverse pairs across disjoint gates"
+fixture: ../data/circuit_ops.tsv cancel_inverse_pairs
+formula: "inverse reverses order and inverts each gate; cancellation removes the last retained overlapping gate if inverse, treating CZ and SWAP as symmetric"
+range_note: "empty lists, all gates, nested cancellation, blocked pairs, disjoint gates, random lists through 65 qubits; all gate checks precede writes, output size must match exactly"
+citations:
+  - source: "Clifford gate inverses and commutation on disjoint tensor factors; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "NumPy dense unitaries up to global phase for n <= 4; generated reference replay"
+    test: tests/circuit_ops.rs
+  - route: S
+    what: "exact Gaussian integer matrices with H scaled by sqrt(2), n <= 2; generated reference replay"
+    test: tests/circuit_ops.rs
+  - route: P
+    what: "tableaux.tsv starts: circuit then inverse restores start; cancellation preserves tableau and is idempotent; errors preserve all storage"
+    test: tests/circuit_ops.rs
+types: [qubits]
