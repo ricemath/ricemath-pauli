@@ -1,10 +1,9 @@
 //! The one-qubit gates applied to a tableau: H, S, S^dagger, X, Y, Z.
 //!
-//! Status: implemented. Row `SINGLE-QUBIT-GATES` writes this module and its test file
-//! `tests/single.rs`, and sets `status: implemented` in `spec/single_qubit_gates.yaml`. Nothing
-//! outside this row is changed.
+//! Implements row `SINGLE-QUBIT-GATES`, tested in `tests/single.rs` and specified in
+//! `spec/single_qubit_gates.yaml`.
 //!
-//! Functions to write (keep each signature exactly):
+//! Public signatures:
 //!
 //! ```text
 //! pub fn apply_h<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>

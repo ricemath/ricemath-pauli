@@ -119,7 +119,7 @@ fn one_qubit_sympy_circuits_replay() {
     let mut count = 0;
     for r in table
         .each()
-        .filter(|r| r.usize("n") == 1 && r.get("route").contains('S'))
+        .filter(|r| r.get("id").starts_with("c1-") && r.get("route").contains('S'))
     {
         let mut bits = [0u64; 4];
         let mut signs = [0u64; 1];
