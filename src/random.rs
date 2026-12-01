@@ -53,16 +53,13 @@ const ROW_DRAW_LIMIT: usize = 1000;
 
 /// Draws a Clifford tableau of `n = out.n()` qubits into `out`.
 ///
-/// The law is uniform over the `|Sp(2n, 2)| 4^n` tableaux (the Clifford group modulo
-/// global phase) when `rng` yields independent uniform 64-bit words. `rng` is the
-/// caller's generator: this crate has none. One call of `rng` supplies one word. For
-/// row `X_j` and then row `Z_j`, `j` from 0 to `n - 1`, a candidate is `words(n)` x
-/// words and then `words(n)` z words, with the bits at or above `n` cleared. The row is
-/// the projection of that candidate onto the symplectic complement of the pairs already
-/// chosen. A zero `X_j`, or a `Z_j` with `<X_j, Z_j> = 0`, is drawn again. After
-/// the rows, `words(2n)` words are the sign bits, with the bits at or above `2n` cleared.
+/// # Usage
 ///
-/// Cost: `O(n^2 words(n))` word operations, plus the draws.
+/// Fill an existing tableau of `1..=crate::MAX_QUBITS` qubits using a caller's
+/// source of independent uniform 64-bit words. Existing rows and signs are replaced.
+/// Uniform words give a uniform Clifford modulo global phase; biased words need not.
+/// A constant source can exhaust the retry limit. Use [`crate::apply_circuit`]
+/// to build a specified operation instead. Cost: `O(n^2 words(n))` plus draws.
 ///
 /// # Errors
 ///
@@ -70,20 +67,25 @@ const ROW_DRAW_LIMIT: usize = 1000;
 /// 1000 draws. `out` is then the identity tableau. A uniform source fails this with
 /// probability below `2^-900`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::Tableau;
+/// use ricemath_pauli::{Tableau, random_clifford};
 /// let mut bits = [0u64; 4];
 /// let mut signs = [0u64; 1];
 /// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
-/// // Low bits: X = (1, 0), then Z = (0, 1). The sign word keeps two bits.
-/// let mut words = [0b1011u64, 0b1100, 0b10, 0b11, 0b101].into_iter();
-/// let mut rng = || words.next().unwrap();
-/// ricemath_pauli::random::random_clifford(&mut t, &mut rng).unwrap();
+/// // A fixed stream illustrates the calls; use a uniform generator for sampling.
+/// let mut words = [1u64, 0, 0, 1, 0].into_iter();
+/// random_clifford(&mut t, &mut || words.next().unwrap()).unwrap();
 /// assert_eq!(t.bits(), &[1, 0, 0, 1]);
-/// assert_eq!(t.signs(), &[1]);
+/// assert_eq!(t.signs(), &[0]);
 /// ```
+///
+/// # See also
+///
+/// [`Tableau::identity`] initializes the output storage;
+/// [`crate::apply_circuit`] builds a specified Clifford;
+/// [`crate::synthesize`] converts a sampled tableau into gates.
 pub fn random_clifford<S, R>(out: &mut Tableau<S>, rng: &mut R) -> Result<(), Error>
 where
     S: AsRef<[u64]> + AsMut<[u64]>,
