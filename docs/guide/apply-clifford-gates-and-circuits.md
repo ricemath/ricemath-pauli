@@ -10,7 +10,7 @@ Run this body in a Rust function or test with the dependency from the [README](.
 ```rust
 use ricemath_pauli::{Error, Gate, Tableau, apply_circuit, apply_gate};
 // Two qubits: eight u64 bit words and one sign word.
-let mut t = Tableau::identity(2, [0u64; 8], [0u64; 1]).unwrap();
+let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1]).unwrap();
 apply_gate(&mut t, Gate::H(0)).unwrap();
 apply_circuit(&mut t, &[Gate::Cx(0, 1)]).unwrap();
 assert_eq!(t.to_string(), "+ZI,+IX,+XX,+ZZ");
@@ -26,6 +26,8 @@ assert_eq!(t.to_string(), before);
 
 It prints `H(0), CNOT(0, 1): +ZI,+IX,+XX,+ZZ`.
 These are generator images, not a state vector or measurement probabilities.
+
+The example owns its storage in `Vec`s; the crate itself allocates nothing.
 
 ## Supply qubits, gates and storage
 

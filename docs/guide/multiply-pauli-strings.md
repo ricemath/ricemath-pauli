@@ -8,7 +8,9 @@ Compute exact, dimensionless Pauli string products, commutation and symplectic i
 Run this body in a Rust function or test with `ricemath-pauli` installed as in the [README](../../README.md).
 
 ```rust
-use ricemath_pauli::{Pauli, Phase, commutes, product, support, symplectic_inner_product, weight};
+use ricemath_pauli::{
+    Pauli, Phase, commutes, product, support, symplectic_inner_product, weight,
+};
 // One qubit; one u64 word per x and z slice. Operators are dimensionless.
 let x = Pauli::new(1, Phase::ONE, [1u64], [0u64]).unwrap();
 let z = Pauli::new(1, Phase::ONE, [0u64], [1u64]).unwrap();
@@ -23,6 +25,8 @@ println!("X Z = {out}; weight = {} qubit", weight(&out));
 ```
 
 The result printed is `X Z = -iY; weight = 1 qubit`.
+
+The example owns its storage in `Vec`s; the crate itself allocates nothing.
 
 ## Supply inputs in qubits and words
 
