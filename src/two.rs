@@ -68,21 +68,34 @@ fn set_bit(words: &mut [u64], q: usize, value: u64) {
 /// Conjugates every row by CX: `X_c -> X_c X_t`, `Z_t -> Z_c Z_t`;
 /// `Z_c` and `X_t` stay fixed. Makes the tableau of `G C` from that of `C`.
 ///
+/// # Usage
+///
+/// Use it to append a controlled-X to the operation of `t`; for a controlled-Z use
+/// [`apply_cz`](crate::apply_cz), to exchange qubits [`apply_swap`](crate::apply_swap).
+/// `control` and `target` are qubit indices from 0, each below `t.n()`, and different.
+/// Common mistake: passing the target first; the order matters.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
 /// are equal. The tableau is unchanged on error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::Tableau;
+/// use ricemath_pauli::{Tableau, apply_cx};
 /// let mut bits = [0u64; 8];
 /// let mut signs = [0u64; 1];
 /// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::two::apply_cx(&mut t, 0, 1).unwrap();
+/// apply_cx(&mut t, 0, 1).unwrap();
 /// assert_eq!(t.row(0).unwrap().x(), &[3]);
 /// ```
+///
+/// # See also
+///
+/// - [`apply_cz`](crate::apply_cz): controlled-Z, symmetric in its two qubits.
+/// - [`apply_cy`]: controlled-Y.
+/// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
 pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     control: usize,
@@ -105,21 +118,33 @@ pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// Conjugates every row by CZ: `X_a -> X_a Z_b`, `X_b -> Z_a X_b`;
 /// the Z generators stay fixed. Makes the tableau of `G C` from that of `C`.
 ///
+/// # Usage
+///
+/// Use it to append a controlled-Z; it is symmetric, so `(a, b)` and `(b, a)` agree. For a
+/// controlled-X use [`apply_cx`](crate::apply_cx). `a` and `b` are qubit indices from 0,
+/// each below `t.n()`, and different. Common mistake: passing the same qubit twice.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
 /// are equal. The tableau is unchanged on error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::Tableau;
+/// use ricemath_pauli::{Tableau, apply_cz};
 /// let mut bits = [0u64; 8];
 /// let mut signs = [0u64; 1];
 /// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::two::apply_cz(&mut t, 0, 1).unwrap();
+/// apply_cz(&mut t, 0, 1).unwrap();
 /// assert_eq!(t.row(0).unwrap().z(), &[2]);
 /// ```
+///
+/// # See also
+///
+/// - [`apply_cx`](crate::apply_cx): controlled-X, where the order of qubits matters.
+/// - [`apply_cy`]: controlled-Y.
+/// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
 pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,

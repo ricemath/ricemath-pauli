@@ -49,21 +49,37 @@ use crate::tableau::{Tableau, tableau_bits_len, tableau_signs_len};
 /// The first row determines `n`; exactly `2n` rows of `n` letters are required.
 /// Only the required prefix of each buffer is used; trailing words are preserved.
 ///
+/// # Usage
+///
+/// Use it to read a whole Clifford tableau; for one Pauli string use
+/// [`parse_pauli`](crate::parse_pauli). `n` is 1 to [`MAX_QUBITS`](crate::MAX_QUBITS) qubits.
+/// `bits` and `signs` need at least [`tableau_bits_len`]`(n)` and
+/// [`tableau_signs_len`]`(n)` words (`u64`). Rows `0..n` are the images of `X_j`, rows
+/// `n..2n` those of `Z_j`. Common mistakes: spaces between rows, or a phase `i` on a row
+/// (rows are Hermitian).
+///
 /// # Errors
 ///
-/// Checks the entire text for [`Error::Parse`] before checking `n` for
-/// [`Error::InvalidInput`], storage lengths for [`Error::BufferTooSmall`], and the
-/// rows for [`Error::NotSymplectic`], in that order. Parse positions are byte offsets.
+/// Checks the entire text for [`Error::Parse`] (empty row, bad byte, unequal row lengths,
+/// row count other than `2n`) before checking `n` for [`Error::InvalidInput`] (more than
+/// `MAX_QUBITS` letters), storage lengths for [`Error::BufferTooSmall`], and the rows for
+/// [`Error::NotSymplectic`], in that order. Parse positions are byte offsets.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::tableau_text::parse_tableau;
+/// use ricemath_pauli::parse_tableau;
 /// let mut bits = [0; 4];
 /// let mut signs = [0; 1];
 /// let h = parse_tableau("+Z,+X", &mut bits, &mut signs).unwrap();
 /// assert_eq!(h.n(), 1); // Hadamard gate
 /// ```
+///
+/// # See also
+///
+/// - [`write_tableau`]: the inverse, tableau to text.
+/// - [`parse_pauli`](crate::parse_pauli): one Pauli string, which may carry a phase `i`.
+/// - [`Tableau::new`]: builds a tableau from words you already have.
 pub fn parse_tableau<'a>(
     s: &str,
     bits: &'a mut [u64],
@@ -149,14 +165,21 @@ pub fn parse_tableau<'a>(
 /// Writes `2n` signed rows of `n` letters, separated by commas, qubit 0 first.
 /// Each row always has a `+` or `-` sign; no spaces are written.
 ///
+/// # Usage
+///
+/// Use it to write a whole tableau to a [`core::fmt::Write`] sink without allocation; for one
+/// Pauli string use [`write_pauli`](crate::write_pauli). `t` holds `n` qubits, 1 to
+/// [`MAX_QUBITS`](crate::MAX_QUBITS). Common mistake: reading a row as a matrix row of one
+/// qubit; row `j` is the image of `X_j` and row `n + j` the image of `Z_j`.
+///
 /// # Errors
 ///
 /// Returns the error from the supplied writer if writing fails.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::tableau_text::{parse_tableau, write_tableau};
+/// use ricemath_pauli::{parse_tableau, write_tableau};
 /// let mut bits = [0; 4];
 /// let mut signs = [0; 1];
 /// let h = parse_tableau("+Z,+X", &mut bits, &mut signs).unwrap();
@@ -164,6 +187,11 @@ pub fn parse_tableau<'a>(
 /// write_tableau(&h, &mut text).unwrap();
 /// assert_eq!(text, "+Z,+X"); // Hadamard gate
 /// ```
+///
+/// # See also
+///
+/// - [`parse_tableau`]: the inverse, text to tableau.
+/// - [`write_pauli`](crate::write_pauli): the text of one Pauli string.
 pub fn write_tableau<S: AsRef<[u64]>, W: fmt::Write>(t: &Tableau<S>, w: &mut W) -> fmt::Result {
     for r in 0..2 * t.n() {
         if r != 0 {

@@ -24,6 +24,14 @@ use crate::phase::Phase;
 /// is accepted: no space, no lower-case letter, no `_`. Bits at or above `n` are 0. Words
 /// after the first [`words`]`(n)` of each slice are left as they were.
 ///
+/// # Usage
+///
+/// Use it for dense text, one letter per qubit; for indexed factors such as `X0*Z5` use
+/// [`parse_pauli_sparse`], and for a whole tableau [`parse_tableau`](crate::parse_tableau).
+/// `n` is the letter count, 1 to [`MAX_QUBITS`](crate::MAX_QUBITS) qubits; `x` and `z` need
+/// [`words`]`(n)` words each. Common mistakes: the leftmost letter is qubit 0 (the lowest
+/// bit), not the highest; lower-case letters are refused.
+///
 /// # Errors
 ///
 /// [`Error::Parse`] at the first bad byte, or at the end of the text when no letter follows
@@ -37,10 +45,17 @@ use crate::phase::Phase;
 /// ```
 /// let mut x = [0u64; 1];
 /// let mut z = [0u64; 1];
-/// let p = ricemath_pauli::text::parse_pauli("+iXYZI", &mut x, &mut z).unwrap();
+/// use ricemath_pauli::parse_pauli;
+/// let p = parse_pauli("+iXYZI", &mut x, &mut z).unwrap();
 /// assert_eq!(p.phase().exponent(), 1);
 /// assert_eq!((p.x(), p.z()), (&[0b0011u64][..], &[0b0110u64][..]));
 /// ```
+///
+/// # See also
+///
+/// - [`write_pauli`]: the inverse, Pauli string to text.
+/// - [`parse_pauli_sparse`]: indexed factors, with `n` given by the caller.
+/// - [`parse_tableau`](crate::parse_tableau): `2n` signed rows of a tableau.
 pub fn parse_pauli<'a>(
     s: &str,
     x: &'a mut [u64],
@@ -107,6 +122,13 @@ pub fn parse_pauli<'a>(
 /// The sign is `+`, `+i`, `-` or `-i` for phase `k` = 0, 1, 2, 3, then one letter `I`, `X`,
 /// `Y` or `Z` for each qubit, qubit 0 first.
 ///
+/// # Usage
+///
+/// Use it to write dense text to a [`core::fmt::Write`] sink without allocation; for long
+/// strings that are mostly identity use [`write_pauli_sparse`]. `p` has `n` qubits, 1 to
+/// [`MAX_QUBITS`](crate::MAX_QUBITS). Common mistake: expecting no sign for phase 0; the
+/// `+` is always written.
+///
 /// # Errors
 ///
 /// Returns an error when `w` cannot take the next character.
@@ -114,13 +136,20 @@ pub fn parse_pauli<'a>(
 /// # Examples
 ///
 /// ```
+/// use ricemath_pauli::{parse_pauli, write_pauli};
 /// let mut x = [0u64; 1];
 /// let mut z = [0u64; 1];
-/// let p = ricemath_pauli::text::parse_pauli("+iXYZI", &mut x, &mut z).unwrap();
+/// let p = parse_pauli("+iXYZI", &mut x, &mut z).unwrap();
 /// let mut s = String::new();
-/// ricemath_pauli::text::write_pauli(&p, &mut s).unwrap();
+/// write_pauli(&p, &mut s).unwrap();
 /// assert_eq!(s, "+iXYZI");
 /// ```
+///
+/// # See also
+///
+/// - [`parse_pauli`]: the inverse, text to Pauli string.
+/// - [`write_pauli_sparse`]: writes only the nonidentity factors with their indices.
+/// - [`write_tableau`](crate::write_tableau): the text of a whole tableau.
 pub fn write_pauli<S: AsRef<[u64]>, W: core::fmt::Write>(
     p: &Pauli<S>,
     w: &mut W,
