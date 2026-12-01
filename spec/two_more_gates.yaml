@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: two_more_gates
+module: two
+status: implemented
+row: PAULI-CY-AND-ISWAP-GATES
+functions: [apply_cy, apply_iswap, apply_iswap_dag]
+signatures: |
+  pub fn apply_cy<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, control: usize, target: usize) -> Result<(), Error>
+  pub fn apply_iswap<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+  pub fn apply_iswap_dag<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+summary: "a two-qubit gate (CY, ISWAP, ISWAP_DAG) applied after the operation of a tableau: the tableau of G C"
+fixture: ../data/two_more.tsv apply_cy
+formula: "CY(c, t): s ^= xc & (xt ^ zt) & (xt ^ zc), xt ^= xc, zt ^= xc, zc ^= xt ^ zt (old bits); ISWAP: p = xa ^ xb, s ^= p & ((xa & za) ^ (xb & zb)), za ^= p, zb ^= p, exchange the qubits; ISWAP_DAG: s ^= p & ((xa & !za) ^ (xb & !zb))"
+range_note: "indices less than n and different (InvalidInput, the tableau does not change); rows of tests/data/two_more.tsv"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause), version in the header of tests/data/two_more.tsv"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "numpy: the conjugation table of X and Z on the two qubits"
+    test: tests/two_more.rs
+  - route: S
+    what: "the same table by exact Gaussian integers (tools/oracle/gen_two_more.py)"
+    test: tests/two_more.rs
+  - route: P
+    what: "each gate equals its H, S, SDG, CX, CZ, SWAP list; ISWAP then ISWAP_DAG and CY twice are the identity; CY(a, b) = SDG b, CX a b, S b"
+    test: tests/two_more.rs
+types: [qubits]

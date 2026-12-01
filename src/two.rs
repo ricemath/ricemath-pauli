@@ -1,4 +1,4 @@
-//! The two-qubit gates applied to a tableau: CX (CNOT), CZ, SWAP.
+//! The two-qubit gates applied to a tableau: CX (CNOT), CZ, SWAP, CY, ISWAP, `ISWAP_DAG`.
 //!
 //! Row `TWO-QUBIT-GATES`; implemented with replay and property tests in `tests/two.rs`.
 //!
@@ -29,6 +29,25 @@
 //! These rules were checked against dense matrices for every row of `tests/fixtures/gates.tsv`
 //! with at most 4 qubits (`tools/oracle/model.py`, `apply_gate`). Use `t.row_mut(r)`, `t.sign(r)`
 //! and `t.set_sign(r, ..)` of `src/tableau.rs`. Cost: `2n` rows, O(1) each.
+//!
+//! # CY, ISWAP, `ISWAP_DAG`
+//!
+//! ```text
+//! pub fn apply_cy<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, control: usize, target: usize) -> Result<(), Error>
+//! pub fn apply_iswap<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+//! pub fn apply_iswap_dag<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+//! ```
+//!
+//! Spec `spec/two_more_gates.yaml`, data `tests/data/two_more.tsv`. The checks and the error
+//! behaviour are those above (the check of `Gate::Cx`). The rules give the conjugation tables of
+//! the generator `tools/oracle/gen_two_more.py`; all bits on the right are the old ones:
+//!
+//! ```text
+//! CY(c, t):  s ^= xc & (xt ^ zt) & (xt ^ zc);  xt ^= xc;  zt ^= xc;  zc ^= xt ^ zt
+//! ISWAP:     p = xa ^ xb;  s ^= p & ((xa & za) ^ (xb & zb));  za ^= p;  zb ^= p;
+//!            then exchange (xa, za) and (xb, zb)
+//! ISWAP_DAG: as ISWAP with s ^= p & ((xa & !za) ^ (xb & !zb))
+//! ```
 
 #![expect(
     clippy::indexing_slicing,
@@ -154,4 +173,121 @@ pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(
         set_bit(z, b, za);
     }
     Ok(())
+}
+
+/// Conjugates every row by CY: `X_c -> X_c Y_t`, `X_t -> Z_c X_t`,
+/// `Z_t -> Z_c Z_t`; `Z_c` stays fixed. Makes the tableau of `G C` from that of `C`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
+/// are equal. The tableau is unchanged on error.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::Tableau;
+/// let mut bits = [0u64; 8];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
+/// ricemath_pauli::two::apply_cy(&mut t, 0, 1).unwrap();
+/// assert_eq!(t.row(0).unwrap().x(), &[3]);
+/// assert_eq!(t.row(0).unwrap().z(), &[2]);
+/// ```
+pub fn apply_cy<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    control: usize,
+    target: usize,
+) -> Result<(), Error> {
+    Gate::Cx(control, target).check(t.n())?;
+    for r in 0..2 * t.n() {
+        let sign = t.sign(r);
+        let (x, z) = t.row_mut(r);
+        let (xc, zc) = (bit(x, control), bit(z, control));
+        let (xt, zt) = (bit(x, target), bit(z, target));
+        let flip = xc & (xt ^ zt) & (xt ^ zc);
+        set_bit(x, target, xt ^ xc);
+        set_bit(z, target, zt ^ xc);
+        set_bit(z, control, zc ^ xt ^ zt);
+        t.set_sign(r, sign ^ (flip != 0));
+    }
+    Ok(())
+}
+
+/// ISWAP (`dag = 0`) or its adjoint (`dag = 1`).
+fn iswap_rows<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    a: usize,
+    b: usize,
+    dag: u64,
+) -> Result<(), Error> {
+    Gate::Cx(a, b).check(t.n())?;
+    for r in 0..2 * t.n() {
+        let sign = t.sign(r);
+        let (x, z) = t.row_mut(r);
+        let (xa, za) = (bit(x, a), bit(z, a));
+        let (xb, zb) = (bit(x, b), bit(z, b));
+        let p = xa ^ xb;
+        let flip = p & ((xa & (za ^ dag)) ^ (xb & (zb ^ dag)));
+        set_bit(x, a, xb);
+        set_bit(x, b, xa);
+        set_bit(z, a, zb ^ p);
+        set_bit(z, b, za ^ p);
+        t.set_sign(r, sign ^ (flip != 0));
+    }
+    Ok(())
+}
+
+/// Conjugates every row by ISWAP: `X_a -> Z_a Y_b`, `X_b -> Y_a Z_b`,
+/// `Z_a` and `Z_b` are exchanged. Makes the tableau of `G C` from that of `C`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
+/// are equal. The tableau is unchanged on error.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::Tableau;
+/// let mut bits = [0u64; 8];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
+/// ricemath_pauli::two::apply_iswap(&mut t, 0, 1).unwrap();
+/// assert_eq!(t.row(0).unwrap().x(), &[2]);
+/// assert_eq!(t.row(0).unwrap().z(), &[3]);
+/// ```
+pub fn apply_iswap<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    a: usize,
+    b: usize,
+) -> Result<(), Error> {
+    iswap_rows(t, a, b, 0)
+}
+
+/// Conjugates every row by the adjoint of ISWAP: the inverse of [`apply_iswap`].
+/// Makes the tableau of `G C` from that of `C`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
+/// are equal. The tableau is unchanged on error.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::Tableau;
+/// let mut bits = [0u64; 8];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
+/// ricemath_pauli::two::apply_iswap(&mut t, 0, 1).unwrap();
+/// ricemath_pauli::two::apply_iswap_dag(&mut t, 0, 1).unwrap();
+/// assert_eq!(t.row(0).unwrap().x(), &[1]);
+/// ```
+pub fn apply_iswap_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    a: usize,
+    b: usize,
+) -> Result<(), Error> {
+    iswap_rows(t, a, b, 1)
 }
