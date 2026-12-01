@@ -34,6 +34,11 @@
 //! `Tableau::new(n, &mut bits[..len], &mut signs[..slen])`. Do not call `crate::text` (another
 //! row writes it): write the letter loop in this module.
 
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use core::fmt;
 
 use crate::error::Error;
@@ -159,10 +164,7 @@ pub fn parse_tableau<'a>(
 /// write_tableau(&h, &mut text).unwrap();
 /// assert_eq!(text, "+Z,+X"); // Hadamard gate
 /// ```
-pub fn write_tableau<S: AsRef<[u64]>, W: core::fmt::Write>(
-    t: &Tableau<S>,
-    w: &mut W,
-) -> core::fmt::Result {
+pub fn write_tableau<S: AsRef<[u64]>, W: fmt::Write>(t: &Tableau<S>, w: &mut W) -> fmt::Result {
     for r in 0..2 * t.n() {
         if r != 0 {
             w.write_char(',')?;
@@ -172,7 +174,7 @@ pub fn write_tableau<S: AsRef<[u64]>, W: core::fmt::Write>(
         for q in 0..t.n() {
             let x = (row.x()[q / 64] >> (q % 64)) & 1;
             let z = (row.z()[q / 64] >> (q % 64)) & 1;
-            w.write_char(['I', 'X', 'Z', 'Y'][(x + 2 * z) as usize])?;
+            w.write_char(['I', 'X', 'Z', 'Y'][usize::from(x != 0) + 2 * usize::from(z != 0)])?;
         }
     }
     Ok(())
@@ -180,8 +182,8 @@ pub fn write_tableau<S: AsRef<[u64]>, W: core::fmt::Write>(
 
 /// Formats a tableau as comma-separated signed Pauli rows (for example `+Z,+X`).
 /// Writer errors are propagated by [`write_tableau`].
-impl<S: AsRef<[u64]>> core::fmt::Display for Tableau<S> {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl<S: AsRef<[u64]>> fmt::Display for Tableau<S> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write_tableau(self, f)
     }
 }

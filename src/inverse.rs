@@ -33,6 +33,11 @@
 //! `Error::SizeMismatch` when `out` has another `n` (checked first). Cost: O(n^2 words(n)).
 //! This row does not need `crate::compose`.
 
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use crate::error::{Error, check_size};
 use crate::pauli::words;
 use crate::tableau::Tableau;

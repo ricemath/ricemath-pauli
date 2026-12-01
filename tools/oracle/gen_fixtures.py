@@ -23,8 +23,8 @@ import numpy
 import sympy
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import dense  # noqa: E402
-import model as M  # noqa: E402
+import dense
+import model as M
 
 VERSION = "1.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent

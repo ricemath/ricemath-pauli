@@ -1,5 +1,11 @@
 //! Replay and route P tests for one gate and a gate list on a tableau.
 
+#[expect(
+    dead_code,
+    elided_lifetimes_in_paths,
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use common::{OwnedTableau, tableau_text};
@@ -12,7 +18,7 @@ fn apply_gate_replays_every_gate_row() {
         let mut t = r.tableau("tableau");
         let mut v = t.view_mut()?;
         apply_gate(&mut v, r.gate("gate"))?;
-        Ok(common::tableau_text(&v))
+        Ok(tableau_text(&v))
     });
     assert_eq!((r.rows, r.error_rows), (10256, 8));
 }
@@ -24,10 +30,10 @@ fn apply_circuit_rebuilds_circuit_tableaux() {
         |r| r.get("id").starts_with('c'),
         "tableau",
         |r| {
-            let mut t = common::OwnedTableau::identity(r.usize("n"));
+            let mut t = OwnedTableau::identity(r.usize("n"));
             let mut v = t.view_mut()?;
             apply_circuit(&mut v, &r.circuit("circuit"))?;
-            Ok(common::tableau_text(&v))
+            Ok(tableau_text(&v))
         },
     );
     assert_eq!((r.rows, r.error_rows), (12112, 0));

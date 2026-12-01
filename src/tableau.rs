@@ -15,6 +15,11 @@
 //! A [`Tableau`] value is always symplectic: [`Tableau::new`] checks it, and every function
 //! of the crate that changes a tableau keeps it so.
 
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use crate::error::{Error, check_qubit, check_qubits, check_size};
 use crate::pauli::{Pauli, padding_clear, symplectic_words, words};
 use crate::phase::Phase;
@@ -220,10 +225,6 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Tableau<S> {
     }
 
     /// Sets the sign bit of row `r < 2n` (crate-internal; true is `-1`).
-    #[cfg_attr(
-        not(test),
-        allow(dead_code, reason = "the rows of compose, inverse and random use it")
-    )]
     pub(crate) fn set_sign(&mut self, r: usize, minus: bool) {
         let s = &mut self.signs.as_mut()[r / 64];
         *s = (*s & !(1 << (r % 64))) | (u64::from(minus) << (r % 64));

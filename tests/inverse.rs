@@ -1,5 +1,11 @@
 //! Tests of `inverse`: the replay of the `inverse` rows of `ops.tsv` and the properties of route P.
 
+#[expect(
+    dead_code,
+    elided_lifetimes_in_paths,
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use common::{OwnedTableau, Table, tableau_text};
@@ -18,10 +24,10 @@ fn inverted(t: &OwnedTableau) -> String {
 fn inverse_replays() {
     let r = common::replay("ops.tsv", common::function("inverse"), "o", |r| {
         let a = r.tableau("a");
-        let mut out = common::OwnedTableau::identity(a.n);
+        let mut out = OwnedTableau::identity(a.n);
         let mut v = out.view_mut()?;
         inverse(&a.view()?, &mut v)?;
-        Ok(common::tableau_text(&v))
+        Ok(tableau_text(&v))
     });
     assert_eq!((r.rows, r.error_rows), (839, 0));
 }

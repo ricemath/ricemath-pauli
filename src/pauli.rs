@@ -9,6 +9,11 @@
 //! and `z`. Each slice has exactly [`words`]`(n)` words, and the bits at or above `n` in the
 //! last word are 0.
 
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use core::iter::FusedIterator;
 
 use crate::error::{Error, check_qubit, check_qubits, check_size};
@@ -357,7 +362,7 @@ where
     B: AsRef<[u64]>,
 {
     check_size("b", a.n(), b.n())?;
-    Ok(symplectic_words(a.x(), a.z(), b.x(), b.z()) as u8)
+    Ok(u8::from(symplectic_words(a.x(), a.z(), b.x(), b.z()) != 0))
 }
 
 /// True when `a b = b a`.
