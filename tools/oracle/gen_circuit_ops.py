@@ -22,8 +22,7 @@ SPEC.loader.exec_module(M)
 def transform(gates: Sequence[Gate], *, invert: bool) -> list[Gate]:
     """Invert a circuit or remove inverse pairs across disjoint gates."""
     if invert:
-        return [(M.INVERSE_GATE[g[0]], g[1]) if len(g) == 2 else
-                (M.INVERSE_GATE[g[0]], g[1], g[2]) for g in reversed(gates)]
+        return [(M.INVERSE_GATE[g[0]], *g[1:]) for g in reversed(gates)]
     kept: list[Gate] = []
     for g in gates:
         index = next((i for i in reversed(range(len(kept)))
@@ -52,20 +51,19 @@ def verify(n: int, gates: Sequence[Gate]) -> str:
     basis = np.arange(2**n)
     for name, *qs in gates:
         if name in one:
-            g = np.ones((1, 1))
-            for q in range(n):
-                g = np.kron(g, (np.eye(2), one[name])[int(q == qs[0])])
+            factors = [one[name] if q == qs[0] else np.eye(2) for q in range(n)]
+            g = factors[0]
+            for factor in factors[1:]:
+                g = np.kron(g, factor)
+            u = g @ u
         else:
             a, b = (1 << (n - 1 - q) for q in qs)
             has_a, has_b = (basis & a) != 0, (basis & b) != 0
-            destinations = {"CX": basis ^ (has_a * b),
-                            "CZ": basis,
-                            "SWAP": basis ^ ((has_a != has_b) * (a | b))}
-            g = np.zeros_like(u)
-            g[destinations[name], basis] = {"CX": np.ones(2**n),
-                                           "CZ": 1 - 2 * (has_a & has_b),
-                                           "SWAP": np.ones(2**n)}[name]
-        u = g @ u
+            if name == "CZ":
+                u = (1 - 2 * (has_a & has_b))[:, None] * u
+            else:
+                dest = basis ^ (has_a * b if name == "CX" else (has_a != has_b) * (a | b))
+                u = u[dest]
     assert np.allclose(u, u[0, 0] * np.eye(2**n), atol=1e-12, rtol=0)
     if n > 2:
         return "MO"
@@ -149,7 +147,7 @@ def random_gates(rng: np.random.Generator, n: int, length: int) -> list[Gate]:
     for _ in range(length):
         name = str(rng.choice(M.ONE_QUBIT + (M.TWO_QUBIT if n > 1 else ())))
         qs = tuple(int(q) for q in rng.choice(n, 1 if name in M.ONE_QUBIT else 2, replace=False))
-        g: Gate = (name, qs[0]) if len(qs) == 1 else (name, qs[0], qs[1])
+        g: Gate = (name, *qs)
         out += [g, *transform([g], invert=True)] if rng.integers(3) == 0 else [g]
     return out
 
