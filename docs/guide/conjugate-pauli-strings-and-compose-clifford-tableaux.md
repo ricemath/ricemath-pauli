@@ -47,18 +47,15 @@ The example owns its storage in `Vec`s; the crate itself allocates nothing.
 
 ## Handle incompatible sizes
 
-The example unwraps known valid inputs. Propagate errors with `?` for application input,
-or match `Error::SizeMismatch` and rebuild output with the same qubit count as the inputs.
+Propagate errors with `?` for application input, or match `Error::SizeMismatch` and rebuild output with the same qubit count as the inputs.
 `conjugate`, `compose` and `inverse` check counts before writing output.
 Supply separate output storage; Rust borrows prevent passing an input as mutable output at the same time.
 
 ## Check accuracy
 
-The [validation report](../validation-report.json) records `conjugate`: 1300 rows / 1 error row;
-`compose`: 1490 rows / 1 error row; `inverse`: 839 rows.
+The [validation report](../validation-report.json) records `conjugate`: 1300 rows / 1 error row; `compose`: 1490 rows / 1 error row; `inverse`: 839 rows.
 Results use exact bits and integer phases, with no tolerance or floating-point accuracy estimate.
-The [composition spec](../../spec/compose.yaml) and [inverse spec](../../spec/inverse.yaml)
-record dense numpy checks through 4 qubits, larger GF(2) model cases, and group-law tests.
+The [composition spec](../../spec/compose.yaml) and [inverse spec](../../spec/inverse.yaml) record dense numpy checks through 4 qubits, larger GF(2) model cases, and group-law tests.
 
 ## Avoid order and phase mistakes
 
@@ -70,5 +67,4 @@ There are no `f32` or `f64` limits; at word boundaries, keep constructor padding
 ## Related
 
 Use `apply_gate` or `apply_circuit` to [build the input tableaux](apply-clifford-gates-and-circuits.md).
-Use `product` and `commutes` for [Pauli algebra](multiply-pauli-strings.md),
-or `parse_tableau` and `write_tableau` for [text conversion](parse-pauli-strings-and-clifford-tableaux.md).
+Use `product` and `commutes` for [Pauli algebra](multiply-pauli-strings.md), or `parse_tableau` and `write_tableau` for [text conversion](parse-pauli-strings-and-clifford-tableaux.md).

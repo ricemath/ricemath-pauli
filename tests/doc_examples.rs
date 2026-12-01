@@ -87,7 +87,12 @@ fn guide_rust_blocks_match_runnable_examples() {
         let mut count = 0;
         for block in page.split("```rust\n").skip(1) {
             let body = block.split("```").next().unwrap_or_default();
-            let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+            let mut indented = String::new();
+            for line in body.lines() {
+                indented.push_str("    ");
+                indented.push_str(line);
+                indented.push('\n');
+            }
             assert!(
                 source.contains(&indented),
                 "guide example differs from its test"
