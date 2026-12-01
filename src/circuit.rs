@@ -59,7 +59,7 @@ use crate::{Error, Gate, Tableau};
 ///
 /// - [`crate::apply_circuit`] applies a list in time order.
 /// - [`crate::apply_h`] applies a Hadamard directly.
-/// - [`crate::compose`] combines two tableaux.
+/// - [`crate::compose()`] combines two tableaux.
 pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     gate: Gate,
@@ -81,7 +81,7 @@ pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// # Usage
 ///
-/// Use this for a gate list; use [`crate::apply_gate`] for one gate or [`crate::compose`]
+/// Use this for a gate list; use [`crate::apply_gate`] for one gate or [`crate::compose()`]
 /// when both operations are already tableaux. The tableau has `1..=16384` qubits;
 /// indices are zero-based in `0..t.n()` and two-qubit gates need distinct indices.
 /// The first gate of `gates` runs first, so the tableau of `C` becomes the tableau of
@@ -111,7 +111,7 @@ pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// # See also
 ///
 /// - [`crate::apply_gate`] applies one gate.
-/// - [`crate::compose`] combines two tableaux.
+/// - [`crate::compose()`] combines two tableaux.
 /// - [`crate::synthesize`] produces a gate list from a tableau.
 pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,

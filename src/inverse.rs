@@ -133,7 +133,7 @@ where
 ///
 /// # See also
 ///
-/// - [`crate::compose`] combines an operation with its inverse to obtain the identity.
+/// - [`crate::compose()`] combines an operation with its inverse to obtain the identity.
 /// - [`crate::conjugate`] transforms a Pauli string by a tableau.
 /// - [`crate::Gate::inverse`] reverses a single gate.
 pub fn inverse<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
