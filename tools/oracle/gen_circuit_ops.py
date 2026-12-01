@@ -126,6 +126,8 @@ def cases(rng: np.random.Generator) -> list[tuple[str, int, list[Gate]]]:
         cancellations.append((3, [g, ("Y", 2), *inverse([g])]))
     cancellations += [(2, [(name, 0, 1), (name, 1, 0)]) for name in ("CZ", "SWAP")]
     cancellations += [(n, random_gates(rng, n, 16)) for n in (2, 3, 4, 65) for _ in range(4)]
+    cancellations[-1] = (65, [("CZ", 0, 64), ("X", 1), ("CZ", 64, 0)])
+    cancellations[-16] = (2, [("CX", 0, 1), ("H", 1), ("CX", 0, 1)])
     return [("invert_circuit", n, g) for n, g in inversions] + [
         ("cancel_inverse_pairs", n, g) for n, g in cancellations]
 
