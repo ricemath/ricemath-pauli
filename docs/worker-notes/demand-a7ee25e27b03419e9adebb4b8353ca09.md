@@ -9,3 +9,4 @@ Next: write `tests/text.rs`, confirm it does not compile, then fill in `src/text
 Tests failed to compile before the functions existed (missing parse_pauli, write_pauli, Display). Implemented both functions and Display. Next: rustfmt and cargo test --test text.
 text tests passed (4) in 0.07s, including replay 51/18. Next: clippy, doc, no-default-features, then tools/gate.sh.
 Clippy is clean. Spec status is implemented. Diff vs seed is src/text.rs, tests/text.rs, spec/pauli_text.yaml, and the notes file. Next: tools/gate.sh.
+tools/gate.sh exited 0. Last line GATE GREEN. parse_pauli replays 51 rows (18 errors); write and error tests pass with and without default features. Done.
