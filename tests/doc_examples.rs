@@ -36,10 +36,12 @@ fn readme_rust_blocks_match_runnable_examples() {
     let mut count = 0;
     for block in include_str!("../README.md").split("```rust\n").skip(1) {
         let body = block.split("```").next().unwrap_or_default();
-        let indented = body
-            .lines()
-            .map(|line| format!("    {line}\n"))
-            .collect::<String>();
+        let mut indented = String::new();
+        for line in body.lines() {
+            indented.push_str("    ");
+            indented.push_str(line);
+            indented.push('\n');
+        }
         assert!(source.contains(&indented));
         count += 1;
     }
@@ -60,10 +62,13 @@ fn readme_has_ordered_task_sections() {
         "## Check accuracy and validation",
         "## Citations and licence",
     ] {
-        let Some((_, tail)) = remaining.split_once(heading) else {
-            assert!(false, "missing or out-of-order heading: {heading}");
-            return;
-        };
-        remaining = tail;
+        let found = remaining.split_once(heading);
+        assert!(
+            found.is_some(),
+            "missing or out-of-order heading: {heading}"
+        );
+        if let Some((_, tail)) = found {
+            remaining = tail;
+        }
     }
 }
