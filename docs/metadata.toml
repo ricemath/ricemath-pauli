@@ -1,0 +1,26 @@
+description = "Exact Pauli string products, commutation tests and Clifford tableaux in Rust. Apply gates, conjugate Pauli operators, compose and invert Cliffords, synthesize circuits and sample uniform random Cliffords using caller storage. Binary symplectic arithmetic; no_std, no allocation, no dependencies."
+topics = [
+  "quantum-information", "quantum-computing", "pauli", "pauli-strings",
+  "pauli-group", "clifford", "clifford-group", "clifford-circuits",
+  "clifford-tableau", "stabilizer-formalism", "symplectic",
+  "binary-symplectic", "gram-schmidt", "circuit-synthesis",
+  "commutation", "rust", "no-std", "no-allocation",
+]
+search_phrases = [
+  "Rust Pauli string multiplication",
+  "exact Pauli operator product phase",
+  "Pauli string commutation test",
+  "Pauli symplectic inner product",
+  "Pauli string weight and support",
+  "parse Pauli string Rust",
+  "Clifford tableau Rust",
+  "binary symplectic representation qubits",
+  "apply Hadamard CNOT Clifford tableau",
+  "conjugate Pauli by Clifford",
+  "compose Clifford tableaux",
+  "inverse Clifford tableau",
+  "Clifford circuit synthesis elimination",
+  "uniform random Clifford sampling",
+  "symplectic Gram-Schmidt Clifford group",
+  "no_std quantum information Rust",
+]
