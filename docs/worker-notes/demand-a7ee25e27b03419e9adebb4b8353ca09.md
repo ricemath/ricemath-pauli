@@ -8,3 +8,4 @@ Next: write `tests/text.rs`, confirm it does not compile, then fill in `src/text
 - 2026-12-01T05:34:03Z launcher: no commit for 60 s; 631 s elapsed. Files changed so far: docs/worker-notes/demand-a7ee25e27b03419e9adebb4b8353ca09.md, tests/text.rs.
 Tests failed to compile before the functions existed (missing parse_pauli, write_pauli, Display). Implemented both functions and Display. Next: rustfmt and cargo test --test text.
 text tests passed (4) in 0.07s, including replay 51/18. Next: clippy, doc, no-default-features, then tools/gate.sh.
+Clippy is clean. Spec status is implemented. Diff vs seed is src/text.rs, tests/text.rs, spec/pauli_text.yaml, and the notes file. Next: tools/gate.sh.
