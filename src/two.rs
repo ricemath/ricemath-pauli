@@ -215,12 +215,15 @@ pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// Conjugates every row by CY: `X_c -> X_c Y_t`, `X_t -> Z_c X_t`,
 /// `Z_t -> Z_c Z_t`; `Z_c` stays fixed. Makes the tableau of `G C` from that of `C`.
 ///
+/// # Usage
+/// Apply controlled Y to two distinct qubits of an existing tableau.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
 /// are equal. The tableau is unchanged on error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_pauli::Tableau;
@@ -231,6 +234,9 @@ pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// assert_eq!(t.row(0).unwrap().x(), &[3]);
 /// assert_eq!(t.row(0).unwrap().z(), &[2]);
 /// ```
+///
+/// # See also
+/// [`apply_cx`], [`apply_cz`].
 pub fn apply_cy<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     control: usize,
@@ -278,12 +284,15 @@ fn iswap_rows<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// Conjugates every row by ISWAP: `X_a -> Z_a Y_b`, `X_b -> Y_a Z_b`,
 /// `Z_a` and `Z_b` are exchanged. Makes the tableau of `G C` from that of `C`.
 ///
+/// # Usage
+/// Apply ISWAP to two distinct qubits of an existing tableau.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
 /// are equal. The tableau is unchanged on error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_pauli::Tableau;
@@ -294,6 +303,9 @@ fn iswap_rows<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// assert_eq!(t.row(0).unwrap().x(), &[2]);
 /// assert_eq!(t.row(0).unwrap().z(), &[3]);
 /// ```
+///
+/// # See also
+/// [`apply_iswap_dag`], [`apply_swap`].
 pub fn apply_iswap<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
@@ -305,12 +317,15 @@ pub fn apply_iswap<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// Conjugates every row by the adjoint of ISWAP: the inverse of [`apply_iswap`].
 /// Makes the tableau of `G C` from that of `C`.
 ///
+/// # Usage
+/// Undo ISWAP on two distinct qubits of an existing tableau.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
 /// are equal. The tableau is unchanged on error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_pauli::Tableau;
@@ -321,6 +336,9 @@ pub fn apply_iswap<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// ricemath_pauli::two::apply_iswap_dag(&mut t, 0, 1).unwrap();
 /// assert_eq!(t.row(0).unwrap().x(), &[1]);
 /// ```
+///
+/// # See also
+/// [`apply_iswap`], [`apply_swap`].
 pub fn apply_iswap_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
