@@ -181,16 +181,15 @@ const fn letter_bits(b: u8) -> Option<(u64, u64)> {
 /// Indices are decimal without leading zeros; only the first [`words`]`(n)` words change.
 ///
 /// # Errors
-/// Checks `n` first ([`Error::InvalidInput`], name `"n"`), then the whole grammar
-/// ([`Error::Parse`] at the first bad byte, including indices at or above `n`), then
-/// storage ([`Error::BufferTooSmall`]). Every error leaves both slices unchanged.
+/// Checks `n` ([`Error::InvalidInput`], name `"n"`), grammar ([`Error::Parse`] at the
+/// first bad byte, including indices >= `n`), then storage ([`Error::BufferTooSmall`]).
+/// Errors leave both slices unchanged.
 ///
 /// # Examples
 /// ```
 /// let (mut x, mut z) = ([0; 2], [0; 2]);
 /// let p = ricemath_pauli::text::parse_pauli_sparse("-iX0*Y64", 65, &mut x, &mut z).unwrap();
-/// assert_eq!(p.phase().exponent(), 3);
-/// assert_eq!(p.x(), &[1, 1]);
+/// assert_eq!((p.phase().exponent(), p.x()), (3, &[1, 1][..]));
 /// ```
 pub fn parse_pauli_sparse<'a>(
     s: &str,
