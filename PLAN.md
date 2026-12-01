@@ -1,11 +1,9 @@
 # PLAN: ricemath-pauli
 
-Status 2026-11-30: repository seeded (shared API, the module `pauli` and the module `tableau` with tests,
-the gate type, oracle and fixtures of every planned function, stubs and specs, gate). The rows below are
-drafted for the SkyBuild project of this repository; a row key is written here by its tail (the service adds
-the project prefix). Nothing is published. Plan source: the owner's `ricemathplan` directory
-(domains/quantum-information.md row QUANTUM-1, the first project of the shelf `quantum`; 08-owner-decisions.md;
-14-citations-and-validation.md).
+Status 2026-12-01: all rows of release 0.1 are done. The owner publishes. Nothing is on crates.io yet
+(`publish = false`). A row key is written here by its tail (the service adds the project prefix). Plan
+source: the owner's `ricemathplan` directory (domains/quantum-information.md row QUANTUM-1, the first
+project of the shelf `quantum`; 08-owner-decisions.md; 14-citations-and-validation.md).
 
 ## Scope of release 0.1
 
