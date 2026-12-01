@@ -2,14 +2,14 @@
 use ricemath_pauli::text::{parse_pauli, parse_pauli_sparse, write_pauli_sparse};
 use ricemath_pauli::{Error, MAX_QUBITS, words};
 
+fn rows(text: &str) -> impl Iterator<Item = &str> {
+    text.lines().filter(|s| !s.starts_with('#')).skip(1)
+}
+
 #[test]
 fn reference_rows() {
     let mut routes = String::new();
-    for line in include_str!("data/sparse_text.tsv")
-        .lines()
-        .filter(|s| !s.starts_with('#'))
-        .skip(1)
-    {
+    for line in rows(include_str!("data/sparse_text.tsv")) {
         let cells: Vec<_> = line.split('\t').collect();
         let [function, n, input, output, route] = cells.as_slice() else {
             panic!("bad row")
@@ -39,11 +39,7 @@ fn reference_rows() {
 
 #[test]
 fn round_trip_every_fixture_pauli() {
-    for line in include_str!("fixtures/paulis.tsv")
-        .lines()
-        .filter(|s| !s.starts_with('#'))
-        .skip(1)
-    {
+    for line in rows(include_str!("fixtures/paulis.tsv")) {
         for text in line.split('\t').skip(2).take(3) {
             if text.len() < 2 || !text.starts_with(['+', '-']) {
                 continue;

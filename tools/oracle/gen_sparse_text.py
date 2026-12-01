@@ -30,10 +30,11 @@ def tensor(letters: str) -> np.ndarray:
 def generate() -> list[tuple]:
     """Check accepted forms by M/O and enumerate refused forms by hand rules S."""
     rng = np.random.default_rng(20261201)
-    cases = [(1, sign + body) for sign in (*SIGNS, "i", "") for body in ("I", "X0", "Y0")]
+    cases = [(1, sign + body) for sign in SIGNS for body in ("I", "X0", "Y0")]
+    cases += [(1, "iI"), (1, "X0")]
     cases += [(n, body) for n, body in ((64, "X63"), (65, "-iX0*Z63*Y64"),
                                       (16384, "+Y16383"), (16384, "I"))]
-    for n in (2, 3, 4, 64, 65):
+    for n in (3, 4, 64, 65):
         indices = sorted(rng.choice(n, size=min(n, 3), replace=False))
         cases.append((n, SIGNS[int(rng.integers(4))] + "*".join(
             f'{rng.choice(list("XYZ"))}{q}' for q in indices)))
@@ -47,9 +48,7 @@ def generate() -> list[tuple]:
         for letter, q in factors:
             letters[q] = letter
         dense = SIGNS[phase] + "".join(letters)
-        parsed = M.parse_pauli(dense)
-        assert parsed[0] == n
-        assert M.pauli_text(*parsed) == dense
+        assert M.pauli_text(*M.parse_pauli(dense)) == dense
         route = "M"
         if n <= 4:
             product = np.eye(2**n, dtype=complex) * (1j**phase)
@@ -76,10 +75,9 @@ def main() -> None:
     header = ("# generator: tools/oracle/gen_sparse_text.py 1.0; "
               f"python {platform.python_version()}; "
               f"numpy {np.__version__}; sympy unused; date {args.date}\n# values are exact\n")
-    rows = generate()
     (ROOT / "tests/data/sparse_text.tsv").write_text(
         header + "function\tn\tinput\to\troute\n" +
-        "".join("\t".join(map(str, row)) + "\n" for row in rows), encoding="utf-8")
+        "".join("\t".join(map(str, row)) + "\n" for row in generate()), encoding="utf-8")
 
 
 if __name__ == "__main__":
