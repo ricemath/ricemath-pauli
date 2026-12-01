@@ -31,6 +31,8 @@ fn synthesize_rebuilds_tableaux_and_leaves_the_identity() {
             let mut gates = vec![Gate::H(0); bound];
             let m = synthesize(&t, &mut w, &mut gates)?;
             assert!(m <= bound, "{}", r.get("id"));
+            assert!(gates[m..].iter().all(|g| *g == Gate::H(0)));
+            assert_eq!(common::tableau_text(&t), r.get("tableau"));
             let ident = OwnedTableau::identity(n);
             assert_eq!(w.bits(), ident.bits.as_slice(), "{}", r.get("id"));
             assert_eq!(w.signs(), ident.signs.as_slice(), "{}", r.get("id"));
@@ -128,4 +130,20 @@ fn work_of_another_n_is_size_mismatch() {
     assert_eq!(work.bits(), before_bits.as_slice());
     assert_eq!(work.signs(), before_signs.as_slice());
     assert!(gates.iter().all(|g| *g == Gate::H(0)));
+}
+
+#[test]
+fn identity_overwrites_used_scratch_without_writing_gates() {
+    let src = OwnedTableau::identity(2);
+    let t = src.view().unwrap();
+    let mut owned = OwnedTableau::identity(2);
+    let mut work = owned.view_mut().unwrap();
+    apply_circuit(&mut work, &[Gate::H(0), Gate::Y(1)]).unwrap();
+    assert_ne!(work.bits(), t.bits());
+    assert_ne!(work.signs(), t.signs());
+    let mut gates = vec![Gate::Swap(0, 1); synthesis_bound(2).unwrap()];
+    assert_eq!(synthesize(&t, &mut work, &mut gates), Ok(0));
+    assert_eq!(work.bits(), t.bits());
+    assert_eq!(work.signs(), t.signs());
+    assert!(gates.iter().all(|g| *g == Gate::Swap(0, 1)));
 }
