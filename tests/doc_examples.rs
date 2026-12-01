@@ -72,3 +72,25 @@ fn readme_has_ordered_task_sections() {
         }
     }
 }
+
+#[test]
+fn guide_rust_blocks_match_runnable_examples() {
+    // Given the guide pages, when extracting Rust blocks, then each body is a runnable test.
+    let source = include_str!("doc_examples.rs");
+    let pages = [
+        include_str!("../docs/guide/multiply-pauli-strings.md"),
+        include_str!("../docs/guide/parse-pauli-strings-and-clifford-tableaux.md"),
+        include_str!("../docs/guide/apply-clifford-gates-and-circuits.md"),
+        include_str!("../docs/guide/conjugate-pauli-strings-and-compose-clifford-tableaux.md"),
+    ];
+    for page in pages {
+        let mut count = 0;
+        for block in page.split("```rust\n").skip(1) {
+            let body = block.split("```").next().unwrap_or_default();
+            let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+            assert!(source.contains(&indented), "guide example differs from its test");
+            count += 1;
+        }
+        assert_eq!(count, 1);
+    }
+}
