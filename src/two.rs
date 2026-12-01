@@ -68,21 +68,34 @@ fn set_bit(words: &mut [u64], q: usize, value: u64) {
 /// Conjugates every row by CX: `X_c -> X_c X_t`, `Z_t -> Z_c Z_t`;
 /// `Z_c` and `X_t` stay fixed. Makes the tableau of `G C` from that of `C`.
 ///
+/// # Usage
+///
+/// Use it to append a controlled-X to the operation of `t`; for a controlled-Z use
+/// [`apply_cz`], to exchange qubits [`apply_swap`].
+/// `control` and `target` are qubit indices from 0, each below `t.n()`, and different.
+/// Common mistake: passing the target first; the order matters.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
 /// are equal. The tableau is unchanged on error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::Tableau;
+/// use ricemath_pauli::{Tableau, apply_cx};
 /// let mut bits = [0u64; 8];
 /// let mut signs = [0u64; 1];
 /// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::two::apply_cx(&mut t, 0, 1).unwrap();
+/// apply_cx(&mut t, 0, 1).unwrap();
 /// assert_eq!(t.row(0).unwrap().x(), &[3]);
 /// ```
+///
+/// # See also
+///
+/// - [`apply_cz`]: controlled-Z, symmetric in its two qubits.
+/// - [`apply_cy`]: the controlled-Y gate.
+/// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
 pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     control: usize,
@@ -105,21 +118,33 @@ pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// Conjugates every row by CZ: `X_a -> X_a Z_b`, `X_b -> Z_a X_b`;
 /// the Z generators stay fixed. Makes the tableau of `G C` from that of `C`.
 ///
+/// # Usage
+///
+/// Use it to append a controlled-Z; it is symmetric, so `(a, b)` and `(b, a)` agree. For a
+/// controlled-X use [`apply_cx`]. `a` and `b` are qubit indices from 0,
+/// each below `t.n()`, and different. Common mistake: passing the same qubit twice.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
 /// are equal. The tableau is unchanged on error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::Tableau;
+/// use ricemath_pauli::{Tableau, apply_cz};
 /// let mut bits = [0u64; 8];
 /// let mut signs = [0u64; 1];
 /// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::two::apply_cz(&mut t, 0, 1).unwrap();
+/// apply_cz(&mut t, 0, 1).unwrap();
 /// assert_eq!(t.row(0).unwrap().z(), &[2]);
 /// ```
+///
+/// # See also
+///
+/// - [`apply_cx`]: controlled-X, where the order of qubits matters.
+/// - [`apply_cy`]: the controlled-Y gate.
+/// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
 pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
@@ -142,21 +167,33 @@ pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// Conjugates every row by SWAP, exchanging the X and Z bits of qubits `a`
 /// and `b` with no sign change. Makes the tableau of `G C` from that of `C`.
 ///
+/// # Usage
+///
+/// Use it to exchange two qubits in one pass instead of three [`apply_cx`]
+/// calls; [`apply_iswap`] also adds phases. `a` and `b` are qubit indices from 0, each below
+/// `t.n()`, and different. Common mistake: `a == b` is an error, not a no-op.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
 /// are equal. The tableau is unchanged on error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::Tableau;
+/// use ricemath_pauli::{Tableau, apply_swap};
 /// let mut bits = [0u64; 8];
 /// let mut signs = [0u64; 1];
 /// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::two::apply_swap(&mut t, 0, 1).unwrap();
+/// apply_swap(&mut t, 0, 1).unwrap();
 /// assert_eq!(t.row(0).unwrap().x(), &[2]);
 /// ```
+///
+/// # See also
+///
+/// - [`apply_iswap`]: exchanges the qubits with extra phases.
+/// - [`apply_cx`]: three alternating calls make a SWAP.
+/// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
 pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
