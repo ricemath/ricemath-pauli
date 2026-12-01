@@ -103,7 +103,7 @@ fn replay_rejects_a_wrong_tableau_sign() {
 #[test]
 fn helper_accepts_the_oracle() {
     let echo = |column: &'static str| {
-        move |r: &common::Row| -> Result<String, Error> {
+        move |r: &common::Row<'_>| -> Result<String, Error> {
             let v = r.get(column);
             if v == common::ERROR {
                 Err(Error::NotSymplectic)

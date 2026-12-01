@@ -63,6 +63,10 @@ fn write_pauli_matches_product_rows() {
 }
 
 #[test]
+#[expect(
+    clippy::cognitive_complexity,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 fn parse_pauli_errors() {
     let mut x = [7u64; 3];
     let mut z = [7u64; 3];

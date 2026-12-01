@@ -1,9 +1,20 @@
 //! Replays the validation fixtures and writes deterministic JSON to the first argument.
+#![expect(
+    clippy::indexing_slicing,
+    clippy::unwrap_used,
+    clippy::too_many_lines,
+    clippy::manual_let_else,
+    clippy::unreachable,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 #[path = "../tests/common/mod.rs"]
 #[expect(
-    dead_code,
     elided_lifetimes_in_paths,
     clippy::cast_possible_truncation,
+    clippy::panic,
+    clippy::expect_used,
+    clippy::print_stderr,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
 mod common;
@@ -29,10 +40,10 @@ fn entry(name: &str, fixture: &str, r: Report, extra: &str) -> String {
 
 fn splitmix(mut s: u64) -> impl FnMut() -> u64 {
     move || {
-        s = s.wrapping_add(0x9E3779B97F4A7C15);
+        s = s.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut z = s;
-        z = (z ^ (z >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
-        z = (z ^ (z >> 27)).wrapping_mul(0x94D049BB133111EB);
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
         z ^ (z >> 31)
     }
 }
@@ -103,7 +114,7 @@ fn report() -> String {
     record!(
         "apply_circuit",
         "tableaux.tsv",
-        |r: &Row| r.get("id").starts_with('c'),
+        |r: &Row<'_>| r.get("id").starts_with('c'),
         "tableau",
         |r| {
             let mut t = OwnedTableau::identity(r.usize("n"));
@@ -233,8 +244,9 @@ fn report() -> String {
         r,
         &format!(",\"gate_counts\":[{}]", counts.join(",")),
     ));
+    let bits_len: fn(usize) -> _ = tableau_bits_len;
     for (name, size) in [
-        ("tableau_bits_len", tableau_bits_len as fn(usize) -> _),
+        ("tableau_bits_len", bits_len),
         ("tableau_signs_len", tableau_signs_len),
     ] {
         record!(name, "sizes.tsv", function(name), "o", |r| {
@@ -253,7 +265,7 @@ fn report() -> String {
     record!(
         "write_tableau",
         "tableaux.tsv",
-        |r: &Row| r.get("symplectic") == "true",
+        |r: &Row<'_>| r.get("symplectic") == "true",
         "tableau",
         |r| {
             let owned = r.tableau("tableau");
@@ -271,7 +283,7 @@ fn report() -> String {
     record!(
         "write_pauli",
         "text.tsv",
-        |r: &Row| r.get("function") == "parse_pauli" && r.get("o") != common::ERROR,
+        |r: &Row<'_>| r.get("function") == "parse_pauli" && r.get("o") != common::ERROR,
         "o",
         |r| {
             let mut x = vec![0; 257];
