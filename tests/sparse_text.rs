@@ -80,13 +80,10 @@ fn error_order_and_positions() {
     }
     for (nx, nz) in [(0, 2), (2, 0), (1, 2), (2, 1)] {
         let (mut x, mut z) = ([7; 2], [7; 2]);
-        assert_eq!(
+        assert!(matches!(
             parse_pauli_sparse("X64", 65, &mut x[..nx], &mut z[..nz]),
-            Err(Error::BufferTooSmall {
-                needed: 2,
-                found: nx.min(nz)
-            })
-        );
+            Err(Error::BufferTooSmall { needed: 2, found }) if found == nx.min(nz)
+        ));
         assert_eq!((x, z), ([7; 2], [7; 2]));
     }
 }

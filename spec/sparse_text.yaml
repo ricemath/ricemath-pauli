@@ -15,7 +15,10 @@ citations:
     locator: "missing"
     read: none
 validation:
-  - {route: O, what: "numpy factor products equal dense matrices for n <= 4", test: tests/sparse_text.rs}
-  - {route: S, what: "hand grammar and range rules enumerate refused forms", test: tests/sparse_text.rs}
-  - {route: P, what: "round trips for all fixture Paulis; error atomicity and propagation", test: tests/sparse_text.rs}
+  - route: O # numpy factor products equal dense matrices for n <= 4
+    test: tests/sparse_text.rs
+  - route: S # hand grammar and range rules enumerate refused forms
+    test: tests/sparse_text.rs
+  - route: P # round trips for all fixture Paulis; error atomicity and propagation
+    test: tests/sparse_text.rs
 types: [qubits]

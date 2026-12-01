@@ -277,8 +277,7 @@ fn sparse_factors(
 ///
 /// # Examples
 /// ```
-/// let (mut x, mut z) = ([0], [0]);
-/// let p = ricemath_pauli::text::parse_pauli("iXIY", &mut x, &mut z).unwrap();
+/// let p = ricemath_pauli::Pauli::new(3, ricemath_pauli::Phase::I, [5], [4]).unwrap();
 /// let mut text = String::new();
 /// ricemath_pauli::text::write_pauli_sparse(&p, &mut text).unwrap();
 /// assert_eq!(text, "+iX0*Y2");
@@ -288,21 +287,13 @@ pub fn write_pauli_sparse<S: AsRef<[u64]>, W: core::fmt::Write>(
     w: &mut W,
 ) -> core::fmt::Result {
     w.write_str(["+", "+i", "-", "-i"][usize::from(p.phase().exponent())])?;
-    let mut first = true;
-    for q in 0..p.n() {
-        let letter = match p.letter(q).map_err(|_| core::fmt::Error)? {
-            Letter::I => continue,
-            Letter::X => 'X',
-            Letter::Y => 'Y',
-            Letter::Z => 'Z',
-        };
-        if !first {
-            w.write_char('*')?;
-        }
-        write!(w, "{letter}{q}")?;
-        first = false;
+    let mut separator = "";
+    for q in crate::pauli::support(p) {
+        let letter = p.letter(q).map_err(|_| core::fmt::Error)?;
+        write!(w, "{separator}{letter:?}{q}")?;
+        separator = "*";
     }
-    if first {
+    if separator.is_empty() {
         w.write_char('I')?;
     }
     Ok(())
