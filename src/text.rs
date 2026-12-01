@@ -249,38 +249,34 @@ fn sparse_factors(
         };
     }
     let mut previous = None;
-    loop {
-        let letter = *bytes
-            .get(at)
-            .filter(|b| matches!(b, b'X' | b'Y' | b'Z'))
-            .ok_or_else(|| bad(at))?;
-        at += 1;
-        let start = at;
+    for factor in bytes[at..].split(|&b| b == b'*') {
+        let (&letter, index) = factor.split_first().ok_or_else(|| bad(at))?;
+        if !matches!(letter, b'X' | b'Y' | b'Z') {
+            return Err(bad(at));
+        }
+        if index.is_empty() {
+            return Err(bad(at + 1));
+        }
         let mut q = 0;
-        while let Some(&digit) = bytes.get(at).filter(|b| b.is_ascii_digit()) {
-            if at > start && bytes.get(start) == Some(&b'0') {
-                return Err(bad(at));
+        for (offset, &digit) in index.iter().enumerate() {
+            let position = at + 1 + offset;
+            if !digit.is_ascii_digit() || (offset > 0 && index.first() == Some(&b'0')) {
+                return Err(bad(position));
             }
             // q < n <= MAX_QUBITS at each iteration, so this cannot overflow.
             q = q * 10 + usize::from(digit - b'0');
             if q >= n {
-                return Err(bad(at));
+                return Err(bad(position));
             }
-            at += 1;
         }
-        if at == start || previous.is_some_and(|p| q <= p) {
-            return Err(bad(start));
+        if previous.is_some_and(|p| q <= p) {
+            return Err(bad(at + 1));
         }
         visit(letter, q);
         previous = Some(q);
-        if at == bytes.len() {
-            return Ok(());
-        }
-        if bytes.get(at) != Some(&b'*') {
-            return Err(bad(at));
-        }
-        at += 1;
+        at += factor.len() + 1;
     }
+    Ok(())
 }
 
 /// Writes a D8 sign and `I` or ascending nonidentity factors joined by `*`.
