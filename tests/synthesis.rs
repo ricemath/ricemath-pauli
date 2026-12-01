@@ -23,7 +23,7 @@ fn synthesize_rebuilds_tableaux_and_leaves_the_identity() {
         "tableau",
         |r| {
             let n = r.usize("n");
-            let mut src = r.tableau("tableau");
+            let src = r.tableau("tableau");
             let t = src.view()?;
             let mut work = OwnedTableau::identity(n);
             let mut w = work.view_mut()?;
@@ -59,7 +59,7 @@ fn largest_counts_are_5_and_15() {
             continue;
         };
         let n = r.usize("n");
-        let mut src = r.tableau("tableau");
+        let src = r.tableau("tableau");
         let t = src.view().unwrap();
         let mut work = OwnedTableau::identity(n);
         let mut w = work.view_mut().unwrap();
@@ -80,7 +80,7 @@ fn short_gate_list_is_buffer_too_small() {
         .find(|r| r.get("id").starts_with("c1-"))
         .unwrap();
     let n = r.usize("n");
-    let mut src = r.tableau("tableau");
+    let src = r.tableau("tableau");
     let t = src.view().unwrap();
     let mut owned = OwnedTableau::identity(n);
     let before_bits = owned.bits.clone();
@@ -109,7 +109,7 @@ fn work_of_another_n_is_size_mismatch() {
         .find(|r| r.get("id").starts_with("c1-"))
         .unwrap();
     assert_eq!(r.usize("n"), 1);
-    let mut src = r.tableau("tableau");
+    let src = r.tableau("tableau");
     let t = src.view().unwrap();
     let mut owned = OwnedTableau::identity(2);
     let before_bits = owned.bits.clone();
