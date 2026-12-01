@@ -48,7 +48,8 @@ use crate::tableau::Tableau;
 ///
 /// ```
 /// use ricemath_pauli::{Pauli, Phase, Tableau};
-/// let t = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+/// let (mut bits, mut signs) = ([0u64; 4], [0u64; 1]);
+/// let t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
 /// let x = Pauli::new(1, Phase::ONE, [1u64], [0u64]).unwrap();
 /// let mut out = Pauli::identity(1, [0u64], [0u64]).unwrap();
 /// ricemath_pauli::compose::conjugate(&t, &x, &mut out).unwrap();
@@ -80,8 +81,10 @@ where
 ///
 /// ```
 /// use ricemath_pauli::{Pauli, Phase, Tableau};
-/// let t = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
-/// let mut out = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+/// let (mut bits, mut signs) = ([0u64; 4], [0u64; 1]);
+/// let t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// let (mut out_bits, mut out_signs) = ([0u64; 4], [0u64; 1]);
+/// let mut out = Tableau::identity(1, &mut out_bits[..], &mut out_signs[..]).unwrap();
 /// ricemath_pauli::compose::compose(&t, &t, &mut out).unwrap();
 /// let x = Pauli::new(1, Phase::ONE, [1u64], [0u64]).unwrap();
 /// assert_eq!(out.row(0).unwrap(), x.view());
