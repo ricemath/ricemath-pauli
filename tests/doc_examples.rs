@@ -36,7 +36,10 @@ fn readme_rust_blocks_match_runnable_examples() {
     let mut count = 0;
     for block in include_str!("../README.md").split("```rust\n").skip(1) {
         let body = block.split("```").next().unwrap_or_default();
-        let indented = body.lines().map(|line| format!("    {line}\n")).collect::<String>();
+        let indented = body
+            .lines()
+            .map(|line| format!("    {line}\n"))
+            .collect::<String>();
         assert!(source.contains(&indented));
         count += 1;
     }

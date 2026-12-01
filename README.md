@@ -1,96 +1,138 @@
 # ricemath-pauli
 
-Pauli strings and Clifford tableaux of qubits in Rust, exact and on caller storage: the product of Pauli
-strings with its phase, commutation, the symplectic inner product, weight and support, the text form
-`+iXYZI`, Clifford tableaux with the gates H, S, S^dagger, X, Y, Z, CX, CZ and SWAP, the conjugation of a
-Pauli string, composition, inverse, synthesis to a gate list with a proved gate bound, and a uniform random
-Clifford from your own random source. `no_std`, no allocation, no unsafe code, no dependency, no floating
-point.
+Compute exact Pauli string products and Clifford tableaux in Rust for quantum information work, using the binary symplectic representation, Clifford elimination and symplectic Gram-Schmidt sampling.
 
-## Status: release 0.1 is ready for the owner
+## What you can compute
 
-Release 0.1 is ready for the owner. Nothing is on crates.io yet. The crate still has `publish = false`.
-The owner does the first publish. The steps are in `docs/release-checklist-0.1.md`.
+- [Multiply Pauli strings and test commutation](docs/guide/multiply-pauli-strings.md): exact phases, symplectic inner products, weight and support.
+- [Parse and write Pauli strings and Clifford tableaux](docs/guide/parse-pauli-strings-and-clifford-tableaux.md): text such as `+iXYZI` and `+Z,+X`.
+- [Apply Clifford gates and circuits](docs/guide/apply-clifford-gates-and-circuits.md): H, S, S adjoint, X, Y, Z, CX (CNOT), CZ and SWAP.
+- [Conjugate Pauli strings and compose Clifford tableaux](docs/guide/conjugate-pauli-strings-and-compose-clifford-tableaux.md): conjugation, composition and inverse.
+- [Synthesize Clifford circuits](docs/guide/synthesize-clifford-circuits.md): elimination to a gate list with a proved gate bound.
+- [Sample uniform random Clifford tableaux](docs/guide/sample-uniform-random-clifford-tableaux.md): symplectic Gram-Schmidt with your random word source.
 
-Every function is checked against dense complex matrices (numpy, up to 4 qubits), against exact sympy
-matrices and an exact product table, against a separate GF(2) model, and by properties (group laws, the
-24 and 11520 Clifford tableaux of 1 and 2 qubits, inverse and rebuild laws). There is no comparison with
-another stabilizer package yet.
+These guide paths are reserved for the next documentation rows; the pages are not present yet.
+The function index below covers the current crate-root API.
+
+## Install and multiply Pauli strings
+
+Release 0.1.0 is ready for the owner but is not on crates.io; `publish = false` remains set.
+Clone this repository beside your application and add this local dependency to its `Cargo.toml`:
+
+```toml
+[dependencies]
+ricemath-pauli = { version = "0.1.0", path = "../ricemath-pauli-rust" }
+```
+
+This example multiplies `XYZ` by `ZZI` to get `YXZ`. Qubit 0 is the lowest bit.
+The body can run in a function returning `Result<(), ricemath_pauli::Error>`.
 
 ```rust
 use ricemath_pauli::{Pauli, Phase, commutes, product};
-
-// X Y Z on 3 qubits (qubit 0 is bit 0): x bits 0b011, z bits 0b110.
-let a = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64]).unwrap();
-let b = Pauli::new(3, Phase::ONE, [0u64], [0b011u64]).unwrap(); // Z Z I
+let a = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64])?;
+let b = Pauli::new(3, Phase::ONE, [0u64], [0b011u64])?;
 assert_eq!(commutes(&a, &b), Ok(true));
-let mut c = Pauli::identity(3, [0u64], [0u64]).unwrap();
-product(&a, &b, &mut c).unwrap(); // Y X Z
+let mut out = Pauli::identity(3, [0u64], [0u64])?;
+product(&a, &b, &mut out)?;
+assert_eq!(out.phase(), Phase::ONE);
+assert_eq!(out.x(), &[0b011]);
+assert_eq!(out.z(), &[0b101]);
+Ok::<(), ricemath_pauli::Error>(())
 ```
 
-Conventions: a letter is the bit pair `(x, z)` with Y = `(1, 1)` = `i X Z`; the phase is `i^k`; a tableau row
-`j` is the image of `X_j` and row `n + j` the image of `Z_j`; a gate applied to a tableau runs after it.
+## Find a function
 
-## Functions
+This index follows the free-function re-exports in [src/lib.rs](src/lib.rs).
+Algebraic results are dimensionless. Sizes below count qubits, gates, bits or `u64` words;
+text positions count bytes. For a mutating function, `()` means success with the result in caller storage.
 
-Each row is one public function. "Gives" is the spec field `summary`. "Range" is a short form of the spec
-field `range_note`. Fixture rows and error rows are the `rows` and `error_rows` fields of
-`docs/validation-report.json`. The order is the order of that report.
+| Function | Returns / output (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `apply_circuit` | `Result<()>`; updated tableau (dimensionless) | Tableau; gates in time order | Checks the whole list before mutation. |
+| `apply_gate` | `Result<()>`; updated tableau (dimensionless) | Tableau; one `Gate`; indices (qubits) | Gate runs after the tableau operation. |
+| `compose` | `Result<()>`; output tableau (dimensionless) | First, second and output tableaux | Computes `second * first`. |
+| `conjugate` | `Result<()>`; output Pauli (dimensionless) | Tableau of C; Pauli P; output | Computes `C P C^dagger`, with phase. |
+| `inverse` | `Result<()>`; inverse tableau (dimensionless) | Input and output tableaux | Represents the inverse Clifford up to global phase. |
+| `commutes` | `Result<bool>` (dimensionless) | Two Pauli strings | True when their products commute. |
+| `product` | `Result<()>`; output Pauli (dimensionless) | Two Pauli strings; output | Ordered product `a b`, including exact phase. |
+| `support` | `Support` iterator (qubit indices) | Pauli string | Nonidentity positions in rising order. |
+| `symplectic_inner_product` | `Result<u8>` (bit) | Two Pauli strings | 0 for commuting, 1 for anticommuting. |
+| `weight` | `usize` (qubits) | Pauli string | Counts nonidentity letters. |
+| `words` | `usize` (`u64` words) | `n` (bits) | `ceil(n / 64)`; accepts any `usize`. |
+| `random_clifford` | `Result<()>`; sampled tableau (dimensionless) | Output tableau; `FnMut() -> u64` word source | Uniform when words are independent and uniform. |
+| `apply_h` | `Result<()>`; updated tableau (dimensionless) | Tableau; q (qubit index) | Hadamard: exchanges X and Z, negates Y. |
+| `apply_s` | `Result<()>`; updated tableau (dimensionless) | Tableau; q (qubit index) | Phase gate: X maps to Y. |
+| `apply_s_dag` | `Result<()>`; updated tableau (dimensionless) | Tableau; q (qubit index) | Adjoint phase gate: X maps to -Y. |
+| `apply_x` | `Result<()>`; updated tableau (dimensionless) | Tableau; q (qubit index) | Pauli X conjugation. |
+| `apply_y` | `Result<()>`; updated tableau (dimensionless) | Tableau; q (qubit index) | Pauli Y conjugation. |
+| `apply_z` | `Result<()>`; updated tableau (dimensionless) | Tableau; q (qubit index) | Pauli Z conjugation. |
+| `synthesis_bound` | `Result<usize>` (gates) | n (qubits) | Bound `(5 n^2 + 7 n) / 2` for elimination. |
+| `synthesize` | `Result<usize>` (gates written) | Tableau; work tableau; gate buffer | Output gate prefix rebuilds the input from identity. |
+| `is_symplectic` | `Result<bool>` (dimensionless) | n (qubits); tableau bits (`u64` words) | Checks a symplectic basis without signs. |
+| `tableau_bits_len` | `Result<usize>` (`u64` words) | n (qubits) | `4 n words(n)` words for all row bits. |
+| `tableau_signs_len` | `Result<usize>` (`u64` words) | n (qubits) | `words(2 n)` words for row signs. |
+| `parse_tableau` | `Result<Tableau>` (dimensionless) | Text; bit and sign buffers (`u64` words) | Parses comma-separated Hermitian rows. |
+| `write_tableau` | `core::fmt::Result`; text (characters) | Tableau; `core::fmt::Write` sink | Writes signed rows separated by commas. |
+| `parse_pauli` | `Result<Pauli>` (dimensionless) | Text; x and z buffers (`u64` words) | Parses optional phase and uppercase I, X, Y, Z. |
+| `write_pauli` | `core::fmt::Result`; text (characters) | Pauli; `core::fmt::Write` sink | Writes phase and letters, qubit 0 first. |
+| `apply_cx` | `Result<()>`; updated tableau (dimensionless) | Tableau; control, target (qubit indices) | Controlled X, also called CNOT. |
+| `apply_cz` | `Result<()>`; updated tableau (dimensionless) | Tableau; a, b (qubit indices) | Controlled Z. |
+| `apply_swap` | `Result<()>`; updated tableau (dimensionless) | Tableau; a, b (qubit indices) | Exchanges two qubits. |
 
-| Function | Gives | Range | Fixture | Fixture rows | Error rows |
-|---|---|---|---|---|---|
-| `apply_gate` | one gate, or a gate list in time order, applied after the operation of a tableau | every row of gates.tsv; every valid row of tableaux.tsv (its circuit from the identity) | gates.tsv | 10256 | 8 |
-| `apply_circuit` | one gate, or a gate list in time order, applied after the operation of a tableau | every row of gates.tsv; every valid row of tableaux.tsv (its circuit from the identity) | tableaux.tsv | 12112 | 0 |
-| `conjugate` | C P C^dagger for a tableau of C and a Pauli string P, and the tableau of D C (C first) | SizeMismatch when n differs; n 1 to 4, 6, 10, 65, 129 | ops.tsv | 1300 | 1 |
-| `compose` | C P C^dagger for a tableau of C and a Pauli string P, and the tableau of D C (C first) | SizeMismatch when n differs; n 1 to 4, 6, 10, 65, 129 | ops.tsv | 1490 | 1 |
-| `inverse` | the tableau of the inverse Clifford operation | SizeMismatch when n differs; all 24 of 1 qubit, 600 of 2, and n 3, 4, 6, 10, 65, 129 | ops.tsv | 839 | 0 |
-| `words` | the number of words of n bits, the weight (letters that are not I) and the support (their qubits, rising) of a Pauli string | any n (a Pauli string is n 1 to 16384) | sizes.tsv | 13 | 0 |
-| `weight` | the number of words of n bits, the weight (letters that are not I) and the support (their qubits, rising) of a Pauli string | n 1 to 16384 | paulis.tsv | 733 | 0 |
-| `support` | the number of words of n bits, the weight (letters that are not I) and the support (their qubits, rising) of a Pauli string | n 1 to 16384 | paulis.tsv | 733 | 0 |
-| `product` | the product of two Pauli strings with its exact phase, the commutation test and the symplectic inner product | n 1 to 16384; SizeMismatch when n differs | paulis.tsv | 666 | 3 |
-| `commutes` | the product of two Pauli strings with its exact phase, the commutation test and the symplectic inner product | n 1 to 16384; SizeMismatch when n differs | paulis.tsv | 666 | 3 |
-| `symplectic_inner_product` | the product of two Pauli strings with its exact phase, the commutation test and the symplectic inner product | n 1 to 16384; SizeMismatch when n differs | paulis.tsv | 666 | 3 |
-| `random_clifford` | a uniform random Clifford tableau from a caller's source of uniform 64-bit words | n 1 to 16384; InvalidInput after 1000 draws for one row (the output is then the identity) | tableaux.tsv | uniformity: n=1 seed 1 samples 24000 chi-squared 25; n=2 seed 2 samples 1152000 chi-squared 11304 | — |
-| `apply_h` | a one-qubit gate (H, S, S^dagger, X, Y, Z) applied after the operation of a tableau: the tableau of G C | q less than n, else InvalidInput and the tableau does not change | gates.tsv | 986 | 2 |
-| `apply_s` | a one-qubit gate (H, S, S^dagger, X, Y, Z) applied after the operation of a tableau: the tableau of G C | q less than n, else InvalidInput and the tableau does not change | gates.tsv | 985 | 1 |
-| `apply_s_dag` | a one-qubit gate (H, S, S^dagger, X, Y, Z) applied after the operation of a tableau: the tableau of G C | q less than n, else InvalidInput and the tableau does not change | gates.tsv | 984 | 0 |
-| `apply_x` | a one-qubit gate (H, S, S^dagger, X, Y, Z) applied after the operation of a tableau: the tableau of G C | q less than n, else InvalidInput and the tableau does not change | gates.tsv | 985 | 1 |
-| `apply_y` | a one-qubit gate (H, S, S^dagger, X, Y, Z) applied after the operation of a tableau: the tableau of G C | q less than n, else InvalidInput and the tableau does not change | gates.tsv | 984 | 0 |
-| `apply_z` | a one-qubit gate (H, S, S^dagger, X, Y, Z) applied after the operation of a tableau: the tableau of G C | q less than n, else InvalidInput and the tableau does not change | gates.tsv | 984 | 0 |
-| `synthesis_bound` | a gate list in time order (H, S, S^dagger, X, Y, Z, CX, SWAP) that makes the tableau from the identity, with at most (5 n^2 + 7 n) / 2 gates | n 1 to 16384; BufferTooSmall when the gate list is shorter than the bound; SizeMismatch when work has another n | sizes.tsv | 10 | 2 |
-| `synthesize` | a gate list in time order (H, S, S^dagger, X, Y, Z, CX, SWAP) that makes the tableau from the identity, with at most (5 n^2 + 7 n) / 2 gates | n 1 to 16384; BufferTooSmall when the gate list is shorter than the bound; SizeMismatch when work has another n | tableaux.tsv | 12112 | 0 |
-| `tableau_bits_len` | the storage sizes of a tableau and the check that its rows are a symplectic basis | n 1 to 16384 | sizes.tsv | 10 | 2 |
-| `tableau_signs_len` | the storage sizes of a tableau and the check that its rows are a symplectic basis | n 1 to 16384 | sizes.tsv | 10 | 2 |
-| `is_symplectic` | the storage sizes of a tableau and the check that its rows are a symplectic basis | n 1 to 16384 | tableaux.tsv | 12256 | 0 |
-| `parse_tableau` | the text form of a tableau: the 2n rows (images of X_j, then Z_j) separated by commas, each with sign + or - | n 1 to 16384; Parse at a byte position, NotSymplectic, or BufferTooSmall | text.tsv | 58 | 13 |
-| `write_tableau` | the text form of a tableau: the 2n rows (images of X_j, then Z_j) separated by commas, each with sign + or - | n 1 to 16384; Parse at a byte position, NotSymplectic, or BufferTooSmall | tableaux.tsv | 12124 | 0 |
-| `parse_pauli` | the text form of a Pauli string: a sign (+, -, +i, -i) and one letter I, X, Y, Z for each qubit, qubit 0 first | n 1 to 16384 letters; Parse at a byte position; BufferTooSmall when x or z is short | text.tsv | 51 | 18 |
-| `write_pauli` | the text form of a Pauli string: a sign (+, -, +i, -i) and one letter I, X, Y, Z for each qubit, qubit 0 first | n 1 to 16384 letters; Parse at a byte position; BufferTooSmall when x or z is short | text.tsv | 33 | 0 |
-| `apply_cx` | a two-qubit gate (CX, CZ, SWAP) applied after the operation of a tableau: the tableau of G C | indices less than n and different, else InvalidInput and the tableau does not change | gates.tsv | 1447 | 2 |
-| `apply_cz` | a two-qubit gate (CX, CZ, SWAP) applied after the operation of a tableau: the tableau of G C | indices less than n and different, else InvalidInput and the tableau does not change | gates.tsv | 1456 | 1 |
-| `apply_swap` | a two-qubit gate (CX, CZ, SWAP) applied after the operation of a tableau: the tableau of G C | indices less than n and different, else InvalidInput and the tableau does not change | gates.tsv | 1445 | 1 |
+Construct values with `Pauli::new`, `Pauli::identity`, `Tableau::new` or `Tableau::identity`.
+`Pauli::letter` and `Tableau::row` expose letters and generator images.
+The root also exports `Letter`, `Phase`, `Support`, `Gate`, `Error`, `MAX_QUBITS` and `VERSION`.
+Square-root X and Y gates and their adjoints are available in the `single` module;
+they are not free-function re-exports at the crate root.
 
-`random_clifford` has no `rows` or `error_rows` field. The fixture-rows cell is its `uniformity` field.
-`synthesize` also records `gate_counts` max gates: n=1 is 5, n=2 is 15, n=3 is 26, n=4 is 41, n=6 is 78,
-n=10 is 158, n=64 is 3739, n=65 is 4036, n=129 is 11128.
+## Handle errors and choose storage
 
-```rust
-use ricemath_pauli::{Letter, Phase, Tableau, apply_h, parse_pauli};
+Pauli strings and tableaux support 1 through `MAX_QUBITS = 16384` qubits.
+A Pauli uses exactly `words(n)` words in each of x and z, with unused bits cleared.
+Its phase is `i^k`, with k modulo 4; `(x, z) = (1, 1)` denotes Y = `i X Z`.
+A tableau stores the images of X generators first, then Z generators, with separate sign bits.
+`Tableau::new` checks that these rows form a symplectic basis.
 
-let mut x = [0u64; 1];
-let mut z = [0u64; 1];
-let p = parse_pauli("+X", &mut x, &mut z).unwrap();
-assert_eq!(p.letter(0), Ok(Letter::X));
+`Result<T>` in the index means `Result<T, Error>`. `Error` is non-exhaustive,
+implements `Display` and `core::error::Error`, and has these variants:
 
-let mut bits = [0u64; 4];
-let mut signs = [0u64; 1];
-let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
-apply_h(&mut t, 0).unwrap();
-// H sends X to Z, so row 0 is +Z.
-assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::Z));
-assert_eq!(t.row(0).unwrap().phase(), Phase::ONE);
-```
+| Error | When it occurs |
+|---|---|
+| `InvalidInput` | Invalid qubit count or index, equal indices for a two-qubit gate, or set padding bits in constructors / the symplectic check. `random_clifford` also rejects a source after 1000 failed draws for one row and resets output to identity. |
+| `SizeMismatch` | Constructors or `is_symplectic` receive storage of the wrong length; Pauli products / commutation checks, conjugation, composition or inverse receive incompatible qubit counts; synthesis work has another qubit count. |
+| `NotSymplectic` | `Tableau::new` or `parse_tableau` receives rows that are not a symplectic basis. `is_symplectic` instead returns `Ok(false)` for such rows. |
+| `Parse` | `parse_pauli` or `parse_tableau` receives invalid text; position is a byte offset. |
+| `BufferTooSmall` | Parse buffers are too short, or synthesis has fewer than `synthesis_bound(n)` gate slots. |
 
-## Licence
+Text parsers check syntax, qubit count and buffer lengths in that order.
+`parse_tableau` then checks symplectic validity; its buffers have already been written if that check fails.
+Writers propagate the sink's `core::fmt::Error`, rather than the crate's `Error`.
+Gate and circuit input checks run before changing the tableau.
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+There is no `f32` or `f64` API: all results use bits and integers, with exact phases and no tolerance.
+The crate allocates nothing, has no dependencies and forbids unsafe code.
+Disable default features with `default-features = false` on the dependency for `no_std`.
+You provide storage, formatting sinks and, for random sampling, independent uniform `u64` words.
+
+## Check accuracy and validation
+
+[Validation counts](docs/validation-report.json) record checks per function, not independent error estimates: `product` has 666 fixture rows and 3 error rows; `is_symplectic` has 12256 rows.
+Routes O (dense numpy matrices, up to 4 qubits) and S (exact sympy matrices / product tables) cross-check the separate GF(2) model M where available; larger cases use M, as [PLAN.md](PLAN.md) specifies.
+Route P tests group laws, inverse laws and synthesis rebuilds; the report records 12112 synthesis rows. Fixture comparisons use exact equality, with no floating-point tolerance.
+Random uniformity checks record 24000 samples at 1 qubit (chi-squared 25) and 1152000 at 2 qubits (chi-squared 11304); these are statistical checks, not numerical accuracy bounds.
+No comparison with another stabilizer package or speed measurement is recorded. See [platform limits](docs/platforms.md) and the [release checklist](docs/release-checklist-0.1.md) for build coverage.
+
+## Citations and licence
+
+[PROVENANCE.md](PROVENANCE.md) and [the specs](spec/) record the sources and read states.
+No source text was read for the formulas; each citation below has `read: none`.
+
+- Aaronson, S. and Gottesman, D. (2004), *Improved simulation of stabilizer circuits*: named for the tableau method; locator `missing`.
+- Bravyi, S. and Maslov, D. (2021), *Hadamard-free circuits expose the structure of the Clifford group*: related reference; its method is not used; locator `missing`.
+- Koenig, R. and Smolin, J. A. (2014), *How to efficiently select an arbitrary Clifford group element*: related reference; locator `missing`.
+- numpy 2.3.5 (BSD-3-Clause) and sympy 1.14.0 (BSD-3-Clause): oracle values only; locator recorded as “route values only; source not read”.
+
+Synthesis uses the elimination method of PLAN.md D9; sampling uses the symplectic Gram-Schmidt method of D10.
+Stim (Apache-2.0) is named in the plan as a reference, with no code read or copied and no validation comparison.
+
+Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml). Copyright Kevin J. Rice.
