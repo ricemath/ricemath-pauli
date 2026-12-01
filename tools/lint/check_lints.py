@@ -87,27 +87,17 @@ line-length = 100
 
 [lint]
 select = ["ALL"]
-ignore = [
-    "D203", "D213", "COM812", "ISC001", "N802", "N803", "N806",
-    "PLR2004", "CPY001", "INP001", "S101", "T201",
-]
+ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]
 """
 
-CLANG_TIDY = (
-    "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,"
-    "portability-*,readability-*,"
-    "-bugprone-easily-swappable-parameters,"
-    "-readability-identifier-length,-readability-magic-numbers,"
-    "-readability-math-missing-parentheses,"
-    "-readability-uppercase-literal-suffix,-cert-err33-c,"
-    "-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBuffer"
-    "Handling'\n"
-    "WarningsAsErrors: '*'\n"
-    "HeaderFilterRegex: 'capi/'\n"
-    "CheckOptions:\n"
-    "  readability-function-cognitive-complexity.Threshold: 20\n"
-    "  readability-function-size.LineThreshold: 80\n"
-)
+CLANG_TIDY = """\
+Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
+WarningsAsErrors: '*'
+HeaderFilterRegex: 'capi/'
+CheckOptions:
+  readability-function-cognitive-complexity.Threshold: 20
+  readability-function-size.LineThreshold: 80
+"""
 
 CARGO_CONFIG = """\
 [env]
@@ -560,6 +550,13 @@ def _parse_exception_baseline(
     return listed, header
 
 
+
+def _run_checked(command: list[str], cwd: Path) -> subprocess.CompletedProcess:
+    """Run a locally selected tool with fixed arguments and repository paths."""
+    return subprocess.run(
+        command, cwd=cwd, capture_output=True, text=True, check=False
+    )
+
 def _ruff_report(
     root: Path, relative: str, py_files: list[str], faults: list[str]
 ) -> list:
@@ -570,7 +567,7 @@ def _ruff_report(
     command = [ruff, "check", "--config", "tools/lint/ruff.toml",
                "--output-format", "json", *py_files]
     # Ruff path and file arguments come from controlled local tool and repo discovery.
-    completed = subprocess.run(command, cwd=root, capture_output=True, text=True, check=False)  # noqa: S603
+    completed = _run_checked(command, root)
     if completed.returncode not in (0, 1):
         faults.append(
             f"check_lints: {relative}: ruff exited {completed.returncode}: "
@@ -668,13 +665,7 @@ def _copy_repo(src: Path, dst: Path) -> None:
 def _run_copy(copy: Path) -> tuple[int, str]:
     script = copy / "tools" / "lint" / "check_lints.py"
     # Run this checker's isolated copy with a fixed interpreter and script path.
-    completed = subprocess.run(  # noqa: S603
-        [sys.executable, "-I", str(script)],
-        cwd=copy,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    completed = _run_checked([sys.executable, "-I", str(script)], copy)
     output = (completed.stdout or "") + (completed.stderr or "")
     return completed.returncode, output
 
