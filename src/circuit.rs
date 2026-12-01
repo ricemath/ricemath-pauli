@@ -104,3 +104,92 @@ pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
     }
     Ok(())
 }
+
+/// Writes the inverse circuit in time order to an output slice of exactly `gates.len()`.
+///
+/// All gates are checked before the output size; nothing is written until both checks pass.
+///
+/// # Errors
+///
+/// Returns the first [`Gate::check`] error, or [`Error::SizeMismatch`] with name `"out"`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::{circuit::invert_circuit, Gate};
+/// let mut out = [Gate::H(0); 2];
+/// invert_circuit(1, &[Gate::H(0), Gate::S(0)], &mut out).unwrap();
+/// assert_eq!(out, [Gate::SDag(0), Gate::H(0)]);
+/// ```
+pub fn invert_circuit(n: usize, gates: &[Gate], out: &mut [Gate]) -> Result<(), Error> {
+    for &gate in gates {
+        gate.check(n)?;
+    }
+    if out.len() != gates.len() {
+        return Err(Error::SizeMismatch {
+            name: "out",
+            expected: gates.len(),
+            found: out.len(),
+        });
+    }
+    for (slot, gate) in out.iter_mut().zip(gates.iter().rev()) {
+        *slot = gate.inverse();
+    }
+    Ok(())
+}
+
+fn qubits(gate: Gate) -> (usize, usize) {
+    match gate {
+        Gate::H(q) | Gate::S(q) | Gate::SDag(q) | Gate::X(q) | Gate::Y(q) | Gate::Z(q) => (q, q),
+        Gate::Cx(a, b) | Gate::Cz(a, b) | Gate::Swap(a, b) => (a, b),
+    }
+}
+
+/// Cancels inverse pairs across disjoint gates and returns the retained prefix length.
+///
+/// For each input gate, find the last retained gate sharing a qubit. Remove that gate if
+/// it is the inverse; otherwise append the input gate. CZ and SWAP accept either qubit order.
+/// Other retained gates keep their order. The suffix after the returned length is unspecified.
+/// This uses constant storage and at most quadratic time in the number of gates.
+///
+/// # Errors
+///
+/// Returns the first [`Gate::check`] error without changing any element.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::{circuit::cancel_inverse_pairs, Gate};
+/// let mut gates = [Gate::H(0), Gate::S(1), Gate::H(0)];
+/// assert_eq!(cancel_inverse_pairs(2, &mut gates), Ok(1));
+/// assert_eq!(gates[0], Gate::S(1));
+/// ```
+pub fn cancel_inverse_pairs(n: usize, gates: &mut [Gate]) -> Result<usize, Error> {
+    for &gate in gates.iter() {
+        gate.check(n)?;
+    }
+    let mut kept = 0;
+    for input in 0..gates.len() {
+        let Some(&gate) = gates.get(input) else { break };
+        let (a, b) = qubits(gate);
+        let last = gates.iter().take(kept).rposition(|&h| {
+            let (c, d) = qubits(h);
+            a == c || a == d || b == c || b == d
+        });
+        let inverse = last.and_then(|i| gates.get(i)).is_some_and(|&h| {
+            h == gate.inverse()
+                || matches!((gate, h), (Gate::Cz(a, b), Gate::Cz(c, d))
+                    | (Gate::Swap(a, b), Gate::Swap(c, d)) if a == d && b == c)
+        });
+        if let Some(index) = last.filter(|_| inverse) {
+            gates.copy_within(index + 1..kept, index);
+            kept -= 1;
+        } else {
+            if let Some(slot) = gates.get_mut(kept) {
+                *slot = gate;
+            }
+            kept += 1;
+        }
+    }
+    Ok(kept)
+}
