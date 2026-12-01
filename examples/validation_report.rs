@@ -7,7 +7,6 @@ use common::{
 };
 use ricemath_pauli::*;
 use std::collections::{BTreeMap, HashMap};
-use std::fmt::Write;
 
 fn entry(name: &str, fixture: &str, r: Report, extra: &str) -> String {
     format!(
@@ -69,6 +68,15 @@ fn uniformity() -> String {
 fn report() -> String {
     let mut entries = Vec::new();
     macro_rules! record {
+        ($name:ident, $file:expr, $run:expr) => {
+            record!(
+                stringify!($name),
+                $file,
+                function(stringify!($name)),
+                "o",
+                $run
+            );
+        };
         ($name:expr, $file:expr, $keep:expr, $column:expr, $run:expr) => {
             entries.push(entry($name, $file, replay($file, $keep, $column, $run), ""));
         };
@@ -92,7 +100,7 @@ fn report() -> String {
             Ok(tableau_text(&v))
         }
     );
-    record!("conjugate", "ops.tsv", function("conjugate"), "o", |r| {
+    record!(conjugate, "ops.tsv", |r| {
         let t = r.tableau("a");
         let p = r.pauli("b");
         let mut out = OwnedPauli::identity(t.n);
@@ -100,7 +108,7 @@ fn report() -> String {
         conjugate(&t.view()?, &p.view(), &mut v)?;
         Ok(pauli_text(&v))
     });
-    record!("compose", "ops.tsv", function("compose"), "o", |r| {
+    record!(compose, "ops.tsv", |r| {
         let a = r.tableau("a");
         let b = r.tableau("b");
         let mut out = OwnedTableau::identity(a.n);
@@ -108,21 +116,18 @@ fn report() -> String {
         compose(&a.view()?, &b.view()?, &mut v)?;
         Ok(tableau_text(&v))
     });
-    record!("inverse", "ops.tsv", function("inverse"), "o", |r| {
+    record!(inverse, "ops.tsv", |r| {
         let a = r.tableau("a");
         let mut out = OwnedTableau::identity(a.n);
         let mut v = out.view_mut()?;
         inverse(&a.view()?, &mut v)?;
         Ok(tableau_text(&v))
     });
-    record!("words", "sizes.tsv", function("words"), "o", |r| Ok(words(
-        r.usize("n")
-    )
-    .to_string()));
-    record!("weight", "paulis.tsv", function("weight"), "o", |r| Ok(
+    record!(words, "sizes.tsv", |r| Ok(words(r.usize("n")).to_string()));
+    record!(weight, "paulis.tsv", |r| Ok(
         weight(&r.pauli("a").view()).to_string()
     ));
-    record!("support", "paulis.tsv", function("support"), "o", |r| {
+    record!(support, "paulis.tsv", |r| {
         let p = r.pauli("a");
         let s: Vec<String> = support(&p.view()).map(|q| q.to_string()).collect();
         Ok(if s.is_empty() {
@@ -131,7 +136,7 @@ fn report() -> String {
             s.join(",")
         })
     });
-    record!("product", "paulis.tsv", function("product"), "o", |r| {
+    record!(product, "paulis.tsv", |r| {
         let a = r.pauli("a");
         let b = r.pauli("b");
         let mut out = OwnedPauli::identity(a.n);
@@ -139,17 +144,12 @@ fn report() -> String {
         product(&a.view(), &b.view(), &mut v)?;
         Ok(pauli_text(&v))
     });
-    record!("commutes", "paulis.tsv", function("commutes"), "o", |r| {
+    record!(commutes, "paulis.tsv", |r| {
         commutes(&r.pauli("a").view(), &r.pauli("b").view()).map(|c| c.to_string())
     });
-    record!(
-        "symplectic_inner_product",
-        "paulis.tsv",
-        function("symplectic_inner_product"),
-        "o",
-        |r| symplectic_inner_product(&r.pauli("a").view(), &r.pauli("b").view())
-            .map(|s| s.to_string())
-    );
+    record!(symplectic_inner_product, "paulis.tsv", |r| {
+        symplectic_inner_product(&r.pauli("a").view(), &r.pauli("b").view()).map(|s| s.to_string())
+    });
     entries.push(uniformity());
     for (name, gate) in [
         ("apply_h", "H"),
@@ -178,13 +178,9 @@ fn report() -> String {
             Ok(tableau_text(&v))
         });
     }
-    record!(
-        "synthesis_bound",
-        "sizes.tsv",
-        function("synthesis_bound"),
-        "o",
-        |r| synthesis_bound(r.usize("n")).map(|v| v.to_string())
-    );
+    record!(synthesis_bound, "sizes.tsv", |r| {
+        synthesis_bound(r.usize("n")).map(|v| v.to_string())
+    });
     let mut maxima = BTreeMap::<usize, usize>::new();
     let r = replay(
         "tableaux.tsv",
@@ -225,35 +221,23 @@ fn report() -> String {
         r,
         &format!(",\"gate_counts\":[{}]", counts.join(",")),
     ));
-    record!(
-        "tableau_bits_len",
-        "sizes.tsv",
-        function("tableau_bits_len"),
-        "o",
-        |r| tableau_bits_len(r.usize("n")).map(|v| v.to_string())
-    );
-    record!(
-        "tableau_signs_len",
-        "sizes.tsv",
-        function("tableau_signs_len"),
-        "o",
-        |r| tableau_signs_len(r.usize("n")).map(|v| v.to_string())
-    );
+    for (name, size) in [
+        ("tableau_bits_len", tableau_bits_len as fn(usize) -> _),
+        ("tableau_signs_len", tableau_signs_len),
+    ] {
+        record!(name, "sizes.tsv", function(name), "o", |r| {
+            size(r.usize("n")).map(|v| v.to_string())
+        });
+    }
     record!("is_symplectic", "tableaux.tsv", all, "symplectic", |r| {
         let t = r.tableau("tableau");
         is_symplectic(t.n, &t.bits).map(|s| s.to_string())
     });
-    record!(
-        "parse_tableau",
-        "text.tsv",
-        function("parse_tableau"),
-        "o",
-        |r| {
-            let mut bits = vec![0; 1024];
-            let mut signs = vec![0; 8];
-            parse_tableau(r.get("input"), &mut bits, &mut signs).map(|t| tableau_text(&t))
-        }
-    );
+    record!(parse_tableau, "text.tsv", |r| {
+        let mut bits = vec![0; 1024];
+        let mut signs = vec![0; 8];
+        parse_tableau(r.get("input"), &mut bits, &mut signs).map(|t| tableau_text(&t))
+    });
     record!(
         "write_tableau",
         "tableaux.tsv",
@@ -267,17 +251,11 @@ fn report() -> String {
             Ok(text)
         }
     );
-    record!(
-        "parse_pauli",
-        "text.tsv",
-        function("parse_pauli"),
-        "o",
-        |r| {
-            let mut x = vec![0; 257];
-            let mut z = vec![0; 257];
-            parse_pauli(r.get("input"), &mut x, &mut z).map(|p| pauli_text(&p))
-        }
-    );
+    record!(parse_pauli, "text.tsv", |r| {
+        let mut x = vec![0; 257];
+        let mut z = vec![0; 257];
+        parse_pauli(r.get("input"), &mut x, &mut z).map(|p| pauli_text(&p))
+    });
     record!(
         "write_pauli",
         "text.tsv",
@@ -309,10 +287,7 @@ fn report() -> String {
             Ok(tableau_text(&v))
         });
     }
-    let mut json = String::from("[\n");
-    writeln!(json, "{}", entries.join(",\n")).unwrap();
-    json.push_str("]\n");
-    json
+    format!("[\n{}\n]\n", entries.join(",\n"))
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -323,4 +298,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let json = report();
     std::fs::write(path, json)?;
     Ok(())
+}
+
+#[test]
+fn committed_report_covers_every_spec_function_once() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut expected = Vec::new();
+    for path in std::fs::read_dir(root.join("spec")).unwrap() {
+        let spec = std::fs::read_to_string(path.unwrap().path()).unwrap();
+        let functions = spec
+            .lines()
+            .find_map(|s| s.strip_prefix("functions: ["))
+            .unwrap();
+        expected.extend(
+            functions
+                .trim_end_matches(']')
+                .split(", ")
+                .map(str::to_string),
+        );
+    }
+    let report = std::fs::read_to_string(root.join("docs/validation-report.json")).unwrap();
+    let mut actual: Vec<_> = report
+        .lines()
+        .filter_map(|s| {
+            s.strip_prefix("{\"name\":\"")
+                .map(|s| s.split('"').next().unwrap().to_string())
+        })
+        .collect();
+    assert_eq!(actual.len(), 30);
+    expected.sort();
+    actual.sort();
+    assert_eq!(actual, expected);
 }
