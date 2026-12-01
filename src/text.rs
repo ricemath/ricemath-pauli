@@ -23,7 +23,7 @@ use crate::phase::Phase;
 ///
 /// [`Error::Parse`] at the first bad byte, or at the end of the text when no letter follows
 /// the sign. [`Error::InvalidInput`] with name `"n"` when there are more than
-/// [`MAX_QUBITS`](crate::MAX_QUBITS) letters. [`Error::BufferTooSmall`] when `x` or `z` is
+/// [`crate::MAX_QUBITS`] letters. [`Error::BufferTooSmall`] when `x` or `z` is
 /// shorter than [`words`]`(n)` words; `found` is the shorter of the two lengths. These checks
 /// run in that order, and an error writes no word.
 ///
@@ -87,7 +87,9 @@ pub fn parse_pauli<'a>(
     x[..w].fill(0);
     z[..w].fill(0);
     for (q, &b) in bytes[start..].iter().enumerate() {
-        let (xb, zb) = letter_bits(b).unwrap_or((0, 0));
+        let Some((xb, zb)) = letter_bits(b) else {
+            continue;
+        };
         let bit = q % 64;
         x[q / 64] |= xb << bit;
         z[q / 64] |= zb << bit;
