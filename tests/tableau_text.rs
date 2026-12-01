@@ -54,27 +54,46 @@ fn errors_and_check_order() {
     }
     assert_eq!(
         parse_tableau("+X,+Z", &mut [0; 3], &mut [0]),
-        Err(Error::BufferTooSmall { needed: 4, found: 3 })
+        Err(Error::BufferTooSmall {
+            needed: 4,
+            found: 3
+        })
     );
     assert_eq!(
         parse_tableau("+X,+Z", &mut bits, &mut []),
-        Err(Error::BufferTooSmall { needed: 1, found: 0 })
+        Err(Error::BufferTooSmall {
+            needed: 1,
+            found: 0
+        })
     );
     assert_eq!(
         parse_tableau("+X,+X", &mut [], &mut []),
-        Err(Error::BufferTooSmall { needed: 4, found: 0 })
+        Err(Error::BufferTooSmall {
+            needed: 4,
+            found: 0
+        })
     );
     for (text, position) in [
-        ("", 0), ("+", 1), (",+Z", 0), ("+X,", 3),
-        ("+X,,+Z", 3), ("+X,+ZZ", 5), ("+XX,+Z", 6),
-        ("+X, Z", 3), ("+X,+é", 4), ("+X", 2),
+        ("", 0),
+        ("+", 1),
+        (",+Z", 0),
+        ("+X,", 3),
+        ("+X,,+Z", 3),
+        ("+X,+ZZ", 5),
+        ("+XX,+Z", 6),
+        ("+X, Z", 3),
+        ("+X,+é", 4),
+        ("+X", 2),
     ] {
         let mut bits = [7; 4];
         let mut signs = [7; 1];
-        assert!(matches!(
-            parse_tableau(text, &mut bits, &mut signs),
-            Err(Error::Parse { position: p, .. }) if p == position
-        ), "{text:?}");
+        assert!(
+            matches!(
+                parse_tableau(text, &mut bits, &mut signs),
+                Err(Error::Parse { position: p, .. }) if p == position
+            ),
+            "{text:?}"
+        );
         assert_eq!(bits, [7; 4]);
         assert_eq!(signs, [7; 1]);
         assert!(matches!(
@@ -110,7 +129,10 @@ fn writer_propagates_sink_errors() {
     let mut signs = [0; 1];
     let t = parse_tableau("+Z,+X", &mut bits, &mut signs).unwrap();
     for limit in 0..5 {
-        assert_eq!(write_tableau(&t, &mut FailsAfter(limit)), Err(core::fmt::Error));
+        assert_eq!(
+            write_tableau(&t, &mut FailsAfter(limit)),
+            Err(core::fmt::Error)
+        );
     }
     assert_eq!(write_tableau(&t, &mut FailsAfter(5)), Ok(()));
 }
