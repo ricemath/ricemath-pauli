@@ -104,9 +104,9 @@ CLANG_TIDY = (
     "Handling'\n"
     "WarningsAsErrors: '*'\n"
     "HeaderFilterRegex: 'capi/'\n"
-    'CheckOptions:\n'
-    '  readability-function-cognitive-complexity.Threshold: 20\n'
-    '  readability-function-size.LineThreshold: 80\n'
+    "CheckOptions:\n"
+    "  readability-function-cognitive-complexity.Threshold: 20\n"
+    "  readability-function-size.LineThreshold: 80\n"
 )
 
 CARGO_CONFIG = """\
@@ -489,7 +489,7 @@ def check_attributes(root: Path, faults: list[str]) -> None:
             faults.append(f"check_lints: {name}: allow attribute")
         for inner in iter_expect_inners(text):
             if not REASON_RE.search(inner):
-                faults.append(f"check_lints: {name}: expect attribute has no reason")
+                faults.extend([f"check_lints: {name}: expect attribute has no reason"])
     noqa = "#" + " noqa"
     for path in iter_files(root, {".py"}):
         text = path.read_text(encoding="utf-8")
@@ -555,15 +555,57 @@ def check_baseline(root: Path, faults: list[str]) -> int:
     return sum(listed.values())
 
 
+def _ruff_report(root: Path, relative: str, py_files: list[str], faults: list[str]) -> list:
+    """Run configured Ruff and decode its finding report."""
+    ruff = shutil.which("ruff")
+    if ruff is None:
+        return []
+    command = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *py_files]
+    # Executable comes from PATH; arguments are fixed plus repository-relative paths.
+    completed = subprocess.run(
+        command, cwd=root, capture_output=True, text=True, check=False
+    )
+    if completed.returncode not in (0, 1):
+        faults.append(
+            f"check_lints: {relative}: ruff exited {completed.returncode}: "
+            f"{completed.stderr.strip()}"
+        )
+        return []
+    try:
+        return json.loads(completed.stdout or "[]")
+    except json.JSONDecodeError as exc:
+        faults.append(f"check_lints: {relative}: ruff json is invalid ({exc})")
+        return []
+
+
+def _ruff_finding(item: dict, root: Path) -> tuple[str, str]:
+    filename = Path(item["filename"])
+    if filename.is_absolute():
+        file_name = filename.resolve().relative_to(root).as_posix()
+    else:
+        file_name = filename.as_posix()
+    return file_name, item["code"]
+
+
+def _compare_ruff_findings(found: set, listed: set, relative: str, faults: list[str]) -> None:
+    """Report Ruff findings missing from, or extra in, the baseline."""
+    for delta, message in ((found - listed, "unlisted"), (listed - found, "absent")):
+        if delta:
+            sample = ", ".join(
+                f"{file_name}:{code}" for file_name, code in sorted(delta)[:8]
+            )
+            faults.append(f"check_lints: {relative}: {message} ruff findings: {sample}")
+
+
 def check_ruff_baseline(root: Path, faults: list[str]) -> None:
     """R5: the ruff baseline file lists exactly the strict-config findings."""
     relative = "tools/lint/ruff-baseline.toml"
     path = root / relative
-    if not path.is_file():
-        faults.append(f"check_lints: {relative}: missing")
-        return
     try:
         document = tomllib.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        faults.append(f"check_lints: {relative}: missing")
+        return
     except tomllib.TOMLDecodeError as exc:
         faults.append(f"check_lints: {relative}: invalid toml ({exc})")
         return
@@ -584,63 +626,19 @@ def check_ruff_baseline(root: Path, faults: list[str]) -> None:
         if not isinstance(codes, list):
             faults.append(f"check_lints: {relative}: {file_name} ignores must be a list")
             continue
-        listed.update(
-            (file_name.replace("\\", "/"), str(code)) for code in codes
-        )
-    ruff = shutil.which("ruff")
-    if ruff is None:
-        return
+        listed.update((file_name.replace("\\", "/"), str(code)) for code in codes)
     py_files = sorted(
-        rel(root, path)
-        for path in iter_files(root, {".py"})
-        if rel(root, path).startswith(("tools/", "tests/"))
+        rel(root, file_path)
+        for file_path in iter_files(root, {".py"})
+        if rel(root, file_path).startswith(("tools/", "tests/"))
     )
     if not py_files:
         if listed:
             faults.append(f"check_lints: {relative}: ignores set but no Python files")
         return
-    command = [
-        ruff,
-        "check",
-        "--config",
-        "tools/lint/ruff.toml",
-        "--output-format",
-        "json",
-        *py_files,
-    ]
-    # The executable comes from PATH; arguments are fixed plus repository-relative paths.
-    completed = subprocess.run(
-        command, cwd=root, capture_output=True, text=True, check=False
-    )
-    if completed.returncode not in (0, 1):
-        faults.append(
-            f"check_lints: {relative}: ruff exited {completed.returncode}: "
-            f"{completed.stderr.strip()}"
-        )
-        return
-    try:
-        reported = json.loads(completed.stdout or "[]")
-    except json.JSONDecodeError as exc:
-        faults.append(f"check_lints: {relative}: ruff json is invalid ({exc})")
-        return
-    found = set()
-    for item in reported:
-        filename = Path(item["filename"])
-        if filename.is_absolute():
-            file_name = filename.resolve().relative_to(root).as_posix()
-        else:
-            file_name = filename.as_posix()
-        found.add((file_name, item["code"]))
-    if found != listed:
-        missing = sorted(found - listed)
-        extra = sorted(listed - found)
-        if missing:
-            sample = ", ".join(f"{file_name}:{code}" for file_name, code in missing[:8])
-            faults.append(f"check_lints: {relative}: unlisted ruff findings: {sample}")
-        if extra:
-            sample = ", ".join(f"{file_name}:{code}" for file_name, code in extra[:8])
-            faults.append(f"check_lints: {relative}: baseline lists absent findings: {sample}")
-
+    reported = _ruff_report(root, relative, py_files, faults)
+    found = {_ruff_finding(item, root) for item in reported}
+    _compare_ruff_findings(found, listed, relative, faults)
 
 def check(root: Path) -> tuple[list[str], int]:
     """Run R1 through R5. Return the faults and the baseline total."""
