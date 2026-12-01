@@ -26,6 +26,11 @@ use crate::{Error, Gate, Tableau};
 
 /// Applies one gate after the operation already stored in the tableau.
 ///
+/// # Usage
+///
+/// Use this for one gate; use [`crate::apply_circuit`] for a list checked before any changes.
+/// The tableau has `1..=16384` qubits. Gate indices are zero-based in `0..t.n()`;
+/// a two-qubit gate needs distinct indices (control first for `Gate::Cx`).
 /// The gate runs later than that operation (time order): the tableau of `C` becomes the tableau
 /// of `G C`. The call matches every variant of [`Gate`] and calls the function of
 /// [`crate::single`] or [`crate::two`].
@@ -35,20 +40,26 @@ use crate::{Error, Gate, Tableau};
 /// Returns [`Error::InvalidInput`] when a qubit index is not less than `t.n()`, or when the two
 /// qubits of `CX`, `CZ` or `SWAP` are equal. The tableau does not change.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::{Gate, Letter, Phase, Tableau};
+/// use ricemath_pauli::{apply_gate, Gate, Letter, Phase, Tableau};
 /// let mut bits = [0u64; 4];
 /// let mut signs = [0u64; 1];
 /// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::circuit::apply_gate(&mut t, Gate::H(0)).unwrap();
-/// ricemath_pauli::circuit::apply_gate(&mut t, Gate::S(0)).unwrap();
+/// apply_gate(&mut t, Gate::H(0)).unwrap();
+/// apply_gate(&mut t, Gate::S(0)).unwrap();
 /// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::Z));
 /// assert_eq!(t.row(0).unwrap().phase(), Phase::ONE);
 /// assert_eq!(t.row(1).unwrap().letter(0), Ok(Letter::Y));
 /// assert_eq!(t.row(1).unwrap().phase(), Phase::ONE);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::apply_circuit`] applies a list in time order.
+/// - [`crate::apply_h`] applies a Hadamard directly.
+/// - [`crate::compose()`] combines two tableaux.
 pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     gate: Gate,
@@ -68,6 +79,11 @@ pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
 
 /// Applies a gate list in time order after the operation already stored in the tableau.
 ///
+/// # Usage
+///
+/// Use this for a gate list; use [`crate::apply_gate`] for one gate or [`crate::compose()`]
+/// when both operations are already tableaux. The tableau has `1..=16384` qubits;
+/// indices are zero-based in `0..t.n()` and two-qubit gates need distinct indices.
 /// The first gate of `gates` runs first, so the tableau of `C` becomes the tableau of
 /// `g_last ... g_1 C`. An empty slice changes nothing. Every gate is checked with
 /// [`Gate::check`]`(t.n())` before any gate is applied, and the error is that of the first bad
@@ -78,19 +94,25 @@ pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// Returns [`Error::InvalidInput`] (name `"gate"`) when any index is not less than `t.n()`, or
 /// when the two qubits of a two-qubit gate are equal. The tableau does not change.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::{Gate, Letter, Phase, Tableau};
+/// use ricemath_pauli::{apply_circuit, Gate, Letter, Phase, Tableau};
 /// let mut bits = [0u64; 4];
 /// let mut signs = [0u64; 1];
 /// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::circuit::apply_circuit(&mut t, &[Gate::H(0), Gate::S(0)]).unwrap();
+/// apply_circuit(&mut t, &[Gate::H(0), Gate::S(0)]).unwrap();
 /// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::Z));
 /// assert_eq!(t.row(0).unwrap().phase(), Phase::ONE);
 /// assert_eq!(t.row(1).unwrap().letter(0), Ok(Letter::Y));
 /// assert_eq!(t.row(1).unwrap().phase(), Phase::ONE);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::apply_gate`] applies one gate.
+/// - [`crate::compose()`] combines two tableaux.
+/// - [`crate::synthesize`] produces a gate list from a tableau.
 pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     gates: &[Gate],
