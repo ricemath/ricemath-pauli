@@ -85,6 +85,7 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
                 Letter::I | Letter::X => {}
             }
         }
+        // Symplecticity makes this row nonzero; earlier qubits are already cleared.
         let p = (j..n)
             .find(|&k| self.letter(j, k) == Letter::X)
             .unwrap_or(j);
@@ -143,10 +144,10 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
     /// `gates[i] = e_(m - i).inverse()`, in place. Returns `m`.
     fn write_time_order(&mut self) -> usize {
         let m = self.m;
+        self.gates[..m].reverse();
         for gate in &mut self.gates[..m] {
             *gate = gate.inverse();
         }
-        self.gates[..m].reverse();
         m
     }
 }
