@@ -162,20 +162,32 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
 /// Step `j` of the elimination uses at most `5 (n - j)` gates, and the final sign fix at most
 /// `n`. The sum is `5 n (n + 1) / 2 + n = (5 n^2 + 7 n) / 2`.
 ///
+/// # Usage
+///
+/// Use to size the `gates` buffer of [`synthesize`].
+/// `n` is a number of qubits, 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+/// A common mistake: the value is an upper limit, not the number of gates written.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] (name `"n"`) when `n` is outside 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+/// [`Error::InvalidInput`] (name `"n"`) when `n` is not 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
 ///
-/// # Example
-///
-/// The tableau of H on 1 qubit has this bound.
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::Tableau;
-/// use ricemath_pauli::synthesis::synthesis_bound;
-/// let h = Tableau::new(1, &[0u64, 1, 1, 0][..], &[0u64][..]).unwrap();
-/// assert_eq!(synthesis_bound(h.n()), Ok(6));
+/// use ricemath_pauli::synthesis_bound;
+/// fn main() -> Result<(), ricemath_pauli::Error> {
+///     assert_eq!(synthesis_bound(1)?, 6);
+///     assert_eq!(synthesis_bound(2)?, 17);
+///     assert!(synthesis_bound(0).is_err());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`synthesize`]: writes the gate list that this bounds.
+/// - [`crate::tableau_bits_len`]: sizes the `bits` storage of `work`.
 pub fn synthesis_bound(n: usize) -> Result<usize, Error> {
     check_qubits(n)?;
     Ok(usize::midpoint(5 * n * n, 7 * n))
@@ -194,31 +206,47 @@ pub fn synthesis_bound(n: usize) -> Result<usize, Error> {
 /// Step `j` uses at most `5 (n - j)` gates and step (c) at most `n`, so
 /// `m <= (5 n^2 + 7 n) / 2`.
 ///
+/// # Usage
+///
+/// Use to turn a tableau into a gate list; to apply a list, use [`crate::apply_circuit`].
+/// `work` is scratch with `t.n()` qubits; `gates` needs [`synthesis_bound`]`(t.n())` entries.
+/// A common mistake: only `gates[..m]` is the result, where `m` is the returned count.
+/// The global phase is not kept, and the list is not guaranteed to be the shortest.
+///
 /// # Errors
 ///
 /// [`Error::SizeMismatch`] (name `"work"`) when `work.n() != t.n()`.
 /// [`Error::BufferTooSmall`] when `gates` has fewer than [`synthesis_bound`]`(t.n())` entries
 /// (`needed` is that bound, `found` is `gates.len()`).
 ///
-/// # Example
-///
-/// The tableau of H on 1 qubit is `+Z,+X`. One `H` rebuilds it, and `work` is left as `+X,+Z`.
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::synthesis::synthesize;
-/// use ricemath_pauli::{Gate, Letter, Phase, Tableau};
-/// let h = Tableau::new(1, &[0u64, 1, 1, 0][..], &[0u64][..]).unwrap();
-/// let mut bits = [0u64; 4];
-/// let mut signs = [0u64; 1];
-/// let mut work = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
-/// let mut gates = [Gate::X(0); 6];
-/// let m = synthesize(&h, &mut work, &mut gates[..]).unwrap();
-/// assert_eq!((m, &gates[..m]), (1, &[Gate::H(0)][..]));
-/// assert_eq!(work.row(0).unwrap().letter(0), Ok(Letter::X));
-/// assert_eq!(work.row(0).unwrap().phase(), Phase::ONE);
-/// assert_eq!(work.row(1).unwrap().letter(0), Ok(Letter::Z));
-/// assert_eq!(work.row(1).unwrap().phase(), Phase::ONE);
+/// use ricemath_pauli::{synthesize, Gate, Letter, Phase, Tableau};
+/// fn main() -> Result<(), ricemath_pauli::Error> {
+///     // The tableau of H on 1 qubit is `+Z,+X`.
+///     let h = Tableau::new(1, &[0u64, 1, 1, 0][..], &[0u64][..])?;
+///     let mut bits = [0u64; 4];
+///     let mut signs = [0u64; 1];
+///     let mut work = Tableau::identity(1, &mut bits[..], &mut signs[..])?;
+///     let mut gates = [Gate::X(0); 6];
+///     let m = synthesize(&h, &mut work, &mut gates[..])?;
+///     assert_eq!((m, &gates[..m]), (1, &[Gate::H(0)][..]));
+///     // `work` is left as the identity, `+X,+Z`.
+///     assert_eq!(work.row(0)?.letter(0)?, Letter::X);
+///     assert_eq!(work.row(0)?.phase(), Phase::ONE);
+///     assert_eq!(work.row(1)?.letter(0)?, Letter::Z);
+///     assert_eq!(work.row(1)?.phase(), Phase::ONE);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`synthesis_bound`]: the buffer size to give.
+/// - [`crate::apply_circuit`]: the reverse direction, gate list to tableau.
+/// - [`crate::inverse()`]: the inverse as a tableau, not as gates.
+/// - [`crate::circuit::cancel_inverse_pairs`]: removes inverse pairs from a gate list.
 pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &Tableau<A>,
     work: &mut Tableau<S>,

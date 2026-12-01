@@ -78,21 +78,37 @@ fn update<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = H` on `q`.
 ///
+/// # Usage
+///
+/// Use to swap the X and Z bases on one qubit.
+/// It appends the gate after the operation of `t` (`G C`, not `C G`).
+/// `q` is a zero-based qubit index, `0..t.n()` (no units).
+/// A common mistake: H is not a square root of a Pauli gate.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+/// [`Error::InvalidInput`] when `q >= t.n()`; the tableau does not change.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::{Letter, Phase, Tableau};
-/// let mut bits = [0u64; 4];
-/// let mut signs = [0u64; 1];
-/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::single::apply_h(&mut t, 0).unwrap();
-/// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::Z));
-/// assert_eq!(t.row(0).unwrap().phase(), Phase::ONE);
+/// use ricemath_pauli::{apply_h, Letter, Phase, Tableau};
+/// fn main() -> Result<(), ricemath_pauli::Error> {
+///     let mut bits = [0u64; 4];
+///     let mut signs = [0u64; 1];
+///     let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..])?;
+///     apply_h(&mut t, 0)?;
+///     assert_eq!(t.row(0)?.letter(0)?, Letter::Z);
+///     assert_eq!(t.row(0)?.phase(), Phase::ONE);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`apply_s`]: maps `X` to `Y` and keeps `Z`.
+/// - [`crate::apply_cx`]: the two-qubit controlled-X gate.
+/// - [`crate::apply_gate`]: the same gate chosen by a [`crate::Gate`] value.
 pub fn apply_h<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
     update(t, q, |a, b| (b, a, a & b))
 }
@@ -101,21 +117,37 @@ pub fn apply_h<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = S` on `q`.
 ///
+/// # Usage
+///
+/// Use for the phase gate; use [`apply_s_dag`] for its inverse.
+/// It appends the gate after the operation of `t` (`G C`, not `C G`).
+/// `q` is a zero-based qubit index, `0..t.n()` (no units).
+/// A common mistake: S is not its own inverse (`S S = Z`).
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+/// [`Error::InvalidInput`] when `q >= t.n()`; the tableau does not change.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::{Letter, Phase, Tableau};
-/// let mut bits = [0u64; 4];
-/// let mut signs = [0u64; 1];
-/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::single::apply_s(&mut t, 0).unwrap();
-/// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::Y));
-/// assert_eq!(t.row(0).unwrap().phase(), Phase::ONE);
+/// use ricemath_pauli::{apply_s, Letter, Phase, Tableau};
+/// fn main() -> Result<(), ricemath_pauli::Error> {
+///     let mut bits = [0u64; 4];
+///     let mut signs = [0u64; 1];
+///     let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..])?;
+///     apply_s(&mut t, 0)?;
+///     assert_eq!(t.row(0)?.letter(0)?, Letter::Y);
+///     assert_eq!(t.row(0)?.phase(), Phase::ONE);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`apply_s_dag`]: the inverse.
+/// - [`apply_z`]: equals S applied two times.
+/// - [`crate::apply_gate`]: the same gate chosen by a [`crate::Gate`] value.
 pub fn apply_s<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
     update(t, q, |a, b| (a, b ^ a, a & b))
 }
@@ -124,21 +156,37 @@ pub fn apply_s<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = S^dagger` on `q`.
 ///
+/// # Usage
+///
+/// Use to undo [`apply_s`].
+/// It appends the gate after the operation of `t` (`G C`, not `C G`).
+/// `q` is a zero-based qubit index, `0..t.n()` (no units).
+/// A common mistake: `X` maps to `-Y` here, but to `+Y` under S.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+/// [`Error::InvalidInput`] when `q >= t.n()`; the tableau does not change.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::{Letter, Phase, Tableau};
-/// let mut bits = [0u64; 4];
-/// let mut signs = [0u64; 1];
-/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::single::apply_s_dag(&mut t, 0).unwrap();
-/// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::Y));
-/// assert_eq!(t.row(0).unwrap().phase(), Phase::MINUS_ONE);
+/// use ricemath_pauli::{apply_s_dag, Letter, Phase, Tableau};
+/// fn main() -> Result<(), ricemath_pauli::Error> {
+///     let mut bits = [0u64; 4];
+///     let mut signs = [0u64; 1];
+///     let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..])?;
+///     apply_s_dag(&mut t, 0)?;
+///     assert_eq!(t.row(0)?.letter(0)?, Letter::Y);
+///     assert_eq!(t.row(0)?.phase(), Phase::MINUS_ONE);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`apply_s`]: the inverse.
+/// - [`apply_z`]: equals this gate applied two times.
+/// - [`crate::apply_gate`]: the same gate chosen by a [`crate::Gate`] value.
 pub fn apply_s_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     q: usize,
@@ -150,21 +198,37 @@ pub fn apply_s_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = X` on `q`.
 ///
+/// # Usage
+///
+/// Use for a Pauli X; it changes signs only, never letters.
+/// It appends the gate after the operation of `t` (`G C`, not `C G`).
+/// `q` is a zero-based qubit index, `0..t.n()` (no units).
+/// A common mistake: the sign changes on the `Z` image (row `n + q`), not on `X`.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+/// [`Error::InvalidInput`] when `q >= t.n()`; the tableau does not change.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::{Letter, Phase, Tableau};
-/// let mut bits = [0u64; 4];
-/// let mut signs = [0u64; 1];
-/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::single::apply_x(&mut t, 0).unwrap();
-/// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::X));
-/// assert_eq!(t.row(0).unwrap().phase(), Phase::ONE);
+/// use ricemath_pauli::{apply_x, Letter, Phase, Tableau};
+/// fn main() -> Result<(), ricemath_pauli::Error> {
+///     let mut bits = [0u64; 4];
+///     let mut signs = [0u64; 1];
+///     let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..])?;
+///     apply_x(&mut t, 0)?;
+///     assert_eq!(t.row(1)?.letter(0)?, Letter::Z);
+///     assert_eq!(t.row(1)?.phase(), Phase::MINUS_ONE);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`apply_y`]: flips the signs of both the `X` and `Z` images.
+/// - [`apply_z`]: flips the sign of the `X` image.
+/// - [`crate::apply_gate`]: the same gate chosen by a [`crate::Gate`] value.
 pub fn apply_x<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
     update(t, q, |a, b| (a, b, b))
 }
@@ -173,21 +237,37 @@ pub fn apply_x<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = Y` on `q`.
 ///
+/// # Usage
+///
+/// Use for a Pauli Y; it changes signs only, never letters.
+/// It appends the gate after the operation of `t` (`G C`, not `C G`).
+/// `q` is a zero-based qubit index, `0..t.n()` (no units).
+/// A common mistake: a tableau drops the global phase, so `Y` and `X Z` look the same.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+/// [`Error::InvalidInput`] when `q >= t.n()`; the tableau does not change.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::{Letter, Phase, Tableau};
-/// let mut bits = [0u64; 4];
-/// let mut signs = [0u64; 1];
-/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::single::apply_y(&mut t, 0).unwrap();
-/// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::X));
-/// assert_eq!(t.row(0).unwrap().phase(), Phase::MINUS_ONE);
+/// use ricemath_pauli::{apply_y, Letter, Phase, Tableau};
+/// fn main() -> Result<(), ricemath_pauli::Error> {
+///     let mut bits = [0u64; 4];
+///     let mut signs = [0u64; 1];
+///     let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..])?;
+///     apply_y(&mut t, 0)?;
+///     assert_eq!(t.row(0)?.letter(0)?, Letter::X);
+///     assert_eq!(t.row(0)?.phase(), Phase::MINUS_ONE);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`apply_x`]: flips the sign of the `Z` image only.
+/// - [`apply_z`]: flips the sign of the `X` image only.
+/// - [`crate::apply_gate`]: the same gate chosen by a [`crate::Gate`] value.
 pub fn apply_y<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
     update(t, q, |a, b| (a, b, a ^ b))
 }
@@ -196,21 +276,37 @@ pub fn apply_y<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = Z` on `q`.
 ///
+/// # Usage
+///
+/// Use for a Pauli Z; it changes signs only, never letters.
+/// It appends the gate after the operation of `t` (`G C`, not `C G`).
+/// `q` is a zero-based qubit index, `0..t.n()` (no units).
+/// A common mistake: the sign changes on the `X` image (row `q`), not on `Z`.
+///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+/// [`Error::InvalidInput`] when `q >= t.n()`; the tableau does not change.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::{Letter, Phase, Tableau};
-/// let mut bits = [0u64; 4];
-/// let mut signs = [0u64; 1];
-/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::single::apply_z(&mut t, 0).unwrap();
-/// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::X));
-/// assert_eq!(t.row(0).unwrap().phase(), Phase::MINUS_ONE);
+/// use ricemath_pauli::{apply_z, Letter, Phase, Tableau};
+/// fn main() -> Result<(), ricemath_pauli::Error> {
+///     let mut bits = [0u64; 4];
+///     let mut signs = [0u64; 1];
+///     let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..])?;
+///     apply_z(&mut t, 0)?;
+///     assert_eq!(t.row(0)?.letter(0)?, Letter::X);
+///     assert_eq!(t.row(0)?.phase(), Phase::MINUS_ONE);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`apply_x`]: flips the sign of the `Z` image only.
+/// - [`apply_s`]: a square root of `Z`.
+/// - [`crate::apply_gate`]: the same gate chosen by a [`crate::Gate`] value.
 pub fn apply_z<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
     update(t, q, |a, b| (a, b, a))
 }
