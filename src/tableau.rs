@@ -26,9 +26,32 @@ use crate::phase::Phase;
 
 /// The number of words of the `bits` storage of a tableau of `n` qubits: `4 n words(n)`.
 ///
+/// # Usage
+///
+/// Use to size the `bits` storage; use [`tableau_signs_len`] for `signs`.
+/// `n` is a number of qubits, 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+/// A common mistake: the result counts `u64` words, not bits or bytes.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] when `n` is not 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+/// [`Error::InvalidInput`] (name `"n"`) when `n` is not 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::tableau_bits_len;
+/// fn main() -> Result<(), ricemath_pauli::Error> {
+///     assert_eq!(tableau_bits_len(1)?, 4);
+///     assert_eq!(tableau_bits_len(65)?, 520);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// - [`tableau_signs_len`]: the size of the `signs` storage.
+/// - [`Tableau::identity`]: takes storage of these sizes.
+/// - [`crate::words`]: the words of one bit vector of `n` qubits.
 pub fn tableau_bits_len(n: usize) -> Result<usize, Error> {
     check_qubits(n)?;
     Ok(4 * n * words(n))
@@ -36,9 +59,32 @@ pub fn tableau_bits_len(n: usize) -> Result<usize, Error> {
 
 /// The number of words of the `signs` storage of a tableau of `n` qubits: `words(2 n)`.
 ///
+/// # Usage
+///
+/// Use to size the `signs` storage; use [`tableau_bits_len`] for `bits`.
+/// `n` is a number of qubits, 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+/// A common mistake: there is one sign bit for each of the `2 n` rows, not for each qubit.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] when `n` is not 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+/// [`Error::InvalidInput`] (name `"n"`) when `n` is not 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::tableau_signs_len;
+/// fn main() -> Result<(), ricemath_pauli::Error> {
+///     assert_eq!(tableau_signs_len(1)?, 1);
+///     assert_eq!(tableau_signs_len(65)?, 3);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// - [`tableau_bits_len`]: the size of the `bits` storage.
+/// - [`Tableau::identity`]: takes storage of these sizes.
+/// - [`crate::words`]: the words of one bit vector.
 pub fn tableau_signs_len(n: usize) -> Result<usize, Error> {
     check_qubits(n)?;
     Ok(words(2 * n))
@@ -71,17 +117,35 @@ fn check_storage(n: usize, bits: &[u64], signs: Option<&[u64]>) -> Result<(), Er
 ///
 /// Cost: `(2n)^2 / 2` inner products of `2 words(n)` words.
 ///
-/// ```
-/// use ricemath_pauli::is_symplectic;
-/// assert_eq!(is_symplectic(1, &[1, 0, 0, 1]), Ok(true)); // X, Z
-/// assert_eq!(is_symplectic(1, &[1, 0, 1, 0]), Ok(false)); // X, X
-/// ```
+/// # Usage
+///
+/// Use to test raw rows; [`Tableau::new`] already runs this check.
+/// `n` is a number of qubits, 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+/// `bits` has [`tableau_bits_len`]`(n)` words: `2 n` rows, x words then z words.
+/// A common mistake: rows that are not symplectic give `Ok(false)`, not an error.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `n` is not 1 to [`MAX_QUBITS`](crate::MAX_QUBITS) or a bit at or
 /// above `n` is set; [`Error::SizeMismatch`] when `bits` does not have
 /// [`tableau_bits_len`]`(n)` words.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::is_symplectic;
+/// fn main() -> Result<(), ricemath_pauli::Error> {
+///     assert!(is_symplectic(1, &[1, 0, 0, 1])?); // X, Z
+///     assert!(!is_symplectic(1, &[1, 0, 1, 0])?); // X, X
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// - [`Tableau::new`]: checks the rows and builds a tableau.
+/// - [`crate::symplectic_inner_product`]: the product of one pair of Pauli strings.
+/// - [`tableau_bits_len`]: the length `bits` must have.
 pub fn is_symplectic(n: usize, bits: &[u64]) -> Result<bool, Error> {
     check_qubits(n)?;
     check_storage(n, bits, None)?;
@@ -118,11 +182,36 @@ pub struct Tableau<S> {
 impl<S: AsRef<[u64]>> Tableau<S> {
     /// A tableau from its storage.
     ///
+    /// # Usage
+    ///
+    /// Use for rows you already have; use [`Tableau::identity`] to start from the identity.
+    /// `n` is a number of qubits, 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+    /// `bits` and `signs` have [`tableau_bits_len`] and [`tableau_signs_len`] words.
+    /// A common mistake: bits at or above `n` (rows) or `2 n` (`signs`) must be 0.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] when `n` is not 1 to [`MAX_QUBITS`](crate::MAX_QUBITS) or a bit
     /// at or above `n` (a row) or `2n` (`signs`) is set; [`Error::SizeMismatch`] for a storage
     /// length; [`Error::NotSymplectic`] when the rows are not symplectic ([`is_symplectic`]).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::Tableau;
+    /// fn main() -> Result<(), ricemath_pauli::Error> {
+    ///     // The tableau of H on 1 qubit: rows `+Z`, `+X`.
+    ///     let t = Tableau::new(1, &[0u64, 1, 1, 0][..], &[0u64][..])?;
+    ///     assert_eq!(t.n(), 1);
+    ///     Ok(())
+    /// }
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Tableau::identity`]: writes the identity over the storage.
+    /// - [`is_symplectic`]: the row check alone.
+    /// - [`crate::parse_tableau`]: builds a tableau from text.
     pub fn new(n: usize, bits: S, signs: S) -> Result<Self, Error> {
         check_qubits(n)?;
         check_storage(n, bits.as_ref(), Some(signs.as_ref()))?;
@@ -133,18 +222,74 @@ impl<S: AsRef<[u64]>> Tableau<S> {
     }
 
     /// The number of qubits.
+    ///
+    /// # Usage
+    ///
+    /// Use to size buffers that match this tableau.
+    /// A common mistake: there are `2 n` rows, not `n`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::Tableau;
+    /// let t = Tableau::new(1, &[0u64, 1, 1, 0][..], &[0u64][..]).unwrap(); // H
+    /// assert_eq!(t.n(), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Tableau::row`]: one of the `2 n` rows.
+    /// - [`tableau_bits_len`]: the `bits` length for this `n`.
     #[must_use]
     pub fn n(&self) -> usize {
         self.n
     }
 
     /// The `bits` storage.
+    ///
+    /// # Usage
+    ///
+    /// Use for the raw row words; use [`Tableau::row`] to read one row as a Pauli string.
+    /// A common mistake: row `r` starts at word `2 W r` with `W = words(n)`; signs are not here.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::Tableau;
+    /// let t = Tableau::new(1, &[0u64, 1, 1, 0][..], &[0u64][..]).unwrap(); // H
+    /// assert_eq!(t.bits(), &[0, 1, 1, 0][..]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Tableau::signs`]: the sign bits.
+    /// - [`Tableau::row`]: one row with its phase.
+    /// - [`tableau_bits_len`]: the length of this slice.
     #[must_use]
     pub fn bits(&self) -> &[u64] {
         self.bits.as_ref()
     }
 
     /// The `signs` storage.
+    ///
+    /// # Usage
+    ///
+    /// Use for the raw sign words; use [`Tableau::row`] to read the sign as a phase.
+    /// A common mistake: bit `r % 64` of word `r / 64` is row `r`, and 1 means `-1`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::Tableau;
+    /// let t = Tableau::new(1, &[0u64, 1, 1, 0][..], &[0u64][..]).unwrap(); // H
+    /// assert_eq!(t.signs(), &[0][..]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Tableau::bits`]: the row words.
+    /// - [`Tableau::row`]: one row with its phase.
+    /// - [`tableau_signs_len`]: the length of this slice.
     #[must_use]
     pub fn signs(&self) -> &[u64] {
         self.signs.as_ref()
@@ -153,9 +298,34 @@ impl<S: AsRef<[u64]>> Tableau<S> {
     /// Row `r` as a Pauli string with phase `+1` or `-1`: the image of `X_r` for `r < n`, of
     /// `Z_(r - n)` for `n <= r < 2n`.
     ///
+    /// # Usage
+    ///
+    /// Use to read one image; use [`Tableau::bits`] for the raw words.
+    /// `r` is a zero-based row, `0..2 n`: the image of `X_r`, or of `Z_(r - n)` when `r >= n`.
+    /// A common mistake: row `q` is the image of `X_q`, not of `Z_q` (that is row `n + q`).
+    ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] when `r >= 2n`.
+    /// [`Error::InvalidInput`] (name `"r"`) when `r >= 2n`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::{Letter, Phase, Tableau};
+    /// fn main() -> Result<(), ricemath_pauli::Error> {
+    ///     let t = Tableau::new(1, &[0u64, 1, 1, 0][..], &[0u64][..])?; // H
+    ///     assert_eq!(t.row(0)?.letter(0)?, Letter::Z);
+    ///     assert_eq!(t.row(0)?.phase(), Phase::ONE);
+    ///     assert!(t.row(2).is_err());
+    ///     Ok(())
+    /// }
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Tableau::bits`]: all rows as words.
+    /// - [`crate::conjugate`]: the image of any Pauli string.
+    /// - [`crate::write_tableau`]: all rows as text.
     pub fn row(&self, r: usize) -> Result<Pauli<&[u64]>, Error> {
         check_qubit("r", r, 2 * self.n)?;
         let w = words(self.n);
@@ -169,6 +339,25 @@ impl<S: AsRef<[u64]>> Tableau<S> {
     }
 
     /// The same tableau on borrowed storage.
+    ///
+    /// # Usage
+    ///
+    /// Use to pass this tableau on borrowed `&[u64]` storage without a copy of the words.
+    /// A common mistake: a view is read-only, so no gate can be applied to it.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::Tableau;
+    /// let t = Tableau::new(1, &[0u64, 1, 1, 0][..], &[0u64][..]).unwrap(); // H
+    /// let v = t.view();
+    /// assert_eq!((v.n(), v.bits()), (t.n(), t.bits()));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Tableau::bits`]: only the row words.
+    /// - [`Tableau::signs`]: only the sign words.
     #[must_use]
     pub fn view(&self) -> Tableau<&[u64]> {
         Tableau {
@@ -187,10 +376,36 @@ impl<S: AsRef<[u64]>> Tableau<S> {
 impl<S: AsRef<[u64]> + AsMut<[u64]>> Tableau<S> {
     /// The identity tableau of `n` qubits (rows `+X_j`, then `+Z_j`), written over the storage.
     ///
+    /// # Usage
+    ///
+    /// Use to start a circuit; use [`Tableau::new`] to keep rows already in the storage.
+    /// `n` is a number of qubits, 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+    /// `bits` and `signs` have [`tableau_bits_len`] and [`tableau_signs_len`] words.
+    /// A common mistake: the old content of the storage is overwritten.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] when `n` is not 1 to [`MAX_QUBITS`](crate::MAX_QUBITS);
     /// [`Error::SizeMismatch`] for a storage length.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::Tableau;
+    /// fn main() -> Result<(), ricemath_pauli::Error> {
+    ///     let mut bits = [0u64; 4];
+    ///     let mut signs = [0u64; 1];
+    ///     let t = Tableau::identity(1, &mut bits[..], &mut signs[..])?;
+    ///     assert_eq!(t.bits(), &[1, 0, 0, 1][..]); // +X, +Z
+    ///     Ok(())
+    /// }
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Tableau::new`]: checks and keeps existing rows.
+    /// - [`crate::apply_circuit`]: applies gates to this start.
+    /// - [`tableau_bits_len`]: sizes the storage.
     pub fn identity(n: usize, bits: S, signs: S) -> Result<Self, Error> {
         check_qubits(n)?;
         check_size("bits", tableau_bits_len(n)?, bits.as_ref().len())?;
