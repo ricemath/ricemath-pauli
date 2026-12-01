@@ -87,22 +87,17 @@ line-length = 100
 
 [lint]
 select = ["ALL"]
-ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "
-          "PLR2004", "CPY001", "INP001", "S101", "T201"]
+ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]
 """
 
 CLANG_TIDY = (
     "Checks: "
-    + "'-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,rea"
-    + 'dability-*,-bugprone-easily-swappable-parameters,-readability-identifi'
-    + 'er-length,-readability-magic-numbers,-readability-math-missing-parenth'
-    + 'eses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyz'
-    + "er-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'"
-    + "\nWarningsAsErrors: '*'\n"
-    + "HeaderFilterRegex: 'capi/'\n"
-    + "CheckOptions:\n"
-    + "  readability-function-cognitive-complexity.Threshold: 20\n"
-    + "  readability-function-size.LineThreshold: 80\n"
+    "'-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\n"
+    "WarningsAsErrors: '*'\n"
+    "HeaderFilterRegex: 'capi/'\n"
+    "CheckOptions:\n"
+    "  readability-function-cognitive-complexity.Threshold: 20\n"
+    "  readability-function-size.LineThreshold: 80\n"
 )
 
 CARGO_CONFIG = """\
