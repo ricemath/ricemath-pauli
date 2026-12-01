@@ -18,6 +18,7 @@ tests/pauli.rs 3
 tests/random.rs 3
 tests/replay_guard.rs 3
 tests/single.rs 3
+tests/sqrt_gates.rs 3
 tests/synthesis.rs 3
 tests/tableau.rs 3
 tests/tableau_text.rs 3

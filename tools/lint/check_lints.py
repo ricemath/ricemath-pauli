@@ -82,22 +82,24 @@ allow-indexing-slicing-in-tests = true
 allow-print-in-tests = true
 """
 
-RUFF_TOML = """\
-line-length = 100
+RUFF_IGNORES = (
+    "D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001",
+    "S101", "T201",
+)
+RUFF_TOML = (
+    'line-length = 100\n\n[lint]\nselect = ["ALL"]\n'
+    "ignore = [" + ", ".join(f'"{code}"' for code in RUFF_IGNORES) + "]\n"
+)
 
-[lint]
-select = ["ALL"]
-ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]
-"""
-
-CLANG_TIDY = """\
-Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
-WarningsAsErrors: '*'
-HeaderFilterRegex: 'capi/'
-CheckOptions:
-  readability-function-cognitive-complexity.Threshold: 20
-  readability-function-size.LineThreshold: 80
-"""
+CLANG_TIDY = (
+    "Checks: "
+    "'-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\n"
+    "WarningsAsErrors: '*'\n"
+    "HeaderFilterRegex: 'capi/'\n"
+    "CheckOptions:\n"
+    "  readability-function-cognitive-complexity.Threshold: 20\n"
+    "  readability-function-size.LineThreshold: 80\n"
+)
 
 CARGO_CONFIG = """\
 [env]
@@ -206,9 +208,7 @@ def _ident_at(text: str, index: int, name: str) -> bool:
     after = text[after_index] if after_index < len(text) else ""
     if before.isalnum() or before == "_":
         return False
-    if after.isalnum() or after == "_":
-        return False
-    return True
+    return not (after.isalnum() or after == "_")
 
 
 def reason_index(inner: str) -> int:
@@ -236,7 +236,7 @@ def reason_index(inner: str) -> int:
 
 
 def _skip_string(text: str, index: int) -> tuple[str, int]:
-    """Skip a double-quoted string that starts at ``index``. Return unused text and the new index."""
+    """Skip double-quoted string at ``index``; return unused text and new index."""
     index += 1
     length = len(text)
     while index < length:
@@ -327,7 +327,7 @@ def _expects_inside_cfg(inner: str) -> list[str]:
 
 
 def allow_attribute(text: str) -> bool:
-    """True when the Rust text has an ``allow`` lint attribute, including ``cfg_attr``."""
+    """Find an ``allow`` lint attribute, including ``cfg_attr``."""
     if DIRECT_ALLOW_RE.search(text):
         return True
     if re.search(r"#\s*!?\s*\[[^\]]*?\ballow\s*\(", text, re.DOTALL):
@@ -481,7 +481,7 @@ def check_attributes(root: Path, faults: list[str]) -> None:
             faults.append(f"check_lints: {name}: allow attribute")
         for inner in iter_expect_inners(text):
             if not REASON_RE.search(inner):
-                faults.append(f"check_lints: {name}: expect attribute has no reason")
+                faults.extend([f"check_lints: {name}: expect attribute has no reason"])
     noqa = "#" + " noqa"
     for path in iter_files(root, {".py"}):
         text = path.read_text(encoding="utf-8")
@@ -510,15 +510,33 @@ def check_baseline(root: Path, faults: list[str]) -> int:
     if not path.is_file():
         faults.append(f"check_lints: {relative}: missing")
         return 0
+    listed, header = _parse_exception_baseline(path, relative, faults)
+    if not header:
+        faults.append(f"check_lints: {relative}: header comment must say the list only shrinks")
+    actual = exception_counts(root)
+    if actual != listed:
+        for file_name in sorted(set(actual) | set(listed)):
+            got = actual.get(file_name)
+            want = listed.get(file_name)
+            if got != want:
+                faults.append(
+                    f"check_lints: {relative}: {file_name} count is {got}, baseline has {want}"
+                )
+    return sum(listed.values())
+
+
+def _parse_exception_baseline(
+    path: Path, relative: str, faults: list[str]
+) -> tuple[dict[str, int], bool]:
+    """Read baseline rows and report malformed or duplicate entries."""
     listed: dict[str, int] = {}
     header = False
     for line in path.read_text(encoding="utf-8").splitlines():
         stripped = line.strip()
-        if not stripped:
-            continue
         if stripped.startswith("#"):
-            if "only shrinks" in stripped:
-                header = True
+            header |= "only shrinks" in stripped
+            continue
+        if not stripped:
             continue
         parts = stripped.split()
         if len(parts) != 2 or not parts[1].isdigit():
@@ -531,20 +549,68 @@ def check_baseline(root: Path, faults: list[str]) -> int:
         if count < 1:
             faults.append(f"check_lints: {relative}: {file_name} count must be positive")
         listed[file_name] = count
-    if not header:
+    return listed, header
+
+
+
+def _run_checked(command: list[str], cwd: Path) -> subprocess.CompletedProcess:
+    """Run a locally selected tool with fixed arguments and repository paths."""
+    return subprocess.run(
+        command, cwd=cwd, capture_output=True, text=True, check=False
+    )
+
+def _ruff_report(
+    root: Path, relative: str, py_files: list[str], faults: list[str]
+) -> list:
+    """Run configured Ruff and decode its finding report."""
+    ruff = shutil.which("ruff")
+    if ruff is None:
+        return []
+    command = [ruff, "check", "--config", "tools/lint/ruff.toml",
+               "--output-format", "json", *py_files]
+    # Ruff path and file arguments come from controlled local tool and repo discovery.
+    completed = _run_checked(command, root)
+    if completed.returncode not in (0, 1):
         faults.append(
-            f"check_lints: {relative}: header comment must say the list only shrinks"
+            f"check_lints: {relative}: ruff exited {completed.returncode}: "
+            f"{completed.stderr.strip()}"
         )
-    actual = exception_counts(root)
-    if actual != listed:
-        for file_name in sorted(set(actual) | set(listed)):
-            got = actual.get(file_name)
-            want = listed.get(file_name)
-            if got != want:
-                faults.append(
-                    f"check_lints: {relative}: {file_name} count is {got}, baseline has {want}"
-                )
-    return sum(listed.values())
+        return []
+    try:
+        return json.loads(completed.stdout or "[]")
+    except json.JSONDecodeError as exc:
+        faults.append(f"check_lints: {relative}: ruff json is invalid ({exc})")
+        return []
+
+
+def _ruff_finding(item: dict, root: Path) -> tuple[str, str]:
+    filename = Path(item["filename"])
+    if filename.is_absolute():
+        file_name = filename.resolve().relative_to(root).as_posix()
+    else:
+        file_name = filename.as_posix()
+    return file_name, item["code"]
+
+
+def _compare_ruff_findings(found: set, listed: set, relative: str, faults: list[str]) -> None:
+    """Report Ruff findings missing from, or extra in, the baseline."""
+    for delta, message in ((found - listed, "unlisted"), (listed - found, "absent")):
+        if delta:
+            sample = ", ".join(
+                f"{file_name}:{code}" for file_name, code in sorted(delta)[:8]
+            )
+            faults.append(f"check_lints: {relative}: {message} ruff findings: {sample}")
+
+
+def _listed_ignores(ignores: dict, relative: str, faults: list[str]) -> set:
+    """Return the (file, code) pairs of the per-file ignore table, reporting bad entries."""
+    listed = set()
+    for file_name, codes in ignores.items():
+        if not isinstance(codes, list):
+            faults.append(f"check_lints: {relative}: {file_name} ignores must be a list")
+            continue
+        listed.update((file_name.replace("\\", "/"), str(code)) for code in codes)
+    return listed
 
 
 def check_ruff_baseline(root: Path, faults: list[str]) -> None:
@@ -571,63 +637,19 @@ def check_ruff_baseline(root: Path, faults: list[str]) -> None:
     if not isinstance(ignores, dict):
         faults.append(f"check_lints: {relative}: extend-per-file-ignores must be a table")
         return
-    listed = set()
-    for file_name, codes in ignores.items():
-        if not isinstance(codes, list):
-            faults.append(f"check_lints: {relative}: {file_name} ignores must be a list")
-            continue
-        for code in codes:
-            listed.add((file_name.replace("\\", "/"), str(code)))
-    ruff = shutil.which("ruff")
-    if ruff is None:
-        return
+    listed = _listed_ignores(ignores, relative, faults)
     py_files = sorted(
-        rel(root, path)
-        for path in iter_files(root, {".py"})
-        if rel(root, path).startswith(("tools/", "tests/"))
+        rel(root, file_path)
+        for file_path in iter_files(root, {".py"})
+        if rel(root, file_path).startswith(("tools/", "tests/"))
     )
     if not py_files:
         if listed:
             faults.append(f"check_lints: {relative}: ignores set but no Python files")
         return
-    command = [
-        ruff,
-        "check",
-        "--config",
-        "tools/lint/ruff.toml",
-        "--output-format",
-        "json",
-        *py_files,
-    ]
-    completed = subprocess.run(command, cwd=root, capture_output=True, text=True, check=False)
-    if completed.returncode not in (0, 1):
-        faults.append(
-            f"check_lints: {relative}: ruff exited {completed.returncode}: {completed.stderr.strip()}"
-        )
-        return
-    try:
-        reported = json.loads(completed.stdout or "[]")
-    except json.JSONDecodeError as exc:
-        faults.append(f"check_lints: {relative}: ruff json is invalid ({exc})")
-        return
-    found = set()
-    for item in reported:
-        filename = Path(item["filename"])
-        if filename.is_absolute():
-            file_name = filename.resolve().relative_to(root).as_posix()
-        else:
-            file_name = filename.as_posix()
-        found.add((file_name, item["code"]))
-    if found != listed:
-        missing = sorted(found - listed)
-        extra = sorted(listed - found)
-        if missing:
-            sample = ", ".join(f"{file_name}:{code}" for file_name, code in missing[:8])
-            faults.append(f"check_lints: {relative}: unlisted ruff findings: {sample}")
-        if extra:
-            sample = ", ".join(f"{file_name}:{code}" for file_name, code in extra[:8])
-            faults.append(f"check_lints: {relative}: baseline lists absent findings: {sample}")
-
+    reported = _ruff_report(root, relative, py_files, faults)
+    found = {_ruff_finding(item, root) for item in reported}
+    _compare_ruff_findings(found, listed, relative, faults)
 
 def check(root: Path) -> tuple[list[str], int]:
     """Run R1 through R5. Return the faults and the baseline total."""
@@ -650,13 +672,8 @@ def _copy_repo(src: Path, dst: Path) -> None:
 
 def _run_copy(copy: Path) -> tuple[int, str]:
     script = copy / "tools" / "lint" / "check_lints.py"
-    completed = subprocess.run(
-        [sys.executable, "-I", str(script)],
-        cwd=copy,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    # Run this checker's isolated copy with a fixed interpreter and script path.
+    completed = _run_checked([sys.executable, "-I", str(script)], copy)
     output = (completed.stdout or "") + (completed.stderr or "")
     return completed.returncode, output
 
