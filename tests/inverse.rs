@@ -3,8 +3,8 @@
 mod common;
 
 use common::{OwnedTableau, Table, tableau_text};
-use ricemath_pauli::inverse::inverse;
 use ricemath_pauli::Error;
+use ricemath_pauli::inverse::inverse;
 
 /// The text of `inverse(t)`.
 fn inverted(t: &OwnedTableau) -> String {
@@ -16,7 +16,7 @@ fn inverted(t: &OwnedTableau) -> String {
 
 #[test]
 fn inverse_replays() {
-    let r = replay("ops.tsv", function("inverse"), "o", |r| {
+    let r = common::replay("ops.tsv", common::function("inverse"), "o", |r| {
         let a = r.tableau("a");
         let mut out = common::OwnedTableau::identity(a.n);
         let mut v = out.view_mut()?;
