@@ -2,13 +2,18 @@
 #[path = "../tests/common/mod.rs"]
 mod common;
 
-use common::{OwnedPauli, OwnedTableau, Report, Row, Table, all, function, pauli_text, replay, tableau_text};
+use common::{
+    OwnedPauli, OwnedTableau, Report, Row, Table, all, function, pauli_text, replay, tableau_text,
+};
 use ricemath_pauli::*;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write;
 
 fn entry(name: &str, fixture: &str, r: Report, extra: &str) -> String {
-    format!("{{\"name\":\"{name}\",\"fixture\":\"{fixture}\",\"rows\":{},\"error_rows\":{}{extra}}}", r.rows, r.error_rows)
+    format!(
+        "{{\"name\":\"{name}\",\"fixture\":\"{fixture}\",\"rows\":{},\"error_rows\":{}{extra}}}",
+        r.rows, r.error_rows
+    )
 }
 
 fn splitmix(mut s: u64) -> impl FnMut() -> u64 {
@@ -26,7 +31,9 @@ fn splitmix(mut s: u64) -> impl FnMut() -> u64 {
 fn uniformity() -> String {
     let table = Table::read("tableaux.tsv");
     let mut measurements = Vec::new();
-    for (n, bins, samples, seed, limit) in [(1, 24, 24_000u64, 1, 60), (2, 11_520, 1_152_000, 2, 12_430)] {
+    for (n, bins, samples, seed, limit) in
+        [(1, 24, 24_000u64, 1, 60), (2, 11_520, 1_152_000, 2, 12_430)]
+    {
         let prefix = format!("c{n}-");
         let mut index = HashMap::new();
         for r in table.each().filter(|r| r.get("id").starts_with(&prefix)) {
@@ -49,9 +56,14 @@ fn uniformity() -> String {
         let sum: u64 = counts.iter().map(|&c| c.abs_diff(expected).pow(2)).sum();
         assert!(sum < limit * expected);
         let chi = (sum + expected / 2) / expected;
-        measurements.push(format!("{{\"n\":{n},\"seed\":{seed},\"samples\":{samples},\"chi_squared\":{chi}}}"));
+        measurements.push(format!(
+            "{{\"n\":{n},\"seed\":{seed},\"samples\":{samples},\"chi_squared\":{chi}}}"
+        ));
     }
-    format!("{{\"name\":\"random_clifford\",\"fixture\":\"tableaux.tsv\",\"uniformity\":[{}]}}", measurements.join(","))
+    format!(
+        "{{\"name\":\"random_clifford\",\"fixture\":\"tableaux.tsv\",\"uniformity\":[{}]}}",
+        measurements.join(",")
+    )
 }
 
 fn report() -> String {
@@ -68,12 +80,18 @@ fn report() -> String {
         apply_gate(&mut v, r.gate("gate"))?;
         Ok(tableau_text(&v))
     });
-    record!("apply_circuit", "tableaux.tsv", |r: &Row| r.get("id").starts_with('c'), "tableau", |r| {
-        let mut t = OwnedTableau::identity(r.usize("n"));
-        let mut v = t.view_mut()?;
-        apply_circuit(&mut v, &r.circuit("circuit"))?;
-        Ok(tableau_text(&v))
-    });
+    record!(
+        "apply_circuit",
+        "tableaux.tsv",
+        |r: &Row| r.get("id").starts_with('c'),
+        "tableau",
+        |r| {
+            let mut t = OwnedTableau::identity(r.usize("n"));
+            let mut v = t.view_mut()?;
+            apply_circuit(&mut v, &r.circuit("circuit"))?;
+            Ok(tableau_text(&v))
+        }
+    );
     record!("conjugate", "ops.tsv", function("conjugate"), "o", |r| {
         let t = r.tableau("a");
         let p = r.pauli("b");
@@ -97,12 +115,21 @@ fn report() -> String {
         inverse(&a.view()?, &mut v)?;
         Ok(tableau_text(&v))
     });
-    record!("words", "sizes.tsv", function("words"), "o", |r| Ok(words(r.usize("n")).to_string()));
-    record!("weight", "paulis.tsv", function("weight"), "o", |r| Ok(weight(&r.pauli("a").view()).to_string()));
+    record!("words", "sizes.tsv", function("words"), "o", |r| Ok(words(
+        r.usize("n")
+    )
+    .to_string()));
+    record!("weight", "paulis.tsv", function("weight"), "o", |r| Ok(
+        weight(&r.pauli("a").view()).to_string()
+    ));
     record!("support", "paulis.tsv", function("support"), "o", |r| {
         let p = r.pauli("a");
         let s: Vec<String> = support(&p.view()).map(|q| q.to_string()).collect();
-        Ok(if s.is_empty() { "-".to_string() } else { s.join(",") })
+        Ok(if s.is_empty() {
+            "-".to_string()
+        } else {
+            s.join(",")
+        })
     });
     record!("product", "paulis.tsv", function("product"), "o", |r| {
         let a = r.pauli("a");
@@ -112,10 +139,26 @@ fn report() -> String {
         product(&a.view(), &b.view(), &mut v)?;
         Ok(pauli_text(&v))
     });
-    record!("commutes", "paulis.tsv", function("commutes"), "o", |r| commutes(&r.pauli("a").view(), &r.pauli("b").view()).map(|c| c.to_string()));
-    record!("symplectic_inner_product", "paulis.tsv", function("symplectic_inner_product"), "o", |r| symplectic_inner_product(&r.pauli("a").view(), &r.pauli("b").view()).map(|s| s.to_string()));
+    record!("commutes", "paulis.tsv", function("commutes"), "o", |r| {
+        commutes(&r.pauli("a").view(), &r.pauli("b").view()).map(|c| c.to_string())
+    });
+    record!(
+        "symplectic_inner_product",
+        "paulis.tsv",
+        function("symplectic_inner_product"),
+        "o",
+        |r| symplectic_inner_product(&r.pauli("a").view(), &r.pauli("b").view())
+            .map(|s| s.to_string())
+    );
     entries.push(uniformity());
-    for (name, gate) in [("apply_h", "H"), ("apply_s", "S"), ("apply_s_dag", "SDG"), ("apply_x", "X"), ("apply_y", "Y"), ("apply_z", "Z")] {
+    for (name, gate) in [
+        ("apply_h", "H"),
+        ("apply_s", "S"),
+        ("apply_s_dag", "SDG"),
+        ("apply_x", "X"),
+        ("apply_y", "Y"),
+        ("apply_z", "Z"),
+    ] {
         record!(name, "gates.tsv", common::gate_named(&[gate]), "o", |r| {
             let mut t = r.tableau("tableau");
             let mut v = t.view_mut()?;
@@ -124,70 +167,136 @@ fn report() -> String {
                 _ => unreachable!(),
             };
             match gate {
-                "H" => apply_h(&mut v, q), "S" => apply_s(&mut v, q),
-                "SDG" => apply_s_dag(&mut v, q), "X" => apply_x(&mut v, q),
-                "Y" => apply_y(&mut v, q), "Z" => apply_z(&mut v, q), _ => unreachable!(),
+                "H" => apply_h(&mut v, q),
+                "S" => apply_s(&mut v, q),
+                "SDG" => apply_s_dag(&mut v, q),
+                "X" => apply_x(&mut v, q),
+                "Y" => apply_y(&mut v, q),
+                "Z" => apply_z(&mut v, q),
+                _ => unreachable!(),
             }?;
             Ok(tableau_text(&v))
         });
     }
-    record!("synthesis_bound", "sizes.tsv", function("synthesis_bound"), "o", |r| synthesis_bound(r.usize("n")).map(|v| v.to_string()));
+    record!(
+        "synthesis_bound",
+        "sizes.tsv",
+        function("synthesis_bound"),
+        "o",
+        |r| synthesis_bound(r.usize("n")).map(|v| v.to_string())
+    );
     let mut maxima = BTreeMap::<usize, usize>::new();
-    let r = replay("tableaux.tsv", |r| r.get("id").starts_with('c'), "tableau", |r| {
-        let n = r.usize("n");
-        let src = r.tableau("tableau");
-        let t = src.view()?;
-        let mut work = OwnedTableau::identity(n);
-        let mut w = work.view_mut()?;
-        let bound = synthesis_bound(n)?;
-        let mut gates = vec![Gate::H(0); bound];
-        let m = synthesize(&t, &mut w, &mut gates)?;
-        assert!(m <= bound);
-        assert!(gates[m..].iter().all(|g| *g == Gate::H(0)));
-        assert_eq!(tableau_text(&t), r.get("tableau"));
-        let ident = OwnedTableau::identity(n);
-        assert_eq!(w.bits(), ident.bits.as_slice());
-        assert_eq!(w.signs(), ident.signs.as_slice());
-        maxima.entry(n).and_modify(|v| *v = (*v).max(m)).or_insert(m);
-        let mut rebuilt = OwnedTableau::identity(n);
-        let mut v = rebuilt.view_mut()?;
-        apply_circuit(&mut v, &gates[..m])?;
-        Ok(tableau_text(&v))
-    });
-    let counts: Vec<String> = maxima.iter().map(|(n, m)| format!("{{\"n\":{n},\"max_gates\":{m}}}")).collect();
-    entries.push(entry("synthesize", "tableaux.tsv", r, &format!(",\"gate_counts\":[{}]", counts.join(","))));
-    record!("tableau_bits_len", "sizes.tsv", function("tableau_bits_len"), "o", |r| tableau_bits_len(r.usize("n")).map(|v| v.to_string()));
-    record!("tableau_signs_len", "sizes.tsv", function("tableau_signs_len"), "o", |r| tableau_signs_len(r.usize("n")).map(|v| v.to_string()));
+    let r = replay(
+        "tableaux.tsv",
+        |r| r.get("id").starts_with('c'),
+        "tableau",
+        |r| {
+            let n = r.usize("n");
+            let src = r.tableau("tableau");
+            let t = src.view()?;
+            let mut work = OwnedTableau::identity(n);
+            let mut w = work.view_mut()?;
+            let bound = synthesis_bound(n)?;
+            let mut gates = vec![Gate::H(0); bound];
+            let m = synthesize(&t, &mut w, &mut gates)?;
+            assert!(m <= bound);
+            assert!(gates[m..].iter().all(|g| *g == Gate::H(0)));
+            assert_eq!(tableau_text(&t), r.get("tableau"));
+            let ident = OwnedTableau::identity(n);
+            assert_eq!(w.bits(), ident.bits.as_slice());
+            assert_eq!(w.signs(), ident.signs.as_slice());
+            maxima
+                .entry(n)
+                .and_modify(|v| *v = (*v).max(m))
+                .or_insert(m);
+            let mut rebuilt = OwnedTableau::identity(n);
+            let mut v = rebuilt.view_mut()?;
+            apply_circuit(&mut v, &gates[..m])?;
+            Ok(tableau_text(&v))
+        },
+    );
+    let counts: Vec<String> = maxima
+        .iter()
+        .map(|(n, m)| format!("{{\"n\":{n},\"max_gates\":{m}}}"))
+        .collect();
+    entries.push(entry(
+        "synthesize",
+        "tableaux.tsv",
+        r,
+        &format!(",\"gate_counts\":[{}]", counts.join(",")),
+    ));
+    record!(
+        "tableau_bits_len",
+        "sizes.tsv",
+        function("tableau_bits_len"),
+        "o",
+        |r| tableau_bits_len(r.usize("n")).map(|v| v.to_string())
+    );
+    record!(
+        "tableau_signs_len",
+        "sizes.tsv",
+        function("tableau_signs_len"),
+        "o",
+        |r| tableau_signs_len(r.usize("n")).map(|v| v.to_string())
+    );
     record!("is_symplectic", "tableaux.tsv", all, "symplectic", |r| {
         let t = r.tableau("tableau");
         is_symplectic(t.n, &t.bits).map(|s| s.to_string())
     });
-    record!("parse_tableau", "text.tsv", function("parse_tableau"), "o", |r| {
-        let mut bits = vec![0; 1024];
-        let mut signs = vec![0; 8];
-        parse_tableau(r.get("input"), &mut bits, &mut signs).map(|t| tableau_text(&t))
-    });
-    record!("write_tableau", "tableaux.tsv", |r: &Row| r.get("symplectic") == "true", "tableau", |r| {
-        let owned = r.tableau("tableau");
-        let t = owned.view()?;
-        let mut text = String::new();
-        write_tableau(&t, &mut text).unwrap();
-        Ok(text)
-    });
-    record!("parse_pauli", "text.tsv", function("parse_pauli"), "o", |r| {
-        let mut x = vec![0; 257];
-        let mut z = vec![0; 257];
-        parse_pauli(r.get("input"), &mut x, &mut z).map(|p| pauli_text(&p))
-    });
-    record!("write_pauli", "text.tsv", |r: &Row| r.get("function") == "parse_pauli" && r.get("o") != common::ERROR, "o", |r| {
-        let mut x = vec![0; 257];
-        let mut z = vec![0; 257];
-        let p = parse_pauli(r.get("input"), &mut x, &mut z)?;
-        let mut text = String::new();
-        write_pauli(&p, &mut text).unwrap();
-        Ok(text)
-    });
-    for (name, gate) in [("apply_cx", "CX"), ("apply_cz", "CZ"), ("apply_swap", "SWAP")] {
+    record!(
+        "parse_tableau",
+        "text.tsv",
+        function("parse_tableau"),
+        "o",
+        |r| {
+            let mut bits = vec![0; 1024];
+            let mut signs = vec![0; 8];
+            parse_tableau(r.get("input"), &mut bits, &mut signs).map(|t| tableau_text(&t))
+        }
+    );
+    record!(
+        "write_tableau",
+        "tableaux.tsv",
+        |r: &Row| r.get("symplectic") == "true",
+        "tableau",
+        |r| {
+            let owned = r.tableau("tableau");
+            let t = owned.view()?;
+            let mut text = String::new();
+            write_tableau(&t, &mut text).unwrap();
+            Ok(text)
+        }
+    );
+    record!(
+        "parse_pauli",
+        "text.tsv",
+        function("parse_pauli"),
+        "o",
+        |r| {
+            let mut x = vec![0; 257];
+            let mut z = vec![0; 257];
+            parse_pauli(r.get("input"), &mut x, &mut z).map(|p| pauli_text(&p))
+        }
+    );
+    record!(
+        "write_pauli",
+        "text.tsv",
+        |r: &Row| r.get("function") == "parse_pauli" && r.get("o") != common::ERROR,
+        "o",
+        |r| {
+            let mut x = vec![0; 257];
+            let mut z = vec![0; 257];
+            let p = parse_pauli(r.get("input"), &mut x, &mut z)?;
+            let mut text = String::new();
+            write_pauli(&p, &mut text).unwrap();
+            Ok(text)
+        }
+    );
+    for (name, gate) in [
+        ("apply_cx", "CX"),
+        ("apply_cz", "CZ"),
+        ("apply_swap", "SWAP"),
+    ] {
         record!(name, "gates.tsv", common::gate_named(&[gate]), "o", |r| {
             let mut t = r.tableau("tableau");
             let mut v = t.view_mut()?;
@@ -207,7 +316,9 @@ fn report() -> String {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let path = std::env::args_os().nth(1).ok_or("expected output path as first argument")?;
+    let path = std::env::args_os()
+        .nth(1)
+        .ok_or("expected output path as first argument")?;
     // Finish every validation before replacing the destination.
     let json = report();
     std::fs::write(path, json)?;
