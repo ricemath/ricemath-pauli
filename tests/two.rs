@@ -157,6 +157,9 @@ fn exact_sympy_circuits_replay() {
                 && r.get("symplectic") == "true"
                 && r.get("circuit") != "-"
                 && r.usize("n") >= 2
+                && r.circuit("circuit")
+                    .iter()
+                    .any(|g| matches!(g, Gate::Cx(..) | Gate::Cz(..) | Gate::Swap(..)))
         },
         "tableau",
         |r| {
