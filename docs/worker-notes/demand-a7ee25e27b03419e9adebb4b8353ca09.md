@@ -6,3 +6,4 @@ The task text says a parse of `-Z` into `[7, 7, 7]` yields z `[2, 7, 7]`. Qubit 
 
 Next: write `tests/text.rs`, confirm it does not compile, then fill in `src/text.rs`.
 - 2026-12-01T05:34:03Z launcher: no commit for 60 s; 631 s elapsed. Files changed so far: docs/worker-notes/demand-a7ee25e27b03419e9adebb4b8353ca09.md, tests/text.rs.
+Tests failed to compile before the functions existed (missing parse_pauli, write_pauli, Display). Implemented both functions and Display. Next: rustfmt and cargo test --test text.

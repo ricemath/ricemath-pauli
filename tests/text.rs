@@ -86,8 +86,9 @@ fn parse_pauli_errors() {
     let p = parse_pauli("-Z", &mut x, &mut z).unwrap();
     assert_eq!(p.n(), 1);
     assert_eq!(p.phase().exponent(), 2);
-    assert_eq!((x, z), ([0, 7, 7], [1, 7, 7]));
     assert_eq!(p.to_string(), "-Z");
+    drop(p);
+    assert_eq!((x, z), ([0, 7, 7], [1, 7, 7]));
 
     // Qubit 64 is the low bit of the second word. Only words(n) words change.
     let mut letters = vec![b'I'; 65];
@@ -96,8 +97,9 @@ fn parse_pauli_errors() {
     let wide_text = String::from_utf8(letters).unwrap();
     let mut words = [7u64; 4];
     let mut words_z = [7u64; 4];
-    let wide = parse_pauli(&wide_text, &mut words, &mut words_z).unwrap();
-    assert_eq!(wide.n(), 65);
+    let edge = parse_pauli(&wide_text, &mut words, &mut words_z).unwrap();
+    assert_eq!(edge.n(), 65);
+    drop(edge);
     assert_eq!(words, [0, 1, 7, 7]);
     assert_eq!(words_z, [1, 0, 7, 7]);
 
@@ -112,18 +114,18 @@ fn parse_pauli_errors() {
     );
     assert_eq!(dirty, [7]);
 
-    let mut wide = vec![7u64; 257];
-    let mut wide_z = vec![7u64; 257];
+    let mut buf_x = vec![7u64; 257];
+    let mut buf_z = vec![7u64; 257];
     let mut too_long = "I".repeat(MAX_QUBITS + 1);
     assert!(matches!(
-        parse_pauli(&too_long, &mut wide, &mut wide_z),
+        parse_pauli(&too_long, &mut buf_x, &mut buf_z),
         Err(Error::InvalidInput { name: "n", .. })
     ));
-    assert!(wide.iter().all(|w| *w == 7) && wide_z.iter().all(|w| *w == 7));
+    assert!(buf_x.iter().all(|w| *w == 7) && buf_z.iter().all(|w| *w == 7));
     too_long.push('A');
     assert!(matches!(
-        parse_pauli(&too_long, &mut wide, &mut wide_z),
+        parse_pauli(&too_long, &mut buf_x, &mut buf_z),
         Err(Error::Parse { position, .. }) if position == MAX_QUBITS + 1
     ));
-    assert!(wide.iter().all(|w| *w == 7) && wide_z.iter().all(|w| *w == 7));
+    assert!(buf_x.iter().all(|w| *w == 7) && buf_z.iter().all(|w| *w == 7));
 }
