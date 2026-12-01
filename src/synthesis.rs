@@ -141,7 +141,7 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
     }
 
     /// `gates[i] = e_(m - i).inverse()`, in place. Returns `m`.
-    fn into_time_order(&mut self) -> usize {
+    fn write_time_order(&mut self) -> usize {
         let m = self.m;
         for gate in &mut self.gates[..m] {
             *gate = gate.inverse();
@@ -238,5 +238,5 @@ pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
         elim.step_b(j)?;
     }
     elim.step_c()?;
-    Ok(elim.into_time_order())
+    Ok(elim.write_time_order())
 }
