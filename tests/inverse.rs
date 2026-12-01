@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{OwnedTableau, Table, function, replay, tableau_text};
+use common::{OwnedTableau, Table, tableau_text};
 use ricemath_pauli::inverse::inverse;
 use ricemath_pauli::Error;
 
@@ -58,16 +58,14 @@ fn inverses_of_one_qubit_tableaux_stay_in_the_24() {
         .map(|r| r.get("tableau"))
         .collect();
     assert_eq!(originals.len(), 24);
-    let inverses: Vec<String> = table
+    let mut inverses: Vec<String> = table
         .each()
         .filter(|r| r.get("id").starts_with("c1-"))
         .map(|r| inverted(&r.tableau("tableau")))
         .collect();
-    let mut inverses_sorted = inverses.clone();
     originals.sort_unstable();
-    inverses_sorted.sort();
-    assert_eq!(inverses_sorted, originals);
-    assert_eq!(inverses.len(), 24);
+    inverses.sort();
+    assert_eq!(inverses, originals);
 }
 
 /// Route P: `out` of another `n` is [`Error::SizeMismatch`] and is left unchanged.
@@ -77,13 +75,14 @@ fn size_mismatch_is_rejected() {
         let t = OwnedTableau::identity(n);
         let mut out = OwnedTableau::identity(m);
         let before = tableau_text(&out.view().unwrap());
-        let view = t.view().unwrap();
-        let mut out_view = out.view_mut().unwrap();
-        assert!(matches!(
-            inverse(&view, &mut out_view),
-            Err(Error::SizeMismatch { .. })
-        ));
-        drop(out_view);
+        {
+            let view = t.view().unwrap();
+            let mut out_view = out.view_mut().unwrap();
+            assert!(matches!(
+                inverse(&view, &mut out_view),
+                Err(Error::SizeMismatch { .. })
+            ));
+        }
         assert_eq!(tableau_text(&out.view().unwrap()), before);
     }
 }
