@@ -103,29 +103,25 @@ where
 
 /// The tableau of the inverse Clifford operation, written into `out`.
 ///
-/// The bits are `M^-1 = Omega M^T Omega`. The rows of `t` are the matrix `M` (row `r` is the
-/// x bits, then the z bits) and `Omega = [[0, I], [I, 0]]`. For `i` and `q` in `0..n`, row
-/// `i` of the inverse (the image of `X_i`) takes x bit `q` from z bit `i` of row `n + q` of
-/// `t` and z bit `q` from z bit `i` of row `q`. Row `n + i` (the image of `Z_i`) takes those
-/// same positions from the x half of `t`.
+/// # Usage
 ///
-/// The sign of each row is computed in that row, with no scratch storage. `t` sends the bits
-/// `v` of the row to `i^k` times the generator, so the inverse sends the generator to
-/// `i^(-k) v`. The sign bit is 1 when `k mod 4` is 2.
+/// Use this to undo a Clifford operation stored as a tableau. For one gate, use
+/// [`crate::Gate::inverse`] instead. `t` and the caller-provided `out` must have the same
+/// `1..=16384` qubits. Inverting only the bits misses the signs; this computes both.
 ///
-/// Cost: `O(n^2 words(n))`.
+/// Cost: `O(n^2 words(n))`, with no scratch storage.
 ///
 /// # Errors
 ///
-/// [`Error::SizeMismatch`] when `out` has another number of qubits than `t`.
+/// Returns [`Error::SizeMismatch`] when `out` has another number of qubits than `t`.
+/// The output is unchanged on error.
 ///
-/// # Example
+/// # Examples
 ///
 /// The inverse of the tableau `+Y,+Z` of `S` is `-Y,+Z`, the tableau of `S^dagger`.
 ///
 /// ```
-/// use ricemath_pauli::Tableau;
-/// use ricemath_pauli::inverse::inverse;
+/// use ricemath_pauli::{inverse, Tableau};
 /// let s = Tableau::new(1, &[1u64, 1, 0, 1][..], &[0u64][..]).unwrap();
 /// let mut bits = [0u64; 4];
 /// let mut signs = [0u64; 1];
@@ -134,6 +130,12 @@ where
 /// assert_eq!(out.bits(), &[1u64, 1, 0, 1][..]);
 /// assert_eq!(out.signs(), &[1u64][..]);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::compose`] combines an operation with its inverse to obtain the identity.
+/// - [`crate::conjugate`] transforms a Pauli string by a tableau.
+/// - [`crate::Gate::inverse`] reverses a single gate.
 pub fn inverse<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &Tableau<A>,
     out: &mut Tableau<S>,

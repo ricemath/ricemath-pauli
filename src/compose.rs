@@ -42,6 +42,13 @@ use crate::phase::Phase;
 use crate::tableau::Tableau;
 
 /// Writes `C P C^dagger = i^(k + |x & z|) prod_j row(j)^x_j row(n+j)^z_j`.
+///
+/// # Usage
+///
+/// Use this to transform a Pauli string by the Clifford operation stored in `t`.
+/// Use [`crate::compose`] to transform a whole tableau instead.
+/// `t`, `p`, and the caller-provided `out` must all have the same `1..=16384` qubits.
+/// This computes `C P C^dagger`, so use [`crate::inverse`] first for the reverse transform.
 /// Factors are ordered by increasing qubit, with X before Z at each qubit.
 ///
 /// # Errors
@@ -49,17 +56,23 @@ use crate::tableau::Tableau;
 /// Returns [`Error::SizeMismatch`] when `p` or `out` has a different number of
 /// qubits from `t`. The output is unchanged on error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::{Pauli, Phase, Tableau};
+/// use ricemath_pauli::{conjugate, Pauli, Phase, Tableau};
 /// let (mut bits, mut signs) = ([0u64; 4], [0u64; 1]);
 /// let t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
 /// let x = Pauli::new(1, Phase::ONE, [1u64], [0u64]).unwrap();
 /// let mut out = Pauli::identity(1, [0u64], [0u64]).unwrap();
-/// ricemath_pauli::compose::conjugate(&t, &x, &mut out).unwrap();
+/// conjugate(&t, &x, &mut out).unwrap();
 /// assert_eq!(out, x);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::compose`] transforms every generator row of a tableau.
+/// - [`crate::inverse`] reverses the Clifford operation.
+/// - [`crate::product`] multiplies Pauli strings without a Clifford transform.
 pub fn conjugate<A, B, S>(t: &Tableau<A>, p: &Pauli<B>, out: &mut Pauli<S>) -> Result<(), Error>
 where
     A: AsRef<[u64]>,
@@ -75,6 +88,13 @@ where
 }
 
 /// Writes the tableau of `D C`, where `first` represents C and `second` represents D.
+///
+/// # Usage
+///
+/// Use this when both operations are tableaux; use [`crate::apply_circuit`] for a gate list
+/// or [`crate::conjugate`] for a single Pauli string.
+/// `first`, `second`, and the caller-provided `out` must have the same `1..=16384` qubits.
+/// `first` runs before `second`; reversing the arguments generally changes the result.
 /// Row `r` of the result is `D first.row(r) D^dagger`.
 ///
 /// # Errors
@@ -82,18 +102,24 @@ where
 /// Returns [`Error::SizeMismatch`] when `second` or `out` has a different number of
 /// qubits from `first`. The output is unchanged on error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::{Pauli, Phase, Tableau};
+/// use ricemath_pauli::{compose, Pauli, Phase, Tableau};
 /// let (mut bits, mut signs) = ([0u64; 4], [0u64; 1]);
 /// let t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
 /// let (mut out_bits, mut out_signs) = ([0u64; 4], [0u64; 1]);
 /// let mut out = Tableau::identity(1, &mut out_bits[..], &mut out_signs[..]).unwrap();
-/// ricemath_pauli::compose::compose(&t, &t, &mut out).unwrap();
+/// compose(&t, &t, &mut out).unwrap();
 /// let x = Pauli::new(1, Phase::ONE, [1u64], [0u64]).unwrap();
 /// assert_eq!(out.row(0).unwrap(), x.view());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::conjugate`] transforms one Pauli string.
+/// - [`crate::apply_circuit`] appends a gate list to a tableau.
+/// - [`crate::inverse`] constructs the inverse tableau.
 pub fn compose<A, B, S>(
     first: &Tableau<A>,
     second: &Tableau<B>,
