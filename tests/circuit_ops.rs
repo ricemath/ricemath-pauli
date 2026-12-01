@@ -60,6 +60,14 @@ fn generated_rows_match_and_errors_preserve_storage() {
             assert_eq!(out, original_out, "{line}");
         } else {
             assert!(route.contains('M'));
+            assert!(n > 4 || route.contains('O'));
+            assert!(n > 2 || route.contains('S'));
+            if *function == "cancel_inverse_pairs" {
+                let once = gates.clone();
+                let m = result.as_ref().unwrap().len();
+                assert_eq!(cancel_inverse_pairs(n, &mut gates[..m]), Ok(m));
+                assert_eq!(gates, once);
+            }
             assert_eq!(result.unwrap(), parse_circuit(expected), "{line}");
         }
     }
