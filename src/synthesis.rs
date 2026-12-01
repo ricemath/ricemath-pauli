@@ -37,7 +37,7 @@
 //! ```
 //!
 //! With `e_1 .. e_m` the recorded gates, `e_m ... e_1 C = I`, so `C = e_1^-1 ... e_m^-1`: write
-//! `gates[i] = e_(m - i)`.inverse() (`Gate::inverse`), so the list is in time order. Bound: step
+//! `gates[i] = e_(m - i)`.`inverse()` (`Gate::inverse`), so the list is in time order. Bound: step
 //! `j` uses at most `5 (n - j)` gates (a: `n - j` one-qubit gates, `n - j - 1` CX, 1 SWAP; b:
 //! `3 (n - j - 1) + 3`), and step c at most `n`: in all `5 n (n + 1) / 2 + n = (5 n^2 + 7 n) / 2`.
 //! The generator ran this method on every valid tableau of the fixtures; the largest counts are
@@ -173,7 +173,7 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
 /// ```
 pub fn synthesis_bound(n: usize) -> Result<usize, Error> {
     check_qubits(n)?;
-    Ok((5 * n * n + 7 * n) / 2)
+    Ok(usize::midpoint(5 * n * n, 7 * n))
 }
 
 /// A gate list in time order that builds `t` from the identity, and the identity left in `work`.
