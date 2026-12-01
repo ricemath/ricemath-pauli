@@ -14,6 +14,8 @@ import itertools
 import pathlib
 import platform
 import sys
+from collections.abc import Callable, Iterator
+from types import ModuleType
 
 import numpy as np
 
@@ -23,7 +25,7 @@ VERSION = "1.0"
 SEED = 20261201
 
 
-def load_model():
+def load_model() -> ModuleType:
     """Load model.py read-only, with no bytecode file."""
     sys.dont_write_bytecode = True
     spec = importlib.util.spec_from_file_location("model", HERE / "model.py")
@@ -34,23 +36,42 @@ def load_model():
 
 model = load_model()
 
-# Matrices of Gaussian integers: each entry is (re, im). The first qubit is the left factor.
-O, P1, M1, IM, MI = (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)
+Matrix = list[list[tuple[int, int]]]  # entries are Gaussian integers (re, im)
+Row = tuple[int, int, int]  # (x, z, s) of one tableau row
+
+# The first qubit is the left factor of every matrix.
+NIL, P1, M1, IM, MI = (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)
 LETTER = {
-    "I": [[P1, O], [O, P1]],
-    "X": [[O, P1], [P1, O]],
-    "Y": [[O, MI], [IM, O]],
-    "Z": [[P1, O], [O, M1]],
+    "I": [[P1, NIL], [NIL, P1]],
+    "X": [[NIL, P1], [P1, NIL]],
+    "Y": [[NIL, MI], [IM, NIL]],
+    "Z": [[P1, NIL], [NIL, M1]],
 }
 GATES = {
-    "apply_cy": [[P1, O, O, O], [O, P1, O, O], [O, O, O, MI], [O, O, IM, O]],
-    "apply_iswap": [[P1, O, O, O], [O, O, IM, O], [O, IM, O, O], [O, O, O, P1]],
-    "apply_iswap_dag": [[P1, O, O, O], [O, O, MI, O], [O, MI, O, O], [O, O, O, P1]],
+    "apply_cy": [
+        [P1, NIL, NIL, NIL],
+        [NIL, P1, NIL, NIL],
+        [NIL, NIL, NIL, MI],
+        [NIL, NIL, IM, NIL],
+    ],
+    "apply_iswap": [
+        [P1, NIL, NIL, NIL],
+        [NIL, NIL, IM, NIL],
+        [NIL, IM, NIL, NIL],
+        [NIL, NIL, NIL, P1],
+    ],
+    "apply_iswap_dag": [
+        [P1, NIL, NIL, NIL],
+        [NIL, NIL, MI, NIL],
+        [NIL, MI, NIL, NIL],
+        [NIL, NIL, NIL, P1],
+    ],
 }
 GENERATORS = ("XI", "IX", "ZI", "IZ")  # the row order of a 2-qubit tableau
 
 
-def exact_mul(a, b):
+def exact_mul(a: Matrix, b: Matrix) -> Matrix:
+    """Multiply two exact matrices."""
     out = []
     for row in a:
         line = []
@@ -62,7 +83,8 @@ def exact_mul(a, b):
     return out
 
 
-def exact_kron(a, b):
+def exact_kron(a: Matrix, b: Matrix) -> Matrix:
+    """Kronecker product, a is the left factor."""
     return [
         [(x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0]) for x in ra for y in rb]
         for ra in a
@@ -70,15 +92,17 @@ def exact_kron(a, b):
     ]
 
 
-def exact_dagger(a):
+def exact_dagger(a: Matrix) -> Matrix:
+    """Conjugate transpose."""
     return [[(v[0], -v[1]) for v in col] for col in zip(*a, strict=True)]
 
 
-def dense(a):
+def dense(a: Matrix) -> np.ndarray:
+    """Make the numpy form of an exact matrix."""
     return np.array([[complex(*v) for v in row] for row in a])
 
 
-def find_image(image, strings, same):
+def find_image(image: object, strings: dict, same: Callable[..., bool]) -> Row:
     """Return (x, z, s) of the one signed 2-qubit Pauli string equal to image."""
     found = []
     for letters, matrix in strings.items():
@@ -91,28 +115,27 @@ def find_image(image, strings, same):
     return found[0]
 
 
-def table_numpy(gate):
+def table_numpy(gate: Matrix) -> list[Row]:
+    """Route O: the conjugation table by numpy."""
     u = dense(gate)
     strings = {
         a + b: np.kron(dense(LETTER[a]), dense(LETTER[b]))
         for a, b in itertools.product(LETTER, repeat=2)
     }
-    return [
-        find_image(
-            u @ strings[g] @ u.conj().T,
-            strings,
-            lambda i, m, s: np.array_equal(i, -m if s else m),
-        )
-        for g in GENERATORS
-    ]
+
+    def same(image: np.ndarray, matrix: np.ndarray, s: int) -> bool:
+        return np.array_equal(image, -matrix if s else matrix)
+
+    return [find_image(u @ strings[g] @ u.conj().T, strings, same) for g in GENERATORS]
 
 
-def table_exact(gate):
+def table_exact(gate: Matrix) -> list[Row]:
+    """Route S: the conjugation table by exact Gaussian integers."""
     strings = {
         a + b: exact_kron(LETTER[a], LETTER[b]) for a, b in itertools.product(LETTER, repeat=2)
     }
 
-    def same(image, matrix, s):
+    def same(image: Matrix, matrix: Matrix, s: int) -> bool:
         k = -1 if s else 1
         return image == [[(k * v[0], k * v[1]) for v in row] for row in matrix]
 
@@ -122,7 +145,7 @@ def table_exact(gate):
     ]
 
 
-def embed(n, table, a, b):
+def embed(n: int, table: list[Row], a: int, b: int) -> list[Row]:
     """Build the n-qubit tableau of the 2-qubit gate tableau on the qubits a, b."""
     t = model.identity(n)
     for row, (x, z, s) in zip((a, b, n + a, n + b), table, strict=True):
@@ -132,7 +155,7 @@ def embed(n, table, a, b):
     return t
 
 
-def equal_list(table):
+def equal_list(table: list[Row]) -> list[tuple]:
     """Search breadth first for a shortest list of H, S, SDG, CX, CZ, SWAP with this tableau."""
     gates = [(name, q) for name in ("H", "S", "SDG") for q in (0, 1)]
     gates += [("CX", 0, 1), ("CX", 1, 0), ("CZ", 0, 1), ("SWAP", 0, 1)]
@@ -150,10 +173,11 @@ def equal_list(table):
                     seen.add(tuple(u))
                     following.append((u, [*path, g]))
         level = following
-    sys.exit("no equal list")
+    return sys.exit("no equal list")
 
 
-def random_start(rng, n):
+def random_start(rng: np.random.Generator, n: int) -> list[Row]:
+    """Make the tableau of a random H, S, CX circuit."""
     gates = []
     for _ in range(6 * n):
         name = ("H", "S", "CX")[int(rng.integers(3))]
@@ -162,7 +186,7 @@ def random_start(rng, n):
     return model.run_circuit(n, gates)
 
 
-def cases(rng):
+def cases(rng: np.random.Generator) -> Iterator[tuple]:
     """Yield (n, a, b, start tableau, is_error)."""
     for _ in range(6):
         start = random_start(rng, 2)
@@ -175,8 +199,9 @@ def cases(rng):
         yield 2, a, b, random_start(rng, 2), True
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def main() -> None:
+    """Check the routes and write the file."""
+    parser = argparse.ArgumentParser(description="Write tests/data/two_more.tsv.")
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     rng = np.random.default_rng(SEED)
@@ -201,8 +226,10 @@ def main():
             start_text = model.tableau_text(n, start)
             rows.append(f"{name}\t{n}\t{a}\t{b}\t{start_text}\t{out}\tOSM")
     header = [
-        f"# generator: tools/oracle/gen_two_more.py {VERSION}; "
-        f"python {platform.python_version()}; numpy {np.__version__}; date {date}",
+        (
+            f"# generator: tools/oracle/gen_two_more.py {VERSION}; "
+            f"python {platform.python_version()}; numpy {np.__version__}; date {date}"
+        ),
         f"# file: CY, ISWAP, ISWAP_DAG on a tableau; {len(rows)} rows; seed {SEED}",
         "# values are exact: compare the text form; ERROR: the function must return an Err",
         "# route: O numpy table, S exact Gaussian integers, M model.py compose",
