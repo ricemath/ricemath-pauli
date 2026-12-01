@@ -1,0 +1,1 @@
+# Lint exception baseline. This list only shrinks; a new exception adds its line in the same change.
