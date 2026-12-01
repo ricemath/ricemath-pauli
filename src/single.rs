@@ -36,6 +36,11 @@
 //! These rules were checked against dense matrices for every row of `tests/fixtures/gates.tsv`
 //! with at most 4 qubits (`tools/oracle/model.py`, `apply_gate`). Cost: `2n` rows, O(1) each.
 
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use crate::error::{Error, check_qubit};
 use crate::tableau::Tableau;
 

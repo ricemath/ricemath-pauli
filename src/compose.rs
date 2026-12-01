@@ -31,6 +31,11 @@
 //! another `n` than `t` or `first`. `out` must not be `first` or `second` (the borrow rules
 //! make this so).
 
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use crate::error::{Error, check_size};
 use crate::pauli::{Pauli, mul_words_assign, words};
 use crate::phase::Phase;
