@@ -9,7 +9,6 @@ from pathlib import Path
 import numpy as np
 
 Gate = tuple[str, int] | tuple[str, int, int]
-
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("model", ROOT / "tools/oracle/model.py")
 if SPEC is None or SPEC.loader is None:
@@ -59,19 +58,18 @@ def verify(n: int, gates: Sequence[Gate]) -> str:
         else:
             a, b = (1 << (n - 1 - q) for q in qs)
             has_a, has_b = (basis & a) != 0, (basis & b) != 0
-            if name == "CZ":
-                u = (1 - 2 * (has_a & has_b))[:, None] * u
-            else:
-                dest = basis ^ (has_a * b if name == "CX" else (has_a != has_b) * (a | b))
-                u = u[dest]
+            dest, phase = {"CX": (basis ^ (has_a * b), np.ones(2**n)),
+                           "CZ": (basis, 1 - 2 * (has_a & has_b)),
+                           "SWAP": (basis ^ ((has_a != has_b) * (a | b)), np.ones(2**n))}[name]
+            u = phase[:, None] * u[dest]
     assert np.allclose(u, u[0, 0] * np.eye(2**n), atol=1e-12, rtol=0)
     if n > 2:
         return "MO"
     size, hs = 2**n, 0
-    rows = [[(int(i == j), 0) for j in range(size)] for i in range(size)]
+    real, imag = np.eye(size, dtype=object), np.zeros((size, size), dtype=object)
     for gate in gates:
-        old = rows
-        rows = [[(0, 0)] * size for _ in range(size)]
+        old_real, old_imag = real, imag
+        real, imag = np.zeros((size, size), dtype=object), np.zeros((size, size), dtype=object)
         hs += gate[0] == "H"
         for j in range(size):
             name, *qs = gate
@@ -85,15 +83,13 @@ def verify(n: int, gates: Sequence[Gate]) -> str:
                 "SWAP": ((j ^ ((a | b) * int(has_a != has_b)), 0),),
             }[name]
             for target, power in targets:
-                for col, (r, i) in enumerate(old[j]):
-                    dr, di = ((r, i), (-i, r), (-r, -i), (i, -r))[power]
-                    x, y = rows[target][col]
-                    rows[target][col] = (x + dr, y + di)
-    value = rows[0][0]
-    assert value[0] ** 2 + value[1] ** 2 == 2**hs
-    assert all(v == (value if i == j else (0, 0))
-               for i, row in enumerate(rows) for j, v in enumerate(row))
-
+                r, i = old_real[j], old_imag[j]
+                dr, di = ((r, i), (-i, r), (-r, -i), (i, -r))[power]
+                real[target] += dr
+                imag[target] += di
+    assert real[0, 0] ** 2 + imag[0, 0] ** 2 == 2**hs
+    assert np.array_equal(real, real[0, 0] * np.eye(size, dtype=object))
+    assert np.array_equal(imag, imag[0, 0] * np.eye(size, dtype=object))
     return "MOS"
 
 

@@ -46,10 +46,7 @@ fn generated_rows_match_and_errors_preserve_storage() {
             _ => panic!("unknown function"),
         };
         if *expected == "ERROR" {
-            assert!(matches!(
-                result,
-                Err(Error::InvalidInput { name: "gate", .. })
-            ));
+            assert_eq!(result.err(), before.iter().find_map(|g| g.check(n).err()));
             assert_eq!(gates, before, "{line}");
             assert_eq!(out, original_out, "{line}");
         } else {
