@@ -1,4 +1,10 @@
 //! Replay and group-law tests for conjugation and composition (routes O, S, M and P).
+#[expect(
+    dead_code,
+    elided_lifetimes_in_paths,
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use common::{OwnedPauli, OwnedTableau, Table, function, pauli_text, replay, tableau_text};

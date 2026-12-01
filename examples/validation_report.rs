@@ -1,11 +1,23 @@
 //! Replays the validation fixtures and writes deterministic JSON to the first argument.
 #[path = "../tests/common/mod.rs"]
+#[expect(
+    dead_code,
+    elided_lifetimes_in_paths,
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use common::{
     OwnedPauli, OwnedTableau, Report, Row, Table, all, function, pauli_text, replay, tableau_text,
 };
-use ricemath_pauli::{tableau_bits_len, tableau_signs_len, Tableau, random_clifford, apply_gate, apply_circuit, conjugate, compose, inverse, words, weight, support, product, commutes, symplectic_inner_product, Gate, apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z, synthesis_bound, synthesize, is_symplectic, parse_tableau, write_tableau, parse_pauli, write_pauli, apply_cx, apply_cz, apply_swap};
+use ricemath_pauli::{
+    Gate, Tableau, apply_circuit, apply_cx, apply_cz, apply_gate, apply_h, apply_s, apply_s_dag,
+    apply_swap, apply_x, apply_y, apply_z, commutes, compose, conjugate, inverse, is_symplectic,
+    parse_pauli, parse_tableau, product, random_clifford, support, symplectic_inner_product,
+    synthesis_bound, synthesize, tableau_bits_len, tableau_signs_len, weight, words, write_pauli,
+    write_tableau,
+};
 use std::collections::{BTreeMap, HashMap};
 
 fn entry(name: &str, fixture: &str, r: Report, extra: &str) -> String {
