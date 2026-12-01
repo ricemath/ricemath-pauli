@@ -38,7 +38,10 @@ fn generated_rows_match_and_errors_preserve_storage() {
         };
         if *expected == "ERROR" {
             counts[2] += 1;
-            assert!(matches!(result, Err(Error::InvalidInput { name: "gate", .. })));
+            assert!(matches!(
+                result,
+                Err(Error::InvalidInput { name: "gate", .. })
+            ));
             assert_eq!(gates, before, "{line}");
             assert_eq!(out, original_out, "{line}");
         } else {
@@ -54,11 +57,19 @@ fn inverse_checks_gates_before_exact_output_size() {
     for len in [0, 2] {
         let mut out = vec![Gate::Y(0); len];
         let before = out.clone();
-        assert_eq!(invert_circuit(1, &[Gate::H(0)], &mut out),
-                   Err(Error::SizeMismatch { name: "out", expected: 1, found: len }));
+        assert_eq!(
+            invert_circuit(1, &[Gate::H(0)], &mut out),
+            Err(Error::SizeMismatch {
+                name: "out",
+                expected: 1,
+                found: len
+            })
+        );
         assert_eq!(out, before);
-        assert!(matches!(invert_circuit(1, &[Gate::H(1)], &mut out),
-                         Err(Error::InvalidInput { name: "gate", .. })));
+        assert!(matches!(
+            invert_circuit(1, &[Gate::H(1)], &mut out),
+            Err(Error::InvalidInput { name: "gate", .. })
+        ));
         assert_eq!(out, before);
     }
     invert_circuit(0, &[], &mut []).unwrap();
