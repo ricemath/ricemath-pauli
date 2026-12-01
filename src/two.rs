@@ -167,21 +167,33 @@ pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// Conjugates every row by SWAP, exchanging the X and Z bits of qubits `a`
 /// and `b` with no sign change. Makes the tableau of `G C` from that of `C`.
 ///
+/// # Usage
+///
+/// Use it to exchange two qubits in one pass instead of three [`apply_cx`](crate::apply_cx)
+/// calls; [`apply_iswap`] also adds phases. `a` and `b` are qubit indices from 0, each below
+/// `t.n()`, and different. Common mistake: `a == b` is an error, not a no-op.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
 /// are equal. The tableau is unchanged on error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_pauli::Tableau;
+/// use ricemath_pauli::{Tableau, apply_swap};
 /// let mut bits = [0u64; 8];
 /// let mut signs = [0u64; 1];
 /// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
-/// ricemath_pauli::two::apply_swap(&mut t, 0, 1).unwrap();
+/// apply_swap(&mut t, 0, 1).unwrap();
 /// assert_eq!(t.row(0).unwrap().x(), &[2]);
 /// ```
+///
+/// # See also
+///
+/// - [`apply_iswap`]: exchanges the qubits with extra phases.
+/// - [`apply_cx`](crate::apply_cx): three alternating calls make a SWAP.
+/// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
 pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
