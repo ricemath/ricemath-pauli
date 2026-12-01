@@ -1,5 +1,4 @@
 """Generate exact circuit-operation references with independent M, O and S checks."""
-
 import argparse
 import importlib.util
 import platform
@@ -12,10 +11,10 @@ import numpy as np
 Gate = tuple[str, int] | tuple[str, int, int]
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("model", ROOT / "tools/oracle/model.py")
-assert SPEC is not None and SPEC.loader is not None
+assert SPEC is not None
+assert SPEC.loader is not None
 M = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(M)
-
 def transform(gates: Sequence[Gate], *, invert: bool) -> list[Gate]:
     """Invert a circuit or remove inverse pairs across disjoint gates."""
     if invert:
@@ -32,7 +31,6 @@ def transform(gates: Sequence[Gate], *, invert: bool) -> list[Gate]:
                 continue
         kept.append(g)
     return kept
-
 def verify(n: int, gates: Sequence[Gate]) -> str:
     """Check identity via M, dense NumPy O and exact Gaussian integer S."""
     assert M.run_circuit(n, gates) == M.identity(n)
@@ -84,7 +82,6 @@ def verify(n: int, gates: Sequence[Gate]) -> str:
     assert np.array_equal(real, real[0, 0] * np.eye(size, dtype=object))
     assert np.array_equal(imag, imag[0, 0] * np.eye(size, dtype=object))
     return "MOS"
-
 def main() -> None:
     """Generate and validate every row before writing the reference file."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -110,8 +107,7 @@ def main() -> None:
     for function, n, gates in cases:
         out = transform(gates, invert=function == "invert_circuit")
         combined = gates + (out if function == "invert_circuit" else transform(out, invert=True))
-        route = verify(n, combined)
-        rows.append((function, n, M.circuit_text(gates), M.circuit_text(out), route))
+        rows.append((function, n, M.circuit_text(gates), M.circuit_text(out), verify(n, combined)))
     for function, n, gates in (
         ("invert_circuit", 1, [("H", 0), ("S", 1)]),
         ("invert_circuit", 2, [("CX", 0, 0)]),
@@ -127,7 +123,6 @@ def main() -> None:
     path.parent.mkdir(exist_ok=True)
     path.write_text(header + "function\tn\tcircuit\to\troute\n" + "".join(
         "\t".join(map(str, row)) + "\n" for row in rows), encoding="utf-8")
-
 def random_gates(rng: np.random.Generator, n: int, length: int) -> list[Gate]:
     """Draw gates reproducibly, inserting inverse pairs in random lists."""
     out = []
@@ -137,6 +132,5 @@ def random_gates(rng: np.random.Generator, n: int, length: int) -> list[Gate]:
         g: Gate = (name, *qs)
         out += [g, *transform([g], invert=True)] if rng.integers(3) == 0 else [g]
     return out
-
 if __name__ == "__main__":
     main()

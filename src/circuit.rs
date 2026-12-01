@@ -107,11 +107,9 @@ pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
 
 /// Writes the inverse circuit in time order to an output slice of exactly `gates.len()`.
 /// All gates are checked before the output size; neither error changes storage.
-///
 /// # Errors
 /// Returns the first [`Gate::check`] error, or [`Error::SizeMismatch`] with name `"out"`.
 /// # Examples
-///
 /// ```
 /// use ricemath_pauli::{circuit::invert_circuit, Gate};
 /// let mut out = [Gate::H(0); 2];
@@ -126,24 +124,19 @@ pub fn invert_circuit(n: usize, gates: &[Gate], out: &mut [Gate]) -> Result<(), 
     }
     Ok(())
 }
-
 fn qubits(gate: Gate) -> (usize, usize) {
     match gate {
         Gate::H(q) | Gate::S(q) | Gate::SDag(q) | Gate::X(q) | Gate::Y(q) | Gate::Z(q) => (q, q),
         Gate::Cx(a, b) | Gate::Cz(a, b) | Gate::Swap(a, b) => (a, b),
     }
 }
-
 /// Cancels inverse pairs across disjoint gates and returns the retained prefix length.
-///
 /// For each input gate, find the last retained gate sharing a qubit. Remove that gate if
 /// it is the inverse; otherwise append the input gate. CZ and SWAP accept either qubit order.
 /// Retained gates keep their order; the suffix is unspecified. Constant storage, quadratic time.
-///
 /// # Errors
 /// Returns the first [`Gate::check`] error without changing any element.
 /// # Examples
-///
 /// ```
 /// use ricemath_pauli::{circuit::cancel_inverse_pairs, Gate};
 /// let mut gates = [Gate::H(0), Gate::S(1), Gate::H(0)];
