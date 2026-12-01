@@ -31,7 +31,9 @@ def code_only(source: str) -> str:
                 end += marker.end()
             if depth:
                 end = len(source)
-        masked[match.start() : end] = ["\n" if c == "\n" else " " for c in source[match.start() : end]]
+        masked[match.start() : end] = [
+            "\n" if c == "\n" else " " for c in source[match.start() : end]
+        ]
         cursor = end
     return "".join(masked)
 
