@@ -41,9 +41,32 @@ impl Gate {
     /// Checks the gate for `n` qubits: each qubit index is less than `n`, and the two qubits
     /// of a two-qubit gate differ.
     ///
+    /// # Usage
+    ///
+    /// Use this to validate a gate without applying it. [`crate::apply_gate`] also checks
+    /// its input; [`crate::apply_circuit`] checks the entire list before applying any gate.
+    /// `n` counts qubits; indices are zero-based in `0..n`, and two-qubit indices must differ.
+    /// No gate is valid for `n = 0`. This checks indices only, not tableau storage or its
+    /// supported qubit count.
+    ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] (name `"gate"`).
+    /// Returns [`Error::InvalidInput`] (name `"gate"`) if an index is at least `n`, or
+    /// if the two indices of `Cx`, `Cz`, or `Swap` are equal.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::Gate;
+    /// assert_eq!(Gate::Cx(0, 1).check(2), Ok(()));
+    /// assert!(Gate::Cx(1, 1).check(2).is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`crate::apply_gate`] validates and applies one gate to a tableau.
+    /// - [`crate::apply_circuit`] validates and applies a list of gates.
+    /// - [`Gate::inverse`] reverses a gate without checking its indices.
     pub fn check(self, n: usize) -> Result<(), Error> {
         match self {
             Self::H(q) | Self::S(q) | Self::SDag(q) | Self::X(q) | Self::Y(q) | Self::Z(q) => {
