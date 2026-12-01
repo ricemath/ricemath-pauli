@@ -129,6 +129,9 @@ pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
 
 /// Writes the inverse circuit in time order to an output slice of exactly `gates.len()`.
 /// All gates are checked before the output size; neither error changes storage.
+/// # Usage
+/// Provide output storage with one slot per input gate.
+///
 /// # Errors
 /// Returns the first [`Gate::check`] error, or [`Error::SizeMismatch`] with name `"out"`.
 /// # Examples
@@ -138,6 +141,9 @@ pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// invert_circuit(1, &[Gate::H(0), Gate::S(0)], &mut out).unwrap();
 /// assert_eq!(out, [Gate::SDag(0), Gate::H(0)]);
 /// ```
+///
+/// # See also
+/// [`apply_circuit`], [`Gate::inverse`].
 pub fn invert_circuit(n: usize, gates: &[Gate], out: &mut [Gate]) -> Result<(), Error> {
     gates.iter().try_for_each(|gate| gate.check(n))?;
     crate::error::check_size("out", gates.len(), out.len())?;
@@ -156,6 +162,9 @@ fn qubits(gate: Gate) -> (usize, usize) {
 /// For each input gate, find the last retained gate sharing a qubit. Remove that gate if
 /// it is the inverse; otherwise append the input gate. CZ and SWAP accept either qubit order.
 /// Retained gates keep their order; the suffix is unspecified. Constant storage, quadratic time.
+/// # Usage
+/// Apply only the returned prefix of the updated gate slice.
+///
 /// # Errors
 /// Returns the first [`Gate::check`] error without changing any element.
 /// # Examples
@@ -165,6 +174,9 @@ fn qubits(gate: Gate) -> (usize, usize) {
 /// assert_eq!(cancel_inverse_pairs(2, &mut gates), Ok(1));
 /// assert_eq!(gates[0], Gate::S(1));
 /// ```
+///
+/// # See also
+/// [`apply_circuit`], [`invert_circuit`].
 pub fn cancel_inverse_pairs(n: usize, gates: &mut [Gate]) -> Result<usize, Error> {
     gates.iter().try_for_each(|gate| gate.check(n))?;
     let mut kept = 0;

@@ -88,6 +88,17 @@ impl Gate {
     }
 
     /// The inverse gate: `S` and `SDag` swap; every other gate is its own inverse.
+    ///
+    /// # Usage
+    /// Reverse a gate; the qubit indices are preserved without validation.
+    /// # Examples
+    /// ```
+    /// use ricemath_pauli::Gate;
+    /// assert_eq!(Gate::S(0).inverse(), Gate::SDag(0));
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::check`], [`crate::circuit::invert_circuit`].
     #[must_use]
     pub const fn inverse(self) -> Self {
         match self {

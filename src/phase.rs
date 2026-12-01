@@ -26,24 +26,68 @@ impl Phase {
     pub const MINUS_I: Self = Self(3);
 
     /// The phase `i^k` (`k` is taken mod 4).
+    ///
+    /// # Usage
+    /// Construct a phase from any exponent; it is reduced modulo four.
+    /// # Examples
+    /// ```
+    /// use ricemath_pauli::Phase;
+    /// assert_eq!(Phase::from_exponent(7), Phase::MINUS_I);
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::exponent`].
     #[must_use]
     pub const fn from_exponent(k: u32) -> Self {
         Self((k % 4) as u8)
     }
 
     /// The exponent `k` in `0..4` of `i^k`.
+    ///
+    /// # Usage
+    /// Read the canonical exponent in `0..4`.
+    /// # Examples
+    /// ```
+    /// use ricemath_pauli::Phase;
+    /// assert_eq!(Phase::MINUS_I.exponent(), 3);
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::from_exponent`].
     #[must_use]
     pub const fn exponent(self) -> u8 {
         self.0
     }
 
     /// True for `+1` and `-1`.
+    ///
+    /// # Usage
+    /// Test whether a phase is a real sign.
+    /// # Examples
+    /// ```
+    /// use ricemath_pauli::Phase;
+    /// assert!(Phase::MINUS_ONE.is_real());
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::conj`].
     #[must_use]
     pub const fn is_real(self) -> bool {
         self.0 & 1 == 0
     }
 
     /// The complex conjugate, `i^(-k)`.
+    ///
+    /// # Usage
+    /// Conjugate a phase, for example when inverting a Pauli operator.
+    /// # Examples
+    /// ```
+    /// use ricemath_pauli::Phase;
+    /// assert_eq!(Phase::I.conj(), Phase::MINUS_I);
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::is_real`].
     #[must_use]
     pub const fn conj(self) -> Self {
         Self((4 - self.0) % 4)

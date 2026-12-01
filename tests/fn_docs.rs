@@ -1,9 +1,9 @@
 //! Given/When/Then regression checks for the public-function rustdoc gate.
 
+use core::sync::atomic::{AtomicUsize, Ordering};
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Output};
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 const DOCS: &str = "/// # Usage\n/// Call this function.\n/// # Examples\n/// ```\n/// sample();\n/// ```\n/// # See also\n/// Related functions.\n";
 static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -51,7 +51,10 @@ fn missing_sections_fail_with_location_and_name() {
         assert_eq!(output.status.code(), Some(1));
         let diagnostic = String::from_utf8(output.stdout).unwrap();
         assert!(diagnostic.contains("sample.rs:"), "{diagnostic}");
-        assert!(diagnostic.contains(&format!("missing # {section}")), "{diagnostic}");
+        assert!(
+            diagnostic.contains(&format!("missing # {section}")),
+            "{diagnostic}"
+        );
     }
     let output = Source::new("pub fn bare() {}\n").check();
     let diagnostic = String::from_utf8(output.stdout).unwrap();
@@ -85,5 +88,8 @@ fn code_examples_and_previous_items_do_not_supply_sections() {
     let output = Source::new(&text).check();
     assert_eq!(output.status.code(), Some(1));
     let diagnostic = String::from_utf8(output.stdout).unwrap();
-    assert!(diagnostic.contains("second: missing # Usage"), "{diagnostic}");
+    assert!(
+        diagnostic.contains("second: missing # Usage"),
+        "{diagnostic}"
+    );
 }

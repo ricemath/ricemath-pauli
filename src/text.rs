@@ -209,6 +209,9 @@ const fn letter_bits(b: u8) -> Option<(u64, u64)> {
 /// Parses an optional D8 sign followed by `I` or ascending factors such as `X0*Z5*Y64`.
 /// Indices are decimal without leading zeros; only the first [`words`]`(n)` words change.
 ///
+/// # Usage
+/// Supply the qubit count and caller storage for the sparse factors.
+///
 /// # Errors
 /// Checks `n` ([`Error::InvalidInput`], name `"n"`), grammar ([`Error::Parse`] at the
 /// first bad byte, including indices >= `n`), then storage ([`Error::BufferTooSmall`]).
@@ -220,6 +223,9 @@ const fn letter_bits(b: u8) -> Option<(u64, u64)> {
 /// let p = ricemath_pauli::text::parse_pauli_sparse("-iX0*Y64", 65, &mut x, &mut z).unwrap();
 /// assert_eq!((p.phase().exponent(), p.x()), (3, &[1, 1][..]));
 /// ```
+///
+/// # See also
+/// [`write_pauli_sparse`], [`parse_pauli`].
 pub fn parse_pauli_sparse<'a>(
     s: &str,
     n: usize,
@@ -299,6 +305,9 @@ fn sparse_factors(
 
 /// Writes a D8 sign and `I` or ascending nonidentity factors joined by `*`.
 ///
+/// # Usage
+/// Write only nonidentity factors to the supplied text sink.
+///
 /// # Errors
 /// Returns the error from the output sink if any character cannot be written.
 ///
@@ -309,6 +318,9 @@ fn sparse_factors(
 /// ricemath_pauli::text::write_pauli_sparse(&p, &mut text).unwrap();
 /// assert_eq!(text, "+iX0*Y2");
 /// ```
+///
+/// # See also
+/// [`parse_pauli_sparse`], [`write_pauli`].
 pub fn write_pauli_sparse<S: AsRef<[u64]>, W: core::fmt::Write>(
     p: &Pauli<S>,
     w: &mut W,
