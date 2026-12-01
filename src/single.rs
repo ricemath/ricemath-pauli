@@ -1,8 +1,8 @@
 //! The one-qubit gates applied to a tableau: H, S, S^dagger, X, Y, Z.
 //!
-//! Status: planned. Row `SINGLE-QUBIT-GATES` writes this module and its test file
+//! Status: implemented. Row `SINGLE-QUBIT-GATES` writes this module and its test file
 //! `tests/single.rs`, and sets `status: implemented` in `spec/single_qubit_gates.yaml`. Nothing
-//! else is in this file yet.
+//! outside this row is changed.
 //!
 //! Functions to write (keep each signature exactly):
 //!
@@ -36,3 +36,166 @@
 //!
 //! These rules were checked against dense matrices for every row of `tests/fixtures/gates.tsv`
 //! with at most 4 qubits (`tools/oracle/model.py`, `apply_gate`). Cost: `2n` rows, O(1) each.
+
+use crate::error::{Error, check_qubit};
+use crate::tableau::Tableau;
+
+/// Conjugates each row at `q`, preserving every other bit and checking before mutation.
+fn update<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    q: usize,
+    rule: impl Fn(bool, bool) -> (bool, bool, bool),
+) -> Result<(), Error> {
+    check_qubit("q", q, t.n())?;
+    let word = q / 64;
+    let mask = 1u64 << (q % 64);
+    for r in 0..2 * t.n() {
+        let (x, z) = t.row_mut(r);
+        let (a, b, flip) = rule(x[word] & mask != 0, z[word] & mask != 0);
+        x[word] = (x[word] & !mask) | (u64::from(a) * mask);
+        z[word] = (z[word] & !mask) | (u64::from(b) * mask);
+        t.set_sign(r, t.sign(r) ^ flip);
+    }
+    Ok(())
+}
+
+/// Applies H on qubit `q`: `X -> Z, Z -> X, Y -> -Y` under conjugation.
+///
+/// Changes the tableau of `C` into the tableau of `G C`, with `G = H` on `q`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::{Letter, Phase, Tableau};
+/// let mut bits = [0u64; 4];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// ricemath_pauli::single::apply_h(&mut t, 0).unwrap();
+/// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::Z));
+/// assert_eq!(t.row(0).unwrap().phase(), Phase::ONE);
+/// ```
+pub fn apply_h<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
+    update(t, q, |a, b| (b, a, a & b))
+}
+
+/// Applies S on qubit `q`: `X -> Y, Y -> -X, Z -> Z` under conjugation.
+///
+/// Changes the tableau of `C` into the tableau of `G C`, with `G = S` on `q`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::{Letter, Phase, Tableau};
+/// let mut bits = [0u64; 4];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// ricemath_pauli::single::apply_s(&mut t, 0).unwrap();
+/// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::Y));
+/// assert_eq!(t.row(0).unwrap().phase(), Phase::ONE);
+/// ```
+pub fn apply_s<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
+    update(t, q, |a, b| (a, b ^ a, a & b))
+}
+
+/// Applies S^dagger on qubit `q`: `X -> -Y, Y -> X, Z -> Z` under conjugation.
+///
+/// Changes the tableau of `C` into the tableau of `G C`, with `G = S^dagger` on `q`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::{Letter, Phase, Tableau};
+/// let mut bits = [0u64; 4];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// ricemath_pauli::single::apply_s_dag(&mut t, 0).unwrap();
+/// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::Y));
+/// assert_eq!(t.row(0).unwrap().phase(), Phase::MINUS_ONE);
+/// ```
+pub fn apply_s_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    q: usize,
+) -> Result<(), Error> {
+    update(t, q, |a, b| (a, b ^ a, a & !b))
+}
+
+/// Applies X on qubit `q`: `X -> X, Y -> -Y, Z -> -Z` under conjugation.
+///
+/// Changes the tableau of `C` into the tableau of `G C`, with `G = X` on `q`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::{Letter, Phase, Tableau};
+/// let mut bits = [0u64; 4];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// ricemath_pauli::single::apply_x(&mut t, 0).unwrap();
+/// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::X));
+/// assert_eq!(t.row(0).unwrap().phase(), Phase::ONE);
+/// ```
+pub fn apply_x<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
+    update(t, q, |a, b| (a, b, b))
+}
+
+/// Applies Y on qubit `q`: `X -> -X, Y -> Y, Z -> -Z` under conjugation.
+///
+/// Changes the tableau of `C` into the tableau of `G C`, with `G = Y` on `q`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::{Letter, Phase, Tableau};
+/// let mut bits = [0u64; 4];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// ricemath_pauli::single::apply_y(&mut t, 0).unwrap();
+/// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::X));
+/// assert_eq!(t.row(0).unwrap().phase(), Phase::MINUS_ONE);
+/// ```
+pub fn apply_y<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
+    update(t, q, |a, b| (a, b, a ^ b))
+}
+
+/// Applies Z on qubit `q`: `X -> -X, Y -> -Y, Z -> Z` under conjugation.
+///
+/// Changes the tableau of `C` into the tableau of `G C`, with `G = Z` on `q`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::{Letter, Phase, Tableau};
+/// let mut bits = [0u64; 4];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// ricemath_pauli::single::apply_z(&mut t, 0).unwrap();
+/// assert_eq!(t.row(0).unwrap().letter(0), Ok(Letter::X));
+/// assert_eq!(t.row(0).unwrap().phase(), Phase::MINUS_ONE);
+/// ```
+pub fn apply_z<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
+    update(t, q, |a, b| (a, b, a))
+}

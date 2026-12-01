@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: single_qubit_gates
 module: single
-status: planned
+status: implemented
 row: SINGLE-QUBIT-GATES
 functions: [apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z]
 signatures: |

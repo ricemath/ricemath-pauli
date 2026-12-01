@@ -6,10 +6,7 @@ use common::{OwnedTableau, Table, tableau_text};
 use ricemath_pauli::single::{apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z};
 use ricemath_pauli::{Error, Gate, Tableau};
 
-fn apply<S: AsRef<[u64]> + AsMut<[u64]>>(
-    t: &mut Tableau<S>,
-    gate: Gate,
-) -> Result<(), Error> {
+fn apply<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, gate: Gate) -> Result<(), Error> {
     match gate {
         Gate::H(q) => apply_h(t, q),
         Gate::S(q) => apply_s(t, q),
@@ -51,7 +48,11 @@ fn single_qubit_gates_replay() {
 fn single_qubit_group_laws() {
     let table = Table::read("tableaux.tsv");
     let mut count = 0;
-    for r in table.each().filter(|r| r.get("symplectic") == "true").take(200) {
+    for r in table
+        .each()
+        .filter(|r| r.get("symplectic") == "true")
+        .take(200)
+    {
         let t = r.tableau("tableau");
         let start = tableau_text(&t.view().unwrap());
         for q in 0..t.n {
@@ -65,7 +66,10 @@ fn single_qubit_group_laws() {
             ] {
                 assert_eq!(after(&t, &pair), start, "{pair:?}: {}", r.line());
             }
-            assert_eq!(after(&t, &[Gate::S(q), Gate::S(q)]), after(&t, &[Gate::Z(q)]));
+            assert_eq!(
+                after(&t, &[Gate::S(q), Gate::S(q)]),
+                after(&t, &[Gate::Z(q)])
+            );
             assert_eq!(
                 after(&t, &[Gate::H(q), Gate::S(q), Gate::S(q), Gate::H(q)]),
                 after(&t, &[Gate::X(q)])
@@ -79,17 +83,52 @@ fn single_qubit_group_laws() {
 #[test]
 fn invalid_qubits_leave_tableau_unchanged() {
     let table = Table::read("tableaux.tsv");
-    for r in table.each().filter(|r| r.get("symplectic") == "true").take(200) {
+    for r in table
+        .each()
+        .filter(|r| r.get("symplectic") == "true")
+        .take(200)
+    {
         let start = r.tableau("tableau");
         for q in [start.n, usize::MAX] {
-            for gate in [Gate::H(q), Gate::S(q), Gate::SDag(q), Gate::X(q), Gate::Y(q), Gate::Z(q)] {
+            for gate in [
+                Gate::H(q),
+                Gate::S(q),
+                Gate::SDag(q),
+                Gate::X(q),
+                Gate::Y(q),
+                Gate::Z(q),
+            ] {
                 let mut t = start.clone();
                 let mut v = t.view_mut().unwrap();
                 let text = tableau_text(&v);
-                assert!(matches!(apply(&mut v, gate), Err(Error::InvalidInput { name: "q", .. })));
+                assert!(matches!(
+                    apply(&mut v, gate),
+                    Err(Error::InvalidInput { name: "q", .. })
+                ));
                 assert_eq!(tableau_text(&v), text);
                 assert_eq!(t, start);
             }
         }
     }
+}
+
+/// Route S: reproduce the one-qubit circuits checked by exact sympy matrices.
+#[test]
+fn one_qubit_sympy_circuits_replay() {
+    let table = Table::read("tableaux.tsv");
+    let mut count = 0;
+    for r in table
+        .each()
+        .filter(|r| r.usize("n") == 1 && r.get("route").contains('S'))
+    {
+        let mut bits = [0u64; 4];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+        for gate in r.circuit("circuit") {
+            apply(&mut t, gate).unwrap();
+        }
+        assert_eq!(tableau_text(&t), r.get("tableau"), "{}", r.line());
+        count += 1;
+    }
+    assert_eq!(count, 24);
 }
