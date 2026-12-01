@@ -1,4 +1,3 @@
-# Exact circuit operations on caller storage.
 name: circuit_ops
 module: circuit
 status: implemented
