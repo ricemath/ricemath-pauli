@@ -82,13 +82,14 @@ allow-indexing-slicing-in-tests = true
 allow-print-in-tests = true
 """
 
-RUFF_TOML = """\
-line-length = 100
-
-[lint]
-select = ["ALL"]
-ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]
-"""
+RUFF_IGNORES = (
+    "D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001",
+    "S101", "T201",
+)
+RUFF_TOML = (
+    'line-length = 100\n\n[lint]\nselect = ["ALL"]\n'
+    "ignore = [" + ", ".join(f'"{code}"' for code in RUFF_IGNORES) + "]\n"
+)
 
 CLANG_TIDY = (
     "Checks: "
@@ -601,6 +602,17 @@ def _compare_ruff_findings(found: set, listed: set, relative: str, faults: list[
             faults.append(f"check_lints: {relative}: {message} ruff findings: {sample}")
 
 
+def _listed_ignores(ignores: dict, relative: str, faults: list[str]) -> set:
+    """Return the (file, code) pairs of the per-file ignore table, reporting bad entries."""
+    listed = set()
+    for file_name, codes in ignores.items():
+        if not isinstance(codes, list):
+            faults.append(f"check_lints: {relative}: {file_name} ignores must be a list")
+            continue
+        listed.update((file_name.replace("\\", "/"), str(code)) for code in codes)
+    return listed
+
+
 def check_ruff_baseline(root: Path, faults: list[str]) -> None:
     """R5: the ruff baseline file lists exactly the strict-config findings."""
     relative = "tools/lint/ruff-baseline.toml"
@@ -625,12 +637,7 @@ def check_ruff_baseline(root: Path, faults: list[str]) -> None:
     if not isinstance(ignores, dict):
         faults.append(f"check_lints: {relative}: extend-per-file-ignores must be a table")
         return
-    listed = set()
-    for file_name, codes in ignores.items():
-        if not isinstance(codes, list):
-            faults.append(f"check_lints: {relative}: {file_name} ignores must be a list")
-            continue
-        listed.update((file_name.replace("\\", "/"), str(code)) for code in codes)
+    listed = _listed_ignores(ignores, relative, faults)
     py_files = sorted(
         rel(root, file_path)
         for file_path in iter_files(root, {".py"})
@@ -737,5 +744,3 @@ def main(argv: list[str]) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
-
-# temporary noqa fault injection
