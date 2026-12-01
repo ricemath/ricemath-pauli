@@ -49,23 +49,22 @@ def verify(n: int, gates: Sequence[Gate]) -> str:
            "X": np.array([[0, 1], [1, 0]]), "Y": np.array([[0, -1j], [1j, 0]]),
            "Z": np.diag([1, -1])}
     u = np.eye(2**n, dtype=complex)
+    basis = np.arange(2**n)
     for name, *qs in gates:
         if name in one:
             g = np.ones((1, 1))
             for q in range(n):
-                g = np.kron(g, one[name] if q == qs[0] else np.eye(2))
+                g = np.kron(g, (np.eye(2), one[name])[int(q == qs[0])])
         else:
             a, b = (1 << (n - 1 - q) for q in qs)
+            has_a, has_b = (basis & a) != 0, (basis & b) != 0
+            destinations = {"CX": basis ^ (has_a * b),
+                            "CZ": basis,
+                            "SWAP": basis ^ ((has_a != has_b) * (a | b))}
             g = np.zeros_like(u)
-            for j in range(2**n):
-                k, sign = j, 1
-                if name == "CX" and j & a:
-                    k ^= b
-                if name == "SWAP" and bool(j & a) != bool(j & b):
-                    k ^= a | b
-                if name == "CZ" and j & a and j & b:
-                    sign = -1
-                g[k, j] = sign
+            g[destinations[name], basis] = {"CX": np.ones(2**n),
+                                           "CZ": 1 - 2 * (has_a & has_b),
+                                           "SWAP": np.ones(2**n)}[name]
         u = g @ u
     assert np.allclose(u, u[0, 0] * np.eye(2**n), atol=1e-12, rtol=0)
     if n > 2:
@@ -78,27 +77,15 @@ def verify(n: int, gates: Sequence[Gate]) -> str:
         hs += gate[0] == "H"
         for j in range(size):
             name, *qs = gate
-            a = 1 << qs[0]
-            k, phase = j, 0
-            if name in ("X", "Y"):
-                k ^= a
-            if name == "Y":
-                phase = 3 if j & a else 1
-            if name == "Z" and j & a:
-                phase = 2
-            if name in ("S", "SDG") and j & a:
-                phase = 1 if name == "S" else 3
-            if len(qs) == 2:
-                b = 1 << qs[1]
-                if name == "CX" and j & a:
-                    k ^= b
-                if name == "CZ" and j & a and j & b:
-                    phase = 2
-                if name == "SWAP" and bool(j & a) != bool(j & b):
-                    k ^= a | b
-            targets = [(k, phase)]
-            if name == "H":
-                targets = [(j & ~a, 0), (j | a, 2 if j & a else 0)]
+            a, b = 1 << qs[0], 1 << qs[-1]
+            has_a, has_b = int(bool(j & a)), int(bool(j & b))
+            targets = {
+                "H": ((j & ~a, 0), (j | a, 2 * has_a)),
+                "X": ((j ^ a, 0),), "Y": ((j ^ a, 1 + 2 * has_a),),
+                "Z": ((j, 2 * has_a),), "S": ((j, has_a),), "SDG": ((j, 3 * has_a),),
+                "CX": ((j ^ (b * has_a), 0),), "CZ": ((j, 2 * has_a * has_b),),
+                "SWAP": ((j ^ ((a | b) * int(has_a != has_b)), 0),),
+            }[name]
             for target, power in targets:
                 for col, (r, i) in enumerate(old[j]):
                     dr, di = ((r, i), (-i, r), (-r, -i), (i, -r))[power]
