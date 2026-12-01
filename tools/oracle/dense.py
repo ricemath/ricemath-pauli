@@ -1,0 +1,178 @@
+"""Routes O and S of the oracle: Pauli strings and Clifford gates as explicit matrices.
+
+Route O: dense complex matrices in numpy (complex128) for up to 4 qubits. Route S: exact
+matrices in sympy (entries in Z[i]) for 1 and 2 qubits, and the exact 1-qubit product table
+for long strings. Written new for this repository; no other library code was read. Neither
+route calls the model of `model.py` or the code under test.
+
+The Kronecker order: qubit 0 is the leftmost factor, so it is the most significant bit of a
+basis index.
+"""
+
+import numpy as np
+import sympy
+
+I2 = np.eye(2, dtype=complex)
+PX = np.array([[0, 1], [1, 0]], dtype=complex)
+PY = np.array([[0, -1j], [1j, 0]], dtype=complex)
+PZ = np.array([[1, 0], [0, -1]], dtype=complex)
+ONE = {"I": I2, "X": PX, "Y": PY, "Z": PZ,
+       "H": np.array([[1, 1], [1, -1]], dtype=complex) / np.sqrt(2),
+       "S": np.array([[1, 0], [0, 1j]], dtype=complex),
+       "SDG": np.array([[1, 0], [0, -1j]], dtype=complex)}
+PHASE = {0: 1, 1: 1j, 2: -1, 3: -1j}
+
+
+def kron_all(ms):
+    out = np.eye(1, dtype=complex)
+    for m in ms:
+        out = np.kron(out, m)
+    return out
+
+
+def pauli_matrix(text):
+    """The matrix of a Pauli string in the text form (+, -, +i, -i, then the letters)."""
+    k = 0
+    for sign, v in (("+i", 1), ("-i", 3), ("+", 0), ("-", 2)):
+        if text.startswith(sign):
+            text, k = text[len(sign):], v
+            break
+    return PHASE[k] * kron_all([ONE[c] for c in text])
+
+
+def decompose(m, n):
+    """The Pauli string text of a matrix that is a phase times a Pauli string, else None."""
+    d = 1 << n
+    col = m[:, 0]
+    xi = int(np.argmax(np.abs(col)))
+    for zi in range(d):
+        letters = []
+        for q in range(n):
+            xb = (xi >> (n - 1 - q)) & 1
+            zb = (zi >> (n - 1 - q)) & 1
+            letters.append("IXZY"[xb + 2 * zb])
+        p = kron_all([ONE[c] for c in letters])
+        c = np.trace(p.conj().T @ m) / d
+        for k, v in PHASE.items():
+            if abs(c - v) < 1e-9 and np.allclose(m, v * p, atol=1e-9):
+                return {0: "+", 1: "+i", 2: "-", 3: "-i"}[k] + "".join(letters)
+    return None
+
+
+def gate_matrix(n, g):
+    name = g[0]
+    if name in ONE:
+        return kron_all([ONE[name] if q == g[1] else I2 for q in range(n)])
+    d = 1 << n
+    u = np.zeros((d, d), dtype=complex)
+    a, b = g[1], g[2]
+    for i in range(d):
+        ba = (i >> (n - 1 - a)) & 1
+        bb = (i >> (n - 1 - b)) & 1
+        if name == "CX":
+            j = i ^ (ba << (n - 1 - b))
+            u[j, i] = 1
+        elif name == "CZ":
+            u[i, i] = -1 if ba and bb else 1
+        elif name == "SWAP":
+            j = i & ~(1 << (n - 1 - a)) & ~(1 << (n - 1 - b))
+            j |= (bb << (n - 1 - a)) | (ba << (n - 1 - b))
+            u[j, i] = 1
+    return u
+
+
+def circuit_unitary(n, gates):
+    u = np.eye(1 << n, dtype=complex)
+    for g in gates:
+        u = gate_matrix(n, g) @ u
+    return u
+
+
+def generator_texts(n):
+    """The texts of X_0 .. X_(n-1), Z_0 .. Z_(n-1)."""
+    out = []
+    for letter in "XZ":
+        for j in range(n):
+            out.append("+" + "".join(letter if q == j else "I" for q in range(n)))
+    return out
+
+
+def tableau_of_unitary(n, u):
+    rows = []
+    for t in generator_texts(n):
+        r = decompose(u @ pauli_matrix(t) @ u.conj().T, n)
+        if r is None or r.startswith(("+i", "-i")):
+            return None
+        rows.append(r)
+    return ",".join(rows)
+
+
+# Route S (sympy, exact)
+
+S_ONE = {"I": sympy.eye(2), "X": sympy.Matrix([[0, 1], [1, 0]]),
+         "Y": sympy.Matrix([[0, -sympy.I], [sympy.I, 0]]), "Z": sympy.Matrix([[1, 0], [0, -1]]),
+         "S": sympy.Matrix([[1, 0], [0, sympy.I]]), "SDG": sympy.Matrix([[1, 0], [0, -sympy.I]])}
+S_H2 = sympy.Matrix([[1, 1], [1, -1]])  # sqrt(2) H: conjugation by it is conjugation by H, over 2
+S_PHASE = {0: sympy.Integer(1), 1: sympy.I, 2: sympy.Integer(-1), 3: -sympy.I}
+
+
+def s_kron(ms):
+    out = sympy.eye(1)
+    for m in ms:
+        out = sympy.kronecker_product(out, m)
+    return out
+
+
+def s_pauli(text):
+    k = 0
+    for sign, v in (("+i", 1), ("-i", 3), ("+", 0), ("-", 2)):
+        if text.startswith(sign):
+            text, k = text[len(sign):], v
+            break
+    return S_PHASE[k] * s_kron([S_ONE[c] for c in text])
+
+
+def s_decompose(m, n):
+    import itertools
+    d = 1 << n
+    for letters in itertools.product("IXYZ", repeat=n):
+        p = s_kron([S_ONE[c] for c in letters])
+        c = sympy.expand((p.H * m).trace() / d)
+        for k, v in S_PHASE.items():
+            if c == v and sympy.expand(m - v * p) == sympy.zeros(d, d):
+                return {0: "+", 1: "+i", 2: "-", 3: "-i"}[k] + "".join(letters)
+    return None
+
+
+def s_gate(n, g):
+    """The exact matrix of a gate times its scale (H: sqrt(2) H), and the scale squared."""
+    name = g[0]
+    if name == "H":
+        return s_kron([S_H2 if q == g[1] else sympy.eye(2) for q in range(n)]), 2
+    if name in S_ONE:
+        return s_kron([S_ONE[name] if q == g[1] else sympy.eye(2) for q in range(n)]), 1
+    return sympy.Matrix(gate_matrix(n, g).real.astype(int)), 1
+
+
+def s_tableau(n, gates):
+    """The tableau text of a circuit, by exact conjugation of each generator."""
+    u, scale = sympy.eye(1 << n), 1
+    for g in gates:
+        m, s = s_gate(n, g)
+        u, scale = m * u, scale * s
+    rows = []
+    for t in generator_texts(n):
+        c = (u * s_pauli(t) * u.H) / scale
+        rows.append(s_decompose(sympy.expand(c), n))
+    return ",".join(rows)
+
+
+def s_one_qubit_table():
+    """Exact products of the 16 pairs of letters: (a, b) -> (k, letter), a b = i^k letter."""
+    table = {}
+    for a in "IXYZ":
+        for b in "IXYZ":
+            r = s_decompose(S_ONE[a] * S_ONE[b], 1)
+            k = {"+": 0, "+i": 1, "-": 2, "-i": 3}[r[:-1]]
+            table[(a, b)] = (k, r[-1])
+    return table

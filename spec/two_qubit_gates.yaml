@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: two_qubit_gates
+module: two
+status: planned
+row: TWO-QUBIT-GATES
+functions: [apply_cx, apply_cz, apply_swap]
+signatures: |
+  pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, control: usize, target: usize) -> Result<(), Error>
+  pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+  pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+summary: "a two-qubit gate (CX, CZ, SWAP) applied after the operation of a tableau: the tableau of G C"
+fixture: gates.tsv all
+formula: "CX(c, t): s ^= xc & zt & (xt ^ zc ^ 1), xt ^= xc, zc ^= zt; CZ(a, b): s ^= xa & xb & (za ^ zb), za ^= xb, zb ^= xa; SWAP exchanges the bits"
+range_note: "indices less than n and different (InvalidInput, the tableau does not change); rows CX, CZ, SWAP of gates.tsv"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Aaronson, S. and Gottesman, D. (2004), Improved simulation of stabilizer circuits (named by the plan row QUANTUM-1)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause) 2.3.5 and sympy (BSD-3-Clause) 1.14.0"
+    locator: "route values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "numpy: the tableau of the dense unitary G U for n <= 4"
+    test: tests/two.rs
+  - route: S
+    what: "sympy: exact conjugation in the tableaux of tableaux.tsv (CX builds them)"
+    test: tests/two.rs
+  - route: P
+    what: "CX CX, CZ CZ, SWAP SWAP are the identity; CZ(a, b) = CZ(b, a); SWAP = CX(a,b) CX(b,a) CX(a,b) (tests/two.rs)"
+    test: tests/two.rs
+types: [qubits]

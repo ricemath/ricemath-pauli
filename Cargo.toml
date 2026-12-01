@@ -1,0 +1,31 @@
+[package]
+name = "ricemath-pauli"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Pauli strings and Clifford tableaux of qubits on caller storage: products with exact phases, commutation, symplectic checks, Clifford gates, composition, inverse, synthesis and uniform random Cliffords; no_std, no allocation, no dependency."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["quantum", "pauli", "clifford", "stabilizer", "no-std"]
+categories = ["science", "mathematics", "no-std"]
+repository = "https://github.com/ricemath/ricemath-pauli-rust"
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
+[lib]
+name = "ricemath_pauli"
+
+[features]
+default = ["std"]
+std = []
+
+# No dependency: the crate has no floating point, so it needs no libm (owner decision
+# 2026-11-28: transcendental math goes through libm; there is none here). No dev-dependency.
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

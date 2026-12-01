@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: random_clifford
+module: random
+status: planned
+row: RANDOM-CLIFFORD
+functions: [random_clifford]
+signatures: |
+  pub fn random_clifford<S: AsRef<[u64]> + AsMut<[u64]>, R: FnMut() -> u64>(out: &mut Tableau<S>, rng: &mut R) -> Result<(), Error>
+summary: "a uniform random Clifford tableau from a caller's source of uniform 64-bit words"
+fixture: tableaux.tsv all
+formula: "symplectic Gram-Schmidt: row X_j a uniform nonzero vector of the symplectic complement of the rows before it, row Z_j a uniform vector of that complement with <X_j, Z_j> = 1, then uniform signs"
+range_note: "n 1 to MAX_QUBITS; InvalidInput rng after 1000 draws for one row (out is then the identity)"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Bravyi, S. and Maslov, D. (2021), Hadamard-free circuits expose the structure of the Clifford group (named by the plan row QUANTUM-1; its method is not the method of this crate)"
+    locator: "missing"
+    read: none
+  - source: "Koenig, R. and Smolin, J. A. (2014), How to efficiently select an arbitrary Clifford group element (a related method)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause) 2.3.5 and sympy (BSD-3-Clause) 1.14.0"
+    locator: "route values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "each sample of 1 and 2 qubits is one of the 24 and 11520 tableaux of tableaux.tsv (all of them, numpy-checked)"
+    test: tests/random.rs
+  - route: S
+    what: "chi-squared test of the counts over all 24 tableaux (24000 samples) and all 11520 tableaux (1152000 samples) against the uniform law"
+    test: tests/random.rs
+  - route: P
+    what: "each sample of n = 3, 10, 65 is symplectic; the same rng words give the same tableau (tests/random.rs)"
+    test: tests/random.rs
+types: [qubits]

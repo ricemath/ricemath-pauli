@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: compose
+module: compose
+status: planned
+row: CONJUGATE-AND-COMPOSE
+functions: [conjugate, compose]
+signatures: |
+  pub fn conjugate<A, B, S>(t: &Tableau<A>, p: &Pauli<B>, out: &mut Pauli<S>) -> Result<(), Error>
+  pub fn compose<A, B, S>(first: &Tableau<A>, second: &Tableau<B>, out: &mut Tableau<S>) -> Result<(), Error>
+summary: "C P C^dagger for a tableau of C and a Pauli string P, and the tableau of D C (C first)"
+fixture: ops.tsv conjugate
+formula: "C P C^dagger = i^(k + |x & z|) prod_j row(j)^(x_j) row(n + j)^(z_j) in rising j; compose: row r of out = conjugate(second, row r of first)"
+range_note: "SizeMismatch for different n; rows conjugate and compose of ops.tsv: n 1 to 4 (O), 6, 10, 65, 129 (M)"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Aaronson, S. and Gottesman, D. (2004), Improved simulation of stabilizer circuits (named by the plan row QUANTUM-1)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause) 2.3.5 and sympy (BSD-3-Clause) 1.14.0"
+    locator: "route values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "numpy: U P U^dagger and the unitary U_b U_a, decomposed (n <= 4)"
+    test: tests/compose.rs
+  - route: S
+    what: "the rows of n = 1 hold all 576 pairs of the 24 tableaux, and the group closes: each result is one of the 24 tableaux"
+    test: tests/compose.rs
+  - route: P
+    what: "conjugate is a homomorphism: conj(t, a b) = conj(t, a) conj(t, b); compose with the identity is the same tableau (tests/compose.rs)"
+    test: tests/compose.rs
+types: [qubits]

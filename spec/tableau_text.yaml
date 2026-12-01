@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: tableau_text
+module: tableau_text
+status: planned
+row: TABLEAU-TEXT
+functions: [parse_tableau, write_tableau]
+signatures: |
+  pub fn parse_tableau<'a>(s: &str, bits: &'a mut [u64], signs: &'a mut [u64]) -> Result<Tableau<&'a mut [u64]>, Error>
+  pub fn write_tableau<S: AsRef<[u64]>, W: core::fmt::Write>(t: &Tableau<S>, w: &mut W) -> core::fmt::Result
+summary: "the text form of a tableau: the 2n rows (images of X_j, then Z_j) separated by commas, each with sign + or -"
+fixture: text.tsv parse_tableau
+formula: "row r: sign (+ or -) and n letters; rows joined by ','; parse checks the shape and then Tableau::new (symplectic)"
+range_note: "n 1 to MAX_QUBITS; Parse error with the byte position, NotSymplectic, BufferTooSmall; rows parse_tableau of text.tsv (58 rows, 13 errors)"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Stim (Apache-2.0), named by the plan row QUANTUM-1 as a reference"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the canonical text of each valid row is a tableau of tableaux.tsv (dense numpy check for n <= 4)"
+    test: tests/tableau_text.rs
+  - route: S
+    what: "the error rows list each refused form (phase i, wrong row count, wrong row length, space, not symplectic)"
+    test: tests/tableau_text.rs
+  - route: P
+    what: "write(parse(s)) = s for every valid tableau of tableaux.tsv (tests/tableau_text.rs)"
+    test: tests/tableau_text.rs
+types: [qubits]

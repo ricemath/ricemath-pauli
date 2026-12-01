@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: tableau_basics
+module: tableau
+status: implemented
+row: seed
+functions: [tableau_bits_len, tableau_signs_len, is_symplectic]
+signatures: |
+  pub fn tableau_bits_len(n: usize) -> Result<usize, Error>
+  pub fn tableau_signs_len(n: usize) -> Result<usize, Error>
+  pub fn is_symplectic(n: usize, bits: &[u64]) -> Result<bool, Error>
+summary: "the storage sizes of a tableau and the check that its rows are a symplectic basis"
+fixture: tableaux.tsv all
+formula: "bits: 4 n words(n) words; signs: words(2 n) words; symplectic iff <row r, row s> = 1 exactly when r < n and s = r + n (r < s)"
+range_note: "n 1 to MAX_QUBITS; all 24 tableaux of 1 qubit, all 11520 of 2 qubits, random tableaux of 3 to 129 qubits, 144 bit changes (132 not symplectic)"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Aaronson, S. and Gottesman, D. (2004), Improved simulation of stabilizer circuits (named by the plan row QUANTUM-1)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause) 2.3.5 and sympy (BSD-3-Clause) 1.14.0"
+    locator: "route values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "numpy: each valid tableau of n <= 4 is the conjugation table of the unitary of its circuit (decomposed dense matrices)"
+    test: tests/tableau.rs
+  - route: S
+    what: "sympy: exact conjugation for every tableau of 1 qubit and the first 60 of 2 qubits; M Omega M^T = Omega over GF(2) for the bit-changed rows of n <= 2"
+    test: tests/tableau.rs
+  - route: P
+    what: "Tableau::new accepts exactly the symplectic rows; the identity is the empty circuit; 24 and 11520 different tableaux (tests/tableau.rs)"
+    test: tests/tableau.rs
+types: [qubits]

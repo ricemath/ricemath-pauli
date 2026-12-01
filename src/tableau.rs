@@ -1,0 +1,282 @@
+//! Clifford tableaux on caller storage: the type, the storage sizes, the identity, the rows and
+//! the symplectic check.
+//!
+//! Design point D5 (`PLAN.md`). A tableau of `n` qubits describes a Clifford operation `C` up
+//! to a global phase by the images of the generators under conjugation: row `j` is
+//! `C X_j C^dagger` and row `n + j` is `C Z_j C^dagger`, for `j` in `0..n`. Each row is a
+//! Hermitian Pauli string, so its phase is `+1` or `-1`: a sign bit.
+//!
+//! Storage: `bits` holds the `2n` rows, each `2 W` words with `W = words(n)`: first the `W`
+//! x words, then the `W` z words (row `r` starts at word `2 W r`); length
+//! [`tableau_bits_len`]`(n) = 4 n W`. `signs` holds one bit for each row (bit `r % 64` of word
+//! `r / 64`; 1 is the sign `-1`); length [`tableau_signs_len`]`(n) = words(2 n)`. Every bit at or
+//! above `n` in a row and at or above `2n` in `signs` is 0.
+//!
+//! A [`Tableau`] value is always symplectic: [`Tableau::new`] checks it, and every function
+//! of the crate that changes a tableau keeps it so.
+
+use crate::error::{Error, check_qubit, check_qubits, check_size};
+use crate::pauli::{Pauli, padding_clear, symplectic_words, words};
+use crate::phase::Phase;
+
+/// The number of words of the `bits` storage of a tableau of `n` qubits: `4 n words(n)`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `n` is not 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+pub fn tableau_bits_len(n: usize) -> Result<usize, Error> {
+    check_qubits(n)?;
+    Ok(4 * n * words(n))
+}
+
+/// The number of words of the `signs` storage of a tableau of `n` qubits: `words(2 n)`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `n` is not 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+pub fn tableau_signs_len(n: usize) -> Result<usize, Error> {
+    check_qubits(n)?;
+    Ok(words(2 * n))
+}
+
+/// Checks the sizes and the bits at or above `n` of the storage of a tableau.
+fn check_storage(n: usize, bits: &[u64], signs: Option<&[u64]>) -> Result<(), Error> {
+    check_size("bits", tableau_bits_len(n)?, bits.len())?;
+    if !bits.chunks_exact(words(n)).all(|w| padding_clear(w, n)) {
+        return Err(Error::InvalidInput {
+            name: "bits",
+            reason: "a bit at or above the number of qubits is set",
+        });
+    }
+    if let Some(signs) = signs {
+        check_size("signs", tableau_signs_len(n)?, signs.len())?;
+        if !padding_clear(signs, 2 * n) {
+            return Err(Error::InvalidInput {
+                name: "signs",
+                reason: "a bit at or above 2 n is set",
+            });
+        }
+    }
+    Ok(())
+}
+
+/// True when the rows in `bits` are the images of `X_0 .. X_(n-1), Z_0 .. Z_(n-1)` under a
+/// Clifford operation: for rows `r < s`, the symplectic inner product of rows `r` and `s` is 1
+/// when `s = r + n` and `r < n`, and 0 otherwise. Signs play no part.
+///
+/// Cost: `(2n)^2 / 2` inner products of `2 words(n)` words.
+///
+/// ```
+/// use ricemath_pauli::is_symplectic;
+/// assert_eq!(is_symplectic(1, &[1, 0, 0, 1]), Ok(true)); // X, Z
+/// assert_eq!(is_symplectic(1, &[1, 0, 1, 0]), Ok(false)); // X, X
+/// ```
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `n` is not 1 to [`MAX_QUBITS`](crate::MAX_QUBITS) or a bit at or
+/// above `n` is set; [`Error::SizeMismatch`] when `bits` does not have
+/// [`tableau_bits_len`]`(n)` words.
+pub fn is_symplectic(n: usize, bits: &[u64]) -> Result<bool, Error> {
+    check_qubits(n)?;
+    check_storage(n, bits, None)?;
+    let w = words(n);
+    let rows = bits.chunks_exact(2 * w);
+    for (r, a) in rows.clone().enumerate() {
+        for (s, b) in rows.clone().enumerate().skip(r + 1) {
+            let want = u32::from(r < n && s == r + n);
+            if symplectic_words(&a[..w], &a[w..], &b[..w], &b[w..]) != want {
+                return Ok(false);
+            }
+        }
+    }
+    Ok(true)
+}
+
+/// A Clifford tableau of `n` qubits on caller storage `S` (always symplectic).
+///
+/// ```
+/// use ricemath_pauli::{Tableau, tableau_bits_len, tableau_signs_len};
+/// let mut bits = [0u64; 4];
+/// let mut signs = [0u64; 1];
+/// assert_eq!((tableau_bits_len(1), tableau_signs_len(1)), (Ok(4), Ok(1)));
+/// let t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// assert_eq!(t.row(1).unwrap().z(), &[1u64][..]); // row 1 is +Z
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Tableau<S> {
+    n: usize,
+    bits: S,
+    signs: S,
+}
+
+impl<S: AsRef<[u64]>> Tableau<S> {
+    /// A tableau from its storage.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] when `n` is not 1 to [`MAX_QUBITS`](crate::MAX_QUBITS) or a bit
+    /// at or above `n` (a row) or `2n` (`signs`) is set; [`Error::SizeMismatch`] for a storage
+    /// length; [`Error::NotSymplectic`] when the rows are not symplectic ([`is_symplectic`]).
+    pub fn new(n: usize, bits: S, signs: S) -> Result<Self, Error> {
+        check_qubits(n)?;
+        check_storage(n, bits.as_ref(), Some(signs.as_ref()))?;
+        if !is_symplectic(n, bits.as_ref())? {
+            return Err(Error::NotSymplectic);
+        }
+        Ok(Self { n, bits, signs })
+    }
+
+    /// The number of qubits.
+    #[must_use]
+    pub fn n(&self) -> usize {
+        self.n
+    }
+
+    /// The `bits` storage.
+    #[must_use]
+    pub fn bits(&self) -> &[u64] {
+        self.bits.as_ref()
+    }
+
+    /// The `signs` storage.
+    #[must_use]
+    pub fn signs(&self) -> &[u64] {
+        self.signs.as_ref()
+    }
+
+    /// Row `r` as a Pauli string with phase `+1` or `-1`: the image of `X_r` for `r < n`, of
+    /// `Z_(r - n)` for `n <= r < 2n`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] when `r >= 2n`.
+    pub fn row(&self, r: usize) -> Result<Pauli<&[u64]>, Error> {
+        check_qubit("r", r, 2 * self.n)?;
+        let w = words(self.n);
+        let row = &self.bits()[2 * w * r..2 * w * (r + 1)];
+        let phase = if self.sign(r) {
+            Phase::MINUS_ONE
+        } else {
+            Phase::ONE
+        };
+        Pauli::new(self.n, phase, &row[..w], &row[w..])
+    }
+
+    /// The same tableau on borrowed storage.
+    #[must_use]
+    pub fn view(&self) -> Tableau<&[u64]> {
+        Tableau {
+            n: self.n,
+            bits: self.bits.as_ref(),
+            signs: self.signs.as_ref(),
+        }
+    }
+
+    /// The sign bit of row `r < 2n` (crate-internal; true is `-1`).
+    pub(crate) fn sign(&self, r: usize) -> bool {
+        (self.signs()[r / 64] >> (r % 64)) & 1 == 1
+    }
+}
+
+impl<S: AsRef<[u64]> + AsMut<[u64]>> Tableau<S> {
+    /// The identity tableau of `n` qubits (rows `+X_j`, then `+Z_j`), written over the storage.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] when `n` is not 1 to [`MAX_QUBITS`](crate::MAX_QUBITS);
+    /// [`Error::SizeMismatch`] for a storage length.
+    pub fn identity(n: usize, bits: S, signs: S) -> Result<Self, Error> {
+        check_qubits(n)?;
+        check_size("bits", tableau_bits_len(n)?, bits.as_ref().len())?;
+        check_size("signs", tableau_signs_len(n)?, signs.as_ref().len())?;
+        let mut t = Self { n, bits, signs };
+        t.reset();
+        Ok(t)
+    }
+
+    /// Sets this tableau to the identity (crate-internal: also a reset after a failure).
+    pub(crate) fn reset(&mut self) {
+        let n = self.n;
+        let (bits, signs) = self.storage_mut();
+        bits.fill(0);
+        signs.fill(0);
+        for j in 0..n {
+            self.row_mut(j).0[j / 64] = 1 << (j % 64);
+            self.row_mut(n + j).1[j / 64] = 1 << (j % 64);
+        }
+    }
+
+    /// The x and z words of row `r < 2n` for a change (crate-internal: the caller keeps the
+    /// tableau symplectic and the bits at or above `n` at 0).
+    pub(crate) fn row_mut(&mut self, r: usize) -> (&mut [u64], &mut [u64]) {
+        let w = words(self.n);
+        self.bits.as_mut()[2 * w * r..2 * w * (r + 1)].split_at_mut(w)
+    }
+
+    /// All rows for a change, and the signs (crate-internal; same rule as `row_mut`).
+    pub(crate) fn storage_mut(&mut self) -> (&mut [u64], &mut [u64]) {
+        (self.bits.as_mut(), self.signs.as_mut())
+    }
+
+    /// Sets the sign bit of row `r < 2n` (crate-internal; true is `-1`).
+    #[cfg_attr(
+        not(test),
+        allow(dead_code, reason = "the rows of compose, inverse and random use it")
+    )]
+    pub(crate) fn set_sign(&mut self, r: usize, minus: bool) {
+        let s = &mut self.signs.as_mut()[r / 64];
+        *s = (*s & !(1 << (r % 64))) | (u64::from(minus) << (r % 64));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Tableau, is_symplectic, tableau_bits_len, tableau_signs_len};
+    use crate::{Error, Phase};
+
+    #[test]
+    fn identity_rows_and_sizes() {
+        let mut bits = [9u64; 4 * 65 * 2];
+        let mut signs = [7u64; 3];
+        let mut t = Tableau::identity(65, &mut bits[..], &mut signs[..]).unwrap();
+        assert_eq!(t.row(64).unwrap().x(), &[0, 1][..]);
+        assert_eq!(t.row(65 + 64).unwrap().z(), &[0, 1][..]);
+        assert_eq!(t.row(0).unwrap().phase(), Phase::ONE);
+        assert!(t.row(130).is_err());
+        t.set_sign(129, true);
+        assert_eq!(t.row(129).unwrap().phase(), Phase::MINUS_ONE);
+        assert_eq!(t.signs()[2], 2);
+        t.set_sign(129, false);
+        t.row_mut(0).0[0] = 0;
+        t.reset();
+        assert_eq!(t.row(0).unwrap().x(), &[1, 0][..]);
+        assert!(is_symplectic(65, t.bits()).unwrap());
+        assert_eq!(tableau_bits_len(65), Ok(520));
+        assert_eq!(tableau_signs_len(65), Ok(3));
+        assert!(tableau_bits_len(0).is_err());
+    }
+
+    #[test]
+    fn new_checks() {
+        let s0: &[u64] = &[0];
+        assert!(Tableau::new(1, &[1, 0, 0, 1][..], s0).is_ok());
+        assert_eq!(
+            Tableau::new(1, &[1, 0, 1, 0][..], s0),
+            Err(Error::NotSymplectic)
+        );
+        assert!(matches!(
+            Tableau::new(1, &[1, 0, 0, 3][..], s0),
+            Err(Error::InvalidInput { name: "bits", .. })
+        ));
+        assert!(matches!(
+            Tableau::new(1, &[1, 0, 0, 1][..], &[4][..]),
+            Err(Error::InvalidInput { name: "signs", .. })
+        ));
+        assert!(matches!(
+            Tableau::new(1, &[1, 0, 0][..], s0),
+            Err(Error::SizeMismatch { name: "bits", .. })
+        ));
+        assert!(Tableau::new(1, &[1, 0, 0, 1][..], &[0, 0][..]).is_err());
+    }
+}

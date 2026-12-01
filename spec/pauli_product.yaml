@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: pauli_product
+module: pauli
+status: implemented
+row: seed
+functions: [product, commutes, symplectic_inner_product]
+signatures: |
+  pub fn product<A, B, S>(a: &Pauli<A>, b: &Pauli<B>, out: &mut Pauli<S>) -> Result<(), Error>
+  pub fn commutes<A, B>(a: &Pauli<A>, b: &Pauli<B>) -> Result<bool, Error>
+  pub fn symplectic_inner_product<A, B>(a: &Pauli<A>, b: &Pauli<B>) -> Result<u8, Error>
+summary: "the product of two Pauli strings with its exact phase, the commutation test and the symplectic inner product"
+fixture: paulis.tsv product
+formula: "a b = i^k P(x, z) with x = ax ^ bx, z = az ^ bz, k = ka + kb + |ax & az| + |bx & bz| + 2 |az & bx| - |x & z| mod 4; <a, b> = |ax & bz| + |az & bx| mod 2; commutes iff <a, b> = 0"
+range_note: "n 1 to MAX_QUBITS; SizeMismatch for strings of different n; rows product, commutes, symplectic_inner_product of paulis.tsv: n 1 to 4 (O), 5 to 1000 (S and M), all-Y strings, error rows"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause) 2.3.5 and sympy (BSD-3-Clause) 1.14.0"
+    locator: "route values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "numpy: the product of the dense matrices, decomposed into a phase and a Pauli string (n <= 4); commutation by a b = b a"
+    test: tests/pauli.rs
+  - route: S
+    what: "sympy: the exact 1-qubit product table applied qubit by qubit (every n) and exact sympy matrices (n <= 2)"
+    test: tests/pauli.rs
+  - route: P
+    what: "a b = (-1)^<a,b> b a; a a = i^(2k) I; (a b) c = a (b c) (tests/pauli.rs)"
+    test: tests/pauli.rs
+types: [qubits]
