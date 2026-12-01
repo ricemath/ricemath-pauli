@@ -223,8 +223,14 @@ fn guide_index_covers_readme_tasks_and_questions() {
         .split("## Install")
         .next()
         .unwrap();
-    for link in tasks.split("](docs/guide/").skip(1) {
-        let target = link.split(')').next().unwrap();
+    for task in tasks.lines().filter(|line| line.starts_with("- [")) {
+        let target = task
+            .split_once("](docs/guide/")
+            .unwrap()
+            .1
+            .split(')')
+            .next()
+            .unwrap();
         assert!(
             index.contains(&format!("]({target})")),
             "unindexed {target}"
@@ -247,9 +253,9 @@ fn synthesize_clifford_circuits_block_1() {
         Error, Gate, Tableau, apply_circuit, apply_gate, synthesis_bound, synthesize,
     };
     // One qubit: four bit words and one sign word per tableau.
-    let mut target = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+    let mut target = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
     apply_gate(&mut target, Gate::H(0)).unwrap();
-    let mut work = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+    let mut work = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
     // The buffer must fit the bound even when the answer needs fewer gates.
     assert!(matches!(
         synthesize(&target, &mut work, &mut []),
@@ -259,7 +265,7 @@ fn synthesize_clifford_circuits_block_1() {
     let count = synthesize(&target, &mut work, &mut gates).unwrap();
     assert!(count <= gates.len());
     assert_eq!(work.to_string(), "+X,+Z");
-    let mut rebuilt = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+    let mut rebuilt = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
     apply_circuit(&mut rebuilt, &gates[..count]).unwrap();
     assert_eq!(rebuilt.bits(), target.bits());
     assert_eq!(rebuilt.signs(), target.signs());
@@ -271,7 +277,7 @@ fn sample_uniform_random_clifford_tableaux_block_1() {
     // Given guide inputs, when running the example, then results and error behavior hold.
     use ricemath_pauli::{Error, Gate, Tableau, apply_gate, random_clifford};
     // One qubit: four bit words and one sign word.
-    let mut out = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+    let mut out = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
     // This scripted stream demonstrates the callback, not uniform randomness.
     // For sampling, replace it with your independent uniform u64 word source.
     let mut words = [1u64, 0, 0, 1, 0].into_iter();

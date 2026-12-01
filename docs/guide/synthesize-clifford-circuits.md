@@ -12,9 +12,9 @@ use ricemath_pauli::{
     Error, Gate, Tableau, apply_circuit, apply_gate, synthesis_bound, synthesize,
 };
 // One qubit: four bit words and one sign word per tableau.
-let mut target = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+let mut target = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
 apply_gate(&mut target, Gate::H(0)).unwrap();
-let mut work = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+let mut work = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
 // The buffer must fit the bound even when the answer needs fewer gates.
 assert!(matches!(
     synthesize(&target, &mut work, &mut []),
@@ -24,7 +24,7 @@ let mut gates = vec![Gate::X(0); synthesis_bound(target.n()).unwrap()];
 let count = synthesize(&target, &mut work, &mut gates).unwrap();
 assert!(count <= gates.len());
 assert_eq!(work.to_string(), "+X,+Z");
-let mut rebuilt = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+let mut rebuilt = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
 apply_circuit(&mut rebuilt, &gates[..count]).unwrap();
 assert_eq!(rebuilt.bits(), target.bits());
 assert_eq!(rebuilt.signs(), target.signs());
@@ -32,7 +32,7 @@ println!("Rebuilt: {rebuilt}");
 ```
 
 It prints `Rebuilt: +Z,+X`.
-The example allocates its gate buffer in a `Vec`; the crate itself allocates nothing.
+The example owns its tableau storage and gate buffer in `Vec`s; the crate itself allocates nothing.
 
 ## Supply scratch storage and gate slots
 

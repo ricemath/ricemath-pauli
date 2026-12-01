@@ -10,7 +10,7 @@ Run this body in a Rust function or test with the dependency from the [README](.
 ```rust
 use ricemath_pauli::{Error, Gate, Tableau, apply_gate, random_clifford};
 // One qubit: four bit words and one sign word.
-let mut out = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+let mut out = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
 // This scripted stream demonstrates the callback, not uniform randomness.
 // For sampling, replace it with your independent uniform u64 word source.
 let mut words = [1u64, 0, 0, 1, 0].into_iter();
@@ -28,7 +28,7 @@ assert_eq!(out.to_string(), "+X,+Z");
 
 It prints `Scripted stream: +X,+Z` and checks that a rejected source resets output to identity.
 A fixed stream is useful for reproducible tests; this example does not establish uniformity.
-The crate itself allocates nothing.
+The example owns its storage in `Vec`s; the crate itself allocates nothing.
 
 ## Supply qubits, storage and uniform words
 
