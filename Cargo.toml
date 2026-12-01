@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-pauli"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Pauli strings and Clifford tableaux of qubits on caller storage: products with exact phases, commutation, symplectic checks, Clifford gates, composition, inverse, synthesis and uniform random Cliffords; no_std, no allocation, no dependency."
