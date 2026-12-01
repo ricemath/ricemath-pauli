@@ -1,6 +1,11 @@
 //! CY, ISWAP and `ISWAP_DAG` on a tableau: the rows of `data/two_more.tsv` and the route P identities.
 
-#[expect(dead_code, reason = "this test file uses a part of the shared helpers")]
+#[expect(
+    dead_code,
+    elided_lifetimes_in_paths,
+    clippy::cast_possible_truncation,
+    reason = "the shared helpers: this test file uses a part of them"
+)]
 mod common;
 
 use common::{ERROR, OwnedTableau, Table, parse_circuit, tableau_text};
@@ -62,10 +67,7 @@ fn two_qubit_tableaux() -> Vec<OwnedTableau> {
 #[test]
 fn data_rows_match() {
     let mut lines = DATA.lines().filter(|l| !l.starts_with('#'));
-    assert_eq!(
-        lines.next(),
-        Some("function\tn\ta\tb\ttableau\to\troute")
-    );
+    assert_eq!(lines.next(), Some("function\tn\ta\tb\ttableau\to\troute"));
     let mut counts = [0usize; 3];
     let mut errors = 0;
     for line in lines {
@@ -83,7 +85,10 @@ fn data_rows_match() {
         let got = apply(name, &mut view, a, b);
         if f[5] == ERROR {
             errors += 1;
-            assert_eq!(got, Err(Error::InvalidInput), "{name} {n} {a} {b}");
+            assert!(
+                matches!(got, Err(Error::InvalidInput { .. })),
+                "{name} {n} {a} {b}: {got:?}"
+            );
             assert_eq!(t, start, "{name} {n} {a} {b}: changed on error");
         } else {
             assert_eq!(got, Ok(()), "{name} {n} {a} {b}");
@@ -99,7 +104,11 @@ fn each_gate_equals_its_header_list() {
     for name in NAMES {
         let list = equal_list(name);
         for start in two_qubit_tableaux() {
-            assert_eq!(after(name, &start, 0, 1), after_gates(&start, &list), "{name}");
+            assert_eq!(
+                after(name, &start, 0, 1),
+                after_gates(&start, &list),
+                "{name}"
+            );
         }
     }
 }
