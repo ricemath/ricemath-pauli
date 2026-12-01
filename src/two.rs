@@ -71,7 +71,7 @@ fn set_bit(words: &mut [u64], q: usize, value: u64) {
 /// # Usage
 ///
 /// Use it to append a controlled-X to the operation of `t`; for a controlled-Z use
-/// [`apply_cz`](crate::apply_cz), to exchange qubits [`apply_swap`](crate::apply_swap).
+/// [`apply_cz`], to exchange qubits [`apply_swap`].
 /// `control` and `target` are qubit indices from 0, each below `t.n()`, and different.
 /// Common mistake: passing the target first; the order matters.
 ///
@@ -93,7 +93,7 @@ fn set_bit(words: &mut [u64], q: usize, value: u64) {
 ///
 /// # See also
 ///
-/// - [`apply_cz`](crate::apply_cz): controlled-Z, symmetric in its two qubits.
+/// - [`apply_cz`]: controlled-Z, symmetric in its two qubits.
 /// - [`apply_cy`]: controlled-Y.
 /// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
 pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
@@ -121,7 +121,7 @@ pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// # Usage
 ///
 /// Use it to append a controlled-Z; it is symmetric, so `(a, b)` and `(b, a)` agree. For a
-/// controlled-X use [`apply_cx`](crate::apply_cx). `a` and `b` are qubit indices from 0,
+/// controlled-X use [`apply_cx`]. `a` and `b` are qubit indices from 0,
 /// each below `t.n()`, and different. Common mistake: passing the same qubit twice.
 ///
 /// # Errors
@@ -142,7 +142,7 @@ pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// # See also
 ///
-/// - [`apply_cx`](crate::apply_cx): controlled-X, where the order of qubits matters.
+/// - [`apply_cx`]: controlled-X, where the order of qubits matters.
 /// - [`apply_cy`]: controlled-Y.
 /// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
 pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
@@ -169,7 +169,7 @@ pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// # Usage
 ///
-/// Use it to exchange two qubits in one pass instead of three [`apply_cx`](crate::apply_cx)
+/// Use it to exchange two qubits in one pass instead of three [`apply_cx`]
 /// calls; [`apply_iswap`] also adds phases. `a` and `b` are qubit indices from 0, each below
 /// `t.n()`, and different. Common mistake: `a == b` is an error, not a no-op.
 ///
@@ -192,7 +192,7 @@ pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// # See also
 ///
 /// - [`apply_iswap`]: exchanges the qubits with extra phases.
-/// - [`apply_cx`](crate::apply_cx): three alternating calls make a SWAP.
+/// - [`apply_cx`]: three alternating calls make a SWAP.
 /// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
 pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
