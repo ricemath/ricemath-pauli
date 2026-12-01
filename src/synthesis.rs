@@ -42,3 +42,205 @@
 //! `3 (n - j - 1) + 3`), and step c at most `n`: in all `5 n (n + 1) / 2 + n = (5 n^2 + 7 n) / 2`.
 //! The generator ran this method on every valid tableau of the fixtures; the largest counts are
 //! in the header of `tests/fixtures/tableaux.tsv`.
+
+use crate::error::{check_qubits, check_size};
+use crate::pauli::{Letter, words};
+use crate::{Error, Gate, Tableau};
+
+/// Elimination in progress: each gate is applied to `work` and stored at `gates[m]`.
+struct Elim<'a, S> {
+    work: &'a mut Tableau<S>,
+    gates: &'a mut [Gate],
+    m: usize,
+}
+
+impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
+    /// Applies `gate` to `work` and records it. The caller stays inside the bound.
+    fn push(&mut self, gate: Gate) -> Result<(), Error> {
+        crate::circuit::apply_gate(self.work, gate)?;
+        self.gates[self.m] = gate;
+        self.m += 1;
+        Ok(())
+    }
+
+    /// The letter of qubit `q` on row `row`, read from the bit words.
+    fn letter(&self, row: usize, q: usize) -> Letter {
+        let w = words(self.work.n());
+        let bits = self.work.bits();
+        let base = 2 * w * row;
+        let (word, bit) = (q / 64, q % 64);
+        Letter::from_bits(
+            (bits[base + word] >> bit) & 1 == 1,
+            (bits[base + w + word] >> bit) & 1 == 1,
+        )
+    }
+
+    /// Step a: row `j` becomes `+-X_j`.
+    fn step_a(&mut self, j: usize) -> Result<(), Error> {
+        let n = self.work.n();
+        for k in j..n {
+            match self.letter(j, k) {
+                Letter::Z => self.push(Gate::H(k))?,
+                Letter::Y => self.push(Gate::S(k))?,
+                Letter::I | Letter::X => {}
+            }
+        }
+        let mut p = j;
+        for k in j..n {
+            if self.letter(j, k) == Letter::X {
+                p = k;
+                break;
+            }
+        }
+        for k in (p + 1)..n {
+            if self.letter(j, k) == Letter::X {
+                self.push(Gate::Cx(p, k))?;
+            }
+        }
+        if p != j {
+            self.push(Gate::Swap(j, p))?;
+        }
+        Ok(())
+    }
+
+    /// Step b: row `n + j` becomes `+-Z_j`, and row `j` stays `+-X_j`.
+    fn step_b(&mut self, j: usize) -> Result<(), Error> {
+        let n = self.work.n();
+        let row = n + j;
+        for k in (j + 1)..n {
+            match self.letter(row, k) {
+                Letter::X => self.push(Gate::H(k))?,
+                Letter::Y => {
+                    self.push(Gate::S(k))?;
+                    self.push(Gate::H(k))?;
+                }
+                Letter::I | Letter::Z => {}
+            }
+        }
+        for k in (j + 1)..n {
+            if self.letter(row, k) == Letter::Z {
+                self.push(Gate::Cx(k, j))?;
+            }
+        }
+        if self.letter(row, j) == Letter::Y {
+            self.push(Gate::H(j))?;
+            self.push(Gate::S(j))?;
+            self.push(Gate::H(j))?;
+        }
+        Ok(())
+    }
+
+    /// Step c: clear the signs so `work` is the identity.
+    fn step_c(&mut self) -> Result<(), Error> {
+        let n = self.work.n();
+        for j in 0..n {
+            match (self.work.sign(j), self.work.sign(n + j)) {
+                (true, true) => self.push(Gate::Y(j))?,
+                (true, false) => self.push(Gate::Z(j))?,
+                (false, true) => self.push(Gate::X(j))?,
+                (false, false) => {}
+            }
+        }
+        Ok(())
+    }
+
+    /// `gates[i] = e_(m - i).inverse()`, in place. Returns `m`.
+    fn into_time_order(&mut self) -> usize {
+        let m = self.m;
+        for gate in &mut self.gates[..m] {
+            *gate = gate.inverse();
+        }
+        self.gates[..m].reverse();
+        m
+    }
+}
+
+/// `(5 n^2 + 7 n) / 2`, the most gates [`synthesize`] writes for `n` qubits.
+///
+/// Step `j` of the elimination uses at most `5 (n - j)` gates, and the final sign fix at most
+/// `n`. The sum is `5 n (n + 1) / 2 + n = (5 n^2 + 7 n) / 2`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (name `"n"`) when `n` is outside 1 to [`MAX_QUBITS`](crate::MAX_QUBITS).
+///
+/// # Example
+///
+/// The tableau of H on 1 qubit has this bound.
+///
+/// ```
+/// use ricemath_pauli::Tableau;
+/// use ricemath_pauli::synthesis::synthesis_bound;
+/// let h = Tableau::new(1, &[0u64, 1, 1, 0][..], &[0u64][..]).unwrap();
+/// assert_eq!(synthesis_bound(h.n()), Ok(6));
+/// ```
+pub fn synthesis_bound(n: usize) -> Result<usize, Error> {
+    check_qubits(n)?;
+    Ok((5 * n * n + 7 * n) / 2)
+}
+
+/// A gate list in time order that builds `t` from the identity, and the identity left in `work`.
+///
+/// Checks first, and writes nothing when a check fails. Copies `t` into `work`, then eliminates
+/// qubit by qubit (design point D9). For `j` in `0..n`: (a) turn row `j` into `+-X_j` with `H`
+/// or `S`, `CX` from its lowest `X`, and `SWAP`; (b) turn row `n + j` into `+-Z_j` with `H` or
+/// `S` then `H`, `CX` into `j`, and `H S H` when the letter at `j` is `Y`; (c) fix both signs
+/// with `Y`, the `X` row with `Z`, or the `Z` row with `X`. Each gate is applied with
+/// [`crate::circuit::apply_gate`] and recorded. With `e_1 .. e_m` those gates,
+/// `e_m ... e_1 C = I`, so the list is reversed and each gate replaced by [`Gate::inverse`].
+///
+/// Step `j` uses at most `5 (n - j)` gates and step (c) at most `n`, so
+/// `m <= (5 n^2 + 7 n) / 2`.
+///
+/// # Errors
+///
+/// [`Error::SizeMismatch`] (name `"work"`) when `work.n() != t.n()`.
+/// [`Error::BufferTooSmall`] when `gates` has fewer than [`synthesis_bound`]`(t.n())` entries
+/// (`needed` is that bound, `found` is `gates.len()`).
+///
+/// # Example
+///
+/// The tableau of H on 1 qubit is `+Z,+X`. One `H` rebuilds it, and `work` is left as `+X,+Z`.
+///
+/// ```
+/// use ricemath_pauli::synthesis::synthesize;
+/// use ricemath_pauli::{Gate, Letter, Phase, Tableau};
+/// let h = Tableau::new(1, &[0u64, 1, 1, 0][..], &[0u64][..]).unwrap();
+/// let mut bits = [0u64; 4];
+/// let mut signs = [0u64; 1];
+/// let mut work = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// let mut gates = [Gate::X(0); 6];
+/// let m = synthesize(&h, &mut work, &mut gates[..]).unwrap();
+/// assert_eq!((m, &gates[..m]), (1, &[Gate::H(0)][..]));
+/// assert_eq!(work.row(0).unwrap().letter(0), Ok(Letter::X));
+/// assert_eq!(work.row(0).unwrap().phase(), Phase::ONE);
+/// assert_eq!(work.row(1).unwrap().letter(0), Ok(Letter::Z));
+/// assert_eq!(work.row(1).unwrap().phase(), Phase::ONE);
+/// ```
+pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &Tableau<A>,
+    work: &mut Tableau<S>,
+    gates: &mut [Gate],
+) -> Result<usize, Error> {
+    let n = t.n();
+    check_size("work", n, work.n())?;
+    let needed = synthesis_bound(n)?;
+    if gates.len() < needed {
+        return Err(Error::BufferTooSmall {
+            needed,
+            found: gates.len(),
+        });
+    }
+    {
+        let (bits, signs) = work.storage_mut();
+        bits.copy_from_slice(t.bits());
+        signs.copy_from_slice(t.signs());
+    }
+    let mut elim = Elim { work, gates, m: 0 };
+    for j in 0..n {
+        elim.step_a(j)?;
+        elim.step_b(j)?;
+    }
+    elim.step_c()?;
+    Ok(elim.into_time_order())
+}
