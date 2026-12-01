@@ -77,7 +77,7 @@ def gmat(a: list, b: list) -> list:
 
 
 def table_exact(m2: list) -> dict:
-    """The same table with exact Gaussian integers: M P M^dagger = 4 (+-) letter."""
+    """Return the same table by exact Gaussian integers: M P M^dagger = 4 (+-) letter."""
     m = [[(int(v.real), int(v.imag)) for v in row] for row in m2]
     md = [[(m[j][i][0], -m[j][i][1]) for j in range(2)] for i in range(2)]
     ints = {
@@ -101,14 +101,12 @@ def apply_table(table: dict, tab: list, q: int) -> list:
     for x, z, s in tab:
         letter, flip = table[LETTER[((x >> q) & 1, (z >> q) & 1)]]
         a, b = BITS[letter]
-        x = (x & ~(1 << q)) | (a << q)
-        z = (z & ~(1 << q)) | (b << q)
-        out.append((x, z, s ^ flip))
+        out.append(((x & ~(1 << q)) | (a << q), (z & ~(1 << q)) | (b << q), s ^ flip))
     return out
 
 
 def gate_tableau(n: int, q: int, table: dict) -> list:
-    """The tableau of the gate on qubit q, from the images of X and Z."""
+    """Return the tableau of the gate on qubit q, from the images of X and Z."""
     rows = []
     for j in range(2 * n):
         letter = "X" if j < n else "Z"
@@ -122,7 +120,7 @@ def gate_tableau(n: int, q: int, table: dict) -> list:
 
 
 def random_start(model: object, rng: np.random.Generator, n: int) -> list:
-    """A valid tableau of n qubits from a random circuit."""
+    """Return a valid tableau of n qubits from a random circuit."""
     t = model.identity(n)
     for _ in range(6 * n + 8):
         if n > 1 and rng.random() < 0.4:
@@ -163,15 +161,18 @@ def main() -> None:
         rows.append((name, 2, 2, base, "ERROR", "-"))
         rows.append((name, 2, 2**40, base, "ERROR", "-"))
     head = [
-        f"# generator: tools/oracle/gen_sqrt_gates.py 1.0; python {platform.python_version()}; "
-        f"numpy {np.__version__}; date {date}; exact",
+        (
+            f"# generator: tools/oracle/gen_sqrt_gates.py 1.0; python {platform.python_version()}; "
+            f"numpy {np.__version__}; date {date}; exact"
+        ),
         f"# file: SQRT_X, SQRT_X_DAG, SQRT_Y, SQRT_Y_DAG after a tableau; {len(rows)} rows",
         "# values are exact: compare the text form; ERROR: the function must return an Err",
         "# o: the tableau of G C for the gate G on qubit q and the tableau C",
         "# route: O numpy table, S Gaussian integers, M model.compose; every route of a row agrees",
-        "\t".join(("function", "n", "q", "tableau", "o", "route")),
+        "function\tn\tq\ttableau\to\troute",
     ]
-    OUT.write_text("\n".join(head + ["\t".join(str(v) for v in r) for r in rows]) + "\n", encoding="utf-8")
+    body = ["\t".join(str(v) for v in r) for r in rows]
+    OUT.write_text("\n".join([*head, *body]) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
