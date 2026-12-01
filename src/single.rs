@@ -127,7 +127,7 @@ pub fn apply_s_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     q: usize,
 ) -> Result<(), Error> {
-    update(t, q, |a, b| (a, b ^ a, a & !b))
+    update(t, q, |a, b| (a, b ^ a, a && !b))
 }
 
 /// Applies X on qubit `q`: `X -> X, Y -> -Y, Z -> -Z` under conjugation.

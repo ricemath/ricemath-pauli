@@ -5,7 +5,7 @@ mod common;
 use common::{
     OwnedPauli, OwnedTableau, Report, Row, Table, all, function, pauli_text, replay, tableau_text,
 };
-use ricemath_pauli::*;
+use ricemath_pauli::{tableau_bits_len, tableau_signs_len, Tableau, random_clifford, apply_gate, apply_circuit, conjugate, compose, inverse, words, weight, support, product, commutes, symplectic_inner_product, Gate, apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z, synthesis_bound, synthesize, is_symplectic, parse_tableau, write_tableau, parse_pauli, write_pauli, apply_cx, apply_cz, apply_swap};
 use std::collections::{BTreeMap, HashMap};
 
 fn entry(name: &str, fixture: &str, r: Report, extra: &str) -> String {
@@ -290,7 +290,7 @@ fn report() -> String {
     format!("[\n{}\n]\n", entries.join(",\n"))
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let path = std::env::args_os()
         .nth(1)
         .ok_or("expected output path as first argument")?;

@@ -59,7 +59,7 @@ impl Mul for Phase {
     type Output = Self;
 
     fn mul(self, rhs: Self) -> Self {
-        self.add(rhs.0 as u32)
+        self.add(u32::from(rhs.0))
     }
 }
 

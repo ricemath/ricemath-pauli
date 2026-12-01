@@ -131,8 +131,8 @@ fn single_letters(t: &mut OwnedTableau, gate: Gate) {
                 (Gate::H(_), 'X') => ('Z', false),
                 (Gate::H(_), 'Z') => ('X', false),
                 (Gate::H(_), 'Y') => ('Y', true),
-                (Gate::S(_), 'X') | (Gate::SDag(_), 'X') => ('Y', matches!(gate, Gate::SDag(_))),
-                (Gate::S(_), 'Y') | (Gate::SDag(_), 'Y') => ('X', matches!(gate, Gate::S(_))),
+                (Gate::S(_) | Gate::SDag(_), 'X') => ('Y', matches!(gate, Gate::SDag(_))),
+                (Gate::S(_) | Gate::SDag(_), 'Y') => ('X', matches!(gate, Gate::S(_))),
                 (Gate::X(_), 'Y' | 'Z') | (Gate::Y(_), 'X' | 'Z') | (Gate::Z(_), 'X' | 'Y') => {
                     (old, true)
                 }

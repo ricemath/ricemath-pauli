@@ -222,7 +222,7 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Tableau<S> {
     /// Sets the sign bit of row `r < 2n` (crate-internal; true is `-1`).
     #[cfg_attr(
         not(test),
-        allow(dead_code, reason = "the rows of compose, inverse and random use it")
+        expect(dead_code, reason = "the rows of compose, inverse and random use it")
     )]
     pub(crate) fn set_sign(&mut self, r: usize, minus: bool) {
         let s = &mut self.signs.as_mut()[r / 64];

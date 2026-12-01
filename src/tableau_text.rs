@@ -159,10 +159,10 @@ pub fn parse_tableau<'a>(
 /// write_tableau(&h, &mut text).unwrap();
 /// assert_eq!(text, "+Z,+X"); // Hadamard gate
 /// ```
-pub fn write_tableau<S: AsRef<[u64]>, W: core::fmt::Write>(
+pub fn write_tableau<S: AsRef<[u64]>, W: fmt::Write>(
     t: &Tableau<S>,
     w: &mut W,
-) -> core::fmt::Result {
+) -> fmt::Result {
     for r in 0..2 * t.n() {
         if r != 0 {
             w.write_char(',')?;
@@ -180,8 +180,8 @@ pub fn write_tableau<S: AsRef<[u64]>, W: core::fmt::Write>(
 
 /// Formats a tableau as comma-separated signed Pauli rows (for example `+Z,+X`).
 /// Writer errors are propagated by [`write_tableau`].
-impl<S: AsRef<[u64]>> core::fmt::Display for Tableau<S> {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl<S: AsRef<[u64]>> fmt::Display for Tableau<S> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write_tableau(self, f)
     }
 }
