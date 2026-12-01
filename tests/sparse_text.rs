@@ -86,10 +86,6 @@ fn error_order_and_positions() {
         ));
         assert_eq!((x, z), ([7; 2], [7; 2]));
     }
-}
-
-#[test]
-fn writer_propagates_errors() {
     struct Refuse;
     impl core::fmt::Write for Refuse {
         fn write_str(&mut self, _: &str) -> core::fmt::Result {

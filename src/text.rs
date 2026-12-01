@@ -234,10 +234,9 @@ fn sparse_factors(
         reason: "expected I or ascending XYZ indices joined by *",
     };
     if bytes.get(at) == Some(&b'I') {
-        if at + 1 != bytes.len() {
-            return Err(bad(at + 1));
-        }
-        return Ok(());
+        return (at + 1 == bytes.len())
+            .then_some(())
+            .ok_or_else(|| bad(at + 1));
     }
     let mut previous = None;
     for factor in bytes[at..].split(|&b| b == b'*') {
