@@ -85,13 +85,9 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
                 Letter::I | Letter::X => {}
             }
         }
-        let mut p = j;
-        for k in j..n {
-            if self.letter(j, k) == Letter::X {
-                p = k;
-                break;
-            }
-        }
+        let p = (j..n)
+            .find(|&k| self.letter(j, k) == Letter::X)
+            .unwrap_or(j);
         for k in (p + 1)..n {
             if self.letter(j, k) == Letter::X {
                 self.push(Gate::Cx(p, k))?;
