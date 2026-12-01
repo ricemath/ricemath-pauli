@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: random_clifford
 module: random
-status: planned
+status: implemented
 row: RANDOM-CLIFFORD
 functions: [random_clifford]
 signatures: |

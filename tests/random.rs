@@ -26,7 +26,10 @@ fn tableau_index(prefix: &str) -> HashMap<String, usize> {
         if row.get("id").starts_with(prefix) {
             let text = row.get("tableau").to_string();
             let next = map.len();
-            assert!(map.insert(text, next).is_none(), "duplicate {prefix} tableau");
+            assert!(
+                map.insert(text, next).is_none(),
+                "duplicate {prefix} tableau"
+            );
         }
     }
     map
@@ -62,15 +65,28 @@ fn fill_counts(n: usize, samples: usize, seed: u64, index: &HashMap<String, usiz
     counts
 }
 
-fn assert_uniform(prefix: &str, expect_bins: usize, n: usize, samples: usize, seed: u64, limit: f64) {
+fn assert_uniform(
+    prefix: &str,
+    expect_bins: usize,
+    n: usize,
+    samples: usize,
+    seed: u64,
+    limit: f64,
+) {
     let index = tableau_index(prefix);
     assert_eq!(index.len(), expect_bins, "{prefix} tableaux");
     let counts = fill_counts(n, samples, seed, &index);
-    assert!(counts.iter().all(|&count| count > 0), "{prefix}: a tableau was missed");
+    assert!(
+        counts.iter().all(|&count| count > 0),
+        "{prefix}: a tableau was missed"
+    );
     let chi = chi_squared(&counts);
     let min = counts.iter().copied().min().unwrap_or(0);
     let max = counts.iter().copied().max().unwrap_or(0);
-    assert!(chi < limit, "{prefix}: chi-squared {chi} (min {min}, max {max}), limit {limit}");
+    assert!(
+        chi < limit,
+        "{prefix}: chi-squared {chi} (min {min}, max {max}), limit {limit}"
+    );
 }
 
 /// Route O and route S: 24000 draws, each one of the 24 tableaux, chi-squared below 60.
@@ -151,20 +167,26 @@ fn zero_rng_resets_to_identity() {
 fn redraws_a_rejected_row() {
     let mut bits = [0u64; 4];
     let mut signs = [0u64; 1];
-    let mut tableau = Tableau::identity(1, &mut bits, &mut signs).expect("identity");
+    let mut tableau = Tableau::identity(1, &mut bits[..], &mut signs[..]).expect("identity");
     let mut words = [0u64, 0, 0b1011, 0b1100, 0b10, 0b11, 0b101].into_iter();
     let mut rng = || words.next().expect("word");
     random_clifford(&mut tableau, &mut rng).expect("draw");
-    assert_eq!((tableau.bits(), tableau.signs()), (&[1, 0, 0, 1][..], &[1][..]));
+    assert_eq!(
+        (tableau.bits(), tableau.signs()),
+        (&[1, 0, 0, 1][..], &[1][..])
+    );
     assert!(words.next().is_none());
 
     let mut bits = [0u64; 4];
     let mut signs = [0u64; 1];
-    let mut tableau = Tableau::identity(1, &mut bits, &mut signs).expect("identity");
+    let mut tableau = Tableau::identity(1, &mut bits[..], &mut signs[..]).expect("identity");
     // X = (1, 0), a Z candidate equal to X (product 0), then Z = (0, 1), signs 0.
     let mut words = [1u64, 0, 1, 0, 0, 1, 0].into_iter();
     let mut rng = || words.next().expect("word");
     random_clifford(&mut tableau, &mut rng).expect("draw");
-    assert_eq!((tableau.bits(), tableau.signs()), (&[1, 0, 0, 1][..], &[0][..]));
+    assert_eq!(
+        (tableau.bits(), tableau.signs()),
+        (&[1, 0, 0, 1][..], &[0][..])
+    );
     assert!(words.next().is_none());
 }
