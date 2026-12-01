@@ -1,5 +1,11 @@
 //! Replay and property tests for Clifford synthesis (routes O, S and P).
 
+#[expect(
+    dead_code,
+    elided_lifetimes_in_paths,
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use common::OwnedTableau;
