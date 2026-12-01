@@ -27,6 +27,7 @@
 //! product(&a, &b, &mut c).unwrap(); // (X Z)(Y Z)(Z I) = (-i Y)(i X) Z = Y X Z
 //! assert_eq!((c.phase(), c.x(), c.z()), (Phase::ONE, &[0b011u64][..], &[0b101u64][..]));
 //! ```
+#![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
