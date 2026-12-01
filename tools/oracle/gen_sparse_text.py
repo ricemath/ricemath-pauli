@@ -10,7 +10,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("model", ROOT / "tools/oracle/model.py")
-assert spec is not None and spec.loader is not None
+assert spec is not None
+assert spec.loader is not None
 M = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(M)
 SIGNS = ("+", "+i", "-", "-i")
@@ -21,8 +22,7 @@ MATRICES = tuple(np.array(a, dtype=complex) for a in (
 
 def tensor(letters: str) -> np.ndarray:
     """Build a dense tensor product independently of the GF(2) model."""
-    return reduce(np.kron, (MATRICES["IXYZ".index(c)] for c in letters),
-                  np.ones((1, 1), dtype=complex))
+    return reduce(np.kron, (MATRICES["IXYZ".index(c)] for c in letters))
 
 
 def generate() -> list[tuple]:

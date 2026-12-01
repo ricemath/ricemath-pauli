@@ -1,6 +1,6 @@
 //! Sparse text reference cases, error atomicity, and route P round trips.
 use ricemath_pauli::text::{parse_pauli, parse_pauli_sparse, write_pauli_sparse};
-use ricemath_pauli::{Error, MAX_QUBITS, words};
+use ricemath_pauli::{Error, MAX_QUBITS, Pauli, Phase, words};
 
 fn rows(text: &str) -> impl Iterator<Item = &str> {
     text.lines().filter(|s| !s.starts_with('#')).skip(1)
@@ -56,6 +56,12 @@ fn round_trip_every_fixture_pauli() {
 
 #[test]
 fn error_order_and_positions() {
+    struct Refuse;
+    impl core::fmt::Write for Refuse {
+        fn write_str(&mut self, _: &str) -> core::fmt::Result {
+            Err(core::fmt::Error)
+        }
+    }
     for (text, n, position) in [
         ("", 1, 0),
         ("-i", 1, 2),
@@ -86,13 +92,6 @@ fn error_order_and_positions() {
         ));
         assert_eq!((x, z), ([7; 2], [7; 2]));
     }
-    struct Refuse;
-    impl core::fmt::Write for Refuse {
-        fn write_str(&mut self, _: &str) -> core::fmt::Result {
-            Err(core::fmt::Error)
-        }
-    }
-    let (mut x, mut z) = ([0], [0]);
-    let p = parse_pauli("+I", &mut x, &mut z).unwrap();
+    let p = Pauli::new(1, Phase::ONE, [0], [0]).unwrap();
     assert!(write_pauli_sparse(&p, &mut Refuse).is_err());
 }
