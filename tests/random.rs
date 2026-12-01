@@ -17,10 +17,10 @@ use ricemath_pauli::{Error, Tableau, tableau_bits_len, tableau_signs_len};
 /// Splitmix64. The state update is wrapping, as the task requires.
 fn splitmix(mut s: u64) -> impl FnMut() -> u64 {
     move || {
-        s = s.wrapping_add(0x9E3779B97F4A7C15);
+        s = s.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut z = s;
-        z = (z ^ (z >> 30)).wrapping_mul(0xBF58476D1CE4E5B9);
-        z = (z ^ (z >> 27)).wrapping_mul(0x94D049BB133111EB);
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
         z ^ (z >> 31)
     }
 }

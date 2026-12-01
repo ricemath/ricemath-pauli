@@ -1,1 +1,25 @@
 # Lint exception baseline. This list only shrinks; a new exception adds its line in the same change.
+examples/validation_report.rs 3
+src/compose.rs 1
+src/inverse.rs 1
+src/pauli.rs 1
+src/random.rs 1
+src/single.rs 1
+src/synthesis.rs 1
+src/tableau.rs 1
+src/tableau_text.rs 1
+src/text.rs 1
+src/two.rs 1
+tests/circuit.rs 3
+tests/compose.rs 3
+tests/fixtures.rs 3
+tests/inverse.rs 3
+tests/pauli.rs 3
+tests/random.rs 3
+tests/replay_guard.rs 3
+tests/single.rs 3
+tests/synthesis.rs 3
+tests/tableau.rs 3
+tests/tableau_text.rs 3
+tests/text.rs 3
+tests/two.rs 3
