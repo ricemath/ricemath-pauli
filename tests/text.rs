@@ -40,17 +40,18 @@ fn write_pauli_matches_product_rows() {
         }
         for col in ["a", "b", "o"] {
             let p = r.pauli(col);
+            let view = p.view();
             let mut s = String::new();
-            write_pauli(&p.view(), &mut s).unwrap();
+            write_pauli(&view, &mut s).unwrap();
             assert_eq!(s, r.get(col));
-            assert_eq!(format!("{}", p.view()), r.get(col));
+            assert_eq!(format!("{view}"), r.get(col));
             let mut x = vec![0u64; 257];
             let mut z = vec![0u64; 257];
             let q = parse_pauli(&s, &mut x, &mut z).unwrap();
-            assert_eq!(
-                (q.n(), q.phase(), q.x(), q.z()),
-                (p.n(), p.phase(), p.x(), p.z())
-            );
+            assert_eq!(q.n(), p.n);
+            assert_eq!(q.phase(), p.phase);
+            assert_eq!(q.x(), p.x.as_slice());
+            assert_eq!(q.z(), p.z.as_slice());
         }
     }
 }
@@ -87,6 +88,18 @@ fn parse_pauli_errors() {
     assert_eq!(p.phase().exponent(), 2);
     assert_eq!((x, z), ([0, 7, 7], [1, 7, 7]));
     assert_eq!(p.to_string(), "-Z");
+
+    // Qubit 64 is the low bit of the second word. Only words(n) words change.
+    let mut letters = vec![b'I'; 65];
+    letters[0] = b'Z';
+    letters[64] = b'X';
+    let wide_text = String::from_utf8(letters).unwrap();
+    let mut words = [7u64; 4];
+    let mut words_z = [7u64; 4];
+    let wide = parse_pauli(&wide_text, &mut words, &mut words_z).unwrap();
+    assert_eq!(wide.n(), 65);
+    assert_eq!(words, [0, 1, 7, 7]);
+    assert_eq!(words_z, [1, 0, 7, 7]);
 
     let mut short: [u64; 0] = [];
     let mut dirty = [7u64];

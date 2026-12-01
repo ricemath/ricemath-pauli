@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: pauli_text
 module: text
-status: planned
+status: implemented
 row: PAULI-TEXT
 functions: [parse_pauli, write_pauli]
 signatures: |
