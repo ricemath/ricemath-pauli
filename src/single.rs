@@ -1,4 +1,5 @@
-//! The one-qubit gates applied to a tableau: H, S, S^dagger, X, Y, Z.
+//! The one-qubit gates applied to a tableau: H, S, S^dagger, X, Y, Z, and the square roots
+//! `SQRT_X`, `SQRT_X^dagger`, `SQRT_Y`, `SQRT_Y^dagger`.
 //!
 //! Implements row `SINGLE-QUBIT-GATES`, tested in `tests/single.rs` and specified in
 //! `spec/single_qubit_gates.yaml`.
@@ -17,6 +18,7 @@
 //! | Spec | Functions | Fixture |
 //! |---|---|---|
 //! | `spec/single_qubit_gates.yaml` | the six functions | `gates.tsv` rows `H`, `S`, `SDG`, `X`, `Y`, `Z` |
+//! | `spec/sqrt_gates.yaml` | `apply_sqrt_x`, `apply_sqrt_x_dag`, `apply_sqrt_y`, `apply_sqrt_y_dag` | `tests/data/sqrt_gates.tsv` |
 //!
 //! Each function makes the tableau of `G C` from the tableau of `C` (design point D6): it
 //! conjugates every row by the gate. First `crate::error::check_qubit("q", q, t.n())`; on an
@@ -31,6 +33,15 @@
 //! X:     s ^= b
 //! Y:     s ^= a ^ b
 //! Z:     s ^= a
+//! ```
+//!
+//! The square roots use the same update, on the old values `a`, `b`:
+//!
+//! ```text
+//! SQRT_X:     s ^= !a & b;  a ^= b
+//! SQRT_X_dag: s ^= a & b;   a ^= b
+//! SQRT_Y:     s ^= a & !b;  swap a and b
+//! SQRT_Y_dag: s ^= !a & b;  swap a and b
 //! ```
 //!
 //! These rules were checked against dense matrices for every row of `tests/fixtures/gates.tsv`
@@ -202,4 +213,104 @@ pub fn apply_y<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 /// ```
 pub fn apply_z<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
     update(t, q, |a, b| (a, b, a))
+}
+
+/// Applies `SQRT_X` on qubit `q`.
+///
+/// Changes the tableau of `C` into the tableau of `G C`, with `G = SQRT_X` on `q`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::Tableau;
+/// let mut bits = [0u64; 4];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// assert!(ricemath_pauli::single::apply_sqrt_x(&mut t, 0).is_ok());
+/// assert!(ricemath_pauli::single::apply_sqrt_x(&mut t, 1).is_err());
+/// ```
+pub fn apply_sqrt_x<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    q: usize,
+) -> Result<(), Error> {
+    update(t, q, |a, b| (a ^ b, b, !a && b))
+}
+
+/// Applies `SQRT_X^dagger` on qubit `q`.
+///
+/// Changes the tableau of `C` into the tableau of `G C`, with `G = SQRT_X^dagger` on `q`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::Tableau;
+/// let mut bits = [0u64; 4];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// assert!(ricemath_pauli::single::apply_sqrt_x_dag(&mut t, 0).is_ok());
+/// assert!(ricemath_pauli::single::apply_sqrt_x_dag(&mut t, 1).is_err());
+/// ```
+pub fn apply_sqrt_x_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    q: usize,
+) -> Result<(), Error> {
+    update(t, q, |a, b| (a ^ b, b, a && b))
+}
+
+/// Applies `SQRT_Y` on qubit `q`.
+///
+/// Changes the tableau of `C` into the tableau of `G C`, with `G = SQRT_Y` on `q`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::Tableau;
+/// let mut bits = [0u64; 4];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// assert!(ricemath_pauli::single::apply_sqrt_y(&mut t, 0).is_ok());
+/// assert!(ricemath_pauli::single::apply_sqrt_y(&mut t, 1).is_err());
+/// ```
+pub fn apply_sqrt_y<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    q: usize,
+) -> Result<(), Error> {
+    update(t, q, |a, b| (b, a, a && !b))
+}
+
+/// Applies `SQRT_Y^dagger` on qubit `q`.
+///
+/// Changes the tableau of `C` into the tableau of `G C`, with `G = SQRT_Y^dagger` on `q`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::Tableau;
+/// let mut bits = [0u64; 4];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// assert!(ricemath_pauli::single::apply_sqrt_y_dag(&mut t, 0).is_ok());
+/// assert!(ricemath_pauli::single::apply_sqrt_y_dag(&mut t, 1).is_err());
+/// ```
+pub fn apply_sqrt_y_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    q: usize,
+) -> Result<(), Error> {
+    update(t, q, |a, b| (b, a, !a && b))
 }

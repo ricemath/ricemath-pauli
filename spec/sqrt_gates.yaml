@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: sqrt_gates
+module: single
+status: implemented
+row: PAULI-SQRT-PAULI-GATES
+functions: [apply_sqrt_x, apply_sqrt_x_dag, apply_sqrt_y, apply_sqrt_y_dag]
+signatures: |
+  pub fn apply_sqrt_x<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+  pub fn apply_sqrt_x_dag<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+  pub fn apply_sqrt_y<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+  pub fn apply_sqrt_y_dag<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+summary: "a square-root gate (SQRT_X, SQRT_X^dagger, SQRT_Y, SQRT_Y^dagger) applied after the operation of a tableau: the tableau of G C"
+fixture: ../data/sqrt_gates.tsv apply_sqrt_x
+formula: "each row is conjugated by the gate; rules in the module doc of src/single.rs (SQRT_X: s ^= !a & b, a ^= b; SQRT_X_dag: s ^= a & b, a ^= b; SQRT_Y: s ^= a & !b, swap a, b; SQRT_Y_dag: s ^= !a & b, swap a, b)"
+range_note: "q less than n (InvalidInput, the tableau does not change); rows of tests/data/sqrt_gates.tsv: 13 tableaux per function (1, 2, 4 and 65 qubits) and 2 error rows"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause) 2.3.5; exact Gaussian integers of the Python standard library"
+    locator: "route values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "numpy: the conjugation table of the one-qubit gate, applied to each row"
+    test: tests/sqrt_gates.rs
+  - route: S
+    what: "exact Gaussian integers: the same table from the matrices times 2"
+    test: tests/sqrt_gates.rs
+  - route: P
+    what: "SQRT_X = H S H, SQRT_X_dag = H S_dag H, SQRT_Y = H then X, SQRT_Y_dag = X then H; a gate then its adjoint is the identity (tests/sqrt_gates.rs)"
+    test: tests/sqrt_gates.rs
+types: [qubits]
