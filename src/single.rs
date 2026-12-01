@@ -315,11 +315,14 @@ pub fn apply_z<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = SQRT_X` on `q`.
 ///
+/// # Usage
+/// Apply a positive square root of X to an existing tableau.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_pauli::Tableau;
@@ -329,6 +332,9 @@ pub fn apply_z<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 /// assert!(ricemath_pauli::single::apply_sqrt_x(&mut t, 0).is_ok());
 /// assert!(ricemath_pauli::single::apply_sqrt_x(&mut t, 1).is_err());
 /// ```
+///
+/// # See also
+/// [`apply_sqrt_x_dag`], [`apply_x`].
 pub fn apply_sqrt_x<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     q: usize,
@@ -340,11 +346,14 @@ pub fn apply_sqrt_x<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = SQRT_X^dagger` on `q`.
 ///
+/// # Usage
+/// Apply the inverse square root of X to an existing tableau.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_pauli::Tableau;
@@ -354,6 +363,9 @@ pub fn apply_sqrt_x<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// assert!(ricemath_pauli::single::apply_sqrt_x_dag(&mut t, 0).is_ok());
 /// assert!(ricemath_pauli::single::apply_sqrt_x_dag(&mut t, 1).is_err());
 /// ```
+///
+/// # See also
+/// [`apply_sqrt_x`], [`apply_x`].
 pub fn apply_sqrt_x_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     q: usize,
@@ -365,11 +377,14 @@ pub fn apply_sqrt_x_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = SQRT_Y` on `q`.
 ///
+/// # Usage
+/// Apply a positive square root of Y to an existing tableau.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_pauli::Tableau;
@@ -379,6 +394,9 @@ pub fn apply_sqrt_x_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// assert!(ricemath_pauli::single::apply_sqrt_y(&mut t, 0).is_ok());
 /// assert!(ricemath_pauli::single::apply_sqrt_y(&mut t, 1).is_err());
 /// ```
+///
+/// # See also
+/// [`apply_sqrt_y_dag`], [`apply_y`].
 pub fn apply_sqrt_y<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     q: usize,
@@ -390,11 +408,14 @@ pub fn apply_sqrt_y<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = SQRT_Y^dagger` on `q`.
 ///
+/// # Usage
+/// Apply the inverse square root of Y to an existing tableau.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] when `q >= t.n()`, leaving the tableau unchanged.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_pauli::Tableau;
@@ -404,6 +425,9 @@ pub fn apply_sqrt_y<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// assert!(ricemath_pauli::single::apply_sqrt_y_dag(&mut t, 0).is_ok());
 /// assert!(ricemath_pauli::single::apply_sqrt_y_dag(&mut t, 1).is_err());
 /// ```
+///
+/// # See also
+/// [`apply_sqrt_y`], [`apply_y`].
 pub fn apply_sqrt_y_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     q: usize,
