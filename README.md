@@ -11,7 +11,7 @@ Compute exact Pauli string products and Clifford tableaux in Rust for quantum in
 - [Synthesize Clifford circuits](docs/guide/synthesize-clifford-circuits.md): elimination to a gate list with a proved gate bound.
 - [Sample uniform random Clifford tableaux](docs/guide/sample-uniform-random-clifford-tableaux.md): symplectic Gram-Schmidt with your random word source.
 
-These guide paths are reserved for the next documentation rows; the pages are not present yet.
+Use the [guide index](docs/guide/index.md) for a “Which function do I need?” map.
 The function index below covers the current crate-root API.
 
 ## Install and multiply Pauli strings
