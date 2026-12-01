@@ -10,8 +10,8 @@ Run this body in a Rust function or test with the dependency from the [README](.
 ```rust
 use ricemath_pauli::{Gate, Pauli, Phase, Tableau, apply_gate, compose, conjugate, inverse};
 // One qubit: four bit words and one sign word per tableau.
-let mut h = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
-let mut s = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+let mut h = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
+let mut s = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
 apply_gate(&mut h, Gate::H(0)).unwrap();
 apply_gate(&mut s, Gate::S(0)).unwrap();
 let y = Pauli::new(1, Phase::ONE, [1u64], [1u64]).unwrap();
@@ -19,19 +19,21 @@ let mut out = Pauli::identity(1, [0u64], [0u64]).unwrap();
 conjugate(&h, &y, &mut out).unwrap();
 assert_eq!(out.to_string(), "-Y");
 println!("H Y H adjoint = {out}");
-let mut combined = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+let mut combined = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
 compose(&h, &s, &mut combined).unwrap();
 assert_eq!(combined.to_string(), "+Z,+Y");
 println!("H then S: {combined}");
-let mut undo = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+let mut undo = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
 inverse(&combined, &mut undo).unwrap();
-let mut identity = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+let mut identity = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
 compose(&combined, &undo, &mut identity).unwrap();
 assert_eq!(identity.to_string(), "+X,+Z");
 println!("Circuit then inverse: {identity}");
 ```
 
 It prints `H Y H adjoint = -Y`, `H then S: +Z,+Y` and `Circuit then inverse: +X,+Z`.
+
+The example owns its storage in `Vec`s; the crate itself allocates nothing.
 
 ## Supply equally sized operators
 

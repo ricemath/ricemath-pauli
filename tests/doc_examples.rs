@@ -88,7 +88,10 @@ fn guide_rust_blocks_match_runnable_examples() {
         for block in page.split("```rust\n").skip(1) {
             let body = block.split("```").next().unwrap_or_default();
             let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
-            assert!(source.contains(&indented), "guide example differs from its test");
+            assert!(
+                source.contains(&indented),
+                "guide example differs from its test"
+            );
             count += 1;
         }
         assert_eq!(count, 1);
@@ -98,7 +101,9 @@ fn guide_rust_blocks_match_runnable_examples() {
 #[test]
 fn multiply_pauli_strings_block_1() {
     // Given valid inputs, when running the guide example, then its asserted results hold.
-    use ricemath_pauli::{Pauli, Phase, commutes, product, support, symplectic_inner_product, weight};
+    use ricemath_pauli::{
+        Pauli, Phase, commutes, product, support, symplectic_inner_product, weight,
+    };
     // One qubit; one u64 word per x and z slice. Operators are dimensionless.
     let x = Pauli::new(1, Phase::ONE, [1u64], [0u64]).unwrap();
     let z = Pauli::new(1, Phase::ONE, [0u64], [1u64]).unwrap();
@@ -137,7 +142,7 @@ fn apply_clifford_gates_and_circuits_block_1() {
     // Given valid inputs, when running the guide example, then its asserted results hold.
     use ricemath_pauli::{Error, Gate, Tableau, apply_circuit, apply_gate};
     // Two qubits: eight u64 bit words and one sign word.
-    let mut t = Tableau::identity(2, [0u64; 8], [0u64; 1]).unwrap();
+    let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1]).unwrap();
     apply_gate(&mut t, Gate::H(0)).unwrap();
     apply_circuit(&mut t, &[Gate::Cx(0, 1)]).unwrap();
     assert_eq!(t.to_string(), "+ZI,+IX,+XX,+ZZ");
@@ -156,8 +161,8 @@ fn conjugate_pauli_strings_and_compose_clifford_tableaux_block_1() {
     // Given valid inputs, when running the guide example, then its asserted results hold.
     use ricemath_pauli::{Gate, Pauli, Phase, Tableau, apply_gate, compose, conjugate, inverse};
     // One qubit: four bit words and one sign word per tableau.
-    let mut h = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
-    let mut s = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+    let mut h = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
+    let mut s = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
     apply_gate(&mut h, Gate::H(0)).unwrap();
     apply_gate(&mut s, Gate::S(0)).unwrap();
     let y = Pauli::new(1, Phase::ONE, [1u64], [1u64]).unwrap();
@@ -165,13 +170,13 @@ fn conjugate_pauli_strings_and_compose_clifford_tableaux_block_1() {
     conjugate(&h, &y, &mut out).unwrap();
     assert_eq!(out.to_string(), "-Y");
     println!("H Y H adjoint = {out}");
-    let mut combined = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+    let mut combined = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
     compose(&h, &s, &mut combined).unwrap();
     assert_eq!(combined.to_string(), "+Z,+Y");
     println!("H then S: {combined}");
-    let mut undo = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+    let mut undo = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
     inverse(&combined, &mut undo).unwrap();
-    let mut identity = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+    let mut identity = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1]).unwrap();
     compose(&combined, &undo, &mut identity).unwrap();
     assert_eq!(identity.to_string(), "+X,+Z");
     println!("Circuit then inverse: {identity}");
