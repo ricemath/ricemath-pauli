@@ -1,16 +1,30 @@
 //! Exact reference replay and route P for inversion and inverse-pair cancellation.
 
-#[expect(
-    dead_code,
-    elided_lifetimes_in_paths,
-    clippy::cast_possible_truncation,
-    reason = "shared fixture helpers retain the repository lint baseline"
-)]
-mod common;
-
-use common::{parse_circuit, tableau_text};
 use ricemath_pauli::circuit::{apply_circuit, cancel_inverse_pairs, invert_circuit};
+use ricemath_pauli::tableau_text::parse_tableau;
 use ricemath_pauli::{Error, Gate};
+
+fn parse_circuit(text: &str) -> Vec<Gate> {
+    text.split(';')
+        .filter(|s| *s != "-")
+        .map(|s| {
+            let f: Vec<_> = s.split_whitespace().collect();
+            let a = f[1].parse().unwrap();
+            match f[0] {
+                "H" => Gate::H(a),
+                "S" => Gate::S(a),
+                "SDG" => Gate::SDag(a),
+                "X" => Gate::X(a),
+                "Y" => Gate::Y(a),
+                "Z" => Gate::Z(a),
+                "CX" => Gate::Cx(a, f[2].parse().unwrap()),
+                "CZ" => Gate::Cz(a, f[2].parse().unwrap()),
+                "SWAP" => Gate::Swap(a, f[2].parse().unwrap()),
+                _ => panic!("bad gate"),
+            }
+        })
+        .collect()
+}
 
 #[test]
 fn generated_rows_match_and_errors_preserve_storage() {
@@ -78,29 +92,39 @@ fn inverse_checks_gates_before_exact_output_size() {
 
 #[test]
 fn route_p_roundtrip_equivalence_and_idempotence_on_fixture_starts() {
-    let table = common::Table::read("tableaux.tsv");
-    let starts = table.each().filter(|r| r.get("id").starts_with('c'));
-    for r in starts.filter(|r| r.usize("n") <= 4).step_by(97) {
-        let gates = r.circuit("circuit");
-        let n = r.usize("n");
-        let mut start = r.tableau("tableau");
-        let original = tableau_text(&start.view().unwrap());
+    let table = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/fixtures/tableaux.tsv"
+    ))
+    .unwrap();
+    let starts = table.lines().filter(|s| s.starts_with('c')).step_by(97);
+    for line in starts {
+        let f: Vec<_> = line.split('\t').collect();
+        let n: usize = f[1].parse().unwrap();
+        if n > 4 {
+            continue;
+        }
+        let gates = parse_circuit(f[2]);
+        let mut bits = vec![0; 4 * n];
+        let mut signs = [0];
+        let mut start = parse_tableau(f[3], &mut bits, &mut signs).unwrap();
+        let original = start.to_string();
         let mut inverse = vec![Gate::H(0); gates.len()];
         invert_circuit(n, &gates, &mut inverse).unwrap();
         let mut twice = vec![Gate::H(0); gates.len()];
         invert_circuit(n, &inverse, &mut twice).unwrap();
         assert_eq!(twice, gates);
-        apply_circuit(&mut start.view_mut().unwrap(), &gates).unwrap();
-        let after = tableau_text(&start.view().unwrap());
-        apply_circuit(&mut start.view_mut().unwrap(), &inverse).unwrap();
-        assert_eq!(tableau_text(&start.view().unwrap()), original);
+        apply_circuit(&mut start, &gates).unwrap();
+        let after = start.to_string();
+        apply_circuit(&mut start, &inverse).unwrap();
+        assert_eq!(start.to_string(), original);
         let mut reduced = gates.clone();
         let m = cancel_inverse_pairs(n, &mut reduced).unwrap();
         reduced.truncate(m);
         let once = reduced.clone();
         assert_eq!(cancel_inverse_pairs(n, &mut reduced), Ok(m));
         assert_eq!(reduced, once);
-        apply_circuit(&mut start.view_mut().unwrap(), &reduced).unwrap();
-        assert_eq!(tableau_text(&start.view().unwrap()), after);
+        apply_circuit(&mut start, &reduced).unwrap();
+        assert_eq!(start.to_string(), after);
     }
 }
