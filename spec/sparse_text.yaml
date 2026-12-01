@@ -15,13 +15,7 @@ citations:
     locator: "missing"
     read: none
 validation:
-  - route: O
-    what: "numpy product of embedded factor matrices equals the dense tensor matrix for n <= 4"
-    test: tests/sparse_text.rs
-  - route: S
-    what: "hand grammar and range rules enumerate refused forms independently in the generator"
-    test: tests/sparse_text.rs
-  - route: P
-    what: "parse_sparse(write_sparse(p)) = p for every Pauli in paulis.tsv; errors preserve storage and output failures propagate"
-    test: tests/sparse_text.rs
+  - {route: O, what: "numpy factor products equal dense matrices for n <= 4", test: tests/sparse_text.rs}
+  - {route: S, what: "hand grammar and range rules enumerate refused forms", test: tests/sparse_text.rs}
+  - {route: P, what: "round trips for all fixture Paulis; error atomicity and propagation", test: tests/sparse_text.rs}
 types: [qubits]

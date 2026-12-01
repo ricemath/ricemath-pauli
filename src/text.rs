@@ -200,17 +200,11 @@ pub fn parse_pauli_sparse<'a>(
 ) -> Result<Pauli<&'a mut [u64]>, Error> {
     check_qubits(n)?;
     let bytes = s.as_bytes();
-    let (sign, phase) = [
-        ("+i", Phase::I),
-        ("-i", Phase::MINUS_I),
-        ("+", Phase::ONE),
-        ("-", Phase::MINUS_ONE),
-        ("i", Phase::I),
-    ]
-    .into_iter()
-    .find(|(sign, _)| s.starts_with(sign))
-    .unwrap_or(("", Phase::ONE));
-    let start = sign.len();
+    let negative = bytes.first() == Some(&b'-');
+    let mut start = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
+    let imaginary = bytes.get(start) == Some(&b'i');
+    start += usize::from(imaginary);
+    let phase = Phase::from_exponent(2 * u32::from(negative) + u32::from(imaginary));
     sparse_factors(bytes, start, n, |_, _| {})?;
     let w = words(n);
     let found = x.len().min(z.len());
@@ -220,11 +214,9 @@ pub fn parse_pauli_sparse<'a>(
     x[..w].fill(0);
     z[..w].fill(0);
     sparse_factors(bytes, start, n, |letter, q| {
-        if matches!(letter, b'X' | b'Y') {
-            x[q / 64] |= 1 << (q % 64);
-        }
-        if matches!(letter, b'Z' | b'Y') {
-            z[q / 64] |= 1 << (q % 64);
+        if let Some((xb, zb)) = letter_bits(letter) {
+            x[q / 64] |= xb << (q % 64);
+            z[q / 64] |= zb << (q % 64);
         }
     })?;
     Pauli::new(n, phase, &mut x[..w], &mut z[..w])
@@ -242,11 +234,10 @@ fn sparse_factors(
         reason: "expected I or ascending XYZ indices joined by *",
     };
     if bytes.get(at) == Some(&b'I') {
-        return if at + 1 == bytes.len() {
-            Ok(())
-        } else {
-            Err(bad(at + 1))
-        };
+        if at + 1 != bytes.len() {
+            return Err(bad(at + 1));
+        }
+        return Ok(());
     }
     let mut previous = None;
     for factor in bytes[at..].split(|&b| b == b'*') {
@@ -296,12 +287,7 @@ pub fn write_pauli_sparse<S: AsRef<[u64]>, W: core::fmt::Write>(
     p: &Pauli<S>,
     w: &mut W,
 ) -> core::fmt::Result {
-    w.write_str(match p.phase().exponent() {
-        0 => "+",
-        1 => "+i",
-        2 => "-",
-        _ => "-i",
-    })?;
+    w.write_str(["+", "+i", "-", "-i"][usize::from(p.phase().exponent())])?;
     let mut first = true;
     for q in 0..p.n() {
         let letter = match p.letter(q).map_err(|_| core::fmt::Error)? {
