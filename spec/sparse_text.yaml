@@ -1,0 +1,24 @@
+name: sparse_text
+module: text
+status: implemented
+row: PAULI-SPARSE-PAULI-TEXT
+functions: [parse_pauli_sparse, write_pauli_sparse]
+signatures: |
+  pub fn parse_pauli_sparse<'a>(s: &str, n: usize, x: &'a mut [u64], z: &'a mut [u64]) -> Result<Pauli<&'a mut [u64]>, Error>
+  pub fn write_pauli_sparse<S: AsRef<[u64]>, W: core::fmt::Write>(p: &Pauli<S>, w: &mut W) -> core::fmt::Result
+summary: "sparse Pauli text: a D8 sign followed by I or strictly ascending XYZ decimal indices joined by *"
+fixture: ../data/sparse_text.tsv parse_pauli_sparse
+formula: "nonidentity letters at their qubit indices; omitted letters are I; writer emits canonical D8 sign"
+range_note: "n 1..=MAX_QUBITS first, then Parse at first bad byte, then BufferTooSmall; errors write no word; no leading zeros"
+citations:
+  - source: "Pauli string definition and D8 conventions in PLAN.md; no external source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O # numpy factor products equal dense matrices for n <= 4
+    test: tests/sparse_text.rs
+  - route: S # hand grammar and range rules enumerate refused forms
+    test: tests/sparse_text.rs
+  - route: P # round trips for all fixture Paulis; error atomicity and propagation
+    test: tests/sparse_text.rs
+types: [qubits]
