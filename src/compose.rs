@@ -1,10 +1,9 @@
 //! The conjugation of a Pauli string by a tableau, and the composition of two tableaux.
 //!
-//! Status: planned. Row `CONJUGATE-AND-COMPOSE` writes this module and its test file
-//! `tests/compose.rs`, and sets `status: implemented` in `spec/compose.yaml`. Nothing else is
-//! in this file yet.
+//! Row `CONJUGATE-AND-COMPOSE`; validated by `tests/compose.rs` and specified in
+//! `spec/compose.yaml`.
 //!
-//! Functions to write (keep each signature exactly):
+//! Public signatures:
 //!
 //! ```text
 //! pub fn conjugate<A, B, S>(t: &Tableau<A>, p: &Pauli<B>, out: &mut Pauli<S>) -> Result<(), Error>
