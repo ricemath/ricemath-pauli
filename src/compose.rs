@@ -46,9 +46,9 @@ use crate::tableau::Tableau;
 /// # Usage
 ///
 /// Use this to transform a Pauli string by the Clifford operation stored in `t`.
-/// Use [`crate::compose`] to transform a whole tableau instead.
+/// Use [`crate::compose()`] to transform a whole tableau instead.
 /// `t`, `p`, and the caller-provided `out` must all have the same `1..=16384` qubits.
-/// This computes `C P C^dagger`, so use [`crate::inverse`] first for the reverse transform.
+/// This computes `C P C^dagger`, so use [`crate::inverse()`] first for the reverse transform.
 /// Factors are ordered by increasing qubit, with X before Z at each qubit.
 ///
 /// # Errors
@@ -70,8 +70,8 @@ use crate::tableau::Tableau;
 ///
 /// # See also
 ///
-/// - [`crate::compose`] transforms every generator row of a tableau.
-/// - [`crate::inverse`] reverses the Clifford operation.
+/// - [`crate::compose()`] transforms every generator row of a tableau.
+/// - [`crate::inverse()`] reverses the Clifford operation.
 /// - [`crate::product`] multiplies Pauli strings without a Clifford transform.
 pub fn conjugate<A, B, S>(t: &Tableau<A>, p: &Pauli<B>, out: &mut Pauli<S>) -> Result<(), Error>
 where
@@ -119,7 +119,7 @@ where
 ///
 /// - [`crate::conjugate`] transforms one Pauli string.
 /// - [`crate::apply_circuit`] appends a gate list to a tableau.
-/// - [`crate::inverse`] constructs the inverse tableau.
+/// - [`crate::inverse()`] constructs the inverse tableau.
 pub fn compose<A, B, S>(
     first: &Tableau<A>,
     second: &Tableau<B>,
