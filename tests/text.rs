@@ -24,7 +24,7 @@ fn write_of_parse_is_canonical() {
         }
         let mut x = vec![0u64; 257];
         let mut z = vec![0u64; 257];
-        let p = parse_pauli(r.get("input"), &mut x, &mut z).expect(r.get("input"));
+        let p = parse_pauli(r.get("input"), &mut x, &mut z).unwrap();
         let mut s = String::new();
         write_pauli(&p, &mut s).unwrap();
         assert_eq!(s, r.get("o"), "{}", r.get("input"));
@@ -83,11 +83,12 @@ fn parse_pauli_errors() {
     assert_eq!(one, [0]);
 
     // Z on qubit 0 sets z bit 0 (value 1). Words past words(1) stay 7.
-    let p = parse_pauli("-Z", &mut x, &mut z).unwrap();
-    assert_eq!(p.n(), 1);
-    assert_eq!(p.phase().exponent(), 2);
-    assert_eq!(p.to_string(), "-Z");
-    drop(p);
+    {
+        let p = parse_pauli("-Z", &mut x, &mut z).unwrap();
+        assert_eq!(p.n(), 1);
+        assert_eq!(p.phase().exponent(), 2);
+        assert_eq!(p.to_string(), "-Z");
+    }
     assert_eq!((x, z), ([0, 7, 7], [1, 7, 7]));
 
     // Qubit 64 is the low bit of the second word. Only words(n) words change.
@@ -97,9 +98,10 @@ fn parse_pauli_errors() {
     let wide_text = String::from_utf8(letters).unwrap();
     let mut words = [7u64; 4];
     let mut words_z = [7u64; 4];
-    let edge = parse_pauli(&wide_text, &mut words, &mut words_z).unwrap();
-    assert_eq!(edge.n(), 65);
-    drop(edge);
+    {
+        let edge = parse_pauli(&wide_text, &mut words, &mut words_z).unwrap();
+        assert_eq!(edge.n(), 65);
+    }
     assert_eq!(words, [0, 1, 7, 7]);
     assert_eq!(words_z, [1, 0, 7, 7]);
 
