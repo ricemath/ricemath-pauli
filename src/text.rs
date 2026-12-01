@@ -176,3 +176,123 @@ const fn letter_bits(b: u8) -> Option<(u64, u64)> {
         _ => None,
     }
 }
+
+/// Parses an optional D8 sign followed by `I` or ascending factors such as `X0*Z5*Y64`.
+/// Indices are decimal without leading zeros; only the first [`words`]`(n)` words change.
+///
+/// # Errors
+/// Checks `n` ([`Error::InvalidInput`], name `"n"`), grammar ([`Error::Parse`] at the
+/// first bad byte, including indices >= `n`), then storage ([`Error::BufferTooSmall`]).
+/// Errors leave both slices unchanged.
+///
+/// # Examples
+/// ```
+/// let (mut x, mut z) = ([0; 2], [0; 2]);
+/// let p = ricemath_pauli::text::parse_pauli_sparse("-iX0*Y64", 65, &mut x, &mut z).unwrap();
+/// assert_eq!((p.phase().exponent(), p.x()), (3, &[1, 1][..]));
+/// ```
+pub fn parse_pauli_sparse<'a>(
+    s: &str,
+    n: usize,
+    x: &'a mut [u64],
+    z: &'a mut [u64],
+) -> Result<Pauli<&'a mut [u64]>, Error> {
+    check_qubits(n)?;
+    let bytes = s.as_bytes();
+    let negative = bytes.first() == Some(&b'-');
+    let mut start = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
+    let imaginary = bytes.get(start) == Some(&b'i');
+    start += usize::from(imaginary);
+    let phase = Phase::from_exponent(2 * u32::from(negative) + u32::from(imaginary));
+    sparse_factors(bytes, start, n, |_, _| {})?;
+    let w = words(n);
+    let found = x.len().min(z.len());
+    if found < w {
+        return Err(Error::BufferTooSmall { needed: w, found });
+    }
+    x[..w].fill(0);
+    z[..w].fill(0);
+    sparse_factors(bytes, start, n, |letter, q| {
+        if let Some((xb, zb)) = letter_bits(letter) {
+            x[q / 64] |= xb << (q % 64);
+            z[q / 64] |= zb << (q % 64);
+        }
+    })?;
+    Pauli::new(n, phase, &mut x[..w], &mut z[..w])
+}
+
+// Validate before invoking the visitor; the second pass visits the same immutable bytes.
+fn sparse_factors(
+    bytes: &[u8],
+    mut at: usize,
+    n: usize,
+    mut visit: impl FnMut(u8, usize),
+) -> Result<(), Error> {
+    let bad = |position| Error::Parse {
+        position,
+        reason: "expected I or ascending XYZ indices joined by *",
+    };
+    if bytes.get(at) == Some(&b'I') {
+        return (at + 1 == bytes.len())
+            .then_some(())
+            .ok_or_else(|| bad(at + 1));
+    }
+    let mut previous = None;
+    for factor in bytes[at..].split(|&b| b == b'*') {
+        let (&letter, index) = factor.split_first().ok_or_else(|| bad(at))?;
+        if !matches!(letter, b'X' | b'Y' | b'Z') {
+            return Err(bad(at));
+        }
+        if index.is_empty() {
+            return Err(bad(at + 1));
+        }
+        let mut q = 0;
+        for (offset, &digit) in index.iter().enumerate() {
+            let position = at + 1 + offset;
+            if !digit.is_ascii_digit() || (offset > 0 && index.first() == Some(&b'0')) {
+                return Err(bad(position));
+            }
+            // q < n <= MAX_QUBITS at each iteration, so this cannot overflow.
+            q = q * 10 + usize::from(digit - b'0');
+            if q >= n {
+                return Err(bad(position));
+            }
+        }
+        if previous.is_some_and(|p| q <= p) {
+            return Err(bad(at + 1));
+        }
+        visit(letter, q);
+        previous = Some(q);
+        at += factor.len() + 1;
+    }
+    Ok(())
+}
+
+/// Writes a D8 sign and `I` or ascending nonidentity factors joined by `*`.
+///
+/// # Errors
+/// Returns the error from the output sink if any character cannot be written.
+///
+/// # Examples
+/// ```
+/// let p = ricemath_pauli::Pauli::new(3, ricemath_pauli::Phase::I, [5], [4]).unwrap();
+/// let mut text = String::new();
+/// ricemath_pauli::text::write_pauli_sparse(&p, &mut text).unwrap();
+/// assert_eq!(text, "+iX0*Y2");
+/// ```
+pub fn write_pauli_sparse<S: AsRef<[u64]>, W: core::fmt::Write>(
+    p: &Pauli<S>,
+    w: &mut W,
+) -> core::fmt::Result {
+    w.write_str(["+", "+i", "-", "-i"][usize::from(p.phase().exponent())])?;
+    let mut separator = "";
+    for q in crate::pauli::support(p) {
+        let letter = p.letter(q).map_err(|_| core::fmt::Error)?;
+        write!(w, "{separator}{letter:?}{q}")?;
+        separator = "*";
+    }
+    if separator.is_empty() {
+        w.write_char('I')?;
+    }
+    Ok(())
+}
