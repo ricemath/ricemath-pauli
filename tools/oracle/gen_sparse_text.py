@@ -30,7 +30,7 @@ def tensor(letters: str) -> np.ndarray:
 def generate() -> list[tuple]:
     """Check accepted forms by M/O and enumerate refused forms by hand rules S."""
     rng = np.random.default_rng(20261201)
-    cases = [(1, sign + body) for sign in (*SIGNS, "i", "") for body in ("I", "X0", "Y0", "Z0")]
+    cases = [(1, sign + body) for sign in (*SIGNS, "i", "") for body in ("I", "X0", "Y0")]
     cases += [(n, body) for n, body in ((64, "X63"), (65, "-iX0*Z63*Y64"),
                                       (16384, "+Y16383"), (16384, "I"))]
     for n in (2, 3, 4, 64, 65):

@@ -200,23 +200,17 @@ pub fn parse_pauli_sparse<'a>(
 ) -> Result<Pauli<&'a mut [u64]>, Error> {
     check_qubits(n)?;
     let bytes = s.as_bytes();
-    let (phase, start) = match bytes.first() {
-        Some(b'+' | b'-') => {
-            let imaginary = bytes.get(1) == Some(&b'i');
-            let negative = bytes.first() == Some(&b'-');
-            (
-                match (negative, imaginary) {
-                    (false, false) => Phase::ONE,
-                    (false, true) => Phase::I,
-                    (true, false) => Phase::MINUS_ONE,
-                    (true, true) => Phase::MINUS_I,
-                },
-                1 + usize::from(imaginary),
-            )
-        }
-        Some(b'i') => (Phase::I, 1),
-        _ => (Phase::ONE, 0),
-    };
+    let (sign, phase) = [
+        ("+i", Phase::I),
+        ("-i", Phase::MINUS_I),
+        ("+", Phase::ONE),
+        ("-", Phase::MINUS_ONE),
+        ("i", Phase::I),
+    ]
+    .into_iter()
+    .find(|(sign, _)| s.starts_with(sign))
+    .unwrap_or(("", Phase::ONE));
+    let start = sign.len();
     sparse_factors(bytes, start, n, |_, _| {})?;
     let w = words(n);
     let found = x.len().min(z.len());
