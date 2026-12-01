@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: tableau_text
 module: tableau_text
-status: planned
+status: implemented
 row: TABLEAU-TEXT
 functions: [parse_tableau, write_tableau]
 signatures: |
