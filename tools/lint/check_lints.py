@@ -518,31 +518,9 @@ def check_baseline(root: Path, faults: list[str]) -> int:
     if not path.is_file():
         faults.append(f"check_lints: {relative}: missing")
         return 0
-    listed: dict[str, int] = {}
-    header = False
-    for line in path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped:
-            continue
-        if stripped.startswith("#"):
-            if "only shrinks" in stripped:
-                header = True
-            continue
-        parts = stripped.split()
-        if len(parts) != 2 or not parts[1].isdigit():
-            faults.append(f"check_lints: {relative}: bad line {stripped!r}")
-            continue
-        file_name, count_text = parts
-        count = int(count_text)
-        if file_name in listed:
-            faults.append(f"check_lints: {relative}: duplicate {file_name}")
-        if count < 1:
-            faults.append(f"check_lints: {relative}: {file_name} count must be positive")
-        listed[file_name] = count
+    listed, header = _parse_exception_baseline(path, relative, faults)
     if not header:
-        faults.append(
-            f"check_lints: {relative}: header comment must say the list only shrinks"
-        )
+        faults.append(f"check_lints: {relative}: header comment must say the list only shrinks")
     actual = exception_counts(root)
     if actual != listed:
         for file_name in sorted(set(actual) | set(listed)):
@@ -555,16 +533,44 @@ def check_baseline(root: Path, faults: list[str]) -> int:
     return sum(listed.values())
 
 
-def _ruff_report(root: Path, relative: str, py_files: list[str], faults: list[str]) -> list:
+def _parse_exception_baseline(
+    path: Path, relative: str, faults: list[str]
+) -> tuple[dict[str, int], bool]:
+    """Read baseline rows and report malformed or duplicate entries."""
+    listed: dict[str, int] = {}
+    header = False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            header |= "only shrinks" in stripped
+            continue
+        if not stripped:
+            continue
+        parts = stripped.split()
+        if len(parts) != 2 or not parts[1].isdigit():
+            faults.append(f"check_lints: {relative}: bad line {stripped!r}")
+            continue
+        file_name, count_text = parts
+        count = int(count_text)
+        if file_name in listed:
+            faults.append(f"check_lints: {relative}: duplicate {file_name}")
+        if count < 1:
+            faults.append(f"check_lints: {relative}: {file_name} count must be positive")
+        listed[file_name] = count
+    return listed, header
+
+
+def _ruff_report(
+    root: Path, relative: str, py_files: list[str], faults: list[str]
+) -> list:
     """Run configured Ruff and decode its finding report."""
     ruff = shutil.which("ruff")
     if ruff is None:
         return []
-    command = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *py_files]
-    # Executable comes from PATH; arguments are fixed plus repository-relative paths.
-    completed = subprocess.run(
-        command, cwd=root, capture_output=True, text=True, check=False
-    )
+    command = [ruff, "check", "--config", "tools/lint/ruff.toml",
+               "--output-format", "json", *py_files]
+    # Ruff path and file arguments come from controlled local tool and repo discovery.
+    completed = subprocess.run(command, cwd=root, capture_output=True, text=True, check=False)  # noqa: S603
     if completed.returncode not in (0, 1):
         faults.append(
             f"check_lints: {relative}: ruff exited {completed.returncode}: "
@@ -601,11 +607,11 @@ def check_ruff_baseline(root: Path, faults: list[str]) -> None:
     """R5: the ruff baseline file lists exactly the strict-config findings."""
     relative = "tools/lint/ruff-baseline.toml"
     path = root / relative
-    try:
-        document = tomllib.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
+    if not path.is_file():
         faults.append(f"check_lints: {relative}: missing")
         return
+    try:
+        document = tomllib.loads(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as exc:
         faults.append(f"check_lints: {relative}: invalid toml ({exc})")
         return
@@ -662,7 +668,7 @@ def _copy_repo(src: Path, dst: Path) -> None:
 def _run_copy(copy: Path) -> tuple[int, str]:
     script = copy / "tools" / "lint" / "check_lints.py"
     # Run this checker's isolated copy with a fixed interpreter and script path.
-    completed = subprocess.run(
+    completed = subprocess.run(  # noqa: S603
         [sys.executable, "-I", str(script)],
         cwd=copy,
         capture_output=True,
