@@ -1,5 +1,5 @@
 //! The one-qubit gates applied to a tableau: H, S, S^dagger, X, Y, Z, and the square roots
-//! SQRT_X, SQRT_X^dagger, SQRT_Y, SQRT_Y^dagger.
+//! `SQRT_X`, `SQRT_X^dagger`, `SQRT_Y`, `SQRT_Y^dagger`.
 //!
 //! Implements row `SINGLE-QUBIT-GATES`, tested in `tests/single.rs` and specified in
 //! `spec/single_qubit_gates.yaml`.
@@ -215,7 +215,7 @@ pub fn apply_z<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
     update(t, q, |a, b| (a, b, a))
 }
 
-/// Applies SQRT_X on qubit `q`.
+/// Applies `SQRT_X` on qubit `q`.
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = SQRT_X` on `q`.
 ///
@@ -240,7 +240,7 @@ pub fn apply_sqrt_x<S: AsRef<[u64]> + AsMut<[u64]>>(
     update(t, q, |a, b| (a ^ b, b, !a && b))
 }
 
-/// Applies SQRT_X^dagger on qubit `q`.
+/// Applies `SQRT_X^dagger` on qubit `q`.
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = SQRT_X^dagger` on `q`.
 ///
@@ -265,7 +265,7 @@ pub fn apply_sqrt_x_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     update(t, q, |a, b| (a ^ b, b, a && b))
 }
 
-/// Applies SQRT_Y on qubit `q`.
+/// Applies `SQRT_Y` on qubit `q`.
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = SQRT_Y` on `q`.
 ///
@@ -290,7 +290,7 @@ pub fn apply_sqrt_y<S: AsRef<[u64]> + AsMut<[u64]>>(
     update(t, q, |a, b| (b, a, a && !b))
 }
 
-/// Applies SQRT_Y^dagger on qubit `q`.
+/// Applies `SQRT_Y^dagger` on qubit `q`.
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = SQRT_Y^dagger` on `q`.
 ///

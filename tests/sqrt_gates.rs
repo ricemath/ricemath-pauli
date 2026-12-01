@@ -1,4 +1,4 @@
-//! Replay and identity tests for the square-root gates SQRT_X, SQRT_Y and their adjoints.
+//! Replay and identity tests for the square-root gates (`SQRT_X`, `SQRT_Y` and their adjoints).
 
 #[expect(
     dead_code,
