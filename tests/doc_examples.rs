@@ -186,3 +186,43 @@ fn conjugate_pauli_strings_and_compose_clifford_tableaux_block_1() {
     assert_eq!(identity.to_string(), "+X,+Z");
     println!("Circuit then inverse: {identity}");
 }
+
+#[test]
+fn readme_and_guide_links_resolve() {
+    // Given documentation links, when resolving each relative target, then it exists locally.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for link in text.split("](").skip(1) {
+            let target = link.split(')').next().unwrap();
+            let path = page.parent().unwrap().join(target);
+            assert!(path.exists(), "{}: missing {target}", page.display());
+        }
+    }
+}
+
+#[test]
+fn guide_index_covers_readme_tasks_and_questions() {
+    // Given README task groups, when opening the index, then each has a page and question map.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    let readme = include_str!("../README.md");
+    let tasks = readme.split("## What you can compute").nth(1).unwrap()
+        .split("## Install").next().unwrap();
+    for link in tasks.split("](docs/guide/").skip(1) {
+        let target = link.split(')').next().unwrap();
+        assert!(index.contains(&format!("]({target})")), "unindexed {target}");
+        assert!(root.join("docs/guide").join(target).is_file());
+    }
+    assert!(index.contains("## Which function do I need?"));
+    for question in ["CNOT", "commute", "inverse", "gate list", "random", "text"] {
+        assert!(index.contains(question), "missing question or synonym: {question}");
+    }
+}
