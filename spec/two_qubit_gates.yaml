@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: two_qubit_gates
 module: two
-status: planned
+status: implemented
 row: TWO-QUBIT-GATES
 functions: [apply_cx, apply_cz, apply_swap]
 signatures: |

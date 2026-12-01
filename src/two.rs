@@ -1,8 +1,6 @@
 //! The two-qubit gates applied to a tableau: CX (CNOT), CZ, SWAP.
 //!
-//! Status: planned. Row `TWO-QUBIT-GATES` writes this module and its test file `tests/two.rs`,
-//! and sets `status: implemented` in `spec/two_qubit_gates.yaml`. Nothing else is in this file
-//! yet.
+//! Row `TWO-QUBIT-GATES`; implemented with replay and property tests in `tests/two.rs`.
 //!
 //! Functions to write (keep each signature exactly):
 //!
@@ -31,3 +29,124 @@
 //! These rules were checked against dense matrices for every row of `tests/fixtures/gates.tsv`
 //! with at most 4 qubits (`tools/oracle/model.py`, `apply_gate`). Use `t.row_mut(r)`, `t.sign(r)`
 //! and `t.set_sign(r, ..)` of `src/tableau.rs`. Cost: `2n` rows, O(1) each.
+
+use crate::{Error, Gate, Tableau};
+
+fn bit(words: &[u64], q: usize) -> u64 {
+    (words[q / 64] >> (q % 64)) & 1
+}
+
+fn set_bit(words: &mut [u64], q: usize, value: u64) {
+    let mask = 1u64 << (q % 64);
+    words[q / 64] = (words[q / 64] & !mask) | (value << (q % 64));
+}
+
+/// Conjugates every row by CX: `X_c -> X_c X_t`, `Z_t -> Z_c Z_t`;
+/// `Z_c` and `X_t` stay fixed. Makes the tableau of `G C` from that of `C`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
+/// are equal. The tableau is unchanged on error.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::Tableau;
+/// let mut bits = [0u64; 8];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
+/// ricemath_pauli::two::apply_cx(&mut t, 0, 1).unwrap();
+/// assert_eq!(t.row(0).unwrap().x(), &[3]);
+/// ```
+pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    control: usize,
+    target: usize,
+) -> Result<(), Error> {
+    Gate::Cx(control, target).check(t.n())?;
+    for r in 0..2 * t.n() {
+        let sign = t.sign(r);
+        let (x, z) = t.row_mut(r);
+        let (xc, zc) = (bit(x, control), bit(z, control));
+        let (xt, zt) = (bit(x, target), bit(z, target));
+        let flip = xc & zt & (xt ^ zc ^ 1);
+        set_bit(x, target, xt ^ xc);
+        set_bit(z, control, zc ^ zt);
+        t.set_sign(r, sign ^ (flip != 0));
+    }
+    Ok(())
+}
+
+/// Conjugates every row by CZ: `X_a -> X_a Z_b`, `X_b -> Z_a X_b`;
+/// the Z generators stay fixed. Makes the tableau of `G C` from that of `C`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
+/// are equal. The tableau is unchanged on error.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::Tableau;
+/// let mut bits = [0u64; 8];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
+/// ricemath_pauli::two::apply_cz(&mut t, 0, 1).unwrap();
+/// assert_eq!(t.row(0).unwrap().z(), &[2]);
+/// ```
+pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    a: usize,
+    b: usize,
+) -> Result<(), Error> {
+    Gate::Cz(a, b).check(t.n())?;
+    for r in 0..2 * t.n() {
+        let sign = t.sign(r);
+        let (x, z) = t.row_mut(r);
+        let (xa, za) = (bit(x, a), bit(z, a));
+        let (xb, zb) = (bit(x, b), bit(z, b));
+        let flip = xa & xb & (za ^ zb);
+        set_bit(z, a, za ^ xb);
+        set_bit(z, b, zb ^ xa);
+        t.set_sign(r, sign ^ (flip != 0));
+    }
+    Ok(())
+}
+
+/// Conjugates every row by SWAP, exchanging the X and Z bits of qubits `a`
+/// and `b` with no sign change. Makes the tableau of `G C` from that of `C`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] if either index is at least `t.n()` or they
+/// are equal. The tableau is unchanged on error.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::Tableau;
+/// let mut bits = [0u64; 8];
+/// let mut signs = [0u64; 1];
+/// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
+/// ricemath_pauli::two::apply_swap(&mut t, 0, 1).unwrap();
+/// assert_eq!(t.row(0).unwrap().x(), &[2]);
+/// ```
+pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    a: usize,
+    b: usize,
+) -> Result<(), Error> {
+    Gate::Swap(a, b).check(t.n())?;
+    for r in 0..2 * t.n() {
+        let (x, z) = t.row_mut(r);
+        let (xa, za) = (bit(x, a), bit(z, a));
+        let (xb, zb) = (bit(x, b), bit(z, b));
+        set_bit(x, a, xb);
+        set_bit(x, b, xa);
+        set_bit(z, a, zb);
+        set_bit(z, b, za);
+    }
+    Ok(())
+}

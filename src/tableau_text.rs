@@ -1,8 +1,6 @@
 //! The text form of a Clifford tableau: parse and write.
 //!
-//! Status: planned. Row `TABLEAU-TEXT` writes this module and its test file
-//! `tests/tableau_text.rs`, and sets `status: implemented` in `spec/tableau_text.yaml`. Nothing
-//! else is in this file yet.
+//! Row `TABLEAU-TEXT`; specification: `spec/tableau_text.yaml`; tests: `tests/tableau_text.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the rules, the
 //! citations and the routes):
@@ -35,3 +33,155 @@
 //! words) and the sign bits (all other words of the used part set to 0); then
 //! `Tableau::new(n, &mut bits[..len], &mut signs[..slen])`. Do not call `crate::text` (another
 //! row writes it): write the letter loop in this module.
+
+use core::fmt;
+
+use crate::error::Error;
+use crate::pauli::words;
+use crate::tableau::{Tableau, tableau_bits_len, tableau_signs_len};
+
+/// Parses comma-separated Hermitian Pauli rows, each with an optional `+` or `-` sign.
+/// The first row determines `n`; exactly `2n` rows of `n` letters are required.
+/// Only the required prefix of each buffer is used; trailing words are preserved.
+///
+/// # Errors
+///
+/// Checks the entire text for [`Error::Parse`] before checking `n` for
+/// [`Error::InvalidInput`], storage lengths for [`Error::BufferTooSmall`], and the
+/// rows for [`Error::NotSymplectic`], in that order. Parse positions are byte offsets.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::tableau_text::parse_tableau;
+/// let mut bits = [0; 4];
+/// let mut signs = [0; 1];
+/// let h = parse_tableau("+Z,+X", &mut bits, &mut signs).unwrap();
+/// assert_eq!(h.n(), 1); // Hadamard gate
+/// ```
+pub fn parse_tableau<'a>(
+    s: &str,
+    bits: &'a mut [u64],
+    signs: &'a mut [u64],
+) -> Result<Tableau<&'a mut [u64]>, Error> {
+    let mut n = 0;
+    let mut rows = 0;
+    let mut offset = 0;
+    for row in s.split(',') {
+        let bytes = row.as_bytes();
+        let start = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
+        let letters = &bytes[start..];
+        if letters.is_empty() {
+            return Err(Error::Parse {
+                position: offset + start,
+                reason: "empty row",
+            });
+        }
+        for (q, byte) in letters.iter().enumerate() {
+            if !matches!(byte, b'I' | b'X' | b'Y' | b'Z') {
+                return Err(Error::Parse {
+                    position: offset + start + q,
+                    reason: "expected an I, X, Y or Z letter",
+                });
+            }
+        }
+        if rows == 0 {
+            n = letters.len();
+        } else if letters.len() != n {
+            return Err(Error::Parse {
+                position: offset + start + n.min(letters.len()),
+                reason: "row length differs from the first row",
+            });
+        }
+        rows += 1;
+        offset += row.len() + 1;
+    }
+    if rows != 2 * n {
+        return Err(Error::Parse {
+            position: s.len(),
+            reason: "expected 2 n rows",
+        });
+    }
+    let len = tableau_bits_len(n)?;
+    let slen = tableau_signs_len(n)?;
+    if bits.len() < len {
+        return Err(Error::BufferTooSmall {
+            needed: len,
+            found: bits.len(),
+        });
+    }
+    if signs.len() < slen {
+        return Err(Error::BufferTooSmall {
+            needed: slen,
+            found: signs.len(),
+        });
+    }
+    let bits = &mut bits[..len];
+    let signs = &mut signs[..slen];
+    bits.fill(0);
+    signs.fill(0);
+    let w = words(n);
+    for (r, row) in s.split(',').enumerate() {
+        let bytes = row.as_bytes();
+        if bytes[0] == b'-' {
+            signs[r / 64] |= 1 << (r % 64);
+        }
+        let start = usize::from(matches!(bytes[0], b'+' | b'-'));
+        for (q, byte) in bytes[start..].iter().enumerate() {
+            let index = 2 * w * r + q / 64;
+            let mask = 1 << (q % 64);
+            if matches!(byte, b'X' | b'Y') {
+                bits[index] |= mask;
+            }
+            if matches!(byte, b'Z' | b'Y') {
+                bits[index + w] |= mask;
+            }
+        }
+    }
+    Tableau::new(n, bits, signs)
+}
+
+/// Writes `2n` signed rows of `n` letters, separated by commas, qubit 0 first.
+/// Each row always has a `+` or `-` sign; no spaces are written.
+///
+/// # Errors
+///
+/// Returns the error from the supplied writer if writing fails.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_pauli::tableau_text::{parse_tableau, write_tableau};
+/// let mut bits = [0; 4];
+/// let mut signs = [0; 1];
+/// let h = parse_tableau("+Z,+X", &mut bits, &mut signs).unwrap();
+/// let mut text = String::new();
+/// write_tableau(&h, &mut text).unwrap();
+/// assert_eq!(text, "+Z,+X"); // Hadamard gate
+/// ```
+pub fn write_tableau<S: AsRef<[u64]>, W: core::fmt::Write>(
+    t: &Tableau<S>,
+    w: &mut W,
+) -> core::fmt::Result {
+    for r in 0..2 * t.n() {
+        if r != 0 {
+            w.write_char(',')?;
+        }
+        let row = t.row(r).map_err(|_| fmt::Error)?;
+        w.write_char(if t.sign(r) { '-' } else { '+' })?;
+        for q in 0..t.n() {
+            let x = (row.x()[q / 64] >> (q % 64)) & 1;
+            let z = (row.z()[q / 64] >> (q % 64)) & 1;
+            w.write_char(['I', 'X', 'Z', 'Y'][(x + 2 * z) as usize])?;
+        }
+    }
+    Ok(())
+}
+
+/// Formats a tableau as comma-separated signed Pauli rows (for example `+Z,+X`).
+/// Writer errors are propagated by [`write_tableau`].
+impl<S: AsRef<[u64]>> core::fmt::Display for Tableau<S> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write_tableau(self, f)
+    }
+}
