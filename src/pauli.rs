@@ -27,10 +27,24 @@ pub const MAX_QUBITS: usize = 16384;
 
 /// The number of 64-bit words that hold `n` bits: `ceil(n / 64)`.
 ///
+/// # Usage
+///
+/// Size each x or z buffer for `n` bits; any `usize` is accepted, including 0.
+/// A Pauli string still requires `1..=MAX_QUBITS` qubits. Count words, not bytes;
+/// use the tableau size functions for tableau storage.
+///
+/// # Examples
+///
 /// ```
-/// assert_eq!(ricemath_pauli::words(64), 1);
-/// assert_eq!(ricemath_pauli::words(65), 2);
+/// use ricemath_pauli::words;
+/// assert_eq!(words(64), 1);
+/// assert_eq!(words(65), 2);
 /// ```
+///
+/// # See also
+///
+/// [`crate::tableau_bits_len`] sizes tableau rows;
+/// [`crate::tableau_signs_len`] sizes tableau signs.
 #[must_use]
 pub const fn words(n: usize) -> usize {
     n.div_ceil(64)
@@ -64,6 +78,23 @@ pub enum Letter {
 
 impl Letter {
     /// The letter of the bit pair `(x, z)`.
+    ///
+    /// # Usage
+    ///
+    /// Decode one pair of Boolean x and z bits; every pair is valid.
+    /// Both bits set means Y, not a separate global phase. Use [`Letter::bits`] to encode.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::Letter;
+    /// assert_eq!(Letter::from_bits(true, true), Letter::Y);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Letter::bits`] performs the reverse conversion;
+    /// [`Pauli::letter`] reads a letter from a string.
     #[must_use]
     pub const fn from_bits(x: bool, z: bool) -> Self {
         match (x, z) {
@@ -75,6 +106,24 @@ impl Letter {
     }
 
     /// The bit pair `(x, z)` of the letter.
+    ///
+    /// # Usage
+    ///
+    /// Encode one letter as Boolean x and z bits; all four letters are valid.
+    /// Y sets both bits. These bits exclude the string's global phase;
+    /// use [`Letter::from_bits`] to decode them.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::Letter;
+    /// assert_eq!(Letter::Y.bits(), (true, true));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Letter::from_bits`] performs the reverse conversion;
+    /// [`Pauli::phase`] reads the separate global phase.
     #[must_use]
     pub const fn bits(self) -> (bool, bool) {
         match self {
@@ -107,10 +156,31 @@ pub struct Pauli<S> {
 impl<S: AsRef<[u64]>> Pauli<S> {
     /// A Pauli string from its parts.
     ///
+    /// # Usage
+    ///
+    /// Construct from existing x and z words for `n` in `1..=MAX_QUBITS` qubits.
+    /// Each buffer must have exactly `words(n)` 64-bit words with padding bits zero.
+    /// Qubit 0 is the lowest bit; Y sets both x and z. The `Phase` is separate.
+    /// Use [`Pauli::identity`] to clear writable storage instead.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] when `n` is not 1 to [`MAX_QUBITS`] or a bit at or above `n` is
     /// set; [`Error::SizeMismatch`] when `x` or `z` does not have [`words`]`(n)` words.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::{Letter, Pauli, Phase};
+    /// let p = Pauli::new(2, Phase::MINUS_ONE, [3u64], [2u64]).unwrap();
+    /// assert_eq!(p.letter(1), Ok(Letter::Y));
+    /// assert_eq!(p.phase(), Phase::MINUS_ONE);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Pauli::identity`] creates cleared storage;
+    /// [`crate::parse_pauli`] constructs from text.
     pub fn new(n: usize, phase: Phase, x: S, z: S) -> Result<Self, Error> {
         check_qubits(n)?;
         check_size("x", words(n), x.as_ref().len())?;
@@ -125,24 +195,97 @@ impl<S: AsRef<[u64]>> Pauli<S> {
     }
 
     /// The number of qubits.
+    ///
+    /// # Usage
+    ///
+    /// Read the length in qubits, always in `1..=MAX_QUBITS`.
+    /// This counts identity letters too; use [`weight`] for nonidentity letters.
+    /// Do not use this qubit count as the number of storage words.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::Pauli;
+    /// let p = Pauli::identity(65, [0u64; 2], [0u64; 2]).unwrap();
+    /// assert_eq!(p.n(), 65);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`weight`] counts nonidentity letters; [`words`] converts bits to words.
     #[must_use]
     pub fn n(&self) -> usize {
         self.n
     }
 
     /// The phase `i^k`.
+    ///
+    /// # Usage
+    ///
+    /// Read the global factor as a `Phase`, representing `i^k` modulo 4.
+    /// The intrinsic factor in Y is already part of its letter; do not count it again.
+    /// Use [`Pauli::letter`] for a qubit's letter.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::{Pauli, Phase};
+    /// let p = Pauli::new(1, Phase::MINUS_I, [1u64], [1u64]).unwrap();
+    /// assert_eq!(p.phase(), Phase::MINUS_I);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Pauli::set_phase`] replaces this factor;
+    /// [`Pauli::letter`] reads a local letter.
     #[must_use]
     pub fn phase(&self) -> Phase {
         self.phase
     }
 
     /// The x bits, [`words`]`(n)` words.
+    ///
+    /// # Usage
+    ///
+    /// Borrow the x bits as exactly `words(self.n())` 64-bit words.
+    /// Qubit `q` uses bit `q % 64` of word `q / 64`; padding bits are zero.
+    /// Both X and Y set x bits. Use [`Pauli::letter`] to distinguish them.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::{Pauli, Phase};
+    /// let p = Pauli::new(2, Phase::ONE, [3u64], [2u64]).unwrap();
+    /// assert_eq!(p.x(), &[3]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Pauli::z`] borrows the z bits; [`Pauli::letter`] decodes both bits.
     #[must_use]
     pub fn x(&self) -> &[u64] {
         self.x.as_ref()
     }
 
     /// The z bits, [`words`]`(n)` words.
+    ///
+    /// # Usage
+    ///
+    /// Borrow the z bits as exactly `words(self.n())` 64-bit words.
+    /// Qubit `q` uses bit `q % 64` of word `q / 64`; padding bits are zero.
+    /// Both Z and Y set z bits. Use [`Pauli::letter`] to distinguish them.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::{Pauli, Phase};
+    /// let p = Pauli::new(2, Phase::ONE, [3u64], [2u64]).unwrap();
+    /// assert_eq!(p.z(), &[2]);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Pauli::x`] borrows the x bits; [`Pauli::letter`] decodes both bits.
     #[must_use]
     pub fn z(&self) -> &[u64] {
         self.z.as_ref()
@@ -150,9 +293,28 @@ impl<S: AsRef<[u64]>> Pauli<S> {
 
     /// The letter of qubit `q`.
     ///
+    /// # Usage
+    ///
+    /// Read the local letter at the zero-based qubit index `q` in `0..self.n()`.
+    /// The global phase is separate; `q == self.n()` is out of range.
+    /// Use [`Pauli::x`] and [`Pauli::z`] to inspect whole words.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] when `q >= n`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::{Letter, Pauli, Phase};
+    /// let p = Pauli::new(2, Phase::ONE, [3u64], [2u64]).unwrap();
+    /// assert_eq!(p.letter(0), Ok(Letter::X));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Pauli::set_letter`] changes one letter;
+    /// [`Pauli::phase`] reads the global factor.
     pub fn letter(&self, q: usize) -> Result<Letter, Error> {
         check_qubit("q", q, self.n)?;
         let (w, b) = (q / 64, q % 64);
@@ -163,6 +325,25 @@ impl<S: AsRef<[u64]>> Pauli<S> {
     }
 
     /// The same Pauli string on borrowed storage.
+    ///
+    /// # Usage
+    ///
+    /// Borrow a string without copying its words; the qubit count, phase and letters
+    /// are preserved. The buffers remain borrowed for the returned view's lifetime.
+    /// Use [`Pauli::new`] when supplying different storage or parts.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::{Pauli, Phase};
+    /// let p = Pauli::new(1, Phase::I, [1u64], [0u64]).unwrap();
+    /// let view = p.view();
+    /// assert_eq!((view.n(), view.phase(), view.x()), (1, Phase::I, &[1u64][..]));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Pauli::new`] constructs from separate parts; [`Pauli::x`] borrows only x words.
     #[must_use]
     pub fn view(&self) -> Pauli<&[u64]> {
         Pauli {
@@ -177,9 +358,30 @@ impl<S: AsRef<[u64]>> Pauli<S> {
 impl<S: AsRef<[u64]> + AsMut<[u64]>> Pauli<S> {
     /// The identity `+I...I` of `n` qubits: sets every word of `x` and `z` to 0.
     ///
+    /// # Usage
+    ///
+    /// Initialize writable x and z buffers for `n` in `1..=MAX_QUBITS` qubits.
+    /// Each buffer must have exactly `words(n)` 64-bit words. Existing contents,
+    /// including padding, are cleared and the phase becomes +1. Use [`Pauli::new`]
+    /// to keep existing letters; zero qubits is invalid.
+    ///
     /// # Errors
     ///
-    /// As [`Pauli::new`].
+    /// [`Error::InvalidInput`] when `n` is outside `1..=MAX_QUBITS`;
+    /// [`Error::SizeMismatch`] when `x` or `z` does not have exactly `words(n)` words.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::{Pauli, Phase, weight};
+    /// let p = Pauli::identity(3, [u64::MAX], [u64::MAX]).unwrap();
+    /// assert_eq!((p.phase(), weight(&p)), (Phase::ONE, 0));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Pauli::new`] preserves supplied parts;
+    /// [`Pauli::set_letter`] changes letters after initialization.
     pub fn identity(n: usize, mut x: S, mut z: S) -> Result<Self, Error> {
         check_qubits(n)?;
         check_size("x", words(n), x.as_ref().len())?;
@@ -195,15 +397,53 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Pauli<S> {
     }
 
     /// Sets the phase.
+    ///
+    /// # Usage
+    ///
+    /// Replace the global factor with any `Phase` (an exponent modulo 4).
+    /// Letters stay fixed. This replaces the phase rather than multiplying it;
+    /// use [`product`] to multiply complete Pauli strings.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::{Pauli, Phase};
+    /// let mut p = Pauli::identity(1, [0u64], [0u64]).unwrap();
+    /// p.set_phase(Phase::MINUS_ONE);
+    /// assert_eq!(p.phase(), Phase::MINUS_ONE);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Pauli::phase`] reads the factor; [`product`] multiplies strings with phases.
     pub fn set_phase(&mut self, phase: Phase) {
         self.phase = phase;
     }
 
     /// Sets the letter of qubit `q`; the phase does not change.
     ///
+    /// # Usage
+    ///
+    /// Replace one letter at zero-based qubit index `q` in `0..self.n()`.
+    /// Every `Letter` is valid, including I; `q == self.n()` is out of range.
+    /// This leaves the global phase fixed. Use [`product`] for operator multiplication.
+    ///
     /// # Errors
     ///
     /// [`Error::InvalidInput`] when `q >= n`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_pauli::{Letter, Pauli};
+    /// let mut p = Pauli::identity(2, [0u64], [0u64]).unwrap();
+    /// p.set_letter(1, Letter::Y).unwrap();
+    /// assert_eq!(p.letter(1), Ok(Letter::Y));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`Pauli::letter`] reads one letter; [`Pauli::set_phase`] changes the global factor.
     pub fn set_letter(&mut self, q: usize, letter: Letter) -> Result<(), Error> {
         check_qubit("q", q, self.n)?;
         let (w, b) = (q / 64, q % 64);
@@ -223,11 +463,23 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Pauli<S> {
 
 /// The weight: the number of qubits whose letter is not `I`.
 ///
+/// # Usage
+///
+/// Count nonidentity letters of a valid string of `1..=MAX_QUBITS` qubits.
+/// The result is in `0..=p.n()` and ignores global phase; Y counts once,
+/// not once per set bit. Use [`support`] for the corresponding indices.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_pauli::{Pauli, Phase, weight};
 /// let p = Pauli::new(3, Phase::ONE, [0b101u64], [0b110u64]).unwrap(); // X Z Y
 /// assert_eq!(weight(&p), 3);
 /// ```
+///
+/// # See also
+///
+/// [`support`] iterates the occupied qubits; [`Pauli::n`] counts all qubits.
 #[must_use]
 pub fn weight<S: AsRef<[u64]>>(p: &Pauli<S>) -> usize {
     p.x()
@@ -239,12 +491,24 @@ pub fn weight<S: AsRef<[u64]>>(p: &Pauli<S>) -> usize {
 
 /// The support: the qubits whose letter is not `I`, in rising order, with no allocation.
 ///
+/// # Usage
+///
+/// Iterate zero-based nonidentity qubit indices in `0..p.n()` for a valid string
+/// of `1..=MAX_QUBITS` qubits. Global phase does not affect support.
+/// An identity string yields no indices; use [`weight`] if only the count is needed.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_pauli::{Pauli, Phase, support};
 /// let p = Pauli::new(70, Phase::ONE, [0b1u64, 0], [0, 0b100u64]).unwrap();
 /// let mut s = support(&p);
 /// assert_eq!((s.next(), s.next(), s.next()), (Some(0), Some(66), None));
 /// ```
+///
+/// # See also
+///
+/// [`weight`] returns only the count; [`Pauli::letter`] reads a selected letter.
 #[must_use]
 pub fn support<S: AsRef<[u64]>>(p: &Pauli<S>) -> Support<'_> {
     Support {
@@ -321,6 +585,19 @@ pub(crate) fn symplectic_words(ax: &[u64], az: &[u64], bx: &[u64], bz: &[u64]) -
 /// The phase follows design point D4: `k = ka + kb + |ax & az| + |bx & bz| + 2 |az & bx| -
 /// |x & z| (mod 4)`, with `x = ax ^ bx`, `z = az ^ bz` and `|v|` the number of set bits.
 ///
+/// # Usage
+///
+/// Multiply equal-length strings of `1..=MAX_QUBITS` qubits into caller storage.
+/// `out` must have the same qubit count; its previous contents are replaced.
+/// Order matters: `a b` can differ in phase from `b a`. Use [`commutes`]
+/// if only their commutation relation is needed.
+///
+/// # Errors
+///
+/// [`Error::SizeMismatch`] when `b` or `out` has another number of qubits than `a`.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_pauli::{Pauli, Phase, product};
 /// let x = Pauli::new(1, Phase::ONE, [1u64], [0u64]).unwrap();
@@ -330,9 +607,10 @@ pub(crate) fn symplectic_words(ax: &[u64], az: &[u64], bx: &[u64], bz: &[u64]) -
 /// assert_eq!((out.phase(), out.x(), out.z()), (Phase::MINUS_I, &[1u64][..], &[1u64][..]));
 /// ```
 ///
-/// # Errors
+/// # See also
 ///
-/// [`Error::SizeMismatch`] when `b` or `out` has another number of qubits than `a`.
+/// [`commutes`] tests whether order matters;
+/// [`symplectic_inner_product`] returns the commutation parity.
 pub fn product<A, B, S>(a: &Pauli<A>, b: &Pauli<B>, out: &mut Pauli<S>) -> Result<(), Error>
 where
     A: AsRef<[u64]>,
@@ -353,9 +631,28 @@ where
 /// The symplectic inner product of the letters of `a` and `b`: `|ax & bz| + |az & bx| mod 2`.
 /// It is 0 when `a` and `b` commute and 1 when they anticommute.
 ///
+/// # Usage
+///
+/// Compute the exact binary commutation parity for equal-length strings
+/// of `1..=MAX_QUBITS` qubits. Global phases do not affect the result.
+/// The result is 0 or 1, not a signed scalar product; use [`commutes`] for a Boolean.
+///
 /// # Errors
 ///
 /// [`Error::SizeMismatch`] when `b` has another number of qubits than `a`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::{Pauli, Phase, symplectic_inner_product};
+/// let x = Pauli::new(1, Phase::ONE, [1u64], [0u64]).unwrap();
+/// let z = Pauli::new(1, Phase::ONE, [0u64], [1u64]).unwrap();
+/// assert_eq!(symplectic_inner_product(&x, &z), Ok(1));
+/// ```
+///
+/// # See also
+///
+/// [`commutes`] returns true for parity 0; [`product`] includes the full phase.
 pub fn symplectic_inner_product<A, B>(a: &Pauli<A>, b: &Pauli<B>) -> Result<u8, Error>
 where
     A: AsRef<[u64]>,
@@ -367,6 +664,18 @@ where
 
 /// True when `a b = b a`.
 ///
+/// # Usage
+///
+/// Test equal-length strings of `1..=MAX_QUBITS` qubits, ignoring global phases.
+/// Local anticommutation can cancel across qubits, so compare complete strings.
+/// Use [`symplectic_inner_product`] for parity 0 or 1, or [`product`] for the operator.
+///
+/// # Errors
+///
+/// [`Error::SizeMismatch`] when `b` has another number of qubits than `a`.
+///
+/// # Examples
+///
 /// ```
 /// use ricemath_pauli::{Pauli, Phase, commutes};
 /// let xx = Pauli::new(2, Phase::ONE, [0b11u64], [0u64]).unwrap();
@@ -374,9 +683,10 @@ where
 /// assert_eq!(commutes(&xx, &zz), Ok(true));
 /// ```
 ///
-/// # Errors
+/// # See also
 ///
-/// [`Error::SizeMismatch`] when `b` has another number of qubits than `a`.
+/// [`symplectic_inner_product`] returns binary parity;
+/// [`product`] computes the ordered product and phase.
 pub fn commutes<A, B>(a: &Pauli<A>, b: &Pauli<B>) -> Result<bool, Error>
 where
     A: AsRef<[u64]>,
