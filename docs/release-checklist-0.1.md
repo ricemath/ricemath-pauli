@@ -18,7 +18,94 @@ the package holds them.
 ## Package file list
 
 This list is the output of `cargo package --offline --locked --list --allow-dirty` on this tree.
-`PACKAGE_FILE_LIST`
+Each line is one file cargo would put in the package. `.cargo_vcs_info.json` and `Cargo.toml.orig` are
+files cargo adds when it builds the package. They are not files of the repository.
+
+- `.cargo_vcs_info.json`
+- `.gitignore`
+- `AGENTS.md`
+- `CHANGELOG.md`
+- `CITATION.cff`
+- `CLAUDE.md`
+- `Cargo.lock`
+- `Cargo.toml`
+- `Cargo.toml.orig`
+- `LICENSE-APACHE`
+- `LICENSE-MIT`
+- `NOTICE`
+- `PLAN.md`
+- `PROVENANCE.md`
+- `README.md`
+- `deny.toml`
+- `docs/release-checklist-0.1.md`
+- `docs/validation-report.json`
+- `docs/worker-notes/demand-bcf36c840340425eba5fc2f0831b0e70.md`
+- `examples/validation_report.rs`
+- `rust-toolchain.toml`
+- `spec/circuit.yaml`
+- `spec/compose.yaml`
+- `spec/inverse.yaml`
+- `spec/pauli_basics.yaml`
+- `spec/pauli_product.yaml`
+- `spec/pauli_text.yaml`
+- `spec/random_clifford.yaml`
+- `spec/single_qubit_gates.yaml`
+- `spec/synthesis.yaml`
+- `spec/tableau_basics.yaml`
+- `spec/tableau_text.yaml`
+- `spec/two_qubit_gates.yaml`
+- `src/circuit.rs`
+- `src/compose.rs`
+- `src/error.rs`
+- `src/gate.rs`
+- `src/inverse.rs`
+- `src/lib.rs`
+- `src/pauli.rs`
+- `src/phase.rs`
+- `src/random.rs`
+- `src/single.rs`
+- `src/synthesis.rs`
+- `src/tableau.rs`
+- `src/tableau_text.rs`
+- `src/text.rs`
+- `src/two.rs`
+- `tests/circuit.rs`
+- `tests/common/mod.rs`
+- `tests/compose.rs`
+- `tests/fixtures/MANIFEST`
+- `tests/fixtures/gates.tsv`
+- `tests/fixtures/ops.tsv`
+- `tests/fixtures/paulis.tsv`
+- `tests/fixtures/sizes.tsv`
+- `tests/fixtures/tableaux.tsv`
+- `tests/fixtures/text.tsv`
+- `tests/fixtures.rs`
+- `tests/inverse.rs`
+- `tests/pauli.rs`
+- `tests/random.rs`
+- `tests/replay_guard.rs`
+- `tests/single.rs`
+- `tests/synthesis.rs`
+- `tests/tableau.rs`
+- `tests/tableau_text.rs`
+- `tests/text.rs`
+- `tests/two.rs`
+- `tools/check_fixtures.py`
+- `tools/check_specs.py`
+- `tools/gate.sh`
+- `tools/oracle/README.md`
+- `tools/oracle/dense.py`
+- `tools/oracle/gen_fixtures.py`
+- `tools/oracle/model.py`
+
+`tests/fixtures/` is in the package. The list names `tests/fixtures/MANIFEST` and the six fixture files
+`gates.tsv`, `ops.tsv`, `paulis.tsv`, `sizes.tsv`, `tableaux.tsv` and `text.tsv`.
+
+`tools/` is in the package. The list names `tools/gate.sh`, `tools/check_fixtures.py`,
+`tools/check_specs.py` and the four files under `tools/oracle/`.
+
+The fixture files are about 3.3 MB. They are in this list. The owner decides whether the published package
+keeps them.
 
 ## Still open
 
