@@ -10,8 +10,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("model", ROOT / "tools/oracle/model.py")
-assert spec is not None
-assert spec.loader is not None
+assert spec is not None and spec.loader is not None
 M = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(M)
 SIGNS = ("+", "+i", "-", "-i")
