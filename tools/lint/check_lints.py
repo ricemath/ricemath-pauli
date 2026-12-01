@@ -87,17 +87,27 @@ line-length = 100
 
 [lint]
 select = ["ALL"]
-ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]
+ignore = [
+    "D203", "D213", "COM812", "ISC001", "N802", "N803", "N806",
+    "PLR2004", "CPY001", "INP001", "S101", "T201",
+]
 """
 
-CLANG_TIDY = """\
-Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
-WarningsAsErrors: '*'
-HeaderFilterRegex: 'capi/'
-CheckOptions:
-  readability-function-cognitive-complexity.Threshold: 20
-  readability-function-size.LineThreshold: 80
-"""
+CLANG_TIDY = (
+    "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,"
+    "portability-*,readability-*,"
+    "-bugprone-easily-swappable-parameters,"
+    "-readability-identifier-length,-readability-magic-numbers,"
+    "-readability-math-missing-parentheses,"
+    "-readability-uppercase-literal-suffix,-cert-err33-c,"
+    "-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBuffer"
+    "Handling'\n"
+    "WarningsAsErrors: '*'\n"
+    "HeaderFilterRegex: 'capi/'\n"
+    'CheckOptions:\n'
+    '  readability-function-cognitive-complexity.Threshold: 20\n'
+    '  readability-function-size.LineThreshold: 80\n'
+)
 
 CARGO_CONFIG = """\
 [env]
@@ -206,9 +216,7 @@ def _ident_at(text: str, index: int, name: str) -> bool:
     after = text[after_index] if after_index < len(text) else ""
     if before.isalnum() or before == "_":
         return False
-    if after.isalnum() or after == "_":
-        return False
-    return True
+    return not (after.isalnum() or after == "_")
 
 
 def reason_index(inner: str) -> int:
@@ -236,7 +244,7 @@ def reason_index(inner: str) -> int:
 
 
 def _skip_string(text: str, index: int) -> tuple[str, int]:
-    """Skip a double-quoted string that starts at ``index``. Return unused text and the new index."""
+    """Skip double-quoted string at ``index``; return unused text and new index."""
     index += 1
     length = len(text)
     while index < length:
@@ -327,7 +335,7 @@ def _expects_inside_cfg(inner: str) -> list[str]:
 
 
 def allow_attribute(text: str) -> bool:
-    """True when the Rust text has an ``allow`` lint attribute, including ``cfg_attr``."""
+    """Find an ``allow`` lint attribute, including ``cfg_attr``."""
     if DIRECT_ALLOW_RE.search(text):
         return True
     if re.search(r"#\s*!?\s*\[[^\]]*?\ballow\s*\(", text, re.DOTALL):
@@ -576,8 +584,9 @@ def check_ruff_baseline(root: Path, faults: list[str]) -> None:
         if not isinstance(codes, list):
             faults.append(f"check_lints: {relative}: {file_name} ignores must be a list")
             continue
-        for code in codes:
-            listed.add((file_name.replace("\\", "/"), str(code)))
+        listed.update(
+            (file_name.replace("\\", "/"), str(code)) for code in codes
+        )
     ruff = shutil.which("ruff")
     if ruff is None:
         return
@@ -599,10 +608,14 @@ def check_ruff_baseline(root: Path, faults: list[str]) -> None:
         "json",
         *py_files,
     ]
-    completed = subprocess.run(command, cwd=root, capture_output=True, text=True, check=False)
+    # The executable comes from PATH; arguments are fixed plus repository-relative paths.
+    completed = subprocess.run(
+        command, cwd=root, capture_output=True, text=True, check=False
+    )
     if completed.returncode not in (0, 1):
         faults.append(
-            f"check_lints: {relative}: ruff exited {completed.returncode}: {completed.stderr.strip()}"
+            f"check_lints: {relative}: ruff exited {completed.returncode}: "
+            f"{completed.stderr.strip()}"
         )
         return
     try:
@@ -650,6 +663,7 @@ def _copy_repo(src: Path, dst: Path) -> None:
 
 def _run_copy(copy: Path) -> tuple[int, str]:
     script = copy / "tools" / "lint" / "check_lints.py"
+    # Run this checker's isolated copy with a fixed interpreter and script path.
     completed = subprocess.run(
         [sys.executable, "-I", str(script)],
         cwd=copy,
