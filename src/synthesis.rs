@@ -1,7 +1,7 @@
 //! Clifford synthesis: a gate list that makes a given tableau.
 //!
-//! Status: planned. Row `SYNTHESIS` writes this module and its test file `tests/synthesis.rs`,
-//! and sets `status: implemented` in `spec/synthesis.yaml`. Nothing else is in this file yet.
+//! Status: implemented. Row `SYNTHESIS` wrote this module and its test file `tests/synthesis.rs`,
+//! and set `status: implemented` in `spec/synthesis.yaml`.
 //!
 //! Functions to write (keep each signature exactly):
 //!
