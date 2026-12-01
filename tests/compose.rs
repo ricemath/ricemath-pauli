@@ -73,8 +73,12 @@ fn conjugation_preserves_products() {
 #[test]
 fn composition_has_two_sided_identity() {
     let table = Table::read("ops.tsv");
-    let rows: Vec<_> = table.each().filter(function("compose"))
-        .filter(|r| r.get("o") != common::ERROR).take(100).collect();
+    let rows: Vec<_> = table
+        .each()
+        .filter(function("compose"))
+        .filter(|r| r.get("o") != common::ERROR)
+        .take(100)
+        .collect();
     assert_eq!(rows.len(), 100);
     for r in rows {
         let a = r.tableau("a");
@@ -92,8 +96,11 @@ fn composition_has_two_sided_identity() {
 #[test]
 fn one_qubit_composition_closes_on_all_24_tableaux() {
     let table = Table::read("ops.tsv");
-    let rows: Vec<_> = table.each().filter(function("compose"))
-        .filter(|r| r.get("o") != common::ERROR && r.tableau("a").n == 1).collect();
+    let rows: Vec<_> = table
+        .each()
+        .filter(function("compose"))
+        .filter(|r| r.get("o") != common::ERROR && r.tableau("a").n == 1)
+        .collect();
     let tableaux: BTreeSet<_> = rows.iter().map(|r| r.get("a")).collect();
     let pairs: BTreeSet<_> = rows.iter().map(|r| (r.get("a"), r.get("b"))).collect();
     assert_eq!(tableaux.len(), 24);
@@ -120,8 +127,14 @@ fn size_errors_preserve_output() {
         out.x[0] = 1;
         let mut v = out.view_mut();
         let before = pauli_text(&v);
-        assert_eq!(conjugate(&a.view().unwrap(), &input.view(), &mut v),
-            Err(Error::SizeMismatch { name, expected: 1, found: 2 }));
+        assert_eq!(
+            conjugate(&a.view().unwrap(), &input.view(), &mut v),
+            Err(Error::SizeMismatch {
+                name,
+                expected: 1,
+                found: 2
+            })
+        );
         assert_eq!(pauli_text(&v), before);
     }
     for (second, n, name) in [(&b, 1, "second"), (&a, 2, "out")] {
@@ -129,8 +142,14 @@ fn size_errors_preserve_output() {
         out.signs[0] = 1;
         let mut v = out.view_mut().unwrap();
         let before = tableau_text(&v);
-        assert_eq!(compose(&a.view().unwrap(), &second.view().unwrap(), &mut v),
-            Err(Error::SizeMismatch { name, expected: 1, found: 2 }));
+        assert_eq!(
+            compose(&a.view().unwrap(), &second.view().unwrap(), &mut v),
+            Err(Error::SizeMismatch {
+                name,
+                expected: 1,
+                found: 2
+            })
+        );
         assert_eq!(tableau_text(&v), before);
     }
 }

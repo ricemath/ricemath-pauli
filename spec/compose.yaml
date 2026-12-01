@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: compose
 module: compose
-status: planned
+status: implemented
 row: CONJUGATE-AND-COMPOSE
 functions: [conjugate, compose]
 signatures: |
