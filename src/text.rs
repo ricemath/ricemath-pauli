@@ -176,3 +176,158 @@ const fn letter_bits(b: u8) -> Option<(u64, u64)> {
         _ => None,
     }
 }
+
+/// Parses an optional D8 sign followed by `I` or ascending factors such as `X0*Z5*Y64`.
+/// Indices are decimal without leading zeros; only the first [`words`]`(n)` words change.
+///
+/// # Errors
+/// Checks `n` first ([`Error::InvalidInput`], name `"n"`), then the whole grammar
+/// ([`Error::Parse`] at the first bad byte, including indices at or above `n`), then
+/// storage ([`Error::BufferTooSmall`]). Every error leaves both slices unchanged.
+///
+/// # Examples
+/// ```
+/// let (mut x, mut z) = ([0; 2], [0; 2]);
+/// let p = ricemath_pauli::text::parse_pauli_sparse("-iX0*Y64", 65, &mut x, &mut z).unwrap();
+/// assert_eq!(p.phase().exponent(), 3);
+/// assert_eq!(p.x(), &[1, 1]);
+/// ```
+pub fn parse_pauli_sparse<'a>(
+    s: &str,
+    n: usize,
+    x: &'a mut [u64],
+    z: &'a mut [u64],
+) -> Result<Pauli<&'a mut [u64]>, Error> {
+    check_qubits(n)?;
+    let bytes = s.as_bytes();
+    let (phase, start) = match bytes.first() {
+        Some(b'+' | b'-') => {
+            let imaginary = bytes.get(1) == Some(&b'i');
+            let negative = bytes.first() == Some(&b'-');
+            (
+                match (negative, imaginary) {
+                    (false, false) => Phase::ONE,
+                    (false, true) => Phase::I,
+                    (true, false) => Phase::MINUS_ONE,
+                    (true, true) => Phase::MINUS_I,
+                },
+                1 + usize::from(imaginary),
+            )
+        }
+        Some(b'i') => (Phase::I, 1),
+        _ => (Phase::ONE, 0),
+    };
+    sparse_factors(bytes, start, n, |_, _| {})?;
+    let w = words(n);
+    let found = x.len().min(z.len());
+    if found < w {
+        return Err(Error::BufferTooSmall { needed: w, found });
+    }
+    x[..w].fill(0);
+    z[..w].fill(0);
+    sparse_factors(bytes, start, n, |letter, q| {
+        if matches!(letter, b'X' | b'Y') {
+            x[q / 64] |= 1 << (q % 64);
+        }
+        if matches!(letter, b'Z' | b'Y') {
+            z[q / 64] |= 1 << (q % 64);
+        }
+    })?;
+    Pauli::new(n, phase, &mut x[..w], &mut z[..w])
+}
+
+// Validate before invoking the visitor; the second pass visits the same immutable bytes.
+fn sparse_factors(
+    bytes: &[u8],
+    mut at: usize,
+    n: usize,
+    mut visit: impl FnMut(u8, usize),
+) -> Result<(), Error> {
+    let bad = |position| Error::Parse {
+        position,
+        reason: "expected I or ascending XYZ indices joined by *",
+    };
+    if bytes.get(at) == Some(&b'I') {
+        return if at + 1 == bytes.len() {
+            Ok(())
+        } else {
+            Err(bad(at + 1))
+        };
+    }
+    let mut previous = None;
+    loop {
+        let letter = *bytes
+            .get(at)
+            .filter(|b| matches!(b, b'X' | b'Y' | b'Z'))
+            .ok_or_else(|| bad(at))?;
+        at += 1;
+        let start = at;
+        let mut q = 0;
+        while let Some(&digit) = bytes.get(at).filter(|b| b.is_ascii_digit()) {
+            if at > start && bytes.get(start) == Some(&b'0') {
+                return Err(bad(at));
+            }
+            // q < n <= MAX_QUBITS at each iteration, so this cannot overflow.
+            q = q * 10 + usize::from(digit - b'0');
+            if q >= n {
+                return Err(bad(at));
+            }
+            at += 1;
+        }
+        if at == start || previous.is_some_and(|p| q <= p) {
+            return Err(bad(start));
+        }
+        visit(letter, q);
+        previous = Some(q);
+        if at == bytes.len() {
+            return Ok(());
+        }
+        if bytes.get(at) != Some(&b'*') {
+            return Err(bad(at));
+        }
+        at += 1;
+    }
+}
+
+/// Writes a D8 sign and `I` or ascending nonidentity factors joined by `*`.
+///
+/// # Errors
+/// Returns the error from the output sink if any character cannot be written.
+///
+/// # Examples
+/// ```
+/// let (mut x, mut z) = ([0], [0]);
+/// let p = ricemath_pauli::text::parse_pauli("iXIY", &mut x, &mut z).unwrap();
+/// let mut text = String::new();
+/// ricemath_pauli::text::write_pauli_sparse(&p, &mut text).unwrap();
+/// assert_eq!(text, "+iX0*Y2");
+/// ```
+pub fn write_pauli_sparse<S: AsRef<[u64]>, W: core::fmt::Write>(
+    p: &Pauli<S>,
+    w: &mut W,
+) -> core::fmt::Result {
+    w.write_str(match p.phase().exponent() {
+        0 => "+",
+        1 => "+i",
+        2 => "-",
+        _ => "-i",
+    })?;
+    let mut first = true;
+    for q in 0..p.n() {
+        let letter = match p.letter(q).map_err(|_| core::fmt::Error)? {
+            Letter::I => continue,
+            Letter::X => 'X',
+            Letter::Y => 'Y',
+            Letter::Z => 'Z',
+        };
+        if !first {
+            w.write_char('*')?;
+        }
+        write!(w, "{letter}{q}")?;
+        first = false;
+    }
+    if first {
+        w.write_char('I')?;
+    }
+    Ok(())
+}
