@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-pauli"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Pauli strings and Clifford tableaux of qubits on caller storage: products with exact phases, commutation, symplectic checks, Clifford gates, composition, inverse, synthesis and uniform random Cliffords."

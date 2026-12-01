@@ -1,0 +1,31 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: pauli_text
+module: text
+status: planned
+row: PAULI-TEXT
+functions: [parse_pauli, write_pauli]
+signatures: |
+  pub fn parse_pauli<'a>(s: &str, x: &'a mut [u64], z: &'a mut [u64]) -> Result<Pauli<&'a mut [u64]>, Error>
+  pub fn write_pauli<S: AsRef<[u64]>, W: core::fmt::Write>(p: &Pauli<S>, w: &mut W) -> core::fmt::Result
+summary: "the text form of a Pauli string: a sign (+, -, +i, -i) and one letter I, X, Y, Z for each qubit, qubit 0 first"
+fixture: text.tsv parse_pauli
+formula: "write: sign of k (0 +, 1 +i, 2 -, 3 -i), then the letters; parse: optional sign (+, -, +i, -i, i), at least one letter of IXYZ, nothing else"
+range_note: "n 1 to MAX_QUBITS letters; Parse error with the byte position; BufferTooSmall when x or z has fewer than words(n) words; rows parse_pauli of text.tsv (51 rows, 18 errors)"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Stim (Apache-2.0), named by the plan row QUANTUM-1 as a reference"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the canonical text of each valid row is the text of the GF(2) model, whose Pauli strings agree with numpy matrices in paulis.tsv"
+    test: tests/text.rs
+  - route: S
+    what: "the rows were made by hand rules in the generator, not by the crate; the error rows list each refused form"
+    test: tests/text.rs
+  - route: P
+    what: "write(parse(s)) is the canonical text; parse(write(p)) = p for every Pauli string of paulis.tsv (tests/text.rs)"
+    test: tests/text.rs
+types: [qubits]

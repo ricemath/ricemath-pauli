@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: circuit
+module: circuit
+status: planned
+row: CIRCUIT
+functions: [apply_gate, apply_circuit]
+signatures: |
+  pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, gate: Gate) -> Result<(), Error>
+  pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, gates: &[Gate]) -> Result<(), Error>
+summary: "one gate, or a gate list in time order, applied after the operation of a tableau"
+fixture: gates.tsv all
+formula: "apply_gate dispatches to src/single.rs and src/two.rs; apply_circuit checks every gate first, then applies them in order"
+range_note: "every row of gates.tsv; every valid row of tableaux.tsv (its circuit from the identity)"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Aaronson, S. and Gottesman, D. (2004), Improved simulation of stabilizer circuits (named by the plan row QUANTUM-1)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause) 2.3.5 and sympy (BSD-3-Clause) 1.14.0"
+    locator: "route values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "numpy: the tableau of the dense unitary of the circuit for n <= 4"
+    test: tests/circuit.rs
+  - route: S
+    what: "sympy: exact conjugation for every tableau of 1 qubit and the first 60 of 2 qubits"
+    test: tests/circuit.rs
+  - route: P
+    what: "a bad gate anywhere in the list leaves the tableau as it was; the empty list changes nothing (tests/circuit.rs)"
+    test: tests/circuit.rs
+types: [qubits]

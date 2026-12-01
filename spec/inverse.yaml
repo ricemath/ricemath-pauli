@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: inverse
+module: inverse
+status: planned
+row: INVERSE
+functions: [inverse]
+signatures: |
+  pub fn inverse<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(t: &Tableau<A>, out: &mut Tableau<S>) -> Result<(), Error>
+summary: "the tableau of the inverse Clifford operation"
+fixture: ops.tsv inverse
+formula: "bits: M^-1 = Omega M^T Omega; signs: the row r of out, conjugated by t, is +X_r or -X_r (Z for r >= n)"
+range_note: "SizeMismatch for different n; rows inverse of ops.tsv: all 24 of 1 qubit, 600 of 2, n 3, 4 (O), 6, 10, 65, 129 (M)"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Aaronson, S. and Gottesman, D. (2004), Improved simulation of stabilizer circuits (named by the plan row QUANTUM-1)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause) 2.3.5 and sympy (BSD-3-Clause) 1.14.0"
+    locator: "route values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "numpy: the tableau of U^dagger (n <= 4)"
+    test: tests/inverse.rs
+  - route: S
+    what: "the generator checks compose(t, inverse(t)) = identity for every row"
+    test: tests/inverse.rs
+  - route: P
+    what: "inverse(inverse(t)) = t; the inverse of the identity is the identity; the inverses of the 24 one-qubit tableaux are the same 24 (tests/inverse.rs)"
+    test: tests/inverse.rs
+types: [qubits]

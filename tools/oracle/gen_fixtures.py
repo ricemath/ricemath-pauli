@@ -1,0 +1,432 @@
+"""Writes every fixture of tests/fixtures/ and the MANIFEST.
+
+Run from the repository root:  nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
+
+Routes (PLAN.md, "Sources and validation routes"):
+- O: dense complex matrices in numpy (tools/oracle/dense.py), up to 4 qubits.
+- S: exact sympy matrices (tools/oracle/dense.py), 1 and 2 qubits, and the exact 1-qubit
+  product table for Pauli strings of any length.
+- M: the GF(2) model (tools/oracle/model.py). The generator stops when M differs from O or S
+  on any row where O or S exists. Rows with more than 4 qubits have route M (and S for Pauli
+  products) only.
+The values are exact (bits, signs, phases): there is no tolerance.
+"""
+
+import argparse
+import hashlib
+import pathlib
+import platform
+import random
+import sys
+
+import numpy
+import sympy
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import dense  # noqa: E402
+import model as M  # noqa: E402
+
+VERSION = "1.0"
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
+FIX = ROOT / "tests" / "fixtures"
+SOURCES = ["tools/oracle/model.py", "tools/oracle/dense.py", "tools/oracle/gen_fixtures.py"]
+ERROR = "ERROR"
+
+
+def header(date, what, lines):
+    head = [f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; "
+            f"numpy {numpy.__version__}; sympy {sympy.__version__}; date {date}",
+            f"# file: {what}"]
+    return head + [f"# {t}" for t in lines]
+
+
+def write(name, head, columns, rows):
+    text = "\n".join(head + ["\t".join(columns)] + ["\t".join(str(v) for v in r) for r in rows]) + "\n"
+    (FIX / name).write_text(text, encoding="utf-8")
+    return name, len(rows)
+
+
+def random_pauli(rng, n, hermitian=False):
+    k = rng.choice((0, 2)) if hermitian else rng.randrange(4)
+    return (k, rng.getrandbits(n), rng.getrandbits(n))
+
+
+def text(n, p):
+    return M.pauli_text(n, *p)
+
+
+def random_circuit(rng, n, length):
+    gates = []
+    for _ in range(length):
+        if n > 1 and rng.random() < 0.4:
+            a, b = rng.sample(range(n), 2)
+            gates.append((rng.choice(M.TWO_QUBIT), a, b))
+        else:
+            gates.append((rng.choice(M.ONE_QUBIT), rng.randrange(n)))
+    return gates
+
+
+def all_gates(n):
+    out = [(g, q) for q in range(n) for g in M.ONE_QUBIT]
+    out += [(g, a, b) for g in M.TWO_QUBIT for a in range(n) for b in range(n) if a != b]
+    return out
+
+
+def check(cond, what):
+    if not cond:
+        sys.exit(f"gen_fixtures: routes differ: {what}")
+
+
+# ---------------------------------------------------------------- Pauli strings
+
+def pauli_rows(rng):
+    table = dense.s_one_qubit_table()
+
+    def s_product(n, a, b):
+        ka, kb = a[0], b[0]
+        sa, sb = text(n, (0, a[1], a[2])).lstrip("+"), text(n, (0, b[1], b[2])).lstrip("+")
+        k, letters = ka + kb, []
+        for ca, cb in zip(sa, sb):
+            dk, c = table[(ca, cb)]
+            k += dk
+            letters.append(c)
+        return {0: "+", 1: "+i", 2: "-", 3: "-i"}[k % 4] + "".join(letters)
+
+    rows = []
+    pairs = []
+    for n in (1, 2):
+        for xa in range(1 << n):
+            for za in range(1 << n):
+                for xb in range(1 << n):
+                    for zb in range(1 << n):
+                        pairs.append((n, (rng.randrange(4), xa, za), (rng.randrange(4), xb, zb)))
+    for n, count in ((3, 120), (4, 120), (5, 40), (63, 20), (64, 20), (65, 20), (127, 10), (128, 10),
+                     (129, 10), (1000, 6)):
+        for _ in range(count):
+            pairs.append((n, random_pauli(rng, n), random_pauli(rng, n)))
+    # hard cases: all Y (the phase of each qubit adds up), all qubits anticommuting
+    for n in (1, 3, 64, 65, 1000):
+        ally = (1 << n) - 1
+        pairs.append((n, (0, ally, ally), (0, ally, ally)))
+        pairs.append((n, (1, ally, ally), (3, ally, 0)))
+        pairs.append((n, (0, ally, 0), (0, 0, ally)))
+    for n, a, b in pairs:
+        ta, tb = text(n, a), text(n, b)
+        p = M.product(a, b)
+        sp = M.symplectic(a, b)
+        route = "MS"
+        check(s_product(n, a, b) == text(n, p), f"product S {ta} {tb}")
+        if n <= 4:
+            ma, mb = dense.pauli_matrix(ta), dense.pauli_matrix(tb)
+            check(dense.decompose(ma @ mb, n) == text(n, p), f"product O {ta} {tb}")
+            check(numpy.allclose(ma @ mb, mb @ ma) == (sp == 0), f"commutes O {ta} {tb}")
+            if n <= 2:
+                check(dense.s_decompose(dense.s_pauli(ta) * dense.s_pauli(tb), n) == text(n, p),
+                      f"product S matrix {ta} {tb}")
+            route = "OMS"
+        rows.append(("product", n, ta, tb, text(n, p), route))
+        rows.append(("commutes", n, ta, tb, "true" if sp == 0 else "false", route))
+        rows.append(("symplectic_inner_product", n, ta, tb, sp, route))
+    seen = set()
+    for n, a, b in pairs:
+        for p in (a, b):
+            t = text(n, p)
+            if t in seen:
+                continue
+            seen.add(t)
+            w = (p[1] | p[2]).bit_count()
+            support = ",".join(str(q) for q in range(n) if M.bit(p[1] | p[2], q)) or "-"
+            check(w == sum(c != "I" for c in t.lstrip("+-i")), f"weight {t}")
+            rows.append(("weight", n, t, "-", w, "M"))
+            rows.append(("support", n, t, "-", support, "M"))
+    # different lengths: an error
+    for na, nb in ((1, 2), (3, 2), (64, 65)):
+        a, b = random_pauli(rng, na), random_pauli(rng, nb)
+        for f in ("product", "commutes", "symplectic_inner_product"):
+            rows.append((f, f"{na}/{nb}", text(na, a), text(nb, b), ERROR, "M"))
+    return rows
+
+
+def size_rows():
+    rows = []
+    for n in (0, 1, 2, 63, 64, 65, 127, 128, 129, 1000, 16383, 16384, 16385):
+        rows.append(("words", n, (n + 63) // 64))
+    for n in (1, 2, 3, 63, 64, 65, 1000, 16384, 0, 16385):
+        ok = 1 <= n <= 16384
+        w = (n + 63) // 64
+        rows.append(("tableau_bits_len", n, 4 * n * w if ok else ERROR))
+        rows.append(("tableau_signs_len", n, (2 * n + 63) // 64 if ok else ERROR))
+        rows.append(("synthesis_bound", n, M.synthesis_bound(n) if ok else ERROR))
+    return rows
+
+
+TEXT_PAULI = [("X", "+X"), ("+X", "+X"), ("-X", "-X"), ("iY", "+iY"), ("+iZ", "+iZ"), ("-iI", "-iI"),
+              ("IIII", "+IIII"), ("-iXYZI", "-iXYZI"), ("+iXYZI", "+iXYZI"), ("I" * 64, "+" + "I" * 64),
+              ("-" + "Y" * 65, "-" + "Y" * 65), ("i" + "XZ" * 100, "+i" + "XZ" * 100),
+              ("", ERROR), ("+", ERROR), ("-i", ERROR), ("i", ERROR), ("x", ERROR), ("XA", ERROR),
+              ("X Y", ERROR), ("+-X", ERROR), ("ii", ERROR), ("iiX", ERROR), ("+iiX", ERROR), ("-+X", ERROR),
+              ("X-", ERROR), ("Xi", ERROR), ("_X", ERROR), (" X", ERROR), ("X,", ERROR), ("I" * 16385, ERROR),
+              ("I" * 16384, "+" + "I" * 16384)]
+
+
+def text_rows(rng, valid):
+    rows = [("parse_pauli", i, o) for i, o in TEXT_PAULI]
+    for n in (1, 2, 5, 64, 65):
+        for _ in range(4):
+            t = text(n, random_pauli(rng, n))
+            rows.append(("parse_pauli", t, t))
+    for t in valid:
+        rows.append(("parse_tableau", t, t))
+    rows += [("parse_tableau", "X,Z", "+X,+Z"), ("parse_tableau", "+X,-Z", "+X,-Z"),
+             ("parse_tableau", "+Z,+X", "+Z,+X"), ("parse_tableau", "-Y,+X", "-Y,+X"),
+             ("parse_tableau", "", ERROR), ("parse_tableau", "+X", ERROR), ("parse_tableau", "+X,+X", ERROR),
+             ("parse_tableau", "+iX,+Z", ERROR), ("parse_tableau", "-iX,+Z", ERROR),
+             ("parse_tableau", "+X,+Z,", ERROR), ("parse_tableau", "+XI,+IX,+ZI", ERROR),
+             ("parse_tableau", "+XI,+IX,+ZI,+I", ERROR), ("parse_tableau", "+X, +Z", ERROR),
+             ("parse_tableau", "+XI,+IX,+ZI,+IZ,+II,+II", ERROR), ("parse_tableau", "+I,+Z", ERROR),
+             ("parse_tableau", "+XI,+XI,+ZI,+IZ", ERROR), ("parse_tableau", "+XX,+IX,+ZI,+IZ", ERROR)]
+    # each valid row agrees with the model
+    for f, i, o in rows:
+        if o == ERROR:
+            continue
+        if f == "parse_pauli":
+            check(M.pauli_text(*M.parse_pauli(i)) == o, f"text {i}")
+        else:
+            n, t = M.parse_tableau(i)
+            check(M.is_symplectic(n, t) and M.tableau_text(n, t) == o, f"tableau text {i}")
+    return rows
+
+
+# ---------------------------------------------------------------- tableaux
+
+def enumerate_cliffords(n):
+    """Every tableau of n qubits (n = 1 or 2) by breadth-first search over H, S and CX, with the
+    shortest circuit (first found) and its unitary."""
+    gens = [("H", q) for q in range(n)] + [("S", q) for q in range(n)]
+    if n == 2:
+        gens += [("CX", 0, 1)]
+    start = tuple(M.identity(n))
+    found = {start: []}
+    order = [start]
+    i = 0
+    while i < len(order):
+        t = order[i]
+        i += 1
+        for g in gens:
+            u = tuple(M.apply_gate(list(t), g))
+            if u not in found:
+                found[u] = found[t] + [g]
+                order.append(u)
+    return [(list(t), found[t]) for t in order]
+
+
+def tableau_rows(rng):
+    rows, valid = [], []
+    one = enumerate_cliffords(1)
+    two = enumerate_cliffords(2)
+    check(len(one) == 24 and len(two) == 11520, f"group orders {len(one)} {len(two)}")
+    sets = [(1, i, t, c) for i, (t, c) in enumerate(one)] + [(2, i, t, c) for i, (t, c) in enumerate(two)]
+    for n, count, length in ((3, 300, 40), (4, 200, 60), (6, 40, 120), (10, 20, 200), (64, 3, 900),
+                             (65, 3, 900), (129, 2, 1500)):
+        for i in range(count):
+            c = random_circuit(rng, n, length)
+            sets.append((n, i, M.run_circuit(n, c), c))
+    for n, i, t, c in sets:
+        route = "M"
+        check(M.is_symplectic(n, t), f"symplectic {n} {i}")
+        if n <= 4 and (n < 4 or i < 120):
+            got = dense.tableau_of_unitary(n, dense.circuit_unitary(n, c))
+            check(got == M.tableau_text(n, t), f"tableau O {n} {i}")
+            route = "OM"
+        if n == 1 or (n == 2 and i < 60):
+            check(dense.s_tableau(n, c) == M.tableau_text(n, t), f"tableau S {n} {i}")
+            route = "OMS"
+        rows.append([f"c{n}-{i}", n, M.circuit_text(c), M.tableau_text(n, t), "true", route])
+        valid.append((n, t, c))
+    # tableaux that are not symplectic: one or two bit changes of valid ones, and a sign-free copy
+    bad = 0
+    for n, count in ((1, 12), (2, 60), (3, 40), (4, 30), (65, 2)):
+        pool = [v for v in valid if v[0] == n]
+        made = 0
+        while made < count:
+            _, t, _ = rng.choice(pool)
+            t = [list(r) for r in t]
+            for _ in range(rng.choice((1, 1, 2))):
+                r = rng.randrange(2 * n)
+                t[r][rng.randrange(2)] ^= 1 << rng.randrange(n)
+            t = [tuple(r) for r in t]
+            ok = M.is_symplectic(n, t)
+            if n <= 2:
+                omega = sympy.zeros(2 * n, 2 * n)
+                for j in range(n):
+                    omega[j, n + j] = omega[n + j, j] = 1
+                mat = sympy.Matrix([[M.bit(x, q) for q in range(n)] + [M.bit(z, q) for q in range(n)]
+                                    for x, z, _ in t])
+                check(((mat * omega * mat.T).applyfunc(lambda v: v % 2) == omega) == ok, "symplectic S")
+            rows.append([f"m{n}-{made}", n, "-", M.tableau_text(n, t), "true" if ok else "false",
+                         "MS" if n <= 2 else "M"])
+            bad += 0 if ok else 1
+            made += 1
+    return rows, valid
+
+
+def gate_rows(rng, valid):
+    rows = []
+    picks = [v for v in valid if v[0] == 1]
+    picks += rng.sample([v for v in valid if v[0] == 2], 300)
+    picks += rng.sample([v for v in valid if v[0] == 3], 80)
+    picks += rng.sample([v for v in valid if v[0] == 4], 30)
+    picks += [v for v in valid if v[0] in (64, 65)][:2]
+    for n, t, c in picks:
+        u = dense.circuit_unitary(n, c) if n <= 4 else None
+        gates = all_gates(n) if n <= 4 else rng.sample(all_gates(n), 12)
+        for g in gates:
+            o = M.apply_gate(t, g)
+            route = "M"
+            if u is not None:
+                got = dense.tableau_of_unitary(n, dense.gate_matrix(n, g) @ u)
+                check(got == M.tableau_text(n, o), f"gate O {g} {c}")
+                route = "OM"
+            rows.append((M.gate_text(g), M.tableau_text(n, t), M.tableau_text(n, o), route))
+    for n, g in ((1, ("H", 1)), (1, ("CX", 0, 0)), (2, ("CX", 1, 1)), (2, ("SWAP", 0, 2)), (2, ("CZ", 2, 0)),
+                 (3, ("S", 3)), (65, ("X", 65)), (2, ("H", 1 << 40))):
+        t = next(v[1] for v in valid if v[0] == n)
+        rows.append((M.gate_text(g), M.tableau_text(n, t), ERROR, "M"))
+    return rows
+
+
+def op_rows(rng, valid):
+    rows = []
+    by_n = {}
+    for v in valid:
+        by_n.setdefault(v[0], []).append(v)
+    unitary = {}
+
+    def u_of(v):
+        key = id(v)
+        if key not in unitary:
+            unitary[key] = dense.circuit_unitary(v[0], v[2])
+        return unitary[key]
+
+    plan = [(1, 576, 384, 24), (2, 600, 600, 600), (3, 200, 200, 120), (4, 80, 80, 60), (6, 20, 20, 20),
+            (10, 10, 10, 10), (65, 2, 3, 3), (129, 1, 2, 2)]
+    for n, n_comp, n_conj, n_inv in plan:
+        pool = by_n[n]
+        dense_ok = n <= 4
+        if n == 1:
+            comps = [(a, b) for a in pool for b in pool]
+            invs = pool
+        else:
+            comps = [tuple(rng.sample(pool, 2)) if len(pool) > 1 else (pool[0], pool[0]) for _ in range(n_comp)]
+            invs = rng.sample(pool, min(n_inv, len(pool)))
+        for a, b in comps:
+            o = M.compose(n, a[1], b[1])
+            route = "M"
+            if dense_ok:
+                check(dense.tableau_of_unitary(n, u_of(b) @ u_of(a)) == M.tableau_text(n, o), "compose O")
+                route = "OM"
+            rows.append(("compose", M.tableau_text(n, a[1]), M.tableau_text(n, b[1]), M.tableau_text(n, o), route))
+        for v in invs:
+            o = M.inverse(n, v[1])
+            route = "M"
+            if dense_ok:
+                check(dense.tableau_of_unitary(n, u_of(v).conj().T) == M.tableau_text(n, o), "inverse O")
+                route = "OM"
+            check(M.compose(n, v[1], o) == M.identity(n), "inverse P")
+            rows.append(("inverse", M.tableau_text(n, v[1]), "-", M.tableau_text(n, o), route))
+        for _ in range(n_conj):
+            v = rng.choice(pool)
+            p = random_pauli(rng, n)
+            o = M.conjugate(n, v[1], p)
+            route = "M"
+            if dense_ok:
+                u = u_of(v)
+                got = dense.decompose(u @ dense.pauli_matrix(text(n, p)) @ u.conj().T, n)
+                check(got == text(n, o), "conjugate O")
+                route = "OM"
+            rows.append(("conjugate", M.tableau_text(n, v[1]), text(n, p), text(n, o), route))
+    a, b = by_n[1][3], by_n[2][5]
+    rows.append(("compose", M.tableau_text(1, a[1]), M.tableau_text(2, b[1]), ERROR, "M"))
+    rows.append(("conjugate", M.tableau_text(2, b[1]), "+XYZ", ERROR, "M"))
+    return rows
+
+
+def synthesis_check(valid):
+    """The elimination method of design point D9 rebuilds every valid tableau within the bound.
+    Returns the largest gate count for each n."""
+    worst = {}
+    for n, t, _ in valid:
+        if n > 65:
+            continue
+        gates = M.synthesize(n, t)
+        check(len(gates) <= M.synthesis_bound(n), f"synthesis bound {n}")
+        check(M.run_circuit(n, gates) == t, f"synthesis rebuild {n}")
+        worst[n] = max(worst.get(n, 0), len(gates))
+    return worst
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    date = ap.parse_args().date
+    rng = random.Random(20261130)
+    FIX.mkdir(parents=True, exist_ok=True)
+    written = []
+    rules = ["values are exact: compare the text form; ERROR: the function must return an Err",
+             "Pauli text: a sign (+, -, +i, -i) and one letter I, X, Y, Z for each qubit; qubit 0 is the first letter",
+             "tableau text: 2n Pauli texts with sign + or -, separated by ','; row j is the image of X_j, row n + j the image of Z_j",
+             "route: O dense numpy matrices (n <= 4), S exact sympy (matrices for n <= 2; the 1-qubit product table for "
+             "Pauli products of any n), M the GF(2) model of tools/oracle/model.py; every route of a row agrees"]
+    rows = pauli_rows(rng)
+    written.append(write("paulis.tsv", header(date, f"Pauli string functions; {len(rows)} rows", rules +
+                         ["n: the number of qubits (a/b: two different lengths, an error); b '-': a function of one "
+                          "Pauli string; support: the qubits in rising order, '-' when empty"]),
+                         ["function", "n", "a", "b", "o", "route"], rows))
+    rows = size_rows()
+    written.append(write("sizes.tsv", header(date, f"storage sizes and the synthesis bound; {len(rows)} rows",
+                         ["words(n) = ceil(n / 64); tableau_bits_len(n) = 4 n words(n); tableau_signs_len(n) = "
+                          "words(2 n); synthesis_bound(n) = (5 n^2 + 7 n) / 2; ERROR: n outside 1 to 16384"]),
+                         ["function", "n", "o"], rows))
+    t_rows, valid = tableau_rows(rng)
+    worst = synthesis_check(valid)
+    written.append(write("tableaux.tsv", header(date, f"Clifford tableaux; {len(t_rows)} rows", rules + [
+        "ids c1-*: all 24 tableaux of 1 qubit; c2-*: all 11520 of 2 qubits (breadth-first search over H, S, CX "
+        "from the identity; circuit: the first circuit found); c<n>-*: random circuits; m<n>-*: bit changes of a "
+        "valid tableau (symplectic: the GF(2) check, and exact sympy for n <= 2)",
+        "circuit: gates in time order separated by ';' ('-': empty, or no circuit for an m row); gate text: "
+        "H, S, SDG, X, Y, Z with one qubit; CX (control, target), CZ, SWAP with two",
+        "synthesis (design point D9, model.py synthesize) rebuilds each valid row within synthesis_bound(n); "
+        "largest gate count by n: " + ", ".join(f"n={n}: {w} (bound {M.synthesis_bound(n)})"
+                                                 for n, w in sorted(worst.items()))]),
+        ["id", "n", "circuit", "tableau", "symplectic", "route"], t_rows))
+    texts = [r[3] for r in t_rows if r[4] == "true" and r[1] <= 3][:40] + \
+        [r[3] for r in t_rows if r[1] == 65][:1]
+    rows = text_rows(rng, texts)
+    written.append(write("text.tsv", header(date, f"text forms; {len(rows)} rows", rules +
+                         ["input: the text given to the parse function; o: its canonical form, or ERROR"]),
+                         ["function", "input", "o"], rows))
+    rows = gate_rows(rng, valid)
+    written.append(write("gates.tsv", header(date, f"one gate after a tableau; {len(rows)} rows", rules +
+                         ["o: the tableau of G C for the gate G and the tableau C"]),
+                         ["gate", "tableau", "o", "route"], rows))
+    rows = op_rows(rng, valid)
+    written.append(write("ops.tsv", header(date, f"conjugation, composition, inverse; {len(rows)} rows", rules +
+                         ["compose: a runs first, then b (o is the tableau of b a); conjugate: a is the tableau of C, "
+                          "b the Pauli string P, o = C P C^dagger; inverse: o is the tableau of the inverse of a"]),
+                         ["function", "a", "b", "o", "route"], rows))
+    lines = ["# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). "
+             "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."]
+    for name, count in written:
+        digest = hashlib.sha256((FIX / name).read_bytes()).hexdigest()
+        lines.append(f"{digest}  {count}  tests/fixtures/{name}")
+    for rel in SOURCES:
+        digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+        lines.append(f"{digest}  0  {rel}")
+    (FIX / "MANIFEST").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    for name, count in written:
+        print(f"{name}: {count} rows")
+    print("synthesis worst:", worst)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,38 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: single_qubit_gates
+module: single
+status: planned
+row: SINGLE-QUBIT-GATES
+functions: [apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z]
+signatures: |
+  pub fn apply_h<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+  pub fn apply_s<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+  pub fn apply_s_dag<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+  pub fn apply_x<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+  pub fn apply_y<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+  pub fn apply_z<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+summary: "a one-qubit gate (H, S, S^dagger, X, Y, Z) applied after the operation of a tableau: the tableau of G C"
+fixture: gates.tsv all
+formula: "each row is conjugated by the gate; rules in the module doc of src/single.rs (H: s ^= a & b, swap a, b; S: s ^= a & b, b ^= a; ...)"
+range_note: "q less than n (InvalidInput, the tableau does not change); rows H, S, SDG, X, Y, Z of gates.tsv: every gate on every tableau of 1 qubit, 300 of 2, 80 of 3, 30 of 4, 2 of 64 and 65"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Aaronson, S. and Gottesman, D. (2004), Improved simulation of stabilizer circuits (named by the plan row QUANTUM-1)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause) 2.3.5 and sympy (BSD-3-Clause) 1.14.0"
+    locator: "route values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "numpy: the tableau of the dense unitary G U for n <= 4"
+    test: tests/single.rs
+  - route: S
+    what: "sympy: exact conjugation in the tableaux of tableaux.tsv (the same gates build them)"
+    test: tests/single.rs
+  - route: P
+    what: "H H, S S_dag, X X, Y Y, Z Z are the identity; S S = Z; H S S H = X (tests/single.rs)"
+    test: tests/single.rs
+types: [qubits]

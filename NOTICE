@@ -1,0 +1,20 @@
+ricemath-pauli
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematical definitions.
+
+1. The formulas are the Pauli group, its symplectic representation over GF(2) and the
+   stabilizer formalism as the textbooks give them. No text source was read for the seed. The
+   plan of the crate names Aaronson and Gottesman (2004), Bravyi and Maslov (2021) and Stim
+   (Apache-2.0) as sources; the papers are cited in spec/*.yaml as not read, and no Stim code
+   was read or copied. The synthesis and random methods were written for this plan.
+
+2. numpy (Python package), version 2.3.5, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (route O, dense matrices). No code
+   of it is in this repository; the generator imports it.
+
+3. sympy (Python package), version 1.14.0, BSD-3-Clause
+   Used only to compute the exact values of route S. No code of it is in this repository; the
+   generator imports it.

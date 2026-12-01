@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: synthesis
+module: synthesis
+status: planned
+row: SYNTHESIS
+functions: [synthesis_bound, synthesize]
+signatures: |
+  pub fn synthesis_bound(n: usize) -> Result<usize, Error>
+  pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(t: &Tableau<A>, work: &mut Tableau<S>, gates: &mut [Gate]) -> Result<usize, Error>
+summary: "a gate list in time order (H, S, S^dagger, X, Y, Z, CX, SWAP) that makes the tableau from the identity, with at most (5 n^2 + 7 n) / 2 gates"
+fixture: tableaux.tsv all
+formula: "elimination, qubit by qubit (design point D9 and the module doc of src/synthesis.rs); bound 5 (n - j) gates for step j plus n sign gates"
+range_note: "n 1 to MAX_QUBITS; BufferTooSmall when gates has fewer than synthesis_bound(n) entries; SizeMismatch when work has another n; every valid row of tableaux.tsv"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Aaronson, S. and Gottesman, D. (2004), Improved simulation of stabilizer circuits (named by the plan row QUANTUM-1)"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause) 2.3.5 and sympy (BSD-3-Clause) 1.14.0"
+    locator: "route values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "the circuits rebuild the tableaux of tableaux.tsv, which agree with numpy unitaries for n <= 4"
+    test: tests/synthesis.rs
+  - route: S
+    what: "the generator ran the same method on every valid tableau: largest counts in the header of tableaux.tsv, each within the bound"
+    test: tests/synthesis.rs
+  - route: P
+    what: "apply_circuit(identity, synthesize(t)) = t; the count is at most synthesis_bound(n) (tests/synthesis.rs)"
+    test: tests/synthesis.rs
+types: [qubits]

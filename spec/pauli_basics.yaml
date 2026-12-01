@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: pauli_basics
+module: pauli
+status: implemented
+row: seed
+functions: [words, weight, support]
+signatures: |
+  pub const fn words(n: usize) -> usize
+  pub fn weight<S: AsRef<[u64]>>(p: &Pauli<S>) -> usize
+  pub fn support<S: AsRef<[u64]>>(p: &Pauli<S>) -> Support<'_>
+summary: "the number of words of n bits, the weight (letters that are not I) and the support (their qubits, rising) of a Pauli string"
+fixture: paulis.tsv weight
+formula: "words(n) = ceil(n / 64); weight = sum over words of popcount(x | z); support = the set bits of x | z"
+range_note: "n 1 to MAX_QUBITS = 16384 for a Pauli string (words: any n); rows weight and support of paulis.tsv (n 1 to 1000), words of sizes.tsv"
+citations:
+  - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "numpy (BSD-3-Clause) 2.3.5 and sympy (BSD-3-Clause) 1.14.0"
+    locator: "route values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "dense numpy matrices for n <= 4 and the GF(2) model of tools/oracle/model.py (route M) agree for every row"
+    test: tests/pauli.rs
+  - route: S
+    what: "the exact sympy 1-qubit product table and sympy matrices (n <= 2) agree with the rows that use them"
+    test: tests/pauli.rs
+  - route: P
+    what: "the weight is the length of the support; a string commutes with itself (tests/pauli.rs)"
+    test: tests/pauli.rs
+types: [qubits]
