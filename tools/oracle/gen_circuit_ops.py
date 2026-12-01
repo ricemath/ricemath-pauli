@@ -120,7 +120,6 @@ def main() -> None:
               f"Python {platform.python_version()}; numpy {np.__version__}; "
               f"S: Gaussian integers (no sympy); date {args.date}; exact\n")
     path = ROOT / "tests/data/circuit_ops.tsv"
-    path.parent.mkdir(exist_ok=True)
     path.write_text(header + "function\tn\tcircuit\to\troute\n" + "".join(
         "\t".join(map(str, row)) + "\n" for row in rows), encoding="utf-8")
 def random_gates(rng: np.random.Generator, n: int, length: int) -> list[Gate]:
