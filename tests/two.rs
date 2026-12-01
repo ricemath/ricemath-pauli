@@ -5,10 +5,7 @@ use common::{OwnedTableau, Table, tableau_text};
 use ricemath_pauli::two::{apply_cx, apply_cz, apply_swap};
 use ricemath_pauli::{Error, Gate, Tableau};
 
-fn apply<S: AsRef<[u64]> + AsMut<[u64]>>(
-    t: &mut Tableau<S>,
-    gate: Gate,
-) -> Result<(), Error> {
+fn apply<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, gate: Gate) -> Result<(), Error> {
     match gate {
         Gate::Cx(a, b) => apply_cx(t, a, b),
         Gate::Cz(a, b) => apply_cz(t, a, b),
@@ -66,7 +63,10 @@ fn group_laws() {
         .take(200)
     {
         let t = r.tableau("tableau");
-        check_laws(&t, (0..t.n).flat_map(|a| (0..t.n).filter(move |&b| a != b).map(move |b| (a, b))));
+        check_laws(
+            &t,
+            (0..t.n).flat_map(|a| (0..t.n).filter(move |&b| a != b).map(move |b| (a, b))),
+        );
         count += 1;
     }
     assert_eq!(count, 200);
@@ -76,9 +76,17 @@ fn group_laws() {
 fn word_boundary_laws() {
     let table = Table::read("tableaux.tsv");
     for n in [64, 65, 129] {
-        let r = table.each().find(|r| r.usize("n") == n && r.get("symplectic") == "true").unwrap();
+        let r = table
+            .each()
+            .find(|r| r.usize("n") == n && r.get("symplectic") == "true")
+            .unwrap();
         let t = r.tableau("tableau");
-        check_laws(&t, [(0, n - 1), (n - 1, 0), (63, n - 1)].into_iter().filter(|&(a, b)| a != b));
+        check_laws(
+            &t,
+            [(0, n - 1), (n - 1, 0), (63, n - 1)]
+                .into_iter()
+                .filter(|&(a, b)| a != b),
+        );
     }
 }
 
@@ -88,9 +96,19 @@ fn invalid_gates_leave_tableau_unchanged() {
         let mut t = OwnedTableau::identity(n);
         let mut v = t.view_mut().unwrap();
         let start = tableau_text(&v);
-        for (a, b) in [(0, 0), (n - 1, n - 1), (0, n), (n, 0), (usize::MAX, 0), (0, usize::MAX)] {
+        for (a, b) in [
+            (0, 0),
+            (n - 1, n - 1),
+            (0, n),
+            (n, 0),
+            (usize::MAX, 0),
+            (0, usize::MAX),
+        ] {
             for gate in [Gate::Cx(a, b), Gate::Cz(a, b), Gate::Swap(a, b)] {
-                assert!(matches!(apply(&mut v, gate), Err(Error::InvalidInput { .. })));
+                assert!(matches!(
+                    apply(&mut v, gate),
+                    Err(Error::InvalidInput { .. })
+                ));
                 assert_eq!(tableau_text(&v), start, "{gate:?}");
             }
         }
