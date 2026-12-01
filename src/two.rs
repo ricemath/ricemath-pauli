@@ -94,7 +94,7 @@ fn set_bit(words: &mut [u64], q: usize, value: u64) {
 /// # See also
 ///
 /// - [`apply_cz`]: controlled-Z, symmetric in its two qubits.
-/// - [`apply_cy`]: controlled-Y.
+/// - [`apply_cy`]: the controlled-Y gate.
 /// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
 pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
@@ -143,7 +143,7 @@ pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// # See also
 ///
 /// - [`apply_cx`]: controlled-X, where the order of qubits matters.
-/// - [`apply_cy`]: controlled-Y.
+/// - [`apply_cy`]: the controlled-Y gate.
 /// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
 pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
