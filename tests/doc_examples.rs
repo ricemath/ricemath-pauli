@@ -1,4 +1,4 @@
-//! Runnable README examples and coverage of the crate-root function index.
+//! Runnable README and guide examples, local links and the crate-root function index.
 
 #[test]
 fn readme_quick_start_block_1() -> Result<(), ricemath_pauli::Error> {
@@ -82,6 +82,8 @@ fn guide_rust_blocks_match_runnable_examples() {
         include_str!("../docs/guide/parse-pauli-strings-and-clifford-tableaux.md"),
         include_str!("../docs/guide/apply-clifford-gates-and-circuits.md"),
         include_str!("../docs/guide/conjugate-pauli-strings-and-compose-clifford-tableaux.md"),
+        include_str!("../docs/guide/synthesize-clifford-circuits.md"),
+        include_str!("../docs/guide/sample-uniform-random-clifford-tableaux.md"),
     ];
     for page in pages {
         let mut count = 0;
@@ -214,15 +216,73 @@ fn guide_index_covers_readme_tasks_and_questions() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     let readme = include_str!("../README.md");
-    let tasks = readme.split("## What you can compute").nth(1).unwrap()
-        .split("## Install").next().unwrap();
+    let tasks = readme
+        .split("## What you can compute")
+        .nth(1)
+        .unwrap()
+        .split("## Install")
+        .next()
+        .unwrap();
     for link in tasks.split("](docs/guide/").skip(1) {
         let target = link.split(')').next().unwrap();
-        assert!(index.contains(&format!("]({target})")), "unindexed {target}");
+        assert!(
+            index.contains(&format!("]({target})")),
+            "unindexed {target}"
+        );
         assert!(root.join("docs/guide").join(target).is_file());
     }
     assert!(index.contains("## Which function do I need?"));
     for question in ["CNOT", "commute", "inverse", "gate list", "random", "text"] {
-        assert!(index.contains(question), "missing question or synonym: {question}");
+        assert!(
+            index.contains(question),
+            "missing question or synonym: {question}"
+        );
     }
+}
+
+#[test]
+fn synthesize_clifford_circuits_block_1() {
+    // Given guide inputs, when running the example, then results and error behavior hold.
+    use ricemath_pauli::{
+        Error, Gate, Tableau, apply_circuit, apply_gate, synthesis_bound, synthesize,
+    };
+    // One qubit: four bit words and one sign word per tableau.
+    let mut target = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+    apply_gate(&mut target, Gate::H(0)).unwrap();
+    let mut work = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+    // The buffer must fit the bound even when the answer needs fewer gates.
+    assert!(matches!(
+        synthesize(&target, &mut work, &mut []),
+        Err(Error::BufferTooSmall { .. })
+    ));
+    let mut gates = vec![Gate::X(0); synthesis_bound(target.n()).unwrap()];
+    let count = synthesize(&target, &mut work, &mut gates).unwrap();
+    assert!(count <= gates.len());
+    assert_eq!(work.to_string(), "+X,+Z");
+    let mut rebuilt = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+    apply_circuit(&mut rebuilt, &gates[..count]).unwrap();
+    assert_eq!(rebuilt.bits(), target.bits());
+    assert_eq!(rebuilt.signs(), target.signs());
+    println!("Rebuilt: {rebuilt}");
+}
+
+#[test]
+fn sample_uniform_random_clifford_tableaux_block_1() {
+    // Given guide inputs, when running the example, then results and error behavior hold.
+    use ricemath_pauli::{Error, Gate, Tableau, apply_gate, random_clifford};
+    // One qubit: four bit words and one sign word.
+    let mut out = Tableau::identity(1, [0u64; 4], [0u64; 1]).unwrap();
+    // This scripted stream demonstrates the callback, not uniform randomness.
+    // For sampling, replace it with your independent uniform u64 word source.
+    let mut words = [1u64, 0, 0, 1, 0].into_iter();
+    random_clifford(&mut out, &mut || words.next().unwrap()).unwrap();
+    assert_eq!(out.to_string(), "+X,+Z");
+    println!("Scripted stream: {out}");
+    apply_gate(&mut out, Gate::H(0)).unwrap();
+    // A constant zero source cannot produce an allowed nonzero row.
+    assert!(matches!(
+        random_clifford(&mut out, &mut || 0),
+        Err(Error::InvalidInput { name: "rng", .. })
+    ));
+    assert_eq!(out.to_string(), "+X,+Z");
 }
