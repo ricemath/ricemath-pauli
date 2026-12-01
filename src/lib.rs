@@ -8,10 +8,9 @@
 //! product, the weight and the support, and the symplectic check of a tableau. The arithmetic is
 //! exact (bits and integers): there is no floating point in the crate.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it. Today
-//! the modules [`pauli`], [`tableau`] and [`gate`] are written. Each other module holds the
-//! description of the functions that a row writes; those functions are called by their module
-//! path, for example `ricemath_pauli::single::apply_h`.
+//! The modules provide text conversion, Clifford gates, circuits, conjugation, composition,
+//! inverse, synthesis and uniform random Clifford generation. Their public functions are also
+//! available at the crate root.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing and has no
 //! dependency.
@@ -26,6 +25,11 @@
 //! let mut c = Pauli::identity(3, [0u64], [0u64]).unwrap();
 //! product(&a, &b, &mut c).unwrap(); // (X Z)(Y Z)(Z I) = (-i Y)(i X) Z = Y X Z
 //! assert_eq!((c.phase(), c.x(), c.z()), (Phase::ONE, &[0b011u64][..], &[0b101u64][..]));
+//! ```
+//! Given the crate root exports, importing the release functions compiles.
+//! ```
+//! use ricemath_pauli::{parse_pauli, write_tableau, apply_h, apply_cx,
+//!     apply_circuit, conjugate, compose, inverse, synthesize, random_clifford};
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -50,10 +54,18 @@ pub use gate::Gate;
 pub use pauli::{Letter, MAX_QUBITS, Pauli, Support};
 pub use phase::Phase;
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Public functions are available both through their modules and at the crate root.
+pub use circuit::{apply_circuit, apply_gate};
+pub use compose::{compose, conjugate};
+pub use inverse::inverse;
 pub use pauli::{commutes, product, support, symplectic_inner_product, weight, words};
+pub use random::random_clifford;
+pub use single::{apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z};
+pub use synthesis::{synthesis_bound, synthesize};
 pub use tableau::{Tableau, is_symplectic, tableau_bits_len, tableau_signs_len};
+pub use tableau_text::{parse_tableau, write_tableau};
+pub use text::{parse_pauli, write_pauli};
+pub use two::{apply_cx, apply_cz, apply_swap};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
