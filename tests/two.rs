@@ -114,3 +114,67 @@ fn invalid_gates_leave_tableau_unchanged() {
         }
     }
 }
+
+// Exact one-qubit letter conjugation supplies the other gates in route S circuits.
+fn single_letters(t: &mut OwnedTableau, gate: Gate) {
+    let q = match gate {
+        Gate::H(q) | Gate::S(q) | Gate::SDag(q) | Gate::X(q) | Gate::Y(q) | Gate::Z(q) => q,
+        g => panic!("expected single-qubit gate {g:?}"),
+    };
+    let rows: Vec<String> = (0..2 * t.n)
+        .map(|r| {
+            let mut letters: Vec<char> = common::pauli_text(&t.view().unwrap().row(r).unwrap())
+                .chars()
+                .collect();
+            let old = letters[q + 1];
+            let (new, minus) = match (gate, old) {
+                (Gate::H(_), 'X') => ('Z', false),
+                (Gate::H(_), 'Z') => ('X', false),
+                (Gate::H(_), 'Y') => ('Y', true),
+                (Gate::S(_), 'X') | (Gate::SDag(_), 'X') => ('Y', matches!(gate, Gate::SDag(_))),
+                (Gate::S(_), 'Y') | (Gate::SDag(_), 'Y') => ('X', matches!(gate, Gate::S(_))),
+                (Gate::X(_), 'Y' | 'Z') | (Gate::Y(_), 'X' | 'Z') | (Gate::Z(_), 'X' | 'Y') => {
+                    (old, true)
+                }
+                _ => (old, false),
+            };
+            letters[q + 1] = new;
+            if minus {
+                letters[0] = if letters[0] == '+' { '-' } else { '+' };
+            }
+            letters.into_iter().collect()
+        })
+        .collect();
+    *t = OwnedTableau::parse(&rows.join(","));
+}
+
+#[test]
+fn exact_sympy_circuits_replay() {
+    let report = common::replay(
+        "tableaux.tsv",
+        |r| {
+            r.get("route").contains('S')
+                && r.get("symplectic") == "true"
+                && r.get("circuit") != "-"
+                && r.usize("n") >= 2
+        },
+        "tableau",
+        |r| {
+            let mut t = OwnedTableau::identity(r.usize("n"));
+            let mut two_count = 0;
+            for gate in r.circuit("circuit") {
+                match gate {
+                    Gate::Cx(..) | Gate::Cz(..) | Gate::Swap(..) => {
+                        apply(&mut t.view_mut()?, gate)?;
+                        two_count += 1;
+                    }
+                    _ => single_letters(&mut t, gate),
+                }
+            }
+            assert!(two_count > 0);
+            Ok(tableau_text(&t.view()?))
+        },
+    );
+    assert!(report.rows > 0);
+    assert_eq!(report.error_rows, 0);
+}
