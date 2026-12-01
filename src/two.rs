@@ -30,6 +30,11 @@
 //! with at most 4 qubits (`tools/oracle/model.py`, `apply_gate`). Use `t.row_mut(r)`, `t.sign(r)`
 //! and `t.set_sign(r, ..)` of `src/tableau.rs`. Cost: `2n` rows, O(1) each.
 
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use crate::{Error, Gate, Tableau};
 
 fn bit(words: &[u64], q: usize) -> u64 {

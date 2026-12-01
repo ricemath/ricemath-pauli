@@ -39,6 +39,11 @@
 //! returns `Error::InvalidInput { name: "rng", .. }` (a uniform source fails this with
 //! probability below 2^-900). Cost: O(n^2 words(n)) plus the draws.
 
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use crate::error::Error;
 use crate::pauli::{last_mask, symplectic_words, words};
 use crate::tableau::Tableau;

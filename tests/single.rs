@@ -1,5 +1,11 @@
 //! Replay and algebraic tests for the six single-qubit tableau gates.
 
+#[expect(
+    dead_code,
+    elided_lifetimes_in_paths,
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use common::{OwnedTableau, Table, tableau_text};

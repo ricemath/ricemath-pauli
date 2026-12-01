@@ -31,6 +31,7 @@
 //! use ricemath_pauli::{parse_pauli, write_tableau, apply_h, apply_cx,
 //!     apply_circuit, conjugate, compose, inverse, synthesize, random_clifford};
 //! ```
+#![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
@@ -74,6 +75,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert!(!super::VERSION.is_empty());
+        assert_ne!(super::VERSION, "");
     }
 }

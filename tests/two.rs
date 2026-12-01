@@ -1,4 +1,10 @@
 //! Replay of two-qubit gates (routes O and M), exact route S, and route P group laws.
+#[expect(
+    dead_code,
+    elided_lifetimes_in_paths,
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use common::{OwnedTableau, Table, tableau_text};
@@ -131,8 +137,8 @@ fn single_letters(t: &mut OwnedTableau, gate: Gate) {
                 (Gate::H(_), 'X') => ('Z', false),
                 (Gate::H(_), 'Z') => ('X', false),
                 (Gate::H(_), 'Y') => ('Y', true),
-                (Gate::S(_), 'X') | (Gate::SDag(_), 'X') => ('Y', matches!(gate, Gate::SDag(_))),
-                (Gate::S(_), 'Y') | (Gate::SDag(_), 'Y') => ('X', matches!(gate, Gate::S(_))),
+                (Gate::S(_) | Gate::SDag(_), 'X') => ('Y', matches!(gate, Gate::SDag(_))),
+                (Gate::S(_) | Gate::SDag(_), 'Y') => ('X', matches!(gate, Gate::S(_))),
                 (Gate::X(_), 'Y' | 'Z') | (Gate::Y(_), 'X' | 'Z') | (Gate::Z(_), 'X' | 'Y') => {
                     (old, true)
                 }

@@ -8,6 +8,11 @@
 //! The checks run in this order: [`Error::Parse`] (the whole text), then the number of
 //! qubits, then [`Error::BufferTooSmall`]. A failure writes no word.
 
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+
 use crate::error::{Error, check_qubits};
 use crate::pauli::{Letter, Pauli, words};
 use crate::phase::Phase;

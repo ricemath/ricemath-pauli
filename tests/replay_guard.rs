@@ -3,6 +3,12 @@
 //! accept tests feed the helper the fixture values themselves (no function of the crate), so
 //! they prove that every fixture file can be replayed, for every function of the plan.
 
+#[expect(
+    dead_code,
+    elided_lifetimes_in_paths,
+    clippy::cast_possible_truncation,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 mod common;
 
 use common::{OwnedPauli, OwnedTableau, Table, all, function, pauli_text, replay, tableau_text};
@@ -97,7 +103,7 @@ fn replay_rejects_a_wrong_tableau_sign() {
 #[test]
 fn helper_accepts_the_oracle() {
     let echo = |column: &'static str| {
-        move |r: &common::Row| -> Result<String, Error> {
+        move |r: &common::Row<'_>| -> Result<String, Error> {
             let v = r.get(column);
             if v == common::ERROR {
                 Err(Error::NotSymplectic)
