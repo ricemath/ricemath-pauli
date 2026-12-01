@@ -37,18 +37,16 @@ fn generated_rows_match_and_errors_preserve_storage() {
         let mut gates = parse_circuit(circuit);
         let before = gates.clone();
         let mut out = vec![Gate::Z(0); gates.len()];
-        let original_out = out.clone();
-        let result = match *function {
-            "invert_circuit" => invert_circuit(n, &gates, &mut out).map(|()| out.clone()),
-            "cancel_inverse_pairs" => {
-                cancel_inverse_pairs(n, &mut gates).map(|m| gates[..m].to_vec())
-            }
-            _ => panic!("unknown function"),
+        let result = if *function == "invert_circuit" {
+            invert_circuit(n, &gates, &mut out).map(|()| out.clone())
+        } else {
+            assert_eq!(*function, "cancel_inverse_pairs");
+            cancel_inverse_pairs(n, &mut gates).map(|m| gates[..m].to_vec())
         };
         if *expected == "ERROR" {
             assert_eq!(result.err(), before.iter().find_map(|g| g.check(n).err()));
             assert_eq!(gates, before, "{line}");
-            assert_eq!(out, original_out, "{line}");
+            assert_eq!(out, vec![Gate::Z(0); before.len()], "{line}");
         } else {
             assert!(route.contains('M'));
             assert!(n > 4 || route.contains('O'));

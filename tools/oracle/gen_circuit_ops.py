@@ -4,6 +4,7 @@ import argparse
 import importlib.util
 import platform
 from collections.abc import Sequence
+from functools import reduce
 from pathlib import Path
 
 import numpy as np
@@ -11,12 +12,9 @@ import numpy as np
 Gate = tuple[str, int] | tuple[str, int, int]
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("model", ROOT / "tools/oracle/model.py")
-if SPEC is None or SPEC.loader is None:
-    msg = "Cannot load the circuit model"
-    raise ImportError(msg)
+assert SPEC is not None and SPEC.loader is not None
 M = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(M)
-
 
 def transform(gates: Sequence[Gate], *, invert: bool) -> list[Gate]:
     """Invert a circuit or remove inverse pairs across disjoint gates."""
@@ -28,14 +26,12 @@ def transform(gates: Sequence[Gate], *, invert: bool) -> list[Gate]:
                       if set(g[1:]) & set(kept[i][1:])), None)
         if index is not None:
             h = kept[index]
-            same = h[0] == M.INVERSE_GATE[g[0]] and h[1:] == g[1:]
-            symmetric = h[0] == g[0] and g[0] in ("CZ", "SWAP")
-            if same or (symmetric and set(h[1:]) == set(g[1:])):
+            if h[0] == M.INVERSE_GATE[g[0]] and (h[1:] == g[1:] or
+                    (g[0] in ("CZ", "SWAP") and set(h[1:]) == set(g[1:]))):
                 kept.pop(index)
                 continue
         kept.append(g)
     return kept
-
 
 def verify(n: int, gates: Sequence[Gate]) -> str:
     """Check identity via M, dense NumPy O and exact Gaussian integer S."""
@@ -50,11 +46,8 @@ def verify(n: int, gates: Sequence[Gate]) -> str:
     basis = np.arange(2**n)
     for name, *qs in gates:
         if name in one:
-            factors = [one[name] if q == qs[0] else np.eye(2) for q in range(n)]
-            g = factors[0]
-            for factor in factors[1:]:
-                g = np.kron(g, factor)
-            u = g @ u
+            u = reduce(np.kron, (one[name] if q == qs[0] else np.eye(2)
+                                 for q in range(n))) @ u
         else:
             a, b = (1 << (n - 1 - q) for q in qs)
             has_a, has_b = (basis & a) != 0, (basis & b) != 0
@@ -91,7 +84,6 @@ def verify(n: int, gates: Sequence[Gate]) -> str:
     assert np.array_equal(real, real[0, 0] * np.eye(size, dtype=object))
     assert np.array_equal(imag, imag[0, 0] * np.eye(size, dtype=object))
     return "MOS"
-
 
 def main() -> None:
     """Generate and validate every row before writing the reference file."""
@@ -136,7 +128,6 @@ def main() -> None:
     path.write_text(header + "function\tn\tcircuit\to\troute\n" + "".join(
         "\t".join(map(str, row)) + "\n" for row in rows), encoding="utf-8")
 
-
 def random_gates(rng: np.random.Generator, n: int, length: int) -> list[Gate]:
     """Draw gates reproducibly, inserting inverse pairs in random lists."""
     out = []
@@ -146,7 +137,6 @@ def random_gates(rng: np.random.Generator, n: int, length: int) -> list[Gate]:
         g: Gate = (name, *qs)
         out += [g, *transform([g], invert=True)] if rng.integers(3) == 0 else [g]
     return out
-
 
 if __name__ == "__main__":
     main()

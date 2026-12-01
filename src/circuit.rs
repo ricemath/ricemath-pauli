@@ -119,9 +119,7 @@ pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// assert_eq!(out, [Gate::SDag(0), Gate::H(0)]);
 /// ```
 pub fn invert_circuit(n: usize, gates: &[Gate], out: &mut [Gate]) -> Result<(), Error> {
-    for &gate in gates {
-        gate.check(n)?;
-    }
+    gates.iter().try_for_each(|gate| gate.check(n))?;
     crate::error::check_size("out", gates.len(), out.len())?;
     for (slot, gate) in out.iter_mut().zip(gates.iter().rev()) {
         *slot = gate.inverse();
@@ -153,9 +151,7 @@ fn qubits(gate: Gate) -> (usize, usize) {
 /// assert_eq!(gates[0], Gate::S(1));
 /// ```
 pub fn cancel_inverse_pairs(n: usize, gates: &mut [Gate]) -> Result<usize, Error> {
-    for &gate in gates.iter() {
-        gate.check(n)?;
-    }
+    gates.iter().try_for_each(|gate| gate.check(n))?;
     let mut kept = 0;
     for input in 0..gates.len() {
         let Some(&gate) = gates.get(input) else { break };
