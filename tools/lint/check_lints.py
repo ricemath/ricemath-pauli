@@ -136,9 +136,6 @@ DIRECT_ALLOW_RE = re.compile(r"#\s*!?\s*\[\s*allow\s*\(")
 CFG_ATTR_RE = re.compile(r"\bcfg_attr\s*\(")
 REASON_RE = re.compile(r"\breason\s*=\s*\"")
 NOQA_RE = re.compile(r"#\s*noqa\b")
-IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*$")
-
-
 def repo_root() -> Path:
     """Return the repository root (two directories above this file)."""
     return Path(__file__).resolve().parents[2]
@@ -376,8 +373,7 @@ def rel(root: Path, path: Path) -> str:
 
 def check_workspace(root: Path, faults: list[str]) -> None:
     """R1: workspace lint tables, ``[lints] workspace = true``, and ``forbid(unsafe_code)``."""
-    cargo_files = iter_files(root, set())
-    cargo_files = [path for path in cargo_files if path.name == "Cargo.toml"]
+    cargo_files = [path for path in iter_files(root, None) if path.name == "Cargo.toml"]
     workspaces = []
     for path in cargo_files:
         text = path.read_text(encoding="utf-8")
