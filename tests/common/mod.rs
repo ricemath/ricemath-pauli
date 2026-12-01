@@ -11,9 +11,8 @@
 //!   list. `tests/replay_guard.rs` proves that it rejects wrong results.
 //!
 //! The values of the fixtures are exact: the comparison is the equality of the text forms.
-//! Items here are used by some test files and not by others, so dead-code warnings are switched
-//! off for this module only.
-#![allow(dead_code)]
+//! Items here are used by some test files and not by others. Each test file that includes this
+//! module and does not use every item marks `mod common` with `dead_code`.
 
 use std::fs;
 use std::path::PathBuf;
