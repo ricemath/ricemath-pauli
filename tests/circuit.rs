@@ -42,17 +42,11 @@ fn bad_gate_and_empty_list_leave_tableau_unchanged() {
         let start = tableau_text(&v);
 
         let err = apply_circuit(&mut v, &[Gate::H(n)]);
-        assert!(matches!(
-            err,
-            Err(Error::InvalidInput { name: "gate", .. })
-        ));
+        assert!(matches!(err, Err(Error::InvalidInput { name: "gate", .. })));
         assert_eq!(tableau_text(&v), start, "only a bad gate");
 
         let err = apply_circuit(&mut v, &[Gate::H(0), Gate::S(0), Gate::H(n)]);
-        assert!(matches!(
-            err,
-            Err(Error::InvalidInput { name: "gate", .. })
-        ));
+        assert!(matches!(err, Err(Error::InvalidInput { name: "gate", .. })));
         assert_eq!(tableau_text(&v), start, "bad gate last");
 
         let err = apply_circuit(&mut v, &[Gate::Cx(0, 0), Gate::H(n)]);
@@ -92,7 +86,12 @@ fn apply_circuit_matches_apply_gate_in_order() {
         for &gate in &gates {
             apply_gate(&mut gate_view, gate).unwrap();
         }
-        assert_eq!(tableau_text(&gate_view), tableau_text(&list_view), "{}", r.line());
+        assert_eq!(
+            tableau_text(&gate_view),
+            tableau_text(&list_view),
+            "{}",
+            r.line()
+        );
         count += 1;
     }
     assert_eq!(count, 12112);
