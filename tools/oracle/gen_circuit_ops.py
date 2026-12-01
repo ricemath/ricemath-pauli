@@ -3,9 +3,12 @@
 import argparse
 import importlib.util
 import platform
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
+
+Gate = tuple[str, int] | tuple[str, int, int]
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("model", ROOT / "tools/oracle/model.py")
@@ -13,12 +16,12 @@ M = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(M)
 
 
-def inverse(gates):
+def inverse(gates: Sequence[Gate]) -> list[Gate]:
     """Reverse time order and invert each gate."""
     return [(M.INVERSE_GATE[g[0]], *g[1:]) for g in reversed(gates)]
 
 
-def cancel(gates):
+def cancel(gates: Sequence[Gate]) -> list[Gate]:
     """Remove inverse pairs across disjoint intervening gates."""
     kept = []
     for g in gates:
@@ -34,7 +37,7 @@ def cancel(gates):
     return kept
 
 
-def unitary(n, gates):
+def unitary(n: int, gates: Sequence[Gate]) -> np.ndarray:
     """Route O: multiply dense NumPy gate matrices."""
     one = {"H": np.array([[1, 1], [1, -1]]) / np.sqrt(2),
            "S": np.diag([1, 1j]), "SDG": np.diag([1, -1j]),
@@ -62,48 +65,55 @@ def unitary(n, gates):
     return u
 
 
-def exact_identity(n, gates):
+def targets_for(gate: Gate, j: int) -> list[tuple[int, int]]:
+    """Return basis destinations and powers of i for one scaled gate."""
+    name, *qs = gate
+    a = 1 << qs[0]
+    k, phase = j, 0
+    if name in ("X", "Y"):
+        k ^= a
+    if name == "Y":
+        phase = 3 if j & a else 1
+    if name == "Z" and j & a:
+        phase = 2
+    if name in ("S", "SDG") and j & a:
+        phase = 1 if name == "S" else 3
+    if len(qs) == 2:
+        b = 1 << qs[1]
+        if name == "CX" and j & a:
+            k ^= b
+        if name == "CZ" and j & a and j & b:
+            phase = 2
+        if name == "SWAP" and bool(j & a) != bool(j & b):
+            k ^= a | b
+    targets = [(k, phase)]
+    if name == "H":
+        targets = [(j & ~a, 0), (j | a, 2 if j & a else 0)]
+    return targets
+
+
+def exact_identity(n: int, gates: Sequence[Gate]) -> None:
     """Route S: Gaussian integer amplitudes, with each H scaled by sqrt(2)."""
     size, hs = 2**n, 0
     rows = [[(int(i == j), 0) for j in range(size)] for i in range(size)]
-    for name, *qs in gates:
-        a = 1 << qs[0]
+    for gate in gates:
         old = rows
         rows = [[(0, 0)] * size for _ in range(size)]
-        hs += name == "H"
+        hs += gate[0] == "H"
         for j in range(size):
-            k, phase = j, 0
-            if name in ("X", "Y"):
-                k ^= a
-            if name == "Y":
-                phase = 3 if j & a else 1
-            if name == "Z" and j & a:
-                phase = 2
-            if name in ("S", "SDG") and j & a:
-                phase = 1 if name == "S" else 3
-            if len(qs) == 2:
-                b = 1 << qs[1]
-                if name == "CX" and j & a:
-                    k ^= b
-                if name == "CZ" and j & a and j & b:
-                    phase = 2
-                if name == "SWAP" and bool(j & a) != bool(j & b):
-                    k ^= a | b
-            targets = [(k, phase)]
-            if name == "H":
-                targets = [(j & ~a, 0), (j | a, 2 if j & a else 0)]
+            targets = targets_for(gate, j)
             for target, power in targets:
                 for col, (r, i) in enumerate(old[j]):
-                    r, i = ((r, i), (-i, r), (-r, -i), (i, -r))[power]
+                    dr, di = ((r, i), (-i, r), (-r, -i), (i, -r))[power]
                     x, y = rows[target][col]
-                    rows[target][col] = (x + r, y + i)
+                    rows[target][col] = (x + dr, y + di)
     value = rows[0][0]
     assert value[0] ** 2 + value[1] ** 2 == 2**hs
     assert all(v == (value if i == j else (0, 0))
                for i, row in enumerate(rows) for j, v in enumerate(row))
 
 
-def cases(rng):
+def cases(rng: np.random.Generator) -> list[tuple[str, int, list[Gate]]]:
     """Cover empty, nested, blocked, symmetric, disjoint and random circuits."""
     singles = [(name, 0) for name in M.ONE_QUBIT]
     pairs = [(name, 0, 1) for name in M.TWO_QUBIT]
@@ -120,7 +130,7 @@ def cases(rng):
         ("cancel_inverse_pairs", n, g) for n, g in cancellations]
 
 
-def random_gates(rng, n, length):
+def random_gates(rng: np.random.Generator, n: int, length: int) -> list[Gate]:
     """Draw gates reproducibly, inserting inverse pairs in random lists."""
     out = []
     for _ in range(length):
@@ -131,7 +141,7 @@ def random_gates(rng, n, length):
     return out
 
 
-def main():
+def main() -> None:
     """Validate every generated row before writing the reference file."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
