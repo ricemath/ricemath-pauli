@@ -27,6 +27,11 @@
 //! product(&a, &b, &mut c).unwrap(); // (X Z)(Y Z)(Z I) = (-i Y)(i X) Z = Y X Z
 //! assert_eq!((c.phase(), c.x(), c.z()), (Phase::ONE, &[0b011u64][..], &[0b101u64][..]));
 //! ```
+//! Given the crate root exports, importing the release functions compiles.
+//! ```
+//! use ricemath_pauli::{parse_pauli, write_tableau, apply_h, apply_cx,
+//!     apply_circuit, conjugate, compose, inverse, synthesize, random_clifford};
+//! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
