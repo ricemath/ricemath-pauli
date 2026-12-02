@@ -10,3 +10,4 @@ The reduced tests exposed an overly broad text.tsv selector; restored the Pauli-
 Focused race tests pass. The gate passed Rust checks but staticcheck could not write its default cache; rerunning with a writable cache directory.
 The four Go files now total 396 lines. Fixture replays remain; extended Rust property ports were omitted to meet the explicit 400-line correction.
 All focused fixture replays pass with the race detector. Lint flagged an int-to-uint conversion; masking the validated letter bit removes the warning without a lint exception.
+The 396-line Go change passes focused race tests and golangci-lint with zero issues. Running the full declared gate after the lint fix.
