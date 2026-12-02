@@ -1,0 +1,171 @@
+# generator: tools/oracle/gen_propagate.py version 1; Python 3.14.4; numpy 2.5.5; S: exact letters (no sympy); date 2026-12-01; exact
+function	n	circuit	pauli	o	route
+propagate_pauli	1	H 0	+I	+I	MOS
+propagate_pauli_back	1	H 0	+X	+Z	MOS
+propagate_pauli	1	H 0	+Z	+X	MOS
+propagate_pauli_back	1	H 0	+Y	-Y	MOS
+propagate_pauli	1	H 0	+iI	+iI	MOS
+propagate_pauli_back	1	H 0	+iX	+iZ	MOS
+propagate_pauli	1	H 0	+iZ	+iX	MOS
+propagate_pauli_back	1	H 0	+iY	-iY	MOS
+propagate_pauli	1	H 0	-I	-I	MOS
+propagate_pauli_back	1	H 0	-X	-Z	MOS
+propagate_pauli	1	H 0	-Z	-X	MOS
+propagate_pauli_back	1	H 0	-Y	+Y	MOS
+propagate_pauli	1	H 0	-iI	-iI	MOS
+propagate_pauli_back	1	H 0	-iX	-iZ	MOS
+propagate_pauli	1	H 0	-iZ	-iX	MOS
+propagate_pauli_back	1	H 0	-iY	+iY	MOS
+propagate_pauli	1	S 0	+I	+I	MOS
+propagate_pauli_back	1	S 0	+X	-Y	MOS
+propagate_pauli	1	S 0	+Z	+Z	MOS
+propagate_pauli_back	1	S 0	+Y	+X	MOS
+propagate_pauli	1	S 0	+iI	+iI	MOS
+propagate_pauli_back	1	S 0	+iX	-iY	MOS
+propagate_pauli	1	S 0	+iZ	+iZ	MOS
+propagate_pauli_back	1	S 0	+iY	+iX	MOS
+propagate_pauli	1	S 0	-I	-I	MOS
+propagate_pauli_back	1	S 0	-X	+Y	MOS
+propagate_pauli	1	S 0	-Z	-Z	MOS
+propagate_pauli_back	1	S 0	-Y	-X	MOS
+propagate_pauli	1	S 0	-iI	-iI	MOS
+propagate_pauli_back	1	S 0	-iX	+iY	MOS
+propagate_pauli	1	S 0	-iZ	-iZ	MOS
+propagate_pauli_back	1	S 0	-iY	-iX	MOS
+propagate_pauli	1	SDG 0	+I	+I	MOS
+propagate_pauli_back	1	SDG 0	+X	+Y	MOS
+propagate_pauli	1	SDG 0	+Z	+Z	MOS
+propagate_pauli_back	1	SDG 0	+Y	-X	MOS
+propagate_pauli	1	SDG 0	+iI	+iI	MOS
+propagate_pauli_back	1	SDG 0	+iX	+iY	MOS
+propagate_pauli	1	SDG 0	+iZ	+iZ	MOS
+propagate_pauli_back	1	SDG 0	+iY	-iX	MOS
+propagate_pauli	1	SDG 0	-I	-I	MOS
+propagate_pauli_back	1	SDG 0	-X	-Y	MOS
+propagate_pauli	1	SDG 0	-Z	-Z	MOS
+propagate_pauli_back	1	SDG 0	-Y	+X	MOS
+propagate_pauli	1	SDG 0	-iI	-iI	MOS
+propagate_pauli_back	1	SDG 0	-iX	-iY	MOS
+propagate_pauli	1	SDG 0	-iZ	-iZ	MOS
+propagate_pauli_back	1	SDG 0	-iY	+iX	MOS
+propagate_pauli	1	X 0	+I	+I	MOS
+propagate_pauli_back	1	X 0	+X	+X	MOS
+propagate_pauli	1	X 0	+Z	-Z	MOS
+propagate_pauli_back	1	X 0	+Y	-Y	MOS
+propagate_pauli	1	X 0	+iI	+iI	MOS
+propagate_pauli_back	1	X 0	+iX	+iX	MOS
+propagate_pauli	1	X 0	+iZ	-iZ	MOS
+propagate_pauli_back	1	X 0	+iY	-iY	MOS
+propagate_pauli	1	X 0	-I	-I	MOS
+propagate_pauli_back	1	X 0	-X	-X	MOS
+propagate_pauli	1	X 0	-Z	+Z	MOS
+propagate_pauli_back	1	X 0	-Y	+Y	MOS
+propagate_pauli	1	X 0	-iI	-iI	MOS
+propagate_pauli_back	1	X 0	-iX	-iX	MOS
+propagate_pauli	1	X 0	-iZ	+iZ	MOS
+propagate_pauli_back	1	X 0	-iY	+iY	MOS
+propagate_pauli	1	Y 0	+I	+I	MOS
+propagate_pauli_back	1	Y 0	+X	-X	MOS
+propagate_pauli	1	Y 0	+Z	-Z	MOS
+propagate_pauli_back	1	Y 0	+Y	+Y	MOS
+propagate_pauli	1	Y 0	+iI	+iI	MOS
+propagate_pauli_back	1	Y 0	+iX	-iX	MOS
+propagate_pauli	1	Y 0	+iZ	-iZ	MOS
+propagate_pauli_back	1	Y 0	+iY	+iY	MOS
+propagate_pauli	1	Y 0	-I	-I	MOS
+propagate_pauli_back	1	Y 0	-X	+X	MOS
+propagate_pauli	1	Y 0	-Z	+Z	MOS
+propagate_pauli_back	1	Y 0	-Y	-Y	MOS
+propagate_pauli	1	Y 0	-iI	-iI	MOS
+propagate_pauli_back	1	Y 0	-iX	+iX	MOS
+propagate_pauli	1	Y 0	-iZ	+iZ	MOS
+propagate_pauli_back	1	Y 0	-iY	-iY	MOS
+propagate_pauli	1	Z 0	+I	+I	MOS
+propagate_pauli_back	1	Z 0	+X	-X	MOS
+propagate_pauli	1	Z 0	+Z	+Z	MOS
+propagate_pauli_back	1	Z 0	+Y	-Y	MOS
+propagate_pauli	1	Z 0	+iI	+iI	MOS
+propagate_pauli_back	1	Z 0	+iX	-iX	MOS
+propagate_pauli	1	Z 0	+iZ	+iZ	MOS
+propagate_pauli_back	1	Z 0	+iY	-iY	MOS
+propagate_pauli	1	Z 0	-I	-I	MOS
+propagate_pauli_back	1	Z 0	-X	+X	MOS
+propagate_pauli	1	Z 0	-Z	-Z	MOS
+propagate_pauli_back	1	Z 0	-Y	+Y	MOS
+propagate_pauli	1	Z 0	-iI	-iI	MOS
+propagate_pauli_back	1	Z 0	-iX	+iX	MOS
+propagate_pauli	1	Z 0	-iZ	-iZ	MOS
+propagate_pauli_back	1	Z 0	-iY	+iY	MOS
+propagate_pauli	2	CX 0 1	+II	+II	MOS
+propagate_pauli_back	2	CX 0 1	+iXI	+iXX	MOS
+propagate_pauli	2	CX 0 1	-IX	-IX	MOS
+propagate_pauli_back	2	CX 0 1	-iXX	-iXI	MOS
+propagate_pauli	2	CX 0 1	+ZI	+ZI	MOS
+propagate_pauli_back	2	CX 0 1	+iYI	+iYX	MOS
+propagate_pauli	2	CX 0 1	-ZX	-ZX	MOS
+propagate_pauli_back	2	CX 0 1	-iYX	-iYI	MOS
+propagate_pauli	2	CX 0 1	+IZ	+ZZ	MOS
+propagate_pauli_back	2	CX 0 1	+iXZ	-iYY	MOS
+propagate_pauli	2	CX 0 1	-IY	-ZY	MOS
+propagate_pauli_back	2	CX 0 1	-iXY	-iYZ	MOS
+propagate_pauli	2	CX 0 1	+ZZ	+IZ	MOS
+propagate_pauli_back	2	CX 0 1	+iYZ	+iXY	MOS
+propagate_pauli	2	CX 0 1	-ZY	-IY	MOS
+propagate_pauli_back	2	CX 0 1	-iYY	+iXZ	MOS
+propagate_pauli	2	CZ 0 1	+II	+II	MOS
+propagate_pauli_back	2	CZ 0 1	+iXI	+iXZ	MOS
+propagate_pauli	2	CZ 0 1	-IX	-ZX	MOS
+propagate_pauli_back	2	CZ 0 1	-iXX	-iYY	MOS
+propagate_pauli	2	CZ 0 1	+ZI	+ZI	MOS
+propagate_pauli_back	2	CZ 0 1	+iYI	+iYZ	MOS
+propagate_pauli	2	CZ 0 1	-ZX	-IX	MOS
+propagate_pauli_back	2	CZ 0 1	-iYX	+iXY	MOS
+propagate_pauli	2	CZ 0 1	+IZ	+IZ	MOS
+propagate_pauli_back	2	CZ 0 1	+iXZ	+iXI	MOS
+propagate_pauli	2	CZ 0 1	-IY	-ZY	MOS
+propagate_pauli_back	2	CZ 0 1	-iXY	+iYX	MOS
+propagate_pauli	2	CZ 0 1	+ZZ	+ZZ	MOS
+propagate_pauli_back	2	CZ 0 1	+iYZ	+iYI	MOS
+propagate_pauli	2	CZ 0 1	-ZY	-IY	MOS
+propagate_pauli_back	2	CZ 0 1	-iYY	-iXX	MOS
+propagate_pauli	2	SWAP 0 1	+II	+II	MOS
+propagate_pauli_back	2	SWAP 0 1	+iXI	+iIX	MOS
+propagate_pauli	2	SWAP 0 1	-IX	-XI	MOS
+propagate_pauli_back	2	SWAP 0 1	-iXX	-iXX	MOS
+propagate_pauli	2	SWAP 0 1	+ZI	+IZ	MOS
+propagate_pauli_back	2	SWAP 0 1	+iYI	+iIY	MOS
+propagate_pauli	2	SWAP 0 1	-ZX	-XZ	MOS
+propagate_pauli_back	2	SWAP 0 1	-iYX	-iXY	MOS
+propagate_pauli	2	SWAP 0 1	+IZ	+ZI	MOS
+propagate_pauli_back	2	SWAP 0 1	+iXZ	+iZX	MOS
+propagate_pauli	2	SWAP 0 1	-IY	-YI	MOS
+propagate_pauli_back	2	SWAP 0 1	-iXY	-iYX	MOS
+propagate_pauli	2	SWAP 0 1	+ZZ	+ZZ	MOS
+propagate_pauli_back	2	SWAP 0 1	+iYZ	+iZY	MOS
+propagate_pauli	2	SWAP 0 1	-ZY	-YZ	MOS
+propagate_pauli_back	2	SWAP 0 1	-iYY	-iYY	MOS
+propagate_pauli	2	H 1;X 0;SDG 1;Y 0;X 0;SWAP 0 1;S 0;SWAP 1 0;X 1;CZ 0 1;Z 0;CX 1 0;CX 0 1;S 1;SWAP 0 1	+iXI	+iXY	MOS
+propagate_pauli_back	2	S 0;SDG 0;CX 1 0;S 0;SWAP 1 0;SWAP 0 1;Y 0;S 0;Y 0;CZ 1 0;CZ 0 1;H 1;CX 0 1;S 1;SWAP 0 1	+iXY	+iIX	MOS
+propagate_pauli	3	S 1;SWAP 2 0;SWAP 0 1;Y 2;SWAP 2 0;Y 2;S 0;SDG 0;SWAP 1 0;CZ 1 0;Z 1;X 0;CX 0 2;S 2;SWAP 0 2	+iIII	+iIII	MOS
+propagate_pauli_back	3	CZ 1 2;H 2;H 0;SWAP 1 0;SDG 0;CX 0 2;S 2;Y 1;S 0;S 2;X 2;S 0;CX 0 2;S 2;SWAP 0 2	+iYXY	-iZXI	MOS
+propagate_pauli	4	CX 0 1;H 0;SDG 1;S 3;SWAP 1 3;Z 3;Z 1;SDG 3;Y 1;S 0;SDG 1;H 1;CX 0 3;S 3;SWAP 0 3	+iZYYI	-iXIYZ	MOS
+propagate_pauli_back	4	S 0;S 3;SDG 0;H 0;Y 1;Y 0;CX 0 3;S 0;Z 0;CX 3 0;SWAP 1 2;SDG 0;CX 0 3;S 3;SWAP 0 3	+iZZXZ	+iXXZZ	MOS
+propagate_pauli	5	S 3;S 3;H 0;Z 3;X 0;CZ 4 2;X 2;CZ 0 2;SWAP 2 0;X 4;SWAP 4 2;Z 2;CX 0 4;S 4;SWAP 0 4	+iYXIZX	-iXXXZZ	MS
+propagate_pauli_back	5	CX 2 4;H 0;S 1;S 4;SWAP 3 2;S 1;H 4;X 0;SWAP 2 3;CZ 0 2;SWAP 0 2;SDG 1;CX 0 4;S 4;SWAP 0 4	+iYIYXX	-iZIYXX	MS
+propagate_pauli	6	SDG 0;S 0;CZ 5 2;CX 4 0;Z 4;Z 4;S 3;Z 0;S 4;S 3;Z 1;H 2;CX 0 5;S 5;SWAP 0 5	+iXZYIZY	-iIZZIZX	MS
+propagate_pauli_back	6	X 1;CX 1 3;Y 5;SDG 1;Z 3;CZ 3 2;S 1;Z 5;CZ 5 2;X 2;X 0;H 2;CX 0 5;S 5;SWAP 0 5	+iZIIIIY	-iXIZIIY	MS
+propagate_pauli	64	CZ 50 19;CZ 46 45;Z 48;Y 1;Y 29;CZ 34 20;X 42;SDG 41;S 36;CX 51 1;CX 15 8;CZ 27 24;CX 0 63;S 63;SWAP 0 63	+iYIYZXZYIIZZZIYIIXXXXXXZXYXZZZZYYIZIZZXXXYZXIIIIYZYXZYYXIYIXZIXYZ	+iXIYZXZYIIZZZIYIIXXXYXXZXYXZIZZYYIZZZZXXXYZXIIIIYZYYZYYXIYIXZIXYX	MS
+propagate_pauli_back	64	H 32;CZ 59 55;S 41;X 55;SDG 56;SDG 31;S 41;CZ 44 38;CZ 26 8;S 43;Y 57;Z 30;CX 0 63;S 63;SWAP 0 63	+iYZXIXXYXIZIYXXXZYYIYZIYZIIIYXYXIIYYIYIZYZYZIXIXZXXYZYYZIZIXXIXYI	+iIZXIXXYXIZIYXXXZYYIYZIYZIIIYXYXIIYYIYIIYZYZIXIXZXXYZYYZZZIXXIXYX	MS
+propagate_pauli	65	Z 37;SWAP 12 30;X 32;H 16;Y 41;CZ 22 0;CZ 33 1;SWAP 42 59;S 38;Y 9;CZ 59 49;SDG 47;CX 0 64;S 64;SWAP 0 64	+iIZZIZXYXXZZXYIZXZIXYXIZZIYIIYYIYYZXXXZYYXYYIZXYYYYXYIIZIZXZIXXXIZ	-iZZZIZXYXXZZXIIZXXIXYXIZZIYIIYYYYYZXXXZXYXYIIZXYXYXXYIIZIZXZXXXXIZ	MS
+propagate_pauli_back	65	Y 2;SWAP 63 48;Y 57;CZ 7 16;SWAP 60 32;SDG 54;S 55;H 12;SWAP 1 38;SDG 18;S 51;H 12;CX 0 64;S 64;SWAP 0 64	+iYXIXXXXIXIIXYIYZIYYYZXYXZYYZIXYIZIXIIYYIZXYXIZZIIXIYXXXXIXIIYYZZY	-iYYIXXXXIXIIXYIYZIYXYZXYXZYYZIXYIYIXIIYXIZXYXIZZIZXIXXXYYIXIIZYZII	MS
+propagate_pauli	1	-	-iY	-iY	MOS
+propagate_pauli	2	S 0;H 2	+iYZ	ERROR	P
+propagate_pauli	2	S 0;CX 0 0	+iYZ	ERROR	P
+propagate_pauli	2	S 0;CZ 0 2	+iYZ	ERROR	P
+propagate_pauli	2	S 0;SWAP 1 1	+iYZ	ERROR	P
+propagate_pauli	2	S 0;X 1099511627776	+iYZ	ERROR	P
+propagate_pauli_back	2	S 0;H 2	+iYZ	ERROR	P
+propagate_pauli_back	2	S 0;CX 0 0	+iYZ	ERROR	P
+propagate_pauli_back	2	S 0;CZ 0 2	+iYZ	ERROR	P
+propagate_pauli_back	2	S 0;SWAP 1 1	+iYZ	ERROR	P
+propagate_pauli_back	2	S 0;X 1099511627776	+iYZ	ERROR	P

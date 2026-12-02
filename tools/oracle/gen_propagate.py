@@ -18,7 +18,7 @@ def letters(n: int, gates: list, p: tuple) -> str:
     """Apply D6 letter images and the exact one-qubit multiplication table."""
     k, x, z = p
     text = list(M.pauli_text(n, 0, x, z)[1:])
-    single = {"H": "IZYX", "S": "IYZX", "SDG": "IYZX",
+    single = {"H": "IZXY", "S": "IYZX", "SDG": "IYZX",
               "X": "IXZY", "Y": "IXZY", "Z": "IXZY"}
     negatives = {"H": "Y", "S": "Y", "SDG": "X", "X": "ZY", "Y": "XZ", "Z": "XY"}
     images = {"CX": ("XI", "ZI", "IX", "IZ", "XX", "ZI", "IX", "ZZ"),
@@ -105,7 +105,7 @@ def main() -> None:
         effective = [(M.INVERSE_GATE[g[0]], *g[1:]) for g in reversed(gates)] if back else gates
         out = M.conjugate(n, M.run_circuit(n, effective), p)
         expected = M.pauli_text(n, *out)
-        assert letters(n, effective, p) == expected
+        assert letters(n, effective, p) == expected, (n, effective, p, expected, letters(n, effective, p))
         if n <= 4:
             dense(n, effective, p, out)
         function = "propagate_pauli_back" if back else "propagate_pauli"

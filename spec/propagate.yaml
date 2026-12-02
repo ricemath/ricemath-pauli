@@ -1,0 +1,27 @@
+name: propagate
+module: circuit
+status: implemented
+row: PAULI-PROPAGATE-PAULI-THROUGH-CIRCUIT
+functions: [propagate_pauli, propagate_pauli_back]
+signatures: |
+  pub fn propagate_pauli<S: AsRef<[u64]> + AsMut<[u64]>>(gates: &[Gate], p: &mut Pauli<S>) -> Result<(), Error>
+  pub fn propagate_pauli_back<S: AsRef<[u64]> + AsMut<[u64]>>(gates: &[Gate], p: &mut Pauli<S>) -> Result<(), Error>
+summary: "conjugate one Pauli through a time-ordered circuit or its inverse without a tableau"
+fixture: ../data/propagate.tsv propagate_pauli
+formula: "D6 bit and sign updates, inverse gates in reverse order for back; check every gate before mutation"
+range_note: "all nine gates, all letters and phases, random circuits on 2..6 qubits, 64/65 word edges, empty lists and invalid gates"
+citations:
+  - source: "Pauli conjugation and Clifford gate definitions; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "NumPy dense U P U-dagger for n <= 4 agrees with the tableau model"
+    test: tests/propagate.rs
+  - route: S
+    what: "exact letter images and multiplication, gate by gate, agree with the tableau model"
+    test: tests/propagate.rs
+  - route: P
+    what: "tableaux.tsv circuits: conjugation equivalence, forward/back identity, commutation, SWAP weight; errors preserve storage"
+    test: tests/propagate.rs
+types: [qubits]

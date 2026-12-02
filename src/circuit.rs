@@ -204,3 +204,118 @@ pub fn cancel_inverse_pairs(n: usize, gates: &mut [Gate]) -> Result<usize, Error
     }
     Ok(kept)
 }
+
+/// Conjugates a Pauli by a gate list in time order: `C p C^dagger`.
+///
+/// # Usage
+/// Updates one Pauli in O(gates) time without a tableau or scratch storage.
+/// An empty list preserves the Pauli, including its phase.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an invalid gate. Every gate is checked
+/// against `p.n()` before any mutation, so an error preserves all storage.
+/// # Examples
+/// ```
+/// use ricemath_pauli::{Gate, Pauli};
+/// use ricemath_pauli::circuit::propagate_pauli;
+/// let mut p = Pauli::identity(1, [1u64], [1u64]).unwrap();
+/// propagate_pauli(&[Gate::H(0)], &mut p).unwrap();
+/// assert_eq!(p.x(), &[0]);
+/// ```
+/// # See also
+/// [`propagate_pauli_back`], [`crate::conjugate()`].
+pub fn propagate_pauli<S: AsRef<[u64]> + AsMut<[u64]>>(
+    gates: &[Gate],
+    p: &mut crate::Pauli<S>,
+) -> Result<(), Error> {
+    for &gate in gates {
+        gate.check(p.n())?;
+    }
+    for &gate in gates {
+        propagate_one(gate, p);
+    }
+    Ok(())
+}
+
+/// Conjugates a Pauli by the inverse circuit: `C^dagger p C`.
+///
+/// # Usage
+/// Applies inverse gates in reverse order in O(gates) time on caller storage.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an invalid gate; the entire list is
+/// checked before mutation, preserving the Pauli on error.
+/// # Examples
+/// ```
+/// use ricemath_pauli::{Gate, Pauli};
+/// use ricemath_pauli::circuit::{propagate_pauli, propagate_pauli_back};
+/// let mut p = Pauli::identity(1, [0u64], [0u64]).unwrap();
+/// propagate_pauli(&[Gate::S(0)], &mut p).unwrap();
+/// propagate_pauli_back(&[Gate::S(0)], &mut p).unwrap();
+/// assert_eq!(p.z(), &[0]);
+/// ```
+/// # See also
+/// [`propagate_pauli`], [`invert_circuit`].
+pub fn propagate_pauli_back<S: AsRef<[u64]> + AsMut<[u64]>>(
+    gates: &[Gate],
+    p: &mut crate::Pauli<S>,
+) -> Result<(), Error> {
+    for &gate in gates {
+        gate.check(p.n())?;
+    }
+    for &gate in gates.iter().rev() {
+        propagate_one(gate.inverse(), p);
+    }
+    Ok(())
+}
+
+/// Applies D6 to one Pauli; the caller has validated the gate.
+fn propagate_one<S: AsRef<[u64]> + AsMut<[u64]>>(gate: Gate, p: &mut crate::Pauli<S>) {
+    fn bit(w: &[u64], q: usize) -> bool {
+        w[q / 64] & (1 << (q % 64)) != 0
+    }
+    fn set(w: &mut [u64], q: usize, value: bool) {
+        let mask = 1 << (q % 64);
+        w[q / 64] = (w[q / 64] & !mask) | (u64::from(value) * mask);
+    }
+    let (x, z) = p.words_mut();
+    let flip = match gate {
+        Gate::H(q) | Gate::S(q) | Gate::SDag(q) | Gate::X(q) | Gate::Y(q) | Gate::Z(q) => {
+            let (a, b) = (bit(x, q), bit(z, q));
+            let (xx, zz, flip) = match gate {
+                Gate::H(_) => (b, a, a & b),
+                Gate::S(_) => (a, b ^ a, a & b),
+                Gate::SDag(_) => (a, b ^ a, a & !b),
+                Gate::X(_) => (a, b, b),
+                Gate::Y(_) => (a, b, a ^ b),
+                _ => (a, b, a),
+            };
+            set(x, q, xx);
+            set(z, q, zz);
+            flip
+        }
+        Gate::Cx(a, b) | Gate::Cz(a, b) | Gate::Swap(a, b) => {
+            let (xa, za, xb, zb) = (bit(x, a), bit(z, a), bit(x, b), bit(z, b));
+            match gate {
+                Gate::Cx(_, _) => {
+                    set(x, b, xb ^ xa);
+                    set(z, a, za ^ zb);
+                    xa & zb & !(xb ^ za)
+                }
+                Gate::Cz(_, _) => {
+                    set(z, a, za ^ xb);
+                    set(z, b, zb ^ xa);
+                    xa & xb & (za ^ zb)
+                }
+                _ => {
+                    set(x, a, xb);
+                    set(z, a, zb);
+                    set(x, b, xa);
+                    set(z, b, za);
+                    false
+                }
+            }
+        }
+    };
+    if flip {
+        p.set_phase(p.phase().add(2));
+    }
+}
