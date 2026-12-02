@@ -60,7 +60,7 @@ func TestWriterPropagatesSinkErrors(t *testing.T) {
 	tab := identityTableau(1)
 	reader, writer := io.Pipe()
 	must(0, reader.Close())
-	defer writer.Close()
+	defer func() { must(0, writer.Close()) }()
 	if err := WriteTableau(&tab, writer); !errors.Is(err, io.ErrClosedPipe) {
 		t.Fatal(err)
 	}
