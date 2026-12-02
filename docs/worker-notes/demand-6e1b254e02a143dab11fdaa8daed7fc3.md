@@ -8,3 +8,5 @@ Implemented all 18 API functions with shared validation and row helpers; running
 Focused tests passed, including all selected fixture rows and word-boundary laws (0.62 seconds total). Running repository lint and adding sink-error checks before the gate.
 Added sink-error tests and full square-root reference group laws; no Rust property ports omitted. Full gate is running.
 Final test review added an independent reversed-bit ordering assertion; square-root fixture properties cover both forward and adjoint gates.
+Required race selection passed; final text tests passed after the independent reversal check. Gate is running the existing Rust suite.
+Latest Go lint reports zero issues. Rust default tests and validation-report comparison passed; gate is compiling no_std tests.
