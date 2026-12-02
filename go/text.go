@@ -22,17 +22,8 @@ func pauliPrefix(s string) (Phase, int) {
 }
 
 func textLetter(b byte) (uint64, uint64, bool) {
-	switch b {
-	case 'I':
-		return 0, 0, true
-	case 'X':
-		return 1, 0, true
-	case 'Y':
-		return 1, 1, true
-	case 'Z':
-		return 0, 1, true
-	}
-	return 0, 0, false
+	i := strings.IndexByte("IXZY", b)
+	return uint64(max(i, 0) & 1), uint64(max(i, 0) >> 1), i >= 0
 }
 
 func parseDense(s string, x, z []uint64, reversed bool) (Pauli[[]uint64], error) {
@@ -159,55 +150,44 @@ func pauliWrite(w io.Writer, s string) error {
 	return err
 }
 
-func writeDense[T ~[]uint64](p *Pauli[T], w io.Writer, reversed bool) error {
+func writePauliText[T ~[]uint64](p *Pauli[T], w io.Writer, mode int) error {
 	signs := [4]string{"+", "+i", "-", "-i"}
-	if reversed {
+	if mode == 1 {
 		signs[1] = "i"
 	}
 	if err := pauliWrite(w, signs[p.phase.Exponent()]); err != nil {
 		return err
 	}
+	separator := ""
 	for i := 0; i < p.n; i++ {
 		q := i
-		if reversed {
+		if mode == 1 {
 			q = p.n - 1 - i
 		}
-		letter, err := p.Letter(q)
-		if err != nil {
+		letter := "IXZY"[pairBit(p.x, q)+2*pairBit(p.z, q)]
+		text := string(letter)
+		if mode == 2 {
+			if letter == 'I' {
+				continue
+			}
+			text = separator + text + strconv.Itoa(q)
+			separator = "*"
+		}
+		if err := pauliWrite(w, text); err != nil {
 			return err
 		}
-		if err := pauliWrite(w, letter.String()); err != nil {
-			return err
-		}
+	}
+	if mode == 2 && separator == "" {
+		return pauliWrite(w, "I")
 	}
 	return nil
 }
 
 // WritePauli writes i^k as +,+i,-,-i and n letters, qubit zero first; propagates sink errors and short writes.
-func WritePauli[T ~[]uint64](p *Pauli[T], w io.Writer) error { return writeDense(p, w, false) }
+func WritePauli[T ~[]uint64](p *Pauli[T], w io.Writer) error { return writePauliText(p, w, 0) }
 
 // WritePauliReversed writes i^k as +,i,-,-i and n letters, qubit zero last; propagates sink errors and short writes.
-func WritePauliReversed[T ~[]uint64](p *Pauli[T], w io.Writer) error { return writeDense(p, w, true) }
+func WritePauliReversed[T ~[]uint64](p *Pauli[T], w io.Writer) error { return writePauliText(p, w, 1) }
 
 // WritePauliSparse writes i^k and ascending nonidentity qubit indices, or I; propagates sink errors and short writes.
-func WritePauliSparse[T ~[]uint64](p *Pauli[T], w io.Writer) error {
-	if err := pauliWrite(w, [4]string{"+", "+i", "-", "-i"}[p.phase.Exponent()]); err != nil {
-		return err
-	}
-	separator := ""
-	support := NewSupport(p)
-	for q, ok := support.Next(); ok; q, ok = support.Next() {
-		letter, err := p.Letter(q)
-		if err != nil {
-			return err
-		}
-		if err := pauliWrite(w, separator+letter.String()+strconv.Itoa(q)); err != nil {
-			return err
-		}
-		separator = "*"
-	}
-	if separator == "" {
-		return pauliWrite(w, "I")
-	}
-	return nil
-}
+func WritePauliSparse[T ~[]uint64](p *Pauli[T], w io.Writer) error { return writePauliText(p, w, 2) }
