@@ -54,15 +54,6 @@ func randomRowProduct[T ~[]uint64](out *Tableau[T], a, b int) uint8 {
 	return symplecticWords(ax, az, bx, bz)
 }
 
-func randomXorRow[T ~[]uint64](out *Tableau[T], dst, src int) {
-	dx, dz := out.rowWords(dst)
-	sx, sz := out.rowWords(src)
-	for i := range dx {
-		dx[i] ^= sx[i]
-		dz[i] ^= sz[i]
-	}
-}
-
 func drawRandomRow[T ~[]uint64](out *Tableau[T], dst, pairs int, rng func() uint64, zRow bool) bool {
 	for attempt := 0; attempt < rowDrawLimit; attempt++ {
 		x, z := out.rowWords(dst)
@@ -70,11 +61,11 @@ func drawRandomRow[T ~[]uint64](out *Tableau[T], dst, pairs int, rng func() uint
 		writeRandomMasked(z, lastMask(out.n), rng)
 		for i := 0; i < pairs; i++ {
 			withZ, withX := randomRowProduct(out, dst, out.n+i), randomRowProduct(out, dst, i)
-			if withZ == 1 {
-				randomXorRow(out, dst, i)
-			}
-			if withX == 1 {
-				randomXorRow(out, dst, out.n+i)
+			xi, zi := out.rowWords(i)
+			xj, zj := out.rowWords(out.n + i)
+			for k := range x {
+				x[k] ^= uint64(withZ)*xi[k] ^ uint64(withX)*xj[k]
+				z[k] ^= uint64(withZ)*zi[k] ^ uint64(withX)*zj[k]
 			}
 		}
 		candidate := Pauli[[]uint64]{out.n, PhaseOne, x, z}
