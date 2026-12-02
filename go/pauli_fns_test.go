@@ -97,7 +97,12 @@ func TestPauliGroupLaws(t *testing.T) {
 }
 
 func equalWords(a, b []uint64) bool { return fmt.Sprint(a) == fmt.Sprint(b) }
-func check(t *testing.T, ok bool, args ...any) { t.Helper(); if !ok { t.Fatal(args...) } }
+func check(t *testing.T, ok bool, args ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(args...)
+	}
+}
 
 func TestPauliConstructionAndLetter(t *testing.T) {
 	for _, n := range []int{1, 64, 65, 16384} {
@@ -105,17 +110,17 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 		check(t, !(err != nil || p.N() != n), err)
 		for _, l := range []Letter{LetterI, LetterX, LetterY, LetterZ} {
 			err := p.SetLetter(n-1, l)
- check(t, !(err != nil), err)
+			check(t, !(err != nil), err)
 			got, err := p.Letter(n - 1)
 			check(t, !(got != l || err != nil || l.String() != string("IXYZ"[int(l)])), l, err)
 		}
 		p.SetPhase(PhaseI)
 		v := p.View()
 		check(t, !(v.Phase() != PhaseI || !equalWords(v.X(), p.X()) || !equalWords(v.Z(), p.Z())), "view")
-		_, err := p.Letter(n)
- check(t, !(!errors.Is(err, ErrInvalidInput)), err)
-		err := p.SetLetter(-1, LetterI)
- check(t, !(!errors.Is(err, ErrInvalidInput)), err)
+		_, err = p.Letter(n)
+		check(t, !(!errors.Is(err, ErrInvalidInput)), err)
+		err = p.SetLetter(-1, LetterI)
+		check(t, !(!errors.Is(err, ErrInvalidInput)), err)
 	}
 	for _, c := range []struct {
 		n    int
@@ -127,7 +132,9 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 		var size *SizeMismatchError
 		if errors.As(err, &invalid) {
 			check(t, !(invalid.Name != c.name), err)
-		} else check(t, !(!errors.As(err, &size) || size.Name != c.name), err)
+		} else {
+			check(t, errors.As(err, &size) && size.Name == c.name, err)
+		}
 	}
 	p, err := PauliIdentity(3, []uint64{7}, []uint64{9})
 	check(t, !(err != nil || Weight(&p) != 0), err)
@@ -136,8 +143,8 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 	check(t, !(p.X()[0] != 4 || p.Z()[0] != 5), p)
 	out := parsePauli("+III")
 	a := parsePauli("+XX")
-	err := Product(&a, &a, &out)
- check(t, !(!errors.Is(err, ErrSizeMismatch)), err)
+	err = Product(&a, &a, &out)
+	check(t, !(!errors.Is(err, ErrSizeMismatch)), err)
 }
 
 func TestPauliMasksAndWords(t *testing.T) {
