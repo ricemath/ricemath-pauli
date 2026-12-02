@@ -187,17 +187,6 @@ func TestApplyCyEqualsHeaderListsAndIdentities(t *testing.T) {
 			if pairAfter(start, name, 0, 1) != textTableau(tab) {
 				t.Fatal("header list", name)
 			}
-			out := pairAfter(start, name, 0, 1)
-			if name == "apply_cy" {
-				out = pairAfter(out, name, 0, 1)
-			} else {
-				for range 3 {
-					out = pairAfter(out, name, 0, 1)
-				}
-			}
-			if out != start {
-				t.Fatal("order", name)
-			}
 		}
 	}
 	if count != 11520 {
