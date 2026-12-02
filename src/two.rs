@@ -346,35 +346,6 @@ pub fn apply_iswap_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 ) -> Result<(), Error> {
     iswap_rows(t, a, b, 1)
 }
-// For A = P_a P_b, commuting rows stay fixed; otherwise R -> (+/- i) R A.
-fn sqrt_pp_rows<S: AsRef<[u64]> + AsMut<[u64]>>(
-    t: &mut Tableau<S>,
-    a: usize,
-    b: usize,
-    px: u64,
-    pz: u64,
-    dag: u64,
-) -> Result<(), Error> {
-    Gate::Cx(a, b).check(t.n())?;
-    for r in 0..2 * t.n() {
-        let sign = t.sign(r);
-        let (x, z) = t.row_mut(r);
-        let (xa, za, xb, zb) = (bit(x, a), bit(z, a), bit(x, b), bit(z, b));
-        if ((xa ^ xb) & pz) ^ ((za ^ zb) & px) == 0 {
-            continue;
-        }
-        let (na, ma, nb, mb) = (xa ^ px, za ^ pz, xb ^ px, zb ^ pz);
-        // Product phase: i^(1 + 2 dag) R A, using Y = i X Z at each qubit.
-        let phase =
-            9 + 2 * dag + xa * za + xb * zb + 2 * px * pz + 2 * px * (za + zb) - na * ma - nb * mb;
-        set_bit(x, a, na);
-        set_bit(z, a, ma);
-        set_bit(x, b, nb);
-        set_bit(z, b, mb);
-        t.set_sign(r, sign ^ (phase & 2 != 0));
-    }
-    Ok(())
-}
 /// Conjugates each row by `SQRT_XX`: `U = ((1+i) I + (1-i) XX) / 2`.
 /// # Usage
 /// Append this gate on distinct qubits `a` and `b`; their order does not matter.
@@ -395,7 +366,26 @@ pub fn apply_sqrt_xx<S: AsRef<[u64]> + AsMut<[u64]>>(
     a: usize,
     b: usize,
 ) -> Result<(), Error> {
-    sqrt_pp_rows(t, a, b, 1, 0, 0)
+    let (px, pz, dag) = (1, 0, 0);
+    Gate::Cx(a, b).check(t.n())?;
+    for r in 0..2 * t.n() {
+        let sign = t.sign(r);
+        let (x, z) = t.row_mut(r);
+        let (xa, za, xb, zb) = (bit(x, a), bit(z, a), bit(x, b), bit(z, b));
+        if ((xa ^ xb) & pz) ^ ((za ^ zb) & px) == 0 {
+            continue;
+        }
+        let (na, ma, nb, mb) = (xa ^ px, za ^ pz, xb ^ px, zb ^ pz);
+        // Product phase: i^(1 + 2 dag) R A, using Y = i X Z at each qubit.
+        let phase =
+            9 + 2 * dag + xa * za + xb * zb + 2 * px * pz + 2 * px * (za + zb) - na * ma - nb * mb;
+        set_bit(x, a, na);
+        set_bit(z, a, ma);
+        set_bit(x, b, nb);
+        set_bit(z, b, mb);
+        t.set_sign(r, sign ^ (phase & 2 != 0));
+    }
+    Ok(())
 }
 /// Conjugates each row by the adjoint of `SQRT_XX`: `U = ((1+i) I + (1-i) XX) / 2`.
 /// # Usage
@@ -411,7 +401,9 @@ pub fn apply_sqrt_xx_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     a: usize,
     b: usize,
 ) -> Result<(), Error> {
-    sqrt_pp_rows(t, a, b, 1, 0, 1)
+    apply_sqrt_xx(t, a, b)?;
+    crate::single::apply_x(t, a)?;
+    crate::single::apply_x(t, b)
 }
 /// Conjugates each row by `SQRT_YY`: `U = ((1+i) I + (1-i) YY) / 2`.
 /// # Usage
@@ -427,7 +419,13 @@ pub fn apply_sqrt_yy<S: AsRef<[u64]> + AsMut<[u64]>>(
     a: usize,
     b: usize,
 ) -> Result<(), Error> {
-    sqrt_pp_rows(t, a, b, 1, 1, 0)
+    Gate::Cx(a, b).check(t.n())?;
+    // S X S^dagger = Y on each qubit, so conjugate SQRT_XX by S on both.
+    crate::single::apply_s_dag(t, a)?;
+    crate::single::apply_s_dag(t, b)?;
+    apply_sqrt_xx(t, a, b)?;
+    crate::single::apply_s(t, a)?;
+    crate::single::apply_s(t, b)
 }
 /// Conjugates each row by the adjoint of `SQRT_YY`: `U = ((1+i) I + (1-i) YY) / 2`.
 /// # Usage
@@ -443,7 +441,9 @@ pub fn apply_sqrt_yy_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     a: usize,
     b: usize,
 ) -> Result<(), Error> {
-    sqrt_pp_rows(t, a, b, 1, 1, 1)
+    apply_sqrt_yy(t, a, b)?;
+    crate::single::apply_y(t, a)?;
+    crate::single::apply_y(t, b)
 }
 /// Conjugates each row by `SQRT_ZZ`: `U = ((1+i) I + (1-i) ZZ) / 2`.
 /// # Usage
@@ -459,7 +459,13 @@ pub fn apply_sqrt_zz<S: AsRef<[u64]> + AsMut<[u64]>>(
     a: usize,
     b: usize,
 ) -> Result<(), Error> {
-    sqrt_pp_rows(t, a, b, 0, 1, 0)
+    Gate::Cx(a, b).check(t.n())?;
+    // H X H = Z on each qubit.
+    crate::single::apply_h(t, a)?;
+    crate::single::apply_h(t, b)?;
+    apply_sqrt_xx(t, a, b)?;
+    crate::single::apply_h(t, a)?;
+    crate::single::apply_h(t, b)
 }
 /// Conjugates each row by the adjoint of `SQRT_ZZ`: `U = ((1+i) I + (1-i) ZZ) / 2`.
 /// # Usage
@@ -475,5 +481,7 @@ pub fn apply_sqrt_zz_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     a: usize,
     b: usize,
 ) -> Result<(), Error> {
-    sqrt_pp_rows(t, a, b, 0, 1, 1)
+    apply_sqrt_zz(t, a, b)?;
+    crate::single::apply_z(t, a)?;
+    crate::single::apply_z(t, b)
 }
