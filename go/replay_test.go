@@ -16,8 +16,7 @@ type replayRow struct {
 }
 
 func (r replayRow) get(column string) string {
-	i := r.table.Col(column)
-	return r.cells[i]
+	return r.cells[r.table.Col(column)]
 }
 
 func (r replayRow) integer(column string) int {
@@ -38,24 +37,12 @@ func readFixture(t interface{ Fatal(...any) }, file string) *fixture.Table {
 
 // parsePauli decodes fixture signs and letters independently of the package constructors.
 func parsePauli(text string) Pauli[[]uint64] {
-	cut := strings.IndexAny(text, "IXYZ")
-	if cut < 0 {
-		panic("no Pauli letter")
-	}
-	sign, letters := text[:cut], text[cut:]
-	phases := map[string]Phase{"+": PhaseOne, "+i": PhaseI, "-": PhaseMinusOne, "-i": PhaseMinusI}
-	phase, ok := phases[sign]
-	if !ok {
-		panic("bad sign")
-	}
+	letters, phase := phaseText(text)
 	p := Pauli[[]uint64]{len(letters), phase, make([]uint64, (len(letters)+63)/64), make([]uint64, (len(letters)+63)/64)}
-	for q, c := range letters {
-		v := strings.IndexRune("IXZY", c)
-		if v < 0 {
-			panic("bad letter")
-		}
-		p.x[q/64] |= uint64(v&1) << uint(q%64)
-		p.z[q/64] |= uint64(v>>1) << uint(q%64)
+	for q := range letters {
+		x, z := phaseBits(letters[q])
+		p.x[q/64] |= uint64(x) << uint(q%64)
+		p.z[q/64] |= uint64(z) << uint(q%64)
 	}
 	return p
 }
@@ -138,9 +125,7 @@ func replay[V any](t replayTesting, file string, keep func(replayRow) bool, expe
 		failed = append(failed, "no row selected")
 	}
 	if len(failed) > 0 {
-		count := len(failed)
-		failed = failed[:min(count, 20)]
-		t.Errorf("failed rows: %s: %d of %d\n%s", file, count, report.Rows, strings.Join(failed, "\n"))
+		t.Errorf("failed rows: %s: %d of %d\n%s", file, len(failed), report.Rows, strings.Join(failed[:min(len(failed), 20)], "\n"))
 	}
 	return report
 }

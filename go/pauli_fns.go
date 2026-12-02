@@ -5,7 +5,6 @@ import "math/bits"
 // Letter encodes I=(0,0), X=(1,0), Y=(1,1), Z=(0,1); dimensionless, no errors.
 type Letter int
 
-// Letter constants encode the dimensionless bit pairs; no errors.
 const (
 	LetterI Letter = iota // LetterI is identity (0,0); dimensionless, no errors.
 	LetterX               // LetterX is X (1,0); dimensionless, no errors.
@@ -44,8 +43,7 @@ func pauliSizes(n, x, z int) error {
 	return checkSize("z", Words(n), z)
 }
 
-// NewPauli constructs i^phase times n letters; n is qubits and buffers are words.
-// Checks n, x length, z length, padding in order; errors are InvalidInputError or SizeMismatchError.
+// NewPauli constructs i^phase times n letters (qubits), checking n, x/z word lengths, then padding; InvalidInputError or SizeMismatchError.
 func NewPauli[T ~[]uint64](n int, phase Phase, x, z T) (Pauli[T], error) {
 	if err := pauliSizes(n, len(x), len(z)); err != nil {
 		return Pauli[T]{}, err
@@ -56,8 +54,7 @@ func NewPauli[T ~[]uint64](n int, phase Phase, x, z T) (Pauli[T], error) {
 	return Pauli[T]{n, phase, x, z}, nil
 }
 
-// PauliIdentity clears caller words to +I^n; n counts qubits.
-// Checks n then x/z lengths before writing; errors match NewPauli except padding is cleared.
+// PauliIdentity clears words to +I^n (qubits), checking n then x/z lengths; InvalidInputError or SizeMismatchError.
 //
 //nolint:revive // The required public API matches the task specification.
 func PauliIdentity[T ~[]uint64](n int, x, z T) (Pauli[T], error) {
@@ -95,8 +92,7 @@ func (p Pauli[T]) Letter(q int) (Letter, error) {
 	return Letter([]int{0, 1, 3, 2}[((p.x[q/64]>>uint(q%64))&1)+2*((p.z[q/64]>>uint(q%64))&1)]), nil
 }
 
-// SetLetter replaces (x_q,z_q), preserving phase; q is a qubit index.
-// InvalidInputError names q outside [0,n), or letter outside I..Z; checks precede writes.
+// SetLetter replaces (x_q,z_q), preserving phase; InvalidInputError for qubit q outside [0,n) or letter outside I..Z, before writes.
 func (p *Pauli[T]) SetLetter(q int, l Letter) error {
 	if err := checkQubit("q", q, p.n); err != nil {
 		return err
@@ -169,8 +165,7 @@ func Product[A, B, C ~[]uint64](a *Pauli[A], b *Pauli[B], out *Pauli[C]) error {
 	return nil
 }
 
-// SymplecticInnerProduct returns (|ax&bz|+|az&bx|) mod 2, dimensionless.
-// SizeMismatchError names b when qubit counts differ; phases are ignored.
+// SymplecticInnerProduct returns (|ax&bz|+|az&bx|) mod 2, dimensionless; SizeMismatchError names b for unequal qubit counts.
 func SymplecticInnerProduct[A, B ~[]uint64](a *Pauli[A], b *Pauli[B]) (uint8, error) {
 	if err := checkSize("b", a.n, b.n); err != nil {
 		return 0, err
@@ -182,8 +177,7 @@ func SymplecticInnerProduct[A, B ~[]uint64](a *Pauli[A], b *Pauli[B]) (uint8, er
 	return uint8(s), nil
 }
 
-// Commutes reports a*b=b*a (symplectic parity zero), dimensionless.
-// SizeMismatchError names b when qubit counts differ.
+// Commutes reports a*b=b*a (symplectic parity zero), dimensionless; SizeMismatchError names b for unequal qubit counts.
 func Commutes[A, B ~[]uint64](a *Pauli[A], b *Pauli[B]) (bool, error) {
 	s, err := SymplecticInnerProduct(a, b)
 	return s == 0, err
