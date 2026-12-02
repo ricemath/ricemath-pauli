@@ -18,7 +18,7 @@ fn tableau(s: &str, n: usize) -> Tableau<Vec<u64>> {
     let rows: Vec<_> = s.split(',').map(pauli).collect();
     let mut bits = vec![0; 4 * n * n.div_ceil(64)];
     let mut signs = vec![0; (2 * n).div_ceil(64)];
-    let _t = Tableau::identity(n, &mut bits, &mut signs).unwrap();
+    let _t = Tableau::identity(n, &mut bits[..], &mut signs[..]).unwrap();
     for (r, p) in rows.iter().enumerate() {
         let w = n.div_ceil(64);
         let start = 2 * w * r;
