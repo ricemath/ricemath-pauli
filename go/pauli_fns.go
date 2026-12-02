@@ -5,6 +5,7 @@ import "math/bits"
 // Letter encodes I=(0,0), X=(1,0), Y=(1,1), Z=(0,1); dimensionless, no errors.
 type Letter int
 
+// Letter constants encode the four dimensionless bit pairs; no errors.
 const (
 	LetterI Letter = iota // LetterI is I=(0,0), dimensionless; no errors.
 	LetterX               // LetterX is X=(1,0), dimensionless; no errors.
