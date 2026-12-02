@@ -1,15 +1,8 @@
 package pauli
 
-func bitOfInverse[T ~[]uint64](t *Tableau[T], r, q int, xHalf bool) bool {
-	i, row, offset := r%t.n, q, 0
-	if xHalf {
-		row += t.n
-	}
-	if r < t.n {
-		offset = Words(t.n)
-	}
-	base := 2*Words(t.n)*row + offset
-	return (t.bits[base+i/64]>>uint(i%64))&1 != 0
+func bitOfInverse[T ~[]uint64](t *Tableau[T], r, q, half int) bool {
+	base := 2*Words(t.n)*(q+half*t.n) + Words(t.n)*(1-r/t.n)
+	return (t.bits[base+(r%t.n)/64]>>uint(r%t.n%64))&1 != 0
 }
 
 func writeInverseRow[A, S ~[]uint64](t *Tableau[A], out *Tableau[S], r int) {
@@ -17,17 +10,16 @@ func writeInverseRow[A, S ~[]uint64](t *Tableau[A], out *Tableau[S], r int) {
 	clear(x)
 	clear(z)
 	for q := 0; q < t.n; q++ {
-		if bitOfInverse(t, r, q, true) {
+		if bitOfInverse(t, r, q, 1) {
 			x[q/64] |= 1 << uint(q%64)
 		}
-		if bitOfInverse(t, r, q, false) {
+		if bitOfInverse(t, r, q, 0) {
 			z[q/64] |= 1 << uint(q%64)
 		}
 	}
 }
 
-// Inverse writes C^-1 for t=C on n qubits, using the symplectic transpose and corrected signs.
-// SizeMismatchError names out (qubits) before any caller words change. Output must not overlap t.
+// Inverse writes C^-1 for t=C on n qubits, using the symplectic transpose and corrected signs. SizeMismatchError names out (qubits) before any caller words change. Output must not overlap t.
 func Inverse[A, S ~[]uint64](t *Tableau[A], out *Tableau[S]) error {
 	if err := checkSize("out", t.n, out.n); err != nil {
 		return err
@@ -38,13 +30,13 @@ func Inverse[A, S ~[]uint64](t *Tableau[A], out *Tableau[S]) error {
 		clear(z)
 		k := uint32(0)
 		for q := 0; q < t.n; q++ {
-			if bitOfInverse(t, r, q, true) && bitOfInverse(t, r, q, false) {
+			if bitOfInverse(t, r, q, 1) && bitOfInverse(t, r, q, 0) {
 				k++
 			}
 		}
 		for j := 0; j < t.n; j++ {
 			for half := 0; half < 2; half++ {
-				if bitOfInverse(t, r, j, half == 0) {
+				if bitOfInverse(t, r, j, 1-half) {
 					src := half*t.n + j
 					rx, rz := t.rowWords(src)
 					k += mulWordsAssign(x, z, rx, rz)
@@ -60,9 +52,7 @@ func Inverse[A, S ~[]uint64](t *Tableau[A], out *Tableau[S]) error {
 	return nil
 }
 
-// ConjugateInverse writes C^dagger P C on n qubits, using at least 2 Words(n) scratch words.
-// SizeMismatchError checks p then out (qubits); BufferTooSmallError checks work (uint64 words).
-// Errors precede output changes. Output and scratch storage must not overlap each other or inputs.
+// ConjugateInverse writes C^dagger P C on n qubits, using at least 2 Words(n) scratch words. SizeMismatchError checks p then out (qubits); BufferTooSmallError checks work (uint64 words). Errors precede output changes. Output and scratch storage must not overlap each other or inputs.
 func ConjugateInverse[A, B, S ~[]uint64](t *Tableau[A], p *Pauli[B], out *Pauli[S], work []uint64) error {
 	if err := checkSize("p", t.n, p.n); err != nil {
 		return err

@@ -2,9 +2,7 @@ package pauli
 
 import "math/bits"
 
-// Tableau holds C X_j C^dagger and C Z_j C^dagger for n qubits on caller storage.
-// Rows use 2 Words(n) uint64 words; signs use one bit per row. Constructors validate storage.
-// As with Pauli, callers must preserve invariants when accessing the shared slices.
+// Tableau holds C X_j C^dagger and C Z_j C^dagger for n qubits on caller storage. Rows use 2 Words(n) uint64 words; signs use one bit per row. Constructors validate storage. As with Pauli, callers must preserve invariants when accessing the shared slices.
 type Tableau[T ~[]uint64] struct {
 	n           int
 	bits, signs T
@@ -58,8 +56,7 @@ func symplecticWords(ax, az, bx, bz []uint64) (parity uint8) {
 	return parity
 }
 
-// IsSymplectic checks <row r,row s> = 1 exactly for s=r+n, r<n, using qubit rows.
-// InvalidInputError names n or padding bits; SizeMismatchError names bits. Invalid matrices return false, nil.
+// IsSymplectic checks <row r,row s> = 1 exactly for s=r+n, r<n, using qubit rows. InvalidInputError names n or padding bits; SizeMismatchError names bits. Invalid matrices return false, nil.
 func IsSymplectic(n int, b []uint64) (bool, error) {
 	if err := tableauStorage(n, b, nil, false); err != nil {
 		return false, err
@@ -81,8 +78,7 @@ func IsSymplectic(n int, b []uint64) (bool, error) {
 	return true, nil
 }
 
-// NewTableau validates 2 n symplectic rows for n qubits without copying uint64 storage.
-// InvalidInputError and SizeMismatchError check n, bits, signs; then NotSymplecticError checks rows.
+// NewTableau validates 2 n symplectic rows for n qubits without copying uint64 storage. InvalidInputError and SizeMismatchError check n, bits, signs; then NotSymplecticError checks rows.
 func NewTableau[T ~[]uint64](n int, b, s T) (Tableau[T], error) {
 	if err := tableauStorage(n, b, s, true); err != nil {
 		return Tableau[T]{}, err
@@ -97,8 +93,7 @@ func NewTableau[T ~[]uint64](n int, b, s T) (Tableau[T], error) {
 	return Tableau[T]{n, b, s}, nil
 }
 
-// TableauIdentity writes C=I on n qubits into caller uint64 storage, clearing all prior bits.
-// InvalidInputError names n; SizeMismatchError checks bits then signs before any output changes.
+// TableauIdentity writes C=I on n qubits into caller uint64 storage, clearing all prior bits. InvalidInputError names n; SizeMismatchError checks bits then signs before any output changes.
 func TableauIdentity[T ~[]uint64](n int, b, s T) (Tableau[T], error) {
 	size, err := TableauBitsLen(n)
 	if err != nil {
@@ -127,8 +122,7 @@ func (t Tableau[T]) Signs() []uint64 { return t.signs }
 // View returns the same 2 n rows on shared []uint64 storage, without copying; no errors.
 func (t Tableau[T]) View() Tableau[[]uint64] { return Tableau[[]uint64]{t.n, t.bits, t.signs} }
 
-// Row returns C X_r C^dagger (r<n) or C Z_(r-n) C^dagger, on shared word storage.
-// The zero-based row index must be in [0,2 n); otherwise InvalidInputError names r.
+// Row returns C X_r C^dagger (r<n) or C Z_(r-n) C^dagger, on shared word storage. The zero-based row index must be in [0,2 n); otherwise InvalidInputError names r.
 func (t Tableau[T]) Row(r int) (Pauli[[]uint64], error) {
 	if err := checkQubit("r", r, 2*t.n); err != nil {
 		return Pauli[[]uint64]{}, err

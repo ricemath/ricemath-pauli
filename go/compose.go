@@ -2,9 +2,7 @@ package pauli
 
 import "math/bits"
 
-// Conjugate writes C P C^dagger for t=C on n qubits into caller Pauli words.
-// SizeMismatchError checks p then out, in qubits, before any output changes.
-// Output storage must not overlap inputs, as with the Rust mutable output borrow.
+// Conjugate writes C P C^dagger for t=C on n qubits into caller Pauli words. SizeMismatchError checks p then out, in qubits, before any output changes. Output storage must not overlap inputs, as with the Rust mutable output borrow.
 func Conjugate[A, B, S ~[]uint64](t *Tableau[A], p *Pauli[B], out *Pauli[S]) error {
 	if err := checkSize("p", t.n, p.n); err != nil {
 		return err
@@ -16,9 +14,7 @@ func Conjugate[A, B, S ~[]uint64](t *Tableau[A], p *Pauli[B], out *Pauli[S]) err
 	return nil
 }
 
-// Compose writes the tableau of second first, with first running first, on n qubits.
-// SizeMismatchError checks second then out, in qubits, before changing caller words.
-// Output storage must not overlap either input.
+// Compose writes the tableau of second first, with first running first, on n qubits. SizeMismatchError checks second then out, in qubits, before changing caller words. Output storage must not overlap either input.
 func Compose[A, B, S ~[]uint64](first *Tableau[A], second *Tableau[B], out *Tableau[S]) error {
 	if err := checkSize("second", first.n, second.n); err != nil {
 		return err
