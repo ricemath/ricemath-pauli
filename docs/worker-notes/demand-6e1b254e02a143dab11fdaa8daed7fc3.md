@@ -5,3 +5,4 @@ Only the four task Go files and this required worker note will be edited.
 Inspected the 781-line implementation and existing replay helpers; consolidating repeated paths while retaining fixture replays and error checks.
 Baseline race tests passed. Shared parsing and writing now replace duplicate paths; focused replay tests are running after consolidation.
 The reduced tests exposed an overly broad text.tsv selector; restored the Pauli-only filter and reran focused race tests. All fixture families remain represented.
+- 2026-12-02T22:10:57Z launcher: no commit for 60 s; 308 s elapsed. Files changed so far: docs/worker-notes/demand-6e1b254e02a143dab11fdaa8daed7fc3.md, go/text.go, go/text_test.go, go/two.go, go/two_test.go.
