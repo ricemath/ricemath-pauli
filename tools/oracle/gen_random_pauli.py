@@ -110,8 +110,8 @@ def make_rows():
             stream = [0] * (2 * width * rejected)
             x = [next(rng) for _ in range(width)]
             z = [next(rng) for _ in range(width)]
-            if not any(x) and not any(z):
-                x[0] = 1
+            if not any(mask_words(x.copy(), n)) and not any(mask_words(z.copy(), n)):
+                x[0] |= 1
             sign = next(rng)
             stream.extend(x + z + [sign])
             rows.append(checked_row("random_pauli_nonidentity", n, stream, x, z, sign))
