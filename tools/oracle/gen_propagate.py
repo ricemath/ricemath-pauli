@@ -22,9 +22,8 @@ def letters(n: int, gates: list, p: tuple) -> str:
     single = {"H": "IZXY", "S": "IYZX", "SDG": "IYZX",
               "X": "IXZY", "Y": "IXZY", "Z": "IXZY"}
     negatives = {"H": "Y", "S": "Y", "SDG": "X", "X": "ZY", "Y": "XZ", "Z": "XY"}
-    images = {"CX": ("XI", "ZI", "IX", "IZ", "XX", "ZI", "IX", "ZZ"),
-              "CZ": ("XI", "ZI", "IX", "IZ", "XZ", "ZI", "ZX", "IZ"),
-              "SWAP": ("XI", "ZI", "IX", "IZ", "IX", "IZ", "XI", "ZI")}
+    images = {"CX": ("XX", "ZI", "IX", "ZZ"), "CZ": ("XZ", "ZI", "ZX", "IZ"),
+              "SWAP": ("IX", "IZ", "XI", "ZI")}
     cyclic = ("XYZ", "YZX", "ZXY")
     for name, a, *tail in gates:
         if not tail:
@@ -39,7 +38,7 @@ def letters(n: int, gates: list, p: tuple) -> str:
             for offset, active in ((0, c in "XY"), (1, c in "ZY")):
                 if not active:
                     continue
-                image = images[name][4 + 2 * site + offset]
+                image = images[name][2 * site + offset]
                 for j, d in enumerate(image):
                     old = acc[j]
                     if old == "I":
