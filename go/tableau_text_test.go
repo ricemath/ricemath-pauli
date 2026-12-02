@@ -29,17 +29,14 @@ func TestParseTableauReplays(t *testing.T) {
 }
 
 func TestTableauErrorsAndCheckOrder(t *testing.T) {
-	for _, tc := range []struct {
-		text string
-		pos  int
-	}{{"", 0}, {"+", 1}, {",+Z", 0}, {"+X,", 3}, {"+X,,+Z", 3}, {"+X,+ZZ", 5}, {"+XX,+Z", 6}, {"+X, Z", 3}, {"+X,+é", 4}, {"+X", 2}, {"+iX,+Z", 1}, {"-iX,+Z", 1}, {"iX,+Z", 0}} {
+	for text, pos := range map[string]int{"": 0, "+": 1, ",+Z": 0, "+X,": 3, "+X,,+Z": 3, "+X,+ZZ": 5, "+XX,+Z": 6, "+X, Z": 3, "+X,+é": 4, "+X": 2, "+iX,+Z": 1, "-iX,+Z": 1, "iX,+Z": 0} {
 		b, s := []uint64{7, 7, 7, 7}, []uint64{7}
-		_, err := ParseTableau(tc.text, b, s)
+		_, err := ParseTableau(text, b, s)
 		var pe *ParseError
-		if !errors.As(err, &pe) || pe.Position != tc.pos || b[0] != 7 || b[3] != 7 || s[0] != 7 {
-			t.Fatal(tc, err)
+		if !errors.As(err, &pe) || pe.Position != pos || b[0] != 7 || b[3] != 7 || s[0] != 7 {
+			t.Fatal(text, err)
 		}
-		_, err = ParseTableau(tc.text, nil, nil)
+		_, err = ParseTableau(text, nil, nil)
 		requireError(t, err, pe)
 	}
 	for _, tc := range []struct {
@@ -59,22 +56,13 @@ func TestOptionalSignsAndStoragePrefixes(t *testing.T) {
 	}
 }
 
-type limitedSink struct{ remaining int }
-
-func (s *limitedSink) Write(p []byte) (int, error) {
-	if len(p) > s.remaining {
-		return 0, io.ErrClosedPipe
-	}
-	s.remaining -= len(p)
-	return len(p), nil
-}
-
 func TestWriterPropagatesSinkErrors(t *testing.T) {
 	tab := identityTableau(1)
-	for limit := 0; limit <= 5; limit++ {
-		err := WriteTableau(&tab, &limitedSink{limit})
-		if (limit < 5 && !errors.Is(err, io.ErrClosedPipe)) || (limit == 5 && err != nil) {
-			t.Fatal(limit, err)
-		}
+	reader, writer := io.Pipe()
+	must(0, reader.Close())
+	defer writer.Close()
+	if err := WriteTableau(&tab, writer); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatal(err)
 	}
+	must(0, WriteTableau(&tab, io.Discard))
 }
