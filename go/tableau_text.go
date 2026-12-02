@@ -37,11 +37,10 @@ func tableauTextShape(s string) (int, error) {
 	return n, nil
 }
 
-// ParseTableau parses 2n comma-separated Hermitian rows of n letters, qubit 0 first.
-// Each row has optional + or -; bits and signs are uint64 word buffers whose used
-// prefixes are shared with the result. Checks ParseError byte positions first,
-// InvalidInputError for n next, BufferTooSmallError for bits then signs, and
-// NotSymplecticError last. Text and capacity errors leave buffers unchanged.
+// ParseTableau parses 2n comma-separated rows of n qubits with optional +/- signs.
+// It shares used uint64 buffer prefixes. Checks ParseError byte positions, n,
+// BufferTooSmallError for bits then signs, then NotSymplecticError, in that order.
+// Text and capacity errors leave buffers unchanged.
 func ParseTableau(s string, bits, signs []uint64) (Tableau[[]uint64], error) {
 	n, err := tableauTextShape(s)
 	if err != nil {
