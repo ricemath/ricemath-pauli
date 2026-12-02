@@ -1,6 +1,6 @@
 //! Fixture and round-trip checks for inverse Pauli conjugation.
 use ricemath_pauli::inverse::conjugate_inverse;
-use ricemath_pauli::{Pauli, Phase, Tableau, conjugate, inverse};
+use ricemath_pauli::{Error, Pauli, Phase, Tableau, conjugate, inverse};
 
 fn pauli(s: &str) -> Pauli<Vec<u64>> {
     let cut = s.find(['I', 'X', 'Y', 'Z']).unwrap();
@@ -37,7 +37,15 @@ fn generated_rows_match_and_errors_preserve_output() {
         let t = tableau(f[2], n);
         let p = pauli(f[3]);
         let mut out = Pauli::identity(n, vec![0; n.div_ceil(64)], vec![0; n.div_ceil(64)]).unwrap();
+        let before = out.clone();
         let mut work = vec![0; 2 * n.div_ceil(64)];
+        if f[4] == "ERROR" {
+            assert_eq!(conjugate_inverse(&t, &p, &mut out, &mut work), Err(Error::SizeMismatch {
+                name: "p", expected: n, found: p.n()
+            }));
+            assert_eq!(out, before);
+            continue;
+        }
         conjugate_inverse(&t, &p, &mut out, &mut work).unwrap();
         let mut actual = String::new();
         ricemath_pauli::write_pauli(&out, &mut actual).unwrap();
@@ -53,4 +61,17 @@ fn generated_rows_match_and_errors_preserve_output() {
         conjugate(&inv, &p, &mut expected).unwrap();
         assert_eq!(out, expected);
     }
+}
+
+#[test]
+fn short_work_preserves_output() {
+    let mut bits = [0u64; 4];
+    let mut signs = [0u64; 1];
+    let t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+    let p = pauli("+X");
+    let mut out = pauli("-Z");
+    let before = out.clone();
+    assert_eq!(conjugate_inverse(&t, &p, &mut out, &mut [0]),
+               Err(Error::BufferTooSmall { needed: 2, found: 1 }));
+    assert_eq!(out, before);
 }
