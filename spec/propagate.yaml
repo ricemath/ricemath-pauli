@@ -16,12 +16,9 @@ citations:
     read: none
 validation:
   - route: O
-    what: "NumPy dense U P U-dagger for n <= 4 agrees with the tableau model"
     test: tests/propagate.rs
   - route: S
-    what: "exact letter images and multiplication, gate by gate, agree with the tableau model"
     test: tests/propagate.rs
   - route: P
-    what: "tableaux.tsv circuits: conjugation equivalence, forward/back identity, commutation, SWAP weight; errors preserve storage"
     test: tests/propagate.rs
 types: [qubits]

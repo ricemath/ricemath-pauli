@@ -252,7 +252,6 @@ pub fn propagate_pauli_back<S: AsRef<[u64]> + AsMut<[u64]>>(
     }
     Ok(())
 }
-/// Applies the D6 column rule to a checked gate.
 fn propagate_one<S: AsRef<[u64]> + AsMut<[u64]>>(
     gate: Gate,
     p: &mut crate::Pauli<S>,
