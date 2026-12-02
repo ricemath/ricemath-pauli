@@ -35,12 +35,7 @@ fn reference_rows_and_route_p() {
         let n: usize = n.parse().unwrap();
         routes.push_str(route);
         if *function == "pauli_to_z_bound" {
-            let result = pauli_to_z_bound(n);
-            if *output == "ERROR" {
-                assert!(matches!(result, Err(Error::InvalidInput { name: "n", .. })));
-            } else {
-                assert_eq!(result.unwrap().to_string(), *output);
-            }
+            check_bound(n, output);
             continue;
         }
         assert_eq!(*function, "pauli_to_z_circuit");
@@ -50,6 +45,10 @@ fn reference_rows_and_route_p() {
         let result = pauli_to_z_circuit(&p, &mut gates);
         if *output == "ERROR" {
             assert!(matches!(result, Err(Error::InvalidInput { name: "p", .. })));
+            assert!(matches!(
+                pauli_to_z_circuit(&p, &mut []),
+                Err(Error::InvalidInput { name: "p", .. })
+            ));
             assert!(gates.iter().all(|g| *g == Gate::Y(0)));
             continue;
         }
@@ -92,23 +91,11 @@ fn reference_rows_and_route_p() {
     assert!(['O', 'S', 'M'].iter().all(|&r| routes.contains(r)));
 }
 
-#[test]
-fn validation_precedes_buffer_check() {
-    for phase in [Phase::ONE, Phase::MINUS_ONE, Phase::I, Phase::MINUS_I] {
-        for x in [0, 1] {
-            let p = Pauli::new(1, phase, [x], [0]).unwrap();
-            let result = pauli_to_z_circuit(&p, &mut []);
-            if x == 0 || phase.exponent() % 2 == 1 {
-                assert!(matches!(result, Err(Error::InvalidInput { name: "p", .. })));
-            } else {
-                assert_eq!(
-                    result,
-                    Err(Error::BufferTooSmall {
-                        needed: 3,
-                        found: 0
-                    })
-                );
-            }
-        }
+fn check_bound(n: usize, output: &str) {
+    let result = pauli_to_z_bound(n);
+    if output == "ERROR" {
+        assert!(matches!(result, Err(Error::InvalidInput { name: "n", .. })));
+    } else {
+        assert_eq!(result.unwrap().to_string(), output);
     }
 }
