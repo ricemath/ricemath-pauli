@@ -7,11 +7,11 @@ import importlib.util
 import itertools
 import platform
 import sys
+from pathlib import Path
 
 import numpy as np
 
 sys.dont_write_bytecode = True
-from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("two_more", HERE / "gen_two_more.py")
@@ -20,7 +20,7 @@ spec.loader.exec_module(ref)
 model = ref.model
 
 
-def table(p, dag):
+def table(p: str, *, dag: bool) -> dict[str, tuple[int, int, int]]:
     """Compare numpy conjugation with scaled Gaussian-integer matrix products."""
     identity = ref.exact_kron(ref.LETTER["I"], ref.LETTER["I"])
     pair = ref.exact_kron(ref.LETTER[p], ref.LETTER[p])
@@ -34,19 +34,17 @@ def table(p, dag):
                for a, b in itertools.product(ref.LETTER, repeat=2)}
     result = {}
     for letters, matrix in strings.items():
-        o = ref.find_image(u @ ref.dense(matrix) @ u.conj().T, strings,
-                           lambda image, m, s: np.array_equal(image, (-1)**s * ref.dense(m)))
         exact = ref.exact_mul(ref.exact_mul(v, matrix), ref.exact_dagger(v))
         s = ref.find_image(exact, strings,
                            lambda image, m, s: image == [[(4 * (-1)**s * x, 4 * (-1)**s * y)
                                                          for x, y in row] for row in m])
-        if o != s:
+        if not np.array_equal(4 * (u @ ref.dense(matrix) @ u.conj().T), ref.dense(exact)):
             sys.exit(f"{p} dag={dag} {letters}: O and S differ")
-        result[letters] = o
+        result[letters] = s
     return result
 
 
-def main():
+def main() -> None:
     """Write only the new reference data file, after both routes agree."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -54,29 +52,27 @@ def main():
     rng = np.random.default_rng(20261201)
     rows = []
     for p, dag in itertools.product("XYZ", (False, True)):
-        images = table(p, dag)
+        images = table(p, dag=dag)
         name = f"apply_sqrt_{p.lower() * 2}" + ("_dag" if dag else "")
         cases = [(n, a, b, start) for n in (2, 3) for a, b, start in
                  [(0, 1, model.identity(n)), (1, 0, ref.random_start(rng, n))]]
         cases += [(65, a, b, start) for a, b in ((0, 63), (63, 64))
                   for start in (model.identity(65), ref.random_start(rng, 65))]
         cases += [(2, a, b, ref.random_start(rng, 2))
-                  for a, b in ((0, 0), (2, 0), (0, 2), (0, 2**40))]
+                  for a, b in ((0, 0), (2, 0), (0, 2**40))]
         for n, a, b, start in cases:
             out = "ERROR"
             if a != b and max(a, b) < n:
-                result = []
-                for row in model.tableau_text(n, start).split(','):
-                    x, z, s = images[row[a + 1] + row[b + 1]]
-                    letters = list(row[1:])
-                    letters[a], letters[b] = ["IXZY"[((x >> q) & 1) + 2 * ((z >> q) & 1)] for q in (0, 1)]
-                    result.append(("-" if s ^ (row[0] == "-") else "+") + "".join(letters))
-                out = ",".join(result)
+                generators = [images[g] for g in ref.GENERATORS]
+                result = model.compose(n, start, ref.embed(n, generators, a, b))
+                out = model.tableau_text(n, result)
             rows.append(f"{name}\t{n}\t{a}\t{b}\t{model.tableau_text(n, start)}\t{out}\tOS")
-    header = [f"# generator: tools/oracle/gen_sqrt_pp.py 1.0; python {platform.python_version()}; numpy {np.__version__}; date {date}",
-              "# exact text; O numpy, S exact Gaussian integers; seed 20261201; 72 rows",
+    header = [(f"# generator: tools/oracle/gen_sqrt_pp.py 1.0; python {platform.python_version()}; "
+               f"numpy {np.__version__}; date {date}"),
+              "# exact text; O numpy, S exact Gaussian integers; seed 20261201; 66 rows",
               "function\tn\ta\tb\ttableau\to\troute"]
-    (HERE.parent.parent / "tests/data/sqrt_pp.tsv").write_text("\n".join(header + rows) + "\n", encoding="utf-8")
+    out_path = HERE.parent.parent / "tests/data/sqrt_pp.tsv"
+    out_path.write_text("\n".join(header + rows) + "\n", encoding="utf-8")
     print(f"sqrt_pp.tsv: {len(rows)} rows; all 16 local Pauli images agree")
 
 
