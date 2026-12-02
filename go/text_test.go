@@ -29,7 +29,7 @@ func TestParsePauliReplays(t *testing.T) {
     if err==nil {
      out:=writeText(&p,WritePauliReversed[[]uint64]); q:=must(ParsePauliReversed(out,make([]uint64,257),make([]uint64,257)))
      if pauliText(q)!=pauliText(p){t.Fatal("reversed round trip")}
-     return strings.Replace(out,"i","+i",1),nil
+     if strings.HasPrefix(out,"i"){out="+"+out}; return out,nil
     }
    case "parse_pauli_sparse": p,err=ParsePauliSparse(s,mustInt(r.get("n")),x,z)
    case "write_pauli_sparse": p,err=ParsePauli(s,x,z); if err==nil{return writeText(&p,WritePauliSparse[[]uint64]),nil}
@@ -55,12 +55,12 @@ func TestWritePauliMatchesProductRowsAndSparseRoundTrip(t *testing.T) {
 }
 func TestParsePauliErrors(t *testing.T) {
  for _,parse:=range []func(string,[]uint64,[]uint64)(Pauli[[]uint64],error){ParsePauli,ParsePauliReversed} {
-  for _,c:=range []struct{s string;pos int}{{"",0},{"XA",1},{"+",1},{"-i",2},{"Xé",1},{strings.Repeat("I",MaxQubits+1)+"A",MaxQubits+1}} {
+  for _,c:=range []struct{s string;pos int}{{"",0},{"XA",1},{"+",1},{"-i",2},{"Xé",1},{strings.Repeat("I",16385)+"A",16385}} {
    x,z:=[]uint64{7,7,7},[]uint64{9,9,9}; _,err:=parse(c.s,x,z);var e *ParseError
    if !errors.As(err,&e)||e.Position!=c.pos{t.Fatalf("%q: %v",c.s,err)}
    if !slices.Equal(x,[]uint64{7,7,7})||!slices.Equal(z,[]uint64{9,9,9}){t.Fatal("mutation")}
   }
-  _,err:=parse(strings.Repeat("I",MaxQubits+1),nil,nil);var invalid *InvalidInputError
+  _,err:=parse(strings.Repeat("I",16385),nil,nil);var invalid *InvalidInputError
   if !errors.As(err,&invalid)||invalid.Name!="n"{t.Fatal(err)}
   for _,size:=range [][2]int{{0,2},{2,0},{1,2},{2,1}} {
    x,z:=[]uint64{7,7},[]uint64{7,7};_,err=parse(strings.Repeat("I",65),x[:size[0]],z[:size[1]])
@@ -76,7 +76,7 @@ func TestSparseErrorOrderAndPositions(t *testing.T) {
   _,err:=ParsePauliSparse(c.s,c.n,nil,nil);var e *ParseError
   if !errors.As(err,&e)||e.Position!=c.pos{t.Fatalf("%s: %v",c.s,err)}
  }
- for _,n:=range []int{0,MaxQubits+1}{_,err:=ParsePauliSparse("?",n,nil,nil);var e *InvalidInputError;if !errors.As(err,&e)||e.Name!="n"{t.Fatal(err)}}
+ for _,n:=range []int{0,16385}{_,err:=ParsePauliSparse("?",n,nil,nil);var e *InvalidInputError;if !errors.As(err,&e)||e.Name!="n"{t.Fatal(err)}}
  for _,size:=range [][2]int{{0,2},{2,0},{1,2},{2,1}} {
   x,z:=[]uint64{7,7},[]uint64{7,7};_,err:=ParsePauliSparse("X64",65,x[:size[0]],z[:size[1]]);var e *BufferTooSmallError
   if !errors.As(err,&e)||e.Needed!=2||e.Found!=min(size[0],size[1])||x[0]!=7||z[0]!=7{t.Fatal(err)}
