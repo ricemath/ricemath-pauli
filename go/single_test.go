@@ -6,9 +6,7 @@ import (
 	"testing"
 )
 
-type singleFunc func(*Tableau[[]uint64], int) error
-
-var singleFuncs = map[string]singleFunc{
+var singleFuncs = map[string]func(*Tableau[[]uint64], int) error{
 	"H": ApplyH[[]uint64], "S": ApplyS[[]uint64], "SDG": ApplySDag[[]uint64],
 	"X": ApplyX[[]uint64], "Y": ApplyY[[]uint64], "Z": ApplyZ[[]uint64],
 	"apply_sqrt_x": ApplySqrtX[[]uint64], "apply_sqrt_x_dag": ApplySqrtXDag[[]uint64],
