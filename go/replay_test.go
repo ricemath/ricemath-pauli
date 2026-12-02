@@ -26,9 +26,8 @@ func must[V any](value V, err error) V {
 	return value
 }
 func (r replayRow) integer(column string) int { return must(strconv.Atoi(r.get(column))) }
-func readFixture(_ any, file string) *fixture.Table {
-	return must(fixture.Read("../tests/fixtures/" + file))
-}
+
+var readFixture = func(_ any, file string) *fixture.Table { return must(fixture.Read("../tests/fixtures/" + file)) }
 
 func parsePauli(text string) testPauli {
 	letters, phase := phaseText(text)
@@ -42,13 +41,12 @@ func parsePauli(text string) testPauli {
 }
 
 func pauliText[T ~[]uint64](p Pauli[T]) string {
-	var out strings.Builder
-	out.WriteString([]string{"+", "+i", "-", "-i"}[p.phase.Exponent()])
+	out := []byte([]string{"+", "+i", "-", "-i"}[p.phase.Exponent()])
 	for q := 0; q < p.n; q++ {
 		x, z := (p.x[q/64]>>uint(q%64))&1, (p.z[q/64]>>uint(q%64))&1
-		out.WriteByte("IXZY"[x+2*z])
+		out = append(out, "IXZY"[x+2*z])
 	}
-	return out.String()
+	return string(out)
 }
 
 func tableauText[T ~[]uint64](rows []Pauli[T]) string {
@@ -70,13 +68,15 @@ func parseCircuit(t *testing.T, text string) []Gate {
 	return out
 }
 
-func function(name string) func(replayRow) bool {
-	return func(r replayRow) bool { return r.get("function") == name }
-}
+var (
+	function = func(name string) func(replayRow) bool {
+		return func(r replayRow) bool { return r.get("function") == name }
+	}
+	gateNamed = func(names ...string) func(replayRow) bool {
+		return func(r replayRow) bool { return slices.Contains(names, strings.Split(r.get("gate"), " ")[0]) }
+	}
+)
 
-func gateNamed(names ...string) func(replayRow) bool {
-	return func(r replayRow) bool { return slices.Contains(names, strings.Split(r.get("gate"), " ")[0]) }
-}
 func all(replayRow) bool { return true }
 
 // Exact comparison has no numeric tolerance: WorstError is zero or one (text mismatch).
