@@ -50,7 +50,7 @@
 
 use crate::error::{check_qubits, check_size};
 use crate::pauli::{Letter, words};
-use crate::{Error, Gate, Tableau};
+use crate::{Error, Gate, Pauli, Phase, Tableau};
 
 /// Elimination in progress: each gate is applied to `work` and stored at `gates[m]`.
 struct Elim<'a, S> {
@@ -273,4 +273,95 @@ pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
     }
     elim.step_c()?;
     Ok(elim.write_time_order())
+}
+
+/// `3 n`, the buffer bound for [`pauli_to_z_circuit`] on `n` qubits.
+///
+/// # Usage
+/// Size a gate buffer for any nonidentity Hermitian Pauli on `n` qubits.
+/// The tighter bound for a specific string is three times its weight.
+/// # Errors
+/// [`Error::InvalidInput`] (name `"n"`) outside `1..=crate::MAX_QUBITS`.
+/// # Examples
+/// ```
+/// use ricemath_pauli::synthesis::pauli_to_z_bound;
+/// assert_eq!(pauli_to_z_bound(65), Ok(195));
+/// ```
+/// # See also
+/// [`pauli_to_z_circuit`] writes the circuit.
+pub fn pauli_to_z_bound(n: usize) -> Result<usize, Error> {
+    check_qubits(n)?;
+    Ok(3 * n)
+}
+
+/// Write a Clifford circuit mapping `p` to positive Z on its lowest support qubit.
+///
+/// Returns `(gate_count, target)`. In ascending support order, X becomes Z by H,
+/// and Y by SDag then H. CX from each other support qubit into the target clears
+/// its Z. Finally X on the target clears a negative sign. This uses at most
+/// `2 w + (w - 1) + 1 = 3 w` gates for weight `w`.
+/// # Usage
+/// Apply `gates[..gate_count]` in time order to conjugate `p` to positive Z.
+/// Only that prefix is written; the input Pauli is unchanged.
+/// # Errors
+/// Checks phase, identity, then capacity, before writing anything.
+/// [`Error::InvalidInput`] (name `"p"`) for phases `+i`, `-i`, or identity.
+/// [`Error::BufferTooSmall`] for fewer than three times the weight entries,
+/// even when the actual circuit would fit.
+/// # Examples
+/// ```
+/// use ricemath_pauli::{Gate, Pauli, Phase};
+/// use ricemath_pauli::synthesis::pauli_to_z_circuit;
+/// let p = Pauli::new(1, Phase::MINUS_ONE, [1], [1]).unwrap();
+/// let mut gates = [Gate::H(0); 3];
+/// assert_eq!(pauli_to_z_circuit(&p, &mut gates), Ok((3, 0)));
+/// assert_eq!(gates, [Gate::SDag(0), Gate::H(0), Gate::X(0)]);
+/// ```
+/// # See also
+/// [`pauli_to_z_bound`] sizes storage; [`crate::conjugate`] applies a tableau.
+pub fn pauli_to_z_circuit<S: AsRef<[u64]>>(
+    p: &Pauli<S>,
+    gates: &mut [Gate],
+) -> Result<(usize, usize), Error> {
+    if p.phase().exponent() % 2 != 0 {
+        return Err(Error::InvalidInput {
+            name: "p",
+            reason: "Pauli is not Hermitian",
+        });
+    }
+    let target = crate::support(p).next().ok_or(Error::InvalidInput {
+        name: "p",
+        reason: "Pauli is the identity",
+    })?;
+    let needed = 3 * crate::weight(p);
+    if gates.len() < needed {
+        return Err(Error::BufferTooSmall {
+            needed,
+            found: gates.len(),
+        });
+    }
+    let mut m = 0;
+    for q in crate::support(p) {
+        match p.letter(q)? {
+            Letter::Y => {
+                gates[m] = Gate::SDag(q);
+                gates[m + 1] = Gate::H(q);
+                m += 2;
+            }
+            Letter::X => {
+                gates[m] = Gate::H(q);
+                m += 1;
+            }
+            Letter::I | Letter::Z => {}
+        }
+    }
+    for q in crate::support(p).skip(1) {
+        gates[m] = Gate::Cx(q, target);
+        m += 1;
+    }
+    if p.phase() == Phase::MINUS_ONE {
+        gates[m] = Gate::X(target);
+        m += 1;
+    }
+    Ok((m, target))
 }
