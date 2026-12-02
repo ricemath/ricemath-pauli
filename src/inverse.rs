@@ -232,8 +232,30 @@ where
     }
     out.set_phase(Phase::ONE);
     let (rx, rz) = work.split_at_mut(w);
-    let phase = crate::compose::conjugate_words(t, out, rx, rz);
-    exponent = (u32::from(exponent) + 4 - u32::from(phase.exponent())) % 4;
+    let phase = conjugate_words(t, out, rx, rz);
+    exponent = ((u32::from(exponent) + 4 - u32::from(phase.exponent())) % 4) as u8;
     out.set_phase(Phase::from_exponent(u32::from(exponent)));
     Ok(())
+}
+
+fn conjugate_words<A: AsRef<[u64]>, B: AsRef<[u64]>>(
+    t: &Tableau<A>, p: &Pauli<B>, x: &mut [u64], z: &mut [u64],
+) -> Phase {
+    use crate::pauli::mul_words_assign;
+    x.fill(0);
+    z.fill(0);
+    let overlap: u32 = p.x().iter().zip(p.z()).map(|(x, z)| (x & z).count_ones()).sum();
+    let mut phase = p.phase().add(overlap);
+    let w = words(t.n());
+    for q in 0..t.n() {
+        for (bits, row_index) in [(p.x(), q), (p.z(), t.n() + q)] {
+            if (bits[q / 64] >> (q % 64)) & 1 != 0 {
+                let start = 2 * w * row_index;
+                let row = &t.bits()[start..start + 2 * w];
+                phase = phase.add(mul_words_assign(x, z, &row[..w], &row[w..]));
+                if t.sign(row_index) { phase = phase.add(2); }
+            }
+        }
+    }
+    phase
 }
