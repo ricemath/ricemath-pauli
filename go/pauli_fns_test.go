@@ -86,21 +86,12 @@ func TestPauliGroupLaws(t *testing.T) {
 func constructionError(n int, x, z []uint64) error { _, err := NewPauli(n, PhaseOne, x, z); return err }
 
 func TestPauliConstructionAndLetter(t *testing.T) {
-	for _, c := range []struct {
-		name string
-		err  error
-	}{
-		{"n", constructionError(0, nil, nil)},
-		{"n", constructionError(16385, nil, nil)},
-		{"x", constructionError(65, []uint64{0}, nil)},
-		{"z", constructionError(1, []uint64{0}, nil)},
-		{"x", constructionError(1, []uint64{2}, []uint64{0})},
-		{"x", constructionError(1, []uint64{0}, []uint64{2})},
-	} {
-		var invalid *InvalidInputError
-		var size *SizeMismatchError
-		check(t, (errors.As(c.err, &invalid) && invalid.Name == c.name) || (errors.As(c.err, &size) && size.Name == c.name), c)
-	}
+	check(t, reflect.DeepEqual(constructionError(0, nil, nil), &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}), "zero n")
+	check(t, reflect.DeepEqual(constructionError(16385, nil, nil), &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}), "large n")
+	check(t, reflect.DeepEqual(constructionError(65, []uint64{0}, nil), &SizeMismatchError{"x", 2, 1}), "x size")
+	check(t, reflect.DeepEqual(constructionError(1, []uint64{0}, nil), &SizeMismatchError{"z", 1, 0}), "z size")
+	check(t, reflect.DeepEqual(constructionError(1, []uint64{2}, []uint64{0}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}), "x padding")
+	check(t, reflect.DeepEqual(constructionError(1, []uint64{0}, []uint64{2}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}), "z padding")
 	check(t, constructionError(16384, make([]uint64, 256), make([]uint64, 256)) == nil && constructionError(1, []uint64{1}, []uint64{0}) == nil, "valid construction")
 	p, err := PauliIdentity(3, []uint64{7}, []uint64{9})
 	check(t, err == nil && p.N() == 3 && Weight(&p) == 0, err)
