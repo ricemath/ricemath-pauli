@@ -11,11 +11,13 @@ import (
 func denseParse(s string) (Pauli[[]uint64], error) {
 	return ParsePauli(s, make([]uint64, 257), make([]uint64, 257))
 }
+
 func writeText(p *Pauli[[]uint64], write func(*Pauli[[]uint64], io.Writer) error) string {
 	var b strings.Builder
 	must(true, write(p, &b))
 	return b.String()
 }
+
 func TestParsePauliReplays(t *testing.T) {
 	t.Logf("text.tsv: %+v", replay(t.Errorf, "text.tsv", function("parse_pauli"), "o", func(r replayRow) (string, error) {
 		p, err := denseParse(r.get("input"))
@@ -72,6 +74,7 @@ func TestParsePauliReplays(t *testing.T) {
 		}))
 	}
 }
+
 func TestWritePauliMatchesProductRowsAndSparseRoundTrip(t *testing.T) {
 	table := readFixture(t, "paulis.tsv")
 	for _, cells := range table.Rows {
@@ -94,6 +97,7 @@ func TestWritePauliMatchesProductRowsAndSparseRoundTrip(t *testing.T) {
 	}
 	t.Logf("paulis.tsv: %d rows", len(table.Rows))
 }
+
 func TestParsePauliErrors(t *testing.T) {
 	for _, parse := range []func(string, []uint64, []uint64) (Pauli[[]uint64], error){ParsePauli, ParsePauliReversed} {
 		for _, c := range []struct {
@@ -130,6 +134,7 @@ func TestParsePauliErrors(t *testing.T) {
 		t.Fatal("prefix storage")
 	}
 }
+
 func TestSparseErrorOrderAndPositions(t *testing.T) {
 	for _, c := range []struct {
 		s      string

@@ -5,6 +5,7 @@ func pairSet(words []uint64, q int, v uint64) {
 	shift := uint(q % 64)
 	words[q/64] = (words[q/64] &^ (uint64(1) << shift)) | (v << shift)
 }
+
 func pairRows[T ~[]uint64](t *Tableau[T], a, b int, rule func(uint64, uint64, uint64, uint64) (uint64, uint64, uint64, uint64, uint64)) error {
 	if err := NewCX(a, b).Check(t.n); err != nil {
 		return err
@@ -26,6 +27,7 @@ func pairRows[T ~[]uint64](t *Tableau[T], a, b int, rule func(uint64, uint64, ui
 func ApplyCx[T ~[]uint64](t *Tableau[T], control, target int) error {
 	return pairRows(t, control, target, cxPair)
 }
+
 func cxPair(xa, za, xb, zb uint64) (uint64, uint64, uint64, uint64, uint64) {
 	return xa, za ^ zb, xb ^ xa, zb, xa & zb & (xb ^ za ^ 1)
 }
@@ -33,6 +35,7 @@ func cxPair(xa, za, xb, zb uint64) (uint64, uint64, uint64, uint64, uint64) {
 // ApplyCz conjugates by CZ: za ^= xb, zb ^= xa, s ^= xa xb (za XOR zb).
 // a,b count qubits; InvalidInputError named gate checks indices then inequality before mutation.
 func ApplyCz[T ~[]uint64](t *Tableau[T], a, b int) error { return pairRows(t, a, b, czPair) }
+
 func czPair(xa, za, xb, zb uint64) (uint64, uint64, uint64, uint64, uint64) {
 	return xa, za ^ xb, xb, zb ^ xa, xa & xb & (za ^ zb)
 }
@@ -40,6 +43,7 @@ func czPair(xa, za, xb, zb uint64) (uint64, uint64, uint64, uint64, uint64) {
 // ApplySwap conjugates by SWAP: (xa,za) <-> (xb,zb), preserving signs.
 // a,b count qubits; InvalidInputError named gate checks indices then inequality before mutation.
 func ApplySwap[T ~[]uint64](t *Tableau[T], a, b int) error { return pairRows(t, a, b, swapPair) }
+
 func swapPair(xa, za, xb, zb uint64) (uint64, uint64, uint64, uint64, uint64) {
 	return xb, zb, xa, za, 0
 }
@@ -49,9 +53,11 @@ func swapPair(xa, za, xb, zb uint64) (uint64, uint64, uint64, uint64, uint64) {
 func ApplyCy[T ~[]uint64](t *Tableau[T], control, target int) error {
 	return pairRows(t, control, target, cyPair)
 }
+
 func cyPair(xa, za, xb, zb uint64) (uint64, uint64, uint64, uint64, uint64) {
 	return xa, za ^ xb ^ zb, xb ^ xa, zb ^ xa, xa & (xb ^ zb) & (xb ^ za)
 }
+
 func iswapPair(xa, za, xb, zb, dag uint64) (uint64, uint64, uint64, uint64, uint64) {
 	p := xa ^ xb
 	return xb, zb ^ p, xa, za ^ p, p & ((xa & (za ^ dag)) ^ (xb & (zb ^ dag)))
@@ -76,6 +82,7 @@ func ApplyIswapDag[T ~[]uint64](t *Tableau[T], a, b int) error {
 // ApplySqrtXx conjugates by U=((1+i)I+(1-i)XX)/2: anticommuting rows become i R XX.
 // a,b count qubits; InvalidInputError named gate checks indices then inequality before mutation.
 func ApplySqrtXx[T ~[]uint64](t *Tableau[T], a, b int) error { return pairRows(t, a, b, sqrtXxPair) }
+
 func sqrtXxPair(xa, za, xb, zb uint64) (uint64, uint64, uint64, uint64, uint64) {
 	if za^zb == 0 {
 		return xa, za, xb, zb, 0
@@ -96,6 +103,7 @@ func ApplySqrtXxDag[T ~[]uint64](t *Tableau[T], a, b int) error {
 	}
 	return ApplyX(t, b)
 }
+
 func sqrtBasis[T ~[]uint64](t *Tableau[T], a, b int, before, after func(*Tableau[T], int) error) error {
 	if err := NewCX(a, b).Check(t.n); err != nil {
 		return err

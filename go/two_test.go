@@ -26,6 +26,7 @@ func applyTextGate(tab *Tableau[[]uint64], text string) error {
 	}
 	return pairFuncs[f[0]](tab, a, mustInt(f[2]))
 }
+
 func TestApplyCxApplyCzApplySwapApplyCyApplyIswapApplyIswapDagApplySqrtXxApplySqrtXxDagApplySqrtYyReplay(t *testing.T) {
 	for _, file := range []string{"gates.tsv", "../data/two_more.tsv", "../data/sqrt_pp.tsv"} {
 		keep := all
@@ -61,11 +62,13 @@ func TestApplyCxApplyCzApplySwapApplyCyApplyIswapApplyIswapDagApplySqrtXxApplySq
 		return textTableau(tab), nil
 	}))
 }
+
 func pairAfter(start string, name string, a, b int) string {
 	tab := parsedTableau(start)
 	must(true, pairFuncs[name](&tab, a, b))
 	return textTableau(tab)
 }
+
 func checkPairLaws(t *testing.T, start string, a, b int) {
 	for _, name := range []string{"CX", "CZ", "SWAP", "apply_cy"} {
 		if pairAfter(pairAfter(start, name, a, b), name, a, b) != start {
@@ -96,6 +99,7 @@ func checkPairLaws(t *testing.T, start string, a, b int) {
 		}
 	}
 }
+
 func TestApplyCxGroupLawsAndWordBoundaryLaws(t *testing.T) {
 	table := readFixture(t, "tableaux.tsv")
 	count := 0
@@ -131,6 +135,7 @@ func TestApplyCxGroupLawsAndWordBoundaryLaws(t *testing.T) {
 	}
 	t.Logf("tableaux.tsv: %d rows scanned; 200 group-law inputs and 3 word boundaries", len(table.Rows))
 }
+
 func TestApplyCyEqualsHeaderListsAndIdentities(t *testing.T) {
 	data := string(must(os.ReadFile("../tests/data/two_more.tsv")))
 	table := readFixture(t, "tableaux.tsv")
@@ -180,6 +185,7 @@ func TestApplyCyEqualsHeaderListsAndIdentities(t *testing.T) {
 		t.Fatal(count)
 	}
 }
+
 func TestApplyCxInvalidGatesLeaveTableauUnchanged(t *testing.T) {
 	for _, n := range []int{1, 2, 64, 65, 129} {
 		tab := identityTableau(n)
