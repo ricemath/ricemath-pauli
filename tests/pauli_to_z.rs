@@ -71,12 +71,8 @@ fn reference_rows_and_route_p() {
         let mut out = Pauli::identity(n, vec![0; words(n)], vec![0; words(n)]).unwrap();
         ricemath_pauli::conjugate(&t, &p, &mut out).unwrap();
         assert_eq!(out.phase(), Phase::ONE);
-        for q in 0..n {
-            assert_eq!(
-                out.letter(q).unwrap(),
-                if q == target { Letter::Z } else { Letter::I }
-            );
-        }
+        assert_eq!(ricemath_pauli::weight(&out), 1);
+        assert_eq!(out.letter(target).unwrap(), Letter::Z);
         let needed = 3 * ricemath_pauli::weight(&p);
         let mut short = vec![Gate::Y(0); needed - 1];
         assert_eq!(
