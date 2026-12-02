@@ -37,7 +37,7 @@ func TestComposeReplays(t *testing.T)   { operationReplay(t, "compose", 1490, 1)
 func TestComposeTwoSidedIdentityAndClosure(t *testing.T) {
 	table := readFixture(nil, "ops.tsv")
 	group := map[string]bool{}
-	pairs := map[[2]string]bool{}
+	pairs := map[[2]string]string{}
 	checked := 0
 	for _, cells := range table.Rows {
 		r := replayRow{table, cells}
@@ -57,9 +57,9 @@ func TestComposeTwoSidedIdentityAndClosure(t *testing.T) {
 		}
 		if a.N() == 1 {
 			group[r.get("a")] = true
-			pairs[[2]string{r.get("a"), r.get("b")}] = true
 			out := identityTableau(1)
 			requireSuccess(t, Compose(&a, &b, &out))
+			pairs[[2]string{r.get("a"), r.get("b")}] = textTableau(out)
 			if textTableau(out) != r.get("o") {
 				t.Fatal("closure")
 			}
@@ -68,8 +68,8 @@ func TestComposeTwoSidedIdentityAndClosure(t *testing.T) {
 	if checked != 100 || len(group) != 24 || len(pairs) != 576 {
 		t.Fatal("coverage")
 	}
-	for pair := range pairs {
-		if !group[pair[0]] || !group[pair[1]] {
+	for pair, output := range pairs {
+		if !group[pair[0]] || !group[pair[1]] || !group[output] {
 			t.Fatal("group")
 		}
 	}
