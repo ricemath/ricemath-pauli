@@ -2,8 +2,7 @@ package pauli
 
 const rowDrawLimit = 1000
 
-// RandomClifford samples uniformly from Sp(2n,2) times 4^n signs on n qubits
-// from uniform uint64 rng words: projected X_j,Z_j pairs, then signs.
+// RandomClifford draws Sp(2n,2) times 4^n signs on n qubits from uniform uint64 rng words; X_j,Z_j pairs precede signs.
 // InvalidInputError names rng after 1000 rejected draws for one row; out resets to I.
 func RandomClifford[T ~[]uint64](out *Tableau[T], rng func() uint64) error {
 	for j := 0; j < out.n; j++ {
@@ -16,8 +15,7 @@ func RandomClifford[T ~[]uint64](out *Tableau[T], rng func() uint64) error {
 	return nil
 }
 
-// RandomPauli draws among 2*4^n Hermitian strings on n qubits: x, z, then sign.
-// Uniform uint64 rng words give uniform output; no errors for a valid Pauli.
+// RandomPauli draws among 2*4^n Hermitian strings on n qubits from uniform uint64 rng words: x, z, sign; no errors.
 func RandomPauli[T ~[]uint64](out *Pauli[T], rng func() uint64) error {
 	writeRandomMasked(out.x, lastMask(out.n), rng)
 	writeRandomMasked(out.z, lastMask(out.n), rng)
@@ -25,8 +23,7 @@ func RandomPauli[T ~[]uint64](out *Pauli[T], rng func() uint64) error {
 	return nil
 }
 
-// RandomPauliNonidentity draws among 2*(4^n-1) Hermitian strings on n qubits.
-// Each uniform uint64 draw supplies x then z; sign follows accepted letters.
+// RandomPauliNonidentity draws 2*(4^n-1) Hermitian strings on n qubits from uniform uint64 rng words: x, z, accepted sign.
 // InvalidInputError names rng after 1000 rejections; out becomes +I^n.
 func RandomPauliNonidentity[T ~[]uint64](out *Pauli[T], rng func() uint64) error {
 	for attempt := 0; attempt < rowDrawLimit; attempt++ {
