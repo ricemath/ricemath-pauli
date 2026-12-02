@@ -47,9 +47,7 @@ func TestPauliReplays(t *testing.T) {
 			if name == "weight" || name == "support" {
 				want, bad = 733, 0
 			}
-			if report.Rows != want || report.ErrorRows != bad || report.WorstError != 0 {
-				t.Fatal(report)
-			}
+			check(t, !(report.Rows != want || report.ErrorRows != bad || report.WorstError != 0), report)
 			t.Logf("%s: %+v", name, report)
 		})
 	}
@@ -57,13 +55,9 @@ func TestPauliReplays(t *testing.T) {
 
 func TestWordsReplay(t *testing.T) {
 	r := replay(t, "sizes.tsv", function("words"), "o", func(r replayRow) (string, error) { return fmt.Sprint(Words(r.integer("n"))), nil })
-	if r.Rows != 13 || r.ErrorRows != 0 {
-		t.Fatal(r)
-	}
+	check(t, !(r.Rows != 13 || r.ErrorRows != 0), r)
 	t.Logf("words: %+v", r)
-	if len(readFixture(t, "paulis.tsv").Rows) != 3464 || len(readFixture(t, "sizes.tsv").Rows) != 43 {
-		t.Fatal("fixture counts")
-	}
+	check(t, !(len(readFixture(t, "paulis.tsv").Rows) != 3464 || len(readFixture(t, "sizes.tsv").Rows) != 43), "fixture counts")
 }
 
 // Given valid pairs, when multiplied, then commutation, squares and associativity hold.
@@ -82,62 +76,46 @@ func TestPauliGroupLaws(t *testing.T) {
 		baText, _ := productText(b, a)
 		ab, ba := parsePauli(abText), parsePauli(baText)
 		s, _ := SymplecticInnerProduct(&a, &b)
-		if !equalWords(ab.x, ba.x) || !equalWords(ab.z, ba.z) || ab.phase != ba.phase.add(2*uint32(s)) {
-			t.Fatal("commutation", i)
-		}
+		check(t, !(!equalWords(ab.x, ba.x) || !equalWords(ab.z, ba.z) || ab.phase != ba.phase.add(2*uint32(s))), "commutation", i)
 		aaText, _ := productText(a, a)
 		aa := parsePauli(aaText)
-		if aa.phase != a.phase.Mul(a.phase) || Weight(&aa) != 0 {
-			t.Fatal("square", i)
-		}
+		check(t, !(aa.phase != a.phase.Mul(a.phase) || Weight(&aa) != 0), "square", i)
 		c := pairs[(i*7+3)%len(pairs)][1]
 		if c.n == a.n {
 			left, _ := productText(ab, c)
 			bcText, _ := productText(b, c)
 			right, _ := productText(a, parsePauli(bcText))
-			if left != right {
-				t.Fatal("associativity", i)
-			}
+			check(t, !(left != right), "associativity", i)
 		}
 		support, count := NewSupport(&a), 0
 		for _, ok := support.Next(); ok; _, ok = support.Next() {
 			count++
 		}
 		self, err := Commutes(&a, &a)
-		if count != Weight(&a) || !self || err != nil {
-			t.Fatal("support/self")
-		}
+		check(t, !(count != Weight(&a) || !self || err != nil), "support/self")
 	}
 }
 
 func equalWords(a, b []uint64) bool { return fmt.Sprint(a) == fmt.Sprint(b) }
+func check(t *testing.T, ok bool, args ...any) { t.Helper(); if !ok { t.Fatal(args...) } }
 
 func TestPauliConstructionAndLetter(t *testing.T) {
 	for _, n := range []int{1, 64, 65, 16384} {
 		p, err := PauliIdentity(n, make([]uint64, Words(n)), make([]uint64, Words(n)))
-		if err != nil || p.N() != n {
-			t.Fatal(err)
-		}
+		check(t, !(err != nil || p.N() != n), err)
 		for _, l := range []Letter{LetterI, LetterX, LetterY, LetterZ} {
-			if err := p.SetLetter(n-1, l); err != nil {
-				t.Fatal(err)
-			}
+			err := p.SetLetter(n-1, l)
+ check(t, !(err != nil), err)
 			got, err := p.Letter(n - 1)
-			if got != l || err != nil || l.String() != string("IXYZ"[int(l)]) {
-				t.Fatal(l, err)
-			}
+			check(t, !(got != l || err != nil || l.String() != string("IXYZ"[int(l)])), l, err)
 		}
 		p.SetPhase(PhaseI)
 		v := p.View()
-		if v.Phase() != PhaseI || !equalWords(v.X(), p.X()) || !equalWords(v.Z(), p.Z()) {
-			t.Fatal("view")
-		}
-		if _, err := p.Letter(n); !errors.Is(err, ErrInvalidInput) {
-			t.Fatal(err)
-		}
-		if err := p.SetLetter(-1, LetterI); !errors.Is(err, ErrInvalidInput) {
-			t.Fatal(err)
-		}
+		check(t, !(v.Phase() != PhaseI || !equalWords(v.X(), p.X()) || !equalWords(v.Z(), p.Z())), "view")
+		_, err := p.Letter(n)
+ check(t, !(!errors.Is(err, ErrInvalidInput)), err)
+		err := p.SetLetter(-1, LetterI)
+ check(t, !(!errors.Is(err, ErrInvalidInput)), err)
 	}
 	for _, c := range []struct {
 		n    int
@@ -148,31 +126,20 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 		var invalid *InvalidInputError
 		var size *SizeMismatchError
 		if errors.As(err, &invalid) {
-			if invalid.Name != c.name {
-				t.Fatal(err)
-			}
-		} else if !errors.As(err, &size) || size.Name != c.name {
-			t.Fatal(err)
-		}
+			check(t, !(invalid.Name != c.name), err)
+		} else check(t, !(!errors.As(err, &size) || size.Name != c.name), err)
 	}
 	p, err := PauliIdentity(3, []uint64{7}, []uint64{9})
-	if err != nil || Weight(&p) != 0 {
-		t.Fatal(err)
-	}
+	check(t, !(err != nil || Weight(&p) != 0), err)
 	_ = p.SetLetter(2, LetterY)
 	_ = p.SetLetter(0, LetterZ)
-	if p.X()[0] != 4 || p.Z()[0] != 5 {
-		t.Fatal(p)
-	}
+	check(t, !(p.X()[0] != 4 || p.Z()[0] != 5), p)
 	out := parsePauli("+III")
 	a := parsePauli("+XX")
-	if err := Product(&a, &a, &out); !errors.Is(err, ErrSizeMismatch) {
-		t.Fatal(err)
-	}
+	err := Product(&a, &a, &out)
+ check(t, !(!errors.Is(err, ErrSizeMismatch)), err)
 }
 
 func TestPauliMasksAndWords(t *testing.T) {
-	if Words(0) != 0 || Words(1) != 1 || Words(128) != 2 || lastMask(1) != 1 || lastMask(64) != ^uint64(0) || lastMask(65) != 1 || !paddingClear([]uint64{^uint64(0), 1}, 65) || paddingClear([]uint64{0, 2}, 65) {
-		t.Fatal("masks/words")
-	}
+	check(t, !(Words(0) != 0 || Words(1) != 1 || Words(128) != 2 || lastMask(1) != 1 || lastMask(64) != ^uint64(0) || lastMask(65) != 1 || !paddingClear([]uint64{^uint64(0), 1}, 65) || paddingClear([]uint64{0, 2}, 65)), "masks/words")
 }
