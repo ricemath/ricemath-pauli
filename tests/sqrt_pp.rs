@@ -13,9 +13,12 @@ type SingleGate = fn(&mut Tableau<Vec<u64>>, usize) -> Result<(), Error>;
 const PAULIS: [SingleGate; 3] = [single::apply_x, single::apply_y, single::apply_z];
 type PairGate = fn(&mut Tableau<Vec<u64>>, usize, usize) -> Result<(), Error>;
 const GATES: [PairGate; 6] = [
-    two::apply_sqrt_xx, two::apply_sqrt_xx_dag,
-    two::apply_sqrt_yy, two::apply_sqrt_yy_dag,
-    two::apply_sqrt_zz, two::apply_sqrt_zz_dag,
+    two::apply_sqrt_xx,
+    two::apply_sqrt_xx_dag,
+    two::apply_sqrt_yy,
+    two::apply_sqrt_yy_dag,
+    two::apply_sqrt_zz,
+    two::apply_sqrt_zz_dag,
 ];
 #[test]
 fn reference_rows_and_group_laws() {
