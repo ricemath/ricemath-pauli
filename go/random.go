@@ -16,9 +16,8 @@ func RandomClifford[T ~[]uint64](out *Tableau[T], rng func() uint64) error {
 	return nil
 }
 
-// RandomPauli draws one of 2*4^n Hermitian Pauli strings on n qubits uniformly
-// from uniform uint64 rng words: x words, z words, then the low sign bit.
-// Padding is cleared; no error is returned for a valid Pauli.
+// RandomPauli draws among 2*4^n Hermitian strings on n qubits: x, z, then sign.
+// Uniform uint64 rng words give uniform output; no errors for a valid Pauli.
 func RandomPauli[T ~[]uint64](out *Pauli[T], rng func() uint64) error {
 	writeRandomMasked(out.x, lastMask(out.n), rng)
 	writeRandomMasked(out.z, lastMask(out.n), rng)
@@ -26,10 +25,9 @@ func RandomPauli[T ~[]uint64](out *Pauli[T], rng func() uint64) error {
 	return nil
 }
 
-// RandomPauliNonidentity draws one of 2*(4^n-1) Hermitian Pauli strings on n qubits
-// uniformly from uniform uint64 rng words. Each attempt draws x then z; accepted
-// letters are followed by one sign word. InvalidInputError names rng after 1000
-// identity letter draws; out then holds +I^n, and no sign word is consumed.
+// RandomPauliNonidentity draws among 2*(4^n-1) Hermitian strings on n qubits.
+// Each uniform uint64 draw supplies x then z; sign follows accepted letters.
+// InvalidInputError names rng after 1000 rejections; out becomes +I^n.
 func RandomPauliNonidentity[T ~[]uint64](out *Pauli[T], rng func() uint64) error {
 	for attempt := 0; attempt < rowDrawLimit; attempt++ {
 		writeRandomMasked(out.x, lastMask(out.n), rng)

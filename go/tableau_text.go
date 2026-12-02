@@ -92,11 +92,7 @@ func WriteTableau[T ~[]uint64](t *Tableau[T], w io.Writer) error {
 				return err
 			}
 		}
-		sign := byte('+')
-		if (t.signs[r/64]>>uint(r%64))&1 != 0 {
-			sign = '-'
-		}
-		if err := write(sign); err != nil {
+		if err := write("+-"[(t.signs[r/64]>>uint(r%64))&1]); err != nil {
 			return err
 		}
 		x, z := t.rowWords(r)
