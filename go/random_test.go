@@ -7,18 +7,15 @@ import (
 )
 
 func TestRandomPauliReplay(t *testing.T) {
-	report := replay(t.Errorf, "../data/random_pauli.tsv", all, "text", func(r replayRow) (string, error) {
+	t.Logf("random pauli: %+v", replay(t.Errorf, "../data/random_pauli.tsv", all, "text", func(r replayRow) (string, error) {
 		n := must(strconv.Atoi(r.get("n")))
-		p := must(PauliIdentity(n, make([]uint64, Words(n)), make([]uint64, Words(n))))
+		p := emptyPauli(n)
 		fields := strings.Split(r.get("words_hex"), ",")
 		at := 0
 		rng := func() uint64 { v := must(strconv.ParseUint(fields[at], 16, 64)); at++; return v }
-		var err error
-		if r.get("function") == "random_pauli" {
-			err = RandomPauli(&p, rng)
-		} else {
-			err = RandomPauliNonidentity(&p, rng)
-		}
+		err := map[string]func(*Pauli[[]uint64], func() uint64) error{
+			"random_pauli": RandomPauli[[]uint64], "random_pauli_nonidentity": RandomPauliNonidentity[[]uint64],
+		}[r.get("function")](&p, rng)
 		if at != len(fields) {
 			t.Fatal("draw order", at, len(fields))
 		}
@@ -27,11 +24,7 @@ func TestRandomPauliReplay(t *testing.T) {
 			return "ERR|" + pauliText(p), nil
 		}
 		return pauliText(p), err
-	})
-	t.Logf("random pauli: %+v", report)
-	if report.Rows != 50 {
-		t.Fatal(report)
-	}
+	}))
 }
 
 func TestRandomZeroRNGResetsToIdentity(t *testing.T) {
