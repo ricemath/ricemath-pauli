@@ -1,0 +1,28 @@
+# Spec of Pauli measurement-basis synthesis.
+name: pauli_to_z
+module: synthesis
+status: implemented
+row: PAULI-TO-Z-DIAGONALIZING-CIRCUIT
+functions: [pauli_to_z_bound, pauli_to_z_circuit]
+signatures: |
+  pub fn pauli_to_z_bound(n: usize) -> Result<usize, Error>
+  pub fn pauli_to_z_circuit<S: AsRef<[u64]>>(p: &Pauli<S>, gates: &mut [Gate]) -> Result<(usize, usize), Error>
+summary: "map a nonidentity Hermitian Pauli to positive Z on its lowest support qubit"
+fixture: ../data/pauli_to_z.tsv pauli_to_z_circuit
+formula: "X -> H; Y -> SDag H; CX(k,target) clears other Z; X(target) clears negative sign; count <= 3 weight; buffer bound 3 n"
+range_note: "n 1..MAX_QUBITS; phase then identity then buffer checks; no writes on error; only the output prefix is written"
+citations:
+  - source: "The Pauli group and Clifford conjugation; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "numpy unitary conjugation for n <= 4, checked before emitting exact circuit text"
+    test: tests/pauli_to_z.rs
+  - route: S
+    what: "gate text from the specified method; exact sympy matrix conjugation for n <= 4; GF(2) model for all valid strings"
+    test: tests/pauli_to_z.rs
+  - route: P
+    what: "reference_rows_and_route_p rebuilds the circuit and conjugates p to +Z_target; tests count and error atomicity; validation_precedes_buffer_check tests check order"
+    test: tests/pauli_to_z.rs
+types: [qubits]

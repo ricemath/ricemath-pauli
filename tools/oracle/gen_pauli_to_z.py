@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 def load(name: str) -> ModuleType:
     """Import an existing oracle without changing its sources."""
     spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / "oracle" / f"{name}.py")
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -27,8 +28,7 @@ def cases() -> list[str]:
     out = [sign + letter for sign in ("+", "-") for letter in "XYZ"]
     for n in range(2, 7):
         for sign in ("+", "-"):
-            for letter in "XYZ":
-                out.append(sign + letter * n)
+            out.extend(sign + letter * n for letter in "XYZ")
     for n in (2, 3, 4, 6, 64, 65):
         for _ in range(4):
             letters = rng.choice(list("IXYZ"), n).tolist()
@@ -61,8 +61,8 @@ def circuit(text: str) -> tuple[list[tuple], int]:
 def generate(date: str) -> None:
     """Write only generated exact reference values after independent checks."""
     model, dense = load("model"), load("dense")
-    rows = [f"# generator gen_pauli_to_z.py version 1; Python {platform.python_version()}; "
-            f"numpy {np.__version__}; sympy {sympy.__version__}; date {date}; exact",
+    rows = [(f"# generator gen_pauli_to_z.py version 1; Python {platform.python_version()}; "
+            f"numpy {np.__version__}; sympy {sympy.__version__}; date {date}; exact"),
             "function\tn\tpauli\to\troute"]
     for text in cases():
         n, phase, x, z = model.parse_pauli(text)
