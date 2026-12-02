@@ -34,7 +34,9 @@ func TestApplySqrtXApplySqrtXDagApplySqrtYApplySqrtYDagRowsMatch(t *testing.T) {
 		err := singleFuncs[r.get("function")](&tab, must(strconv.Atoi(r.get("q"))))
 		if err != nil {
 			requireError(t, err, &InvalidInputError{"q", "the qubit index must be less than the number of qubits"})
-			if textTableau(tab) != r.get("tableau") { t.Fatal("mutation on error") }
+			if textTableau(tab) != r.get("tableau") {
+				t.Fatal("mutation on error")
+			}
 		}
 		return textTableau(tab), err
 	})
@@ -43,4 +45,3 @@ func TestApplySqrtXApplySqrtXDagApplySqrtYApplySqrtYDagRowsMatch(t *testing.T) {
 		t.Fatal(report)
 	}
 }
-

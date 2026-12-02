@@ -1,6 +1,10 @@
 package pauli
 
-import ("strconv"; "strings"; "testing")
+import (
+	"strconv"
+	"strings"
+	"testing"
+)
 
 func TestRandomPauliReplay(t *testing.T) {
 	report := replay(t.Errorf, "../data/random_pauli.tsv", all, "text", func(r replayRow) (string, error) {
@@ -29,7 +33,6 @@ func TestRandomPauliReplay(t *testing.T) {
 		t.Fatal(report)
 	}
 }
-
 
 func TestRandomZeroRNGResetsToIdentity(t *testing.T) {
 	for _, n := range []int{1, 3, 65} {
