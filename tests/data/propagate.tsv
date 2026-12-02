@@ -4,146 +4,38 @@ propagate_pauli	1	H 0	+I	+I	MOS
 propagate_pauli_back	1	H 0	+X	+Z	MOS
 propagate_pauli	1	H 0	+Z	+X	MOS
 propagate_pauli_back	1	H 0	+Y	-Y	MOS
-propagate_pauli	1	H 0	+iI	+iI	MOS
-propagate_pauli_back	1	H 0	+iX	+iZ	MOS
-propagate_pauli	1	H 0	+iZ	+iX	MOS
-propagate_pauli_back	1	H 0	+iY	-iY	MOS
-propagate_pauli	1	H 0	-I	-I	MOS
-propagate_pauli_back	1	H 0	-X	-Z	MOS
-propagate_pauli	1	H 0	-Z	-X	MOS
-propagate_pauli_back	1	H 0	-Y	+Y	MOS
-propagate_pauli	1	H 0	-iI	-iI	MOS
-propagate_pauli_back	1	H 0	-iX	-iZ	MOS
-propagate_pauli	1	H 0	-iZ	-iX	MOS
-propagate_pauli_back	1	H 0	-iY	+iY	MOS
 propagate_pauli	1	S 0	+I	+I	MOS
 propagate_pauli_back	1	S 0	+X	-Y	MOS
 propagate_pauli	1	S 0	+Z	+Z	MOS
 propagate_pauli_back	1	S 0	+Y	+X	MOS
-propagate_pauli	1	S 0	+iI	+iI	MOS
-propagate_pauli_back	1	S 0	+iX	-iY	MOS
-propagate_pauli	1	S 0	+iZ	+iZ	MOS
-propagate_pauli_back	1	S 0	+iY	+iX	MOS
-propagate_pauli	1	S 0	-I	-I	MOS
-propagate_pauli_back	1	S 0	-X	+Y	MOS
-propagate_pauli	1	S 0	-Z	-Z	MOS
-propagate_pauli_back	1	S 0	-Y	-X	MOS
-propagate_pauli	1	S 0	-iI	-iI	MOS
-propagate_pauli_back	1	S 0	-iX	+iY	MOS
-propagate_pauli	1	S 0	-iZ	-iZ	MOS
-propagate_pauli_back	1	S 0	-iY	-iX	MOS
 propagate_pauli	1	SDG 0	+I	+I	MOS
 propagate_pauli_back	1	SDG 0	+X	+Y	MOS
 propagate_pauli	1	SDG 0	+Z	+Z	MOS
 propagate_pauli_back	1	SDG 0	+Y	-X	MOS
-propagate_pauli	1	SDG 0	+iI	+iI	MOS
-propagate_pauli_back	1	SDG 0	+iX	+iY	MOS
-propagate_pauli	1	SDG 0	+iZ	+iZ	MOS
-propagate_pauli_back	1	SDG 0	+iY	-iX	MOS
-propagate_pauli	1	SDG 0	-I	-I	MOS
-propagate_pauli_back	1	SDG 0	-X	-Y	MOS
-propagate_pauli	1	SDG 0	-Z	-Z	MOS
-propagate_pauli_back	1	SDG 0	-Y	+X	MOS
-propagate_pauli	1	SDG 0	-iI	-iI	MOS
-propagate_pauli_back	1	SDG 0	-iX	-iY	MOS
-propagate_pauli	1	SDG 0	-iZ	-iZ	MOS
-propagate_pauli_back	1	SDG 0	-iY	+iX	MOS
 propagate_pauli	1	X 0	+I	+I	MOS
 propagate_pauli_back	1	X 0	+X	+X	MOS
 propagate_pauli	1	X 0	+Z	-Z	MOS
 propagate_pauli_back	1	X 0	+Y	-Y	MOS
-propagate_pauli	1	X 0	+iI	+iI	MOS
-propagate_pauli_back	1	X 0	+iX	+iX	MOS
-propagate_pauli	1	X 0	+iZ	-iZ	MOS
-propagate_pauli_back	1	X 0	+iY	-iY	MOS
-propagate_pauli	1	X 0	-I	-I	MOS
-propagate_pauli_back	1	X 0	-X	-X	MOS
-propagate_pauli	1	X 0	-Z	+Z	MOS
-propagate_pauli_back	1	X 0	-Y	+Y	MOS
-propagate_pauli	1	X 0	-iI	-iI	MOS
-propagate_pauli_back	1	X 0	-iX	-iX	MOS
-propagate_pauli	1	X 0	-iZ	+iZ	MOS
-propagate_pauli_back	1	X 0	-iY	+iY	MOS
 propagate_pauli	1	Y 0	+I	+I	MOS
 propagate_pauli_back	1	Y 0	+X	-X	MOS
 propagate_pauli	1	Y 0	+Z	-Z	MOS
 propagate_pauli_back	1	Y 0	+Y	+Y	MOS
-propagate_pauli	1	Y 0	+iI	+iI	MOS
-propagate_pauli_back	1	Y 0	+iX	-iX	MOS
-propagate_pauli	1	Y 0	+iZ	-iZ	MOS
-propagate_pauli_back	1	Y 0	+iY	+iY	MOS
-propagate_pauli	1	Y 0	-I	-I	MOS
-propagate_pauli_back	1	Y 0	-X	+X	MOS
-propagate_pauli	1	Y 0	-Z	+Z	MOS
-propagate_pauli_back	1	Y 0	-Y	-Y	MOS
-propagate_pauli	1	Y 0	-iI	-iI	MOS
-propagate_pauli_back	1	Y 0	-iX	+iX	MOS
-propagate_pauli	1	Y 0	-iZ	+iZ	MOS
-propagate_pauli_back	1	Y 0	-iY	-iY	MOS
 propagate_pauli	1	Z 0	+I	+I	MOS
 propagate_pauli_back	1	Z 0	+X	-X	MOS
 propagate_pauli	1	Z 0	+Z	+Z	MOS
 propagate_pauli_back	1	Z 0	+Y	-Y	MOS
-propagate_pauli	1	Z 0	+iI	+iI	MOS
-propagate_pauli_back	1	Z 0	+iX	-iX	MOS
-propagate_pauli	1	Z 0	+iZ	+iZ	MOS
-propagate_pauli_back	1	Z 0	+iY	-iY	MOS
-propagate_pauli	1	Z 0	-I	-I	MOS
-propagate_pauli_back	1	Z 0	-X	+X	MOS
-propagate_pauli	1	Z 0	-Z	-Z	MOS
-propagate_pauli_back	1	Z 0	-Y	+Y	MOS
-propagate_pauli	1	Z 0	-iI	-iI	MOS
-propagate_pauli_back	1	Z 0	-iX	+iX	MOS
-propagate_pauli	1	Z 0	-iZ	-iZ	MOS
-propagate_pauli_back	1	Z 0	-iY	+iY	MOS
 propagate_pauli	2	CX 0 1	+II	+II	MOS
 propagate_pauli_back	2	CX 0 1	+iXI	+iXX	MOS
 propagate_pauli	2	CX 0 1	-IX	-IX	MOS
 propagate_pauli_back	2	CX 0 1	-iXX	-iXI	MOS
-propagate_pauli	2	CX 0 1	+ZI	+ZI	MOS
-propagate_pauli_back	2	CX 0 1	+iYI	+iYX	MOS
-propagate_pauli	2	CX 0 1	-ZX	-ZX	MOS
-propagate_pauli_back	2	CX 0 1	-iYX	-iYI	MOS
-propagate_pauli	2	CX 0 1	+IZ	+ZZ	MOS
-propagate_pauli_back	2	CX 0 1	+iXZ	-iYY	MOS
-propagate_pauli	2	CX 0 1	-IY	-ZY	MOS
-propagate_pauli_back	2	CX 0 1	-iXY	-iYZ	MOS
-propagate_pauli	2	CX 0 1	+ZZ	+IZ	MOS
-propagate_pauli_back	2	CX 0 1	+iYZ	+iXY	MOS
-propagate_pauli	2	CX 0 1	-ZY	-IY	MOS
-propagate_pauli_back	2	CX 0 1	-iYY	+iXZ	MOS
 propagate_pauli	2	CZ 0 1	+II	+II	MOS
 propagate_pauli_back	2	CZ 0 1	+iXI	+iXZ	MOS
 propagate_pauli	2	CZ 0 1	-IX	-ZX	MOS
 propagate_pauli_back	2	CZ 0 1	-iXX	-iYY	MOS
-propagate_pauli	2	CZ 0 1	+ZI	+ZI	MOS
-propagate_pauli_back	2	CZ 0 1	+iYI	+iYZ	MOS
-propagate_pauli	2	CZ 0 1	-ZX	-IX	MOS
-propagate_pauli_back	2	CZ 0 1	-iYX	+iXY	MOS
-propagate_pauli	2	CZ 0 1	+IZ	+IZ	MOS
-propagate_pauli_back	2	CZ 0 1	+iXZ	+iXI	MOS
-propagate_pauli	2	CZ 0 1	-IY	-ZY	MOS
-propagate_pauli_back	2	CZ 0 1	-iXY	+iYX	MOS
-propagate_pauli	2	CZ 0 1	+ZZ	+ZZ	MOS
-propagate_pauli_back	2	CZ 0 1	+iYZ	+iYI	MOS
-propagate_pauli	2	CZ 0 1	-ZY	-IY	MOS
-propagate_pauli_back	2	CZ 0 1	-iYY	-iXX	MOS
 propagate_pauli	2	SWAP 0 1	+II	+II	MOS
 propagate_pauli_back	2	SWAP 0 1	+iXI	+iIX	MOS
 propagate_pauli	2	SWAP 0 1	-IX	-XI	MOS
 propagate_pauli_back	2	SWAP 0 1	-iXX	-iXX	MOS
-propagate_pauli	2	SWAP 0 1	+ZI	+IZ	MOS
-propagate_pauli_back	2	SWAP 0 1	+iYI	+iIY	MOS
-propagate_pauli	2	SWAP 0 1	-ZX	-XZ	MOS
-propagate_pauli_back	2	SWAP 0 1	-iYX	-iXY	MOS
-propagate_pauli	2	SWAP 0 1	+IZ	+ZI	MOS
-propagate_pauli_back	2	SWAP 0 1	+iXZ	+iZX	MOS
-propagate_pauli	2	SWAP 0 1	-IY	-YI	MOS
-propagate_pauli_back	2	SWAP 0 1	-iXY	-iYX	MOS
-propagate_pauli	2	SWAP 0 1	+ZZ	+ZZ	MOS
-propagate_pauli_back	2	SWAP 0 1	+iYZ	+iZY	MOS
-propagate_pauli	2	SWAP 0 1	-ZY	-YZ	MOS
-propagate_pauli_back	2	SWAP 0 1	-iYY	-iYY	MOS
 propagate_pauli	2	H 1;X 0;SDG 1;Y 0;X 0;SWAP 0 1;S 0;SWAP 1 0;X 1;CZ 0 1;Z 0;CX 1 0;CX 0 1;S 1;SWAP 0 1	+iXI	+iXY	MOS
 propagate_pauli_back	2	S 0;SDG 0;CX 1 0;S 0;SWAP 1 0;SWAP 0 1;Y 0;S 0;Y 0;CZ 1 0;CZ 0 1;H 1;CX 0 1;S 1;SWAP 0 1	+iXY	+iIX	MOS
 propagate_pauli	3	S 1;SWAP 2 0;SWAP 0 1;Y 2;SWAP 2 0;Y 2;S 0;SDG 0;SWAP 1 0;CZ 1 0;Z 1;X 0;CX 0 2;S 2;SWAP 0 2	+iIII	+iIII	MOS

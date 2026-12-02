@@ -228,7 +228,7 @@ pub fn propagate_pauli<S: AsRef<[u64]> + AsMut<[u64]>>(
         gate.check(p.n())?;
     }
     for &gate in gates {
-        propagate_one(gate, p);
+        propagate_one(gate, p)?;
     }
     Ok(())
 }
@@ -256,35 +256,37 @@ pub fn propagate_pauli_back<S: AsRef<[u64]> + AsMut<[u64]>>(
         gate.check(p.n())?;
     }
     for &gate in gates.iter().rev() {
-        propagate_one(gate.inverse(), p);
+        propagate_one(gate.inverse(), p)?;
     }
     Ok(())
 }
 
 /// Applies the D6 column rule to a checked gate.
-fn propagate_one<S: AsRef<[u64]> + AsMut<[u64]>>(gate: Gate, p: &mut crate::Pauli<S>) {
+fn propagate_one<S: AsRef<[u64]> + AsMut<[u64]>>(
+    gate: Gate,
+    p: &mut crate::Pauli<S>,
+) -> Result<(), Error> {
     let (a, b) = match gate {
         Gate::H(q) | Gate::S(q) | Gate::SDag(q) | Gate::X(q) | Gate::Y(q) | Gate::Z(q) => (q, q),
         Gate::Cx(a, b) | Gate::Cz(a, b) | Gate::Swap(a, b) => (a, b),
     };
-    let (xa, za) = p.letter(a).expect("checked gate").bits();
-    let (xb, zb) = p.letter(b).expect("checked gate").bits();
+    let (xa, za) = p.letter(a)?.bits();
+    let (xb, zb) = p.letter(b)?.bits();
     let (u, v, w, t, flip) = match gate {
         Gate::H(_) => (za, xa, za, xa, xa & za),
         Gate::S(_) => (xa, za ^ xa, xa, za ^ xa, xa & za),
-        Gate::SDag(_) => (xa, za ^ xa, xa, za ^ xa, xa & !za),
+        Gate::SDag(_) => (xa, za ^ xa, xa, za ^ xa, xa && !za),
         Gate::X(_) => (xa, za, xa, za, za),
         Gate::Y(_) => (xa, za, xa, za, xa ^ za),
         Gate::Z(_) => (xa, za, xa, za, xa),
-        Gate::Cx(_, _) => (xa, za ^ zb, xb ^ xa, zb, xa & zb & !(xb ^ za)),
-        Gate::Cz(_, _) => (xa, za ^ xb, xb, zb ^ xa, xa & xb & (za ^ zb)),
+        Gate::Cx(_, _) => (xa, za ^ zb, xb ^ xa, zb, xa && zb && !(xb ^ za)),
+        Gate::Cz(_, _) => (xa, za ^ xb, xb, zb ^ xa, xa && xb && (za ^ zb)),
         Gate::Swap(_, _) => (xb, zb, xa, za, false),
     };
-    p.set_letter(a, crate::Letter::from_bits(u, v))
-        .expect("checked gate");
-    p.set_letter(b, crate::Letter::from_bits(w, t))
-        .expect("checked gate");
+    p.set_letter(a, crate::Letter::from_bits(u, v))?;
+    p.set_letter(b, crate::Letter::from_bits(w, t))?;
     if flip {
         p.set_phase(p.phase().add(2));
     }
+    Ok(())
 }
