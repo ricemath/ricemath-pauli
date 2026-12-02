@@ -8,7 +8,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("model", ROOT / "tools/oracle/model.py")
-assert SPEC is not None and SPEC.loader is not None
+assert SPEC is not None
+assert SPEC.loader is not None
 M = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(M)
 
@@ -19,7 +20,7 @@ def dense(n: int, gates: list, pauli: tuple, result: tuple) -> None:
            "Y": np.array([[0, -1j], [1j, 0]]), "Z": np.diag([1, -1]),
            "H": np.array([[1, 1], [1, -1]]) / np.sqrt(2),
            "S": np.diag([1, 1j]), "SDG": np.diag([1, -1j])}
-    def kron(parts):
+    def kron(parts: list[np.ndarray]) -> np.ndarray:
         out = np.eye(1)
         for item in parts:
             out = np.kron(out, item)
@@ -39,12 +40,13 @@ def dense(n: int, gates: list, pauli: tuple, result: tuple) -> None:
                     dest ^= aa | bb
                 g[dest, j] = -1 if name == "CZ" and va and vb else 1
         u = g @ u
-    def matrix(p):
+    def matrix(p: tuple) -> np.ndarray:
         k, x, z = p
         letters = "IXZY"
         return (1j ** k) * kron([one[letters[((x >> q) & 1) + 2 * ((z >> q) & 1)]]
                                 for q in range(n)])
-    assert np.allclose(u.conj().T @ matrix(pauli) @ u, matrix(result), atol=1e-12, rtol=0), (n, gates, pauli, result)
+    valid = np.allclose(u.conj().T @ matrix(pauli) @ u, matrix(result), atol=1e-12, rtol=0)
+    assert valid, (n, gates, pauli, result)
 
 
 def main() -> None:
@@ -57,8 +59,7 @@ def main() -> None:
     for name in M.ONE_QUBIT + M.TWO_QUBIT:
         n = 1 if name in M.ONE_QUBIT else 2
         gates = [(name, 0)] if n == 1 else [(name, 0, 1)]
-        for k in range(4):
-            cases.append((n, gates, (k, 1, 1)))
+        cases.extend((n, gates, (k, 1, 1)) for k in range(4))
     for n in (1, 2, 3, 4, 5, 6, 64, 65):
         gates = []
         for _ in range(12):
@@ -78,11 +79,14 @@ def main() -> None:
         assert M.conjugate(n, t, out) == p
         if n <= 4:
             dense(n, gates, p, out)
-        rows.append(("conjugate_inverse", n, M.tableau_text(n, t), M.pauli_text(n, *p),
-                     M.pauli_text(n, *out), "MOS" if n <= 4 else "MS"))
+        rows.extend([("conjugate_inverse", n, M.tableau_text(n, t), M.pauli_text(n, *p),
+                      M.pauli_text(n, *out), "MOS" if n <= 4 else "MS")])
     rows.append(("conjugate_inverse", 2, "+XI,+IX,+ZI,+IZ", "+X", "ERROR", "P"))
-    header = (f"# generator: tools/oracle/gen_conjugate_inverse.py version 1; Python {platform.python_version()}; "
-              f"numpy {np.__version__}; S: independent model; date {args.date}; exact\n")
+    header = (
+        f"# generator: tools/oracle/gen_conjugate_inverse.py version 1; "
+        f"Python {platform.python_version()}; numpy {np.__version__}; "
+        f"S: independent model; date {args.date}; exact\n"
+    )
     path = ROOT / "tests/data/conjugate_inverse.tsv"
     path.write_text(header + "function\tn\ttableau\tpauli\tout\troute\n" + "".join(
         "\t".join(map(str, row)) + "\n" for row in rows), encoding="utf-8")
