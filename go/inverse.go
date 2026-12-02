@@ -24,29 +24,16 @@ func Inverse[A, S ~[]uint64](t *Tableau[A], out *Tableau[S]) error {
 	if err := checkSize("out", t.n, out.n); err != nil {
 		return err
 	}
+	// Each result row supplies its inverse bits; a different result row is scratch.
+	// Regenerate all bits after the sign pass because scratch overwrites earlier rows.
 	for r := 0; r < 2*t.n; r++ {
+		writeInverseRow(t, out, r)
 		x, z := out.rowWords(r)
-		clear(x)
-		clear(z)
-		k := uint32(0)
-		for q := 0; q < t.n; q++ {
-			if bitOfInverse(t, r, q, 1) && bitOfInverse(t, r, q, 0) {
-				k++
-			}
-		}
-		for j := 0; j < t.n; j++ {
-			for half := 0; half < 2; half++ {
-				if bitOfInverse(t, r, j, 1-half) {
-					src := half*t.n + j
-					rx, rz := t.rowWords(src)
-					k += mulWordsAssign(x, z, rx, rz)
-					if t.sign(src) {
-						k += 2
-					}
-				}
-			}
-		}
-		out.setSign(r, k%4 == 2)
+		p := Pauli[[]uint64]{t.n, PhaseOne, x, z}
+		sx, sz := out.rowWords((r + 1) % (2 * t.n))
+		out.setSign(r, conjugateWords(t, &p, sx, sz) == PhaseMinusOne)
+	}
+	for r := 0; r < 2*t.n; r++ {
 		writeInverseRow(t, out, r)
 	}
 	return nil
