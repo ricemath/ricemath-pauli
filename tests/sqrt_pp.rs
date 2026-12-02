@@ -22,29 +22,7 @@ const GATES: [PairGate; 6] = [
 ];
 #[test]
 fn reference_rows_and_group_laws() {
-    let mut lines = DATA.lines();
-    for line in lines.by_ref() {
-        if !line.starts_with('#') {
-            assert_eq!(line, "function\tn\ta\tb\ttableau\to\troute");
-            break;
-        }
-    }
-    let mut counts = [0; 6];
-    for line in lines {
-        let f: Vec<_> = line.split('\t').collect();
-        assert_eq!(f.len(), 7);
-        assert_eq!(f[6], "OS");
-        let mut i = 0;
-        while NAMES[i] != f[0] {
-            i += 1;
-        }
-        counts[i] += 1;
-        let mut indices = [0; 2];
-        for (index, text) in indices.iter_mut().zip(&f[2..4]) {
-            *index = usize::try_from(text.parse::<u64>().unwrap()).unwrap_or(usize::MAX);
-        }
-        let [a, b] = indices;
-        let text = f[4];
+    let parse = |text: &str| {
         let n = text.split(',').next().unwrap().len() - 1;
         let w = n.div_ceil(64);
         let mut bits = vec![0; 4 * n * w];
@@ -53,15 +31,34 @@ fn reference_rows_and_group_laws() {
         for (r, row) in text.split(',').enumerate() {
             let (sign, letters) = row.split_at(1);
             assert_eq!(letters.len(), n);
-            assert!(sign == "+" || sign == "-");
+            assert!(matches!(sign, "+" | "-"));
             signs[r / 64] |= u64::from(sign == "-") << (r % 64);
             for (q, c) in letters.chars().enumerate() {
                 assert!("IXYZ".contains(c));
-                bits[2 * w * r + q / 64] |= u64::from(c == 'X' || c == 'Y') << (q % 64);
-                bits[2 * w * r + w + q / 64] |= u64::from(c == 'Z' || c == 'Y') << (q % 64);
+                bits[2 * w * r + q / 64] |= u64::from(matches!(c, 'X' | 'Y')) << (q % 64);
+                bits[2 * w * r + w + q / 64] |= u64::from(matches!(c, 'Z' | 'Y')) << (q % 64);
             }
         }
-        let start = Tableau::new(n, bits, signs).unwrap();
+        Tableau::new(n, bits, signs).unwrap()
+    };
+    let mut lines = DATA.lines().filter(|line| !line.starts_with('#'));
+    assert_eq!(lines.next(), Some("function\tn\ta\tb\ttableau\to\troute"));
+    let mut counts = [0; 6];
+    for line in lines {
+        let f: Vec<_> = line.split('\t').collect();
+        assert_eq!(f.len(), 7);
+        assert_eq!(f[6], "OS");
+        let i = NAMES
+            .iter()
+            .position(|&name| name == f[0])
+            .expect("unknown gate");
+        counts[i] += 1;
+        let mut indices = [0; 2];
+        for (index, text) in indices.iter_mut().zip(&f[2..4]) {
+            *index = usize::try_from(text.parse::<u64>().unwrap()).unwrap_or(usize::MAX);
+        }
+        let [a, b] = indices;
+        let start = parse(f[4]);
         assert_eq!(start.n(), f[1].parse::<usize>().unwrap());
         let mut t = start.clone();
         let result = GATES[i](&mut t, a, b);
