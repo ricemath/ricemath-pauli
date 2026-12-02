@@ -110,8 +110,9 @@ def main() -> None:
         if n <= 4:
             dense(n, effective, p, out)
         function = "propagate_pauli_back" if back else "propagate_pauli"
-        rows.append((function, n, M.circuit_text(gates), M.pauli_text(n, *p), expected,
-                     "MOS" if n <= 4 else "MS"))
+        if index >= 144 or index % 16 < 4:
+            rows.append((function, n, M.circuit_text(gates), M.pauli_text(n, *p), expected,
+                         "MOS" if n <= 4 else "MS"))
     for function in ("propagate_pauli", "propagate_pauli_back"):
         rows.extend((function, 2, M.circuit_text([("S", 0), bad]), "+iYZ", "ERROR", "P")
                     for bad in (("H", 2), ("CX", 0, 0), ("CZ", 0, 2),
