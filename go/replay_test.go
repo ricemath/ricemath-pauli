@@ -1,0 +1,113 @@
+package pauli
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/ricemath/ricemath-pauli-rust/go/internal/fixture"
+)
+
+type replayRow struct {
+	table *fixture.Table
+	cells []string
+}
+
+func (r replayRow) get(column string) string { return r.cells[r.table.Col(column)] }
+
+func must[V any](value V, err error) V {
+	if err != nil {
+		panic(err)
+	}
+	return value
+}
+
+var readFixture = func(_ any, file string) *fixture.Table { return must(fixture.Read("../tests/fixtures/" + file)) }
+
+func parsePauli(text string) Pauli[[]uint64] {
+	letters, phase := phaseText(text)
+	p := Pauli[[]uint64]{len(letters), phase, make([]uint64, (len(letters)+63)/64), make([]uint64, (len(letters)+63)/64)}
+	for q := range letters {
+		x, z := phaseBits(letters[q])
+		p.x[q/64] |= uint64(x) << uint(q%64)
+		p.z[q/64] |= uint64(z) << uint(q%64)
+	}
+	return p
+}
+
+func pauliText[T ~[]uint64](p Pauli[T]) string {
+	out := []byte([]string{"+", "+i", "-", "-i"}[p.phase.Exponent()])
+	for q := 0; q < p.n; q++ {
+		x, z := (p.x[q/64]>>uint(q%64))&1, (p.z[q/64]>>uint(q%64))&1
+		out = append(out, "IXZY"[x+2*z])
+	}
+	return string(out)
+}
+
+func tableauText[T ~[]uint64](rows []Pauli[T]) string {
+	text := make([]string, len(rows))
+	for i, row := range rows {
+		text[i] = pauliText(row)
+	}
+	return strings.Join(text, ",")
+}
+func parseGate(t *testing.T, text string) Gate { return fixtureGate(t, text) }
+func parseCircuit(t *testing.T, text string) []Gate {
+	if text == "-" {
+		return nil
+	}
+	var out []Gate
+	for _, p := range strings.Split(text, ";") {
+		out = append(out, parseGate(t, p))
+	}
+	return out
+}
+
+func function(name string) func(replayRow) bool {
+	return func(r replayRow) bool { return r.get("function") == name }
+}
+
+func gateNamed(names ...string) func(replayRow) bool {
+	return func(r replayRow) bool { return slices.Contains(names, strings.Split(r.get("gate"), " ")[0]) }
+}
+func all(replayRow) bool { return true }
+
+type replayReport struct{ Rows, ErrorRows, WorstError int }
+
+func replay[V any](fail func(string, ...any), file string, keep func(replayRow) bool, expected string, f func(replayRow) (V, error)) replayReport {
+	table, report, failed := readFixture(nil, file), replayReport{}, []string{}
+	for _, cells := range table.Rows {
+		r := replayRow{table, cells}
+		if !keep(r) {
+			continue
+		}
+		report.Rows++
+		want := r.get(expected)
+		got, err := f(r)
+		ok := err == nil && fmt.Sprint(got) == want
+		if want == "ERROR" {
+			report.ErrorRows++
+			ok = err != nil
+		}
+		if !ok {
+			report.WorstError = 1
+			failed = append(failed, fmt.Sprintf("%.300s => %.200v (%v)", strings.Join(cells, " | "), got, err))
+		}
+	}
+	if report.Rows == 0 {
+		failed = append(failed, "no row selected")
+	}
+	if len(failed) > 0 {
+		fail("failed rows: %s: %d of %d\n%s", file, len(failed), report.Rows, strings.Join(failed[:min(len(failed), 20)], "\n"))
+	}
+	return report
+}
+
+func printed(v any, err error) (string, error) { return fmt.Sprint(v), err }
+func pairReplay[V any](f func(*Pauli[[]uint64], *Pauli[[]uint64]) (V, error)) func(replayRow) (string, error) {
+	return func(r replayRow) (string, error) {
+		a, b := parsePauli(r.get("a")), parsePauli(r.get("b"))
+		return printed(f(&a, &b))
+	}
+}
