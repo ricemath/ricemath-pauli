@@ -16,58 +16,68 @@ func check(t *testing.T, ok bool, args ...any) {
 }
 
 func productText(a, b Pauli[[]uint64]) (string, error) {
-	out, _ := PauliIdentity(a.n, make([]uint64, Words(a.n)), make([]uint64, Words(a.n)))
+	out := parsePauli("+" + strings.Repeat("I", a.n))
 	err := Product(&a, &b, &out)
 	return pauliText(out), err
 }
 
-func supportText(a Pauli[[]uint64]) string {
+func supportText(t *testing.T, a Pauli[[]uint64]) string {
 	s, indices := NewSupport(&a), []string{}
 	for q, ok := s.Next(); ok; q, ok = s.Next() {
 		indices = append(indices, fmt.Sprint(q))
 	}
+	_, ok := s.Next()
+	self, err := Commutes(&a, &a)
+	check(t, !ok && len(indices) == Weight(&a) && self && err == nil, "support/self/exhaustion")
 	if len(indices) == 0 {
 		return "-"
 	}
 	return strings.Join(indices, ",")
 }
 
-// Given the oracle, when each function runs, then all 3464 rows match exactly.
+// Given oracle rows, when each function runs, then all results match exactly.
 func TestPauliReplays(t *testing.T) {
-	for _, name := range []string{"product", "commutes", "symplectic_inner_product", "weight", "support"} {
-		r := replay(t, "paulis.tsv", function(name), "o", func(row replayRow) (string, error) {
-			a := parsePauli(row.get("a"))
-			if name == "weight" {
-				return fmt.Sprint(Weight(&a)), nil
+	for _, c := range []struct {
+		file, name   string
+		rows, errors int
+	}{
+		{"paulis.tsv", "product", 666, 3},
+		{"paulis.tsv", "commutes", 666, 3},
+		{"paulis.tsv", "symplectic_inner_product", 666, 3},
+		{"paulis.tsv", "weight", 733, 0},
+		{"paulis.tsv", "support", 733, 0},
+		{"sizes.tsv", "words", 13, 0},
+	} {
+		r := replay(t, c.file, function(c.name), "o", func(row replayRow) (string, error) {
+			if c.name == "words" {
+				return fmt.Sprint(Words(row.integer("n"))), nil
 			}
-			if name == "support" {
-				return supportText(a), nil
+			a := parsePauli(row.get("a"))
+			switch c.name {
+			case "weight":
+				return fmt.Sprint(Weight(&a)), nil
+			case "support":
+				return supportText(t, a), nil
 			}
 			b := parsePauli(row.get("b"))
-			if name == "product" {
+			switch c.name {
+			case "product":
 				return productText(a, b)
-			}
-			if name == "commutes" {
+			case "commutes":
 				v, err := Commutes(&a, &b)
 				return fmt.Sprint(v), err
+			default:
+				v, err := SymplecticInnerProduct(&a, &b)
+				return fmt.Sprint(v), err
 			}
-			v, err := SymplecticInnerProduct(&a, &b)
-			return fmt.Sprint(v), err
 		})
-		want := map[string]replayReport{"product": {666, 3, 0}, "commutes": {666, 3, 0}, "symplectic_inner_product": {666, 3, 0}, "weight": {733, 0, 0}, "support": {733, 0, 0}}
-		check(t, r == want[name], name, r)
-		t.Logf("%s: %+v", name, r)
+		check(t, r == (replayReport{c.rows, c.errors, 0}), c.name, r)
+		t.Logf("%s: %+v", c.name, r)
 	}
-}
-
-func TestWordsReplay(t *testing.T) {
-	r := replay(t, "sizes.tsv", function("words"), "o", func(r replayRow) (string, error) { return fmt.Sprint(Words(r.integer("n"))), nil })
-	check(t, r == replayReport{13, 0, 0}, r)
-	t.Logf("words: %+v", r)
 	check(t, len(readFixture(t, "paulis.tsv").Rows) == 3464 && len(readFixture(t, "sizes.tsv").Rows) == 43, "counts")
 }
 
-// Given fixture pairs, when multiplied, then the group laws and support/self-commutation hold.
+// Given fixture pairs, when multiplied, then the commutation, square and associativity laws hold.
 func TestPauliGroupLaws(t *testing.T) {
 	table := readFixture(t, "paulis.tsv")
 	pairs := [][2]Pauli[[]uint64]{}
@@ -93,20 +103,6 @@ func TestPauliGroupLaws(t *testing.T) {
 			bcText, _ := productText(b, c)
 			right, _ := productText(a, parsePauli(bcText))
 			check(t, left == right, "associativity", i)
-		}
-	}
-	for _, cells := range table.Rows {
-		r := replayRow{table, cells}
-		if function("weight")(r) {
-			a := parsePauli(r.get("a"))
-			s, count := NewSupport(&a), 0
-			for _, ok := s.Next(); ok; _, ok = s.Next() {
-				count++
-			}
-			self, err := Commutes(&a, &a)
-			check(t, count == Weight(&a) && self && err == nil, "support/self")
-			_, ok := s.Next()
-			check(t, !ok, "fused")
 		}
 	}
 }
@@ -146,14 +142,10 @@ func TestPauliStorageRules(t *testing.T) {
 	}
 	p, err := PauliIdentity(3, []uint64{7}, []uint64{9})
 	check(t, err == nil && Weight(&p) == 0, err)
-	check(t, p.SetLetter(2, LetterY) == nil && p.SetLetter(0, LetterZ) == nil, "set")
-	check(t, p.X()[0] == 4 && p.Z()[0] == 5, "words")
+	check(t, p.SetLetter(2, LetterY) == nil && p.SetLetter(0, LetterZ) == nil && p.X()[0] == 4 && p.Z()[0] == 5, "letters")
 	a, out := parsePauli("+XX"), parsePauli("+III")
 	check(t, errors.Is(Product(&a, &a, &out), ErrSizeMismatch), "out size")
 	good, err := NewPauli(1, PhaseOne, []uint64{1}, []uint64{0})
 	check(t, err == nil && Weight(&good) == 1, err)
-}
-
-func TestPauliMasksAndWords(t *testing.T) {
 	check(t, Words(0) == 0 && Words(1) == 1 && Words(128) == 2 && lastMask(1) == 1 && lastMask(64) == ^uint64(0) && lastMask(65) == 1 && paddingClear([]uint64{^uint64(0), 1}, 65) && !paddingClear([]uint64{0, 2}, 65), "masks/words")
 }
