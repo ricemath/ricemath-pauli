@@ -8,3 +8,5 @@ The configured Python lacks SciPy and SymPy, so the quantiles use a standard-lib
 I added both sampler functions and the spec; next I am running focused tests and fixing any failures.
 Focused std and no_std test runs pass; full gate found Clippy casts/manual prefix stripping, now fixed.
 The gate has passed fixture, spec, docs, format, Clippy and lint checks and is running the full test suite.
+The full std suite and validation-report comparison passed; the gate is now running the complete no_std test suite.
+After that I will confirm rustdoc and the final GATE GREEN line, then check the changed-file set.
