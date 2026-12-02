@@ -1,6 +1,16 @@
 //! Exact reference rows and group laws for square roots of Pauli pairs.
 use ricemath_pauli::{Error, Tableau, single, two};
 const DATA: &str = include_str!("data/sqrt_pp.tsv");
+const NAMES: [&str; 6] = [
+    "apply_sqrt_xx",
+    "apply_sqrt_xx_dag",
+    "apply_sqrt_yy",
+    "apply_sqrt_yy_dag",
+    "apply_sqrt_zz",
+    "apply_sqrt_zz_dag",
+];
+type SingleGate = fn(&mut Tableau<Vec<u64>>, usize) -> Result<(), Error>;
+const PAULIS: [SingleGate; 3] = [single::apply_x, single::apply_y, single::apply_z];
 fn parse(text: &str) -> Tableau<Vec<u64>> {
     let n = text.split(',').next().unwrap().len() - 1;
     let w = n.div_ceil(64);
@@ -39,15 +49,10 @@ fn reference_rows_and_group_laws() {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 7);
         assert_eq!(f[6], "OS");
-        let i = match f[0] {
-            "apply_sqrt_xx" => 0,
-            "apply_sqrt_xx_dag" => 1,
-            "apply_sqrt_yy" => 2,
-            "apply_sqrt_yy_dag" => 3,
-            "apply_sqrt_zz" => 4,
-            "apply_sqrt_zz_dag" => 5,
-            _ => panic!("unknown gate"),
-        };
+        let i = NAMES
+            .iter()
+            .position(|&name| name == f[0])
+            .expect("unknown gate");
         counts[i] += 1;
         let index = |s: &str| usize::try_from(s.parse::<u64>().unwrap()).unwrap_or(usize::MAX);
         let (a, b) = (index(f[2]), index(f[3]));
@@ -71,12 +76,7 @@ fn reference_rows_and_group_laws() {
         apply(i, &mut t, a, b).unwrap();
         let mut expected = start.clone();
         for q in [a, b] {
-            match i / 2 {
-                0 => single::apply_x(&mut expected, q),
-                1 => single::apply_y(&mut expected, q),
-                _ => single::apply_z(&mut expected, q),
-            }
-            .unwrap();
+            PAULIS[i / 2](&mut expected, q).unwrap();
         }
         assert_eq!(t, expected, "square");
     }
