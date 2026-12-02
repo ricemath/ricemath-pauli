@@ -2,8 +2,6 @@ package pauli
 
 import "math/bits"
 
-type wordSlice interface{ ~[]uint64 }
-
 // Letter encodes I=(0,0), X=(1,0), Y=(1,1), Z=(0,1); dimensionless, no errors.
 type Letter int
 
@@ -14,7 +12,7 @@ const LetterI, LetterX, LetterY, LetterZ Letter = 0, 1, 2, 3
 func (l Letter) String() string { return string("IXYZ?"[min(uint(l), 4)]) }
 
 // Pauli represents i^(k+|x&z|) X^x Z^z (n qubits); caller words must retain their size and zero padding; constructors check errors.
-type Pauli[T wordSlice] struct {
+type Pauli[T ~[]uint64] struct {
 	n     int
 	phase Phase
 	x, z  T
@@ -35,18 +33,18 @@ func pauliSizes(n, x, z int) error {
 }
 
 // NewPauli constructs i^phase times n letters (qubits), checking n, x/z word lengths, then padding; InvalidInputError or SizeMismatchError.
-func NewPauli[T wordSlice](n int, phase Phase, x, z T) (Pauli[T], error) {
+func NewPauli[T ~[]uint64](n int, phase Phase, x, z T) (Pauli[T], error) {
 	return newPauli(n, phase, x, z, false)
 }
 
 // PauliIdentity clears words to +I^n (qubits), checking n then x/z lengths; InvalidInputError or SizeMismatchError.
 //
 //nolint:revive // The required public API matches the task specification.
-func PauliIdentity[T wordSlice](n int, x, z T) (Pauli[T], error) {
+func PauliIdentity[T ~[]uint64](n int, x, z T) (Pauli[T], error) {
 	return newPauli(n, PhaseOne, x, z, true)
 }
 
-func newPauli[T wordSlice](n int, phase Phase, x, z T, identity bool) (Pauli[T], error) {
+func newPauli[T ~[]uint64](n int, phase Phase, x, z T, identity bool) (Pauli[T], error) {
 	if err := pauliSizes(n, len(x), len(z)); err != nil {
 		return Pauli[T]{}, err
 	}
@@ -101,7 +99,7 @@ func (p *Pauli[T]) SetLetter(q int, l Letter) error {
 }
 
 // Weight returns |x OR z| in qubits, ignoring phase; no errors.
-func Weight[T wordSlice](p *Pauli[T]) (sum int) {
+func Weight[T ~[]uint64](p *Pauli[T]) (sum int) {
 	for i, x := range p.x {
 		sum += bits.OnesCount64(x | p.z[i])
 	}
@@ -109,14 +107,14 @@ func Weight[T wordSlice](p *Pauli[T]) (sum int) {
 }
 
 // Support iterates nonidentity qubit indices in ascending order, without allocation; no errors.
-type Support[T wordSlice] struct {
+type Support[T ~[]uint64] struct {
 	x, z    T
 	word    int
 	pending uint64
 }
 
 // NewSupport selects bits of x OR z; indices count qubits, no errors.
-func NewSupport[T wordSlice](p *Pauli[T]) Support[T] { return Support[T]{p.x, p.z, 0, p.x[0] | p.z[0]} }
+func NewSupport[T ~[]uint64](p *Pauli[T]) Support[T] { return Support[T]{p.x, p.z, 0, p.x[0] | p.z[0]} }
 
 // Next returns the next occupied qubit and true, or (0,false) forever at exhaustion; no errors.
 func (s *Support[T]) Next() (int, bool) {
@@ -134,7 +132,7 @@ func (s *Support[T]) Next() (int, bool) {
 
 // Product writes out=a*b: x=ax XOR bx, z=az XOR bz, phase ka+kb+|ax&az|+|bx&bz|+2|az&bx|-|x&z| mod 4 (dimensionless).
 // SizeMismatchError checks b then out qubit counts before writes. Output must not alias inputs.
-func Product[A, B, C wordSlice](a *Pauli[A], b *Pauli[B], out *Pauli[C]) error {
+func Product[A, B, C ~[]uint64](a *Pauli[A], b *Pauli[B], out *Pauli[C]) error {
 	if err := checkSize("b", a.n, b.n); err != nil {
 		return err
 	}
@@ -153,7 +151,7 @@ func Product[A, B, C wordSlice](a *Pauli[A], b *Pauli[B], out *Pauli[C]) error {
 }
 
 // SymplecticInnerProduct returns (|ax&bz|+|az&bx|) mod 2, dimensionless; SizeMismatchError names b for unequal qubit counts.
-func SymplecticInnerProduct[A, B wordSlice](a *Pauli[A], b *Pauli[B]) (uint8, error) {
+func SymplecticInnerProduct[A, B ~[]uint64](a *Pauli[A], b *Pauli[B]) (uint8, error) {
 	if err := checkSize("b", a.n, b.n); err != nil {
 		return 0, err
 	}
@@ -165,7 +163,7 @@ func SymplecticInnerProduct[A, B wordSlice](a *Pauli[A], b *Pauli[B]) (uint8, er
 }
 
 // Commutes reports a*b=b*a (symplectic parity zero), dimensionless; SizeMismatchError names b for unequal qubit counts.
-func Commutes[A, B wordSlice](a *Pauli[A], b *Pauli[B]) (bool, error) {
+func Commutes[A, B ~[]uint64](a *Pauli[A], b *Pauli[B]) (bool, error) {
 	s, err := SymplecticInnerProduct(a, b)
 	return s == 0, err
 }
