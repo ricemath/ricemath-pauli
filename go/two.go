@@ -128,5 +128,4 @@ func ApplySqrtZz[T ~[]uint64](t *Tableau[T], a, b int) error {
 func ApplySqrtZzDag[T ~[]uint64](t *Tableau[T], a, b int) error {
 	return pairSequence(t, a, b, ApplySqrtZz[T], pairSingle(ApplyZ[T]))
 }
-
 func pairCheck[T ~[]uint64](t *Tableau[T], a, b int) error { return NewCX(a, b).Check(t.n) }
