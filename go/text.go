@@ -7,23 +7,12 @@ import (
 )
 
 func pauliPrefix(s string) (Phase, int) {
-	phase, start := PhaseOne, 0
-	if len(s) > 0 && (s[0] == '+' || s[0] == '-') {
-		start = 1
-		if s[0] == '-' {
-			phase = PhaseMinusOne
+	for k, prefix := range []string{"+i", "-i", "+", "-", "i"} {
+		if strings.HasPrefix(s, prefix) {
+			return []Phase{PhaseI, PhaseMinusI, PhaseOne, PhaseMinusOne, PhaseI}[k], len(prefix)
 		}
 	}
-	if start < len(s) && s[start] == 'i' {
-		phase = phase.Mul(PhaseI)
-		start++
-	}
-	return phase, start
-}
-
-func textLetter(b byte) (uint64, uint64, bool) {
-	i := strings.IndexByte("IXZY", b)
-	return uint64(max(i, 0) & 1), uint64(max(i, 0) >> 1), i >= 0
+	return PhaseOne, 0
 }
 
 func denseFactors(s string, start, n int, visit func(byte, int)) error {
@@ -31,7 +20,7 @@ func denseFactors(s string, start, n int, visit func(byte, int)) error {
 		return &ParseError{Position: 0, Reason: "a Pauli string starts with a sign or a letter I, X, Y or Z"}
 	}
 	for q := 0; q < n; q++ {
-		if _, _, ok := textLetter(s[start+q]); !ok {
+		if strings.IndexByte("IXYZ", s[start+q]) < 0 {
 			return &ParseError{Position: start + q, Reason: "a Pauli letter is I, X, Y or Z"}
 		}
 		visit(s[start+q], q)
@@ -125,9 +114,9 @@ func parseText(s string, n int, x, z []uint64, mode int) (Pauli[[]uint64], error
 		if mode == 1 {
 			q = n - 1 - q
 		}
-		a, b, _ := textLetter(letter)
-		x[q/64] |= a << uint(q%64)
-		z[q/64] |= b << uint(q%64)
+		bits := strings.IndexByte("IXZY", letter)
+		pairSet(x, q, uint64(bits&1))
+		pairSet(z, q, uint64(bits>>1))
 	})
 	return Pauli[[]uint64]{n, phase, x, z}, err
 }

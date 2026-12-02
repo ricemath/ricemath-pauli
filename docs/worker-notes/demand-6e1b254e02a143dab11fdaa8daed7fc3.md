@@ -3,3 +3,4 @@ I will preserve public behavior and fixture coverage through shared helpers and 
 I will first inspect repository rules and current code, then run focused tests and the declared gate.
 Only the four task Go files and this required worker note will be edited.
 Inspected the 781-line implementation and existing replay helpers; consolidating repeated paths while retaining fixture replays and error checks.
+Baseline race tests passed. Shared parsing and writing now replace duplicate paths; focused replay tests are running after consolidation.
