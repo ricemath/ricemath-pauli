@@ -1,4 +1,4 @@
-# gen_random_pauli.py version 1; Python 3.14.4; scipy.stats.chi2.ppf(0.999) (half-integer gamma fallback if scipy is unavailable); date 2026-12-01
+# gen_random_pauli.py version 1; Python 3.14.4; scipy.stats.chi2.ppf(0.999) (standard-library fallback if scipy is unavailable); date 2026-12-01
 # quantile	5	20.515005652433
 # quantile	7	24.321886347857
 # quantile	29	58.301173489795
