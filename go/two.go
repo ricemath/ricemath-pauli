@@ -1,5 +1,7 @@
 package pauli
 
+import "errors"
+
 func pairBit(words []uint64, q int) uint64 { return (words[q/64] >> uint(q%64)) & 1 }
 func pairSet(words []uint64, q int, v uint64) {
 	shift := uint(q % 64)
@@ -72,45 +74,40 @@ func pairRule(kind int, xa, za, xb, zb uint64) (uint64, uint64, uint64, uint64, 
 
 // ApplySqrtXxDag conjugates by U^-1, U=((1+i)I+(1-i)XX)/2, using U then X on both qubits. a,b count qubits; InvalidInputError named gate checks indices then inequality before mutation.
 func ApplySqrtXxDag[T ~[]uint64](t *Tableau[T], a, b int) error {
-	return pairSequence(t, a, b, ApplySqrtXx[T], pairSingle(ApplyX[T]))
+	return sqrtDag(t, a, b, ApplySqrtXx[T], ApplyX[T])
 }
 
-// pairSequence preserves time order and stops at the first error.
-func pairSequence[T ~[]uint64](t *Tableau[T], a, b int, steps ...func(*Tableau[T], int, int) error) error {
-	for _, step := range steps {
-		if err := step(t, a, b); err != nil {
-			return err
-		}
+func sqrtBasis[T ~[]uint64](t *Tableau[T], a, b int, before, after func(*Tableau[T], int) error) error {
+	if err := NewCX(a, b).Check(t.n); err != nil {
+		return err
 	}
-	return nil
+	// Validation makes every subsequent call infallible; arguments run in time order.
+	return errors.Join(before(t, a), before(t, b), ApplySqrtXx(t, a, b), after(t, a), after(t, b))
 }
 
-func pairSingle[T ~[]uint64](f func(*Tableau[T], int) error) func(*Tableau[T], int, int) error {
-	return func(t *Tableau[T], a, b int) error {
-		if err := f(t, a); err != nil {
-			return err
-		}
-		return f(t, b)
+func sqrtDag[T ~[]uint64](t *Tableau[T], a, b int, root func(*Tableau[T], int, int) error, axis func(*Tableau[T], int) error) error {
+	if err := root(t, a, b); err != nil {
+		return err
 	}
+	return errors.Join(axis(t, a), axis(t, b))
 }
 
 // ApplySqrtYy conjugates by U=((1+i)I+(1-i)YY)/2 through S^dagger, sqrt(XX), S. a,b count qubits; InvalidInputError named gate checks indices then inequality before mutation.
 func ApplySqrtYy[T ~[]uint64](t *Tableau[T], a, b int) error {
-	return pairSequence(t, a, b, pairCheck[T], pairSingle(ApplySDag[T]), ApplySqrtXx[T], pairSingle(ApplyS[T]))
+	return sqrtBasis(t, a, b, ApplySDag[T], ApplyS[T])
 }
 
 // ApplySqrtYyDag conjugates by U^-1, U=((1+i)I+(1-i)YY)/2, using U then Y on both qubits. a,b count qubits; InvalidInputError named gate checks indices then inequality before mutation.
 func ApplySqrtYyDag[T ~[]uint64](t *Tableau[T], a, b int) error {
-	return pairSequence(t, a, b, ApplySqrtYy[T], pairSingle(ApplyY[T]))
+	return sqrtDag(t, a, b, ApplySqrtYy[T], ApplyY[T])
 }
 
 // ApplySqrtZz conjugates by U=((1+i)I+(1-i)ZZ)/2 through H, sqrt(XX), H. a,b count qubits; InvalidInputError named gate checks indices then inequality before mutation.
 func ApplySqrtZz[T ~[]uint64](t *Tableau[T], a, b int) error {
-	return pairSequence(t, a, b, pairCheck[T], pairSingle(ApplyH[T]), ApplySqrtXx[T], pairSingle(ApplyH[T]))
+	return sqrtBasis(t, a, b, ApplyH[T], ApplyH[T])
 }
 
 // ApplySqrtZzDag conjugates by U^-1, U=((1+i)I+(1-i)ZZ)/2, using U then Z on both qubits. a,b count qubits; InvalidInputError named gate checks indices then inequality before mutation.
 func ApplySqrtZzDag[T ~[]uint64](t *Tableau[T], a, b int) error {
-	return pairSequence(t, a, b, ApplySqrtZz[T], pairSingle(ApplyZ[T]))
+	return sqrtDag(t, a, b, ApplySqrtZz[T], ApplyZ[T])
 }
-func pairCheck[T ~[]uint64](t *Tableau[T], a, b int) error { return NewCX(a, b).Check(t.n) }

@@ -65,13 +65,12 @@ func sparseFactors(s string, at, n int, visit func(byte, int)) error {
 		q := 0
 		for offset := 1; offset < len(factor); offset++ {
 			digit := factor[offset]
-			position := at + offset
 			if digit < '0' || digit > '9' || (offset > 1 && factor[1] == '0') {
-				return bad(position)
+				return bad(at + offset)
 			}
 			q = q*10 + int(digit-'0')
 			if q >= n {
-				return bad(position)
+				return bad(at + offset)
 			}
 		}
 		if q <= previous {
@@ -130,11 +129,8 @@ func pauliWrite(w io.Writer, s string) error {
 }
 
 func writePauliText[T ~[]uint64](p *Pauli[T], w io.Writer, mode int) error {
-	signs := [4]string{"+", "+i", "-", "-i"}
-	if mode == 1 {
-		signs[1] = "i"
-	}
-	if err := pauliWrite(w, signs[p.phase.Exponent()]); err != nil {
+	sign := [3][4]string{{"+", "+i", "-", "-i"}, {"+", "i", "-", "-i"}, {"+", "+i", "-", "-i"}}[mode][p.phase.Exponent()]
+	if err := pauliWrite(w, sign); err != nil {
 		return err
 	}
 	separator := ""
@@ -145,10 +141,10 @@ func writePauliText[T ~[]uint64](p *Pauli[T], w io.Writer, mode int) error {
 		}
 		letter := "IXZY"[pairBit(p.x, q)+2*pairBit(p.z, q)]
 		text := string(letter)
+		if mode == 2 && letter == 'I' {
+			continue
+		}
 		if mode == 2 {
-			if letter == 'I' {
-				continue
-			}
 			text = separator + text + strconv.Itoa(q)
 			separator = "*"
 		}
