@@ -6,3 +6,5 @@ I will run the requested focused modes and gate, recording outcomes as I go.
 Generated 50 stream rows; route O/S text agrees, and the fixture includes the 1000-rejection failure.
 The configured Python lacks SciPy and SymPy, so the quantiles use a standard-library half-integer gamma calculation.
 I added both sampler functions and the spec; next I am running focused tests and fixing any failures.
+Focused std and no_std test runs pass; full gate found Clippy casts/manual prefix stripping, now fixed.
+The gate has passed fixture, spec, docs, format, Clippy and lint checks and is running the full test suite.

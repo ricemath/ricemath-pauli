@@ -65,12 +65,12 @@ fn reference_rows_and_failure_reset() {
             "random_pauli_nonidentity" => random_pauli_nonidentity(&mut p, &mut rng),
             other => panic!("unknown function {other}"),
         };
-        if expected.starts_with("ERR|") {
+        if let Some(identity) = expected.strip_prefix("ERR|") {
             assert!(matches!(
                 result,
                 Err(Error::InvalidInput { name: "rng", .. })
             ));
-            assert_eq!(render(&p), &expected[4..], "{cells:?}");
+            assert_eq!(render(&p), identity, "{cells:?}");
         } else {
             result.expect("sample");
             assert_eq!(render(&p), *expected, "{cells:?}");
@@ -91,7 +91,8 @@ fn splitmix(seed: u64) -> impl FnMut() -> u64 {
 }
 
 fn chi_squared(counts: &[u32]) -> f64 {
-    let expected = f64::from(counts.iter().sum::<u32>()) / counts.len() as f64;
+    let bins = u32::try_from(counts.len()).expect("bin count");
+    let expected = f64::from(counts.iter().sum::<u32>()) / f64::from(bins);
     counts
         .iter()
         .map(|&count| {
@@ -102,10 +103,11 @@ fn chi_squared(counts: &[u32]) -> f64 {
 }
 
 fn uniformity(n: usize, samples: usize, nonidentity: bool, df: usize) {
+    let outcomes = 4usize.pow(u32::try_from(n).expect("small n"));
     let bins = if nonidentity {
-        2 * (4usize.pow(n as u32) - 1)
+        2 * (outcomes - 1)
     } else {
-        2 * 4usize.pow(n as u32)
+        2 * outcomes
     };
     let mut counts = vec![0u32; bins];
     let mut x = vec![0u64; words(n)];
@@ -153,8 +155,9 @@ fn uniformity(n: usize, samples: usize, nonidentity: bool, df: usize) {
 #[test]
 fn splitmix_samples_pass_chi_squared_limits() {
     for (n, samples) in [(1, 8_000), (2, 32_000)] {
-        uniformity(n, samples, false, 2 * 4usize.pow(n as u32) - 1);
-        uniformity(n, samples, true, 2 * (4usize.pow(n as u32) - 1) - 1);
+        let outcomes = 4usize.pow(u32::try_from(n).expect("small n"));
+        uniformity(n, samples, false, 2 * outcomes - 1);
+        uniformity(n, samples, true, 2 * (outcomes - 1) - 1);
     }
 }
 
