@@ -10,6 +10,8 @@ import (
 	"github.com/ricemath/ricemath-pauli-rust/go/internal/fixture"
 )
 
+type testPauli = Pauli[[]uint64]
+
 type replayRow struct {
 	table *fixture.Table
 	cells []string
@@ -24,13 +26,13 @@ func must[V any](value V, err error) V {
 	return value
 }
 func (r replayRow) integer(column string) int { return must(strconv.Atoi(r.get(column))) }
-func readFixture(_ interface{ Fatal(...any) }, file string) *fixture.Table {
+func readFixture(_ any, file string) *fixture.Table {
 	return must(fixture.Read("../tests/fixtures/" + file))
 }
 
-func parsePauli(text string) Pauli[[]uint64] {
+func parsePauli(text string) testPauli {
 	letters, phase := phaseText(text)
-	p := Pauli[[]uint64]{len(letters), phase, make([]uint64, (len(letters)+63)/64), make([]uint64, (len(letters)+63)/64)}
+	p := testPauli{len(letters), phase, make([]uint64, (len(letters)+63)/64), make([]uint64, (len(letters)+63)/64)}
 	for q := range letters {
 		x, z := phaseBits(letters[q])
 		p.x[q/64] |= uint64(x) << uint(q%64)
@@ -61,10 +63,9 @@ func parseCircuit(t *testing.T, text string) []Gate {
 	if text == "-" {
 		return nil
 	}
-	parts := strings.Split(text, ";")
-	out := make([]Gate, len(parts))
-	for i, p := range parts {
-		out[i] = parseGate(t, p)
+	var out []Gate
+	for _, p := range strings.Split(text, ";") {
+		out = append(out, parseGate(t, p))
 	}
 	return out
 }
@@ -81,17 +82,12 @@ func all(replayRow) bool { return true }
 // Exact comparison has no numeric tolerance: WorstError is zero or one (text mismatch).
 type (
 	replayReport  struct{ Rows, ErrorRows, WorstError int }
-	replayTesting interface {
-		Fatal(...any)
-		Errorf(string, ...any)
-	}
+	replayTesting interface{ Errorf(string, ...any) }
 )
 
 // replay adapts any argument shape; ERROR requires an error, all other text is exact.
 func replay[V any](t replayTesting, file string, keep func(replayRow) bool, expected string, f func(replayRow) (V, error)) replayReport {
-	table := readFixture(t, file)
-	report := replayReport{}
-	failed := []string{}
+	table, report, failed := readFixture(t, file), replayReport{}, []string{}
 	for _, cells := range table.Rows {
 		r := replayRow{table, cells}
 		if !keep(r) {
@@ -119,7 +115,7 @@ func replay[V any](t replayTesting, file string, keep func(replayRow) bool, expe
 	return report
 }
 
-func pairReplay[V any](f func(*Pauli[[]uint64], *Pauli[[]uint64]) (V, error)) func(replayRow) (string, error) {
+func pairReplay[V any](f func(*testPauli, *testPauli) (V, error)) func(replayRow) (string, error) {
 	return func(r replayRow) (string, error) {
 		a, b := parsePauli(r.get("a")), parsePauli(r.get("b"))
 		v, err := f(&a, &b)
@@ -129,9 +125,8 @@ func pairReplay[V any](f func(*Pauli[[]uint64], *Pauli[[]uint64]) (V, error)) fu
 
 type replayCapture struct{ messages []string }
 
-func (c *replayCapture) Fatal(args ...any) { panic(fmt.Sprint(args...)) }
-func (c *replayCapture) Errorf(f string, args ...any) {
-	c.messages = append(c.messages, fmt.Sprintf(f, args...))
+func (c *replayCapture) Errorf(f string, a ...any) {
+	c.messages = append(c.messages, fmt.Sprintf(f, a...))
 }
 
 // Given a perturbed oracle result, replay rejects it with one failed-rows report.

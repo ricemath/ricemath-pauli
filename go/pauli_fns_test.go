@@ -15,18 +15,18 @@ func check(t *testing.T, ok bool, args ...any) {
 	}
 }
 
-func productText(a, b Pauli[[]uint64]) (string, error) {
+func productText(a, b testPauli) (string, error) {
 	out := parsePauli("+" + strings.Repeat("I", a.n))
 	err := Product(&a, &b, &out)
 	return pauliText(out), err
 }
 
-func productPauli(a, b Pauli[[]uint64]) Pauli[[]uint64] {
+func productPauli(a, b testPauli) testPauli {
 	text, _ := productText(a, b)
 	return parsePauli(text)
 }
 
-func supportText(t *testing.T, a Pauli[[]uint64]) string {
+func supportText(t *testing.T, a testPauli) string {
 	s, indices := NewSupport(&a), []string{}
 	for q, ok := s.Next(); ok; q, ok = s.Next() {
 		indices = append(indices, fmt.Sprint(q))
@@ -65,11 +65,11 @@ func TestPauliReplays(t *testing.T) {
 // Given fixture pairs, when multiplied, then the commutation, square and associativity laws hold.
 func TestPauliGroupLaws(t *testing.T) {
 	table := readFixture(t, "paulis.tsv")
-	pairs := [][2]Pauli[[]uint64]{}
+	pairs := [][2]testPauli{}
 	for _, cells := range table.Rows {
 		r := replayRow{table, cells}
 		if function("product")(r) && r.get("o") != "ERROR" {
-			pairs = append(pairs, [2]Pauli[[]uint64]{parsePauli(r.get("a")), parsePauli(r.get("b"))})
+			pairs = append(pairs, [2]testPauli{parsePauli(r.get("a")), parsePauli(r.get("b"))})
 		}
 	}
 	for i, pair := range pairs {
@@ -87,6 +87,7 @@ func TestPauliGroupLaws(t *testing.T) {
 }
 
 func constructionError(n int, x, z []uint64) error { _, err := NewPauli(n, PhaseOne, x, z); return err }
+
 func TestPauliConstructionAndLetter(t *testing.T) {
 	for _, c := range []struct {
 		name string
