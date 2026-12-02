@@ -55,7 +55,7 @@ fn reference_rows_and_failure_reset() {
         let mut x = vec![u64::MAX; words(n)];
         let mut z = vec![u64::MAX; words(n)];
         let mut p = Pauli::identity(n, &mut x[..], &mut z[..]).expect("identity");
-        let mut rng = || stream.next().expect("fixture stream exhausted");
+        let mut rng = || stream.next().unwrap_or_else(|| panic!("fixture stream exhausted: {function}, n={n}"));
         let result = match *function {
             "random_pauli" => random_pauli(&mut p, &mut rng),
             "random_pauli_nonidentity" => random_pauli_nonidentity(&mut p, &mut rng),
