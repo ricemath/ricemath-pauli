@@ -5,8 +5,12 @@ import "math/bits"
 // Letter encodes I=(0,0), X=(1,0), Y=(1,1), Z=(0,1); dimensionless, no errors.
 type Letter int
 
-// LetterI, LetterX, LetterY and LetterZ encode the dimensionless I, X, Y, Z pairs; no errors.
-const LetterI, LetterX, LetterY, LetterZ Letter = 0, 1, 2, 3
+const (
+	LetterI Letter = iota // LetterI is I=(0,0), dimensionless; no errors.
+	LetterX               // LetterX is X=(1,0), dimensionless; no errors.
+	LetterY               // LetterY is Y=(1,1), dimensionless; no errors.
+	LetterZ               // LetterZ is Z=(0,1), dimensionless; no errors.
+)
 
 // String returns I, X, Y or Z; dimensionless, invalid values return "?".
 func (l Letter) String() string { return string("IXYZ?"[min(uint(l), 4)]) }

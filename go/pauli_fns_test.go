@@ -84,7 +84,7 @@ func TestPauliGroupLaws(t *testing.T) {
 func constructionError(n int, x, z []uint64) error { _, err := NewPauli(n, PhaseOne, x, z); return err }
 
 func TestPauliConstructionAndLetter(t *testing.T) {
-	check(t, reflect.DeepEqual(constructionError(0, nil, nil), &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}) && reflect.DeepEqual(constructionError(16385, nil, nil), &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}), "constructor checks")
+	check(t, reflect.DeepEqual([]error{constructionError(0, nil, nil), constructionError(16385, nil, nil)}, []error{&InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}, &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}}), "constructor checks")
 	check(t, reflect.DeepEqual(constructionError(65, []uint64{0}, nil), &SizeMismatchError{"x", 2, 1}) && reflect.DeepEqual(constructionError(1, []uint64{0}, nil), &SizeMismatchError{"z", 1, 0}), "constructor checks")
 	check(t, reflect.DeepEqual(constructionError(1, []uint64{2}, []uint64{0}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}) && reflect.DeepEqual(constructionError(1, []uint64{0}, []uint64{2}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}), "constructor checks")
 	check(t, constructionError(16384, make([]uint64, 256), make([]uint64, 256)) == nil && constructionError(1, []uint64{1}, []uint64{0}) == nil, "valid construction")
@@ -101,7 +101,7 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 	check(t, errors.Is(err, ErrInvalidInput) && errors.Is(p.SetLetter(3, LetterX), ErrInvalidInput), "range")
 	a, out := parsePauli("+XX"), parsePauli("+III")
 	check(t, errors.Is(Product(&a, &a, &out), ErrSizeMismatch), "out size")
-	check(t, Words(0) == 0 && Words(1) == 1 && Words(128) == 2 && lastMask(1) == 1 && lastMask(64) == ^uint64(0) && lastMask(65) == 1 && paddingClear([]uint64{^uint64(0), 1}, 65) && !paddingClear([]uint64{0, 2}, 65), "masks/words")
+	check(t, [6]uint64{uint64(Words(0)), uint64(Words(1)), uint64(Words(128)), lastMask(1), lastMask(64), lastMask(65)} == [6]uint64{0, 1, 2, 1, ^uint64(0), 1} && paddingClear([]uint64{^uint64(0), 1}, 65) && !paddingClear([]uint64{0, 2}, 65), "masks/words")
 	gates := readFixture(t, "gates.tsv")
 	row := replayRow{gates, gates.Rows[0]}
 	check(t, all(row) && gateNamed(strings.Fields(row.get("gate"))[0])(row) && len(parseCircuit(t, "H 0;CX 0 1")) == 2 && len(parseCircuit(t, "-")) == 0 && tableauText([]Pauli[[]uint64]{p, p}) == pauliText(p)+","+pauliText(p), "replay helpers")
