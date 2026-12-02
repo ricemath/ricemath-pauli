@@ -4,12 +4,19 @@ use ricemath_pauli::{Error, Pauli, Phase, Tableau, conjugate, inverse};
 
 fn pauli(s: &str) -> Pauli<Vec<u64>> {
     let cut = s.find(['I', 'X', 'Y', 'Z']).unwrap();
-    let k = ["+", "+i", "-", "-i"].iter().position(|v| *v == &s[..cut]).unwrap();
+    let k = ["+", "+i", "-", "-i"]
+        .iter()
+        .position(|v| *v == &s[..cut])
+        .unwrap();
     let n = s.len() - cut;
     let (mut x, mut z) = (vec![0; n.div_ceil(64)], vec![0; n.div_ceil(64)]);
     for (q, c) in s[cut..].chars().enumerate() {
-        if matches!(c, 'X' | 'Y') { x[q / 64] |= 1 << (q % 64); }
-        if matches!(c, 'Z' | 'Y') { z[q / 64] |= 1 << (q % 64); }
+        if matches!(c, 'X' | 'Y') {
+            x[q / 64] |= 1 << (q % 64);
+        }
+        if matches!(c, 'Z' | 'Y') {
+            z[q / 64] |= 1 << (q % 64);
+        }
     }
     Pauli::new(n, Phase::from_exponent(k as u32), x, z).unwrap()
 }
@@ -24,7 +31,9 @@ fn tableau(s: &str, n: usize) -> Tableau<Vec<u64>> {
         let start = 2 * w * r;
         bits[start..start + w].copy_from_slice(p.x());
         bits[start + w..start + 2 * w].copy_from_slice(p.z());
-        if p.phase() == Phase::MINUS_ONE { signs[r / 64] |= 1 << (r % 64); }
+        if p.phase() == Phase::MINUS_ONE {
+            signs[r / 64] |= 1 << (r % 64);
+        }
     }
     Tableau::new(n, bits, signs).unwrap()
 }
@@ -40,9 +49,14 @@ fn generated_rows_match_and_errors_preserve_output() {
         let before = out.clone();
         let mut work = vec![0; 2 * n.div_ceil(64)];
         if f[4] == "ERROR" {
-            assert_eq!(conjugate_inverse(&t, &p, &mut out, &mut work), Err(Error::SizeMismatch {
-                name: "p", expected: n, found: p.n()
-            }));
+            assert_eq!(
+                conjugate_inverse(&t, &p, &mut out, &mut work),
+                Err(Error::SizeMismatch {
+                    name: "p",
+                    expected: n,
+                    found: p.n()
+                })
+            );
             assert_eq!(out, before);
             continue;
         }
@@ -71,7 +85,12 @@ fn short_work_preserves_output() {
     let p = pauli("+X");
     let mut out = pauli("-Z");
     let before = out.clone();
-    assert_eq!(conjugate_inverse(&t, &p, &mut out, &mut [0]),
-               Err(Error::BufferTooSmall { needed: 2, found: 1 }));
+    assert_eq!(
+        conjugate_inverse(&t, &p, &mut out, &mut [0]),
+        Err(Error::BufferTooSmall {
+            needed: 2,
+            found: 1
+        })
+    );
     assert_eq!(out, before);
 }
