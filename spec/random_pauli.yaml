@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: random_pauli
+module: random
+status: implemented
+row: PAULI-RANDOM-PAULI-STRING
+functions: [random_pauli, random_pauli_nonidentity]
+signatures: |
+  pub fn random_pauli<S: AsRef<[u64]> + AsMut<[u64]>, R: FnMut() -> u64>(out: &mut Pauli<S>, rng: &mut R) -> Result<(), Error>
+  pub fn random_pauli_nonidentity<S: AsRef<[u64]> + AsMut<[u64]>, R: FnMut() -> u64>(out: &mut Pauli<S>, rng: &mut R) -> Result<(), Error>
+summary: "uniform random Hermitian Pauli strings from caller words"
+fixture: ../data/random_pauli.tsv random_pauli
+formula: "draw independent x and z words with padding cleared, then choose the real sign from bit 0 of the next word; nonidentity retries identity letters"
+range_note: "n 1 to MAX_QUBITS; InvalidInput rng after 1000 identity letter draws for the nonidentity function (out is then the identity)"
+citations:
+  - source: "The Pauli group and its symplectic representation over GF(2); no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "decode fixture bit integers as Pauli letters and compare exact text"
+    test: tests/random_pauli.rs
+  - route: S
+    what: "decode each x/z bit pair independently as a letter and compare with route O"
+    test: tests/random_pauli.rs
+  - route: P
+    what: "chi-squared counts for 8000 one-qubit and 32000 two-qubit samples are below the 0.999 quantiles; all phases are real"
+    test: tests/random_pauli.rs
+types: [qubits]
