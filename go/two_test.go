@@ -41,6 +41,9 @@ func TestApplyCxApplyCzApplySwapApplyCyApplyIswapApplyIswapDagApplySqrtXxApplySq
 			} else {
 				err = pairFuncs[r.get("function")](&tab, mustInt(r.get("a")), mustInt(r.get("b")))
 			}
+			if err == nil && file == "../data/sqrt_pp.tsv" {
+				checkSqrtReference(t, r)
+			}
 			if err != nil {
 				var e *InvalidInputError
 				if !errors.As(err, &e) || e.Name != "gate" || textTableau(tab) != r.get("tableau") {
@@ -51,7 +54,7 @@ func TestApplyCxApplyCzApplySwapApplyCyApplyIswapApplyIswapDagApplySqrtXxApplySq
 		}))
 	}
 	t.Logf("tableaux exact circuits: %+v", replay(t.Errorf, "tableaux.tsv", func(r replayRow) bool {
-		return strings.Contains(r.get("route"), "S") && r.get("symplectic") == "true" && mustInt(r.get("n")) >= 2 && strings.Contains(r.get("circuit"), "CX")
+		return strings.Contains(r.get("route"), "S") && r.get("symplectic") == "true" && mustInt(r.get("n")) >= 2 && strings.ContainsAny(r.get("circuit"), "CW")
 	}, "tableau", func(r replayRow) (string, error) {
 		tab := identityTableau(mustInt(r.get("n")))
 		for _, g := range strings.Split(r.get("circuit"), ";") {
@@ -150,6 +153,22 @@ func TestApplyCyEqualsHeaderListsAndIdentities(t *testing.T) {
 			continue
 		}
 		start := r.get("tableau")
+		for _, p := range [][2]int{{0, 1}, {1, 0}} {
+			a, b := p[0], p[1]
+			if pairAfter(pairAfter(start, "apply_iswap", a, b), "apply_iswap_dag", a, b) != start {
+				t.Fatal("iswap inverse")
+			}
+			if pairAfter(pairAfter(start, "apply_cy", a, b), "apply_cy", a, b) != start {
+				t.Fatal("CY square")
+			}
+			tab := parsedTableau(start)
+			must(true, ApplySDag(&tab, b))
+			must(true, ApplyCx(&tab, a, b))
+			must(true, ApplyS(&tab, b))
+			if pairAfter(start, "apply_cy", a, b) != textTableau(tab) {
+				t.Fatal("CY decomposition")
+			}
+		}
 		for _, name := range []string{"apply_cy", "apply_iswap", "apply_iswap_dag"} {
 			prefix := "# equal: " + name + " "
 			var list string
@@ -199,5 +218,25 @@ func TestApplyCxInvalidGatesLeaveTableauUnchanged(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func checkSqrtReference(t *testing.T, r replayRow) {
+	name, start := r.get("function"), r.get("tableau")
+	a, b := mustInt(r.get("a")), mustInt(r.get("b"))
+	inverse := name + "_dag"
+	if strings.HasSuffix(name, "_dag") {
+		inverse = strings.TrimSuffix(name, "_dag")
+	}
+	out := pairAfter(start, name, a, b)
+	if out != pairAfter(start, name, b, a) || pairAfter(out, inverse, a, b) != start {
+		t.Fatal("reference symmetry/inverse", name)
+	}
+	tab := parsedTableau(start)
+	axis := strings.ToUpper(strings.TrimPrefix(name, "apply_sqrt_")[:1])
+	must(true, singleFuncs[axis](&tab, a))
+	must(true, singleFuncs[axis](&tab, b))
+	if pairAfter(out, name, a, b) != textTableau(tab) {
+		t.Fatal("reference square", name)
 	}
 }

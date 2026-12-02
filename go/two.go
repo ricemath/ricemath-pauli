@@ -92,7 +92,7 @@ func sqrtXxPair(xa, za, xb, zb uint64) (uint64, uint64, uint64, uint64, uint64) 
 	return na, za, nb, zb, (phase >> 1) & 1
 }
 
-// ApplySqrtXxDag conjugates by U^-1 for U=((1+i)I+(1-i)XX)/2, then X on both qubits.
+// ApplySqrtXxDag conjugates by U^-1, U=((1+i)I+(1-i)XX)/2, using U then X on both qubits.
 // a,b count qubits; InvalidInputError named gate checks indices then inequality before mutation.
 func ApplySqrtXxDag[T ~[]uint64](t *Tableau[T], a, b int) error {
 	if err := ApplySqrtXx(t, a, b); err != nil {
@@ -130,7 +130,7 @@ func ApplySqrtYy[T ~[]uint64](t *Tableau[T], a, b int) error {
 	return sqrtBasis(t, a, b, ApplySDag[T], ApplyS[T])
 }
 
-// ApplySqrtYyDag conjugates by U^-1 for U=((1+i)I+(1-i)YY)/2, then Y on both qubits.
+// ApplySqrtYyDag conjugates by U^-1, U=((1+i)I+(1-i)YY)/2, using U then Y on both qubits.
 // a,b count qubits; InvalidInputError named gate checks indices then inequality before mutation.
 func ApplySqrtYyDag[T ~[]uint64](t *Tableau[T], a, b int) error {
 	if err := ApplySqrtYy(t, a, b); err != nil {
@@ -148,7 +148,7 @@ func ApplySqrtZz[T ~[]uint64](t *Tableau[T], a, b int) error {
 	return sqrtBasis(t, a, b, ApplyH[T], ApplyH[T])
 }
 
-// ApplySqrtZzDag conjugates by U^-1 for U=((1+i)I+(1-i)ZZ)/2, then Z on both qubits.
+// ApplySqrtZzDag conjugates by U^-1, U=((1+i)I+(1-i)ZZ)/2, using U then Z on both qubits.
 // a,b count qubits; InvalidInputError named gate checks indices then inequality before mutation.
 func ApplySqrtZzDag[T ~[]uint64](t *Tableau[T], a, b int) error {
 	if err := ApplySqrtZz(t, a, b); err != nil {
