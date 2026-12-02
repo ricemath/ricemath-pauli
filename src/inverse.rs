@@ -39,7 +39,8 @@
 )]
 
 use crate::error::{Error, check_size};
-use crate::pauli::words;
+use crate::pauli::{Pauli, words};
+use crate::phase::Phase;
 use crate::tableau::Tableau;
 
 /// Bit `q` of the x half (`x_half`) or the z half of the bits `v` of inverse row `r`.
@@ -169,5 +170,70 @@ pub fn inverse<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
         // (4) The accumulator held the generator; the inverse row is `v`.
         write_v(t, out, r);
     }
+    Ok(())
+}
+
+/// Pulls a Pauli string back through the Clifford operation stored in `t`.
+///
+/// # Usage
+///
+/// Computes `C^dagger P C` without constructing the inverse tableau. `work` must contain
+/// `2 * words(t.n())` words for the conjugated intermediate Pauli.
+///
+/// # Errors
+///
+/// Returns [`Error::SizeMismatch`] for a size mismatch, or [`Error::BufferTooSmall`] for short
+/// scratch storage. The output remains unchanged on error.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::{Pauli, Phase, Tableau};
+/// use ricemath_pauli::inverse::conjugate_inverse;
+/// let (mut bits, mut signs) = ([0u64; 4], [0u64; 1]);
+/// let t = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+/// let p = Pauli::new(1, Phase::I, [1u64], [0u64]).unwrap();
+/// let mut out = Pauli::identity(1, [0u64], [0u64]).unwrap();
+/// conjugate_inverse(&t, &p, &mut out, &mut [0u64; 2]).unwrap();
+/// assert_eq!(out, p);
+/// ```
+///
+/// # See also
+///
+/// [`crate::conjugate`] applies the forward transform; [`inverse`] builds inverse tableau.
+pub fn conjugate_inverse<A, B, S>(
+    t: &Tableau<A>,
+    p: &Pauli<B>,
+    out: &mut Pauli<S>,
+    work: &mut [u64],
+) -> Result<(), Error>
+where
+    A: AsRef<[u64]>,
+    B: AsRef<[u64]>,
+    S: AsRef<[u64]> + AsMut<[u64]>,
+{
+    check_size("p", t.n(), p.n())?;
+    check_size("out", t.n(), out.n())?;
+    let w = words(t.n());
+    if work.len() < 2 * w {
+        return Err(Error::BufferTooSmall { needed: 2 * w, found: work.len() });
+    }
+    let mut exponent = p.phase().exponent();
+    let (x, z) = out.words_mut();
+    x.fill(0);
+    z.fill(0);
+    for j in 0..t.n() {
+        let xr = t.row(j)?;
+        let zr = t.row(t.n() + j)?;
+        let xb = crate::pauli::symplectic_inner_product(p, &zr)?;
+        let zb = crate::pauli::symplectic_inner_product(p, &xr)?;
+        x[j / 64] |= u64::from(xb) << (j % 64);
+        z[j / 64] |= u64::from(zb) << (j % 64);
+    }
+    out.set_phase(Phase::ONE);
+    let (rx, rz) = work.split_at_mut(w);
+    let phase = crate::compose::conjugate_words(t, out, rx, rz);
+    exponent = (u32::from(exponent) + 4 - u32::from(phase.exponent())) % 4;
+    out.set_phase(Phase::from_exponent(u32::from(exponent)));
     Ok(())
 }
