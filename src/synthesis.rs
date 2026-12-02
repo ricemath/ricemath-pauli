@@ -278,8 +278,7 @@ pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
 /// `3 n`, the buffer bound for [`pauli_to_z_circuit`] on `n` qubits.
 ///
 /// # Usage
-/// Size a gate buffer for any nonidentity Hermitian Pauli on `n` qubits.
-/// The tighter bound for a specific string is three times its weight.
+/// Size the gate buffer for `n` qubits.
 /// # Errors
 /// [`Error::InvalidInput`] (name `"n"`) outside `1..=crate::MAX_QUBITS`.
 /// # Examples
@@ -296,18 +295,14 @@ pub fn pauli_to_z_bound(n: usize) -> Result<usize, Error> {
 
 /// Write a Clifford circuit mapping `p` to positive Z on its lowest support qubit.
 ///
-/// Returns `(gate_count, target)`. In ascending support order, X becomes Z by H,
-/// and Y by SDag then H. CX from each other support qubit into the target clears
-/// its Z. Finally X on the target clears a negative sign. This uses at most
-/// `2 w + (w - 1) + 1 = 3 w` gates for weight `w`.
+/// Returns `(gate_count, target)`. Map X by H and Y by `SDag` then H, in support
+/// order. CX into target clears other Z; X clears the sign. At most `3 weight` gates.
 /// # Usage
 /// Apply `gates[..gate_count]` in time order to conjugate `p` to positive Z.
-/// Only that prefix is written; the input Pauli is unchanged.
 /// # Errors
 /// Checks phase, identity, then capacity, before writing anything.
 /// [`Error::InvalidInput`] (name `"p"`) for phases `+i`, `-i`, or identity.
 /// [`Error::BufferTooSmall`] for fewer than three times the weight entries,
-/// even when the actual circuit would fit.
 /// # Examples
 /// ```
 /// use ricemath_pauli::{Gate, Pauli, Phase};

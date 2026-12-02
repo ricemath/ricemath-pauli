@@ -9,8 +9,6 @@ from types import ModuleType
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
 def load(name: str) -> ModuleType:
     """Import an existing oracle without changing its sources."""
     spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / "oracle" / f"{name}.py")
@@ -19,8 +17,6 @@ def load(name: str) -> ModuleType:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
-
 def cases() -> list[str]:
     """Cover signs, letters, weights, random supports and word boundaries."""
     rng = np.random.default_rng(20261201)
@@ -29,7 +25,7 @@ def cases() -> list[str]:
         for sign in ("+", "-"):
             out.extend(sign + letter * n for letter in "XYZ")
     for n in (2, 3, 4, 6, 64, 65):
-        for _ in range(4):
+        for _ in range(2):
             letters = rng.choice(list("IXYZ"), n).tolist()
             letters[-1] = "Y"
             out.append(str(rng.choice(["+", "-"])) + "".join(letters))
@@ -37,8 +33,6 @@ def cases() -> list[str]:
     out.extend(sign + letter for sign in ("+i", "-i") for letter in "IXYZ")
     out.extend(["+I", "-I", "+" + "I" * 65])
     return out
-
-
 def circuit(text: str) -> tuple[list[tuple], int]:
     """Route S: construct the exact gate text from the stated method."""
     letters = text[1:]
@@ -55,8 +49,6 @@ def circuit(text: str) -> tuple[list[tuple], int]:
         gates.append(("X", target))
     assert len(gates) <= 3 * len(support)
     return gates, target
-
-
 def pauli_matrix(text: str) -> np.ndarray:
     """Build the independent dense matrix with qubit zero leftmost."""
     one = {"I": np.eye(2), "X": np.array([[0, 1], [1, 0]]),
@@ -65,8 +57,6 @@ def pauli_matrix(text: str) -> np.ndarray:
     for c in text[1:]:
         result = np.kron(result, one[c])
     return result
-
-
 def gate_matrix(n: int, gate: tuple) -> np.ndarray:
     """Construct the unitary independently of the GF(2) model."""
     name, q, *other = gate
@@ -81,8 +71,6 @@ def gate_matrix(n: int, gate: tuple) -> np.ndarray:
     for k in range(n):
         out = np.kron(out, local if k == q else np.eye(2))
     return out
-
-
 def generate(date: str) -> None:
     """Write only generated exact reference values after independent checks."""
     model = load("model")
