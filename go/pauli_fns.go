@@ -33,12 +33,7 @@ type Pauli[T ~[]uint64] struct {
 // Words returns ceil(n/64) in words for a nonnegative bit count; no errors.
 func Words(n int) int { return n/64 + min(n%64, 1) }
 
-func lastMask(n int) uint64 {
-	if n%64 == 0 {
-		return ^uint64(0)
-	}
-	return (uint64(1) << uint(n%64)) - 1
-}
+func lastMask(n int) uint64 { return ^uint64(0) >> uint((64-n%64)%64) }
 func paddingClear(w []uint64, n int) bool { return len(w) == 0 || w[len(w)-1] & ^lastMask(n) == 0 }
 func pauliSizes(n, x, z int) error {
 	if err := checkQubits(n); err != nil {
