@@ -6,3 +6,4 @@ Keep changes within the packet file set plus this required progress record.
 Added tests first; focused test fails because propagation functions do not exist. Generator caught an H letter-map typo, now corrected; independent routes agree.
 Both feature modes pass; implementing row-limit cleanup and strict Python lint before the complete gate.
 Strict Clippy and both focused runs pass. Gate running; compact references cover each local letter and phase, while generation checks all 159 valid candidates.
+Gate has passed standard-mode tests, rustdoc examples, fixture checks and validation-report comparison; no_std checks continue. Protected paths match the original base.
