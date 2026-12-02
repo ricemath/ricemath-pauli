@@ -20,12 +20,8 @@ func tableauTextShape(s string) (int, error) {
 		if len(letters) == 0 {
 			return 0, &ParseError{Position: offset + start, Reason: "empty row"}
 		}
-		for q := 0; q < len(letters); q++ {
-			switch letters[q] {
-			case 'I', 'X', 'Y', 'Z':
-			default:
-				return 0, &ParseError{Position: offset + start + q, Reason: "expected an I, X, Y or Z letter"}
-			}
+		if q := strings.IndexFunc(letters, func(c rune) bool { return !strings.ContainsRune("IXYZ", c) }); q >= 0 {
+			return 0, &ParseError{Position: offset + start + q, Reason: "expected an I, X, Y or Z letter"}
 		}
 		if rows == 0 {
 			n = len(letters)
