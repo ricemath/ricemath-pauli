@@ -24,13 +24,9 @@ fn circuit(s: &str) -> Vec<Gate> {
 }
 fn pauli(s: &str) -> Pauli<Vec<u64>> {
     let cut = s.find(['I', 'X', 'Y', 'Z']).unwrap();
-    let phase = match &s[..cut] {
-        "+" => Phase::ONE,
-        "+i" => Phase::I,
-        "-" => Phase::MINUS_ONE,
-        "-i" => Phase::MINUS_I,
-        _ => panic!("bad phase"),
-    };
+    let signs = ["+", "+i", "-", "-i"];
+    let k = signs.iter().position(|v| *v == &s[..cut]).unwrap();
+    let phase = Phase::from_exponent(u32::try_from(k).unwrap());
     let n = s.len() - cut;
     let (mut x, mut z) = (vec![0; n.div_ceil(64)], vec![0; n.div_ceil(64)]);
     for (q, c) in s[cut..].chars().enumerate() {
@@ -50,9 +46,8 @@ fn generated_rows_match_and_errors_preserve_storage() {
         let gates = circuit(f[2]);
         for shift in 0..4 {
             let mut p = pauli(f[3]);
-            p.set_phase(Phase::from_exponent(
-                u32::from(p.phase().exponent()) + shift,
-            ));
+            let k = u32::from(p.phase().exponent()) + shift;
+            p.set_phase(Phase::from_exponent(k));
             let before = p.clone();
             let result = match f[0] {
                 "propagate_pauli" => propagate_pauli(&gates, &mut p),
@@ -65,9 +60,8 @@ fn generated_rows_match_and_errors_preserve_storage() {
             } else {
                 result.unwrap();
                 let mut expected = pauli(f[4]);
-                expected.set_phase(Phase::from_exponent(
-                    u32::from(expected.phase().exponent()) + shift,
-                ));
+                let k = u32::from(expected.phase().exponent()) + shift;
+                expected.set_phase(Phase::from_exponent(k));
                 assert_eq!(p, expected, "{line}");
             }
         }
