@@ -3,8 +3,14 @@
 use ricemath_pauli::{Error, Tableau, single, two};
 
 const DATA: &str = include_str!("data/sqrt_pp.tsv");
-const NAMES: [&str; 6] = ["apply_sqrt_xx", "apply_sqrt_xx_dag", "apply_sqrt_yy",
-    "apply_sqrt_yy_dag", "apply_sqrt_zz", "apply_sqrt_zz_dag"];
+const NAMES: [&str; 6] = [
+    "apply_sqrt_xx",
+    "apply_sqrt_xx_dag",
+    "apply_sqrt_yy",
+    "apply_sqrt_yy_dag",
+    "apply_sqrt_zz",
+    "apply_sqrt_zz_dag",
+];
 
 /// Test storage of a tableau, read from its text by this file.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -74,9 +80,12 @@ fn tableau_text(t: &Tableau<&mut [u64]>) -> String {
 
 fn apply(i: usize, t: &mut Tableau<&mut [u64]>, a: usize, b: usize) -> Result<(), Error> {
     match i {
-        0 => two::apply_sqrt_xx(t, a, b), 1 => two::apply_sqrt_xx_dag(t, a, b),
-        2 => two::apply_sqrt_yy(t, a, b), 3 => two::apply_sqrt_yy_dag(t, a, b),
-        4 => two::apply_sqrt_zz(t, a, b), 5 => two::apply_sqrt_zz_dag(t, a, b),
+        0 => two::apply_sqrt_xx(t, a, b),
+        1 => two::apply_sqrt_xx_dag(t, a, b),
+        2 => two::apply_sqrt_yy(t, a, b),
+        3 => two::apply_sqrt_yy_dag(t, a, b),
+        4 => two::apply_sqrt_zz(t, a, b),
+        5 => two::apply_sqrt_zz_dag(t, a, b),
         _ => unreachable!(),
     }
 }
@@ -118,7 +127,8 @@ fn reference_rows_and_group_laws() {
                 0 => single::apply_x(&mut expected.view_mut(), q),
                 1 => single::apply_y(&mut expected.view_mut(), q),
                 _ => single::apply_z(&mut expected.view_mut(), q),
-            }.unwrap();
+            }
+            .unwrap();
         }
         assert_eq!(t, expected, "square");
     }
