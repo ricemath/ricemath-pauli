@@ -4,7 +4,9 @@ import importlib.util
 import platform
 from functools import reduce
 from pathlib import Path
+
 import numpy as np
+
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("model", ROOT / "tools/oracle/model.py")
 assert SPEC is not None
@@ -96,7 +98,7 @@ def main() -> None:
             gates += [("CX", 0, n - 1), ("S", n - 1), ("SWAP", 0, n - 1)]
             p = M.parse_pauli("+i" + "".join(rng.choice(list("IXYZ"), n)))[1:]
             cases.append((n, gates, p))
-    cases.append((1, [], (3, 1, 1)))
+    cases.extend([(1, [], (3, 1, 1)), (1, [], (1, 0, 1))])
     rows = []
     for index, (n, gates, p) in enumerate(cases):
         back = index % 2 != 0

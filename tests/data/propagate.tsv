@@ -1,41 +1,41 @@
 # generator: tools/oracle/gen_propagate.py version 1; Python 3.14.4; numpy 2.5.5; S: exact letters (no sympy); date 2026-12-01; exact
 function	n	circuit	pauli	o	route
 propagate_pauli	1	H 0	+I	+I	MOS
-propagate_pauli_back	1	H 0	+X	+Z	MOS
-propagate_pauli	1	H 0	+Z	+X	MOS
-propagate_pauli_back	1	H 0	+Y	-Y	MOS
+propagate_pauli_back	1	H 0	+iX	+iZ	MOS
+propagate_pauli	1	H 0	-Z	-X	MOS
+propagate_pauli_back	1	H 0	-iY	+iY	MOS
 propagate_pauli	1	S 0	+I	+I	MOS
-propagate_pauli_back	1	S 0	+X	-Y	MOS
-propagate_pauli	1	S 0	+Z	+Z	MOS
-propagate_pauli_back	1	S 0	+Y	+X	MOS
+propagate_pauli_back	1	S 0	+iX	-iY	MOS
+propagate_pauli	1	S 0	-Z	-Z	MOS
+propagate_pauli_back	1	S 0	-iY	-iX	MOS
 propagate_pauli	1	SDG 0	+I	+I	MOS
-propagate_pauli_back	1	SDG 0	+X	+Y	MOS
-propagate_pauli	1	SDG 0	+Z	+Z	MOS
-propagate_pauli_back	1	SDG 0	+Y	-X	MOS
+propagate_pauli_back	1	SDG 0	+iX	+iY	MOS
+propagate_pauli	1	SDG 0	-Z	-Z	MOS
+propagate_pauli_back	1	SDG 0	-iY	+iX	MOS
 propagate_pauli	1	X 0	+I	+I	MOS
-propagate_pauli_back	1	X 0	+X	+X	MOS
-propagate_pauli	1	X 0	+Z	-Z	MOS
-propagate_pauli_back	1	X 0	+Y	-Y	MOS
+propagate_pauli_back	1	X 0	+iX	+iX	MOS
+propagate_pauli	1	X 0	-Z	+Z	MOS
+propagate_pauli_back	1	X 0	-iY	+iY	MOS
 propagate_pauli	1	Y 0	+I	+I	MOS
-propagate_pauli_back	1	Y 0	+X	-X	MOS
-propagate_pauli	1	Y 0	+Z	-Z	MOS
-propagate_pauli_back	1	Y 0	+Y	+Y	MOS
+propagate_pauli_back	1	Y 0	+iX	-iX	MOS
+propagate_pauli	1	Y 0	-Z	+Z	MOS
+propagate_pauli_back	1	Y 0	-iY	-iY	MOS
 propagate_pauli	1	Z 0	+I	+I	MOS
-propagate_pauli_back	1	Z 0	+X	-X	MOS
-propagate_pauli	1	Z 0	+Z	+Z	MOS
-propagate_pauli_back	1	Z 0	+Y	-Y	MOS
+propagate_pauli_back	1	Z 0	+iX	-iX	MOS
+propagate_pauli	1	Z 0	-Z	-Z	MOS
+propagate_pauli_back	1	Z 0	-iY	+iY	MOS
 propagate_pauli	2	CX 0 1	+II	+II	MOS
-propagate_pauli_back	2	CX 0 1	+iXI	+iXX	MOS
-propagate_pauli	2	CX 0 1	-IX	-IX	MOS
-propagate_pauli_back	2	CX 0 1	-iXX	-iXI	MOS
+propagate_pauli_back	2	CX 0 1	+iYI	+iYX	MOS
+propagate_pauli	2	CX 0 1	-IY	-ZY	MOS
+propagate_pauli_back	2	CX 0 1	-iYY	+iXZ	MOS
 propagate_pauli	2	CZ 0 1	+II	+II	MOS
-propagate_pauli_back	2	CZ 0 1	+iXI	+iXZ	MOS
-propagate_pauli	2	CZ 0 1	-IX	-ZX	MOS
-propagate_pauli_back	2	CZ 0 1	-iXX	-iYY	MOS
+propagate_pauli_back	2	CZ 0 1	+iYI	+iYZ	MOS
+propagate_pauli	2	CZ 0 1	-IY	-ZY	MOS
+propagate_pauli_back	2	CZ 0 1	-iYY	-iXX	MOS
 propagate_pauli	2	SWAP 0 1	+II	+II	MOS
-propagate_pauli_back	2	SWAP 0 1	+iXI	+iIX	MOS
-propagate_pauli	2	SWAP 0 1	-IX	-XI	MOS
-propagate_pauli_back	2	SWAP 0 1	-iXX	-iXX	MOS
+propagate_pauli_back	2	SWAP 0 1	+iYI	+iIY	MOS
+propagate_pauli	2	SWAP 0 1	-IY	-YI	MOS
+propagate_pauli_back	2	SWAP 0 1	-iYY	-iYY	MOS
 propagate_pauli	2	H 1;X 0;SDG 1;Y 0;X 0;SWAP 0 1;S 0;SWAP 1 0;X 1;CZ 0 1;Z 0;CX 1 0;CX 0 1;S 1;SWAP 0 1	+iXI	+iXY	MOS
 propagate_pauli_back	2	S 0;SDG 0;CX 1 0;S 0;SWAP 1 0;SWAP 0 1;Y 0;S 0;Y 0;CZ 1 0;CZ 0 1;H 1;CX 0 1;S 1;SWAP 0 1	+iXY	+iIX	MOS
 propagate_pauli	3	S 1;SWAP 2 0;SWAP 0 1;Y 2;SWAP 2 0;Y 2;S 0;SDG 0;SWAP 1 0;CZ 1 0;Z 1;X 0;CX 0 2;S 2;SWAP 0 2	+iIII	+iIII	MOS
@@ -51,6 +51,7 @@ propagate_pauli_back	64	H 32;CZ 59 55;S 41;X 55;SDG 56;SDG 31;S 41;CZ 44 38;CZ 2
 propagate_pauli	65	Z 37;SWAP 12 30;X 32;H 16;Y 41;CZ 22 0;CZ 33 1;SWAP 42 59;S 38;Y 9;CZ 59 49;SDG 47;CX 0 64;S 64;SWAP 0 64	+iIZZIZXYXXZZXYIZXZIXYXIZZIYIIYYIYYZXXXZYYXYYIZXYYYYXYIIZIZXZIXXXIZ	-iZZZIZXYXXZZXIIZXXIXYXIZZIYIIYYYYYZXXXZXYXYIIZXYXYXXYIIZIZXZXXXXIZ	MS
 propagate_pauli_back	65	Y 2;SWAP 63 48;Y 57;CZ 7 16;SWAP 60 32;SDG 54;S 55;H 12;SWAP 1 38;SDG 18;S 51;H 12;CX 0 64;S 64;SWAP 0 64	+iYXIXXXXIXIIXYIYZIYYYZXYXZYYZIXYIZIXIIYYIZXYXIZZIIXIYXXXXIXIIYYZZY	-iYYIXXXXIXIIXYIYZIYXYZXYXZYYZIXYIYIXIIYXIZXYXIZZIZXIXXXYYIXIIZYZII	MS
 propagate_pauli	1	-	-iY	-iY	MOS
+propagate_pauli_back	1	-	+iZ	+iZ	MOS
 propagate_pauli	2	S 0;H 2	+iYZ	ERROR	P
 propagate_pauli	2	S 0;CX 0 0	+iYZ	ERROR	P
 propagate_pauli	2	S 0;CZ 0 2	+iYZ	ERROR	P

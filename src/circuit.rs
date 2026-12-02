@@ -212,8 +212,7 @@ pub fn cancel_inverse_pairs(n: usize, gates: &mut [Gate]) -> Result<usize, Error
 /// Returns [`Error::InvalidInput`] for an invalid gate. All checks precede mutation.
 /// # Examples
 /// ```
-/// use ricemath_pauli::{Gate, Pauli, Phase};
-/// use ricemath_pauli::circuit::propagate_pauli;
+/// use ricemath_pauli::{Gate, Pauli, Phase, circuit::propagate_pauli};
 /// let mut p = Pauli::new(1, Phase::ONE, [1], [0]).unwrap();
 /// propagate_pauli(&[Gate::H(0)], &mut p).unwrap();
 /// assert_eq!(p.z(), &[1]);
@@ -232,7 +231,6 @@ pub fn propagate_pauli<S: AsRef<[u64]> + AsMut<[u64]>>(
     }
     Ok(())
 }
-
 /// Conjugates one Pauli as `C^dagger p C`, without a tableau.
 /// # Usage
 /// Applies inverse gates in reverse order in O(gates) time, without allocation.
@@ -254,7 +252,6 @@ pub fn propagate_pauli_back<S: AsRef<[u64]> + AsMut<[u64]>>(
     }
     Ok(())
 }
-
 /// Applies the D6 column rule to a checked gate.
 fn propagate_one<S: AsRef<[u64]> + AsMut<[u64]>>(
     gate: Gate,
