@@ -35,7 +35,12 @@ fn reference_rows_and_route_p() {
         let n: usize = n.parse().unwrap();
         routes.push_str(route);
         if *function == "pauli_to_z_bound" {
-            check_bound(n, output);
+            let result = pauli_to_z_bound(n);
+            if *output == "ERROR" {
+                assert!(matches!(result, Err(Error::InvalidInput { name: "n", .. })));
+            } else {
+                assert_eq!(result.unwrap().to_string(), *output);
+            }
             continue;
         }
         assert_eq!(*function, "pauli_to_z_circuit");
@@ -87,11 +92,3 @@ fn reference_rows_and_route_p() {
     assert!(['O', 'S', 'M'].iter().all(|&r| routes.contains(r)));
 }
 
-fn check_bound(n: usize, output: &str) {
-    let result = pauli_to_z_bound(n);
-    if output == "ERROR" {
-        assert!(matches!(result, Err(Error::InvalidInput { name: "n", .. })));
-    } else {
-        assert_eq!(result.unwrap().to_string(), output);
-    }
-}

@@ -49,33 +49,13 @@ def circuit(text: str) -> tuple[list[tuple], int]:
         gates.append(("X", target))
     assert len(gates) <= 3 * len(support)
     return gates, target
-def pauli_matrix(text: str) -> np.ndarray:
-    """Build the independent dense matrix with qubit zero leftmost."""
-    one = {"I": np.eye(2), "X": np.array([[0, 1], [1, 0]]),
-           "Y": np.array([[0, -1j], [1j, 0]]), "Z": np.diag([1, -1])}
-    result = np.array([[1 if text[0] == "+" else -1]])
-    for c in text[1:]:
-        result = np.kron(result, one[c])
-    return result
-def gate_matrix(n: int, gate: tuple) -> np.ndarray:
-    """Construct the unitary independently of the GF(2) model."""
-    name, q, *other = gate
-    if name == "CX":
-        out = np.zeros((1 << n, 1 << n))
-        for i in range(1 << n):
-            out[i ^ (((i >> (n - 1 - q)) & 1) << (n - 1 - other[0])), i] = 1
-        return out
-    local = {"H": np.array([[1, 1], [1, -1]]) / np.sqrt(2),
-             "SDG": np.diag([1, -1j]), "X": np.array([[0, 1], [1, 0]])}[name]
-    out = np.eye(1)
-    for k in range(n):
-        out = np.kron(out, local if k == q else np.eye(2))
-    return out
 def generate(date: str) -> None:
     """Write only generated exact reference values after independent checks."""
     model = load("model")
+    dense = load("dense")
     rows = [(f"# generator gen_pauli_to_z.py version 1; Python {platform.python_version()}; "
-            f"numpy {np.__version__}; sympy not used (route S is method text); date {date}; exact"),
+            f"numpy {np.__version__}; sympy {dense.sympy.__version__} "
+            f"(route S is method text); date {date}; exact"),
             "function\tn\tpauli\to\troute"]
     for text in cases():
         n, phase, x, z = model.parse_pauli(text)
@@ -87,11 +67,9 @@ def generate(date: str) -> None:
             output, route = f"{model.circuit_text(gates)}|{target}", "SM"
             if n <= 4:
                 want = "+" + "I" * target + "Z" + "I" * (n - target - 1)
-                matrix = pauli_matrix(text)
-                for gate in gates:
-                    u = gate_matrix(n, gate)
-                    matrix = u @ matrix @ u.conj().T
-                assert np.allclose(matrix, pauli_matrix(want), rtol=0, atol=1e-12)
+                u = dense.circuit_unitary(n, gates)
+                matrix = u @ dense.pauli_matrix(text) @ u.conj().T
+                assert np.allclose(matrix, dense.pauli_matrix(want), rtol=0, atol=1e-12)
                 route += "O"
         rows.append(f"pauli_to_z_circuit\t{n}\t{text}\t{output}\t{route}")
     for n in (0, 1, 2, 64, 65, 16384, 16385):
