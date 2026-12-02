@@ -17,7 +17,6 @@ type replayRow struct {
 
 func (r replayRow) get(column string) string {
 	i := r.table.Col(column)
-
 	return r.cells[i]
 }
 
