@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: reversed_text
+module: text
+status: implemented
+row: PAULI-REVERSED-ORDER-PAULI-LABELS
+functions: [parse_pauli_reversed, write_pauli_reversed]
+signatures: |
+  pub fn parse_pauli_reversed<'a>(s: &str, x: &'a mut [u64], z: &'a mut [u64]) -> Result<Pauli<&'a mut [u64]>, Error>
+  pub fn write_pauli_reversed<S: AsRef<[u64]>, W: core::fmt::Write>(p: &Pauli<S>, w: &mut W) -> core::fmt::Result
+summary: "the text form of a Pauli string with qubit zero as the last letter"
+fixture: ../data/reversed_text.tsv parse_pauli_reversed
+formula: "write: canonical phase sign and letters from qubit n-1 to zero; parse accepts optional phase then IXYZ in that order"
+range_note: "n 1 to MAX_QUBITS; Parse with byte position, then InvalidInput for excess length, then BufferTooSmall; errors do not modify buffers"
+citations:
+  - source: "The Pauli group and its symplectic representation; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "GF(2) model text in reversed qubit order"
+    test: tests/reversed_text.rs
+  - route: S
+    what: "letter-by-letter mapping from x and z bits"
+    test: tests/reversed_text.rs
+  - route: P
+    what: "writer/parser round trips and equivalence with parse_pauli"
+    test: tests/reversed_text.rs
+types: [qubits]

@@ -19,8 +19,9 @@ fn fixture_rows_and_round_trips() {
             let mut written = String::new();
             write_pauli_reversed(&p, &mut written).unwrap();
             assert_eq!(written, fields[3], "{input}");
-            let conventional = format!("{}{}", &input[..input.len().saturating_sub(fields[2].chars().count())],
-                input.chars().skip_while(|c| !matches!(c, 'I'|'X'|'Y'|'Z')).collect::<String>().chars().rev().collect::<String>());
+            let prefix = if fields[3].starts_with("+i") { "+i" } else if fields[3].starts_with("-i") { "-i" } else if fields[3].starts_with('+') || fields[3].starts_with('-') { &fields[3][..1] } else { "" };
+            let body = &fields[3][prefix.len()..];
+            let conventional = format!("{prefix}{}", body.chars().rev().collect::<String>());
             let mut a = vec![0u64; 257]; let mut b = vec![0u64; 257];
             let q = parse_pauli(&conventional, &mut a, &mut b).unwrap();
             assert_eq!((p.x(), p.z(), p.phase()), (q.x(), q.z(), q.phase()));
