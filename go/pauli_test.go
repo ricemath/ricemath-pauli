@@ -146,6 +146,9 @@ func TestFloatFields(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestFloatLists(t *testing.T) {
 	values, err := fixture.Floats("1.25;inf;-inf;nan", ";")
 	if err != nil || len(values) != 4 || values[0] != 1.25 || !math.IsInf(values[1], 1) || !math.IsInf(values[2], -1) || !math.IsNaN(values[3]) {
 		t.Fatalf("list: %v, %v", values, err)
