@@ -83,10 +83,7 @@ func NewTableau[T ~[]uint64](n int, b, s T) (Tableau[T], error) {
 	if err := tableauStorage(n, b, s, true); err != nil {
 		return Tableau[T]{}, err
 	}
-	ok, err := IsSymplectic(n, b)
-	if err != nil {
-		return Tableau[T]{}, err
-	}
+	ok, _ := IsSymplectic(n, b) // Storage has already passed the same checks.
 	if !ok {
 		return Tableau[T]{}, &NotSymplecticError{}
 	}
@@ -128,10 +125,7 @@ func (t Tableau[T]) Row(r int) (Pauli[[]uint64], error) {
 		return Pauli[[]uint64]{}, err
 	}
 	x, z := t.rowWords(r)
-	phase := PhaseOne
-	if t.sign(r) {
-		phase = PhaseMinusOne
-	}
+	phase := PhaseFromExponent(uint32((t.signs[r/64]>>uint(r%64))&1) * 2)
 	return NewPauli(t.n, phase, x, z)
 }
 
@@ -152,10 +146,8 @@ func (t *Tableau[T]) setSign(r int, minus bool) {
 func (t *Tableau[T]) reset() {
 	clear(t.bits)
 	clear(t.signs)
-	for j := 0; j < t.n; j++ {
-		x, _ := t.rowWords(j)
-		_, z := t.rowWords(t.n + j)
-		x[j/64] = 1 << uint(j%64)
-		z[j/64] = 1 << uint(j%64)
+	for r := 0; r < 2*t.n; r++ {
+		q, w := r%t.n, Words(t.n)
+		t.bits[2*w*r+(r/t.n)*w+q/64] = 1 << uint(q%64)
 	}
 }

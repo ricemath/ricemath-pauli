@@ -23,26 +23,12 @@ func Compose[A, B, S ~[]uint64](first *Tableau[A], second *Tableau[B], out *Tabl
 		return err
 	}
 	for r := 0; r < 2*first.n; r++ {
-		p, err := first.Row(r)
-		if err != nil {
-			return err
-		}
+		p, _ := first.Row(r) // The loop index is within the validated tableau.
 		x, z := out.rowWords(r)
 		phase := conjugateWords(second, &p, x, z)
 		out.setSign(r, phase == PhaseMinusOne)
 	}
 	return nil
-}
-
-func mulWordsAssign(x, z, bx, bz []uint64) uint32 {
-	g := 0
-	for i, ax := range x {
-		az := z[i]
-		nx, nz := ax^bx[i], az^bz[i]
-		g += bits.OnesCount64(ax&az) + bits.OnesCount64(bx[i]&bz[i]) + 2*bits.OnesCount64(az&bx[i]) - bits.OnesCount64(nx&nz)
-		x[i], z[i] = nx, nz
-	}
-	return uint32((g%4 + 4) % 4)
 }
 
 func conjugateWords[A, B ~[]uint64](t *Tableau[A], p *Pauli[B], x, z []uint64) Phase {
@@ -52,18 +38,15 @@ func conjugateWords[A, B ~[]uint64](t *Tableau[A], p *Pauli[B], x, z []uint64) P
 	for i, px := range p.x {
 		overlap += bits.OnesCount64(px & p.z[i])
 	}
-	phase := p.phase.add(uint32(overlap))
+	acc := Pauli[[]uint64]{t.n, p.phase.add(uint32(overlap)), x, z}
 	for q := 0; q < t.n; q++ {
 		for half, source := range [][]uint64{p.x, p.z} {
 			if (source[q/64]>>uint(q%64))&1 != 0 {
 				r := half*t.n + q
-				rx, rz := t.rowWords(r)
-				phase = phase.add(mulWordsAssign(x, z, rx, rz))
-				if t.sign(r) {
-					phase = phase.add(2)
-				}
+				row, _ := t.Row(r) // Valid index; Product reads each word before overwriting it.
+				_ = Product(&acc, &row, &acc)
 			}
 		}
 	}
-	return phase
+	return acc.phase
 }
