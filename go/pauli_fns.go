@@ -44,9 +44,7 @@ func NewPauli[T ~[]uint64](n int, phase Phase, x, z T) (Pauli[T], error) {
 }
 
 // PauliIdentity clears words to +I^n (qubits), checking n then x/z lengths; InvalidInputError or SizeMismatchError.
-//
-//nolint:revive // The required public API matches the task specification.
-func PauliIdentity[T ~[]uint64](n int, x, z T) (Pauli[T], error) {
+func PauliIdentity[T ~[]uint64](n int, x, z T) (Pauli[T], error) { //nolint:revive // The public API matches the task specification.
 	if err := pauliSizes(n, len(x), len(z)); err != nil {
 		return Pauli[T]{}, err
 	}

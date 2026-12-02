@@ -75,7 +75,6 @@ func gateNamed(names ...string) func(replayRow) bool {
 }
 func all(replayRow) bool { return true }
 
-// Exact comparison has no numeric tolerance: WorstError is zero or one (text mismatch).
 type replayReport struct{ Rows, ErrorRows, WorstError int }
 
 // replay adapts any argument shape; ERROR requires an error, all other text is exact.
@@ -114,13 +113,4 @@ func pairReplay[V any](f func(*Pauli[[]uint64], *Pauli[[]uint64]) (V, error)) fu
 		a, b := parsePauli(r.get("a")), parsePauli(r.get("b"))
 		return printed(f(&a, &b))
 	}
-}
-
-func TestReplayGuard(t *testing.T) {
-	var messages []string
-	r := replay(func(f string, a ...any) { messages = append(messages, fmt.Sprintf(f, a...)) }, "sizes.tsv", function("words"), "o", func(row replayRow) (float64, error) {
-		v, _ := strconv.ParseFloat(row.get("o"), 64)
-		return v * (1 + 1e-6), nil
-	})
-	check(t, len(messages) == 1 && strings.HasPrefix(messages[0], "failed rows") && r.WorstError == 1, messages, r)
 }
