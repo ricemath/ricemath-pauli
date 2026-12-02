@@ -69,8 +69,8 @@ func TestPhaseFixtureReplay(t *testing.T) {
 			ax, az := phaseBits(a[j])
 			bx, bz := phaseBits(b[j])
 			// D4: Y=iXZ and ZX=-XZ determine the local product phase.
-			d := ax*az + bx*bz + 2*az*bx - (ax^bx)*(az^bz)
-			got = got.add(d + 4)
+			d := ax*az + bx*bz + 2*az*bx + 4 - (ax^bx)*(az^bz)
+			got = got.add(d)
 		}
 		if got != want {
 			t.Fatalf("product row %d: phase %d, want %d", i, got, want)
