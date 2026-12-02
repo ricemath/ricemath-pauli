@@ -75,6 +75,9 @@ func TestGateChecksAndInverse(t *testing.T) {
 		{NewH(-1), 3, "the qubit index must be less than the number of qubits"},
 		{NewS(0), 0, "the qubit index must be less than the number of qubits"},
 		{NewX(16384), 16385, ""},
+		{NewCX(0, -1), 3, "the qubit index must be less than the number of qubits"},
+		{NewSwap(0, 0), 3, "the two qubits of a two-qubit gate must differ"},
+		{Gate{Kind: GateKind(255)}, 3, "unknown gate kind"},
 	}
 	for _, tc := range cases {
 		err := tc.gate.Check(tc.n)
@@ -93,7 +96,7 @@ func TestGateChecksAndInverse(t *testing.T) {
 		t.Fatal("inverse")
 	}
 	for i, g := range []Gate{NewH(2), NewS(2), NewSDag(2), NewX(2), NewY(2), NewZ(2), NewCX(2, 1), NewCZ(2, 1), NewSwap(2, 1)} {
-		if g.Kind != GateKind(i) || g.A != 2 {
+		if g.Kind != GateKind(i) || g.A != 2 || (i >= 6 && g.B != 1) {
 			t.Fatalf("constructor %d: %+v", i, g)
 		}
 	}
