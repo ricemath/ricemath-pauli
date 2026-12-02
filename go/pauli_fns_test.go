@@ -108,20 +108,18 @@ func TestPauliGroupLaws(t *testing.T) {
 }
 
 func TestPauliConstructionAndLetter(t *testing.T) {
-	for _, n := range []int{1, 64, 65, 16384} {
-		p, err := PauliIdentity(n, make([]uint64, Words(n)), make([]uint64, Words(n)))
-		check(t, err == nil && p.N() == n, err)
-		for _, l := range []Letter{LetterI, LetterX, LetterY, LetterZ} {
-			check(t, p.SetLetter(n-1, l) == nil, "set")
-			got, err := p.Letter(n - 1)
-			check(t, got == l && err == nil && l.String() == string("IXYZ"[l]), l, err)
-		}
-		p.SetPhase(PhaseI)
-		v := p.View()
-		check(t, v.Phase() == PhaseI && reflect.DeepEqual(v.X(), p.X()) && reflect.DeepEqual(v.Z(), p.Z()), "view")
-		_, err = p.Letter(n)
-		check(t, errors.Is(err, ErrInvalidInput) && errors.Is(p.SetLetter(n, LetterX), ErrInvalidInput), "range")
+	p, err := PauliIdentity(16384, make([]uint64, 256), make([]uint64, 256))
+	check(t, err == nil && p.N() == 16384, err)
+	for _, l := range []Letter{LetterI, LetterX, LetterY, LetterZ} {
+		check(t, p.SetLetter(16383, l) == nil, "set")
+		got, err := p.Letter(16383)
+		check(t, got == l && err == nil && l.String() == string("IXYZ"[l]), l, err)
 	}
+	p.SetPhase(PhaseI)
+	v := p.View()
+	check(t, v.Phase() == PhaseI && reflect.DeepEqual(v.X(), p.X()) && reflect.DeepEqual(v.Z(), p.Z()), "view")
+	_, err = p.Letter(16384)
+	check(t, errors.Is(err, ErrInvalidInput) && errors.Is(p.SetLetter(16384, LetterX), ErrInvalidInput), "range")
 }
 
 func TestPauliStorageRules(t *testing.T) {

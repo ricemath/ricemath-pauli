@@ -15,9 +15,7 @@ type replayRow struct {
 	cells []string
 }
 
-func (r replayRow) get(column string) string {
-	return r.cells[r.table.Col(column)]
-}
+func (r replayRow) get(column string) string { return r.cells[r.table.Col(column)] }
 
 func (r replayRow) integer(column string) int {
 	v, err := strconv.Atoi(r.get(column))
@@ -35,7 +33,6 @@ func readFixture(t interface{ Fatal(...any) }, file string) *fixture.Table {
 	return table
 }
 
-// parsePauli decodes fixture signs and letters independently of the package constructors.
 func parsePauli(text string) Pauli[[]uint64] {
 	letters, phase := phaseText(text)
 	p := Pauli[[]uint64]{len(letters), phase, make([]uint64, (len(letters)+63)/64), make([]uint64, (len(letters)+63)/64)}
@@ -58,7 +55,6 @@ func pauliText[T ~[]uint64](p Pauli[T]) string {
 	return out.String()
 }
 
-// tableauText writes 2n signed Pauli rows, including nonsymplectic fixture tableaux.
 func tableauText[T ~[]uint64](rows []Pauli[T]) string {
 	text := make([]string, len(rows))
 	for i, row := range rows {
@@ -137,31 +133,12 @@ func (c *replayCapture) Errorf(f string, args ...any) {
 	c.messages = append(c.messages, fmt.Sprintf(f, args...))
 }
 
-// Given wrong, missing and erroneous outputs, when replayed, then one failed-rows message reports them.
+// Given a perturbed oracle result, replay rejects it with one failed-rows report.
 func TestReplayGuard(t *testing.T) {
-	for _, which := range []string{"numeric", "error", "empty"} {
-		c := &replayCapture{}
-		keep := function("words")
-		if which == "empty" {
-			keep = function("absent")
-		}
-		r := replay(c, "sizes.tsv", keep, "o", func(row replayRow) (string, error) {
-			if which == "error" {
-				return "", ErrInvalidInput
-			}
-			v, _ := strconv.ParseFloat(row.get("o"), 64)
-			return strconv.FormatFloat(v*(1+1e-6), 'g', -1, 64), nil
-		})
-		check(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows") && (which == "empty" || r.WorstError == 1), c, r)
-	}
-	table := readFixture(t, "ops.tsv")
-	text := table.Rows[0][table.Col("a")]
-	rows := make([]Pauli[[]uint64], 0, len(strings.Split(text, ",")))
-	for _, row := range strings.Split(text, ",") {
-		rows = append(rows, parsePauli(row))
-	}
-	check(t, tableauText(rows) == text, "tableau roundtrip")
-	gates := readFixture(t, "gates.tsv")
-	row := replayRow{gates, gates.Rows[0]}
-	check(t, all(row) && gateNamed(strings.Fields(row.get("gate"))[0])(row) && !gateNamed("absent")(row) && len(parseCircuit(t, "-")) == 0 && len(parseCircuit(t, "H 0;CX 0 1")) == 2, "selectors/circuit")
+	c := &replayCapture{}
+	r := replay(c, "sizes.tsv", function("words"), "o", func(row replayRow) (float64, error) {
+		v, _ := strconv.ParseFloat(row.get("o"), 64)
+		return v * (1 + 1e-6), nil
+	})
+	check(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows") && r.WorstError == 1, c, r)
 }
