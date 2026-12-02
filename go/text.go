@@ -20,6 +20,7 @@ func pauliPrefix(s string) (Phase, int) {
 	}
 	return phase, start
 }
+
 func textLetter(b byte) (uint64, uint64, bool) {
 	switch b {
 	case 'I':
@@ -33,6 +34,7 @@ func textLetter(b byte) (uint64, uint64, bool) {
 	}
 	return 0, 0, false
 }
+
 func parseDense(s string, x, z []uint64, reversed bool) (Pauli[[]uint64], error) {
 	phase, start := pauliPrefix(s)
 	zero := Pauli[[]uint64]{}
@@ -148,6 +150,7 @@ func ParsePauliSparse(s string, n int, x, z []uint64) (Pauli[[]uint64], error) {
 	}
 	return NewPauli(n, phase, x, z)
 }
+
 func pauliWrite(w io.Writer, s string) error {
 	n, err := io.WriteString(w, s)
 	if err == nil && n != len(s) {
@@ -155,6 +158,7 @@ func pauliWrite(w io.Writer, s string) error {
 	}
 	return err
 }
+
 func writeDense[T ~[]uint64](p *Pauli[T], w io.Writer, reversed bool) error {
 	signs := [4]string{"+", "+i", "-", "-i"}
 	if reversed {
