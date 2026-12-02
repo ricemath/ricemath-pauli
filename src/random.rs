@@ -1,7 +1,9 @@
-//! A uniform random Clifford tableau.
+//! Uniform random Clifford tableaux and random Hermitian Pauli strings.
 //!
 //! [`random_clifford`] draws one tableau of `out.n()` qubits from the caller's words
 //! (design point D10 of `PLAN.md`). Spec: `spec/random_clifford.yaml`.
+//! [`random_pauli`] and [`random_pauli_nonidentity`] draw uniform Hermitian Pauli strings.
+//! Spec: `spec/random_pauli.yaml`.
 //!
 //! Signature:
 //!
@@ -45,7 +47,7 @@
 )]
 
 use crate::error::Error;
-use crate::pauli::{last_mask, symplectic_words, words};
+use crate::pauli::{Pauli, last_mask, symplectic_words, words};
 use crate::tableau::Tableau;
 
 /// Draws used for one row before the source is rejected.
@@ -105,6 +107,119 @@ where
     let sign_mask = last_mask(2 * n);
     let (_, signs) = out.storage_mut();
     write_masked(signs, sign_mask, rng);
+    Ok(())
+}
+
+/// Draws a uniform Hermitian Pauli string into caller-provided storage.
+///
+/// # Usage
+///
+/// Fill an existing Pauli string of `1..=crate::MAX_QUBITS` qubits from a caller's source
+/// of independent uniform 64-bit words. Existing letters and phase are replaced. The source
+/// provides `words(n)` words for x, then `words(n)` for z, then one word for the sign. Bits at
+/// or above `n` are discarded. Uniform words give a uniform string among `2 * 4^n` Hermitian
+/// strings; biased words need not. Cost: O(words(n)) plus three word groups of draws.
+///
+/// # Errors
+///
+/// No error is returned for a valid `Pauli`, since this sampler has no rejection loop.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::random::random_pauli;
+/// use ricemath_pauli::{Pauli, Phase};
+/// let mut x = [0u64; 1];
+/// let mut z = [0u64; 1];
+/// let mut p = Pauli::identity(1, &mut x[..], &mut z[..]).unwrap();
+/// let mut words = [1u64, 1, 1].into_iter();
+/// random_pauli(&mut p, &mut || words.next().unwrap()).unwrap();
+/// assert_eq!((p.x(), p.z(), p.phase()), (&[1][..], &[1][..], Phase::MINUS_ONE));
+/// ```
+///
+/// # See also
+///
+/// [`random_pauli_nonidentity`] samples from the nonidentity strings;
+/// [`random_clifford`] samples a Clifford tableau.
+pub fn random_pauli<S, R>(out: &mut Pauli<S>, rng: &mut R) -> Result<(), Error>
+where
+    S: AsRef<[u64]> + AsMut<[u64]>,
+    R: FnMut() -> u64,
+{
+    let mask = last_mask(out.n());
+    let (x, z) = out.words_mut();
+    write_masked(x, mask, rng);
+    write_masked(z, mask, rng);
+    out.set_phase(if rng() & 1 == 1 {
+        crate::phase::Phase::MINUS_ONE
+    } else {
+        crate::phase::Phase::ONE
+    });
+    Ok(())
+}
+
+/// Draws a uniform nonidentity Hermitian Pauli string into caller-provided storage.
+///
+/// # Usage
+///
+/// Fill an existing Pauli string from a caller's source of independent uniform 64-bit
+/// words. It rejects identity letter draws and accepts one of the `2 * (4^n - 1)` nonidentity
+/// strings uniformly. Each attempt uses x words followed by z words; the sign word follows
+/// the accepted letters. Bits at or above `n` are discarded. Cost: O(words(n)) per attempt.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with `name: "rng"` after 1000 all-identity letter draws. On
+/// failure, `out` is the identity string with phase +1.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::random::random_pauli_nonidentity;
+/// use ricemath_pauli::{Pauli, Phase};
+/// let mut x = [0u64; 1];
+/// let mut z = [0u64; 1];
+/// let mut p = Pauli::identity(1, &mut x[..], &mut z[..]).unwrap();
+/// let mut words = [1u64, 0, 0].into_iter();
+/// random_pauli_nonidentity(&mut p, &mut || words.next().unwrap()).unwrap();
+/// assert_eq!((p.x(), p.z(), p.phase()), (&[1][..], &[0][..], Phase::ONE));
+/// ```
+///
+/// # See also
+///
+/// [`random_pauli`] also samples the identity string;
+/// [`random_clifford`] samples a Clifford tableau.
+pub fn random_pauli_nonidentity<S, R>(out: &mut Pauli<S>, rng: &mut R) -> Result<(), Error>
+where
+    S: AsRef<[u64]> + AsMut<[u64]>,
+    R: FnMut() -> u64,
+{
+    let mask = last_mask(out.n());
+    let mut accepted = false;
+    for _ in 0..ROW_DRAW_LIMIT {
+        let (x, z) = out.words_mut();
+        write_masked(x, mask, rng);
+        write_masked(z, mask, rng);
+        if x.iter().any(|&word| word != 0) || z.iter().any(|&word| word != 0) {
+            accepted = true;
+            break;
+        }
+    }
+    if !accepted {
+        let (x, z) = out.words_mut();
+        x.fill(0);
+        z.fill(0);
+        out.set_phase(crate::phase::Phase::ONE);
+        return Err(Error::InvalidInput {
+            name: "rng",
+            reason: "1000 draws gave only identity letters",
+        });
+    }
+    out.set_phase(if rng() & 1 == 1 {
+        crate::phase::Phase::MINUS_ONE
+    } else {
+        crate::phase::Phase::ONE
+    });
     Ok(())
 }
 
