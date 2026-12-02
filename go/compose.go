@@ -37,7 +37,7 @@ func conjugateWords[A, B ~[]uint64](t *Tableau[A], p *Pauli[B], x, z []uint64) P
 	clear(z)
 	acc := Pauli[[]uint64]{t.n, p.phase, x, z}
 	for i, px := range p.x {
-		acc.phase = acc.phase.add(uint32(bits.OnesCount64(px & p.z[i])))
+		acc.phase = acc.phase.add(uint32(bits.OnesCount64(px&p.z[i]) & 3))
 	}
 	for q := 0; q < t.n; q++ {
 		for half, source := range [][]uint64{p.x, p.z} {
