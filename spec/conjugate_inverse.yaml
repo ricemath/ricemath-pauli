@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: conjugate_inverse
+module: inverse
+status: implemented
+row: PAULI-CONJUGATE-BY-INVERSE-TABLEAU
+functions: [conjugate_inverse]
+signatures: |
+  pub fn conjugate_inverse<A, B, S>(t: &Tableau<A>, p: &Pauli<B>, out: &mut Pauli<S>, work: &mut [u64]) -> Result<(), Error>
+summary: "the inverse conjugation of a Pauli string without building an inverse tableau"
+fixture: ../tests/data/conjugate_inverse.tsv conjugate_inverse
+formula: "x_j = <P, row(n+j)>; z_j = <P, row(j)>; phase is phase(P) - phase(conjugate(t,Q)) modulo four"
+range_note: "SizeMismatch for p or out; BufferTooSmall for scratch; output unchanged on errors"
+citations:
+  - source: "The Pauli group and symplectic representation; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "numpy dense U-dagger P U for small seeded circuits"
+    test: tests/conjugate_inverse.rs
+  - route: S
+    what: "independent model inverse followed by conjugation"
+    test: tests/conjugate_inverse.rs
+  - route: P
+    what: "round trip, inverse tableau equivalence, and output preservation on errors"
+    test: tests/conjugate_inverse.rs
+types: [qubits]
