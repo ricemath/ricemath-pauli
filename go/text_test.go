@@ -39,6 +39,10 @@ func TestParsePauliReplays(t *testing.T) {
 			case "parse_pauli_reversed":
 				p, err = ParsePauliReversed(s, x, z)
 				if err == nil {
+                    letters,phase:=phaseText(r.get("o"));body:=[]byte(letters)
+                    slices.Reverse(body)
+                    want:=[]string{"+","+i","-","-i"}[phase.Exponent()]+string(body)
+                    if pauliText(p)!=want {t.Fatal("reversed qubit order")}
 					out := writeText(&p, WritePauliReversed[[]uint64])
 					q := must(ParsePauliReversed(out, make([]uint64, 257), make([]uint64, 257)))
 					if pauliText(q) != pauliText(p) {

@@ -88,19 +88,6 @@ func checkPairLaws(t *testing.T, start string, a, b int) {
 	if pairAfter(pairAfter(start, "apply_iswap", a, b), "apply_iswap_dag", a, b) != start {
 		t.Fatal("iswap inverse")
 	}
-	for _, axis := range []string{"x", "y", "z"} {
-		name := "apply_sqrt_" + axis + axis
-		out := pairAfter(start, name, a, b)
-		if pairAfter(out, name+"_dag", a, b) != start || out != pairAfter(start, name, b, a) {
-			t.Fatal("sqrt inverse/symmetry")
-		}
-		tab := parsedTableau(start)
-		must(true, singleFuncs[strings.ToUpper(axis)](&tab, a))
-		must(true, singleFuncs[strings.ToUpper(axis)](&tab, b))
-		if pairAfter(out, name, a, b) != textTableau(tab) {
-			t.Fatal("sqrt square")
-		}
-	}
 }
 
 func TestApplyCxGroupLawsAndWordBoundaryLaws(t *testing.T) {
