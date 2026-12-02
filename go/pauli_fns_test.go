@@ -21,6 +21,11 @@ func productText(a, b Pauli[[]uint64]) (string, error) {
 	return pauliText(out), err
 }
 
+func productPauli(a, b Pauli[[]uint64]) Pauli[[]uint64] {
+	text, _ := productText(a, b)
+	return parsePauli(text)
+}
+
 func supportText(t *testing.T, a Pauli[[]uint64]) string {
 	s, indices := NewSupport(&a), []string{}
 	for q, ok := s.Next(); ok; q, ok = s.Next() {
@@ -37,36 +42,25 @@ func supportText(t *testing.T, a Pauli[[]uint64]) string {
 
 // Given oracle rows, when each function runs, then all results match exactly.
 func TestPauliReplays(t *testing.T) {
-	for _, c := range []struct {
-		file, name   string
-		rows, errors int
-	}{
-		{"paulis.tsv", "product", 666, 3},
-		{"paulis.tsv", "commutes", 666, 3},
-		{"paulis.tsv", "symplectic_inner_product", 666, 3},
-		{"paulis.tsv", "weight", 733, 0},
-		{"paulis.tsv", "support", 733, 0},
-		{"sizes.tsv", "words", 13, 0},
-	} {
-		adapters := map[string]func(replayRow) (string, error){
-			"words":   func(r replayRow) (string, error) { return fmt.Sprint(Words(r.integer("n"))), nil },
-			"weight":  func(r replayRow) (string, error) { a := parsePauli(r.get("a")); return fmt.Sprint(Weight(&a)), nil },
-			"support": func(r replayRow) (string, error) { return supportText(t, parsePauli(r.get("a"))), nil },
-			"product": func(r replayRow) (string, error) { return productText(parsePauli(r.get("a")), parsePauli(r.get("b"))) },
-			"commutes": func(r replayRow) (string, error) {
-				a, b := parsePauli(r.get("a")), parsePauli(r.get("b"))
-				v, err := Commutes(&a, &b)
-				return fmt.Sprint(v), err
-			},
-			"symplectic_inner_product": func(r replayRow) (string, error) {
-				a, b := parsePauli(r.get("a")), parsePauli(r.get("b"))
-				v, err := SymplecticInnerProduct(&a, &b)
-				return fmt.Sprint(v), err
-			},
+	adapters := map[string]func(replayRow) (string, error){
+		"words":                    func(r replayRow) (string, error) { return fmt.Sprint(Words(r.integer("n"))), nil },
+		"weight":                   func(r replayRow) (string, error) { a := parsePauli(r.get("a")); return fmt.Sprint(Weight(&a)), nil },
+		"support":                  func(r replayRow) (string, error) { return supportText(t, parsePauli(r.get("a"))), nil },
+		"product":                  func(r replayRow) (string, error) { return productText(parsePauli(r.get("a")), parsePauli(r.get("b"))) },
+		"commutes":                 pairReplay(Commutes[[]uint64, []uint64]),
+		"symplectic_inner_product": pairReplay(SymplecticInnerProduct[[]uint64, []uint64]),
+	}
+	for name, run := range adapters {
+		file, want := "paulis.tsv", replayReport{666, 3, 0}
+		switch name {
+		case "words":
+			file, want = "sizes.tsv", replayReport{13, 0, 0}
+		case "weight", "support":
+			want = replayReport{733, 0, 0}
 		}
-		r := replay(t, c.file, function(c.name), "o", adapters[c.name])
-		check(t, r == (replayReport{c.rows, c.errors, 0}), c.name, r)
-		t.Logf("%s: %+v", c.name, r)
+		r := replay(t, file, function(name), "o", run)
+		check(t, r == want, name, r)
+		t.Logf("%s: %+v", name, r)
 	}
 	check(t, len(readFixture(t, "paulis.tsv").Rows) == 3464 && len(readFixture(t, "sizes.tsv").Rows) == 43, "counts")
 }
@@ -83,19 +77,15 @@ func TestPauliGroupLaws(t *testing.T) {
 	}
 	for i, pair := range pairs {
 		a, b := pair[0], pair[1]
-		abText, _ := productText(a, b)
-		baText, _ := productText(b, a)
-		ab, ba := parsePauli(abText), parsePauli(baText)
+		ab, ba := productPauli(a, b), productPauli(b, a)
 		s, _ := SymplecticInnerProduct(&a, &b)
 		check(t, reflect.DeepEqual(ab.x, ba.x) && reflect.DeepEqual(ab.z, ba.z) && ab.phase == ba.phase.add(2*uint32(s)), "commutation", i)
-		aaText, _ := productText(a, a)
-		aa := parsePauli(aaText)
+		aa := productPauli(a, a)
 		check(t, aa.phase == a.phase.Mul(a.phase) && Weight(&aa) == 0, "square", i)
 		c := pairs[(i*7+3)%len(pairs)][1]
 		if c.n == a.n {
 			left, _ := productText(ab, c)
-			bcText, _ := productText(b, c)
-			right, _ := productText(a, parsePauli(bcText))
+			right, _ := productText(a, productPauli(b, c))
 			check(t, left == right, "associativity", i)
 		}
 	}

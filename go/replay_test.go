@@ -126,6 +126,15 @@ func replay[V any](t replayTesting, file string, keep func(replayRow) bool, expe
 	return report
 }
 
+// pairReplay adapts any binary Pauli result to the exact text replay route.
+func pairReplay[V any](f func(*Pauli[[]uint64], *Pauli[[]uint64]) (V, error)) func(replayRow) (string, error) {
+	return func(r replayRow) (string, error) {
+		a, b := parsePauli(r.get("a")), parsePauli(r.get("b"))
+		v, err := f(&a, &b)
+		return fmt.Sprint(v), err
+	}
+}
+
 type replayCapture struct{ messages []string }
 
 func (c *replayCapture) Fatal(args ...any) { panic(fmt.Sprint(args...)) }
