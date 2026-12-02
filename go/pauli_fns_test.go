@@ -52,7 +52,7 @@ func TestPauliReplays(t *testing.T) {
 		if name == "words" {
 			file = "sizes.tsv"
 		}
-		r := replay(t, file, function(name), "o", run)
+		r := replay(t.Errorf, file, function(name), "o", run)
 		check(t, r.WorstError == 0, name, r)
 		t.Logf("%s: %+v", name, r)
 	}
@@ -109,4 +109,7 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 	a, out := parsePauli("+XX"), parsePauli("+III")
 	check(t, errors.Is(Product(&a, &a, &out), ErrSizeMismatch), "out size")
 	check(t, Words(0) == 0 && Words(1) == 1 && Words(128) == 2 && lastMask(1) == 1 && lastMask(64) == ^uint64(0) && lastMask(65) == 1 && paddingClear([]uint64{^uint64(0), 1}, 65) && !paddingClear([]uint64{0, 2}, 65), "masks/words")
+	gates := readFixture(t, "gates.tsv")
+	row := replayRow{gates, gates.Rows[0]}
+	check(t, all(row) && gateNamed(strings.Fields(row.get("gate"))[0])(row) && len(parseCircuit(t, "H 0;CX 0 1")) == 2 && len(parseCircuit(t, "-")) == 0 && tableauText([]testPauli{p, p}) == pauliText(p)+","+pauliText(p), "replay helpers")
 }

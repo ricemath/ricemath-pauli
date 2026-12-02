@@ -86,8 +86,8 @@ type (
 )
 
 // replay adapts any argument shape; ERROR requires an error, all other text is exact.
-func replay[V any](t replayTesting, file string, keep func(replayRow) bool, expected string, f func(replayRow) (V, error)) replayReport {
-	table, report, failed := readFixture(t, file), replayReport{}, []string{}
+func replay[V any](fail func(string, ...any), file string, keep func(replayRow) bool, expected string, f func(replayRow) (V, error)) replayReport {
+	table, report, failed := readFixture(nil, file), replayReport{}, []string{}
 	for _, cells := range table.Rows {
 		r := replayRow{table, cells}
 		if !keep(r) {
@@ -110,7 +110,7 @@ func replay[V any](t replayTesting, file string, keep func(replayRow) bool, expe
 		failed = append(failed, "no row selected")
 	}
 	if len(failed) > 0 {
-		t.Errorf("failed rows: %s: %d of %d\n%s", file, len(failed), report.Rows, strings.Join(failed[:min(len(failed), 20)], "\n"))
+		fail("failed rows: %s: %d of %d\n%s", file, len(failed), report.Rows, strings.Join(failed[:min(len(failed), 20)], "\n"))
 	}
 	return report
 }
@@ -123,18 +123,12 @@ func pairReplay[V any](f func(*testPauli, *testPauli) (V, error)) func(replayRow
 	}
 }
 
-type replayCapture struct{ messages []string }
-
-func (c *replayCapture) Errorf(f string, a ...any) {
-	c.messages = append(c.messages, fmt.Sprintf(f, a...))
-}
-
 // Given a perturbed oracle result, replay rejects it with one failed-rows report.
 func TestReplayGuard(t *testing.T) {
-	c := &replayCapture{}
-	r := replay(c, "sizes.tsv", function("words"), "o", func(row replayRow) (float64, error) {
+	var messages []string
+	r := replay(func(f string, a ...any) { messages = append(messages, fmt.Sprintf(f, a...)) }, "sizes.tsv", function("words"), "o", func(row replayRow) (float64, error) {
 		v, _ := strconv.ParseFloat(row.get("o"), 64)
 		return v * (1 + 1e-6), nil
 	})
-	check(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows") && r.WorstError == 1, c, r)
+	check(t, len(messages) == 1 && strings.HasPrefix(messages[0], "failed rows") && r.WorstError == 1, messages, r)
 }
