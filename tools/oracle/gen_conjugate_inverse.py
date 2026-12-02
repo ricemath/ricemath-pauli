@@ -15,16 +15,36 @@ SPEC.loader.exec_module(M)
 
 def dense(n: int, gates: list, pauli: tuple, result: tuple) -> None:
     """Check U-dagger P U with NumPy matrices for up to four qubits."""
-    dense_spec = importlib.util.spec_from_file_location("dense", ROOT / "tools/oracle/dense.py")
-    assert dense_spec is not None and dense_spec.loader is not None
-    dense_module = importlib.util.module_from_spec(dense_spec)
-    dense_spec.loader.exec_module(dense_module)
-
-    u = dense_module.circuit_unitary(n, gates)
-    source = M.pauli_text(n, *pauli)
-    target = M.pauli_text(n, *result)
-    assert np.allclose(u.conj().T @ dense_module.pauli_matrix(source) @ u,
-                       dense_module.pauli_matrix(target), atol=1e-12, rtol=0)
+    one = {"I": np.eye(2), "X": np.array([[0, 1], [1, 0]]),
+           "Y": np.array([[0, -1j], [1j, 0]]), "Z": np.diag([1, -1]),
+           "H": np.array([[1, 1], [1, -1]]) / np.sqrt(2),
+           "S": np.diag([1, 1j]), "SDG": np.diag([1, -1j])}
+    def kron(parts):
+        out = np.eye(1)
+        for item in parts:
+            out = np.kron(out, item)
+        return out
+    u = np.eye(2**n, dtype=complex)
+    for name, a, *tail in gates:
+        if not tail:
+            g = kron([one[name] if q == a else one["I"] for q in range(n)])
+        else:
+            b = tail[0]
+            g = np.zeros_like(u)
+            for j in range(2**n):
+                aa, bb = 1 << (n - 1 - a), 1 << (n - 1 - b)
+                va, vb = bool(j & aa), bool(j & bb)
+                dest = j ^ (bb if name == "CX" and va else 0)
+                if name == "SWAP" and va != vb:
+                    dest ^= aa | bb
+                g[dest, j] = -1 if name == "CZ" and va and vb else 1
+        u = g @ u
+    def matrix(p):
+        k, x, z = p
+        letters = "IXZY"
+        return (1j ** k) * kron([one[letters[((x >> q) & 1) + 2 * ((z >> q) & 1)]]
+                                for q in range(n)])
+    assert np.allclose(u.conj().T @ matrix(pauli) @ u, matrix(result), atol=1e-12, rtol=0), (n, gates, pauli, result)
 
 
 def main() -> None:
@@ -45,7 +65,9 @@ def main() -> None:
             name = str(rng.choice(M.ONE_QUBIT if n == 1 else M.ONE_QUBIT + M.TWO_QUBIT))
             qs = rng.choice(n, 1 if name in M.ONE_QUBIT else 2, replace=False)
             gates.append((name, *(int(q) for q in qs)))
-        gates.extend([("CX", 0, n - 1), ("S", n - 1)])
+        if n > 1:
+            gates.append(("CX", 0, n - 1))
+        gates.append(("S", n - 1))
         letters = "".join(rng.choice(list("IXYZ"), n))
         p = M.parse_pauli("-i" + letters)[1:]
         cases.append((n, gates, p))
