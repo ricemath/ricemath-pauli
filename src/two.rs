@@ -346,7 +346,6 @@ pub fn apply_iswap_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 ) -> Result<(), Error> {
     iswap_rows(t, a, b, 1)
 }
-
 // For A = P_a P_b, commuting rows stay fixed; otherwise R -> (+/- i) R A.
 fn sqrt_pp_rows<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
