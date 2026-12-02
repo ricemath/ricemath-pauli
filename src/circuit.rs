@@ -275,8 +275,6 @@ fn propagate_one<S: AsRef<[u64]> + AsMut<[u64]>>(
     };
     p.set_letter(a, crate::Letter::from_bits(u, v))?;
     p.set_letter(b, crate::Letter::from_bits(w, t))?;
-    if flip {
-        p.set_phase(p.phase().add(2));
-    }
+    p.set_phase(p.phase().add(2 * u32::from(flip)));
     Ok(())
 }
