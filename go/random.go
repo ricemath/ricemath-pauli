@@ -3,8 +3,7 @@ package pauli
 const rowDrawLimit = 1000
 
 // RandomClifford samples uniformly from Sp(2n,2) times 4^n signs on n qubits
-// when rng supplies independent uniform uint64 words. Rows are projected into the
-// symplectic complement of earlier pairs, in X_j,Z_j order, then signs are drawn.
+// from uniform uint64 rng words: projected X_j,Z_j pairs, then signs.
 // InvalidInputError names rng after 1000 rejected draws for one row; out resets to I.
 func RandomClifford[T ~[]uint64](out *Tableau[T], rng func() uint64) error {
 	for j := 0; j < out.n; j++ {
@@ -35,13 +34,11 @@ func RandomPauliNonidentity[T ~[]uint64](out *Pauli[T], rng func() uint64) error
 	for attempt := 0; attempt < rowDrawLimit; attempt++ {
 		writeRandomMasked(out.x, lastMask(out.n), rng)
 		writeRandomMasked(out.z, lastMask(out.n), rng)
-		if !randomWordsZero(out.x) || !randomWordsZero(out.z) {
+		if Weight(out) != 0 {
 			out.phase = PhaseFromExponent(uint32(rng()&1) * 2)
 			return nil
 		}
 	}
-	clear(out.x)
-	clear(out.z)
 	out.phase = PhaseOne
 	return &InvalidInputError{Name: "rng", Reason: "1000 draws gave only identity letters"}
 }
@@ -50,18 +47,7 @@ func writeRandomMasked(dest []uint64, mask uint64, rng func() uint64) {
 	for i := range dest {
 		dest[i] = rng()
 	}
-	if len(dest) > 0 {
-		dest[len(dest)-1] &= mask
-	}
-}
-
-func randomWordsZero(words []uint64) bool {
-	for _, v := range words {
-		if v != 0 {
-			return false
-		}
-	}
-	return true
+	dest[len(dest)-1] &= mask
 }
 
 func randomRowProduct[T ~[]uint64](out *Tableau[T], a, b int) uint8 {
@@ -93,11 +79,8 @@ func drawRandomRow[T ~[]uint64](out *Tableau[T], dst, pairs int, rng func() uint
 				randomXorRow(out, dst, out.n+i)
 			}
 		}
-		if zRow {
-			if randomRowProduct(out, pairs, dst) == 1 {
-				return true
-			}
-		} else if !randomWordsZero(x) || !randomWordsZero(z) {
+		candidate := Pauli[[]uint64]{out.n, PhaseOne, x, z}
+		if (zRow && randomRowProduct(out, pairs, dst) == 1) || (!zRow && Weight(&candidate) != 0) {
 			return true
 		}
 	}
