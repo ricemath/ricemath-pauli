@@ -24,8 +24,7 @@ func Inverse[A, S ~[]uint64](t *Tableau[A], out *Tableau[S]) error {
 	if err := checkSize("out", t.n, out.n); err != nil {
 		return err
 	}
-	// Each result row supplies its inverse bits; a different result row is scratch.
-	// Regenerate all bits after the sign pass because scratch overwrites earlier rows.
+	// Each inverse row uses another output row as scratch; regenerate overwritten bits after the sign pass.
 	for r := 0; r < 2*t.n; r++ {
 		writeInverseRow(t, out, r)
 		x, z := out.rowWords(r)

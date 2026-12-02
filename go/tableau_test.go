@@ -60,7 +60,7 @@ func TestTableauSizesReplay(t *testing.T) {
 		report := replay(t.Errorf, "sizes.tsv", function(name), "o", func(r replayRow) (string, error) {
 			v, err := f(must(strconv.Atoi(r.get("n"))))
 			if r.get("o") == "ERROR" {
-				requireInvalid(t, err, "n")
+				requireError(t, err, &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"})
 			}
 			return printed(v, err)
 		})
