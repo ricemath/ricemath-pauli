@@ -18,7 +18,7 @@ fn pauli(s: &str) -> Pauli<Vec<u64>> {
             z[q / 64] |= 1 << (q % 64);
         }
     }
-    Pauli::new(n, Phase::from_exponent(k as u32), x, z).unwrap()
+    Pauli::new(n, Phase::from_exponent(u32::try_from(k).unwrap()), x, z).unwrap()
 }
 
 fn tableau(s: &str, n: usize) -> Tableau<Vec<u64>> {
