@@ -343,6 +343,9 @@ pub fn write_pauli_sparse<S: AsRef<[u64]>, W: core::fmt::Write>(
 /// The accepted prefixes and errors match [`parse_pauli`], while the letters are in reverse
 /// qubit order. Errors leave both buffers unchanged.
 ///
+/// # Usage
+/// Use caller-owned x and z buffers sized with [`words`]`(n)` for a dense external label.
+///
 /// # Errors
 /// Returns [`Error::Parse`] for an invalid label, [`Error::InvalidInput`] for too many qubits,
 /// or [`Error::BufferTooSmall`] when either output buffer is short.
@@ -353,6 +356,9 @@ pub fn write_pauli_sparse<S: AsRef<[u64]>, W: core::fmt::Write>(
 /// let p = ricemath_pauli::text::parse_pauli_reversed("iIZYX", &mut x, &mut z).unwrap();
 /// assert_eq!(p.n(), 4);
 /// ```
+///
+/// # See also
+/// [`write_pauli_reversed`] writes the same label order; [`parse_pauli`] uses qubit zero first.
 pub fn parse_pauli_reversed<'a>(
     s: &str,
     x: &'a mut [u64],
@@ -372,21 +378,32 @@ pub fn parse_pauli_reversed<'a>(
     } else if matches!(bytes.first(), Some(b'I' | b'X' | b'Y' | b'Z')) {
         (Phase::ONE, 0)
     } else {
-        return Err(Error::Parse { position: 0, reason: "a Pauli string starts with a sign or a letter I, X, Y or Z" });
+        return Err(Error::Parse {
+            position: 0,
+            reason: "a Pauli string starts with a sign or a letter I, X, Y or Z",
+        });
     };
     let letters = &bytes[start..];
     for (i, &b) in letters.iter().enumerate() {
         if letter_bits(b).is_none() {
-            return Err(Error::Parse { position: start + i, reason: "a Pauli letter is I, X, Y or Z" });
+            return Err(Error::Parse {
+                position: start + i,
+                reason: "a Pauli letter is I, X, Y or Z",
+            });
         }
     }
     if letters.is_empty() {
-        return Err(Error::Parse { position: start, reason: "a Pauli string needs at least one letter" });
+        return Err(Error::Parse {
+            position: start,
+            reason: "a Pauli string needs at least one letter",
+        });
     }
     check_qubits(letters.len())?;
     let w = words(letters.len());
     let found = x.len().min(z.len());
-    if found < w { return Err(Error::BufferTooSmall { needed: w, found }); }
+    if found < w {
+        return Err(Error::BufferTooSmall { needed: w, found });
+    }
     x[..w].fill(0);
     z[..w].fill(0);
     for (q, &b) in letters.iter().rev().enumerate() {
@@ -400,6 +417,9 @@ pub fn parse_pauli_reversed<'a>(
 
 /// Writes a Pauli label with qubit zero as the last letter.
 ///
+/// # Usage
+/// Use [`write_pauli`] when the destination format puts qubit zero first.
+///
 /// # Errors
 /// Returns an error when the formatting sink cannot accept the next character.
 ///
@@ -411,14 +431,29 @@ pub fn parse_pauli_reversed<'a>(
 /// let mut s = String::new(); write_pauli_reversed(&p, &mut s).unwrap();
 /// assert_eq!(s, "iIZYX");
 /// ```
+///
+/// # See also
+/// [`parse_pauli_reversed`] parses this format; [`write_pauli`] writes qubit zero first.
 pub fn write_pauli_reversed<S: AsRef<[u64]>, W: core::fmt::Write>(
     p: &Pauli<S>,
     w: &mut W,
 ) -> core::fmt::Result {
-    let sign = match p.phase().exponent() { 0 => "+", 1 => "i", 2 => "-", 3 => "-i", _ => return Err(core::fmt::Error) };
+    let sign = match p.phase().exponent() {
+        0 => "+",
+        1 => "i",
+        2 => "-",
+        3 => "-i",
+        _ => return Err(core::fmt::Error),
+    };
     w.write_str(sign)?;
     for q in (0..p.n()).rev() {
-        let ch = match p.letter(q) { Ok(Letter::I) => 'I', Ok(Letter::X) => 'X', Ok(Letter::Y) => 'Y', Ok(Letter::Z) => 'Z', Err(_) => return Err(core::fmt::Error) };
+        let ch = match p.letter(q) {
+            Ok(Letter::I) => 'I',
+            Ok(Letter::X) => 'X',
+            Ok(Letter::Y) => 'Y',
+            Ok(Letter::Z) => 'Z',
+            Err(_) => return Err(core::fmt::Error),
+        };
         w.write_char(ch)?;
     }
     Ok(())
