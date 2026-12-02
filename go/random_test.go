@@ -101,9 +101,13 @@ func TestRandomCliffordUniform(t *testing.T) {
 }
 
 func TestRandomCliffordLargerNSymplecticAndSameSeed(t *testing.T) {
-	for _, n := range []int{1, 2, 3, 10, 65} {
+	for _, tc := range []struct {
+		n    int
+		seed uint64
+	}{{1, 11}, {2, 22}, {3, 33}, {10, 1010}, {65, 6565}} {
+		n := tc.n
 		a, b := identityTableau(n), identityTableau(n)
-		ra, rb := splitmixWords(uint64(0x51000000+n)), splitmixWords(uint64(0x51000000+n))
+		ra, rb := splitmixWords(tc.seed), splitmixWords(tc.seed)
 		for i := 0; i < 20; i++ {
 			if err := RandomClifford(&a, ra); err != nil {
 				t.Fatal(err)
