@@ -162,3 +162,21 @@ func TestSparseErrorOrderAndPositions(t *testing.T) {
 		}
 	}
 }
+
+type shortPauliWriter struct{}
+
+func (shortPauliWriter) Write([]byte) (int, error) { return 0, nil }
+func TestPauliWritersPropagateSinkErrors(t *testing.T) {
+	p := must(denseParse("+iXYZ"))
+	reader, writer := io.Pipe()
+	must(true, reader.Close())
+	defer func() { must(true, writer.Close()) }()
+	for _, write := range []func(*Pauli[[]uint64], io.Writer) error{WritePauli[[]uint64], WritePauliSparse[[]uint64], WritePauliReversed[[]uint64]} {
+		if err := write(&p, writer); !errors.Is(err, io.ErrClosedPipe) {
+			t.Fatal(err)
+		}
+		if err := write(&p, shortPauliWriter{}); !errors.Is(err, io.ErrShortWrite) {
+			t.Fatal(err)
+		}
+	}
+}
