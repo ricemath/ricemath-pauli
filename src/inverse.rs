@@ -216,7 +216,10 @@ where
     check_size("out", t.n(), out.n())?;
     let w = words(t.n());
     if work.len() < 2 * w {
-        return Err(Error::BufferTooSmall { needed: 2 * w, found: work.len() });
+        return Err(Error::BufferTooSmall {
+            needed: 2 * w,
+            found: work.len(),
+        });
     }
     let mut exponent = p.phase().exponent();
     let (x, z) = out.words_mut();
@@ -239,12 +242,20 @@ where
 }
 
 fn conjugate_words<A: AsRef<[u64]>, B: AsRef<[u64]>>(
-    t: &Tableau<A>, p: &Pauli<B>, x: &mut [u64], z: &mut [u64],
+    t: &Tableau<A>,
+    p: &Pauli<B>,
+    x: &mut [u64],
+    z: &mut [u64],
 ) -> Phase {
     use crate::pauli::mul_words_assign;
     x.fill(0);
     z.fill(0);
-    let overlap: u32 = p.x().iter().zip(p.z()).map(|(x, z)| (x & z).count_ones()).sum();
+    let overlap: u32 = p
+        .x()
+        .iter()
+        .zip(p.z())
+        .map(|(x, z)| (x & z).count_ones())
+        .sum();
     let mut phase = p.phase().add(overlap);
     let w = words(t.n());
     for q in 0..t.n() {
@@ -253,7 +264,9 @@ fn conjugate_words<A: AsRef<[u64]>, B: AsRef<[u64]>>(
                 let start = 2 * w * row_index;
                 let row = &t.bits()[start..start + 2 * w];
                 phase = phase.add(mul_words_assign(x, z, &row[..w], &row[w..]));
-                if t.sign(row_index) { phase = phase.add(2); }
+                if t.sign(row_index) {
+                    phase = phase.add(2);
+                }
             }
         }
     }

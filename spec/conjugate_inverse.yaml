@@ -7,7 +7,7 @@ functions: [conjugate_inverse]
 signatures: |
   pub fn conjugate_inverse<A, B, S>(t: &Tableau<A>, p: &Pauli<B>, out: &mut Pauli<S>, work: &mut [u64]) -> Result<(), Error>
 summary: "the inverse conjugation of a Pauli string without building an inverse tableau"
-fixture: ../tests/data/conjugate_inverse.tsv conjugate_inverse
+fixture: ../data/conjugate_inverse.tsv conjugate_inverse
 formula: "x_j = <P, row(n+j)>; z_j = <P, row(j)>; phase is phase(P) - phase(conjugate(t,Q)) modulo four"
 range_note: "SizeMismatch for p or out; BufferTooSmall for scratch; output unchanged on errors"
 citations:
