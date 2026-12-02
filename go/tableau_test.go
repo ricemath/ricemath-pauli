@@ -147,7 +147,7 @@ func TestTableauNewChecks(t *testing.T) {
 		name string
 		size bool
 	}{
-		{[]uint64{1, 0, 0, 3}, []uint64{0}, "bits", false},
+		{[]uint64{1, 0, 0, 3}, []uint64{}, "bits", false},
 		{id.Bits(), []uint64{4}, "signs", false},
 		{id.Bits()[:3], []uint64{0}, "bits", true},
 		{id.Bits(), []uint64{0, 0}, "signs", true},
@@ -196,5 +196,12 @@ func TestTableauGroupOrdersAndEmptyCircuit(t *testing.T) {
 	}
 	if len(groups[0]) != 24 || len(groups[1]) != 11520 {
 		t.Fatal("group orders")
+	}
+}
+
+func requireSuccess(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
 	}
 }
