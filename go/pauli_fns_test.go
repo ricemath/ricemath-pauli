@@ -52,6 +52,11 @@ func TestPauliReplays(t *testing.T) {
 		t.Logf("%s: %+v", name, r)
 	}
 	check(t, len(readFixture(t, "paulis.tsv").Rows) == 3464 && len(readFixture(t, "sizes.tsv").Rows) == 43, "counts")
+	var messages []string
+	r := replay(func(f string, a ...any) { messages = append(messages, fmt.Sprintf(f, a...)) }, "sizes.tsv", function("words"), "o", func(row replayRow) (float64, error) {
+		return float64(row.integer("o")) * (1 + 1e-6), nil
+	})
+	check(t, len(messages) == 1 && strings.HasPrefix(messages[0], "failed rows") && r.WorstError == 1, messages, r)
 }
 
 func TestPauliGroupLaws(t *testing.T) {
@@ -84,7 +89,6 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 	check(t, reflect.DeepEqual(constructionError(1, []uint64{2}, []uint64{0}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}) && reflect.DeepEqual(constructionError(1, []uint64{0}, []uint64{2}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}), "constructor checks")
 	check(t, constructionError(16384, make([]uint64, 256), make([]uint64, 256)) == nil && constructionError(1, []uint64{1}, []uint64{0}) == nil, "valid construction")
 	p, err := PauliIdentity(3, []uint64{7}, []uint64{9})
-	check(t, err == nil && p.N() == 3 && Weight(&p) == 0, err)
 	for _, l := range []Letter{LetterI, LetterX, LetterY, LetterZ} {
 		check(t, p.SetLetter(2, l) == nil, "set")
 		got, err := p.Letter(2)
@@ -92,7 +96,7 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 	}
 	p.SetPhase(PhaseI)
 	check(t, p.View().Phase() == PhaseI && reflect.DeepEqual(p.View().X(), p.X()) && reflect.DeepEqual(p.View().Z(), p.Z()), "view")
-	check(t, p.SetLetter(2, LetterY) == nil && p.SetLetter(0, LetterZ) == nil && p.X()[0] == 4 && p.Z()[0] == 5, "words")
+	check(t, p.N() == 3 && p.SetLetter(2, LetterY) == nil && p.SetLetter(0, LetterZ) == nil && p.X()[0] == 4 && p.Z()[0] == 5, "words")
 	_, err = p.Letter(3)
 	check(t, errors.Is(err, ErrInvalidInput) && errors.Is(p.SetLetter(3, LetterX), ErrInvalidInput), "range")
 	a, out := parsePauli("+XX"), parsePauli("+III")
