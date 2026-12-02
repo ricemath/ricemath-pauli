@@ -239,13 +239,7 @@ pub fn propagate_pauli<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// # Errors
 /// Returns [`Error::InvalidInput`] for an invalid gate; errors leave p unchanged.
 /// # Examples
-/// ```
-/// use ricemath_pauli::{Gate, Pauli, Phase};
-/// use ricemath_pauli::circuit::propagate_pauli_back;
-/// let mut p = Pauli::new(1, Phase::ONE, [1], [0]).unwrap();
-/// propagate_pauli_back(&[Gate::S(0)], &mut p).unwrap();
-/// assert_eq!(p.phase(), Phase::MINUS_ONE);
-/// ```
+/// Undo a call to [`propagate_pauli`] with the same gate list.
 /// # See also
 /// [`propagate_pauli`], [`invert_circuit`].
 pub fn propagate_pauli_back<S: AsRef<[u64]> + AsMut<[u64]>>(

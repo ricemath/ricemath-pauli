@@ -38,30 +38,39 @@ fn pauli(s: &str) -> Pauli<Vec<u64>> {
             z[q / 64] |= 1 << (q % 64);
         }
     }
-    Pauli::new(n, Phase::from_exponent(phase as u32), x, z).unwrap()
+    Pauli::new(n, Phase::from_exponent(u32::try_from(phase).unwrap()), x, z).unwrap()
 }
 #[test]
 fn generated_rows_match_and_errors_preserve_storage() {
     for line in include_str!("data/propagate.tsv").lines().skip(2) {
         let f: Vec<_> = line.split('\t').collect();
         let gates = circuit(f[2]);
-        let mut p = pauli(f[3]);
-        assert_eq!(p.n(), f[1].parse::<usize>().unwrap());
-        let before = p.clone();
-        let result = match f[0] {
-            "propagate_pauli" => propagate_pauli(&gates, &mut p),
-            "propagate_pauli_back" => propagate_pauli_back(&gates, &mut p),
-            _ => panic!("bad function"),
-        };
-        if f[4] == "ERROR" {
-            assert_eq!(
-                result.err(),
-                gates.iter().find_map(|g| g.check(p.n()).err())
-            );
-            assert_eq!(p, before, "{line}");
-        } else {
-            result.unwrap();
-            assert_eq!(p, pauli(f[4]), "{line}");
+        for shift in 0..4 {
+            let mut p = pauli(f[3]);
+            p.set_phase(Phase::from_exponent(
+                u32::from(p.phase().exponent()) + shift,
+            ));
+            assert_eq!(p.n(), f[1].parse::<usize>().unwrap());
+            let before = p.clone();
+            let result = match f[0] {
+                "propagate_pauli" => propagate_pauli(&gates, &mut p),
+                "propagate_pauli_back" => propagate_pauli_back(&gates, &mut p),
+                _ => panic!("bad function"),
+            };
+            if f[4] == "ERROR" {
+                assert_eq!(
+                    result.err(),
+                    gates.iter().find_map(|g| g.check(p.n()).err())
+                );
+                assert_eq!(p, before, "{line}");
+            } else {
+                result.unwrap();
+                let mut expected = pauli(f[4]);
+                expected.set_phase(Phase::from_exponent(
+                    u32::from(expected.phase().exponent()) + shift,
+                ));
+                assert_eq!(p, expected, "{line}");
+            }
         }
     }
 }
