@@ -4,9 +4,7 @@ import importlib.util
 import platform
 from functools import reduce
 from pathlib import Path
-
 import numpy as np
-
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("model", ROOT / "tools/oracle/model.py")
 assert SPEC is not None
@@ -34,7 +32,7 @@ def letters(n: int, gates: list, p: tuple) -> str:
         b = tail[0]
         acc = ["I", "I"]
         for site, c in enumerate((text[a], text[b])):
-            k += c == "Y"  # Y = i X Z; multiply the transformed generators.
+            k += c == "Y"  # Y = i X Z.
             for offset, active in ((0, c in "XY"), (1, c in "ZY")):
                 if not active:
                     continue
@@ -84,8 +82,8 @@ def main() -> None:
     rng = np.random.default_rng(7619)
     cases = []
     for name in M.ONE_QUBIT + M.TWO_QUBIT:
+        n = 1 if name in M.ONE_QUBIT else 2
         for v in range(16):
-            n = 1 if name in M.ONE_QUBIT else 2
             p = (v // 4, v % 2, (v // 2) % 2) if n == 1 else (v % 4, v % 4, v // 4)
             cases.append((n, [(name, 0)] if n == 1 else [(name, 0, 1)], p))
     for n in (2, 3, 4, 5, 6, 64, 65):
@@ -109,7 +107,7 @@ def main() -> None:
         if n <= 4:
             dense(n, effective, p, out)
         function = "propagate_pauli_back" if back else "propagate_pauli"
-        if index >= 144 or index % 16 < 4:
+        if index >= 144 or index % 16 % 5 == 0:
             rows.append((function, n, M.circuit_text(gates), M.pauli_text(n, *p), expected,
                          "MOS" if n <= 4 else "MS"))
     for function in ("propagate_pauli", "propagate_pauli_back"):

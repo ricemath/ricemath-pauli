@@ -24,10 +24,13 @@ fn circuit(s: &str) -> Vec<Gate> {
 }
 fn pauli(s: &str) -> Pauli<Vec<u64>> {
     let cut = s.find(['I', 'X', 'Y', 'Z']).unwrap();
-    let phase = ["+", "+i", "-", "-i"]
-        .iter()
-        .position(|v| *v == &s[..cut])
-        .unwrap();
+    let phase = match &s[..cut] {
+        "+" => Phase::ONE,
+        "+i" => Phase::I,
+        "-" => Phase::MINUS_ONE,
+        "-i" => Phase::MINUS_I,
+        _ => panic!("bad phase"),
+    };
     let n = s.len() - cut;
     let (mut x, mut z) = (vec![0; n.div_ceil(64)], vec![0; n.div_ceil(64)]);
     for (q, c) in s[cut..].chars().enumerate() {
@@ -38,7 +41,7 @@ fn pauli(s: &str) -> Pauli<Vec<u64>> {
             z[q / 64] |= 1 << (q % 64);
         }
     }
-    Pauli::new(n, Phase::from_exponent(u32::try_from(phase).unwrap()), x, z).unwrap()
+    Pauli::new(n, phase, x, z).unwrap()
 }
 #[test]
 fn generated_rows_match_and_errors_preserve_storage() {
