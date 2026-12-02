@@ -65,24 +65,15 @@ func ParseTableau(s string, bits, signs []uint64) (Tableau[[]uint64], error) {
 	bits, signs = bits[:size], signs[:slen]
 	clear(bits)
 	clear(signs)
-	w := Words(n)
-	r := 0
-	for row := range strings.SplitSeq(s, ",") {
-		if row[0] == '-' {
-			signs[r/64] |= 1 << uint(r%64)
+	t := Tableau[[]uint64]{n, bits, signs}
+	for r, row := range strings.Split(s, ",") {
+		t.setSign(r, row[0] == '-')
+		x, z := t.rowWords(r)
+		p := Pauli[[]uint64]{n, PhaseOne, x, z}
+		for q, letter := range []byte(row[tableauRowStart(row):]) {
+			// Shape validation already checked every letter and qubit.
+			_ = p.SetLetter(q, Letter(strings.IndexByte("IXYZ", letter)))
 		}
-		letters := row[tableauRowStart(row):]
-		for q := 0; q < len(letters); q++ {
-			index := 2*w*r + q/64
-			mask := uint64(1) << uint(q%64)
-			if letters[q] == 'X' || letters[q] == 'Y' {
-				bits[index] |= mask
-			}
-			if letters[q] == 'Z' || letters[q] == 'Y' {
-				bits[index+w] |= mask
-			}
-		}
-		r++
 	}
 	return NewTableau(n, bits, signs)
 }
