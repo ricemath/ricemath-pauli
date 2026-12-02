@@ -108,11 +108,11 @@ func replay[V any](fail func(string, ...any), file string, keep func(replayRow) 
 	return report
 }
 
+func printed(v any, err error) (string, error) { return fmt.Sprint(v), err }
 func pairReplay[V any](f func(*Pauli[[]uint64], *Pauli[[]uint64]) (V, error)) func(replayRow) (string, error) {
 	return func(r replayRow) (string, error) {
 		a, b := parsePauli(r.get("a")), parsePauli(r.get("b"))
-		v, err := f(&a, &b)
-		return fmt.Sprint(v), err
+		return printed(f(&a, &b))
 	}
 }
 

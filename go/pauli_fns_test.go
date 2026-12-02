@@ -68,8 +68,7 @@ func TestPauliGroupLaws(t *testing.T) {
 		ab, ba := productPauli(a, b), productPauli(b, a)
 		s, _ := SymplecticInnerProduct(&a, &b)
 		check(t, reflect.DeepEqual(ab.x, ba.x) && reflect.DeepEqual(ab.z, ba.z) && ab.phase == ba.phase.add(2*uint32(s)), "commutation", i)
-		aa := productPauli(a, a)
-		check(t, aa.phase == a.phase.Mul(a.phase) && Weight(&aa) == 0, "square", i)
+		check(t, pauliText(productPauli(a, a)) == []string{"+", "+i", "-", "-i"}[a.phase.Mul(a.phase).Exponent()]+strings.Repeat("I", a.n), "square", i)
 		c := pairs[(i*7+3)%len(pairs)][1]
 		if c.n == a.n {
 			check(t, reflect.DeepEqual(productPauli(ab, c), productPauli(a, productPauli(b, c))), "associativity", i)
@@ -80,12 +79,9 @@ func TestPauliGroupLaws(t *testing.T) {
 func constructionError(n int, x, z []uint64) error { _, err := NewPauli(n, PhaseOne, x, z); return err }
 
 func TestPauliConstructionAndLetter(t *testing.T) {
-	check(t, reflect.DeepEqual(constructionError(0, nil, nil), &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}), "zero n")
-	check(t, reflect.DeepEqual(constructionError(16385, nil, nil), &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}), "large n")
-	check(t, reflect.DeepEqual(constructionError(65, []uint64{0}, nil), &SizeMismatchError{"x", 2, 1}), "x size")
-	check(t, reflect.DeepEqual(constructionError(1, []uint64{0}, nil), &SizeMismatchError{"z", 1, 0}), "z size")
-	check(t, reflect.DeepEqual(constructionError(1, []uint64{2}, []uint64{0}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}), "x padding")
-	check(t, reflect.DeepEqual(constructionError(1, []uint64{0}, []uint64{2}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}), "z padding")
+	check(t, reflect.DeepEqual(constructionError(0, nil, nil), &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}) && reflect.DeepEqual(constructionError(16385, nil, nil), &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}), "constructor checks")
+	check(t, reflect.DeepEqual(constructionError(65, []uint64{0}, nil), &SizeMismatchError{"x", 2, 1}) && reflect.DeepEqual(constructionError(1, []uint64{0}, nil), &SizeMismatchError{"z", 1, 0}), "constructor checks")
+	check(t, reflect.DeepEqual(constructionError(1, []uint64{2}, []uint64{0}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}) && reflect.DeepEqual(constructionError(1, []uint64{0}, []uint64{2}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}), "constructor checks")
 	check(t, constructionError(16384, make([]uint64, 256), make([]uint64, 256)) == nil && constructionError(1, []uint64{1}, []uint64{0}) == nil, "valid construction")
 	p, err := PauliIdentity(3, []uint64{7}, []uint64{9})
 	check(t, err == nil && p.N() == 3 && Weight(&p) == 0, err)
