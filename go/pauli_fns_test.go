@@ -101,7 +101,7 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 	check(t, errors.Is(err, ErrInvalidInput) && errors.Is(p.SetLetter(3, LetterX), ErrInvalidInput), "range")
 	a, out := parsePauli("+XX"), parsePauli("+III")
 	check(t, errors.Is(Product(&a, &a, &out), ErrSizeMismatch), "out size")
-	check(t, [3]int{Words(0), Words(1), Words(128)} == [3]int{0, 1, 2} && [5]bool{paddingClear([]uint64{1}, 1), paddingClear([]uint64{2}, 1), paddingClear([]uint64{^uint64(0)}, 64), paddingClear([]uint64{^uint64(0), 1}, 65), paddingClear([]uint64{0, 2}, 65)} == [5]bool{true, false, true, true, false}, "masks/words")
+	check(t, [3]int{Words(0), Words(1), Words(128)} == [3]int{0, 1, 2} && [3]uint64{lastMask(1), lastMask(64), lastMask(65)} == [3]uint64{1, ^uint64(0), 1} && paddingClear([]uint64{^uint64(0), 1}, 65) && !paddingClear([]uint64{0, 2}, 65), "masks/words")
 	gates := readFixture(t, "gates.tsv")
 	row := replayRow{gates, gates.Rows[0]}
 	check(t, all(row) && gateNamed(strings.Fields(row.get("gate"))[0])(row) && len(parseCircuit(t, "H 0;CX 0 1")) == 2 && len(parseCircuit(t, "-")) == 0 && tableauText([]Pauli[[]uint64]{p, p}) == pauliText(p)+","+pauliText(p), "replay helpers")
