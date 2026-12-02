@@ -9,3 +9,4 @@ The reduced tests exposed an overly broad text.tsv selector; restored the Pauli-
 - 2026-12-02T22:13:11Z launcher: no commit for 60 s; 442 s elapsed. Files changed so far: docs/worker-notes/demand-6e1b254e02a143dab11fdaa8daed7fc3.md, go/text.go, go/text_test.go, go/two.go, go/two_test.go.
 Focused race tests pass. The gate passed Rust checks but staticcheck could not write its default cache; rerunning with a writable cache directory.
 The four Go files now total 396 lines. Fixture replays remain; extended Rust property ports were omitted to meet the explicit 400-line correction.
+All focused fixture replays pass with the race detector. Lint flagged an int-to-uint conversion; masking the validated letter bit removes the warning without a lint exception.
