@@ -25,6 +25,7 @@ func runSingles(text string, q int, names ...string) string {
 	}
 	return textTableau(tab)
 }
+
 func TestApplyHApplySApplySDagApplyXSingleQubitGatesReplay(t *testing.T) {
 	report := replay(t.Errorf, "gates.tsv", gateNamed("H", "S", "SDG", "X", "Y", "Z"), "o", func(r replayRow) (string, error) {
 		tab := parsedTableau(r.get("tableau"))
@@ -37,6 +38,7 @@ func TestApplyHApplySApplySDagApplyXSingleQubitGatesReplay(t *testing.T) {
 		t.Fatal(report)
 	}
 }
+
 func TestApplySqrtXApplySqrtXDagApplySqrtYApplySqrtYDagRowsMatch(t *testing.T) {
 	report := replay(t.Errorf, "../data/sqrt_gates.tsv", all, "o", func(r replayRow) (string, error) {
 		tab := parsedTableau(r.get("tableau"))
@@ -54,6 +56,7 @@ func TestApplySqrtXApplySqrtXDagApplySqrtYApplySqrtYDagRowsMatch(t *testing.T) {
 		t.Fatal(report)
 	}
 }
+
 func TestSingleQubitGroupLawsAndInvalidQubits(t *testing.T) {
 	table := readFixture(t, "tableaux.tsv")
 	count := 0
@@ -91,6 +94,7 @@ func TestSingleQubitGroupLawsAndInvalidQubits(t *testing.T) {
 		t.Fatal(count)
 	}
 }
+
 func TestSqrtGateIdentitiesAndOneQubitSympyCircuitsReplay(t *testing.T) {
 	table := readFixture(t, "tableaux.tsv")
 	count := 0
@@ -101,10 +105,14 @@ func TestSqrtGateIdentitiesAndOneQubitSympyCircuitsReplay(t *testing.T) {
 		}
 		text := r.get("tableau")
 		for _, law := range []struct{ a, b []string }{
-			{[]string{"apply_sqrt_x"}, []string{"H", "S", "H"}}, {[]string{"apply_sqrt_x_dag"}, []string{"H", "SDG", "H"}},
-			{[]string{"apply_sqrt_y"}, []string{"H", "X"}}, {[]string{"apply_sqrt_y_dag"}, []string{"X", "H"}},
-			{[]string{"apply_sqrt_x", "apply_sqrt_x_dag"}, nil}, {[]string{"apply_sqrt_x_dag", "apply_sqrt_x"}, nil},
-			{[]string{"apply_sqrt_y", "apply_sqrt_y_dag"}, nil}, {[]string{"apply_sqrt_y_dag", "apply_sqrt_y"}, nil},
+			{[]string{"apply_sqrt_x"}, []string{"H", "S", "H"}},
+			{[]string{"apply_sqrt_x_dag"}, []string{"H", "SDG", "H"}},
+			{[]string{"apply_sqrt_y"}, []string{"H", "X"}},
+			{[]string{"apply_sqrt_y_dag"}, []string{"X", "H"}},
+			{[]string{"apply_sqrt_x", "apply_sqrt_x_dag"}, nil},
+			{[]string{"apply_sqrt_x_dag", "apply_sqrt_x"}, nil},
+			{[]string{"apply_sqrt_y", "apply_sqrt_y_dag"}, nil},
+			{[]string{"apply_sqrt_y_dag", "apply_sqrt_y"}, nil},
 		} {
 			if runSingles(text, 0, law.a...) != runSingles(text, 0, law.b...) {
 				t.Fatal(law)

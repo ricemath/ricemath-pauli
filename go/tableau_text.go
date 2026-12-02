@@ -11,6 +11,7 @@ func tableauRowStart(row string) int {
 	}
 	return 0
 }
+
 func tableauTextShape(s string) (int, error) {
 	n, rows, offset := 0, 0, 0
 	for row := range strings.SplitSeq(s, ",") {

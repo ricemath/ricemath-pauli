@@ -56,8 +56,19 @@ func TestTableauErrorsAndCheckOrder(t *testing.T) {
 		text string
 		pos  int
 	}{
-		{"", 0}, {"+", 1}, {",+Z", 0}, {"+X,", 3}, {"+X,,+Z", 3}, {"+X,+ZZ", 5},
-		{"+XX,+Z", 6}, {"+X, Z", 3}, {"+X,+é", 4}, {"+X", 2}, {"+iX,+Z", 1}, {"-iX,+Z", 1}, {"iX,+Z", 0},
+		{"", 0},
+		{"+", 1},
+		{",+Z", 0},
+		{"+X,", 3},
+		{"+X,,+Z", 3},
+		{"+X,+ZZ", 5},
+		{"+XX,+Z", 6},
+		{"+X, Z", 3},
+		{"+X,+é", 4},
+		{"+X", 2},
+		{"+iX,+Z", 1},
+		{"-iX,+Z", 1},
+		{"iX,+Z", 0},
 	} {
 		b, s := []uint64{7, 7, 7, 7}, []uint64{7}
 		_, err := ParseTableau(tc.text, b, s)
@@ -108,6 +119,7 @@ func (s *limitedSink) Write(p []byte) (int, error) {
 	s.remaining -= len(p)
 	return len(p), nil
 }
+
 func TestWriterPropagatesSinkErrors(t *testing.T) {
 	tab := identityTableau(1)
 	for limit := 0; limit <= 5; limit++ {
