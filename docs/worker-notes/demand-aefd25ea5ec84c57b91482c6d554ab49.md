@@ -4,3 +4,4 @@ Add failing integration tests before implementation; verify both feature modes a
 Keep changes within the packet file set plus this required progress record.
 - 2026-12-02T01:54:24Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-aefd25ea5ec84c57b91482c6d554ab49.md.
 Added tests first; focused test fails because propagation functions do not exist. Generator caught an H letter-map typo, now corrected; independent routes agree.
+Both feature modes pass; implementing row-limit cleanup and strict Python lint before the complete gate.

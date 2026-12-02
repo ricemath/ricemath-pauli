@@ -9,7 +9,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("model", ROOT / "tools/oracle/model.py")
-assert SPEC is not None and SPEC.loader is not None
+assert SPEC is not None
+assert SPEC.loader is not None
 M = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(M)
 
@@ -105,16 +106,18 @@ def main() -> None:
         effective = [(M.INVERSE_GATE[g[0]], *g[1:]) for g in reversed(gates)] if back else gates
         out = M.conjugate(n, M.run_circuit(n, effective), p)
         expected = M.pauli_text(n, *out)
-        assert letters(n, effective, p) == expected, (n, effective, p, expected, letters(n, effective, p))
+        assert letters(n, effective, p) == expected, (n, effective, p)
         if n <= 4:
             dense(n, effective, p, out)
         function = "propagate_pauli_back" if back else "propagate_pauli"
         rows.append((function, n, M.circuit_text(gates), M.pauli_text(n, *p), expected,
                      "MOS" if n <= 4 else "MS"))
     for function in ("propagate_pauli", "propagate_pauli_back"):
-        for bad in (("H", 2), ("CX", 0, 0), ("CZ", 0, 2), ("SWAP", 1, 1), ("X", 2**40)):
-            rows.append((function, 2, M.circuit_text([("S", 0), bad]), "+iYZ", "ERROR", "P"))
-    header = (f"# generator: tools/oracle/gen_propagate.py version 1; Python {platform.python_version()}; "
+        rows.extend((function, 2, M.circuit_text([("S", 0), bad]), "+iYZ", "ERROR", "P")
+                    for bad in (("H", 2), ("CX", 0, 0), ("CZ", 0, 2),
+                                ("SWAP", 1, 1), ("X", 2**40)))
+    header = ("# generator: tools/oracle/gen_propagate.py version 1; "
+              f"Python {platform.python_version()}; "
               f"numpy {np.__version__}; S: exact letters (no sympy); date {args.date}; exact\n")
     (ROOT / "tests/data/propagate.tsv").write_text(
         header + "function\tn\tcircuit\tpauli\to\troute\n" + "".join(
