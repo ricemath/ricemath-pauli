@@ -3,11 +3,6 @@ package pauli
 import "errors"
 
 func pairBit(words []uint64, q int) uint64 { return (words[q/64] >> uint(q%64)) & 1 }
-func pairSet(words []uint64, q int, v uint64) {
-	shift := uint(q % 64)
-	words[q/64] = (words[q/64] &^ (uint64(1) << shift)) | (v << shift)
-}
-
 func pairRows[T ~[]uint64](t *Tableau[T], a, b int, kind int) error {
 	if err := NewCX(a, b).Check(t.n); err != nil {
 		return err
@@ -15,10 +10,10 @@ func pairRows[T ~[]uint64](t *Tableau[T], a, b int, kind int) error {
 	for r := 0; r < 2*t.n; r++ {
 		x, z := t.rowWords(r)
 		xa, za, xb, zb, flip := pairRule(kind, pairBit(x, a), pairBit(z, a), pairBit(x, b), pairBit(z, b))
-		pairSet(x, a, xa)
-		pairSet(z, a, za)
-		pairSet(x, b, xb)
-		pairSet(z, b, zb)
+		x[a/64] ^= (pairBit(x, a) ^ xa) << uint(a%64)
+		z[a/64] ^= (pairBit(z, a) ^ za) << uint(a%64)
+		x[b/64] ^= (pairBit(x, b) ^ xb) << uint(b%64)
+		z[b/64] ^= (pairBit(z, b) ^ zb) << uint(b%64)
 		t.signs[r/64] ^= flip << uint(r%64)
 	}
 	return nil

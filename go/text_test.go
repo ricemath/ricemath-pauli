@@ -40,7 +40,7 @@ func TestParsePauliReplays(t *testing.T) {
 			return out, nil
 		}))
 	}
-	t.Logf("paulis.tsv: %+v", replay(t.Errorf, "paulis.tsv", all, "o", func(r replayRow) (string, error) {
+	t.Logf("paulis.tsv: %+v", replay(t.Errorf, "paulis.tsv", all, "a", func(r replayRow) (string, error) {
 		for _, col := range []string{"a", "b", "o"} {
 			s := r.get(col)
 			if len(s) > 1 && strings.ContainsAny(s[:1], "+-") {
@@ -50,7 +50,7 @@ func TestParsePauliReplays(t *testing.T) {
 				}
 			}
 		}
-		return r.get("o"), nil
+		return r.get("a"), nil
 	}))
 }
 
