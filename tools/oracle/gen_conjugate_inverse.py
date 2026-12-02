@@ -42,7 +42,7 @@ def main() -> None:
     for n in (1, 2, 3, 4, 5, 6, 64, 65):
         gates = []
         for _ in range(12):
-            name = str(rng.choice(M.ONE_QUBIT + M.TWO_QUBIT))
+            name = str(rng.choice(M.ONE_QUBIT if n == 1 else M.ONE_QUBIT + M.TWO_QUBIT))
             qs = rng.choice(n, 1 if name in M.ONE_QUBIT else 2, replace=False)
             gates.append((name, *(int(q) for q in qs)))
         gates.extend([("CX", 0, n - 1), ("S", n - 1)])
