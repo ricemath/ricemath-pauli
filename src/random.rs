@@ -47,7 +47,7 @@
 )]
 
 use crate::error::Error;
-use crate::pauli::{last_mask, symplectic_words, words, Pauli};
+use crate::pauli::{Pauli, last_mask, symplectic_words, words};
 use crate::tableau::Tableau;
 
 /// Draws used for one row before the source is rejected.
