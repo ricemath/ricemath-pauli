@@ -115,7 +115,7 @@ func parseText(s string, n int, x, z []uint64, mode int) (Pauli[[]uint64], error
 		}
 		bits := strings.IndexByte("IXZY", letter)
 		x[q/64] |= uint64(bits&1) << uint(q%64)
-		z[q/64] |= uint64(bits>>1) << uint(q%64)
+		z[q/64] |= uint64((bits>>1)&1) << uint(q%64)
 	})
 	return Pauli[[]uint64]{n, phase, x, z}, err
 }
