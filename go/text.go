@@ -26,51 +26,33 @@ func textLetter(b byte) (uint64, uint64, bool) {
 	return uint64(max(i, 0) & 1), uint64(max(i, 0) >> 1), i >= 0
 }
 
-func parseDense(s string, x, z []uint64, reversed bool) (Pauli[[]uint64], error) {
-	phase, start := pauliPrefix(s)
-	zero := Pauli[[]uint64]{}
+func denseFactors(s string, start, n int, visit func(byte, int)) error {
 	if start == 0 && (len(s) == 0 || !strings.ContainsRune("IXYZ", rune(s[0]))) {
-		return zero, &ParseError{Position: 0, Reason: "a Pauli string starts with a sign or a letter I, X, Y or Z"}
+		return &ParseError{Position: 0, Reason: "a Pauli string starts with a sign or a letter I, X, Y or Z"}
 	}
-	for i := start; i < len(s); i++ {
-		if _, _, ok := textLetter(s[i]); !ok {
-			return zero, &ParseError{Position: i, Reason: "a Pauli letter is I, X, Y or Z"}
-		}
-	}
-	n := len(s) - start
-	if n == 0 {
-		return zero, &ParseError{Position: start, Reason: "a Pauli string needs at least one letter"}
-	}
-	if err := checkQubits(n); err != nil {
-		return zero, err
-	}
-	w, found := Words(n), min(len(x), len(z))
-	if found < w {
-		return zero, &BufferTooSmallError{Needed: w, Found: found}
-	}
-	x, z = x[:w], z[:w]
-	clear(x)
-	clear(z)
 	for q := 0; q < n; q++ {
-		at := start + q
-		if reversed {
-			at = len(s) - 1 - q
+		if _, _, ok := textLetter(s[start+q]); !ok {
+			return &ParseError{Position: start + q, Reason: "a Pauli letter is I, X, Y or Z"}
 		}
-		a, b, _ := textLetter(s[at])
-		x[q/64] |= a << uint(q%64)
-		z[q/64] |= b << uint(q%64)
+		visit(s[start+q], q)
 	}
-	return NewPauli(n, phase, x, z)
+	if n == 0 {
+		return &ParseError{Position: start, Reason: "a Pauli string needs at least one letter"}
+	}
+	return nil
 }
 
-// ParsePauli parses i^k times n letters, qubit zero first, into uint64 buffer prefixes.
-// ParseError precedes InvalidInputError named n, then BufferTooSmallError; errors preserve storage.
-func ParsePauli(s string, x, z []uint64) (Pauli[[]uint64], error) { return parseDense(s, x, z, false) }
+// ParsePauli parses i^k times n qubit letters, zero first; ParseError, InvalidInputError(n), BufferTooSmallError precede writes.
+func ParsePauli(s string, x, z []uint64) (Pauli[[]uint64], error) { return parseText(s, 0, x, z, 0) }
 
-// ParsePauliReversed parses i^k times n letters, qubit zero last, into uint64 buffer prefixes.
-// ParseError precedes InvalidInputError named n, then BufferTooSmallError; errors preserve storage.
+// ParsePauliReversed parses i^k times n qubit letters, zero last; ParseError, InvalidInputError(n), BufferTooSmallError precede writes.
 func ParsePauliReversed(s string, x, z []uint64) (Pauli[[]uint64], error) {
-	return parseDense(s, x, z, true)
+	return parseText(s, 0, x, z, 1)
+}
+
+// ParsePauliSparse parses i^k times ascending XYZ qubit indices or I; InvalidInputError(n), ParseError, BufferTooSmallError precede writes.
+func ParsePauliSparse(s string, n int, x, z []uint64) (Pauli[[]uint64], error) {
+	return parseText(s, n, x, z, 2)
 }
 
 func sparseFactors(s string, at, n int, visit func(byte, int)) error {
@@ -113,15 +95,22 @@ func sparseFactors(s string, at, n int, visit func(byte, int)) error {
 	return nil
 }
 
-// ParsePauliSparse parses i^k times ascending XYZ factors indexed in qubits, or I.
-// Checks InvalidInputError named n, ParseError byte positions, then BufferTooSmallError before writes.
-func ParsePauliSparse(s string, n int, x, z []uint64) (Pauli[[]uint64], error) {
+func parseText(s string, n int, x, z []uint64, mode int) (Pauli[[]uint64], error) {
 	zero := Pauli[[]uint64]{}
-	if err := checkQubits(n); err != nil {
+	phase, start := pauliPrefix(s)
+	factors := denseFactors
+	if mode == 2 {
+		if err := checkQubits(n); err != nil {
+			return zero, err
+		}
+		factors = sparseFactors
+	} else {
+		n = len(s) - start
+	}
+	if err := factors(s, start, n, func(byte, int) {}); err != nil {
 		return zero, err
 	}
-	phase, start := pauliPrefix(s)
-	if err := sparseFactors(s, start, n, func(byte, int) {}); err != nil {
+	if err := checkQubits(n); err != nil {
 		return zero, err
 	}
 	w, found := Words(n), min(len(x), len(z))
@@ -131,15 +120,16 @@ func ParsePauliSparse(s string, n int, x, z []uint64) (Pauli[[]uint64], error) {
 	x, z = x[:w], z[:w]
 	clear(x)
 	clear(z)
-	err := sparseFactors(s, start, n, func(letter byte, q int) {
+	// The first pass validated all factors; only the used words change.
+	err := factors(s, start, n, func(letter byte, q int) {
+		if mode == 1 {
+			q = n - 1 - q
+		}
 		a, b, _ := textLetter(letter)
 		x[q/64] |= a << uint(q%64)
 		z[q/64] |= b << uint(q%64)
 	})
-	if err != nil {
-		return zero, err
-	}
-	return NewPauli(n, phase, x, z)
+	return Pauli[[]uint64]{n, phase, x, z}, err
 }
 
 func pauliWrite(w io.Writer, s string) error {
