@@ -1,7 +1,6 @@
 //! Exact reference rows and group laws for square roots of Pauli pairs.
 use ricemath_pauli::{Error, Tableau, single, two};
 const DATA: &str = include_str!("data/sqrt_pp.tsv");
-// This parser does not call the crate's text parser.
 fn parse(text: &str) -> Tableau<Vec<u64>> {
     let n = text.split(',').next().unwrap().len() - 1;
     let w = n.div_ceil(64);
@@ -28,8 +27,7 @@ fn apply(i: usize, t: &mut Tableau<Vec<u64>>, a: usize, b: usize) -> Result<(), 
         2 => two::apply_sqrt_yy(t, a, b),
         3 => two::apply_sqrt_yy_dag(t, a, b),
         4 => two::apply_sqrt_zz(t, a, b),
-        5 => two::apply_sqrt_zz_dag(t, a, b),
-        _ => unreachable!(),
+        _ => two::apply_sqrt_zz_dag(t, a, b),
     }
 }
 #[test]
