@@ -8,8 +8,7 @@ import (
 
 func TestRandomPauliReplay(t *testing.T) {
 	t.Logf("random pauli: %+v", replay(t.Errorf, "../data/random_pauli.tsv", all, "text", func(r replayRow) (string, error) {
-		n := must(strconv.Atoi(r.get("n")))
-		p := emptyPauli(n)
+		p := emptyPauli(must(strconv.Atoi(r.get("n"))))
 		fields := strings.Split(r.get("words_hex"), ",")
 		at := 0
 		rng := func() uint64 { v := must(strconv.ParseUint(fields[at], 16, 64)); at++; return v }

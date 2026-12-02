@@ -46,9 +46,6 @@ func TestTableauErrorsAndCheckOrder(t *testing.T) {
 		_, err := ParseTableau(tc.text, make([]uint64, tc.b), make([]uint64, tc.s))
 		requireError(t, err, &BufferTooSmallError{tc.needed, tc.found})
 	}
-}
-
-func TestOptionalSignsAndStoragePrefixes(t *testing.T) {
 	b, s := []uint64{0, 0, 0, 0, 99}, []uint64{0, 99}
 	tab := must(ParseTableau("Z,-X", b, s))
 	if tab.String() != "+Z,-X" || len(tab.bits) != 4 || len(tab.signs) != 1 || b[4] != 99 || s[1] != 99 {
