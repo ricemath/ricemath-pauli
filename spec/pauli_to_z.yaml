@@ -20,7 +20,7 @@ validation:
     what: "numpy unitary conjugation for n <= 4, checked before emitting exact circuit text"
     test: tests/pauli_to_z.rs
   - route: S
-    what: "gate text from the specified method; exact sympy matrix conjugation for n <= 4; GF(2) model for all valid strings"
+    what: "exact gate text from the specified method; GF(2) model independently checks all valid strings"
     test: tests/pauli_to_z.rs
   - route: P
     what: "reference_rows_and_route_p rebuilds the circuit and conjugates p to +Z_target; tests count and error atomicity; validation_precedes_buffer_check tests check order"
