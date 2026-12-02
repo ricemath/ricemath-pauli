@@ -1,0 +1,31 @@
+name: sqrt_pp_gates
+module: two
+status: implemented
+row: PAULI-SQRT-XX-YY-ZZ-GATES
+functions: [apply_sqrt_xx, apply_sqrt_xx_dag, apply_sqrt_yy, apply_sqrt_yy_dag, apply_sqrt_zz, apply_sqrt_zz_dag]
+signatures: |
+  pub fn apply_sqrt_xx<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+  pub fn apply_sqrt_xx_dag<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+  pub fn apply_sqrt_yy<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+  pub fn apply_sqrt_yy_dag<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+  pub fn apply_sqrt_zz<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+  pub fn apply_sqrt_zz_dag<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+summary: "Conjugate tableau rows by U = ((1+i) I + (1-i) PP)/2 or its adjoint."
+fixture: ../data/sqrt_pp.tsv apply_sqrt_zz
+formula: "Commuting rows stay fixed; anticommuting R becomes i R PP, or -i R PP for the adjoint."
+range_note: "Distinct indices below n; InvalidInput leaves the tableau unchanged."
+citations:
+  - source: "Pauli group definition; no source text was read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "numpy conjugation of all 16 letter pairs; exact text reference rows"
+    test: tests/sqrt_pp.rs
+  - route: S
+    what: "Scaled Gaussian-integer conjugation of all 16 letter pairs agrees with O"
+    test: tests/sqrt_pp.rs
+  - route: P
+    what: "reference_rows_and_group_laws: inverse, square equals PP, symmetry, error atomicity"
+    test: tests/sqrt_pp.rs
+types: [qubits]
