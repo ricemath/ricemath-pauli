@@ -36,17 +36,14 @@ def main() -> None:
         images = {}
         for letters, matrix in strings.items():
             exact = ref.exact_mul(ref.exact_mul(v, matrix), ref.exact_dagger(v))
-            matches = []
-            for other, candidate in strings.items():
-                for flip in (0, 1):
-                    factor = 4 * (-1)**flip
-                    if exact == [[(factor * x, factor * y) for x, y in row]
-                                 for row in candidate]:
-                        _, _, x, z = model.parse_pauli(("-" if flip else "+") + other)
-                        matches.append((x, z, flip))
+            matches = [(other, flip) for other, candidate in strings.items() for flip in (0, 1)
+                       if exact == [[(4 * (-1)**flip * x, 4 * (-1)**flip * y) for x, y in row]
+                                    for row in candidate]]
             if len(matches) != 1:
                 sys.exit(f"{p} dag={dag} {letters}: no unique exact Pauli image")
-            images[letters] = matches[0]
+            other, flip = matches[0]
+            _, _, x, z = model.parse_pauli(("-" if flip else "+") + other)
+            images[letters] = (x, z, flip)
             if not np.array_equal(4 * (u @ ref.dense(matrix) @ u.conj().T), ref.dense(exact)):
                 sys.exit(f"{p} dag={dag} {letters}: O and S differ")
         cases = []
@@ -54,8 +51,8 @@ def main() -> None:
             cases.extend(((n, 0, 1, model.identity(n)),
                           (n, 1, 0, ref.random_start(rng, n))))
         for a, b in ((0, 63), (63, 64)):
-            for start in (model.identity(65), ref.random_start(rng, 65)):
-                cases.append((65, a, b, start))
+            cases.extend((65, a, b, start)
+                         for start in (model.identity(65), ref.random_start(rng, 65)))
         for a, b in ((0, 0), (2, 0), (0, 2**40)):
             cases.append((2, a, b, ref.random_start(rng, 2)))
         name = f"apply_sqrt_{p.lower() * 2}" + ("_dag" if dag else "")
