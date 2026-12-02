@@ -9,14 +9,13 @@ from types import ModuleType
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-def load(name: str) -> ModuleType:
-    """Import an existing oracle without changing its sources."""
+ORACLES: dict[str, ModuleType] = {}
+for name in ("model", "dense"):
     spec = importlib.util.spec_from_file_location(name, ROOT / "tools" / "oracle" / f"{name}.py")
     assert spec is not None
     assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    ORACLES[name] = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ORACLES[name])
 def cases() -> list[str]:
     """Cover signs, letters, weights, random supports and word boundaries."""
     rng = np.random.default_rng(20261201)
@@ -51,8 +50,7 @@ def circuit(text: str) -> tuple[list[tuple], int]:
     return gates, target
 def generate(date: str) -> None:
     """Write only generated exact reference values after independent checks."""
-    model = load("model")
-    dense = load("dense")
+    model, dense = ORACLES["model"], ORACLES["dense"]
     rows = [(f"# generator gen_pauli_to_z.py version 1; Python {platform.python_version()}; "
             f"numpy {np.__version__}; sympy {dense.sympy.__version__} "
             f"(route S is method text); date {date}; exact"),
