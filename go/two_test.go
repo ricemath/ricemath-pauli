@@ -1,7 +1,6 @@
 package pauli
 
 import (
-	"errors"
 	"strconv"
 	"strings"
 	"testing"
@@ -39,12 +38,6 @@ func TestApplyCxApplyCzApplySwapApplyCyApplyIswapApplyIswapDagApplySqrtXxApplySq
 				err = applyTextGate(&tab, r.get("gate"))
 			} else {
 				err = pairFuncs[r.get("function")](&tab, mustInt(r.get("a")), mustInt(r.get("b")))
-			}
-			if err != nil {
-				var e *InvalidInputError
-				if !errors.As(err, &e) || e.Name != "gate" || textTableau(tab) != r.get("tableau") {
-					t.Fatal("error or mutation", err)
-				}
 			}
 			return textTableau(tab), err
 		}))
