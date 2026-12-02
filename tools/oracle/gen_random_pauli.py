@@ -29,10 +29,10 @@ def q_gamma_half(shape, x):
     """Regularized upper incomplete gamma for positive half-integer shape."""
     steps = int(shape - 0.5)
     q = math.erfc(math.sqrt(x))
-    term = math.exp(-x) / GAMMA_1_2
+    term = 2 * math.sqrt(x) * math.exp(-x) / GAMMA_1_2
     for index in range(steps):
-        term *= x / (index + 0.5)
         q += term
+        term *= x / (index + 1.5)
     return q
 
 
@@ -45,7 +45,7 @@ def chi_square_quantile(df):
             low = mid
         else:
             high = mid
-    return (low + high) / 2
+    return low + high
 
 
 def decode_integer(n, x, z, sign):

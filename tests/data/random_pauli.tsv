@@ -1,8 +1,8 @@
 # gen_random_pauli.py version 1; Python 3.14.4; scipy.stats.chi2.ppf(0.999) (half-integer gamma fallback if scipy is unavailable); date 2026-12-01
-# quantile	5	11.657369321304
-# quantile	7	13.754718619271
-# quantile	29	32.137164307905
-# quantile	31	33.634799237197
+# quantile	5	20.515005652433
+# quantile	7	24.321886347857
+# quantile	29	58.301173489795
+# quantile	31	61.098306081058
 function	n	words_hex	text
 random_pauli	1	f60ddcb09e00ad19,52afb638cd0be91e,35ed8814ab2ada3e	+X
 random_pauli	1	8673bcdb0cd6073b,02cb1c7406e2a2ae,6abf8f2682ba8e77	-X
