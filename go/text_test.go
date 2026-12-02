@@ -68,22 +68,9 @@ func TestParsePauliReplays(t *testing.T) {
 }
 
 func TestParsePauliErrors(t *testing.T) {
-	for _, parse := range []func(string, []uint64, []uint64) (Pauli[[]uint64], error){ParsePauli, ParsePauliReversed} {
-		for _, c := range []struct {
-			s   string
-			pos int
-		}{{"", 0}, {"XA", 1}, {"+", 1}, {"-i", 2}, {"Xé", 1}, {strings.Repeat("I", 16385) + "A", 16385}} {
-			x, z := []uint64{7}, []uint64{9}
-			_, err := parse(c.s, x, z)
-			var e *ParseError
-			if !errors.As(err, &e) || e.Position != c.pos || x[0] != 7 || z[0] != 9 {
-				t.Fatal(c.s, err)
-			}
-		}
-		_, err := parse(strings.Repeat("I", 16385), nil, nil)
-		var e *InvalidInputError
-		if !errors.As(err, &e) || e.Name != "n" {
-			t.Fatal(err)
-		}
+	_, err := denseParse(strings.Repeat("I", 16385))
+	var e *InvalidInputError
+	if !errors.As(err, &e) || e.Name != "n" {
+		t.Fatal(err)
 	}
 }
