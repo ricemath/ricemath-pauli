@@ -115,7 +115,7 @@ type Support[T ~[]uint64] struct {
 func NewSupport[T ~[]uint64](p *Pauli[T]) Support[T] { return Support[T]{p.x, p.z, 0, p.x[0] | p.z[0]} }
 
 // Next returns the next occupied qubit and true, or (0,false) forever at exhaustion; no errors.
-func (s *Support[T]) Next() (int, bool) {
+func (s *Support[T]) Next() (q int, ok bool) {
 	for s.pending == 0 && s.word+1 < len(s.x) {
 		s.word++
 		s.pending = s.x[s.word] | s.z[s.word]
@@ -123,8 +123,7 @@ func (s *Support[T]) Next() (int, bool) {
 	if s.pending == 0 {
 		return 0, false
 	}
-	q, pending := s.word*64+bits.TrailingZeros64(s.pending), s.pending
-	s.pending = pending & (pending - 1)
+	q, s.pending = s.word*64+bits.TrailingZeros64(s.pending), s.pending&(s.pending-1)
 	return q, true
 }
 
@@ -149,15 +148,14 @@ func Product[A, B, C ~[]uint64](a *Pauli[A], b *Pauli[B], out *Pauli[C]) error {
 }
 
 // SymplecticInnerProduct returns (|ax&bz|+|az&bx|) mod 2, dimensionless; SizeMismatchError names b for unequal qubit counts.
-func SymplecticInnerProduct[A, B ~[]uint64](a *Pauli[A], b *Pauli[B]) (uint8, error) {
+func SymplecticInnerProduct[A, B ~[]uint64](a *Pauli[A], b *Pauli[B]) (s uint8, err error) {
 	if err := checkSize("b", a.n, b.n); err != nil {
 		return 0, err
 	}
-	s := 0
 	for i, x := range a.x {
-		s ^= bits.OnesCount64((x&b.z[i])^(a.z[i]&b.x[i])) & 1
+		s ^= uint8(bits.OnesCount64((x&b.z[i])^(a.z[i]&b.x[i])) & 1)
 	}
-	return uint8(s), nil
+	return s, nil
 }
 
 // Commutes reports a*b=b*a (symplectic parity zero), dimensionless; SizeMismatchError names b for unequal qubit counts.

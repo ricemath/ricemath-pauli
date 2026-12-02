@@ -10,8 +10,6 @@ import (
 	"github.com/ricemath/ricemath-pauli-rust/go/internal/fixture"
 )
 
-type testPauli = Pauli[[]uint64]
-
 type replayRow struct {
 	table *fixture.Table
 	cells []string
@@ -29,9 +27,9 @@ func (r replayRow) integer(column string) int { return must(strconv.Atoi(r.get(c
 
 var readFixture = func(_ any, file string) *fixture.Table { return must(fixture.Read("../tests/fixtures/" + file)) }
 
-func parsePauli(text string) testPauli {
+func parsePauli(text string) Pauli[[]uint64] {
 	letters, phase := phaseText(text)
-	p := testPauli{len(letters), phase, make([]uint64, (len(letters)+63)/64), make([]uint64, (len(letters)+63)/64)}
+	p := Pauli[[]uint64]{len(letters), phase, make([]uint64, (len(letters)+63)/64), make([]uint64, (len(letters)+63)/64)}
 	for q := range letters {
 		x, z := phaseBits(letters[q])
 		p.x[q/64] |= uint64(x) << uint(q%64)
@@ -68,22 +66,17 @@ func parseCircuit(t *testing.T, text string) []Gate {
 	return out
 }
 
-var (
-	function = func(name string) func(replayRow) bool {
-		return func(r replayRow) bool { return r.get("function") == name }
-	}
-	gateNamed = func(names ...string) func(replayRow) bool {
-		return func(r replayRow) bool { return slices.Contains(names, strings.Split(r.get("gate"), " ")[0]) }
-	}
-)
+func function(name string) func(replayRow) bool {
+	return func(r replayRow) bool { return r.get("function") == name }
+}
 
+func gateNamed(names ...string) func(replayRow) bool {
+	return func(r replayRow) bool { return slices.Contains(names, strings.Split(r.get("gate"), " ")[0]) }
+}
 func all(replayRow) bool { return true }
 
 // Exact comparison has no numeric tolerance: WorstError is zero or one (text mismatch).
-type (
-	replayReport  struct{ Rows, ErrorRows, WorstError int }
-	replayTesting interface{ Errorf(string, ...any) }
-)
+type replayReport struct{ Rows, ErrorRows, WorstError int }
 
 // replay adapts any argument shape; ERROR requires an error, all other text is exact.
 func replay[V any](fail func(string, ...any), file string, keep func(replayRow) bool, expected string, f func(replayRow) (V, error)) replayReport {
@@ -115,7 +108,7 @@ func replay[V any](fail func(string, ...any), file string, keep func(replayRow) 
 	return report
 }
 
-func pairReplay[V any](f func(*testPauli, *testPauli) (V, error)) func(replayRow) (string, error) {
+func pairReplay[V any](f func(*Pauli[[]uint64], *Pauli[[]uint64]) (V, error)) func(replayRow) (string, error) {
 	return func(r replayRow) (string, error) {
 		a, b := parsePauli(r.get("a")), parsePauli(r.get("b"))
 		v, err := f(&a, &b)
@@ -123,7 +116,6 @@ func pairReplay[V any](f func(*testPauli, *testPauli) (V, error)) func(replayRow
 	}
 }
 
-// Given a perturbed oracle result, replay rejects it with one failed-rows report.
 func TestReplayGuard(t *testing.T) {
 	var messages []string
 	r := replay(func(f string, a ...any) { messages = append(messages, fmt.Sprintf(f, a...)) }, "sizes.tsv", function("words"), "o", func(row replayRow) (float64, error) {

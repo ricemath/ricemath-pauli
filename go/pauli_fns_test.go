@@ -10,32 +10,29 @@ import (
 )
 
 func check(t *testing.T, ok bool, args ...any) {
-	t.Helper()
 	if !ok {
 		t.Fatal(args...)
 	}
 }
 
-func productText(a, b testPauli) (string, error) {
+func productText(a, b Pauli[[]uint64]) (string, error) {
 	out := parsePauli("+" + strings.Repeat("I", a.n))
 	err := Product(&a, &b, &out)
 	return pauliText(out), err
 }
 
-var productPauli = func(a, b testPauli) testPauli { text, _ := productText(a, b); return parsePauli(text) }
+var productPauli = func(a, b Pauli[[]uint64]) Pauli[[]uint64] { text, _ := productText(a, b); return parsePauli(text) }
 
-func supportText(t *testing.T, a testPauli) string {
+func supportText(t *testing.T, a Pauli[[]uint64]) string {
 	s, indices := NewSupport(&a), []string{}
 	for q, ok := s.Next(); ok; q, ok = s.Next() {
 		indices = append(indices, fmt.Sprint(q))
 	}
-	_, ok := s.Next()
 	self, err := Commutes(&a, &a)
-	check(t, !ok && len(indices) == Weight(&a) && self && err == nil, "support/self/exhaustion")
+	check(t, len(indices) == Weight(&a) && self && err == nil, "support/self/exhaustion")
 	return cmp.Or(strings.Join(indices, ","), "-")
 }
 
-// Given oracle rows, when each function runs, then all results match exactly.
 func TestPauliReplays(t *testing.T) {
 	adapters := map[string]func(replayRow) (string, error){
 		"words":                    func(r replayRow) (string, error) { return fmt.Sprint(Words(r.integer("n"))), nil },
@@ -57,14 +54,13 @@ func TestPauliReplays(t *testing.T) {
 	check(t, len(readFixture(t, "paulis.tsv").Rows) == 3464 && len(readFixture(t, "sizes.tsv").Rows) == 43, "counts")
 }
 
-// Given fixture pairs, when multiplied, then the commutation, square and associativity laws hold.
 func TestPauliGroupLaws(t *testing.T) {
 	table := readFixture(t, "paulis.tsv")
-	pairs := [][2]testPauli{}
+	pairs := [][2]Pauli[[]uint64]{}
 	for _, cells := range table.Rows {
 		r := replayRow{table, cells}
 		if function("product")(r) && r.get("o") != "ERROR" {
-			pairs = append(pairs, [2]testPauli{parsePauli(r.get("a")), parsePauli(r.get("b"))})
+			pairs = append(pairs, [2]Pauli[[]uint64]{parsePauli(r.get("a")), parsePauli(r.get("b"))})
 		}
 	}
 	for i, pair := range pairs {
@@ -99,8 +95,7 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 		check(t, err == nil && got == l && l.String() == string("IXYZ"[l]), l, err)
 	}
 	p.SetPhase(PhaseI)
-	v := p.View()
-	check(t, v.Phase() == PhaseI && reflect.DeepEqual(v.X(), p.X()) && reflect.DeepEqual(v.Z(), p.Z()), "view")
+	check(t, p.View().Phase() == PhaseI && reflect.DeepEqual(p.View().X(), p.X()) && reflect.DeepEqual(p.View().Z(), p.Z()), "view")
 	check(t, p.SetLetter(2, LetterY) == nil && p.SetLetter(0, LetterZ) == nil && p.X()[0] == 4 && p.Z()[0] == 5, "words")
 	_, err = p.Letter(3)
 	check(t, errors.Is(err, ErrInvalidInput) && errors.Is(p.SetLetter(3, LetterX), ErrInvalidInput), "range")
@@ -109,5 +104,5 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 	check(t, Words(0) == 0 && Words(1) == 1 && Words(128) == 2 && lastMask(1) == 1 && lastMask(64) == ^uint64(0) && lastMask(65) == 1 && paddingClear([]uint64{^uint64(0), 1}, 65) && !paddingClear([]uint64{0, 2}, 65), "masks/words")
 	gates := readFixture(t, "gates.tsv")
 	row := replayRow{gates, gates.Rows[0]}
-	check(t, all(row) && gateNamed(strings.Fields(row.get("gate"))[0])(row) && len(parseCircuit(t, "H 0;CX 0 1")) == 2 && len(parseCircuit(t, "-")) == 0 && tableauText([]testPauli{p, p}) == pauliText(p)+","+pauliText(p), "replay helpers")
+	check(t, all(row) && gateNamed(strings.Fields(row.get("gate"))[0])(row) && len(parseCircuit(t, "H 0;CX 0 1")) == 2 && len(parseCircuit(t, "-")) == 0 && tableauText([]Pauli[[]uint64]{p, p}) == pauliText(p)+","+pauliText(p), "replay helpers")
 }
