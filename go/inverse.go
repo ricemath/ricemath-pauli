@@ -1,0 +1,58 @@
+package pauli
+
+func bitOfInverse[T ~[]uint64](t *Tableau[T], r, q, half int) uint64 {
+	base := 2*Words(t.n)*(q+half*t.n) + Words(t.n)*(1-r/t.n)
+	return (t.bits[base+(r%t.n)/64] >> uint(r%t.n%64)) & 1
+}
+
+func writeInverseRow[A, S ~[]uint64](t *Tableau[A], out *Tableau[S], r int) {
+	x, z := out.rowWords(r)
+	clear(x)
+	clear(z)
+	for q := 0; q < t.n; q++ {
+		x[q/64] |= bitOfInverse(t, r, q, 1) << uint(q%64)
+		z[q/64] |= bitOfInverse(t, r, q, 0) << uint(q%64)
+	}
+}
+
+// Inverse writes C^-1 for t=C on n qubits, using the symplectic transpose and corrected signs. SizeMismatchError names out (qubits) before any caller words change. Output must not overlap t.
+func Inverse[A, S ~[]uint64](t *Tableau[A], out *Tableau[S]) error {
+	if err := checkSize("out", t.n, out.n); err != nil {
+		return err
+	}
+	// Each inverse row uses another output row as scratch; regenerate overwritten bits after the sign pass.
+	for r := 0; r < 2*t.n; r++ {
+		writeInverseRow(t, out, r)
+		x, z := out.rowWords(r)
+		p := Pauli[[]uint64]{t.n, PhaseOne, x, z}
+		sx, sz := out.rowWords((r + 1) % (2 * t.n))
+		out.setSign(r, conjugateWords(t, &p, sx, sz) == PhaseMinusOne)
+	}
+	for r := 0; r < 2*t.n; r++ {
+		writeInverseRow(t, out, r)
+	}
+	return nil
+}
+
+// ConjugateInverse writes C^dagger P C on n qubits, using at least 2 Words(n) scratch words. SizeMismatchError checks p then out (qubits); BufferTooSmallError checks work (uint64 words). Errors precede output changes. Output and scratch storage must not overlap each other or inputs.
+func ConjugateInverse[A, B, S ~[]uint64](t *Tableau[A], p *Pauli[B], out *Pauli[S], work []uint64) error {
+	if err := transformSizes("p", t.n, p.n, out.n); err != nil {
+		return err
+	}
+	w := Words(t.n)
+	if len(work) < 2*w {
+		return &BufferTooSmallError{Needed: 2 * w, Found: len(work)}
+	}
+	clear(out.x)
+	clear(out.z)
+	for j := 0; j < t.n; j++ {
+		xx, xz := t.rowWords(j)
+		zx, zz := t.rowWords(t.n + j)
+		out.x[j/64] |= uint64(symplecticWords(p.x, p.z, zx, zz)) << uint(j%64)
+		out.z[j/64] |= uint64(symplecticWords(p.x, p.z, xx, xz)) << uint(j%64)
+	}
+	out.phase = PhaseOne
+	phase := conjugateWords(t, out, work[:w], work[w:])
+	out.phase = PhaseFromExponent(uint32(p.phase.Exponent()) + 4 - uint32(phase.Exponent()))
+	return nil
+}

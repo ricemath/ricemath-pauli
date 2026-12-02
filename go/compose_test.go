@@ -1,0 +1,45 @@
+package pauli
+
+import (
+	"errors"
+	"testing"
+)
+
+func requireError[E error](t *testing.T, err error, want E) {
+	var got E
+	if !errors.As(err, &got) || got.Error() != want.Error() {
+		t.Fatalf("error: %v; want %v", err, want)
+	}
+}
+
+func operationReplay(t *testing.T, name string) {
+	report := replay(t.Errorf, "ops.tsv", function(name), "o", func(r replayRow) (string, error) {
+		a := parsedTableau(r.get("a"))
+		if name == "conjugate" {
+			p := parsePauli(r.get("b"))
+			out := emptyPauli(a.N())
+			err := Conjugate(&a, &p, &out)
+			if r.get("o") == "ERROR" {
+				requireError(t, err, &SizeMismatchError{"p", a.N(), p.N()})
+			}
+			return pauliText(out), err
+		}
+		out := identityTableau(a.N())
+		if name == "inverse" {
+			err := Inverse(&a, &out)
+			return textTableau(out), err
+		}
+		b := parsedTableau(r.get("b"))
+		err := Compose(&a, &b, &out)
+		if r.get("o") == "ERROR" {
+			requireError(t, err, &SizeMismatchError{"second", a.N(), b.N()})
+		}
+		return textTableau(out), err
+	})
+	t.Logf("%s: %+v", name, report)
+}
+func TestConjugateReplays(t *testing.T) { operationReplay(t, "conjugate") }
+func TestComposeReplays(t *testing.T)   { operationReplay(t, "compose") }
+func emptyPauli(n int) Pauli[[]uint64] {
+	return must(PauliIdentity(n, make([]uint64, Words(n)), make([]uint64, Words(n))))
+}
