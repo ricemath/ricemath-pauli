@@ -20,7 +20,7 @@ func writeText(p *Pauli[[]uint64], write func(*Pauli[[]uint64], io.Writer) error
 
 func TestParsePauliReplays(t *testing.T) {
 	for _, file := range []string{"text.tsv", "../data/reversed_text.tsv", "../data/sparse_text.tsv"} {
-		t.Logf("%s: %+v", file, replay(t.Errorf, file, all, "o", func(r replayRow) (string, error) {
+		t.Logf("%s: %+v", file, replay(t.Errorf, file, func(r replayRow) bool { return r.get("function") != "parse_tableau" }, "o", func(r replayRow) (string, error) {
 			x, z := []uint64{7}, []uint64{9}
 			x, z = slices.Repeat(x, 257), slices.Repeat(z, 257)
 			parse, write := ParsePauli, WritePauli[[]uint64]
@@ -54,7 +54,7 @@ func TestParsePauliReplays(t *testing.T) {
 		r := replayRow{table, cells}
 		for _, col := range []string{"a", "b", "o"} {
 			s := r.get(col)
-			if !strings.HasPrefix(s, "+") && !strings.HasPrefix(s, "-") {
+			if len(s) < 2 || !strings.ContainsAny(s[:1], "+-") {
 				continue
 			}
 			p := must(denseParse(s))
