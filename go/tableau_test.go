@@ -59,18 +59,15 @@ func TestIsSymplecticTableauReplays(t *testing.T) {
 }
 
 func TestTableauSizesReplay(t *testing.T) {
-	for _, tc := range []struct {
-		name string
-		f    func(int) (int, error)
-	}{{"tableau_bits_len", TableauBitsLen}, {"tableau_signs_len", TableauSignsLen}} {
-		report := replay(t.Errorf, "sizes.tsv", function(tc.name), "o", func(r replayRow) (string, error) {
-			v, err := tc.f(must(strconv.Atoi(r.get("n"))))
+	for name, f := range map[string]func(int) (int, error){"tableau_bits_len": TableauBitsLen, "tableau_signs_len": TableauSignsLen} {
+		report := replay(t.Errorf, "sizes.tsv", function(name), "o", func(r replayRow) (string, error) {
+			v, err := f(must(strconv.Atoi(r.get("n"))))
 			if r.get("o") == "ERROR" {
 				requireInvalid(t, err, "n")
 			}
 			return printed(v, err)
 		})
-		t.Logf("%s: %+v", tc.name, report)
+		t.Logf("%s: %+v", name, report)
 		if report.Rows != 10 || report.ErrorRows != 2 {
 			t.Fatal(report)
 		}
