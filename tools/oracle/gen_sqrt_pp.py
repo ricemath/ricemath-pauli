@@ -8,12 +8,18 @@ from pathlib import Path
 
 import numpy as np
 
-sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("two_more", HERE / "gen_two_more.py")
+if spec is None or spec.loader is None:
+    raise ImportError("Cannot load the two-qubit oracle")
 ref = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ref)
 model = ref.model
+
+
+def scaled(matrix: list, factor: int) -> list:
+    """Scale a Gaussian-integer matrix without floating point."""
+    return [[(factor * x, factor * y) for x, y in row] for row in matrix]
 
 
 def table(p: str, *, dag: bool) -> dict[str, tuple[int, int, int]]:
@@ -32,11 +38,22 @@ def table(p: str, *, dag: bool) -> dict[str, tuple[int, int, int]]:
     for letters, matrix in strings.items():
         exact = ref.exact_mul(ref.exact_mul(v, matrix), ref.exact_dagger(v))
         result[letters] = ref.find_image(exact, strings,
-                           lambda image, m, s: image == [[(4 * (-1)**s * x, 4 * (-1)**s * y)
-                                                         for x, y in row] for row in m])
+                           lambda image, m, s: image == scaled(m, 4 * (-1)**s))
         if not np.array_equal(4 * (u @ ref.dense(matrix) @ u.conj().T), ref.dense(exact)):
             sys.exit(f"{p} dag={dag} {letters}: O and S differ")
     return result
+
+
+def cases(rng: np.random.Generator):
+    """Yield identity, seeded random and invalid cases, in reference row order."""
+    for n in (2, 3):
+        yield n, 0, 1, model.identity(n)
+        yield n, 1, 0, ref.random_start(rng, n)
+    for a, b in ((0, 63), (63, 64)):
+        for start in (model.identity(65), ref.random_start(rng, 65)):
+            yield 65, a, b, start
+    for a, b in ((0, 0), (2, 0), (0, 2**40)):
+        yield 2, a, b, ref.random_start(rng, 2)
 
 
 def main() -> None:
@@ -49,13 +66,7 @@ def main() -> None:
     for p, dag in itertools.product("XYZ", (False, True)):
         images = table(p, dag=dag)
         name = f"apply_sqrt_{p.lower() * 2}" + ("_dag" if dag else "")
-        cases = [(n, a, b, start) for n in (2, 3) for a, b, start in
-                 [(0, 1, model.identity(n)), (1, 0, ref.random_start(rng, n))]]
-        cases += [(65, a, b, start) for a, b in ((0, 63), (63, 64))
-                  for start in (model.identity(65), ref.random_start(rng, 65))]
-        cases += [(2, a, b, ref.random_start(rng, 2))
-                  for a, b in ((0, 0), (2, 0), (0, 2**40))]
-        for n, a, b, start in cases:
+        for n, a, b, start in cases(rng):
             out = "ERROR"
             if a != b and max(a, b) < n:
                 generators = [images[g] for g in ref.GENERATORS]
