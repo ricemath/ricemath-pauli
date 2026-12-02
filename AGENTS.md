@@ -41,7 +41,7 @@
    `README.md`, `PLAN.md` or `Cargo.toml`. It may call the crate-internal helpers of those files.
 2. The stub module doc gives the signatures and the method to write. Keep them exactly.
 3. When the functions of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks this.
-4. A row adds at most 400 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no new
+4. A row adds at most 800 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no new
    `allow` of a lint, no `todo!()`, no `unimplemented!()`, no allocation in `src/`.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in
    the repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
