@@ -204,3 +204,77 @@ pub fn cancel_inverse_pairs(n: usize, gates: &mut [Gate]) -> Result<usize, Error
     }
     Ok(kept)
 }
+
+/// Conjugates one Pauli as `C p C^dagger`, without a tableau.
+/// # Usage
+/// Gates run in time order in O(gates) time, without allocation; an empty list preserves p.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an invalid gate. All checks precede mutation.
+/// # Examples
+/// ```
+/// use ricemath_pauli::{Gate, Pauli, Phase, circuit::propagate_pauli};
+/// let mut p = Pauli::new(1, Phase::ONE, [1], [0]).unwrap();
+/// propagate_pauli(&[Gate::H(0)], &mut p).unwrap();
+/// assert_eq!(p.z(), &[1]);
+/// ```
+/// # See also
+/// [`propagate_pauli_back`], [`crate::conjugate()`].
+pub fn propagate_pauli<S: AsRef<[u64]> + AsMut<[u64]>>(
+    gates: &[Gate],
+    p: &mut crate::Pauli<S>,
+) -> Result<(), Error> {
+    for &gate in gates {
+        gate.check(p.n())?;
+    }
+    for &gate in gates {
+        propagate_one(gate, p)?;
+    }
+    Ok(())
+}
+/// Conjugates one Pauli as `C^dagger p C`, without a tableau.
+/// # Usage
+/// Applies inverse gates in reverse order in O(gates) time, without allocation.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an invalid gate; errors leave p unchanged.
+/// # Examples
+/// Undo a call to [`propagate_pauli`] with the same gate list.
+/// # See also
+/// [`propagate_pauli`], [`invert_circuit`].
+pub fn propagate_pauli_back<S: AsRef<[u64]> + AsMut<[u64]>>(
+    gates: &[Gate],
+    p: &mut crate::Pauli<S>,
+) -> Result<(), Error> {
+    for &gate in gates {
+        gate.check(p.n())?;
+    }
+    for &gate in gates.iter().rev() {
+        propagate_one(gate.inverse(), p)?;
+    }
+    Ok(())
+}
+fn propagate_one<S: AsRef<[u64]> + AsMut<[u64]>>(
+    gate: Gate,
+    p: &mut crate::Pauli<S>,
+) -> Result<(), Error> {
+    let (a, b) = match gate {
+        Gate::H(q) | Gate::S(q) | Gate::SDag(q) | Gate::X(q) | Gate::Y(q) | Gate::Z(q) => (q, q),
+        Gate::Cx(a, b) | Gate::Cz(a, b) | Gate::Swap(a, b) => (a, b),
+    };
+    let (xa, za) = p.letter(a)?.bits();
+    let (xb, zb) = p.letter(b)?.bits();
+    let (u, v, w, t, flip) = match gate {
+        Gate::H(_) => (za, xa, za, xa, xa & za),
+        Gate::S(_) => (xa, za ^ xa, xa, za ^ xa, xa & za),
+        Gate::SDag(_) => (xa, za ^ xa, xa, za ^ xa, xa && !za),
+        Gate::X(_) => (xa, za, xa, za, za),
+        Gate::Y(_) => (xa, za, xa, za, xa ^ za),
+        Gate::Z(_) => (xa, za, xa, za, xa),
+        Gate::Cx(_, _) => (xa, za ^ zb, xb ^ xa, zb, xa && zb && !(xb ^ za)),
+        Gate::Cz(_, _) => (xa, za ^ xb, xb, zb ^ xa, xa && xb && (za ^ zb)),
+        Gate::Swap(_, _) => (xb, zb, xa, za, false),
+    };
+    p.set_letter(a, crate::Letter::from_bits(u, v))?;
+    p.set_letter(b, crate::Letter::from_bits(w, t))?;
+    p.set_phase(p.phase().add(2 * u32::from(flip)));
+    Ok(())
+}
