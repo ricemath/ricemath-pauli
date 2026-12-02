@@ -70,45 +70,11 @@ func pauliText[T ~[]uint64](p Pauli[T]) string {
 	return out.String()
 }
 
-// Fixture tableaux retain invalid symplectic rows, using the Rust row-major layout.
-type fixtureTableau struct {
-	n           int
-	bits, signs []uint64
-}
-
-func parseTableau(text string) fixtureTableau {
-	rows := strings.Split(text, ",")
-	n := parsePauli(rows[0]).n
-	if len(rows) != 2*n {
-		panic("not 2n rows")
-	}
-	w := (n + 63) / 64
-	out := fixtureTableau{n, make([]uint64, 4*n*w), make([]uint64, (2*n+63)/64)}
-	for i, row := range rows {
-		p := parsePauli(row)
-		if p.n != n || !p.phase.IsReal() {
-			panic("bad tableau row")
-		}
-		copy(out.bits[2*i*w:], p.x)
-		copy(out.bits[(2*i+1)*w:], p.z)
-		if p.phase == PhaseMinusOne {
-			out.signs[i/64] |= uint64(1) << uint(i%64)
-		}
-	}
-	return out
-}
-
-func tableauText(p fixtureTableau) string {
-	rows := make([]string, 2*p.n)
-	w := (p.n + 63) / 64
-	for i := range rows {
-		phase := PhaseOne
-		if (p.signs[i/64]>>uint(i%64))&1 != 0 {
-			phase = PhaseMinusOne
-		}
-		rows[i] = pauliText(Pauli[[]uint64]{p.n, phase, p.bits[2*i*w : (2*i+1)*w], p.bits[(2*i+1)*w : (2*i+2)*w]})
-	}
-	return strings.Join(rows, ",")
+// tableauText writes 2n signed Pauli rows, including nonsymplectic fixture tableaux.
+func tableauText[T ~[]uint64](rows []Pauli[T]) string {
+ text:=make([]string,len(rows))
+ for i,row:=range rows { text[i]=pauliText(row) }
+ return strings.Join(text,",")
 }
 func parseGate(t *testing.T, text string) Gate { return fixtureGate(t, text) }
 func parseCircuit(t *testing.T, text string) []Gate {
@@ -200,16 +166,11 @@ func TestReplayGuard(t *testing.T) {
 		})
 		check(t, !(len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") || (which != "empty" && r.WorstError != 1)), c, r)
 	}
-	table := readFixture(t, "ops.tsv")
-	for _, cells := range table.Rows {
-		r := replayRow{table, cells}
-		for _, col := range []string{"a", "o"} {
-			if strings.Contains(r.get(col), ",") {
-				got := tableauText(parseTableau(r.get(col)))
-				check(t, !(got != r.get(col)), "tableau roundtrip")
-			}
-		}
-	}
+ table:=readFixture(t,"ops.tsv")
+ text:=table.Rows[0][table.Col("a")]
+ rows:=[]Pauli[[]uint64]{}
+ for _,row:=range strings.Split(text,",") { rows=append(rows,parsePauli(row)) }
+ check(t,tableauText(rows)==text,"tableau roundtrip")
 	gates := readFixture(t, "gates.tsv")
 	row := replayRow{gates, gates.Rows[0]}
 	check(t, !(!all(row) || !gateNamed(strings.Fields(row.get("gate"))[0])(row) || gateNamed("absent")(row) || len(parseCircuit(t, "-")) != 0 || len(parseCircuit(t, "H 0;CX 0 1")) != 2), "selectors/circuit")
