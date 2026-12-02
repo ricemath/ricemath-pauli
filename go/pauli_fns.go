@@ -34,27 +34,25 @@ func pauliSizes(n, x, z int) error {
 
 // NewPauli constructs i^phase times n letters (qubits), checking n, x/z word lengths, then padding; InvalidInputError or SizeMismatchError.
 func NewPauli[T ~[]uint64](n int, phase Phase, x, z T) (Pauli[T], error) {
-	return newPauli(n, phase, x, z, false)
+	if err := pauliSizes(n, len(x), len(z)); err != nil {
+		return Pauli[T]{}, err
+	}
+	if !paddingClear(x, n) || !paddingClear(z, n) {
+		return Pauli[T]{}, &InvalidInputError{Name: "x", Reason: "a bit at or above the number of qubits is set"}
+	}
+	return Pauli[T]{n, phase, x, z}, nil
 }
 
 // PauliIdentity clears words to +I^n (qubits), checking n then x/z lengths; InvalidInputError or SizeMismatchError.
 //
 //nolint:revive // The required public API matches the task specification.
 func PauliIdentity[T ~[]uint64](n int, x, z T) (Pauli[T], error) {
-	return newPauli(n, PhaseOne, x, z, true)
-}
-
-func newPauli[T ~[]uint64](n int, phase Phase, x, z T, identity bool) (Pauli[T], error) {
 	if err := pauliSizes(n, len(x), len(z)); err != nil {
 		return Pauli[T]{}, err
 	}
-	if identity {
-		clear(x)
-		clear(z)
-	} else if !paddingClear(x, n) || !paddingClear(z, n) {
-		return Pauli[T]{}, &InvalidInputError{Name: "x", Reason: "a bit at or above the number of qubits is set"}
-	}
-	return Pauli[T]{n, phase, x, z}, nil
+	clear(x)
+	clear(z)
+	return Pauli[T]{n, PhaseOne, x, z}, nil
 }
 
 // N returns n in qubits; no errors.
