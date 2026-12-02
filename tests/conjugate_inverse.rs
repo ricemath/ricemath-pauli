@@ -1,3 +1,4 @@
+//! Fixture and round-trip checks for inverse Pauli conjugation.
 use ricemath_pauli::inverse::conjugate_inverse;
 use ricemath_pauli::{Pauli, Phase, Tableau, conjugate, inverse};
 
@@ -17,7 +18,7 @@ fn tableau(s: &str, n: usize) -> Tableau<Vec<u64>> {
     let rows: Vec<_> = s.split(',').map(pauli).collect();
     let mut bits = vec![0; 4 * n * n.div_ceil(64)];
     let mut signs = vec![0; (2 * n).div_ceil(64)];
-    let t = Tableau::identity(n, &mut bits, &mut signs).unwrap();
+    let _t = Tableau::identity(n, &mut bits, &mut signs).unwrap();
     for (r, p) in rows.iter().enumerate() {
         let w = n.div_ceil(64);
         let start = 2 * w * r;
@@ -25,7 +26,7 @@ fn tableau(s: &str, n: usize) -> Tableau<Vec<u64>> {
         bits[start + w..start + 2 * w].copy_from_slice(p.z());
         if p.phase() == Phase::MINUS_ONE { signs[r / 64] |= 1 << (r % 64); }
     }
-    t
+    Tableau::new(n, bits, signs).unwrap()
 }
 
 #[test]
