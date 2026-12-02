@@ -24,9 +24,12 @@ type Pauli[T ~[]uint64] struct {
 }
 
 // Words returns ceil(n/64) in words for a nonnegative bit count; no errors.
-func Words(n int) int                     { return n/64 + min(n%64, 1) }
-func lastMask(n int) uint64               { return ^uint64(0) >> uint((64-n%64)%64) }
-func paddingClear(w []uint64, n int) bool { return len(w) == 0 || w[len(w)-1] & ^lastMask(n) == 0 }
+func Words(n int) int { return n/64 + min(n%64, 1) }
+
+func paddingClear(w []uint64, n int) bool {
+	return len(w) == 0 || w[len(w)-1] & ^(^uint64(0)>>uint((64-n%64)%64)) == 0
+}
+
 func pauliSizes(n, x, z int) error {
 	if err := checkQubits(n); err != nil {
 		return err
@@ -130,8 +133,7 @@ func (s *Support[T]) Next() (q int, ok bool) {
 	return q, true
 }
 
-// Product writes out=a*b: x=ax XOR bx, z=az XOR bz, phase ka+kb+|ax&az|+|bx&bz|+2|az&bx|-|x&z| mod 4 (dimensionless).
-// SizeMismatchError checks b then out qubit counts before writes. Output must not alias inputs.
+// Product writes out=a*b: x=ax XOR bx, z=az XOR bz, phase ka+kb+|ax&az|+|bx&bz|+2|az&bx|-|x&z| mod 4 (dimensionless); SizeMismatchError checks b then out qubits before writes. Output must not alias inputs.
 func Product[A, B, C ~[]uint64](a *Pauli[A], b *Pauli[B], out *Pauli[C]) error {
 	if err := checkSize("b", a.n, b.n); err != nil {
 		return err

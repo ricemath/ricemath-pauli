@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -35,7 +36,7 @@ func supportText(t *testing.T, a Pauli[[]uint64]) string {
 
 func TestPauliReplays(t *testing.T) {
 	adapters := map[string]func(replayRow) (string, error){
-		"words":                    func(r replayRow) (string, error) { return fmt.Sprint(Words(r.integer("n"))), nil },
+		"words":                    func(r replayRow) (string, error) { return fmt.Sprint(Words(must(strconv.Atoi(r.get("n"))))), nil },
 		"weight":                   func(r replayRow) (string, error) { a := parsePauli(r.get("a")); return fmt.Sprint(Weight(&a)), nil },
 		"support":                  func(r replayRow) (string, error) { return supportText(t, parsePauli(r.get("a"))), nil },
 		"product":                  func(r replayRow) (string, error) { return productText(parsePauli(r.get("a")), parsePauli(r.get("b"))) },
@@ -48,13 +49,12 @@ func TestPauliReplays(t *testing.T) {
 			file = "sizes.tsv"
 		}
 		r := replay(t.Errorf, file, function(name), "o", run)
-		check(t, r.WorstError == 0, name, r)
 		t.Logf("%s: %+v", name, r)
 	}
 	check(t, len(readFixture(t, "paulis.tsv").Rows) == 3464 && len(readFixture(t, "sizes.tsv").Rows) == 43, "counts")
 	var messages []string
 	r := replay(func(f string, a ...any) { messages = append(messages, fmt.Sprintf(f, a...)) }, "sizes.tsv", function("words"), "o", func(row replayRow) (float64, error) {
-		return float64(row.integer("o")) * (1 + 1e-6), nil
+		return float64(must(strconv.Atoi(row.get("o")))) * (1 + 1e-6), nil
 	})
 	check(t, len(messages) == 1 && strings.HasPrefix(messages[0], "failed rows") && r.WorstError == 1, messages, r)
 }
@@ -101,7 +101,7 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 	check(t, errors.Is(err, ErrInvalidInput) && errors.Is(p.SetLetter(3, LetterX), ErrInvalidInput), "range")
 	a, out := parsePauli("+XX"), parsePauli("+III")
 	check(t, errors.Is(Product(&a, &a, &out), ErrSizeMismatch), "out size")
-	check(t, [3]int{Words(0), Words(1), Words(128)} == [3]int{0, 1, 2} && [3]uint64{lastMask(1), lastMask(64), lastMask(65)} == [3]uint64{1, ^uint64(0), 1} && paddingClear([]uint64{^uint64(0), 1}, 65) && !paddingClear([]uint64{0, 2}, 65), "masks/words")
+	check(t, [3]int{Words(0), Words(1), Words(128)} == [3]int{0, 1, 2} && [5]bool{paddingClear([]uint64{1}, 1), paddingClear([]uint64{2}, 1), paddingClear([]uint64{^uint64(0)}, 64), paddingClear([]uint64{^uint64(0), 1}, 65), paddingClear([]uint64{0, 2}, 65)} == [5]bool{true, false, true, true, false}, "masks/words")
 	gates := readFixture(t, "gates.tsv")
 	row := replayRow{gates, gates.Rows[0]}
 	check(t, all(row) && gateNamed(strings.Fields(row.get("gate"))[0])(row) && len(parseCircuit(t, "H 0;CX 0 1")) == 2 && len(parseCircuit(t, "-")) == 0 && tableauText([]Pauli[[]uint64]{p, p}) == pauliText(p)+","+pauliText(p), "replay helpers")

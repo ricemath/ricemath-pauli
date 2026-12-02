@@ -3,7 +3,6 @@ package pauli
 import (
 	"fmt"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -23,7 +22,6 @@ func must[V any](value V, err error) V {
 	}
 	return value
 }
-func (r replayRow) integer(column string) int { return must(strconv.Atoi(r.get(column))) }
 
 var readFixture = func(_ any, file string) *fixture.Table { return must(fixture.Read("../tests/fixtures/" + file)) }
 
@@ -77,7 +75,6 @@ func all(replayRow) bool { return true }
 
 type replayReport struct{ Rows, ErrorRows, WorstError int }
 
-// replay adapts any argument shape; ERROR requires an error, all other text is exact.
 func replay[V any](fail func(string, ...any), file string, keep func(replayRow) bool, expected string, f func(replayRow) (V, error)) replayReport {
 	table, report, failed := readFixture(nil, file), replayReport{}, []string{}
 	for _, cells := range table.Rows {
