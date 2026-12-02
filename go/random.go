@@ -54,6 +54,7 @@ func writeRandomMasked(dest []uint64, mask uint64, rng func() uint64) {
 		dest[len(dest)-1] &= mask
 	}
 }
+
 func randomWordsZero(words []uint64) bool {
 	for _, v := range words {
 		if v != 0 {
@@ -62,11 +63,13 @@ func randomWordsZero(words []uint64) bool {
 	}
 	return true
 }
+
 func randomRowProduct[T ~[]uint64](out *Tableau[T], a, b int) uint8 {
 	ax, az := out.rowWords(a)
 	bx, bz := out.rowWords(b)
 	return symplecticWords(ax, az, bx, bz)
 }
+
 func randomXorRow[T ~[]uint64](out *Tableau[T], dst, src int) {
 	dx, dz := out.rowWords(dst)
 	sx, sz := out.rowWords(src)
@@ -75,6 +78,7 @@ func randomXorRow[T ~[]uint64](out *Tableau[T], dst, src int) {
 		dz[i] ^= sz[i]
 	}
 }
+
 func drawRandomRow[T ~[]uint64](out *Tableau[T], dst, pairs int, rng func() uint64, zRow bool) bool {
 	for attempt := 0; attempt < rowDrawLimit; attempt++ {
 		x, z := out.rowWords(dst)

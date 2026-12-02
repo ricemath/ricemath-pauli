@@ -17,6 +17,7 @@ func splitmixWords(seed uint64) func() uint64 {
 		return z ^ (z >> 31)
 	}
 }
+
 func TestRandomPauliReplay(t *testing.T) {
 	report := replay(t.Errorf, "../data/random_pauli.tsv", all, "text", func(r replayRow) (string, error) {
 		n := must(strconv.Atoi(r.get("n")))
@@ -33,6 +34,13 @@ func TestRandomPauliReplay(t *testing.T) {
 		if at != len(fields) {
 			t.Fatal("draw order", at, len(fields))
 		}
+		if strings.HasPrefix(r.get("text"), "ERR|") {
+			var ie *InvalidInputError
+			if !errors.As(err, &ie) || ie.Name != "rng" {
+				t.Fatal(err)
+			}
+			return "ERR|" + pauliText(p), nil
+		}
 		return pauliText(p), err
 	})
 	t.Logf("random pauli: %+v", report)
@@ -40,6 +48,7 @@ func TestRandomPauliReplay(t *testing.T) {
 		t.Fatal(report)
 	}
 }
+
 func TestRandomCliffordUniform(t *testing.T) {
 	table := readFixture(t, "tableaux.tsv")
 	for _, tc := range []struct {
@@ -90,6 +99,7 @@ func TestRandomCliffordUniform(t *testing.T) {
 		})
 	}
 }
+
 func TestRandomCliffordLargerNSymplecticAndSameSeed(t *testing.T) {
 	for _, n := range []int{1, 2, 3, 10, 65} {
 		a, b := identityTableau(n), identityTableau(n)
@@ -107,6 +117,7 @@ func TestRandomCliffordLargerNSymplecticAndSameSeed(t *testing.T) {
 		}
 	}
 }
+
 func TestRandomZeroRNGResetsToIdentity(t *testing.T) {
 	for _, n := range []int{1, 3, 65} {
 		tab := identityTableau(n)
@@ -130,6 +141,7 @@ func TestRandomZeroRNGResetsToIdentity(t *testing.T) {
 		}
 	}
 }
+
 func TestRandomRedrawsRejectedRow(t *testing.T) {
 	for _, words := range [][]uint64{{0, 0, 11, 12, 2, 3, 5}, {1, 0, 1, 0, 0, 1, 0}} {
 		tab := identityTableau(1)
