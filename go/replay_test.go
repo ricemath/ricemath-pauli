@@ -17,20 +17,15 @@ type replayRow struct {
 
 func (r replayRow) get(column string) string { return r.cells[r.table.Col(column)] }
 
-func (r replayRow) integer(column string) int {
-	v, err := strconv.Atoi(r.get(column))
+func must[V any](value V, err error) V {
 	if err != nil {
 		panic(err)
 	}
-	return v
+	return value
 }
-
-func readFixture(t interface{ Fatal(...any) }, file string) *fixture.Table {
-	table, err := fixture.Read("../tests/fixtures/" + file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return table
+func (r replayRow) integer(column string) int { return must(strconv.Atoi(r.get(column))) }
+func readFixture(_ interface{ Fatal(...any) }, file string) *fixture.Table {
+	return must(fixture.Read("../tests/fixtures/" + file))
 }
 
 func parsePauli(text string) Pauli[[]uint64] {
@@ -44,7 +39,6 @@ func parsePauli(text string) Pauli[[]uint64] {
 	return p
 }
 
-// pauliText writes the exact phase and bits independently of Letter and text APIs.
 func pauliText[T ~[]uint64](p Pauli[T]) string {
 	var out strings.Builder
 	out.WriteString([]string{"+", "+i", "-", "-i"}[p.phase.Exponent()])
@@ -93,8 +87,7 @@ type (
 	}
 )
 
-// replay accepts any argument shape through a row adapter and any printable result type.
-// ERROR requires an error; every other result must match exactly. All failures are collected.
+// replay adapts any argument shape; ERROR requires an error, all other text is exact.
 func replay[V any](t replayTesting, file string, keep func(replayRow) bool, expected string, f func(replayRow) (V, error)) replayReport {
 	table := readFixture(t, file)
 	report := replayReport{}
@@ -126,7 +119,6 @@ func replay[V any](t replayTesting, file string, keep func(replayRow) bool, expe
 	return report
 }
 
-// pairReplay adapts any binary Pauli result to the exact text replay route.
 func pairReplay[V any](f func(*Pauli[[]uint64], *Pauli[[]uint64]) (V, error)) func(replayRow) (string, error) {
 	return func(r replayRow) (string, error) {
 		a, b := parsePauli(r.get("a")), parsePauli(r.get("b"))
