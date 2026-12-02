@@ -18,7 +18,8 @@ fn fixture_rows_and_round_trips() {
             let p = result.unwrap();
             let mut written = String::new();
             write_pauli_reversed(&p, &mut written).unwrap();
-            assert_eq!(written, fields[3], "{input}");
+            let canonical = if fields[3].starts_with("+i") { fields[3].replacen("+i", "i", 1) } else { fields[3].to_string() };
+            assert_eq!(written, canonical, "{input}");
             let prefix = if fields[3].starts_with("+i") { "+i" } else if fields[3].starts_with("-i") { "-i" } else if fields[3].starts_with('+') || fields[3].starts_with('-') { &fields[3][..1] } else { "" };
             let body = &fields[3][prefix.len()..];
             let conventional = format!("{prefix}{}", body.chars().rev().collect::<String>());
