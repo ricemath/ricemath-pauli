@@ -5,6 +5,7 @@ import "math/bits"
 // Letter encodes I=(0,0), X=(1,0), Y=(1,1), Z=(0,1); dimensionless, no errors.
 type Letter int
 
+// Letter constants encode the dimensionless bit pairs; no errors.
 const (
 	LetterI Letter = iota // LetterI is identity (0,0); dimensionless, no errors.
 	LetterX               // LetterX is X (1,0); dimensionless, no errors.
@@ -30,7 +31,8 @@ type Pauli[T ~[]uint64] struct {
 }
 
 // Words returns ceil(n/64) in words for a nonnegative bit count; no errors.
-func Words(n int) int { return n/64 + int((uint(n%64)+63)/64) }
+func Words(n int) int { return n/64 + min(n%64, 1) }
+
 func lastMask(n int) uint64 {
 	if n%64 == 0 {
 		return ^uint64(0)
@@ -62,6 +64,8 @@ func NewPauli[T ~[]uint64](n int, phase Phase, x, z T) (Pauli[T], error) {
 
 // PauliIdentity clears caller words to +I^n; n counts qubits.
 // Checks n then x/z lengths before writing; errors match NewPauli except padding is cleared.
+//
+//nolint:revive // The required public API matches the task specification.
 func PauliIdentity[T ~[]uint64](n int, x, z T) (Pauli[T], error) {
 	if err := pauliSizes(n, len(x), len(z)); err != nil {
 		return Pauli[T]{}, err

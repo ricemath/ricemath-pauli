@@ -2,6 +2,7 @@ package pauli
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -16,11 +17,10 @@ type replayRow struct {
 
 func (r replayRow) get(column string) string {
 	i := r.table.Col(column)
-	if i < 0 {
-		panic("missing column: " + column)
-	}
+
 	return r.cells[i]
 }
+
 func (r replayRow) integer(column string) int {
 	v, err := strconv.Atoi(r.get(column))
 	if err != nil {
@@ -28,11 +28,10 @@ func (r replayRow) integer(column string) int {
 	}
 	return v
 }
+
 func readFixture(t interface{ Fatal(...any) }, file string) *fixture.Table {
 	table, err := fixture.Read("../tests/fixtures/" + file)
-	if err != nil {
-		t.Fatal(err)
-	}
+	check(t, !(err != nil), err)
 	return table
 }
 
@@ -98,6 +97,7 @@ func parseTableau(text string) fixtureTableau {
 	}
 	return out
 }
+
 func tableauText(p fixtureTableau) string {
 	rows := make([]string, 2*p.n)
 	w := (p.n + 63) / 64
@@ -122,28 +122,24 @@ func parseCircuit(t *testing.T, text string) []Gate {
 	}
 	return out
 }
+
 func function(name string) func(replayRow) bool {
 	return func(r replayRow) bool { return r.get("function") == name }
 }
+
 func gateNamed(names ...string) func(replayRow) bool {
-	return func(r replayRow) bool {
-		name := strings.Split(r.get("gate"), " ")[0]
-		for _, n := range names {
-			if n == name {
-				return true
-			}
-		}
-		return false
-	}
+	return func(r replayRow) bool { return slices.Contains(names, strings.Split(r.get("gate"), " ")[0]) }
 }
 func all(replayRow) bool { return true }
 
 // Exact comparison has no numeric tolerance: WorstError is zero or one (text mismatch).
-type replayReport struct{ Rows, ErrorRows, WorstError int }
-type replayTesting interface {
-	Fatal(...any)
-	Errorf(string, ...any)
-}
+type (
+	replayReport  struct{ Rows, ErrorRows, WorstError int }
+	replayTesting interface {
+		Fatal(...any)
+		Errorf(string, ...any)
+	}
+)
 
 // replay accepts any argument shape through a row adapter and any printable result type.
 // ERROR requires an error; every other result must match exactly. All failures are collected.
@@ -174,9 +170,7 @@ func replay[V any](t replayTesting, file string, keep func(replayRow) bool, expe
 	}
 	if len(failed) > 0 {
 		count := len(failed)
-		if count > 20 {
-			failed = failed[:20]
-		}
+		failed = failed[:min(count, 20)]
 		t.Errorf("failed rows: %s: %d of %d\n%s", file, count, report.Rows, strings.Join(failed, "\n"))
 	}
 	return report
@@ -204,24 +198,19 @@ func TestReplayGuard(t *testing.T) {
 			v, _ := strconv.ParseFloat(row.get("o"), 64)
 			return strconv.FormatFloat(v*(1+1e-6), 'g', -1, 64), nil
 		})
-		if len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") || (which != "empty" && r.WorstError != 1) {
-			t.Fatal(c, r)
-		}
+		check(t, !(len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") || (which != "empty" && r.WorstError != 1)), c, r)
 	}
 	table := readFixture(t, "ops.tsv")
 	for _, cells := range table.Rows {
 		r := replayRow{table, cells}
 		for _, col := range []string{"a", "o"} {
-			if r.get(col) != "ERROR" {
-				if got := tableauText(parseTableau(r.get(col))); got != r.get(col) {
-					t.Fatal("tableau roundtrip")
-				}
+			if strings.Contains(r.get(col), ",") {
+				got := tableauText(parseTableau(r.get(col)))
+				check(t, !(got != r.get(col)), "tableau roundtrip")
 			}
 		}
 	}
 	gates := readFixture(t, "gates.tsv")
 	row := replayRow{gates, gates.Rows[0]}
-	if !all(row) || !gateNamed(strings.Fields(row.get("gate"))[0])(row) || gateNamed("absent")(row) || len(parseCircuit(t, "-")) != 0 || len(parseCircuit(t, "H 0;CX 0 1")) != 2 {
-		t.Fatal("selectors/circuit")
-	}
+	check(t, !(!all(row) || !gateNamed(strings.Fields(row.get("gate"))[0])(row) || gateNamed("absent")(row) || len(parseCircuit(t, "-")) != 0 || len(parseCircuit(t, "H 0;CX 0 1")) != 2), "selectors/circuit")
 }
