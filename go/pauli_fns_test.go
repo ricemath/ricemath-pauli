@@ -88,7 +88,7 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 	check(t, reflect.DeepEqual(constructionError(65, []uint64{0}, nil), &SizeMismatchError{"x", 2, 1}) && reflect.DeepEqual(constructionError(1, []uint64{0}, nil), &SizeMismatchError{"z", 1, 0}), "constructor checks")
 	check(t, reflect.DeepEqual(constructionError(1, []uint64{2}, []uint64{0}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}) && reflect.DeepEqual(constructionError(1, []uint64{0}, []uint64{2}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}), "constructor checks")
 	check(t, constructionError(16384, make([]uint64, 256), make([]uint64, 256)) == nil && constructionError(1, []uint64{1}, []uint64{0}) == nil, "valid construction")
-	p, err := PauliIdentity(3, []uint64{7}, []uint64{9})
+	p, _ := PauliIdentity(3, []uint64{7}, []uint64{9})
 	for _, l := range []Letter{LetterI, LetterX, LetterY, LetterZ} {
 		check(t, p.SetLetter(2, l) == nil, "set")
 		got, err := p.Letter(2)
@@ -97,7 +97,7 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 	p.SetPhase(PhaseI)
 	check(t, p.View().Phase() == PhaseI && reflect.DeepEqual(p.View().X(), p.X()) && reflect.DeepEqual(p.View().Z(), p.Z()), "view")
 	check(t, p.N() == 3 && p.SetLetter(2, LetterY) == nil && p.SetLetter(0, LetterZ) == nil && p.X()[0] == 4 && p.Z()[0] == 5, "words")
-	_, err = p.Letter(3)
+	_, err := p.Letter(3)
 	check(t, errors.Is(err, ErrInvalidInput) && errors.Is(p.SetLetter(3, LetterX), ErrInvalidInput), "range")
 	a, out := parsePauli("+XX"), parsePauli("+III")
 	check(t, errors.Is(Product(&a, &a, &out), ErrSizeMismatch), "out size")
