@@ -31,7 +31,9 @@ func (r replayRow) integer(column string) int {
 
 func readFixture(t interface{ Fatal(...any) }, file string) *fixture.Table {
 	table, err := fixture.Read("../tests/fixtures/" + file)
-	check(t, !(err != nil), err)
+	if err != nil {
+		t.Fatal(err)
+	}
 	return table
 }
 
@@ -72,9 +74,11 @@ func pauliText[T ~[]uint64](p Pauli[T]) string {
 
 // tableauText writes 2n signed Pauli rows, including nonsymplectic fixture tableaux.
 func tableauText[T ~[]uint64](rows []Pauli[T]) string {
- text:=make([]string,len(rows))
- for i,row:=range rows { text[i]=pauliText(row) }
- return strings.Join(text,",")
+	text := make([]string, len(rows))
+	for i, row := range rows {
+		text[i] = pauliText(row)
+	}
+	return strings.Join(text, ",")
 }
 func parseGate(t *testing.T, text string) Gate { return fixtureGate(t, text) }
 func parseCircuit(t *testing.T, text string) []Gate {
@@ -166,11 +170,13 @@ func TestReplayGuard(t *testing.T) {
 		})
 		check(t, !(len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") || (which != "empty" && r.WorstError != 1)), c, r)
 	}
- table:=readFixture(t,"ops.tsv")
- text:=table.Rows[0][table.Col("a")]
- rows:=[]Pauli[[]uint64]{}
- for _,row:=range strings.Split(text,",") { rows=append(rows,parsePauli(row)) }
- check(t,tableauText(rows)==text,"tableau roundtrip")
+	table := readFixture(t, "ops.tsv")
+	text := table.Rows[0][table.Col("a")]
+	rows := []Pauli[[]uint64]{}
+	for _, row := range strings.Split(text, ",") {
+		rows = append(rows, parsePauli(row))
+	}
+	check(t, tableauText(rows) == text, "tableau roundtrip")
 	gates := readFixture(t, "gates.tsv")
 	row := replayRow{gates, gates.Rows[0]}
 	check(t, !(!all(row) || !gateNamed(strings.Fields(row.get("gate"))[0])(row) || gateNamed("absent")(row) || len(parseCircuit(t, "-")) != 0 || len(parseCircuit(t, "H 0;CX 0 1")) != 2), "selectors/circuit")
