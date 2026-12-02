@@ -132,9 +132,9 @@ func TestTableauIdentityRowsAndSizes(t *testing.T) {
 		if must(tab.Row(2*n-1)).Phase() != PhaseMinusOne {
 			t.Fatal("sign")
 		}
-		tab.setSign(2*n-1, false)
+		tab.bits[0] = 0
 		tab.reset()
-		if tab.Signs()[0] != 0 || &tab.View().Bits()[0] != &b[0] {
+		if tab.Signs()[0] != 0 || tab.Bits()[0] != 1 || &tab.View().Bits()[0] != &b[0] {
 			t.Fatal("storage")
 		}
 	}
