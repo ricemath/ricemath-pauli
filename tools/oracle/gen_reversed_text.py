@@ -1,7 +1,7 @@
 """Generate reversed Pauli label rows from the independent GF(2) model."""
 
 import argparse
-import datetime
+import datetime as dt
 import importlib.util
 import pathlib
 import platform
@@ -15,7 +15,7 @@ spec.loader.exec_module(model)
 def main() -> None:
     """Write deterministic reference rows to standard output."""
     parser = argparse.ArgumentParser()
-    parser.add_argument("--date", default=datetime.datetime.now(datetime.UTC).date().isoformat())
+    parser.add_argument("--date", default=dt.datetime.now(dt.UTC).date().isoformat())
     args = parser.parse_args()
     rows = []
     for n in (1, 2, 63, 64, 65, 128):
@@ -27,8 +27,8 @@ def main() -> None:
             rows.append(("parse_pauli_reversed", n, prefix + body, model.SIGNS[phase] + body, "M"))
         for q in range(n):
             assert model.LETTERS[((x >> q) & 1) + 2 * ((z >> q) & 1)] == letters[q]
-    for bad in ("", "+", "A", "x", "X ", "IX?", "-i"):
-        rows.append(("parse_pauli_reversed", 0, bad, "ERROR", "S"))
+    rows.extend(("parse_pauli_reversed", 0, bad, "ERROR", "S")
+                for bad in ("", "+", "A", "x", "X ", "IX?", "-i"))
     header = (f"# generator=gen_reversed_text.py version=1 python={platform.python_version()} "
               f"model=tools/oracle/model.py date={args.date} exact=true")
     print(header)
