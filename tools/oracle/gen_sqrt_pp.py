@@ -31,12 +31,11 @@ def table(p: str, *, dag: bool) -> dict[str, tuple[int, int, int]]:
     result = {}
     for letters, matrix in strings.items():
         exact = ref.exact_mul(ref.exact_mul(v, matrix), ref.exact_dagger(v))
-        s = ref.find_image(exact, strings,
+        result[letters] = ref.find_image(exact, strings,
                            lambda image, m, s: image == [[(4 * (-1)**s * x, 4 * (-1)**s * y)
                                                          for x, y in row] for row in m])
         if not np.array_equal(4 * (u @ ref.dense(matrix) @ u.conj().T), ref.dense(exact)):
             sys.exit(f"{p} dag={dag} {letters}: O and S differ")
-        result[letters] = s
     return result
 
 
@@ -60,8 +59,7 @@ def main() -> None:
             out = "ERROR"
             if a != b and max(a, b) < n:
                 generators = [images[g] for g in ref.GENERATORS]
-                result = model.compose(n, start, ref.embed(n, generators, a, b))
-                out = model.tableau_text(n, result)
+                out = model.tableau_text(n, model.compose(n, start, ref.embed(n, generators, a, b)))
             rows.append(f"{name}\t{n}\t{a}\t{b}\t{model.tableau_text(n, start)}\t{out}\tOS")
     header = [(f"# generator: tools/oracle/gen_sqrt_pp.py 1.0; python {platform.python_version()}; "
                f"numpy {np.__version__}; date {date}"),
