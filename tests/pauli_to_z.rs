@@ -91,4 +91,3 @@ fn reference_rows_and_route_p() {
     }
     assert!(['O', 'S', 'M'].iter().all(|&r| routes.contains(r)));
 }
-
