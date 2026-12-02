@@ -14,6 +14,7 @@ func check(t *testing.T, ok bool, args ...any) {
 		t.Fatal(args...)
 	}
 }
+
 func productText(a, b Pauli[[]uint64]) (string, error) {
 	out, _ := PauliIdentity(a.n, make([]uint64, Words(a.n)), make([]uint64, Words(a.n)))
 	err := Product(&a, &b, &out)
