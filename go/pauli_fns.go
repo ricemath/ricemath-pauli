@@ -5,12 +5,8 @@ import "math/bits"
 // Letter encodes I=(0,0), X=(1,0), Y=(1,1), Z=(0,1); dimensionless, no errors.
 type Letter int
 
-const (
-	LetterI Letter = iota // LetterI is identity (0,0); dimensionless, no errors.
-	LetterX               // LetterX is X (1,0); dimensionless, no errors.
-	LetterY               // LetterY is Y (1,1); dimensionless, no errors.
-	LetterZ               // LetterZ is Z (0,1); dimensionless, no errors.
-)
+// LetterI, LetterX, LetterY and LetterZ encode the dimensionless I, X, Y, Z pairs; no errors.
+const LetterI, LetterX, LetterY, LetterZ Letter = 0, 1, 2, 3
 
 // String returns I, X, Y or Z; dimensionless, invalid values return "?".
 func (l Letter) String() string {
@@ -21,7 +17,6 @@ func (l Letter) String() string {
 }
 
 // Pauli represents i^(k+|x&z|) X^x Z^z on caller-owned words; n counts qubits.
-// Construct with NewPauli or PauliIdentity for checked sizes and padding.
 // Caller storage must retain its size and zero padding for the value's lifetime.
 type Pauli[T ~[]uint64] struct {
 	n     int
@@ -151,17 +146,14 @@ func Product[A, B, C ~[]uint64](a *Pauli[A], b *Pauli[B], out *Pauli[C]) error {
 	if err := checkSize("out", a.n, out.n); err != nil {
 		return err
 	}
-	phase := a.phase.Mul(b.phase)
-	copy(out.x, a.x)
-	copy(out.z, a.z)
 	g := 0
-	for i, ax := range out.x {
-		az, bx, bz := out.z[i], b.x[i], b.z[i]
+	for i, ax := range a.x {
+		az, bx, bz := a.z[i], b.x[i], b.z[i]
 		x, z := ax^bx, az^bz
 		g += bits.OnesCount64(ax&az) + bits.OnesCount64(bx&bz) + 2*bits.OnesCount64(az&bx) - bits.OnesCount64(x&z)
 		out.x[i], out.z[i] = x, z
 	}
-	out.phase = phase.add(uint32((g%4 + 4) % 4))
+	out.phase = a.phase.Mul(b.phase).add(uint32((g%4 + 4) % 4))
 	return nil
 }
 
