@@ -9,15 +9,9 @@ type Letter int
 const LetterI, LetterX, LetterY, LetterZ Letter = 0, 1, 2, 3
 
 // String returns I, X, Y or Z; dimensionless, invalid values return "?".
-func (l Letter) String() string {
-	if l < LetterI || l > LetterZ {
-		return "?"
-	}
-	return string("IXYZ"[l])
-}
+func (l Letter) String() string { return string("IXYZ?"[min(uint(l), 4)]) }
 
-// Pauli represents i^(k+|x&z|) X^x Z^z on caller-owned words; n counts qubits.
-// Caller storage must retain its size and zero padding for the value's lifetime.
+// Pauli represents i^(k+|x&z|) X^x Z^z (n qubits); caller words must retain their size and zero padding; constructors check errors.
 type Pauli[T ~[]uint64] struct {
 	n     int
 	phase Phase
@@ -105,8 +99,7 @@ func (p *Pauli[T]) SetLetter(q int, l Letter) error {
 }
 
 // Weight returns |x OR z| in qubits, ignoring phase; no errors.
-func Weight[T ~[]uint64](p *Pauli[T]) int {
-	sum := 0
+func Weight[T ~[]uint64](p *Pauli[T]) (sum int) {
 	for i, x := range p.x {
 		sum += bits.OnesCount64(x | p.z[i])
 	}
@@ -132,13 +125,12 @@ func (s *Support[T]) Next() (int, bool) {
 	if s.pending == 0 {
 		return 0, false
 	}
-	q := s.word*64 + bits.TrailingZeros64(s.pending)
-	s.pending &= s.pending - 1
+	q, pending := s.word*64+bits.TrailingZeros64(s.pending), s.pending
+	s.pending = pending & (pending - 1)
 	return q, true
 }
 
-// Product writes out=a*b with x=ax XOR bx, z=az XOR bz and phase
-// ka+kb+|ax&az|+|bx&bz|+2|az&bx|-|x&z| mod 4 (dimensionless).
+// Product writes out=a*b: x=ax XOR bx, z=az XOR bz, phase ka+kb+|ax&az|+|bx&bz|+2|az&bx|-|x&z| mod 4 (dimensionless).
 // SizeMismatchError checks b then out qubit counts before writes. Output must not alias inputs.
 func Product[A, B, C ~[]uint64](a *Pauli[A], b *Pauli[B], out *Pauli[C]) error {
 	if err := checkSize("b", a.n, b.n); err != nil {
