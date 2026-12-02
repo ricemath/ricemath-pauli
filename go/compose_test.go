@@ -5,19 +5,11 @@ import (
 	"testing"
 )
 
-func requireSize(t *testing.T, err error, name string, expected, found int) {
+func requireError[E error](t *testing.T, err error, want E) {
 	t.Helper()
-	var e *SizeMismatchError
-	if !errors.As(err, &e) || e.Name != name || e.Expected != expected || e.Found != found {
-		t.Fatalf("size error: %v", err)
-	}
-}
-
-func requireInvalid(t *testing.T, err error, name string) {
-	t.Helper()
-	var e *InvalidInputError
-	if !errors.As(err, &e) || e.Name != name {
-		t.Fatalf("invalid input %s: %v", name, err)
+	var got E
+	if !errors.As(err, &got) || got.Error() != want.Error() {
+		t.Fatalf("error: %v; want %v", err, want)
 	}
 }
 
@@ -30,7 +22,7 @@ func operationReplay(t *testing.T, name string) {
 			out := emptyPauli(a.N())
 			err := Conjugate(&a, &p, &out)
 			if r.get("o") == "ERROR" {
-				requireSize(t, err, "p", a.N(), p.N())
+				requireError(t, err, &SizeMismatchError{"p", a.N(), p.N()})
 			}
 			return pauliText(out), err
 		}
@@ -42,7 +34,7 @@ func operationReplay(t *testing.T, name string) {
 		b := parsedTableau(r.get("b"))
 		err := Compose(&a, &b, &out)
 		if r.get("o") == "ERROR" {
-			requireSize(t, err, "second", a.N(), b.N())
+			requireError(t, err, &SizeMismatchError{"second", a.N(), b.N()})
 		}
 		return textTableau(out), err
 	})

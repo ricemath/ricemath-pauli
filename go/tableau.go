@@ -134,7 +134,7 @@ func (t Tableau[T]) rowWords(r int) ([]uint64, []uint64) {
 	row := t.bits[2*w*r : 2*w*(r+1)]
 	return row[:w], row[w:]
 }
-func (t Tableau[T]) sign(r int) bool { return (t.signs[r/64]>>uint(r%64))&1 != 0 }
+
 func (t *Tableau[T]) setSign(r int, minus bool) {
 	mask := uint64(1) << uint(r%64)
 	t.signs[r/64] &= ^mask
