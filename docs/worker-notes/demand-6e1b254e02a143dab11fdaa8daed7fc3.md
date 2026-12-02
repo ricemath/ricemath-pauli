@@ -12,3 +12,4 @@ The four Go files now total 396 lines. Fixture replays remain; extended Rust pro
 All focused fixture replays pass with the race detector. Lint flagged an int-to-uint conversion; masking the validated letter bit removes the warning without a lint exception.
 The 396-line Go change passes focused race tests and golangci-lint with zero issues. Running the full declared gate after the lint fix.
 The full gate is progressing through the unchanged Rust no_std suite; the final Go checks remain. No fixtures, dependencies, or protected source files changed.
+Finished: four Go files total 396 lines; all fixture families replay successfully; race tests, lint, cross builds, and tools/gate.sh pass with final GATE GREEN.
