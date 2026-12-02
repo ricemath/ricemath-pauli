@@ -3,3 +3,6 @@ I will first confirm the Pauli API, existing random test conventions, and gate c
 I will write the independent fixture generator and fixture, then Rust tests and implementation.
 I will run the requested focused modes and gate, recording outcomes as I go.
 - 2026-12-02T04:16:36Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-f49fcc49af4c4e8cae4dfdd954657e5c.md.
+Generated 50 stream rows; route O/S text agrees, and the fixture includes the 1000-rejection failure.
+The configured Python lacks SciPy and SymPy, so the quantiles use a standard-library half-integer gamma calculation.
+I added both sampler functions and the spec; next I am running focused tests and fixing any failures.
