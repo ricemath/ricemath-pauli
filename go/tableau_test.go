@@ -33,26 +33,19 @@ func textTableau(t Tableau[[]uint64]) string {
 }
 
 func TestIsSymplecticTableauReplays(t *testing.T) {
-	for _, construct := range []bool{false, true} {
-		report := replay(t.Errorf, "tableaux.tsv", all, "symplectic", func(r replayRow) (string, error) {
-			n, b, s := rawTableau(r.get("tableau"))
-			if !construct {
-				return printed(IsSymplectic(n, b))
-			}
-			tab, err := NewTableau(n, b, s)
-			if errors.Is(err, ErrNotSymplectic) {
-				return "false", nil
-			}
-			if err != nil {
-				return "", err
-			}
-			if textTableau(tab.View()) != r.get("tableau") {
-				t.Error("rows changed")
-			}
-			return "true", nil
-		})
-		t.Logf("construct=%v: %+v", construct, report)
-	}
+	report := replay(t.Errorf, "tableaux.tsv", all, "symplectic", func(r replayRow) (string, error) {
+		n, b, s := rawTableau(r.get("tableau"))
+		ok, err := IsSymplectic(n, b)
+		tab, buildErr := NewTableau(n, b, s)
+		if ok && buildErr == nil && textTableau(tab.View()) != r.get("tableau") {
+			t.Error("rows changed")
+		}
+		if !ok && errors.Is(buildErr, ErrNotSymplectic) {
+			buildErr = nil
+		}
+		return printed(ok, errors.Join(err, buildErr))
+	})
+	t.Logf("IsSymplectic and NewTableau: %+v", report)
 }
 
 func TestTableauSizesReplay(t *testing.T) {
