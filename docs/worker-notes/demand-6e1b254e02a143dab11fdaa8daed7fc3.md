@@ -13,3 +13,4 @@ Latest Go lint reports zero issues. Rust default tests and validation-report com
 - 2026-12-02T22:00:21Z launcher: no commit for 60 s; 468 s elapsed. Files changed so far: docs/worker-notes/demand-6e1b254e02a143dab11fdaa8daed7fc3.md, go/text.go, go/text_test.go, go/two.go, go/two_test.go.
 No further code changes; gate continues the CPU-limited no_std build with no errors reported.
 Gate passed Rust, no_std, docs, Go build/vet and formatting, then staticcheck hit a read-only host cache. Rerun with writable temporary tool caches.
+Gate rerun remains green through default tests and validation comparison; temporary cache paths are set for the Go lint stage.
