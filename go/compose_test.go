@@ -6,7 +6,6 @@ import (
 )
 
 func requireError[E error](t *testing.T, err error, want E) {
-	t.Helper()
 	var got E
 	if !errors.As(err, &got) || got.Error() != want.Error() {
 		t.Fatalf("error: %v; want %v", err, want)
@@ -14,7 +13,6 @@ func requireError[E error](t *testing.T, err error, want E) {
 }
 
 func operationReplay(t *testing.T, name string) {
-	t.Helper()
 	report := replay(t.Errorf, "ops.tsv", function(name), "o", func(r replayRow) (string, error) {
 		a := parsedTableau(r.get("a"))
 		if name == "conjugate" {
