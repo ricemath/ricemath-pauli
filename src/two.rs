@@ -376,7 +376,7 @@ fn sqrt_pp_rows<S: AsRef<[u64]> + AsMut<[u64]>>(
     }
     Ok(())
 }
-/// Conjugates each row by SQRT_XX: `U = ((1+i) I + (1-i) XX) / 2`.
+/// Conjugates each row by `SQRT_XX`: `U = ((1+i) I + (1-i) XX) / 2`.
 /// # Usage
 /// Append this gate on distinct qubits `a` and `b`; their order does not matter.
 /// # Errors
@@ -398,7 +398,7 @@ pub fn apply_sqrt_xx<S: AsRef<[u64]> + AsMut<[u64]>>(
 ) -> Result<(), Error> {
     sqrt_pp_rows(t, a, b, 1, 0, 0)
 }
-/// Conjugates each row by the adjoint of SQRT_XX: `U = ((1+i) I + (1-i) XX) / 2`.
+/// Conjugates each row by the adjoint of `SQRT_XX`: `U = ((1+i) I + (1-i) XX) / 2`.
 /// # Usage
 /// Append this gate on distinct qubits `a` and `b`; their order does not matter.
 /// # Errors
@@ -414,7 +414,7 @@ pub fn apply_sqrt_xx_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 ) -> Result<(), Error> {
     sqrt_pp_rows(t, a, b, 1, 0, 1)
 }
-/// Conjugates each row by SQRT_YY: `U = ((1+i) I + (1-i) YY) / 2`.
+/// Conjugates each row by `SQRT_YY`: `U = ((1+i) I + (1-i) YY) / 2`.
 /// # Usage
 /// Append this gate on distinct qubits `a` and `b`; their order does not matter.
 /// # Errors
@@ -430,7 +430,7 @@ pub fn apply_sqrt_yy<S: AsRef<[u64]> + AsMut<[u64]>>(
 ) -> Result<(), Error> {
     sqrt_pp_rows(t, a, b, 1, 1, 0)
 }
-/// Conjugates each row by the adjoint of SQRT_YY: `U = ((1+i) I + (1-i) YY) / 2`.
+/// Conjugates each row by the adjoint of `SQRT_YY`: `U = ((1+i) I + (1-i) YY) / 2`.
 /// # Usage
 /// Append this gate on distinct qubits `a` and `b`; their order does not matter.
 /// # Errors
@@ -446,7 +446,7 @@ pub fn apply_sqrt_yy_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 ) -> Result<(), Error> {
     sqrt_pp_rows(t, a, b, 1, 1, 1)
 }
-/// Conjugates each row by SQRT_ZZ: `U = ((1+i) I + (1-i) ZZ) / 2`.
+/// Conjugates each row by `SQRT_ZZ`: `U = ((1+i) I + (1-i) ZZ) / 2`.
 /// # Usage
 /// Append this gate on distinct qubits `a` and `b`; their order does not matter.
 /// # Errors
@@ -462,7 +462,7 @@ pub fn apply_sqrt_zz<S: AsRef<[u64]> + AsMut<[u64]>>(
 ) -> Result<(), Error> {
     sqrt_pp_rows(t, a, b, 0, 1, 0)
 }
-/// Conjugates each row by the adjoint of SQRT_ZZ: `U = ((1+i) I + (1-i) ZZ) / 2`.
+/// Conjugates each row by the adjoint of `SQRT_ZZ`: `U = ((1+i) I + (1-i) ZZ) / 2`.
 /// # Usage
 /// Append this gate on distinct qubits `a` and `b`; their order does not matter.
 /// # Errors

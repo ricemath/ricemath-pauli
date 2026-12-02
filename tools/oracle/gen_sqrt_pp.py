@@ -1,7 +1,4 @@
-"""Generate exact Pauli-pair square-root rows; compare all 16 images by routes O/S.
-
-Run: python -I tools/oracle/gen_sqrt_pp.py --date YYYY-MM-DD
-"""
+"""Generate exact Pauli-pair square-root rows; compare all 16 images by routes O/S."""
 import argparse
 import importlib.util
 import itertools
@@ -12,7 +9,6 @@ from pathlib import Path
 import numpy as np
 
 sys.dont_write_bytecode = True
-
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("two_more", HERE / "gen_two_more.py")
 ref = importlib.util.module_from_spec(spec)
