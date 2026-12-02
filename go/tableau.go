@@ -82,7 +82,7 @@ func IsSymplectic(n int, b []uint64) (bool, error) {
 }
 
 // NewTableau validates 2 n symplectic rows for n qubits without copying uint64 storage.
-// Errors are InvalidInputError (n, bits, signs), SizeMismatchError (bits, signs), or NotSymplecticError, in that order.
+// InvalidInputError and SizeMismatchError check n, bits, signs; then NotSymplecticError checks rows.
 func NewTableau[T ~[]uint64](n int, b, s T) (Tableau[T], error) {
 	if err := tableauStorage(n, b, s, true); err != nil {
 		return Tableau[T]{}, err
