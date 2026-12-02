@@ -55,14 +55,21 @@ fn reference_rows_and_failure_reset() {
         let mut x = vec![u64::MAX; words(n)];
         let mut z = vec![u64::MAX; words(n)];
         let mut p = Pauli::identity(n, &mut x[..], &mut z[..]).expect("identity");
-        let mut rng = || stream.next().unwrap_or_else(|| panic!("fixture stream exhausted: {function}, n={n}"));
+        let mut rng = || {
+            stream
+                .next()
+                .unwrap_or_else(|| panic!("fixture stream exhausted: {function}, n={n}"))
+        };
         let result = match *function {
             "random_pauli" => random_pauli(&mut p, &mut rng),
             "random_pauli_nonidentity" => random_pauli_nonidentity(&mut p, &mut rng),
             other => panic!("unknown function {other}"),
         };
         if expected.starts_with("ERR|") {
-            assert!(matches!(result, Err(Error::InvalidInput { name: "rng", .. })));
+            assert!(matches!(
+                result,
+                Err(Error::InvalidInput { name: "rng", .. })
+            ));
             assert_eq!(render(&p), &expected[4..], "{cells:?}");
         } else {
             result.expect("sample");
@@ -95,7 +102,11 @@ fn chi_squared(counts: &[u32]) -> f64 {
 }
 
 fn uniformity(n: usize, samples: usize, nonidentity: bool, df: usize) {
-    let bins = if nonidentity { 2 * (4usize.pow(n as u32) - 1) } else { 2 * 4usize.pow(n as u32) };
+    let bins = if nonidentity {
+        2 * (4usize.pow(n as u32) - 1)
+    } else {
+        2 * 4usize.pow(n as u32)
+    };
     let mut counts = vec![0u32; bins];
     let mut x = vec![0u64; words(n)];
     let mut z = vec![0u64; words(n)];
@@ -132,7 +143,11 @@ fn uniformity(n: usize, samples: usize, nonidentity: bool, df: usize) {
             (fields[0] == df.to_string()).then(|| fields[1].parse::<f64>().expect("quantile"))
         })
         .unwrap_or_else(|| panic!("missing quantile for df={df}, case={key}"));
-    assert!(chi_squared(&counts) < quantile, "{key}: chi-squared {}, limit {quantile}", chi_squared(&counts));
+    assert!(
+        chi_squared(&counts) < quantile,
+        "{key}: chi-squared {}, limit {quantile}",
+        chi_squared(&counts)
+    );
 }
 
 #[test]
@@ -147,7 +162,9 @@ fn splitmix_samples_pass_chi_squared_limits() {
 fn fixture_contains_each_size_and_both_modes() {
     let mut seen = HashMap::new();
     for cells in fields() {
-        *seen.entry((cells[0].to_string(), cells[1].to_string())).or_insert(0usize) += 1;
+        *seen
+            .entry((cells[0].to_string(), cells[1].to_string()))
+            .or_insert(0usize) += 1;
     }
     for n in [1, 2, 3, 63, 64, 65, 129] {
         assert!(seen.contains_key(&("random_pauli".into(), n.to_string())));
