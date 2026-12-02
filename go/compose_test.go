@@ -8,7 +8,7 @@ func operationReplay(t *testing.T, name string, count, errors int) {
 		a := parsedTableau(r.get("a"))
 		if name == "conjugate" {
 			p := parsePauli(r.get("b"))
-			out := parsePauli("+" + string(makeLetters(a.N())))
+			out := emptyPauli(a.N())
 			err := Conjugate(&a, &p, &out)
 			if r.get("o") == "ERROR" {
 				requireSize(t, err, "p", a.N(), p.N())
@@ -32,13 +32,6 @@ func operationReplay(t *testing.T, name string, count, errors int) {
 		t.Fatal(report)
 	}
 }
-func makeLetters(n int) []byte {
-	b := make([]byte, n)
-	for i := range b {
-		b[i] = 'I'
-	}
-	return b
-}
 func TestConjugateReplays(t *testing.T) { operationReplay(t, "conjugate", 1300, 1) }
 func TestComposeReplays(t *testing.T)   { operationReplay(t, "compose", 1490, 1) }
 func TestComposeTwoSidedIdentityAndClosure(t *testing.T) {
@@ -55,9 +48,7 @@ func TestComposeTwoSidedIdentityAndClosure(t *testing.T) {
 		if checked < 100 {
 			id, out := identityTableau(a.N()), parsedTableau(r.get("a"))
 			for _, pair := range [][2]*Tableau[[]uint64]{{&a, &id}, {&id, &a}} {
-				if err := Compose(pair[0], pair[1], &out); err != nil {
-					t.Fatal(err)
-				}
+				requireSuccess(t, Compose(pair[0], pair[1], &out))
 				if textTableau(out) != r.get("a") {
 					t.Fatal("identity")
 				}
@@ -68,9 +59,7 @@ func TestComposeTwoSidedIdentityAndClosure(t *testing.T) {
 			group[r.get("a")] = true
 			pairs[[2]string{r.get("a"), r.get("b")}] = true
 			out := identityTableau(1)
-			if err := Compose(&a, &b, &out); err != nil {
-				t.Fatal(err)
-			}
+			requireSuccess(t, Compose(&a, &b, &out))
 			if textTableau(out) != r.get("o") {
 				t.Fatal("closure")
 			}

@@ -17,12 +17,8 @@ func TestInverseTwiceIsTableau(t *testing.T) {
 		}
 		a := parsedTableau(r.get("a"))
 		out, twice := identityTableau(a.N()), identityTableau(a.N())
-		if err := Inverse(&a, &out); err != nil {
-			t.Fatal(err)
-		}
-		if err := Inverse(&out, &twice); err != nil {
-			t.Fatal(err)
-		}
+		requireSuccess(t, Inverse(&a, &out))
+		requireSuccess(t, Inverse(&out, &twice))
 		if textTableau(twice) != r.get("a") {
 			t.Fatal("double inverse")
 		}
@@ -36,9 +32,7 @@ func TestInverseTwiceIsTableau(t *testing.T) {
 func TestInverseIdentityAndOneQubitGroup(t *testing.T) {
 	for _, n := range []int{1, 64, 65} {
 		id, out := identityTableau(n), identityTableau(n)
-		if err := Inverse(&id, &out); err != nil {
-			t.Fatal(err)
-		}
+		requireSuccess(t, Inverse(&id, &out))
 		if textTableau(id) != textTableau(out) {
 			t.Fatal(n)
 		}
@@ -51,9 +45,7 @@ func TestInverseIdentityAndOneQubitGroup(t *testing.T) {
 			continue
 		}
 		a, out := parsedTableau(r.get("tableau")), identityTableau(1)
-		if err := Inverse(&a, &out); err != nil {
-			t.Fatal(err)
-		}
+		requireSuccess(t, Inverse(&a, &out))
 		originals[r.get("tableau")] = true
 		inverses[textTableau(out)] = true
 	}
