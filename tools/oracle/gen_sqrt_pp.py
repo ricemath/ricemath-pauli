@@ -4,6 +4,7 @@ import importlib.util
 import itertools
 import platform
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 import numpy as np
@@ -11,7 +12,8 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("two_more", HERE / "gen_two_more.py")
 if spec is None or spec.loader is None:
-    raise ImportError("Cannot load the two-qubit oracle")
+    message = "Cannot load the two-qubit oracle"
+    raise ImportError(message)
 ref = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ref)
 model = ref.model
@@ -44,7 +46,7 @@ def table(p: str, *, dag: bool) -> dict[str, tuple[int, int, int]]:
     return result
 
 
-def cases(rng: np.random.Generator):
+def cases(rng: np.random.Generator) -> Iterator[tuple]:
     """Yield identity, seeded random and invalid cases, in reference row order."""
     for n in (2, 3):
         yield n, 0, 1, model.identity(n)
