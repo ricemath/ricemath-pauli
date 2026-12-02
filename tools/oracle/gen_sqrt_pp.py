@@ -1,21 +1,18 @@
 """Generate exact Pauli-pair square-root rows; compare all 16 images by routes O/S."""
 import argparse
-import importlib.util
 import itertools
 import platform
+import runpy
 import sys
 from collections.abc import Iterator
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-spec = importlib.util.spec_from_file_location("two_more", HERE / "gen_two_more.py")
-if spec is None or spec.loader is None:
-    message = "Cannot load the two-qubit oracle"
-    raise ImportError(message)
-ref = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(ref)
+# run_path loads the helper without creating a bytecode file alongside it.
+ref = SimpleNamespace(**runpy.run_path(str(HERE / "gen_two_more.py")))
 model = ref.model
 
 
