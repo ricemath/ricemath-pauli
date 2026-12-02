@@ -21,10 +21,7 @@ func productText(a, b testPauli) (string, error) {
 	return pauliText(out), err
 }
 
-func productPauli(a, b testPauli) testPauli {
-	text, _ := productText(a, b)
-	return parsePauli(text)
-}
+func productPauli(a, b testPauli) testPauli { text, _ := productText(a, b); return parsePauli(text) }
 
 func supportText(t *testing.T, a testPauli) string {
 	s, indices := NewSupport(&a), []string{}
