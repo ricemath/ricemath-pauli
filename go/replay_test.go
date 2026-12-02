@@ -168,16 +168,16 @@ func TestReplayGuard(t *testing.T) {
 			v, _ := strconv.ParseFloat(row.get("o"), 64)
 			return strconv.FormatFloat(v*(1+1e-6), 'g', -1, 64), nil
 		})
-		check(t, !(len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") || (which != "empty" && r.WorstError != 1)), c, r)
+		check(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows") && (which == "empty" || r.WorstError == 1), c, r)
 	}
 	table := readFixture(t, "ops.tsv")
 	text := table.Rows[0][table.Col("a")]
-	rows := []Pauli[[]uint64]{}
+	rows := make([]Pauli[[]uint64], 0, len(strings.Split(text, ",")))
 	for _, row := range strings.Split(text, ",") {
 		rows = append(rows, parsePauli(row))
 	}
 	check(t, tableauText(rows) == text, "tableau roundtrip")
 	gates := readFixture(t, "gates.tsv")
 	row := replayRow{gates, gates.Rows[0]}
-	check(t, !(!all(row) || !gateNamed(strings.Fields(row.get("gate"))[0])(row) || gateNamed("absent")(row) || len(parseCircuit(t, "-")) != 0 || len(parseCircuit(t, "H 0;CX 0 1")) != 2), "selectors/circuit")
+	check(t, all(row) && gateNamed(strings.Fields(row.get("gate"))[0])(row) && !gateNamed("absent")(row) && len(parseCircuit(t, "-")) == 0 && len(parseCircuit(t, "H 0;CX 0 1")) == 2, "selectors/circuit")
 }
