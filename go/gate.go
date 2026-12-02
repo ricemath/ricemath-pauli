@@ -91,6 +91,8 @@ func (g Gate) Inverse() Gate {
 		g.Kind = GateSDag
 	case GateSDag:
 		g.Kind = GateS
+	case GateH, GateX, GateY, GateZ, GateCX, GateCZ, GateSwap:
+		return g
 	}
 	return g
 }
