@@ -2,3 +2,4 @@ I will inspect the existing C ABI work and the reported S603 finding.
 I will preserve the fixed subprocess baseline decision and make only the narrow required correction.
 I will run focused lint checks and the project gate, and record their results here.
 The existing source has no noqa and retains the S603 Ruff baseline, exactly as the latest owner decision requires; all six focused C ABI tests pass. I am checking the baseline and full gate before deciding whether any source correction is needed.
+Strict Ruff reproduces S603 at line 559, while baseline-configured Ruff, lint standard v1, and its self-test pass. Only the host Rust target is installed, so the firmware staticlib check is skipped. The full gate is still running.
