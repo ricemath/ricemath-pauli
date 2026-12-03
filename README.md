@@ -124,6 +124,10 @@ Route P tests group laws, inverse laws and synthesis rebuilds; the report record
 Random uniformity checks record 24000 samples at 1 qubit (chi-squared 25) and 1152000 at 2 qubits (chi-squared 11304); these are statistical checks, not numerical accuracy bounds.
 No comparison with another stabilizer package or speed measurement is recorded. See [platform limits](docs/platforms.md) and the [release checklist](docs/release-checklist-0.1.md) for build coverage.
 
+## C library
+
+The C library `capi/` gives every function to C on caller storage, with the words of the Rust result. It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It builds without `std` and is not published. See [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 [PROVENANCE.md](PROVENANCE.md) and [the specs](spec/) record the sources and read states.

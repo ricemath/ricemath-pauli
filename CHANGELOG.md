@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, generated header `capi/include/ricemath_pauli.h`, every function on caller storage, no_std, not published).
+
 ## 0.1.0 (not yet published)
 
 Not yet published. The owner does the first publish. `publish` remains `false`.
