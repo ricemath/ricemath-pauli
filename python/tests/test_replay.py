@@ -105,6 +105,7 @@ def decode_line(line: str) -> Row:
     assert tag == "R", tag
     assert kind in {"fixture", "native-random", "oversized-index", "probe"}, kind
     assert field, "missing detail field"
+    assert number.isdecimal() and int(number) < len(NAMES), "unknown function number"
     return Row(kind, NAMES[int(number)], case, decode_bits(args), expected, int(status), field)
 
 
