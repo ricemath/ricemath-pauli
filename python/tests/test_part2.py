@@ -55,6 +55,7 @@ def test_function_returns_rust_bits(line: str) -> None:
 
 
 P = rp.PauliString(2, (0x3,), (0x1,), 2)
+QUBIT_REASON = "the qubit index must be less than the number of qubits"
 ERRORS = [
     (
         lambda: rp.parse_pauli_sparse("+Q0", 2, 1, 1),
@@ -64,15 +65,7 @@ ERRORS = [
     (
         lambda: rp.propagate_pauli([(0, 2, 0)], P),
         rp.InvalidInputError,
-        (
-            1,
-            "gate",
-            None,
-            "the qubit index must be less than the number of qubits",
-            None,
-            None,
-            None,
-        ),
+        (1, "gate", None, QUBIT_REASON, None, None, None),
     ),
     (
         lambda: rp.pauli_to_z_circuit(rp.PauliString(2, (3,), (1,), 1), 6),

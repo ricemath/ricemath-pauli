@@ -17,7 +17,6 @@ from ._errors import (
 from ._functions import PUBLIC, Gate, Letter, PauliString, Tableau, version
 from ._native import LibraryNotFoundError
 
-globals().update(PUBLIC)
 __version__ = version()
 __all__ = [
     "BufferTooSmallError",
@@ -73,3 +72,11 @@ __all__ = [
     "write_pauli_sparse",
     "write_tableau",
 ]
+
+
+def __getattr__(name: str) -> object:
+    """Resolve a generated public function from the shared factory table."""
+    try:
+        return PUBLIC[name]
+    except KeyError as error:
+        raise AttributeError(name) from error
