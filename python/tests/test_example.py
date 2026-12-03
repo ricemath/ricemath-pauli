@@ -29,7 +29,7 @@ def python_block() -> str:
 
 def test_example_output_equals_the_document_block() -> None:
     """Given the example, when run, then its output equals the block of docs/python.md."""
-    env = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
+    env = os.environ | {"PYTHONPATH": str(ROOT / "python")}
     run = subprocess.run(
         [sys.executable, "python/examples/example.py"],
         capture_output=True,
@@ -54,5 +54,6 @@ def test_api_table_names_every_public_name() -> None:
     """Given docs/python.md, when read, then the API section names every name of `__all__`."""
     text = (ROOT / "docs/python.md").read_text("utf-8")
     api = text.split("\n## API\n", 1)[1].split("\n## ", 1)[0]
-    missing = [name for name in rp.__all__ if f"`{name}`" not in api]
+    names: list[str] = list(vars(rp)["__all__"])
+    missing = [name for name in names if f"`{name}`" not in api]
     assert not missing, f"names missing from the API section: {missing}"
