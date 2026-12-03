@@ -7,21 +7,6 @@ use File::Spec;
 use Math::RiceMath::Pauli::Error;
 
 ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay in the authorized internal module.
-sub initialize_records {
-    require FFI::Platypus::Record;
-
-    package Math::RiceMath::Pauli::FFI::String;
-    FFI::Platypus::Record::record_layout_1(qw(size_t n opaque x opaque z uint32 phase));
-
-    package Math::RiceMath::Pauli::FFI::Tableau;
-    FFI::Platypus::Record::record_layout_1(qw(size_t n opaque bits opaque signs));
-
-    package Math::RiceMath::Pauli::FFI::Detail;
-    FFI::Platypus::Record::record_layout_1(
-        qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value string(32) field string(128) reason)
-    );
-    return;
-}
 my ( $ffi, $kind_name );
 my %functions;
 my $root = dirname(
@@ -37,7 +22,20 @@ sub initialize {
             "C library not found: RICEMATH_PAULI_LIB ($path); repository default ($default)" );
     require FFI::Platypus;
     require FFI::Platypus::Buffer;
-    initialize_records();
+    {
+        require FFI::Platypus::Record;
+
+        package Math::RiceMath::Pauli::FFI::String;
+        FFI::Platypus::Record::record_layout_1(qw(size_t n opaque x opaque z uint32 phase));
+
+        package Math::RiceMath::Pauli::FFI::Tableau;
+        FFI::Platypus::Record::record_layout_1(qw(size_t n opaque bits opaque signs));
+
+        package Math::RiceMath::Pauli::FFI::Detail;
+        FFI::Platypus::Record::record_layout_1(
+            qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value string(32) field string(128) reason)
+        );
+    }
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     $ffi->type( 'record(Math::RiceMath::Pauli::FFI::String)*'  => 'P' );
     $ffi->type( 'record(Math::RiceMath::Pauli::FFI::Tableau)*' => 'T' );
