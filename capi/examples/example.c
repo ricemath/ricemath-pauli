@@ -40,7 +40,8 @@ int main(void) {
     (void)rm_pauli_parse_pauli("+XY", 3, &p, 1, NULL); (void)rm_pauli_parse_pauli("-iZZ", 4, &q, 1, NULL);
     (void)rm_pauli_product(&p, &q, &r, NULL); show("product", &r);
     (void)rm_pauli_commutes(&p, &q, &cm, NULL); printf("commutes %d\n", (int)cm);
-    (void)rm_pauli_synthesize(&t, &w, g, 16, &cnt, NULL); printf("gates %zu\n", cnt);
+    c = rm_pauli_synthesize(&t, &w, g, 16, &cnt, NULL);
+    printf("gates %zu code %d\n", cnt, (int)c);
     for (i = 0; i < cnt; i++) {
         printf("%d %zu %zu\n", (int)g[i].kind, g[i].a, g[i].b);
     }
