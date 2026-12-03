@@ -118,7 +118,7 @@ for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
 {
     local $ENV{RICEMATH_PAULI_LIB} = '/tmp/ricemath-pauli-missing-library';
     open my $child, '-|', $^X, '-Iperl/lib', '-e',
-        'eval {require Math::RiceMath::Pauli}; print ref($@),q{:},$@';
+        'eval {require Math::RiceMath::Pauli; Math::RiceMath::Pauli::words(1)}; print ref($@),q{:},$@';
     my @message = <$child>;
     close $child;
     like(
