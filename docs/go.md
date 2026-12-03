@@ -34,7 +34,7 @@ replace github.com/ricemath/ricemath-pauli-rust/go => ../ricemath-pauli-rust/go
 Import it in Go source with:
 
 ```go
-import "github.com/ricemath/ricemath-pauli-rust/go"
+import pauli "github.com/ricemath/ricemath-pauli-rust/go"
 ```
 
 Provide caller storage as slices of `uint64`. Constructors share those slices;
