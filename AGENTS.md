@@ -86,3 +86,12 @@
 | `tools/oracle/` | The GF(2) model, the numpy and sympy routes and the fixture generator |
 | `spec/` | One spec per function group |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+- Each C function that can fail takes `detail: *mut RmPauliErrorDetail` as its last argument; null is allowed and means no details.
+- `rm_pauli_error_kind`, `rm_pauli_error_kind_name` and `rm_pauli_version` cannot fail and have no `detail`.
+- Private helpers return `Result<(), Fault>`; only `finish` touches `detail`.
+- Order in an export: null checks, conversions, core call, outputs on success, `finish` (one write of the whole struct, all zero on success), return.
+- The code gives the C argument; `field` gives the core input name; `reason` is a fixed text.
+- The library keeps no state between calls: no `thread_local`, `static mut`, lock or stored error.

@@ -346,8 +346,93 @@ mod tests {
     }
     macro_rules! invoke { ($f:ident($($v:expr),*)) => {{
         // SAFETY: Test-owned storage is live and sized; invalid pointers exercise validation only.
-        unsafe { $f($($v),*) }
+        unsafe { $f($($v,)* core::ptr::null_mut()) }
+    }}; ($d:expr, $f:ident($($v:expr),*)) => {{
+        // SAFETY: As above; the detail pointer is a test-owned live struct.
+        unsafe { $f($($v,)* $d) }
     }}; }
+    fn dirty() -> RmPauliErrorDetail { RmPauliErrorDetail { code: -1, set: 99, expected: 9, found: 9, index: 9, expected_value: 1.0,
+        found_value: 1.0, field: [65; 32], reason: [66; 128] } }
+    // One text of a detail array; every byte after it must be 0.
+    fn text(b: &[c_char]) -> Result<String, Box<dyn core::error::Error>> {
+        let bytes: Vec<u8> = b.iter().map(|c| c.to_ne_bytes()[0]).collect(); let end = bytes.iter().position(|v| *v == 0).ok_or("no NUL")?;
+        assert!(bytes.get(end..).ok_or("range")?.iter().all(|v| *v == 0)); Ok(String::from_utf8(bytes.get(..end).ok_or("range")?.to_vec())?)
+    }
+    // Four failing calls with an own struct each; the arguments are built in the call.
+    fn run_case(i: usize, d: *mut RmPauliErrorDetail) -> Result<i32, String> {
+        let s = |t: &str| string(t).map_err(|e| format!("{e:?}")); let (mut out, mut count) = (99usize, 99usize); let mut o = 99i32;
+        Ok(match i {
+            0 => { let (_x, _z, p) = s("+iXYZI")?; invoke!(d, rm_pauli_letter(&raw const p, 4, &raw mut o)) }
+            1 => { let (_x, _z, a) = s("+XY")?; let (_x2, _z2, b) = s("+XYZ")?; let (_x3, _z3, mut r) = s("+XY")?;
+                invoke!(d, rm_pauli_product(&raw const a, &raw const b, &raw mut r)) }
+            2 => { let (_x, _z, p) = s("+iXYZI")?; invoke!(d, rm_pauli_support(&raw const p, &raw mut out, 2, &raw mut count)) }
+            3 => invoke!(d, rm_pauli_weight(core::ptr::null(), &raw mut count)),
+            _ => { let (_x, _z, mut p) = s("+XY")?; p.x = core::ptr::null_mut(); invoke!(d, rm_pauli_weight(&raw const p, &raw mut count)) }
+        })
+    }
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmPauliErrorDetail>(), 208);
+        assert_eq!((offset_of!(RmPauliErrorDetail, code), offset_of!(RmPauliErrorDetail, set), offset_of!(RmPauliErrorDetail, expected),
+            offset_of!(RmPauliErrorDetail, found), offset_of!(RmPauliErrorDetail, index)), (0, 4, 8, 16, 24));
+        assert_eq!((offset_of!(RmPauliErrorDetail, expected_value), offset_of!(RmPauliErrorDetail, found_value),
+            offset_of!(RmPauliErrorDetail, field), offset_of!(RmPauliErrorDetail, reason)), (32, 40, 48, 80));
+    }
+    #[test]
+    fn detail_of_failed_calls() -> Result<(), Box<dyn core::error::Error>> {
+        let want: [(i32, &str, &str, u32, u64, u64); 5] = [
+            (513, "q", "the qubit index must be less than the number of qubits", 0, 0, 0), (514, "b", "", 3, 2, 3), (5, "", "", 3, 3, 2),
+            (262, "p", "the pointer is null", 0, 0, 0), (262, "x", "the pointer is null", 0, 0, 0)];
+        for (i, (code, field, reason, set, expected, found)) in want.into_iter().enumerate() {
+            let mut d = dirty(); assert_eq!(run_case(i, &raw mut d)?, code); assert_eq!(run_case(i, core::ptr::null_mut())?, code);
+            assert_eq!((d.code, d.set, d.expected, d.found), (code, set, expected, found));
+            assert_eq!((text(&d.field)?.as_str(), text(&d.reason)?.as_str()), (field, reason));
+            assert_eq!((d.index, d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0, 0));
+        }
+        let (_x, _z, p) = string("+iXYZI")?; let (mut support, mut count, mut d) = ([99usize; 3], 99usize, dirty());
+        assert_eq!(invoke!(&raw mut d, rm_pauli_support(&raw const p, support.as_mut_ptr(), 2, &raw mut count)), 5);
+        assert_eq!((support, count), ([99; 3], 99));
+        assert_eq!(invoke!(rm_pauli_support(&raw const p, support.as_mut_ptr(), 2, &raw mut count)), 5); assert_eq!((support, count), ([99; 3], 99));
+        Ok(())
+    }
+    #[test]
+    fn success_clears_detail() -> Result<(), Box<dyn core::error::Error>> {
+        let (_x, _z, p) = string("+XY")?; let mut count = 99; let mut d = dirty();
+        assert_eq!(invoke!(&raw mut d, rm_pauli_weight(&raw const p, &raw mut count)), 0); assert_eq!(count, 2);
+        assert_eq!(d, RmPauliErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0,
+            field: [0; 32], reason: [0; 128] });
+        Ok(())
+    }
+    #[test]
+    fn faults_of_core_errors() {
+        let f = fault_of(&Error::Parse { position: 0, reason: "a Pauli letter is I, X, Y or Z" }, &[]).detail();
+        assert_eq!((f.code, f.index, f.set, text(&f.reason).ok().as_deref()), (4, 0, 4, Some("a Pauli letter is I, X, Y or Z")));
+        let f = fault_of(&Error::BufferTooSmall { needed: 7, found: 2 }, &[]).detail(); assert_eq!((f.code, f.expected, f.found, f.set), (5, 7, 2, 3));
+        let f = fault_of(&Error::SizeMismatch { name: "out", expected: 2, found: 0 }, &["a", "b", "out"]).detail();
+        assert_eq!((f.code, f.found, f.set, text(&f.field).ok().as_deref()), (770, 0, 3, Some("out")));
+        let f = fault_of(&Error::NotSymplectic, &[]).detail(); assert_eq!((f.code, f.set), (3, 0));
+    }
+    #[test]
+    fn text_copy_is_cut_on_a_boundary() -> Result<(), Box<dyn core::error::Error>> {
+        let mut b = [1 as c_char; 32];
+        for (len, want) in [(31, 31), (32, 31), (40, 31)] { b.fill(1); copy_text(&mut b, &"a".repeat(len)); assert_eq!(text(&b)?.len(), want); }
+        b.fill(1); copy_text(&mut b, &format!("{}é{}", "a".repeat(30), "b")); assert_eq!(text(&b)?.len(), 30);
+        Ok(())
+    }
+    #[test]
+    fn panic_fills_detail() -> Result<(), Box<dyn core::error::Error>> {
+        let mut d = dirty(); assert_eq!(finish(call(&[], || -> Result<(), Error> { panic!("test detail"); }), &raw mut d), RM_PAULI_PANIC);
+        assert_eq!((d.code, text(&d.field)?.as_str(), text(&d.reason)?.as_str()), (7, "", "the library had an internal error"));
+        Ok(())
+    }
+    #[test]
+    fn threads_keep_own_details() {
+        let cases = [(513, "q"), (514, "b"), (5, ""), (262, "p")];
+        std::thread::scope(|s| { let hs: Vec<_> = (0..4).map(|i| s.spawn(move || { let mut d = dirty(); for _ in 0..200 {
+            let code = run_case(i, &raw mut d).unwrap_or(-1); assert_eq!(code, d.code);
+            assert_eq!(text(&d.field).ok().as_deref(), cases.get(i).map(|c| c.1)); } d.code })).collect();
+            for (h, c) in hs.into_iter().zip(cases) { assert_eq!(h.join().ok(), Some(c.0)); } });
+    }
     #[test]
     fn sizes_and_layouts() -> Result<(), Box<dyn core::error::Error>> {
         for n in [1,63,64,65,16384] {
@@ -419,7 +504,7 @@ mod tests {
         assert_eq!(invoke!(rm_pauli_support(&raw const p,core::ptr::null_mut(),0,&raw mut count)),518); assert_eq!(count,99);
         let (_x2,_z2,b)=string("+X")?; let mut inner=99;
         assert_eq!(invoke!(rm_pauli_symplectic_inner_product(&raw const p,&raw const b,&raw mut inner)),514); assert_eq!(inner,99);
-        assert_eq!(call(&[],|| -> Result<(),Error> { panic!("test boundary"); }),RM_PAULI_PANIC);
+        assert_eq!(finish(call(&[],|| -> Result<(),Error> { panic!("test boundary"); }),core::ptr::null_mut()),RM_PAULI_PANIC);
         assert_eq!(error_code(&Error::InvalidInput{name:"n",reason:"r"},&["p"]),1);
         Ok(())
     }
