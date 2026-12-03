@@ -4,29 +4,29 @@ use strict;
 use warnings;
 use File::Basename qw(dirname);
 use File::Spec;
-use FFI::Platypus;
-use FFI::Platypus::Buffer qw(scalar_to_pointer);
 use Math::RiceMath::Pauli::Error;
-## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay in the authorized internal module.
-{
 
-    package Math::RiceMath::Pauli::FFI::String;
-    use FFI::Platypus::Record;
-    record_layout_1(qw(size_t n opaque x opaque z uint32 phase));
-}
-{
+sub initialize_records {
+    require FFI::Platypus::Record;
+    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay in the authorized internal module.
+    {
 
-    package Math::RiceMath::Pauli::FFI::Tableau;
-    use FFI::Platypus::Record;
-    record_layout_1(qw(size_t n opaque bits opaque signs));
-}
-{
+        package Math::RiceMath::Pauli::FFI::String;
+        FFI::Platypus::Record::record_layout_1(qw(size_t n opaque x opaque z uint32 phase));
+    }
+    {
 
-    package Math::RiceMath::Pauli::FFI::Detail;
-    use FFI::Platypus::Record;
-    record_layout_1(
-        qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value string(32) field string(128) reason)
-    );
+        package Math::RiceMath::Pauli::FFI::Tableau;
+        FFI::Platypus::Record::record_layout_1(qw(size_t n opaque bits opaque signs));
+    }
+    {
+
+        package Math::RiceMath::Pauli::FFI::Detail;
+        FFI::Platypus::Record::record_layout_1(
+            qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value string(32) field string(128) reason)
+        );
+    }
+    return;
 }
 my ( $ffi, $kind_name );
 my %functions;
@@ -41,6 +41,9 @@ sub initialize {
     -f $path
         or Math::RiceMath::Pauli::Error::LibraryNotFound->throw( message =>
             "C library not found: RICEMATH_PAULI_LIB ($path); repository default ($default)" );
+    require FFI::Platypus;
+    require FFI::Platypus::Buffer;
+    initialize_records();
     $ffi = FFI::Platypus->new( api => 2, lib => $path );
     $ffi->type( 'record(Math::RiceMath::Pauli::FFI::String)*'  => 'P' );
     $ffi->type( 'record(Math::RiceMath::Pauli::FFI::Tableau)*' => 'T' );
@@ -52,7 +55,7 @@ sub initialize {
 sub buffer {
     my ( $a, $format, $buffers ) = @_;
     push @{$buffers}, [ $a, pack( $format, @{$a} ), $format ];
-    return scalar_to_pointer( $buffers->[-1][1] );
+    return FFI::Platypus::Buffer::scalar_to_pointer( $buffers->[-1][1] );
 }
 
 sub marshal_record {
@@ -123,7 +126,7 @@ sub invoke {
     }
     if ( $name eq 'write_tableau' ) {
         $out  = "\0" x ( 2 * $args[0]{n} * ( $args[0]{n} + 2 ) );
-        @args = ( $args[0], scalar_to_pointer($out), length($out) );
+        @args = ( $args[0], FFI::Platypus::Buffer::scalar_to_pointer($out), length($out) );
     }
     for my $type ( split /[ ]/x, $types ) {
         my $arg = shift @args;
@@ -145,8 +148,8 @@ sub invoke {
     my $size = $ffi->sizeof('size_t');
     if ( $result eq 'support' ) {
         $out = "\0" x ( $c[0]->n * $size );
-        push @c,  scalar_to_pointer($out), $c[0]->n, \$count;
-        push @ct, 'opaque',                'size_t', 'size_t*';
+        push @c,  FFI::Platypus::Buffer::scalar_to_pointer($out), $c[0]->n, \$count;
+        push @ct, 'opaque',                                       'size_t', 'size_t*';
     }
     elsif ( $result =~ /\A(?:size_t|uint8|sint32)\z/x ) { push @c, \$value; push @ct, "$result*"; }
     my $d      = Math::RiceMath::Pauli::FFI::Detail->new;
