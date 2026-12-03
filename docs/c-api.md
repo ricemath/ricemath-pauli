@@ -103,5 +103,16 @@ the output with the block below.
 <!-- expected output of capi/examples/example.c -->
 
 ```text
-placeholder
+lengths 8 1
+tableau
++ZI,+IX,+XX,+ZZ
+conjugate 0 +ZX
+product 0 -iYX
+commutes 1
+gates 4
+0 1 0
+6 1 0
+0 1 0
+0 0 0
+code 513 kind 1 position 2 name invalid_input field q
 ```
