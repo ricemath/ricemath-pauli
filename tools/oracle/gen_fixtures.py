@@ -33,6 +33,7 @@ FIX = ROOT / "tests" / "fixtures"
 SOURCES = ["tools/oracle/model.py", "tools/oracle/dense.py", "tools/oracle/gen_fixtures.py"]
 ERROR = "ERROR"
 Pauli = tuple[int, int, int]
+Tab = list[Any]
 
 
 def header(date: str, what: str, lines: list[str]) -> list[str]:
@@ -343,7 +344,7 @@ def _tableau_sets(rng: random.Random) -> list[Any]:
     return sets
 
 
-def _valid_row(n: int, i: int, t: Any, c: Any) -> list[Any]:
+def _valid_row(n: int, i: int, t: Tab, c: Any) -> list[Any]:
     """Check one valid tableau by every route that exists for it and return its row."""
     route = "M"
     check(model.is_symplectic(n, t), f"symplectic {n} {i}")
@@ -357,7 +358,7 @@ def _valid_row(n: int, i: int, t: Any, c: Any) -> list[Any]:
     return [f"c{n}-{i}", n, model.circuit_text(c), model.tableau_text(n, t), "true", route]
 
 
-def _sympy_symplectic_check(n: int, t: Any, *, ok: bool) -> None:
+def _sympy_symplectic_check(n: int, t: Tab, *, ok: bool) -> None:
     """Check the symplectic test of a tableau of at most 2 qubits with exact sympy matrices."""
     omega = sympy.zeros(2 * n, 2 * n)
     for j in range(n):
@@ -445,7 +446,7 @@ def gate_rows(rng: random.Random, valid: list[Any]) -> list[tuple[Any, ...]]:
     return rows
 
 
-def _unitary(cache: dict[int, Any], v: Any) -> Any:
+def _unitary(cache: dict[int, Any], v: Tab) -> np.ndarray:
     """Return the cached unitary of a valid tableau row."""
     key = id(v)
     if key not in cache:
