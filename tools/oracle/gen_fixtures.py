@@ -263,8 +263,7 @@ def text_rows(rng: random.Random, valid: list[str]) -> list[tuple[Any, ...]]:
         for _ in range(4):
             t = text(n, random_pauli(rng, n))
             rows.append(("parse_pauli", t, t))
-    for t in valid:
-        rows.append(("parse_tableau", t, t))
+    rows.extend(("parse_tableau", t, t) for t in valid)
     rows += [
         ("parse_tableau", "X,Z", "+X,+Z"),
         ("parse_tableau", "+X,-Z", "+X,-Z"),
