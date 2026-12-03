@@ -1,7 +1,0 @@
-PAULI-C-LIBRARY-2: C tableau, gate and circuit functions
-
-Add the identity tableau, symplectic check, tableau row, nine gates, apply_gate and
-apply_circuit to capi/src/lib.rs, each with the last detail argument, and their tests.
-tools/gate.sh ends with GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
