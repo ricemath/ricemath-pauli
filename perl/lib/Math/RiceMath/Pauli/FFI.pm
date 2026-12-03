@@ -7,6 +7,7 @@ use File::Spec;
 use FFI::Platypus;
 use FFI::Platypus::Buffer qw(scalar_to_pointer);
 use Math::RiceMath::Pauli::Error;
+## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay in the authorized internal module.
 {
 
     package Math::RiceMath::Pauli::FFI::String;
@@ -40,7 +41,9 @@ $ffi->type( 'record(Math::RiceMath::Pauli::FFI::Tableau)*' => 'T' );
 $ffi->type( 'record(Math::RiceMath::Pauli::FFI::Detail)*'  => 'D' );
 my $kind_name = $ffi->function( 'rm_pauli_error_kind_name', ['sint32'], 'string' );
 
-sub record {
+END { undef $kind_name; undef $ffi; }
+
+sub marshal_record {
     my ( $h, $type, $keep, $updates, $parse ) = @_;
     my @fields = $type eq 'P' ? qw(x z) : qw(bits signs);
     my $n      = $h->{n};
@@ -71,6 +74,20 @@ sub record {
     return $r;
 }
 
+sub rng_closure {
+    my ( $cb, $saved, $failed ) = @_;
+    return $ffi->closure(
+        sub {
+            return 0 if ${$failed};
+            my $v;
+            local $@ = undef;
+            my $ok = eval { $v = $cb->(); 1 };
+            if ( !$ok ) { ${$saved} = $@; ${$failed} = 1; }
+            return ${$failed} ? 0 : $v;
+        }
+    );
+}
+
 sub invoke {
     my ( $name, $names, $types, $result, @args ) = @_;
     my ( @c, @ct, @keep, @updates, $saved, $failed );
@@ -88,37 +105,26 @@ sub invoke {
         @args = ( $args[0], scalar_to_pointer($out), length($out) );
     }
     for my $type ( split /[ ]/x, $types ) {
-        my $a = shift @args;
+        my $arg = shift @args;
         if ( $type eq 'P' || $type eq 'T' ) {
-            $a = record( $a, $type, \@keep, \@updates, $name eq 'parse_tableau' );
+            $arg = marshal_record( $arg, $type, \@keep, \@updates, $name eq 'parse_tableau' );
         }
         if ( $type eq 'A' ) {
-            push @keep, pack 'Q*', @{$a};
+            push @keep, pack 'Q*', @{$arg};
             my $slot = $#keep;
-            push @updates, sub { @{$a} = unpack 'Q*', $keep[$slot]; return; };
-            push @c,       scalar_to_pointer( $keep[-1] ), scalar @{$a};
+            push @updates, sub { @{$arg} = unpack 'Q*', $keep[$slot]; return; };
+            push @c,       scalar_to_pointer( $keep[-1] ), scalar @{$arg};
             push @ct,      'opaque',                       'size_t';
             next;
         }
         if ( $type eq 'R' ) {
-            my $cb = $a;
-            $a = $ffi->closure(
-                sub {
-                    return 0 if $failed;
-                    my $v;
-                    {
-                        local $@;
-                        my $ok = eval { $v = $cb->(); 1 };
-                        if ( !$ok ) { $saved = $@; $failed = 1; }
-                    }
-                    return $failed ? 0 : $v;
-                }
-            );
-            push @c,  $a,                 undef;
+            my $cb = $arg;
+            $arg = rng_closure( $cb, \$saved, \$failed );
+            push @c,  $arg,               undef;
             push @ct, '(opaque)->uint64', 'opaque';
             next;
         }
-        push @c,  $a;
+        push @c,  $arg;
         push @ct, $type;
     }
     my ( $value, $count ) = ( 0, 0 );
@@ -131,6 +137,7 @@ sub invoke {
     my $d      = Math::RiceMath::Pauli::FFI::Detail->new;
     my $status = $ffi->function( "rm_pauli_$name", [ @ct, 'D' ], 'sint32' )->call( @c, $d );
     $_->() for @updates;
+    ## no critic (ErrorHandling::RequireCarping) -- Preserve the exact callback exception.
     die $saved                                                                 if $failed;
     Math::RiceMath::Pauli::Error->from_detail( $d, $kind_name->call($status) ) if $status;
     return [

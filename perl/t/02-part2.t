@@ -2,8 +2,10 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+## no critic (TestingAndDebugging::ProhibitNoWarnings) -- Native ABI words require 64-bit hexadecimal conversion.
 no warnings 'portable';
 use autodie;
+use Carp                  ();
 use Math::RiceMath::Pauli ();
 require Test2::V0;
 Test2::V0->import();
@@ -12,7 +14,10 @@ Test2::V0->import();
 # when each binding runs on two valid inputs, then every output word agrees.
 my @names
     = qw(words tableau_bits_len tableau_signs_len synthesis_bound identity letter set_letter weight support product symplectic_inner_product commutes apply_h apply_s apply_s_dag apply_x apply_y apply_z apply_cx apply_cz apply_swap tableau_identity is_symplectic tableau_row apply_gate apply_circuit conjugate compose inverse random_clifford synthesize parse_pauli write_pauli parse_tableau write_tableau apply_sqrt_x apply_sqrt_x_dag apply_sqrt_y apply_sqrt_y_dag conjugate_inverse random_pauli random_pauli_nonidentity);
-sub numeric { return unpack 'd', pack 'H*', join q{}, reverse unpack '(a2)*', $_[0]; }
+sub numeric {
+    my ($hex) = @_;
+    return unpack 'd', pack 'H*', join q{}, reverse unpack '(a2)*', $hex;
+}
 
 sub descriptor {
     my ( $v, $tableau ) = @_;
@@ -33,14 +38,17 @@ sub descriptor {
 }
 is( scalar @Math::RiceMath::Pauli::EXPORT_OK, 28, 'all bindings exist' );
 my %seen;
-open my $stream, '<', $ENV{RICEMATH_PAULI_RESULTS};
-while (<$stream>) {
+
+sub replay {
+    my ( $line, $seen ) = @_;
+    my %seen = %{$seen};
+    local $_ = $line;
     my ( $tag, $kind, $id, $case, $input, $output, $status ) = split /\t/x;
-    next if !defined $id;
-    my $name = $names[$id] // next;
-    next if $tag ne 'R' || $status != 0 || $seen{$name} && $seen{$name} >= 2;
-    my $sub = Math::RiceMath::Pauli->can($name) or next;
-    next if $name =~ /random|write/x;
+    return if !defined $id;
+    my $name = $names[$id] // return;
+    return if $tag ne 'R' || $status != 0 || $seen{$name} && $seen{$name} >= 2;
+    my $sub = Math::RiceMath::Pauli->can($name) or return;
+    return if $name =~ /random|write/x;
     my @v = split /,/x, $input;
     my @o = split /,/x, $output;
     my ( @args, $want );
@@ -52,6 +60,7 @@ while (<$stream>) {
         @args
             = ( $text, [ (0) x scalar @{ $want->{bits} } ], [ (0) x scalar @{ $want->{signs} } ] );
     }
+    ## no critic (ControlStructures::ProhibitCascadingIfElse) -- Decode the native ABI function families.
     elsif ( $id < 3 ) { @args = ( numeric( $v[0] ) ); $want = numeric( $o[0] ); }
     elsif ( $id == 22 ) {
         my $n = numeric( shift @v );
@@ -68,12 +77,12 @@ while (<$stream>) {
         push @args, descriptor( [ split /,/x, $output ], 0 ) if $id == 9;
     }
     else {
-        next
-            unless $id == 26
+        return
+            if !( $id == 26
             || $id == 27
             || $id == 28
             || $id >= 35 && $id <= 39
-            || $id >= 12 && $id <= 17;
+            || $id >= 12 && $id <= 17 );
         @args = ( descriptor( \@v, 1 ) );
         push @args, descriptor( \@v, $id == 27 ) if $id == 26 || $id == 27 || $id == 39;
         $want = descriptor( \@o, $id != 26 && $id != 39 );
@@ -83,9 +92,13 @@ while (<$stream>) {
         push @args, numeric( shift @v ) if $id >= 12 && $id <= 17 || $id >= 35 && $id <= 38;
     }
     is( $sub->(@args), $want, "$name native $case" );
-    $seen{$name}++;
+    $seen->{$name}++;
+    return;
 }
+open my $stream, '<', $ENV{RICEMATH_PAULI_RESULTS};
+my @rows = <$stream>;
 close $stream;
+replay( $_, \%seen ) for @rows;
 for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
     ok( Math::RiceMath::Pauli->can($name), "export $name" );
 }
@@ -111,7 +124,8 @@ for my $row ( split /\n/x, $reference ) {
         z     => [ ( split /,/x, $bits )[1] ],
         phase => $signs
         };
-    my $out = { map { $_ => ref $want->{$_} ? [(0) x scalar @{$want->{$_}}] : $want->{$_} } keys %{$want} };
+    my $out = { map { $_ => ref $want->{$_} ? [ (0) x scalar @{ $want->{$_} } ] : $want->{$_} }
+            keys %{$want} };
     my $state = 123;
     my $rng   = $name eq 'random_clifford'
         ? sub {
@@ -151,18 +165,20 @@ for my $case (
     my $e = dies( sub { Math::RiceMath::Pauli->can($name)->( @{$args} ) } );
     isa_ok( $e, ["Math::RiceMath::Pauli::Error::$kind"] );
     is( $e->field, $field, "$name field" );
-    ok( $e->status,        "$name status" );
-    is( $e->reason, q{}, "$name reason" ) if $kind eq 'SizeMismatch';
-    is($e->expected,1,'expected size') if $kind eq 'SizeMismatch';
-    is($e->found,2,'found size') if $kind eq 'SizeMismatch';
+    ok( $e->status, "$name status" );
+    is( $e->reason,   q{}, "$name reason" )  if $kind eq 'SizeMismatch';
+    is( $e->expected, 1,   'expected size' ) if $kind eq 'SizeMismatch';
+    is( $e->found,    2,   'found size' )    if $kind eq 'SizeMismatch';
 }
 for my $name (qw(random_clifford random_pauli random_pauli_nonidentity)) {
     my $original = bless {}, 'CallbackFailure';
     my $calls    = 0;
     my $e        = dies(
         sub {
-            Math::RiceMath::Pauli->can($name)
-                ->( $name eq 'random_clifford' ? $t : $p, sub { $calls++; die $original; } );
+            Math::RiceMath::Pauli->can($name)->(
+                $name eq 'random_clifford' ? $t : $p,
+                sub { $calls++; Carp::croak($original); }
+            );
         }
     );
     is( $e,     $original, 'original callback exception' );

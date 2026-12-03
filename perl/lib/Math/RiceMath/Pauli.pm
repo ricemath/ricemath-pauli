@@ -33,6 +33,7 @@ my @table = (
     [ 'write_tableau', 't w',          'T opaque size_t',               'size_t' ],
 );
 {
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install public functions from the API table.
     no strict 'refs';
     for my $row (@table) {
         my ( $name, $names, $types, $result ) = @{$row};
