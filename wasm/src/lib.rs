@@ -243,14 +243,12 @@ fn bad_detail(why: &str) -> RmPauliErrorDetail {
 }
 
 /// Make the argument list `count` values long (all 0) and return its address; 0 if `count` is too large.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_pauli_wasm_args(count: u32) -> u32 {
+#[unsafe(no_mangle)] pub extern "C" fn rm_pauli_wasm_args(count: u32) -> u32 {
     let n = usize::try_from(count).unwrap_or(usize::MAX);
     with_state(|s| { s.args.clear(); if n > LIMIT { return 0; } s.args.resize(n, 0.0); addr(s.args.as_ptr()) }).unwrap_or(0)
 }
 /// Run function number `function` on the argument list; returns 0, the C code of a core error, or 100.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_pauli_wasm_call(function: u32) -> i32 {
+#[unsafe(no_mangle)] pub extern "C" fn rm_pauli_wasm_call(function: u32) -> i32 {
     with_state(|s| {
         let State { args, result, detail } = s;
         *detail = match call(function, args, result) {
@@ -263,30 +261,23 @@ pub extern "C" fn rm_pauli_wasm_call(function: u32) -> i32 {
     .unwrap_or(RM_PAULI_WASM_BAD_CALL)
 }
 /// Address of the result list.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_pauli_wasm_result_ptr() -> u32 { with_state(|s| addr(s.result.as_ptr())).unwrap_or(0) }
+#[unsafe(no_mangle)] pub extern "C" fn rm_pauli_wasm_result_ptr() -> u32 { with_state(|s| addr(s.result.as_ptr())).unwrap_or(0) }
 /// Number of values in the result list.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_pauli_wasm_result_len() -> u32 { with_state(|s| u32::try_from(s.result.len()).unwrap_or(0)).unwrap_or(0) }
+#[unsafe(no_mangle)] pub extern "C" fn rm_pauli_wasm_result_len() -> u32 { with_state(|s| u32::try_from(s.result.len()).unwrap_or(0)).unwrap_or(0) }
 /// Address of the detail struct `rm_pauli_error_detail` of the last call.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_pauli_wasm_error_ptr() -> u32 { with_state(|s| addr(&raw const s.detail)).unwrap_or(0) }
+#[unsafe(no_mangle)] pub extern "C" fn rm_pauli_wasm_error_ptr() -> u32 { with_state(|s| addr(&raw const s.detail)).unwrap_or(0) }
 /// Number of function numbers.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_pauli_wasm_function_count() -> u32 { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) }
+#[unsafe(no_mangle)] pub extern "C" fn rm_pauli_wasm_function_count() -> u32 { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) }
 /// Address of the NUL-terminated name of a function; 0 for an unknown number.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_pauli_wasm_function_name(function: u32) -> u32 {
+#[unsafe(no_mangle)] pub extern "C" fn rm_pauli_wasm_function_name(function: u32) -> u32 {
     FUNCTION_NAMES.get(usize::try_from(function).unwrap_or(usize::MAX)).map_or(0, |name| addr(name.as_ptr()))
 }
 /// Address of the NUL-terminated name of a status; `bad_call` for 100.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_pauli_wasm_status_name(status: i32) -> u32 {
+#[unsafe(no_mangle)] pub extern "C" fn rm_pauli_wasm_status_name(status: i32) -> u32 {
     if status == RM_PAULI_WASM_BAD_CALL { addr(c"bad_call".as_ptr()) } else { addr(ricemath_pauli_capi::rm_pauli_error_kind_name(status)) }
 }
 /// Address of the NUL-terminated version text.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_pauli_wasm_version() -> u32 { addr(ricemath_pauli_capi::rm_pauli_version()) }
+#[unsafe(no_mangle)] pub extern "C" fn rm_pauli_wasm_version() -> u32 { addr(ricemath_pauli_capi::rm_pauli_version()) }
 
 #[cfg(test)]
 mod tests {
