@@ -31,6 +31,9 @@ sub initialize {
         package Math::RiceMath::Pauli::FFI::Tableau;
         FFI::Platypus::Record::record_layout_1(qw(size_t n opaque bits opaque signs));
 
+        package Math::RiceMath::Pauli::FFI::Gate;
+        FFI::Platypus::Record::record_layout_1(qw(sint32 kind size_t a size_t b));
+
         package Math::RiceMath::Pauli::FFI::Detail;
         FFI::Platypus::Record::record_layout_1(
             qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value string(32) field string(128) reason)
@@ -101,29 +104,87 @@ sub sync_records {
     return;
 }
 
+sub gate_buffer {
+    my ( $gates, $buffers ) = @_;
+    my $bytes = join q{}, map {
+        my $g = $_ // {};
+        my $r = Math::RiceMath::Pauli::FFI::Gate->new(
+            kind => $g->{kind} // 0, a => $g->{a} // 0, b => $g->{b} // 0 );
+        ${$r};
+    } @{$gates};
+    push @{$buffers}, [ $gates, $bytes ];
+    return FFI::Platypus::Buffer::scalar_to_pointer( $buffers->[-1][1] );
+}
+
+sub sync_gates {
+    my ($buffers) = @_;
+    for my $entry (@{$buffers}) {
+        my ($gates, $bytes) = @{$entry};
+        my $r = Math::RiceMath::Pauli::FFI::Gate->new;
+        my $size = length ${$r};
+        for my $i (0 .. $#{$gates}) {
+            ${$r} = substr($bytes, $i * $size, $size);
+            $gates->[$i] = { kind => $r->kind, a => $r->a, b => $r->b };
+        }
+    }
+    return;
+}
+
+sub text_args {
+    my ($name, $args) = @_;
+    if ( $name =~ /\Aparse_pauli/x ) {
+        my ($s, @rest) = @{$args};
+        my $n = $name eq 'parse_pauli_sparse' ? shift @rest : 0;
+        my ($x, $z) = @rest;
+        if (@{$x} != @{$z}) {
+            my $d = Math::RiceMath::Pauli::FFI::Detail->new(
+                code => 2, set => 3, expected => scalar @{$x}, found => scalar @{$z}, field => 'z');
+            Math::RiceMath::Pauli::Error->from_detail($d, 'size_mismatch');
+        }
+        my $p = { n => $n, x => $x, z => $z, phase => 0 };
+        @{$args} = ($s, length($s), ($name eq 'parse_pauli_sparse' ? ($n) : ()), $p, scalar @{$x});
+        return $p;
+    }
+    if ($name eq 'parse_tableau') {
+        my ($s, $bits, $signs) = @{$args};
+        my $t = { n => 0, bits => $bits, signs => $signs };
+        @{$args} = ($s, length($s), $t, scalar @{$bits}, scalar @{$signs});
+        return $t;
+    }
+    if ($name =~ /\Awrite_/x) {
+        my $n = $args->[0]{n};
+        my $capacity = $name eq 'write_tableau' ? 2 * $n * ($n + 2) : $n + 3;
+        $capacity = $n * (length($n) + 2) + 4 if $name eq 'write_pauli_sparse';
+        my $bytes = "\0" x $capacity;
+        @{$args} = ($args->[0], FFI::Platypus::Buffer::scalar_to_pointer($bytes), $capacity);
+        return \$bytes;
+    }
+    return;
+}
+
 sub invoke {
     my ( $row, @args ) = @_;
     initialize();
     my ( $name, $c_name, $names, $types, $result ) = @{$row};
-    my ( @c, @ct, @buffers, @records );
+    my ( @c, @ct, @buffers, @records, @gate_buffers );
     my $failure = {};
-    my ( $out, $value, $count ) = ( undef, 0, 0 );
+    my ( $value, $count, $target ) = ( 0, 0, 0 );
+    my $gate_out = $args[-1];
     my $writer = $args[1];
-    my ($return_hash) = grep { ref $_ eq 'HASH' } reverse @args;
+    my ($return_hash) = grep { ref $_ eq 'HASH' && exists $_->{n} } reverse @args;
 
-    if ( $name eq 'parse_tableau' ) {
-        my ( $s, $bits, $signs ) = @args;
-        $out  = { n => 0, bits => $bits, signs => $signs };
-        @args = ( $s, length($s), $out, scalar @{$bits}, scalar @{$signs} );
-    }
-    if ( $name eq 'write_tableau' ) {
-        $out  = "\0" x ( 2 * $args[0]{n} * ( $args[0]{n} + 2 ) );
-        @args = ( $args[0], FFI::Platypus::Buffer::scalar_to_pointer($out), length($out) );
-    }
+    my $out = text_args($name, \@args);
     for my $type ( split /[ ]/x, $types ) {
         my $arg = shift @args;
-        $arg = marshal_record( $arg, $type, \@buffers, \@records, $name eq 'parse_tableau' )
+        $arg = marshal_record( $arg, $type, \@buffers, \@records, $result eq 'parse' )
             if $type eq 'P' || $type eq 'T';
+        if ($type eq 'G' || $type eq 'L') {
+            my $g = $type eq 'G' ? [$arg] : $arg;
+            push @c, gate_buffer($g, \@gate_buffers);
+            push @ct, 'opaque';
+            if ($type eq 'L') { push @c, scalar @{$g}; push @ct, 'size_t'; }
+            next;
+        }
         if ( $type eq 'A' ) {
             push @c,  buffer( $arg, 'Q*', \@buffers ), scalar @{$arg};
             push @ct, 'opaque',                        'size_t';
@@ -144,19 +205,28 @@ sub invoke {
         push @ct, 'opaque',                                       'size_t', 'size_t*';
     }
     elsif ( $result =~ /\A(?:size_t|uint8|sint32)\z/x ) { push @c, \$value; push @ct, "$result*"; }
+    if ($result eq 'count' || $result eq 'target') {
+        push @c, \$count;
+        push @ct, 'size_t*';
+    }
+    if ($result eq 'target') { push @c, \$target; push @ct, 'size_t*'; }
     my $d      = Math::RiceMath::Pauli::FFI::Detail->new;
     my $fn     = $functions{$name} //= $ffi->function( $c_name, [ @ct, 'D' ], 'sint32' );
     my $status = $fn->call( @c, $d );
     @{ $_->[0] } = unpack( $_->[2], $_->[1] ) for @buffers;
     sync_records( \@records );
+    sync_gates( \@gate_buffers );
     ## no critic (ErrorHandling::RequireCarping) -- Preserve the original callback exception.
     die $failure->{exception} if $failure->{failed};
     Math::RiceMath::Pauli::Error->from_detail( $d, $kind_name->call($status) ) if $status;
     return [ unpack( $size == 8 ? 'Q*' : 'L*', substr( $out, 0, $count * $size ) ) ]
         if $result eq 'support';
     return $out if $result eq 'parse';
-    $value = substr( $out, 0, $value ) if $name eq 'write_tableau';
-    ${$writer} = $value if $name eq 'write_tableau' && defined $writer;
+    $value = substr( ${$out}, 0, $value ) if $name =~ /\Awrite_/x;
+    ${$writer} = $value if $name =~ /\Awrite_/x && defined $writer;
+    return $count if $result eq 'count';
+    return [$count, $target] if $result eq 'target';
+    return $gate_out if $result eq 'gates';
     return $return_hash if $result eq 'mutate';
     return $value;
 }
