@@ -6,9 +6,9 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::Pauli::Error;
 
+## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay in the authorized internal module.
 sub initialize_records {
     require FFI::Platypus::Record;
-    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay in the authorized internal module.
     {
 
         package Math::RiceMath::Pauli::FFI::String;
