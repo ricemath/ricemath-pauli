@@ -24,8 +24,7 @@ func (e *elimination[T]) letter(row, q int) Letter {
 	return [...]Letter{LetterI, LetterX, LetterZ, LetterY}[pairBit(x, q)+2*pairBit(z, q)]
 }
 
-// Basis sequences indexed by I, X, Y, Z, for elimination to X, to Z,
-// and positive Pauli reduction to Z, respectively.
+// Basis sequences indexed by I, X, Y, Z: elimination to X, to Z, and positive reduction to Z.
 var basis = [3][4][]GateKind{
 	{nil, nil, {GateS}, {GateH}},
 	{nil, {GateH}, {GateS, GateH}, nil},
@@ -35,27 +34,19 @@ var basis = [3][4][]GateKind{
 func (e *elimination[T]) step(j int) {
 	n := e.work.n
 	for axis := 0; axis < 2; axis++ {
-		row, start, pivot := j, j, j
-		if axis == 1 {
-			row, start = n+j, j+1
-		}
+		row, start, pivot := j+axis*n, j+axis, j
 		for k := start; k < n; k++ {
 			for _, kind := range basis[axis][e.letter(row, k)] {
 				e.push(Gate{Kind: kind, A: k})
 			}
 		}
-		if axis == 0 {
-			for e.letter(row, pivot) != LetterX {
-				pivot++
-			}
+		for axis == 0 && e.letter(row, pivot) != LetterX {
+			pivot++
 		}
 		for k := start; k < n; k++ {
-			a, b := pivot, k
-			if axis == 1 {
-				a, b = k, pivot
-			}
 			if k != pivot && e.letter(row, k) == [...]Letter{LetterX, LetterZ}[axis] {
-				e.push(NewCX(a, b))
+				q := [2]int{pivot, k}
+				e.push(NewCX(q[axis], q[1-axis]))
 			}
 		}
 		if axis == 0 && pivot != j {
@@ -77,22 +68,18 @@ func (e *elimination[T]) finish() int {
 		}
 	}
 	for i, j := 0, len(e.gates)-1; i <= j; i, j = i+1, j-1 {
-		a, b := e.gates[i], e.gates[j]
-		e.gates[i], e.gates[j] = b.Inverse(), a.Inverse()
+		e.gates[i], e.gates[j] = e.gates[j].Inverse(), e.gates[i].Inverse()
 	}
 	return len(e.gates)
 }
 
-// Synthesize writes m gates building t from identity and leaves identity in work.
-// Sizes count qubits and gates. SizeMismatchError named work precedes
-// BufferTooSmallError requiring SynthesisBound(n); errors preserve all storage.
+// Synthesize writes m gates building t and leaves identity in work; SizeMismatchError named work (qubits) precedes BufferTooSmallError requiring SynthesisBound(n) gates.
 // Caller work and gates must not overlap t, as with the Rust mutable borrow.
 func Synthesize[A, S ~[]uint64](t *Tableau[A], work *Tableau[S], gates []Gate) (int, error) {
 	if err := checkSize("work", t.n, work.n); err != nil {
 		return 0, err
 	}
-	// Tableau construction has already validated n.
-	needed, _ := SynthesisBound(t.n)
+	needed, _ := SynthesisBound(t.n) // Tableau construction has already validated n.
 	if len(gates) < needed {
 		return 0, &BufferTooSmallError{needed, len(gates)}
 	}
@@ -113,9 +100,8 @@ func ToZBound(n int) (int, error) {
 	return 3 * n, nil
 }
 
-// ToZCircuit writes a circuit with C p C^dagger = +Z_target and returns gate count
-// and lowest support qubit. InvalidInputError named p checks Hermitian phase then
-// nonidentity; BufferTooSmallError requires 3 Weight(p) gates. Errors preserve gates.
+// ToZCircuit writes C p C^dagger = +Z_target and returns gate count and lowest support qubit.
+// InvalidInputError named p checks Hermitian phase then nonidentity; BufferTooSmallError requires 3 Weight(p) gates. Errors preserve gates.
 func ToZCircuit[T ~[]uint64](p *Pauli[T], gates []Gate) (int, int, error) {
 	if !p.phase.IsReal() {
 		return 0, 0, &InvalidInputError{"p", "Pauli is not Hermitian"}
