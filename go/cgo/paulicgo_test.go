@@ -124,7 +124,7 @@ func parsePauli(text string) pstring {
 	for q, l := range []byte(letters) {
 		i := strings.IndexByte("IXZY", l)
 		x[q/64] |= uint64(i&1) << (q % 64)
-		z[q/64] |= uint64(i>>1) << (q % 64)
+		z[q/64] |= uint64(i&2) >> 1 << (q % 64)
 	}
 	return must(pauli.NewPauli(len(letters), pauli.PhaseFromExponent(uint32(exp)), x, z))
 }
@@ -178,7 +178,11 @@ func emptyPauli(n int) pstring {
 
 func parseGate(text string) pauli.Gate {
 	f := strings.Fields(text)
-	g := pauli.Gate{Kind: pauli.GateKind(slices.Index([]string{"H", "S", "SDG", "X", "Y", "Z", "CX", "CZ", "SWAP"}, f[0]))}
+	kinds := map[string]pauli.GateKind{
+		"H": pauli.GateH, "S": pauli.GateS, "SDG": pauli.GateSDag, "X": pauli.GateX, "Y": pauli.GateY,
+		"Z": pauli.GateZ, "CX": pauli.GateCX, "CZ": pauli.GateCZ, "SWAP": pauli.GateSwap,
+	}
+	g := pauli.Gate{Kind: kinds[f[0]]}
 	g.A = must(strconv.Atoi(f[1]))
 	if len(f) > 2 {
 		g.B = must(strconv.Atoi(f[2]))

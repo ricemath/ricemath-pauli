@@ -41,12 +41,12 @@ func (a *arena) free() {
 
 func (a *arena) words(src []uint64) *C.uint64_t {
 	p := a.alloc(8 * len(src))
-	copy(unsafe.Slice((*uint64)(p), len(src)), src) //nolint:gosec // p holds len(src) words of C memory.
+	copy(unsafe.Slice((*uint64)(p), len(src)), src)
 	return (*C.uint64_t)(p)
 }
 
 func goWords(p *C.uint64_t, dst []uint64) {
-	copy(dst, unsafe.Slice((*uint64)(unsafe.Pointer(p)), len(dst))) //nolint:gosec // p holds len(dst) words of C memory.
+	copy(dst, unsafe.Slice((*uint64)(unsafe.Pointer(p)), len(dst)))
 }
 
 func loadPauli[T ~[]uint64](a *arena, p *pauli.Pauli[T]) *str {
