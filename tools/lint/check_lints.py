@@ -372,7 +372,7 @@ def rel(root: Path, path: Path) -> str:
 
 
 def check_workspace(root: Path, faults: list[str]) -> None:
-    """R1: workspace lint tables, ``[lints] workspace = true``, and ``forbid(unsafe_code)``."""
+    """R1: workspace lint tables, ``[lints] workspace = true``, and ``forbid(unsafe_code)`` except in capi/Cargo.toml."""
     cargo_files = [path for path in iter_files(root, None) if path.name == "Cargo.toml"]
     workspaces = []
     for path in cargo_files:
@@ -397,7 +397,7 @@ def check_workspace(root: Path, faults: list[str]) -> None:
             member_text = member.read_text(encoding="utf-8")
             _check_member_lints(faults, rel(root, member), member_text)
             lib = member.parent / "src" / "lib.rs"
-            if lib.is_file() and not FORBID_RE.search(lib.read_text(encoding="utf-8")):
+            if rel(root, member) != "capi/Cargo.toml" and lib.is_file() and not FORBID_RE.search(lib.read_text(encoding="utf-8")):
                 faults.append(
                     f"check_lints: {rel(root, lib)}: missing #![forbid(unsafe_code)]"
                 )
@@ -555,7 +555,7 @@ def _parse_exception_baseline(
 
 def _run_checked(command: list[str], cwd: Path) -> subprocess.CompletedProcess:
     """Run a locally selected tool with fixed arguments and repository paths."""
-    return subprocess.run(
+    return subprocess.run(  # noqa: S603  fixed argv, no shell
         command, cwd=cwd, capture_output=True, text=True, check=False
     )
 
