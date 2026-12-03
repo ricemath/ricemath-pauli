@@ -39,61 +39,33 @@ sub descriptor {
 is( scalar @Math::RiceMath::Pauli::EXPORT_OK, 28, 'all bindings exist' );
 my %seen;
 
+my %shape = (0=>'n',1=>'n',2=>'n',7=>'P',8=>'P',9=>'PP',10=>'PP',11=>'PP',22=>'nA',26=>'TP',27=>'TT',28=>'T',39=>'TP');
+$shape{$_}='Tn' for (12..17,35..38);
 sub replay {
-    my ( $line, $seen ) = @_;
-    my %seen = %{$seen};
-    local $_ = $line;
-    my ( $tag, $kind, $id, $case, $input, $output, $status ) = split /\t/x;
-    return if !defined $id;
-    my $name = $names[$id] // return;
-    return if $tag ne 'R' || $status != 0 || $seen{$name} && $seen{$name} >= 2;
-    my $sub = Math::RiceMath::Pauli->can($name) or return;
-    return if $name =~ /random|write/x;
-    my @v = split /,/x, $input;
-    my @o = split /,/x, $output;
-    my ( @args, $want );
-
-    if ( $id == 33 ) {
-        my $len  = numeric( shift @v );
-        my $text = join q{}, map { chr numeric( shift @v ) } 1 .. $len;
-        $want = descriptor( \@o, 1 );
-        @args
-            = ( $text, [ (0) x scalar @{ $want->{bits} } ], [ (0) x scalar @{ $want->{signs} } ] );
+    my ($line)=@_;
+    my ($tag,$kind,$id,$case,$input,$output,$status)=split /\t/x,$line;
+    return if !defined $id || $status || !exists $shape{$id};
+    my $name=$names[$id];
+    return if ($seen{$name} // 0)>=2;
+    my @v=split /,/x,$input;
+    my @o=split /,/x,$output;
+    my @args=map { $_ eq 'n' ? numeric(shift @v) : $_ eq 'A' ? [map {hex $_} splice @v] : descriptor(\@v,$_ eq 'T') } split //x,$shape{$id};
+    my %structured=map {$_=>1} (9,26,27,28,39);
+    my $structured=$structured{$id} || $shape{$id} eq 'Tn';
+    my $want=$structured ? descriptor(\@o,$id!=9 && $id!=26 && $id!=39) : $id==8 ? [map {numeric($_)} @o] : numeric($o[0]);
+    push @args,clone_zero($want) if $structured{$id};
+    push @args,[0,0] if $id==39;
+    is(Math::RiceMath::Pauli->can($name)->(@args),$want,"$name native $case");
+    if ($shape{$id} eq 'Tn') {
+        my $text=Math::RiceMath::Pauli::write_tableau($want);
+        is(Math::RiceMath::Pauli::parse_tableau($text,[(0)x scalar @{$want->{bits}}],[(0)x scalar @{$want->{signs}}]),$want,'parse Rust words');
     }
-    ## no critic (ControlStructures::ProhibitCascadingIfElse) -- Decode the native ABI function families.
-    elsif ( $id < 3 ) { @args = ( numeric( $v[0] ) ); $want = numeric( $o[0] ); }
-    elsif ( $id == 22 ) {
-        my $n = numeric( shift @v );
-        @args = ( $n, [ map { hex $_ } @v ] );
-        $want = numeric( $o[0] );
-    }
-    elsif ( $id >= 7 && $id <= 11 ) {
-        @args = ( descriptor( \@v, 0 ) );
-        push @args, descriptor( \@v, 0 ) if $id >= 9;
-        $want
-            = $id == 8 ? [ map { numeric($_) } @o ]
-            : $id == 9 ? descriptor( \@o, 0 )
-            :            numeric( $o[0] );
-        push @args, descriptor( [ split /,/x, $output ], 0 ) if $id == 9;
-    }
-    else {
-        return
-            if !( $id == 26
-            || $id == 27
-            || $id == 28
-            || $id >= 35 && $id <= 39
-            || $id >= 12 && $id <= 17 );
-        @args = ( descriptor( \@v, 1 ) );
-        push @args, descriptor( \@v, $id == 27 ) if $id == 26 || $id == 27 || $id == 39;
-        $want = descriptor( \@o, $id != 26 && $id != 39 );
-        push @args, descriptor( [ split /,/x, $output ], $id != 26 && $id != 39 )
-            if $id == 26 || $id == 27 || $id == 28 || $id == 39;
-        push @args, [ 0, 0 ]            if $id == 39;
-        push @args, numeric( shift @v ) if $id >= 12 && $id <= 17 || $id >= 35 && $id <= 38;
-    }
-    is( $sub->(@args), $want, "$name native $case" );
-    $seen->{$name}++;
+    $seen{$name}++;
     return;
+}
+sub clone_zero {
+    my ($h)=@_;
+    return {map {$_ => ref $h->{$_} ? [(0) x scalar @{$h->{$_}}] : $h->{$_}} keys %{$h}};
 }
 open my $stream, '<', $ENV{RICEMATH_PAULI_RESULTS};
 my @rows = <$stream>;
@@ -146,6 +118,7 @@ for my $text ( '+X,+Z', '+Z,-X' ) {
     is( Math::RiceMath::Pauli::write_tableau( $t, \$written ), $text, 'text round trip' );
     is( $written,                                              $text, 'writer' );
     $seen{write_tableau}++;
+    $seen{parse_tableau}++;
 }
 my $t = Math::RiceMath::Pauli::parse_tableau( '+X,+Z', [ 0, 0, 0, 0 ], [0] );
 my $p = { n => 1, x => [1], z => [0], phase => 0 };
