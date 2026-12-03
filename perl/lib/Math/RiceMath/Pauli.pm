@@ -1,12 +1,9 @@
 package Math::RiceMath::Pauli;
-
 use 5.020;
 use strict;
 use warnings;
-
 use Exporter                   qw(import);
 use Math::RiceMath::Pauli::FFI ();
-
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my @table = (
@@ -43,18 +40,12 @@ my @table = (
         };
     }
 }
-
 1;
-
 __END__
 
 =head1 NAME
 
 Math::RiceMath::Pauli - Exact Pauli strings and Clifford tableaux
-
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Pauli ();
 
 =head1 DESCRIPTION
 
@@ -68,61 +59,36 @@ text and stores it in the optional scalar reference w. RNGs are code references 
 
 =head1 FUNCTIONS
 
-=head2 words(n)
+The exported function signatures are:
 
-=head2 weight(p)
-
-=head2 support(p)
-
-=head2 product(a, b, out)
-
-=head2 symplectic_inner_product(a, b)
-
-=head2 commutes(a, b)
-
-=head2 tableau_bits_len(n)
-
-=head2 tableau_signs_len(n)
-
-=head2 is_symplectic(n, bits)
-
-=head2 conjugate(t, p, out)
-
-=head2 compose(first, second, out)
-
-=head2 inverse(t, out)
-
-=head2 conjugate_inverse(t, p, out, work)
-
-=head2 random_clifford(out, rng)
-
-=head2 random_pauli(out, rng)
-
-=head2 random_pauli_nonidentity(out, rng)
-
-=head2 apply_h(t, q)
-
-=head2 apply_s(t, q)
-
-=head2 apply_s_dag(t, q)
-
-=head2 apply_x(t, q)
-
-=head2 apply_y(t, q)
-
-=head2 apply_z(t, q)
-
-=head2 apply_sqrt_x(t, q)
-
-=head2 apply_sqrt_x_dag(t, q)
-
-=head2 apply_sqrt_y(t, q)
-
-=head2 apply_sqrt_y_dag(t, q)
-
-=head2 parse_tableau(s, bits, signs)
-
-=head2 write_tableau(t, w)
+    words(n)
+    weight(p)
+    support(p)
+    product(a, b, out)
+    symplectic_inner_product(a, b)
+    commutes(a, b)
+    tableau_bits_len(n)
+    tableau_signs_len(n)
+    is_symplectic(n, bits)
+    conjugate(t, p, out)
+    compose(first, second, out)
+    inverse(t, out)
+    conjugate_inverse(t, p, out, work)
+    random_clifford(out, rng)
+    random_pauli(out, rng)
+    random_pauli_nonidentity(out, rng)
+    apply_h(t, q)
+    apply_s(t, q)
+    apply_s_dag(t, q)
+    apply_x(t, q)
+    apply_y(t, q)
+    apply_z(t, q)
+    apply_sqrt_x(t, q)
+    apply_sqrt_x_dag(t, q)
+    apply_sqrt_y(t, q)
+    apply_sqrt_y_dag(t, q)
+    parse_tableau(s, bits, signs)
+    write_tableau(t, w)
 
 =head1 ERRORS
 
