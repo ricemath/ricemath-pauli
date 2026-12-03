@@ -7,3 +7,4 @@ Will run focused tests, the S-gate mutation check, and tools/gate.sh; no git wri
 Implemented first replay draft with core comparisons, detail sentinels, null-detail retries and operation counts; compiling next.
 First replay failed on generic gate error rows: the ABI prechecked Gate::check and changed core error names/details. Removed only that redundant check so apply_gate returns the core error; named gates already agree. First replay took 11.89 seconds.
 Added four scoped threads, three rotated rounds, all gate/operation error rows, and per-thread random seeds against a serial baseline including detail structs. Replay clippy passed; focused tests running, adding explicit tableau category counts and fresh-storage error retries.
+Focused replay and threads both passed (12.05 s and 12.16 s). Tightened tableau category assertions and all ERROR marker checks; mutation trial running. Resolving strict clippy style findings without lint exceptions.

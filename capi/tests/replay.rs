@@ -1,15 +1,18 @@
 //! Replay every fixture through the C ABI against separate Rust core calls.
 use core::{ffi::c_void, ptr::null_mut};
 use ricemath_pauli::{self as r, Error, Gate, Pauli, Tableau};
-use std::io::Write;
 use ricemath_pauli_capi::*;
+use std::io::Write;
 type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
 macro_rules! c { ($call:expr) => {{
     // SAFETY: Test descriptors own live, disjoint vectors; scalar and detail outputs are exclusive.
     unsafe { $call }
 }}; }
 #[derive(Debug)]
-struct Row { names: Vec<&'static str>, cells: Vec<&'static str> }
+struct Row {
+    names: Vec<&'static str>,
+    cells: Vec<&'static str>,
+}
 #[rustfmt::skip]
 impl Row { fn get(&self, name: &str) -> &'static str { self.names.iter().position(|s| *s == name)
     .and_then(|i| self.cells.get(i).copied()).unwrap_or_default() } }
@@ -31,7 +34,11 @@ fn check<T>(want: &Result<T, Error>, names: &[&str], mut call: impl FnMut(*mut R
     let retry = if want.is_err() { call(null_mut()) == expected } else { true };
     code == expected && d == detail && retry }
 #[derive(Debug)]
-struct P { x: Vec<u64>, z: Vec<u64>, d: RmPauliString }
+struct P {
+    x: Vec<u64>,
+    z: Vec<u64>,
+    d: RmPauliString,
+}
 #[rustfmt::skip]
 impl P {
     fn new(n: usize) -> Self { let mut x = vec![0; r::words(n).max(1)]; let mut z = x.clone();
@@ -44,7 +51,11 @@ impl P {
         assert_eq!(buf.get(len), Some(&0)); Ok(String::from_utf8(buf.get(..len).ok_or("Pauli length")?.to_vec())?) }
 }
 #[derive(Debug)]
-struct T { bits: Vec<u64>, signs: Vec<u64>, d: RmPauliTableau }
+struct T {
+    bits: Vec<u64>,
+    signs: Vec<u64>,
+    d: RmPauliTableau,
+}
 #[rustfmt::skip]
 impl T {
     fn new(n: usize) -> TestResult<Self> { let mut bits = vec![0; r::tableau_bits_len(n)?]; let mut signs = vec![0; r::tableau_signs_len(n)?];
@@ -101,12 +112,12 @@ fn replay_row(file: &str, row: &Row) -> TestResult<bool> {
         if f == "parse_pauli" { let want = core_p(s); let mut p = P::new(s.len()); let n = p.d.n;
             let ok = check(&want, &["s","s_len","out","words_len"], |d| { p = P::new(s.len());
                 c!(rm_pauli_parse_pauli(s.as_ptr().cast(),s.len(),&raw mut p.d,p.x.len(),d)) });
-            return Ok(ok && match want { Ok(w) => p.text()? == pt(&w)?, Err(_) => p.d.n == n && p.d.phase == 3 }); }
+            return Ok(ok && (row.get("o") == "ERROR") == want.is_err() && match want { Ok(w) => p.text()? == pt(&w)?, Err(_) => p.d.n == n && p.d.phase == 3 }); }
         let want = core_t(s); let mut t = T::new(tableau_n(s).max(1))?; let initial_n = t.d.n; let blank_bits = t.bits.clone(); let blank_signs = t.signs.clone();
         let ok = check(&want, &["s","s_len","out","bits_len","signs_len"], |d| {
             t.fresh(&blank_bits,&blank_signs); t.d.n = initial_n;
             c!(rm_pauli_parse_tableau(s.as_ptr().cast(),s.len(),&raw mut t.d,t.bits.len(),t.signs.len(),d)) });
-        if file == "text" { return Ok(ok && match want { Ok(w) => t.text()? == tt(&w)?, Err(_) => t.d.n == initial_n }); }
+        if file == "text" { return Ok(ok && (row.get("o") == "ERROR") == want.is_err() && match want { Ok(w) => t.text()? == tt(&w)?, Err(_) => t.d.n == initial_n }); }
         let valid = row.get("symplectic") == "true"; let mut sym = -1;
         let symwant = r::is_symplectic(initial_n, &t.bits);
         let symok = check(&symwant, &["n","bits","bits_len","out"], |d|
@@ -149,14 +160,14 @@ fn replay_row(file: &str, row: &Row) -> TestResult<bool> {
             return Ok(ok && (row.get("o") == "ERROR") == want.is_err() && if want.is_ok() { out.text()? == pt(&rp)? } else { out.d.phase == 3 }); }
         if f == "commutes" { let want = r::commutes(&pa,&pb); let mut value = -1;
             let ok = check(&want,&["a","b","out"],|d| c!(rm_pauli_commutes(&raw const ca.d,&raw const cb.d,&raw mut value,d)));
-            return Ok(ok && value == want.map_or(-1,i32::from)); }
+            return Ok(ok && (row.get("o") == "ERROR") == want.is_err() && value == want.map_or(-1,i32::from)); }
         let want = r::symplectic_inner_product(&pa,&pb); let mut value = u8::MAX;
-        return Ok(check(&want,&["a","b","out"],|d| c!(rm_pauli_symplectic_inner_product(&raw const ca.d,&raw const cb.d,&raw mut value,d))) && value == want.unwrap_or(u8::MAX)); }
+        return Ok((row.get("o") == "ERROR") == want.is_err() && check(&want,&["a","b","out"],|d| c!(rm_pauli_symplectic_inner_product(&raw const ca.d,&raw const cb.d,&raw mut value,d))) && value == want.unwrap_or(u8::MAX)); }
     let ra = core_t(a)?; let ca = T::parse(a)?;
     if f == "conjugate" { let rb = core_p(b)?; let cb = P::parse(b); let mut out = P::new(rb.n());
         let mut rp = Pauli::identity(rb.n(),vec![0;r::words(rb.n())],vec![0;r::words(rb.n())])?;
         let want = r::conjugate(&ra,&rb,&mut rp); let ok = check(&want,&["t","p","out"],|d| c!(rm_pauli_conjugate(&raw const ca.d,&raw const cb.d,&raw mut out.d,d)));
-        return Ok(ok && if want.is_ok() { out.text()? == pt(&rp)? } else { out.d.phase == 3 }); }
+        return Ok(ok && (row.get("o") == "ERROR") == want.is_err() && if want.is_ok() { out.text()? == pt(&rp)? } else { out.d.phase == 3 }); }
     let n = ra.n(); let mut out = T::new(n)?; let mut rt = Tableau::identity(n,vec![0;r::tableau_bits_len(n)?],vec![0;r::tableau_signs_len(n)?])?;
     let (want,ok) = if f == "compose" { let rb = core_t(b)?; let cb = T::parse(b)?; let want = r::compose(&ra,&rb,&mut rt);
         let ok = check(&want,&["first","second","out"],|d| c!(rm_pauli_compose(&raw const ca.d,&raw const cb.d,&raw mut out.d,d))); (want,ok)
@@ -186,6 +197,7 @@ fn replay() -> TestResult {
             entry.1 += usize::from(row.get("o") == "ERROR");
             if !replay_row(file,&row)? && failures.len() < 20 { let mut line = format!("{file}.tsv {} {:?}",row.get("function"),row.cells); line.truncate(line.len().min(300)); failures.push(line); } }
     }
+    writeln!(std::io::stdout(),"operation counts (rows, errors): {counts:?}")?;
     assert_eq!((valid_count,invalid_count,circuit_count),(12124,132,12110));
     writeln!(std::io::stdout(),"tableaux: {valid_count} valid, {invalid_count} invalid, {circuit_count} circuits")?;
     for (f,n,e) in [("words",13,0),("tableau_bits_len",10,2),("tableau_signs_len",10,2),("synthesis_bound",10,2)] { assert_eq!(counts.get(&("sizes",f)),Some(&(n,e))); }
@@ -193,10 +205,16 @@ fn replay() -> TestResult {
     for (f,n,e) in [("parse_pauli",51,18),("parse_tableau",58,13)] { assert_eq!(counts.get(&("text",f)),Some(&(n,e))); }
     for (f,n,e) in [("conjugate",1300,1),("compose",1490,1),("inverse",839,0)] { assert_eq!(counts.get(&("ops",f)),Some(&(n,e))); }
     assert_eq!(counts.get(&("gates","")),Some(&(10256,8)));
+    random_replay()?;
+    assert!(failures.is_empty(),"{}",failures.join("\n")); Ok(())
+}
+
+#[rustfmt::skip]
+fn random_replay() -> TestResult {
     for n in 1..=4 { for seed in 0..10 { let mut state = seed; let mut core_state = seed; let mut t = T::new(n)?;
         let mut rt = Tableau::identity(n,vec![0;r::tableau_bits_len(n)?],vec![0;r::tableau_signs_len(n)?])?;
         let want = r::random_clifford(&mut rt,&mut || splitmix(&mut core_state));
         assert!(check(&want,&["out","rng","ctx"],|d| c!(rm_pauli_random_clifford(&raw mut t.d,Some(rng),(&raw mut state).cast(),d))));
         assert_eq!(t.text()?,tt(&rt)?); assert_eq!(state,core_state); } }
-    assert!(failures.is_empty(),"{}",failures.join("\n")); Ok(())
+    Ok(())
 }
