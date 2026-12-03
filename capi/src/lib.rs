@@ -675,6 +675,8 @@ mod tests {
     type Store = (Vec<u64>, Vec<u64>, usize);
     type One = unsafe extern "C" fn(*mut RmPauliTableau, usize, *mut RmPauliErrorDetail) -> i32;
     type Two = unsafe extern "C" fn(*mut RmPauliTableau, usize, usize, *mut RmPauliErrorDetail) -> i32;
+    type Make1 = fn(usize) -> Gate;
+    type Make2 = fn(usize, usize) -> Gate;
     fn parsed(text: &str) -> Result<Store, Error> {
         let n = text.split(',').count() / 2; let mut b = vec![0; ricemath_pauli::tableau_bits_len(n)?];
         let mut s = vec![0; ricemath_pauli::tableau_signs_len(n)?]; ricemath_pauli::parse_tableau(text, &mut b, &mut s)?; Ok((b, s, n))
@@ -707,9 +709,9 @@ mod tests {
     }
     #[test]
     fn gate_functions_match_core() -> Result<(), Box<dyn core::error::Error>> {
-        let singles: [(One, fn(usize) -> Gate); 6] = [(rm_pauli_apply_h, Gate::H), (rm_pauli_apply_s, Gate::S), (rm_pauli_apply_s_dag, Gate::SDag),
+        let singles: [(One, Make1); 6] = [(rm_pauli_apply_h, Gate::H), (rm_pauli_apply_s, Gate::S), (rm_pauli_apply_s_dag, Gate::SDag),
             (rm_pauli_apply_x, Gate::X), (rm_pauli_apply_y, Gate::Y), (rm_pauli_apply_z, Gate::Z)];
-        let twos: [(Two, fn(usize, usize) -> Gate); 3] = [(rm_pauli_apply_cx, Gate::Cx), (rm_pauli_apply_cz, Gate::Cz), (rm_pauli_apply_swap, Gate::Swap)];
+        let twos: [(Two, Make2); 3] = [(rm_pauli_apply_cx, Gate::Cx), (rm_pauli_apply_cz, Gate::Cz), (rm_pauli_apply_swap, Gate::Swap)];
         for st in four()? {
             for (f, g) in singles {
                 let want = core_apply(&st, |t| ricemath_pauli::apply_gate(t, g(0)))?; let mut got = st.clone(); let mut t = raw(&mut got);
