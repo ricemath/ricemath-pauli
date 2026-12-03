@@ -111,8 +111,8 @@ words as specified below; no API uses physical units or floating point.
 | `propagate_pauli_back` | `PropagatePauliBack` | Exact Pauli with phase |
 | `synthesis_bound` | `SynthesisBound` | Qubit count to gate count |
 | `synthesize` | `Synthesize` | Gate count; output prefix is valid |
-| `pauli_to_z_bound` | `ToZBound` | Updated tableau; indices in qubits |
-| `pauli_to_z_circuit` | `ToZCircuit` | Updated tableau; indices in qubits |
+| `pauli_to_z_bound` | `ToZBound` | Qubit count to gate count |
+| `pauli_to_z_circuit` | `ToZCircuit` | Gate count and target qubit index |
 
 `Compose(first, second, out)` represents second * first. Gate lists are in time
 order. `Conjugate` computes C P C^dagger; `ConjugateInverse` computes C^dagger P C.
