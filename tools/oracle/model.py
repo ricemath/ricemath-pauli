@@ -22,21 +22,29 @@ ONE_QUBIT = ("H", "S", "SDG", "X", "Y", "Z")
 TWO_QUBIT = ("CX", "CZ", "SWAP")
 
 
-def bit(v, q):
+Pauli = tuple[int, int, int]
+Row = tuple[int, int, int]
+Gate = tuple
+
+
+def bit(v: int, q: int) -> int:
+    """Return bit q of v."""
     return (v >> q) & 1
 
 
-def pauli_text(n, k, x, z):
+def pauli_text(n: int, k: int, x: int, z: int) -> str:
+    """Return the text form of the Pauli string (k, x, z) on n qubits."""
     return SIGNS[k % 4] + "".join(LETTERS[bit(x, q) + 2 * bit(z, q)] for q in range(n))
 
 
-def parse_pauli(s):
-    for sign, k in (("+i", 1), ("-i", 3), ("+", 0), ("-", 2), ("i", 1)):
+def parse_pauli(s: str) -> tuple[int, int, int, int]:
+    """Parse the text of a Pauli string into (n, k, x, z)."""
+    k = 0
+    for sign, sign_k in (("+i", 1), ("-i", 3), ("+", 0), ("-", 2), ("i", 1)):
         if s.startswith(sign):
             s = s[len(sign):]
+            k = sign_k
             break
-    else:
-        k = 0
     x = z = 0
     for q, c in enumerate(s):
         v = LETTERS.index(c)
@@ -45,24 +53,32 @@ def parse_pauli(s):
     return len(s), k, x, z
 
 
-def product(a, b):
+def product(a: Pauli, b: Pauli) -> Pauli:
     """(ka, xa, za) * (kb, xb, zb) as (k, x, z)."""
     ka, xa, za = a
     kb, xb, zb = b
     x, z = xa ^ xb, za ^ zb
-    g = (xa & za).bit_count() + (xb & zb).bit_count() + 2 * (za & xb).bit_count() - (x & z).bit_count()
+    g = (
+        (xa & za).bit_count()
+        + (xb & zb).bit_count()
+        + 2 * (za & xb).bit_count()
+        - (x & z).bit_count()
+    )
     return ((ka + kb + g) % 4, x, z)
 
 
-def symplectic(a, b):
+def symplectic(a: Pauli, b: Pauli) -> int:
+    """Return the symplectic product (0 or 1) of two Pauli strings."""
     return ((a[1] & b[2]).bit_count() + (a[2] & b[1]).bit_count()) % 2
 
 
-def identity(n):
+def identity(n: int) -> list[Row]:
+    """Return the tableau of the identity circuit on n qubits."""
     return [(1 << j, 0, 0) for j in range(n)] + [(0, 1 << j, 0) for j in range(n)]
 
 
-def is_symplectic(n, t):
+def is_symplectic(n: int, t: list[Row]) -> bool:
+    """Return True when the tableau t of n qubits passes the symplectic check."""
     for r in range(2 * n):
         for s in range(r + 1, 2 * n):
             want = 1 if s == r + n else 0
@@ -71,52 +87,57 @@ def is_symplectic(n, t):
     return True
 
 
-def apply_gate(t, g):
-    """Conjugates each row by the gate: the tableau of G C."""
-    out = []
-    for x, z, s in t:
-        name = g[0]
-        if name in ONE_QUBIT:
-            q = g[1]
-            a, b = bit(x, q), bit(z, q)
-            if name == "H":
-                s ^= a & b
-                a, b = b, a
-            elif name == "S":
-                s ^= a & b
-                b ^= a
-            elif name == "SDG":
-                s ^= a & (1 - b)
-                b ^= a
-            elif name == "X":
-                s ^= b
-            elif name == "Y":
-                s ^= a ^ b
-            elif name == "Z":
-                s ^= a
-            x = (x & ~(1 << q)) | (a << q)
-            z = (z & ~(1 << q)) | (b << q)
-        else:
-            c, d = g[1], g[2]
-            xc, zc, xd, zd = bit(x, c), bit(z, c), bit(x, d), bit(z, d)
-            if name == "CX":
-                s ^= xc & zd & (xd ^ zc ^ 1)
-                xd ^= xc
-                zc ^= zd
-            elif name == "CZ":
-                s ^= xc & xd & (zc ^ zd)
-                zc ^= xd
-                zd ^= xc
-            elif name == "SWAP":
-                xc, xd, zc, zd = xd, xc, zd, zc
-            x = (x & ~(1 << c) & ~(1 << d)) | (xc << c) | (xd << d)
-            z = (z & ~(1 << c) & ~(1 << d)) | (zc << c) | (zd << d)
-        out.append((x, z, s))
-    return out
+def _one_qubit_row(name: str, q: int, x: int, z: int, s: int) -> Row:
+    """Conjugate one row by a one-qubit gate."""
+    a, b = bit(x, q), bit(z, q)
+    if name == "H":
+        s ^= a & b
+        a, b = b, a
+    elif name == "S":
+        s ^= a & b
+        b ^= a
+    elif name == "SDG":
+        s ^= a & (1 - b)
+        b ^= a
+    elif name == "X":
+        s ^= b
+    elif name == "Y":
+        s ^= a ^ b
+    elif name == "Z":
+        s ^= a
+    x = (x & ~(1 << q)) | (a << q)
+    z = (z & ~(1 << q)) | (b << q)
+    return (x, z, s)
 
 
-def conjugate(n, t, p):
-    """C P C^dagger for the Pauli p = (k, x, z) and the tableau t of C."""
+def _two_qubit_row(name: str, c: int, d: int, x: int, z: int, s: int) -> Row:
+    """Conjugate one row by a two-qubit gate."""
+    xc, zc, xd, zd = bit(x, c), bit(z, c), bit(x, d), bit(z, d)
+    if name == "CX":
+        s ^= xc & zd & (xd ^ zc ^ 1)
+        xd ^= xc
+        zc ^= zd
+    elif name == "CZ":
+        s ^= xc & xd & (zc ^ zd)
+        zc ^= xd
+        zd ^= xc
+    elif name == "SWAP":
+        xc, xd, zc, zd = xd, xc, zd, zc
+    x = (x & ~(1 << c) & ~(1 << d)) | (xc << c) | (xd << d)
+    z = (z & ~(1 << c) & ~(1 << d)) | (zc << c) | (zd << d)
+    return (x, z, s)
+
+
+def apply_gate(t: list[Row], g: Gate) -> list[Row]:
+    """Conjugate each row by the gate: the tableau of G C."""
+    name = g[0]
+    if name in ONE_QUBIT:
+        return [_one_qubit_row(name, g[1], x, z, s) for x, z, s in t]
+    return [_two_qubit_row(name, g[1], g[2], x, z, s) for x, z, s in t]
+
+
+def conjugate(n: int, t: list[Row], p: Pauli) -> Pauli:
+    """Return C P C^dagger for the Pauli p = (k, x, z) and the tableau t of C."""
     k, x, z = p
     acc = ((k + (x & z).bit_count()) % 4, 0, 0)
     for j in range(n):
