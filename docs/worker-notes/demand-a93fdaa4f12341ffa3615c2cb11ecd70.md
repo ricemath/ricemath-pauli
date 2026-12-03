@@ -17,3 +17,4 @@ Final complete Perl prove run: 454 checks in 8 wall-clock seconds; one assertion
 Scope blocks changing capi/src/lib.rs or wasm/src/lib.rs to align packed argument positions. Preserve the failing regression instead of masking status differences; waiting for the gate retry to finish.
 The gate retry passed staticcheck with the writable cache and reached Go race-detector tests. The remaining replay failure is an ABI argument-number incompatibility, not a fixture value discrepancy.
 - 2026-12-03T23:51:24Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: docs/worker-notes/demand-a93fdaa4f12341ffa3615c2cb11ecd70.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
+Go race tests and one-shot benchmarks passed. The gate is checking cross builds; Perl prove remains measured at 8 seconds with only the two packed-status mismatches.
