@@ -204,3 +204,21 @@ func TestPropagatePauliTableauEquivalenceAndRoundtrip(t *testing.T) {
 		}
 	}
 }
+
+func TestApplyGateErrorNamesAndStorage(t *testing.T) {
+	for _, tc := range []struct {
+		g            Gate
+		name, reason string
+	}{
+		{NewS(-1), "q", "the qubit index must be less than the number of qubits"},
+		{NewCX(2, 0), "gate", "the qubit index must be less than the number of qubits"},
+		{NewCZ(0, 2), "gate", "the qubit index must be less than the number of qubits"},
+		{NewSwap(1, 1), "gate", "the two qubits of a two-qubit gate must differ"},
+		{Gate{Kind: GateKind(255)}, "gate", "unknown gate kind"},
+	} {
+		tab := identityTableau(2)
+		before := tab.String()
+		requireError(t, ApplyGate(&tab, tc.g), &InvalidInputError{tc.name, tc.reason})
+		check(t, tab.String() == before, tc)
+	}
+}
