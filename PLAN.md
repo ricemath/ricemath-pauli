@@ -50,7 +50,7 @@ Later, not in 0.1: qudits; the canonical form of Aaronson and Gottesman and shor
 CX count bounds); the method of Bravyi and Maslov; stabilizer states and measurement (a simulator is not the
 goal of the shelf); Pauli strings with allocation (`Vec` storage under `std` works with the generic storage
 type already); a dense matrix of a Pauli string or a tableau (needs complex numbers); conversion to and
-from other packages' text forms; the Python package (its own repository), calculator pages, a C ABI and other
+from other packages' text forms; the Python package (its own repository), calculator pages, other
 languages, a comparison with Stim or Qiskit values (verify report), the platform matrix of the owner decision
 of 2026-11-28 (a row of its own after 0.1).
 
@@ -117,6 +117,7 @@ decides on a new generator run.
 | SYNTHESIS | `synthesis`: `synthesis_bound`, `synthesize` | circuit |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 30 root functions on caller storage, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the seven rows
 without a dependency run in parallel without conflicts.
