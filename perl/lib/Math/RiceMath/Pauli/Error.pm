@@ -3,31 +3,44 @@ use 5.020;
 use strict;
 use warnings;
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
-my @kinds = qw(Ok InvalidInput SizeMismatch NotSymplectic Parse BufferTooSmall NullPointer Panic UnknownError LibraryNotFound);
+my @kinds
+    = qw(Ok InvalidInput SizeMismatch NotSymplectic Parse BufferTooSmall NullPointer Panic UnknownError LibraryNotFound);
+
 sub throw {
-    my ($class, %fields) = @_;
+    my ( $class, %fields ) = @_;
     die bless \%fields, $class;
 }
+
 sub from_detail {
-    my ($class, $d, $kind_name) = @_;
+    my ( $class, $d, $kind_name ) = @_;
     my $status = $d->code;
-    my ($field,$reason)=map { (split /\0/x, $_,2)[0] // q{} } ($d->field,$d->reason);
-    my %fields = (status=>$status, kind=>$status & 255, kind_name=>$kind_name, field=>$field, reason=>$reason, position=>($status >> 8) ? ($status >> 8)-1 : undef);
+    my ( $field, $reason ) = map { ( split /\0/x, $_, 2 )[0] // q{} } ( $d->field, $d->reason );
+    my %fields = (
+        status    => $status,
+        kind      => $status & 255,
+        kind_name => $kind_name,
+        field     => $field,
+        reason    => $reason,
+        position  => ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef
+    );
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
-        $fields{$name}=$d->$name if $d->set & $bit;
+        $fields{$name} = $d->$name if $d->set & $bit;
         $bit *= 2;
     }
     $fields{message} = "$kind_name: $fields{field}: $fields{reason}";
-    my $target=__PACKAGE__ . '::' . $kinds[$status & 255];
+    my $target = __PACKAGE__ . '::' . $kinds[ $status & 255 ];
     return $target->throw(%fields);
 }
 {
     no strict 'refs';
-    for my $name (qw(status kind kind_name field reason position expected found index expected_value found_value)) {
-        *{$name}=sub { return $_[0]->{$name}; };
+    for my $name (
+        qw(status kind kind_name field reason position expected found index expected_value found_value)
+        )
+    {
+        *{$name} = sub { return $_[0]->{$name}; };
     }
-    for my $kind (@kinds) { @{__PACKAGE__ . "::${kind}::ISA"}=(__PACKAGE__); }
+    for my $kind (@kinds) { @{ __PACKAGE__ . "::${kind}::ISA" } = (__PACKAGE__); }
 }
 1;
 __END__
