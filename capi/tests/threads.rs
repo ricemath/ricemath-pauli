@@ -8,7 +8,10 @@ macro_rules! c { ($call:expr) => {{
     unsafe { $call }
 }}; }
 #[derive(Debug)]
-struct Row { names: Vec<&'static str>, cells: Vec<&'static str> }
+struct Row {
+    names: Vec<&'static str>,
+    cells: Vec<&'static str>,
+}
 #[rustfmt::skip]
 impl Row { fn get(&self, name: &str) -> &'static str { self.names.iter().position(|s| *s == name)
     .and_then(|i| self.cells.get(i).copied()).unwrap_or_default() } }
@@ -20,7 +23,11 @@ fn rows(text: &'static str) -> Vec<Row> { let mut lines = text.lines().filter(|s
 fn dirty() -> RmPauliErrorDetail { RmPauliErrorDetail { code: -1, set: u32::MAX, expected: 91, found: 92,
     index: 93, expected_value: 94.0, found_value: 95.0, field: [1; 32], reason: [2; 128] } }
 #[derive(Debug)]
-struct P { x: Vec<u64>, z: Vec<u64>, d: RmPauliString }
+struct P {
+    x: Vec<u64>,
+    z: Vec<u64>,
+    d: RmPauliString,
+}
 #[rustfmt::skip]
 impl P {
     fn new(n: usize) -> Self { let mut x = vec![0; r::words(n).max(1)]; let mut z = x.clone();
@@ -33,7 +40,11 @@ impl P {
         assert_eq!(buf.get(len), Some(&0)); Ok(String::from_utf8(buf.get(..len).ok_or("Pauli length")?.to_vec())?) }
 }
 #[derive(Debug)]
-struct T { bits: Vec<u64>, signs: Vec<u64>, d: RmPauliTableau }
+struct T {
+    bits: Vec<u64>,
+    signs: Vec<u64>,
+    d: RmPauliTableau,
+}
 #[rustfmt::skip]
 impl T {
     fn new(n: usize) -> TestResult<Self> { let mut bits = vec![0; r::tableau_bits_len(n)?]; let mut signs = vec![0; r::tableau_signs_len(n)?];
@@ -59,19 +70,23 @@ unsafe extern "C" fn rng(ctx: *mut c_void) -> u64 {
     splitmix(unsafe { &mut *ctx.cast::<u64>() })
 }
 #[derive(Debug, PartialEq)]
-struct Outcome { code: i32, text: String, detail: RmPauliErrorDetail }
+struct Outcome {
+    code: i32,
+    text: String,
+    detail: RmPauliErrorDetail,
+}
 #[rustfmt::skip]
 fn run(row: &Row) -> TestResult<Outcome> {
     let mut detail = dirty(); let a = row.get("a"); let b = row.get("b"); let f = row.get("function");
-    let (code,text) = if !row.get("gate").is_empty() { let mut t = T::parse(row.get("tableau"))?; let g = gate(row.get("gate"))?;
-        let code = c!(rm_pauli_apply_gate(&raw mut t.d,&raw const g,&raw mut detail)); (code,t.text()?)
-    } else { let t = T::parse(a)?;
+    let (code,text) = if row.get("gate").is_empty() { let t = T::parse(a)?;
         if f == "conjugate" { let p = P::parse(b); let mut out = P::new(p.d.n);
             let code = c!(rm_pauli_conjugate(&raw const t.d,&raw const p.d,&raw mut out.d,&raw mut detail)); (code,out.text()?)
         } else { let mut out = T::new(t.d.n)?;
             let code = if f == "compose" { let second = T::parse(b)?;
                 c!(rm_pauli_compose(&raw const t.d,&raw const second.d,&raw mut out.d,&raw mut detail))
-            } else { c!(rm_pauli_inverse(&raw const t.d,&raw mut out.d,&raw mut detail)) }; (code,out.text()?) } };
+            } else { c!(rm_pauli_inverse(&raw const t.d,&raw mut out.d,&raw mut detail)) }; (code,out.text()?) }
+    } else { let mut t = T::parse(row.get("tableau"))?; let g = gate(row.get("gate"))?;
+        let code = c!(rm_pauli_apply_gate(&raw mut t.d,&raw const g,&raw mut detail)); (code,t.text()?) };
     Ok(Outcome { code,text,detail })
 }
 #[rustfmt::skip]
