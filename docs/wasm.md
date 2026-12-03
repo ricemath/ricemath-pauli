@@ -209,5 +209,13 @@ try { m.f64.tableauBitsLen(0); } catch (e) { console.log(e instanceof PauliError
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-PLACEHOLDER
+version 0.1.0
+words(70) = 2
+tableauBitsLen(3) = 12
+writePauli = -XYZ weight = 3
+commutes(-XYZ, ZZI) = true
+product = -YXZ
+support(-XYZ) = 0,1,2
+synthesisBound(3) = 33
+error: 257 invalid_input n the number of qubits must be 1 to MAX_QUBITS
 ```
