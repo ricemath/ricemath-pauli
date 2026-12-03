@@ -1,7 +1,6 @@
 package pauli
 
-// ApplyGate replaces C by G C on n qubits. InvalidInputError names q for single
-// gates and gate for two-qubit gates; checks precede mutation.
+// ApplyGate replaces C by G C on n qubits; InvalidInputError names q for single gates and gate for two-qubit gates, before mutation.
 func ApplyGate[T ~[]uint64](t *Tableau[T], gate Gate) error {
 	if gate.Kind < GateCX {
 		return single(t, gate.A, circuitRules[gate.Kind])
@@ -31,14 +30,12 @@ func runCircuit(n int, gates []Gate, back bool, apply func(Gate)) error {
 	return nil
 }
 
-// ApplyCircuit replaces C by g_last ... g_first C in time order on n qubits.
-// InvalidInputError named gate is checked for the entire list before mutation.
+// ApplyCircuit replaces C by g_last ... g_first C on n qubits; InvalidInputError named gate checks the entire list before mutation.
 func ApplyCircuit[T ~[]uint64](t *Tableau[T], gates []Gate) error {
 	return runCircuit(t.n, gates, false, func(g Gate) { _ = ApplyGate(t, g) })
 }
 
-// InvertCircuit writes inverse gates in reverse time order, one slot per gate.
-// InvalidInputError named gate precedes SizeMismatchError named out; errors preserve out.
+// InvertCircuit writes reversed inverse gates, one slot per gate; InvalidInputError named gate precedes SizeMismatchError named out and errors preserve out.
 // Input and output storage must not overlap, as with the Rust mutable borrow.
 func InvertCircuit(n int, gates, out []Gate) error {
 	if err := runCircuit(n, gates, false, nil); err != nil {
@@ -77,8 +74,7 @@ func inversePair(g, h Gate) bool {
 	return (h.Kind == g.Inverse().Kind && c == a && d == b) || ((g.Kind == GateCZ || g.Kind == GateSwap) && h.Kind == g.Kind && a == d && b == c)
 }
 
-// CancelInversePairs removes inverse pairs across disjoint gates in O(gates^2)
-// time and returns a gate count. InvalidInputError named gate preserves the input.
+// CancelInversePairs removes inverse pairs across disjoint gates in O(gates^2) time and returns a gate count; InvalidInputError named gate preserves input.
 func CancelInversePairs(n int, gates []Gate) (int, error) {
 	if err := runCircuit(n, gates, false, nil); err != nil {
 		return 0, err
@@ -98,14 +94,12 @@ func CancelInversePairs(n int, gates []Gate) (int, error) {
 	return kept, nil
 }
 
-// PropagatePauli writes C p C^dagger on n qubits in circuit time order.
-// InvalidInputError named gate is checked for every gate before any mutation.
+// PropagatePauli writes C p C^dagger on n qubits; InvalidInputError named gate checks every gate before mutation.
 func PropagatePauli[T ~[]uint64](gates []Gate, p *Pauli[T]) error {
 	return runCircuit(p.n, gates, false, func(g Gate) { propagateOne(g, p) })
 }
 
-// PropagatePauliBack writes C^dagger p C on n qubits using reversed inverse gates.
-// InvalidInputError named gate leaves p unchanged; an empty list preserves p.
+// PropagatePauliBack writes C^dagger p C on n qubits with reversed inverse gates; InvalidInputError named gate leaves p unchanged.
 func PropagatePauliBack[T ~[]uint64](gates []Gate, p *Pauli[T]) error {
 	return runCircuit(p.n, gates, true, func(g Gate) { propagateOne(g, p) })
 }

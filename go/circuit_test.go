@@ -80,6 +80,9 @@ func TestInvertCircuitCancelInversePairsPropagatePauliToZCircuitReplay(t *testin
 }
 
 func TestApplyGateErrorNamesAndStorage(t *testing.T) {
+	for _, size := range []int{0, 2} {
+		requireError(t, InvertCircuit(1, []Gate{NewH(0)}, make([]Gate, size)), &SizeMismatchError{"out", 1, size})
+	}
 	for _, g := range []Gate{NewS(-1), NewCX(2, 0), NewCZ(0, 2), NewSwap(1, 1), {Kind: GateKind(255)}} {
 		tab := identityTableau(2)
 		before := tab.String()
@@ -88,6 +91,9 @@ func TestApplyGateErrorNamesAndStorage(t *testing.T) {
 		if g.Kind < GateCX {
 			want.Name = "q"
 		}
+		requireError(t, InvertCircuit(2, []Gate{g}, nil), g.Check(2))
+		requireError(t, ApplyCircuit(&tab, []Gate{NewH(0), g}), g.Check(2))
+		check(t, ApplyCircuit(&tab, nil) == nil, g)
 		requireError(t, ApplyGate(&tab, g), want)
 		check(t, tab.String() == before, g)
 	}

@@ -9,6 +9,15 @@ import (
 )
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+	src, work := identityTableau(1), identityTableau(2)
+	_, err := Synthesize(&src, &work, nil)
+	requireError(t, err, &SizeMismatchError{"work", 1, 2})
+	work = identityTableau(1)
+	_, err = Synthesize(&src, &work, nil)
+	requireError(t, err, &BufferTooSmallError{6, 0})
+	check(t, work.String() == src.String(), err)
+	check(t, ApplyGate(&work, NewH(0)) == nil, "scratch")
+	check(t, must(Synthesize(&src, &work, make([]Gate, 6))) == 0 && work.String() == src.String(), "identity")
 	t.Logf("sizes: %+v", replay(t.Errorf, "sizes.tsv", function("synthesis_bound"), "o", func(r replayRow) (int, error) { return SynthesisBound(mustInt(r.get("n"))) }))
 	ports := map[string]any{
 		"words": Words, "weight": Weight[[]uint64], "support": NewSupport[[]uint64], "product": Product[[]uint64, []uint64, []uint64], "symplectic_inner_product": SymplecticInnerProduct[[]uint64, []uint64], "commutes": Commutes[[]uint64, []uint64],
