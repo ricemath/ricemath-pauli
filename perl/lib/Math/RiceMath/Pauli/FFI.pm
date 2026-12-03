@@ -90,6 +90,15 @@ sub rng_closure {
     );
 }
 
+sub sync_records {
+    my ($records) = @_;
+    for my $r ( @{$records} ) {
+        $r->[0]{n}     = $r->[1]->n;
+        $r->[0]{phase} = $r->[1]->phase if $r->[2] eq 'P';
+    }
+    return;
+}
+
 sub invoke {
     my ( $name, $names, $types, $result, @args ) = @_;
     my ( @c, @ct, @buffers, @records );
@@ -135,10 +144,7 @@ sub invoke {
     my $fn     = $functions{$name} //= $ffi->function( "rm_pauli_$name", [ @ct, 'D' ], 'sint32' );
     my $status = $fn->call( @c, $d );
     @{ $_->[0] } = unpack( $_->[2], $_->[1] ) for @buffers;
-    for my $r (@records) {
-        $r->[0]{n}     = $r->[1]->n;
-        $r->[0]{phase} = $r->[1]->phase if $r->[2] eq 'P';
-    }
+    sync_records( \@records );
     ## no critic (ErrorHandling::RequireCarping) -- Preserve the original callback exception.
     die $failure->{exception} if $failure->{failed};
     Math::RiceMath::Pauli::Error->from_detail( $d, $kind_name->call($status) ) if $status;

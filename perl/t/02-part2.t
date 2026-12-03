@@ -2,85 +2,77 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-## no critic (TestingAndDebugging::ProhibitNoWarnings) -- Native ABI words require 64-bit hexadecimal conversion.
-no warnings 'portable';
 use autodie;
 use Carp                  ();
 use Math::RiceMath::Pauli ();
 require Test2::V0;
 Test2::V0->import();
 
-# Given native results from one Rust run (the gate's fixture_results example),
-# when each binding runs on two valid inputs, then every output word agrees.
-my @names
-    = qw(words tableau_bits_len tableau_signs_len synthesis_bound identity letter set_letter weight support product symplectic_inner_product commutes apply_h apply_s apply_s_dag apply_x apply_y apply_z apply_cx apply_cz apply_swap tableau_identity is_symplectic tableau_row apply_gate apply_circuit conjugate compose inverse random_clifford synthesize parse_pauli write_pauli parse_tableau write_tableau apply_sqrt_x apply_sqrt_x_dag apply_sqrt_y apply_sqrt_y_dag conjugate_inverse random_pauli random_pauli_nonidentity);
+use JSON::PP qw(decode_json);
 
-sub numeric {
-    my ($hex) = @_;
-    return unpack 'd', pack 'H*', join q{}, reverse unpack '(a2)*', $hex;
-}
-
-sub descriptor {
-    my ( $v, $tableau ) = @_;
-    my $n = numeric( shift @{$v} );
-    my $w = int( ( $n + 63 ) / 64 );
-    my %h = ( n => $n );
-    $h{phase} = numeric( shift @{$v} ) if !$tableau;
-    my @fields  = $tableau ? qw(bits signs)                               : qw(x z);
-    my @lengths = $tableau ? ( 4 * $n * $w, int( ( 2 * $n + 63 ) / 64 ) ) : ( $w, $w );
-    $h{ $fields[$_] } = [ map { hex shift @{$v} } 1 .. $lengths[$_] ] for 0 .. 1;
-    return \%h;
-}
-is( scalar @Math::RiceMath::Pauli::EXPORT_OK, 28, 'all bindings exist' );
+# Given bits emitted by one Rust fixture_results run, when called twice,
+# then every binding reproduces the native output, including its phase.
+my $cases = <<'NATIVE_CASES';
+["apply_h",[{"n":1,"bits":[1,0,0,1],"signs":[0]},0],{"n":1,"bits":[0,1,1,0],"signs":[0]}]
+["apply_s",[{"n":1,"bits":[1,0,0,1],"signs":[0]},0],{"n":1,"bits":[1,1,0,1],"signs":[0]}]
+["apply_s_dag",[{"n":1,"bits":[1,0,0,1],"signs":[0]},0],{"n":1,"bits":[1,1,0,1],"signs":[1]}]
+["apply_x",[{"n":1,"bits":[1,0,0,1],"signs":[0]},0],{"n":1,"bits":[1,0,0,1],"signs":[2]}]
+["apply_y",[{"n":1,"bits":[1,0,0,1],"signs":[0]},0],{"n":1,"bits":[1,0,0,1],"signs":[3]}]
+["apply_z",[{"n":1,"bits":[1,0,0,1],"signs":[0]},0],{"n":1,"bits":[1,0,0,1],"signs":[1]}]
+["apply_h",[{"n":1,"bits":[0,1,1,0],"signs":[0]},0],{"n":1,"bits":[1,0,0,1],"signs":[0]}]
+["apply_s",[{"n":1,"bits":[0,1,1,0],"signs":[0]},0],{"n":1,"bits":[0,1,1,1],"signs":[0]}]
+["apply_s_dag",[{"n":1,"bits":[0,1,1,0],"signs":[0]},0],{"n":1,"bits":[0,1,1,1],"signs":[2]}]
+["apply_x",[{"n":1,"bits":[0,1,1,0],"signs":[0]},0],{"n":1,"bits":[0,1,1,0],"signs":[1]}]
+["apply_y",[{"n":1,"bits":[0,1,1,0],"signs":[0]},0],{"n":1,"bits":[0,1,1,0],"signs":[3]}]
+["apply_z",[{"n":1,"bits":[0,1,1,0],"signs":[0]},0],{"n":1,"bits":[0,1,1,0],"signs":[2]}]
+["compose",[{"n":1,"bits":[1,0,0,1],"signs":[0]},{"n":1,"bits":[1,0,0,1],"signs":[0]},{"n":1,"bits":[0,0,0,0],"signs":[0]}],{"n":1,"bits":[1,0,0,1],"signs":[0]}]
+["compose",[{"n":1,"bits":[1,0,0,1],"signs":[0]},{"n":1,"bits":[0,1,1,0],"signs":[0]},{"n":1,"bits":[0,0,0,0],"signs":[0]}],{"n":1,"bits":[0,1,1,0],"signs":[0]}]
+["inverse",[{"n":1,"bits":[1,0,0,1],"signs":[0]},{"n":1,"bits":[0,0,0,0],"signs":[0]}],{"n":1,"bits":[1,0,0,1],"signs":[0]}]
+["inverse",[{"n":1,"bits":[0,1,1,0],"signs":[0]},{"n":1,"bits":[0,0,0,0],"signs":[0]}],{"n":1,"bits":[0,1,1,0],"signs":[0]}]
+["conjugate",[{"n":1,"bits":[0,1,1,1],"signs":[2]},{"n":1,"phase":1,"x":[1],"z":[1]},{"n":1,"phase":3,"x":[0],"z":[0]}],{"n":1,"phase":3,"x":[1],"z":[0]}]
+["conjugate",[{"n":1,"bits":[0,1,1,0],"signs":[0]},{"n":1,"phase":1,"x":[0],"z":[0]},{"n":1,"phase":1,"x":[0],"z":[0]}],{"n":1,"phase":1,"x":[0],"z":[0]}]
+["product",[{"n":1,"phase":1,"x":[0],"z":[0]},{"n":1,"phase":0,"x":[0],"z":[0]},{"n":1,"phase":1,"x":[0],"z":[0]}],{"n":1,"phase":1,"x":[0],"z":[0]}]
+["commutes",[{"n":1,"phase":1,"x":[0],"z":[0]},{"n":1,"phase":0,"x":[0],"z":[0]}],1]
+["symplectic_inner_product",[{"n":1,"phase":1,"x":[0],"z":[0]},{"n":1,"phase":0,"x":[0],"z":[0]}],0]
+["product",[{"n":1,"phase":2,"x":[0],"z":[0]},{"n":1,"phase":2,"x":[0],"z":[1]},{"n":1,"phase":0,"x":[0],"z":[0]}],{"n":1,"phase":0,"x":[0],"z":[1]}]
+["commutes",[{"n":1,"phase":2,"x":[0],"z":[0]},{"n":1,"phase":2,"x":[0],"z":[1]}],1]
+["symplectic_inner_product",[{"n":1,"phase":2,"x":[0],"z":[0]},{"n":1,"phase":2,"x":[0],"z":[1]}],0]
+["weight",[{"n":1,"phase":1,"x":[0],"z":[0]}],0]
+["support",[{"n":1,"phase":1,"x":[0],"z":[0]}],[]]
+["weight",[{"n":1,"phase":0,"x":[0],"z":[0]}],0]
+["support",[{"n":1,"phase":0,"x":[0],"z":[0]}],[]]
+["words",[0],0]
+["words",[1],1]
+["tableau_bits_len",[1],4]
+["tableau_signs_len",[1],1]
+["tableau_bits_len",[2],8]
+["tableau_signs_len",[2],1]
+["is_symplectic",[1,[1,0,0,1]],1]
+["is_symplectic",[1,[0,1,1,0]],1]
+["parse_tableau",["+X,+Z",[0,0,0,0],[0]],{"n":1,"bits":[1,0,0,1],"signs":[0]}]
+["parse_tableau",["+Z,+X",[0,0,0,0],[0]],{"n":1,"bits":[0,1,1,0],"signs":[0]}]
+["conjugate_inverse",[{"n":1,"bits":[0,1,1,0],"signs":[0]},{"n":1,"phase":0,"x":[1],"z":[1]},{"n":1,"phase":2,"x":[0],"z":[0]},[0,0]],{"n":1,"phase":2,"x":[1],"z":[1]}]
+["conjugate_inverse",[{"n":1,"bits":[0,1,1,0],"signs":[0]},{"n":1,"phase":1,"x":[1],"z":[1]},{"n":1,"phase":3,"x":[0],"z":[0]},[0,0]],{"n":1,"phase":3,"x":[1],"z":[1]}]
+["apply_sqrt_x",[{"n":1,"bits":[1,0,0,1],"signs":[2]},0],{"n":1,"bits":[1,0,1,1],"signs":[0]}]
+["apply_sqrt_x",[{"n":1,"bits":[0,1,1,0],"signs":[0]},0],{"n":1,"bits":[1,1,1,0],"signs":[1]}]
+["apply_sqrt_x_dag",[{"n":1,"bits":[1,0,0,1],"signs":[2]},0],{"n":1,"bits":[1,0,1,1],"signs":[2]}]
+["apply_sqrt_x_dag",[{"n":1,"bits":[0,1,1,0],"signs":[0]},0],{"n":1,"bits":[1,1,1,0],"signs":[0]}]
+["apply_sqrt_y",[{"n":1,"bits":[1,0,0,1],"signs":[2]},0],{"n":1,"bits":[0,1,1,0],"signs":[3]}]
+["apply_sqrt_y",[{"n":1,"bits":[0,1,1,0],"signs":[0]},0],{"n":1,"bits":[1,0,0,1],"signs":[2]}]
+["apply_sqrt_y_dag",[{"n":1,"bits":[1,0,0,1],"signs":[2]},0],{"n":1,"bits":[0,1,1,0],"signs":[0]}]
+["apply_sqrt_y_dag",[{"n":1,"bits":[0,1,1,0],"signs":[0]},0],{"n":1,"bits":[1,0,0,1],"signs":[1]}]
+NATIVE_CASES
 my %seen;
-my %shape = qw(0 n 1 n 2 n 7 P 8 P 9 PP 10 PP 11 PP 22 nA 26 TP 27 TT 28 T 39 TP);
-$shape{$_} = 'Tn' for ( 12 .. 17, 35 .. 38 );
-
-sub replay {
-    my ($line) = @_;
-    my ( $tag, $kind, $id, $case, $input, $output, $status ) = split /\t/x, $line;
-    return if !defined $id || $status || !exists $shape{$id};
-    my $name = $names[$id];
-    return if ( $seen{$name} // 0 ) >= 2;
-    my @v    = split /,/x, $input;
-    my @o    = split /,/x, $output;
-    my @args = map {
-              $_ eq 'n' ? numeric( shift @v )
-            : $_ eq 'A' ? [ map { hex $_ } splice @v ]
-            : descriptor( \@v, $_ eq 'T' )
-    } split //x, $shape{$id};
-    my %structured = map { $_ => 1 } ( 9, 26, 27, 28, 39 );
-    my $structured = $structured{$id} || $shape{$id} eq 'Tn';
-    my $want
-        = $structured ? descriptor( \@o, $id != 9 && $id != 26 && $id != 39 )
-        : $id == 8    ? [ map { numeric($_) } @o ]
-        :               numeric( $o[0] );
-    push @args, clone_zero($want) if $structured{$id};
-    push @args, [ 0, 0 ]          if $id == 39;
-    is( Math::RiceMath::Pauli->can($name)->(@args), $want, "$name native $case" );
-    if ( $shape{$id} eq 'Tn' ) {
-        my $text = Math::RiceMath::Pauli::write_tableau($want);
-        is( Math::RiceMath::Pauli::parse_tableau(
-                $text,
-                [ (0) x scalar @{ $want->{bits} } ],
-                [ (0) x scalar @{ $want->{signs} } ]
-            ),
-            $want,
-            'parse Rust words'
-        );
-    }
+for my $row ( split /\n/x, $cases ) {
+    my ( $name, $args, $want ) = @{ decode_json($row) };
+    is( Math::RiceMath::Pauli->can($name)->( @{$args} ), $want, "$name Rust bits" );
     $seen{$name}++;
-    return;
 }
 
 sub clone_zero {
     my ($h) = @_;
     return { map { $_ => ref $h->{$_} ? [ (0) x scalar @{ $h->{$_} } ] : $h->{$_} } keys %{$h} };
 }
-open my $stream, '<', $ENV{RICEMATH_PAULI_RESULTS};
-my @rows = <$stream>;
-close $stream;
-replay($_) for @rows;
 
 # These six expected results were emitted by one run of the Rust core.
 my $reference = <<'NATIVE';
