@@ -1,0 +1,5 @@
+PAULI-GO-9: optional cgo package go/cgo over the C library, agreement tests and benchmarks
+
+wip: gate run in progress.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

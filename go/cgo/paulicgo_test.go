@@ -22,20 +22,20 @@ type (
 
 // impl lists the functions that both packages have, so one table-driven test runs against each.
 type impl struct {
-	words                           func(int) int
-	bitsLen, signsLen               func(int) (int, error)
-	isSymplectic                    func(int, []uint64) (bool, error)
-	gate                            func(*tableau, pauli.Gate) error
-	conjugate                       func(*tableau, *pstring, *pstring) error
-	compose                         func(*tableau, *tableau, *tableau) error
-	inverse                         func(*tableau, *tableau) error
-	product                         func(*pstring, *pstring, *pstring) error
-	commutes                        func(*pstring, *pstring) (bool, error)
-	inner                           func(*pstring, *pstring) (uint8, error)
-	weight                          func(*pstring) int
-	circuit                         func(*tableau, []pauli.Gate) error
-	single                          [6]func(*tableau, int) error
-	double                          [3]func(*tableau, int, int) error
+	words             func(int) int
+	bitsLen, signsLen func(int) (int, error)
+	isSymplectic      func(int, []uint64) (bool, error)
+	gate              func(*tableau, pauli.Gate) error
+	conjugate         func(*tableau, *pstring, *pstring) error
+	compose           func(*tableau, *tableau, *tableau) error
+	inverse           func(*tableau, *tableau) error
+	product           func(*pstring, *pstring, *pstring) error
+	commutes          func(*pstring, *pstring) (bool, error)
+	inner             func(*pstring, *pstring) (uint8, error)
+	weight            func(*pstring) int
+	circuit           func(*tableau, []pauli.Gate) error
+	single            [6]func(*tableau, int) error
+	double            [3]func(*tableau, int, int) error
 }
 
 var (
@@ -200,24 +200,24 @@ func named(names ...string) func(row) bool {
 	return func(r row) bool { return slices.Contains(names, r.get("function")) }
 }
 
-func sizeRow(f func(impl) func(int) (int, error)) func(impl) func(row) (string, error) {
-	return func(m impl) func(row) (string, error) {
-		return func(r row) (string, error) {
-			v, err := f(m)(must(strconv.Atoi(r.get("n"))))
+func sizeRow(m impl, name string) func(row) (string, error) {
+	return func(r row) (string, error) {
+		n := must(strconv.Atoi(r.get("n")))
+		switch name {
+		case "words":
+			return strconv.Itoa(m.words(n)), nil
+		case "tableau_bits_len":
+			v, err := m.bitsLen(n)
 			return strconv.Itoa(v), err
 		}
+		v, err := m.signsLen(n)
+		return strconv.Itoa(v), err
 	}
 }
 
 func TestSizesAgree(t *testing.T) {
-	words := func(m impl) func(int) (int, error) { return func(n int) (int, error) { return m.words(n), nil } }
-	for name, f := range map[string]func(impl) func(int) (int, error){
-		"words":            words,
-		"tableau_bits_len": func(m impl) func(int) (int, error) { return m.bitsLen },
-		"tableau_signs_len": func(m impl) func(int) (int, error) { return m.signsLen },
-	} {
-		run := sizeRow(f)
-		agree(t, "sizes.tsv", "o", named(name), run(pure), run(viaC))
+	for _, name := range []string{"words", "tableau_bits_len", "tableau_signs_len"} {
+		agree(t, "sizes.tsv", "o", named(name), sizeRow(pure, name), sizeRow(viaC, name))
 	}
 }
 
@@ -366,7 +366,10 @@ func benchWords(b *testing.B, f func(int) int) {
 	}
 }
 
-func BenchmarkApplyGateGo(b *testing.B)   { benchGate(b, pure.gate) }
-func BenchmarkApplyGateCgo(b *testing.B)  { benchGate(b, viaC.gate) }
-func BenchmarkWordsGo(b *testing.B)       { benchWords(b, pure.words) }
-func BenchmarkWordsCgo(b *testing.B)      { benchWords(b, viaC.words) }
+func BenchmarkApplyGateGo(b *testing.B) { benchGate(b, pure.gate) }
+
+func BenchmarkApplyGateCgo(b *testing.B) { benchGate(b, viaC.gate) }
+
+func BenchmarkWordsGo(b *testing.B) { benchWords(b, pure.words) }
+
+func BenchmarkWordsCgo(b *testing.B) { benchWords(b, viaC.words) }
