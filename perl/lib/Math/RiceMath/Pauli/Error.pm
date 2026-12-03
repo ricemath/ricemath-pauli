@@ -47,8 +47,4 @@ __END__
 
 Math::RiceMath::Pauli::Error - Internal Error support
 
-=head1 LICENSE
-
-MIT OR Apache-2.0. Copyright Kevin J. Rice.
-
 =cut
