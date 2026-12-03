@@ -27,7 +27,7 @@ pub const FUNCTION_NAMES: [&CStr; 56] = [
 
 /// Why a call failed: the module refused it (`BadCall`), or the core gave an error with the C detail.
 #[derive(Clone, Copy, Debug)]
-pub enum Fault { BadCall(&'static str), Core(CoreFault) }
+pub enum Fault { /** Refused by the module. */ BadCall(&'static str), /** Error of the core. */ Core(CoreFault) }
 
 const BAD_COUNT: Fault = Fault::BadCall("wrong number of values");
 type Names = &'static [&'static str];
