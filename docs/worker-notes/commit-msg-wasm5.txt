@@ -1,6 +1,0 @@
-PAULI-WASM-5: docs/wasm.md complete, Node example, gate step, README/CHANGELOG/PLAN lines
-
-Fault try: with a wrong block (placeholder) after the marker, the example step
-printed a diff and failed; with the block copied from a run the gate is GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
