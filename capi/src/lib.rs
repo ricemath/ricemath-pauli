@@ -791,7 +791,7 @@ fn unpack_gates(gates: *mut RmPauliGate, len: usize) -> Result<(), Error> {
     store(gates.wrapping_add(i), export_gate(g)?); } Ok(()) }
 /// Write the inverse circuit in time order, with exactly one output slot per input.
 /// # Safety
-/// Input descriptors are readable; out holds out_len exclusive descriptors disjoint from inputs.
+/// Input descriptors are readable; out holds `out_len` exclusive descriptors disjoint from inputs.
 /// detail is null or points to one exclusive writable detail struct.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
@@ -806,7 +806,7 @@ pub unsafe extern "C" fn rm_pauli_invert_circuit(n: usize, gates: *const RmPauli
     store(out.wrapping_add(i), export_gate(inverse[0])?); } Ok(()) }), detail) }
 /// Cancel inverse pairs and write the retained prefix length.
 /// # Safety
-/// gates holds gates_len exclusive descriptors; count holds one exclusive usize.
+/// gates holds `gates_len` exclusive descriptors; count holds one exclusive usize.
 /// detail is null or points to one exclusive writable detail struct.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
@@ -823,7 +823,7 @@ pub unsafe extern "C" fn rm_pauli_cancel_inverse_pairs(n: usize, gates: *mut RmP
     unpack_gates(gates, kept)?; store(count, kept); Ok(()) }), detail) }
 /// Conjugate a Pauli string forward through a circuit.
 /// # Safety
-/// gates holds gates_len readable descriptors; p has exclusive writable words disjoint from gates.
+/// gates holds `gates_len` readable descriptors; p has exclusive writable words disjoint from gates.
 /// detail is null or points to one exclusive writable detail struct.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
@@ -832,11 +832,11 @@ pub unsafe extern "C" fn rm_pauli_propagate_pauli(gates: *const RmPauliGate, gat
     finish(call(&["gates", "gates_len", "p"], || {
     let n = pauli_in(p, "p")?.n(); let list = gate_list(gates, gates_len, n)?;
     let d = descriptor(p, "p")?; separate(d, &[], "p")?; let mut value = pauli_mut(d, false)?;
-    for g in list.iter() { ricemath_pauli::circuit::propagate_pauli(&[gate_of(g, "gates")?], &mut value)?; }
+    for g in list { ricemath_pauli::circuit::propagate_pauli(&[gate_of(g, "gates")?], &mut value)?; }
     let v = value.phase(); phase(p, v); Ok(()) }), detail) }
 /// Conjugate a Pauli string backward through a circuit.
 /// # Safety
-/// gates holds gates_len readable descriptors; p has exclusive writable words disjoint from gates.
+/// gates holds `gates_len` readable descriptors; p has exclusive writable words disjoint from gates.
 /// detail is null or points to one exclusive writable detail struct.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
@@ -849,7 +849,7 @@ pub unsafe extern "C" fn rm_pauli_propagate_pauli_back(gates: *const RmPauliGate
     let v = value.phase(); phase(p, v); Ok(()) }), detail) }
 /// Build a Pauli-to-Z circuit and return its length and target qubit.
 /// # Safety
-/// p holds readable words; gates holds gates_len exclusive descriptors disjoint from p.
+/// p holds readable words; gates holds `gates_len` exclusive descriptors disjoint from p.
 /// count and target each hold an exclusive usize; detail is null or one exclusive writable struct.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
