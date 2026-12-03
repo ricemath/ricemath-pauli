@@ -20,3 +20,4 @@ Host no_std tests, all documentation builds, and thumbv7em-none-eabihf core buil
 Gate reached Go staticcheck but its default cache under the home directory is read-only. No code failure: rerun unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in /tmp so lint tools can cache within writable storage.
 - 2026-12-03T12:12:29Z launcher: no commit for 60 s; 819 s elapsed. Files changed so far: capi/src/lib.rs, capi/tests/replay.rs, capi/tests/threads.rs, docs/worker-notes/demand-77fdd3f97367465c9c3b5dbe5ffefe72.md.
 Cache-adjusted gate has passed workspace tests again: replay 12.39 s, threads 11.91 s; no_std host tests also pass. Awaiting remaining documentation/Go/C checks; no code changes since the previous gate.
+- 2026-12-03T12:14:02Z launcher: no commit for 60 s; 911 s elapsed. Files changed so far: capi/src/lib.rs, capi/tests/replay.rs, capi/tests/threads.rs, docs/worker-notes/demand-77fdd3f97367465c9c3b5dbe5ffefe72.md.
