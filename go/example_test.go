@@ -3,8 +3,6 @@ package pauli_test
 import (
 	"errors"
 	"fmt"
-
-	"github.com/ricemath/ricemath-pauli-rust/go"
 )
 
 func ExampleWords() {
