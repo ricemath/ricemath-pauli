@@ -449,7 +449,7 @@ pub unsafe extern "C" fn rm_pauli_tableau_row(t: *const RmPauliTableau, r: usize
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_pauli_apply_gate(t: *mut RmPauliTableau, gate: *const RmPauliGate, detail: *mut RmPauliErrorDetail) -> i32 {
     finish(call(&["t", "gate"], || { let mut tab = tableau_mut(t, "t")?; let g = read(gate, "gate")?;
-    let g = gate_of(&g, "gate")?; g.check(tab.n())?; ricemath_pauli::apply_gate(&mut tab, g) }), detail) }
+    let g = gate_of(&g, "gate")?; ricemath_pauli::apply_gate(&mut tab, g) }), detail) }
 /// Apply gates in time order; every gate is checked before any gate is applied.
 /// # Safety
 /// `t` must satisfy the crate storage contract for a writable tableau; `gates` must point to `gates_len` live

@@ -1,6 +1,7 @@
 //! Replay every fixture through the C ABI against separate Rust core calls.
 use core::{ffi::c_void, ptr::null_mut};
-use ricemath_pauli::{self as r, Error, Gate, Pauli, Phase, Tableau};
+use ricemath_pauli::{self as r, Error, Gate, Pauli, Tableau};
+use std::io::Write;
 use ricemath_pauli_capi::*;
 type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
 macro_rules! c { ($call:expr) => {{
@@ -35,12 +36,10 @@ struct P { x: Vec<u64>, z: Vec<u64>, d: RmPauliString }
 impl P {
     fn new(n: usize) -> Self { let mut x = vec![0; r::words(n).max(1)]; let mut z = x.clone();
         let d = RmPauliString { n, x: x.as_mut_ptr(), z: z.as_mut_ptr(), phase: 3 }; Self { x, z, d } }
-    fn parse(s: &str) -> TestResult<Self> { let mut p = Self::new(s.len());
+    fn parse(s: &str) -> Self { let mut p = Self::new(s.len());
         assert_eq!(c!(rm_pauli_parse_pauli(s.as_ptr().cast(), s.len(), &raw mut p.d, p.x.len(), null_mut())), 0);
-        Ok(p) }
-    fn view(&self) -> Result<Pauli<&[u64]>, Error> { Pauli::new(self.d.n, Phase::from_exponent(self.d.phase),
-        self.x.get(..r::words(self.d.n)).unwrap_or_default(), self.z.get(..r::words(self.d.n)).unwrap_or_default()) }
-    fn text(&self) -> TestResult<String> { let mut buf = vec![0u8; self.d.n + 3]; let mut len = usize::MAX;
+        p }
+    fn text(&self) -> TestResult<String> { assert_eq!(self.x.len(),self.z.len()); let mut buf = vec![0u8; self.d.n + 3]; let mut len = usize::MAX;
         assert_eq!(c!(rm_pauli_write_pauli(&raw const self.d, buf.as_mut_ptr().cast(), buf.len(), &raw mut len, null_mut())), 0);
         assert_eq!(buf.get(len), Some(&0)); Ok(String::from_utf8(buf.get(..len).ok_or("Pauli length")?.to_vec())?) }
 }
@@ -52,7 +51,6 @@ impl T {
         let d = RmPauliTableau { n, bits: bits.as_mut_ptr(), signs: signs.as_mut_ptr() }; Ok(Self { bits, signs, d }) }
     fn parse(s: &str) -> TestResult<Self> { let mut t = Self::new(tableau_n(s).max(1))?;
         assert_eq!(c!(rm_pauli_parse_tableau(s.as_ptr().cast(), s.len(), &raw mut t.d, t.bits.len(), t.signs.len(), null_mut())), 0); Ok(t) }
-    fn view(&self) -> Result<Tableau<&[u64]>, Error> { Tableau::new(self.d.n, &self.bits[..], &self.signs[..]) }
     fn text(&self) -> TestResult<String> { let mut buf = vec![0u8; 2 * self.d.n * (self.d.n + 2)]; let mut len = usize::MAX;
         assert_eq!(c!(rm_pauli_write_tableau(&raw const self.d, buf.as_mut_ptr().cast(), buf.len(), &raw mut len, null_mut())), 0);
         assert_eq!(buf.get(len), Some(&0)); Ok(String::from_utf8(buf.get(..len).ok_or("tableau length")?.to_vec())?) }
@@ -116,7 +114,7 @@ fn replay_row(file: &str, row: &Row) -> TestResult<bool> {
         let bound = r::synthesis_bound(n)?; let mut gates = vec![gate("H 0")?.1; bound]; let mut cg = vec![Gate::H(0); bound];
         let mut work = Tableau::identity(n, vec![0; r::tableau_bits_len(n)?], vec![0; r::tableau_signs_len(n)?])?;
         let synthesis = r::synthesize(&w,&mut work,&mut cg);
-        let synok = check(&synthesis, &["t","work","gates","gates_len","count"], |d|
+        let synthesis_ok = check(&synthesis, &["t","work","gates","gates_len","count"], |d|
             c!(rm_pauli_synthesize(&raw const t.d,&raw mut wk.d,gates.as_mut_ptr(),bound,&raw mut count,d)));
         let m = synthesis?; let expected: Vec<_> = cg.iter().take(m).copied().map(export).collect::<TestResult<_>>()?;
         let mut circuit_ok = true;
@@ -127,22 +125,22 @@ fn replay_row(file: &str, row: &Row) -> TestResult<bool> {
             circuit_ok = check(&result, &["t","gates","gates_len"], |d| {
                 c!(rm_pauli_tableau_identity(&raw mut ct.d,null_mut()));
                 c!(rm_pauli_apply_circuit(&raw mut ct.d,gg.as_ptr(),gg.len(),d)) }) && ct.text()? == tt(&rt)?; }
-        return Ok(ok && symok && sym == 1 && synok && count == m && gates.get(..count) == Some(expected.as_slice()) && circuit_ok && t.text()? == tt(&w)?); }
+        return Ok(ok && symok && sym == 1 && synthesis_ok && count == m && gates.get(..count) == Some(expected.as_slice()) && circuit_ok && t.text()? == tt(&w)?); }
     if file == "gates" { let s = row.get("tableau"); let (g,cg) = gate(row.get("gate"))?; let mut rt = core_t(s)?;
         let want = r::apply_gate(&mut rt,g); let mut t = T::parse(s)?;
-        let ok = check(&want, &["t","gate"], |d| { t = T::parse(s).unwrap_or_else(|_| T { bits: Vec::new(), signs: Vec::new(), d: t.d });
+        let original_bits = t.bits.clone(); let original_signs = t.signs.clone();
+        let ok = check(&want, &["t","gate"], |d| { t.bits.copy_from_slice(&original_bits); t.signs.copy_from_slice(&original_signs);
             c!(rm_pauli_apply_gate(&raw mut t.d,&raw const cg,d)) });
         let mut nt = T::parse(s)?; let names: &[&str] = match cg.kind { 0..=5 => &["t","q"], 6 => &["t","control","target"], _ => &["t","a","b"] };
-        let nok = check(&want,names,|d| { nt.bits.copy_from_slice(&core_t(s).map_or_else(|_| Vec::new(), |w| w.bits().to_vec()));
-            nt.signs.copy_from_slice(&core_t(s).map_or_else(|_| Vec::new(), |w| w.signs().to_vec())); named(&mut nt.d,cg,d) });
+        let nok = check(&want,names,|d| { nt.bits.copy_from_slice(&original_bits); nt.signs.copy_from_slice(&original_signs); named(&mut nt.d,cg,d) });
         return Ok(ok && nok && (row.get("o") == "ERROR") == want.is_err() && (want.is_err() || (t.text()? == tt(&rt)? && nt.text()? == tt(&rt)?))); }
-    if file == "paulis" { let pa = core_p(a)?; let ca = P::parse(a)?; let mut out = P::new(pa.n());
+    if file == "paulis" { let pa = core_p(a)?; let ca = P::parse(a); let mut out = P::new(pa.n());
         if f == "weight" { let want: Result<_,Error> = Ok(r::weight(&pa)); let mut value = usize::MAX;
             return Ok(check(&want,&["p","out"],|d| c!(rm_pauli_weight(&raw const ca.d,&raw mut value,d))) && value == r::weight(&pa)); }
         if f == "support" { let want: Vec<_> = r::support(&pa).collect(); let mut values = vec![usize::MAX; pa.n()]; let mut count = usize::MAX;
             return Ok(check(&Ok::<_,Error>(()),&["p","out","out_len","count"],|d|
                 c!(rm_pauli_support(&raw const ca.d,values.as_mut_ptr(),values.len(),&raw mut count,d))) && count == want.len() && values.get(..count) == Some(want.as_slice())); }
-        let pb = core_p(b)?; let cb = P::parse(b)?;
+        let pb = core_p(b)?; let cb = P::parse(b);
         if f == "product" { let mut rp = Pauli::identity(pa.n(),vec![0;r::words(pa.n())],vec![0;r::words(pa.n())])?;
             let want = r::product(&pa,&pb,&mut rp); let ok = check(&want,&["a","b","out"],|d| c!(rm_pauli_product(&raw const ca.d,&raw const cb.d,&raw mut out.d,d)));
             return Ok(ok && (row.get("o") == "ERROR") == want.is_err() && if want.is_ok() { out.text()? == pt(&rp)? } else { out.d.phase == 3 }); }
@@ -152,7 +150,7 @@ fn replay_row(file: &str, row: &Row) -> TestResult<bool> {
         let want = r::symplectic_inner_product(&pa,&pb); let mut value = u8::MAX;
         return Ok(check(&want,&["a","b","out"],|d| c!(rm_pauli_symplectic_inner_product(&raw const ca.d,&raw const cb.d,&raw mut value,d))) && value == want.unwrap_or(u8::MAX)); }
     let ra = core_t(a)?; let ca = T::parse(a)?;
-    if f == "conjugate" { let rb = core_p(b)?; let cb = P::parse(b)?; let mut out = P::new(rb.n());
+    if f == "conjugate" { let rb = core_p(b)?; let cb = P::parse(b); let mut out = P::new(rb.n());
         let mut rp = Pauli::identity(rb.n(),vec![0;r::words(rb.n())],vec![0;r::words(rb.n())])?;
         let want = r::conjugate(&ra,&rb,&mut rp); let ok = check(&want,&["t","p","out"],|d| c!(rm_pauli_conjugate(&raw const ca.d,&raw const cb.d,&raw mut out.d,d)));
         return Ok(ok && if want.is_ok() { out.text()? == pt(&rp)? } else { out.d.phase == 3 }); }
@@ -178,10 +176,10 @@ fn replay() -> TestResult {
     let mut failures = Vec::new(); let mut counts = std::collections::BTreeMap::new();
     for (file,text,count) in files { let rows = rows(text); assert_eq!(rows.len(),count);
         // Write directly: the repository denies print macros, including in tests.
-        use std::io::Write; writeln!(std::io::stdout(), "replay {file}.tsv: {} rows", rows.len())?;
+        writeln!(std::io::stdout(), "replay {file}.tsv: {} rows", rows.len())?;
         for row in rows { let key = (file,row.get("function")); let entry = counts.entry(key).or_insert((0,0)); entry.0 += 1;
             entry.1 += usize::from(row.get("o") == "ERROR");
-            if !replay_row(file,&row)? && failures.len() < 20 { failures.push(format!("{file}.tsv {} {:?}",row.get("function"),row.cells)); } }
+            if !replay_row(file,&row)? && failures.len() < 20 { let mut line = format!("{file}.tsv {} {:?}",row.get("function"),row.cells); line.truncate(line.len().min(300)); failures.push(line); } }
     }
     for (f,n,e) in [("words",13,0),("tableau_bits_len",10,2),("tableau_signs_len",10,2),("synthesis_bound",10,2)] { assert_eq!(counts.get(&("sizes",f)),Some(&(n,e))); }
     for (f,n,e) in [("product",666,3),("commutes",666,3),("symplectic_inner_product",666,3),("weight",733,0),("support",733,0)] { assert_eq!(counts.get(&("paulis",f)),Some(&(n,e))); }
