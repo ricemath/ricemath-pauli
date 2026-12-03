@@ -115,5 +115,17 @@ close $pod;
 for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
     like( $text, qr/\b$name\(/x, "POD $name" );
 }
+{
+    local $ENV{RICEMATH_PAULI_LIB} = '/tmp/ricemath-pauli-missing-library';
+    open my $child, '-|', $^X, '-Iperl/lib', '-e',
+        'eval {require Math::RiceMath::Pauli}; print ref($@),q{:},$@';
+    my @message = <$child>;
+    close $child;
+    like(
+        join( q{}, @message ),
+        qr/LibraryNotFound.*RICEMATH_PAULI_LIB.*repository[ ]default/x,
+        'loader names both locations'
+    );
+}
 done_testing();
 1;

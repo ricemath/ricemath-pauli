@@ -42,6 +42,8 @@ $ffi->type( 'record(Math::RiceMath::Pauli::FFI::Detail)*'  => 'D' );
 my %functions;
 my $kind_name = $ffi->function( 'rm_pauli_error_kind_name', ['sint32'], 'string' );
 
+END { %functions = (); undef $kind_name; undef $ffi; }
+
 sub buffer {
     my ( $a, $format, $buffers ) = @_;
     push @{$buffers}, [ $a, pack( $format, @{$a} ), $format ];
@@ -100,7 +102,7 @@ sub sync_records {
 }
 
 sub invoke {
-    my ( $name, $names, $types, $result, @args ) = @_;
+    my ( $name, $c_name, $names, $types, $result, @args ) = @_;
     my ( @c, @ct, @buffers, @records );
     my $failure = {};
     my ( $out, $value, $count ) = ( undef, 0, 0 );
@@ -141,7 +143,7 @@ sub invoke {
     }
     elsif ( $result =~ /\A(?:size_t|uint8|sint32)\z/x ) { push @c, \$value; push @ct, "$result*"; }
     my $d      = Math::RiceMath::Pauli::FFI::Detail->new;
-    my $fn     = $functions{$name} //= $ffi->function( "rm_pauli_$name", [ @ct, 'D' ], 'sint32' );
+    my $fn     = $functions{$name} //= $ffi->function( $c_name, [ @ct, 'D' ], 'sint32' );
     my $status = $fn->call( @c, $d );
     @{ $_->[0] } = unpack( $_->[2], $_->[1] ) for @buffers;
     sync_records( \@records );
