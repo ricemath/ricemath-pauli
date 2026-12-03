@@ -200,7 +200,32 @@ class _Call:
 
     def add(self, kind: str, values: list[Value]) -> None:
         """Handle one argument kind."""
-        getattr(self, f"k_{kind}")(*values)
+        handlers = {
+            "n": self.k_n,
+            "q": self.k_q,
+            "pin": self.k_pin,
+            "tin": self.k_tin,
+            "tmut": self.k_tmut,
+            "pout": self.k_pout,
+            "tout": self.k_tout,
+            "tparse": self.k_tparse,
+            "win": self.k_win,
+            "work": self.k_work,
+            "s": self.k_s,
+            "buf": self.k_buf,
+            "rng": self.k_rng,
+            "supp": self.k_supp,
+            "sz": self.k_sz,
+            "u8": self.k_u8,
+            "bool": self.k_bool,
+            "pparse": self.k_pparse,
+            "pmut": self.k_pmut,
+            "gin": self.k_gin,
+            "gout": self.k_gout,
+            "gcount": self.k_gcount,
+            "gmut": self.k_gmut,
+        }
+        handlers[kind](*values)
 
     def k_n(self, v: int) -> None:
         """Size argument."""

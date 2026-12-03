@@ -4,10 +4,14 @@
 
 import ast
 import re
+from typing import TYPE_CHECKING
 
 import pytest
 import ricemath_pauli as rp
 from test_part1 import expect, value
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 # Expected hex words from one direct Rust core run; no floating point values.
 # Gate descriptors are (kind, a, b).
@@ -80,7 +84,9 @@ FIELDS = ("status", "name", "position", "reason", "expected", "found", "index")
 
 
 @pytest.mark.parametrize(("call", "cls", "want"), ERRORS)
-def test_error_detail(call: object, cls: type[rp.PauliError], want: tuple[object, ...]) -> None:
+def test_error_detail(
+    call: Callable[[], object], cls: type[rp.PauliError], want: tuple[object, ...]
+) -> None:
     """Given bad input, when the binding runs, then it exposes the C status and detail."""
     with pytest.raises(cls) as caught:
         call()
