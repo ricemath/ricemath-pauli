@@ -149,7 +149,8 @@ is( $input, [ { kind => 1, a => 0 } ], 'circuit input untouched' );
 my $before = [ @{ $t->{bits} } ];
 $e = dies(
     sub {
-        Math::RiceMath::Pauli::apply_circuit( $t, [ { kind => 0 }, { kind => 6, a => 0, b => 2 } ] );
+        Math::RiceMath::Pauli::apply_circuit( $t,
+            [ { kind => 0 }, { kind => 6, a => 0, b => 2 } ] );
     }
 );
 isa_ok( $e, ['Math::RiceMath::Pauli::Error::InvalidInput'] );
