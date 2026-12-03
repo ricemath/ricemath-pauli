@@ -926,7 +926,10 @@ mod tests {
         assert_eq!(invoke!(rm_pauli_apply_gate(core::ptr::null_mut(), &raw const bad)), 262);
         assert_eq!(invoke!(rm_pauli_apply_h(core::ptr::null_mut(), 0)), 262);
         let mut st2 = parsed("+XI,+IX,+ZI,+IZ")?; let before2 = st2.clone(); let mut t2 = raw(&mut st2);
-        let off = RmPauliGate { kind: 0, a: 5, b: 0 }; assert_eq!(invoke!(rm_pauli_apply_gate(&raw mut t2, &raw const off)), 513);
+        let off = RmPauliGate { kind: 0, a: 5, b: 0 };
+        let mut core = Tableau::identity(2, [0; 8], [0; 1])?;
+        let Err(e) = ricemath_pauli::apply_gate(&mut core, Gate::H(5)) else { return Err("expected bad gate".into()); };
+        assert_eq!(invoke!(rm_pauli_apply_gate(&raw mut t2, &raw const off)), error_code(&e, &["t", "gate"]));
         for (g, code) in [(off, 1), (bad, 513)] {
             let mut list = vec![RmPauliGate { kind: 0, a: 0, b: 0 }; 121]; list.splice(120..121, [g]);
             assert_eq!(invoke!(rm_pauli_apply_circuit(&raw mut t2, list.as_ptr(), list.len())), code);
