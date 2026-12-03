@@ -1,6 +1,0 @@
-lint: exempt wasm/ from forbid(unsafe_code) like capi/, baseline its 2 exceptions
-
-Narrow edit of tools/lint/check_lints.py and tools/lint/baseline.txt per the owner answer,
-with a regression test (tests/lint_unsafe_members.rs). tools/gate.sh ends GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
