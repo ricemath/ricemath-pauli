@@ -24,6 +24,7 @@ std = []
 [dependencies]
 
 [workspace]
+members = ["capi"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
