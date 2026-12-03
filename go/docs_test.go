@@ -41,7 +41,8 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 	if !ok {
 		t.Fatal("missing output marker")
 	}
-	changed := before + marker + "changed\n" + after
+	_, remaining, _ := strings.Cut(after, "\n")
+	changed := before + marker + "changed\n" + remaining
 	line := strings.Count(before+marker, "\n") + 1
 	err := checkDocumentExamples(changed, source)
 	if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("docs/go.md:%d:", line)) {
