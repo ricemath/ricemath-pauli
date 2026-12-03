@@ -11,6 +11,7 @@ package paulicgo
 import "C"
 
 import (
+	"errors"
 	"fmt"
 	"unsafe"
 
@@ -214,7 +215,13 @@ func cGate(g pauli.Gate) C.rm_pauli_gate {
 // ApplyGate is pauli.ApplyGate from the Rust library.
 func ApplyGate[T ~[]uint64](t *pauli.Tableau[T], gate pauli.Gate) error {
 	g := cGate(gate)
-	return onTableau(t, func(c *tab, d *detail) status { return C.rm_pauli_apply_gate(c, &g, d) })
+	err := onTableau(t, func(c *tab, d *detail) status { return C.rm_pauli_apply_gate(c, &g, d) })
+	// The C library names the input gate; package pauli names q for a single-qubit gate.
+	var bad *pauli.InvalidInputError
+	if errors.As(err, &bad) && gate.Kind < pauli.GateCX && bad.Name == "gate" {
+		bad.Name = "q"
+	}
+	return err
 }
 
 // ApplyCircuit is pauli.ApplyCircuit from the Rust library.
