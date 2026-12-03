@@ -134,7 +134,11 @@ fn native_random(w: &mut impl Write, r: &Row<'_>, case: &str) -> Result {
     let want = r.get("text"); assert_eq!(got.is_err(), want.starts_with("ERR|"), "{case}");
     assert_eq!(p.to_string(), want.strip_prefix("ERR|").unwrap_or(want), "{case}");
     assert!(stream.next().is_none(), "{case}: unused random words");
-    emit(w, "native-random", f, case, &[], &[], 0, "-")
+    let (status, out, field) = match got {
+        Ok(()) => (0, pauli(&p.to_string())?, "-"),
+        Err(e) => (ricemath_pauli_capi::fault_of(&e, &["out", "rng"]).detail().code, Vec::new(), "rng"),
+    };
+    emit(w, "native-random", f, case, &[num(n)?, 0.0], &out, status, field)
 }
 fn run() -> Result {
     let mut w = io::BufWriter::new(io::stdout().lock()); let mut counts = [0; 2];
