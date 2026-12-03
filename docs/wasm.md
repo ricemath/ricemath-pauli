@@ -8,7 +8,7 @@ The workspace member `wasm/` (`ricemath-pauli-wasm`, not published) is a WebAsse
 |---|---|---|
 | 1 | The crate, the call exports and 28 function calls | written |
 | 2 | The other function calls | written |
-| 3 | The JavaScript wrapper | not started |
+| 3 | The JavaScript wrapper | done |
 | 4 | The gate step with the types check and the fixture replay | not started |
 | 5 | The document and the example | not started |
 
@@ -52,3 +52,85 @@ Records: a Pauli string is `n, phase, x words, z words`; a tableau is `n, bit wo
 
 A gate is three slots `kind, a, b` (kind 0 to 8: H, S, S_dag, X, Y, Z, CX, CZ, SWAP, as in `docs/c-api.md`; `b` is 0 for one-qubit gates); a gate list is a count, then the gates.
 The numbers 56 to 60 are the five two-qubit calls that had no number in part 1. Other numbers give status 100.
+
+## JavaScript wrapper
+
+`wasm/js/pauli.js` is an ES module for Node 22 and browsers. It exports frozen
+`STATUS` constants, `PauliError` and asynchronous `load(source)`. The source is an
+`ArrayBuffer`, a typed array (only its visible bytes are used), or a compiled
+`WebAssembly.Module`. Loading returns exactly `version`, `exports` (the raw wasm
+exports), `functionNames` and frozen `f64`. No package installation or network is
+needed. Random calls use the host's `crypto.getRandomValues`; the ABI slot is
+accepted but does not select a seed or a repeatable stream.
+
+The member table below groups positional signatures. Each camelCase member maps
+to the corresponding snake_case module name; the shared table in `pauli.js` gives
+every exact spelling. Function numbers are looked up in `functionNames`.
+
+| Members | Arguments | Result |
+|---|---|---|
+| `words`, `tableauBitsLen`, `tableauSignsLen`, `synthesisBound`, `pauliToZBound` | n | number |
+| `weight`, `support` | p | number / frozen indices |
+| `product`, `symplecticInnerProduct`, `commutes` | a, b | Pauli / number / boolean |
+| `applyH`, `applyS`, `applySDag`, `applyX`, `applyY`, `applyZ`, `applySqrtX`, `applySqrtXDag`, `applySqrtY`, `applySqrtYDag` | t, q | Tableau |
+| `applyCx`, `applyCz`, `applySwap`, `applyCy`, `applyIswap`, `applyIswapDag`, `applySqrtXx`, `applySqrtXxDag`, `applySqrtYy`, `applySqrtYyDag`, `applySqrtZz`, `applySqrtZzDag` | t, a, b | Tableau |
+| `isSymplectic` | n, bits | boolean |
+| `conjugate`, `conjugateInverse`; `compose`; `inverse` | t, p; first, second; t | Pauli; Tableau; Tableau |
+| `randomClifford`, `randomPauli`, `randomPauliNonidentity` | n, slot | Tableau / Pauli |
+| `parsePauli`, `parsePauliReversed`; `parsePauliSparse` | text, wordsLen; text, n, wordsLen | Pauli |
+| `writePauli`, `writePauliSparse`, `writePauliReversed`; `writeTableau` | p; t | string |
+| `parseTableau` | text, bitsLen, signsLen | Tableau |
+| `applyGate`, `applyCircuit` | t, gate / gates | Tableau |
+| `invertCircuit`, `cancelInversePairs` | n, gates | gates / {count, gates} |
+| `propagatePauli`, `propagatePauliBack` | gates, p | Pauli |
+| `synthesize`; `pauliToZCircuit` | t; p | {count, gates}; {count, target, gates} |
+
+Pauli records have `n, phase, x, z`; Tableau records have `n, bits, signs`, matching
+the Rust fields. Words are unsigned `bigint` values, preserving all 64 bits even
+when their ABI representation is NaN. Gate records have `kind, a, b` as above.
+Returned records, arrays and nested gate objects are frozen copies. Parse storage
+lengths are explicit and validated by the module. `identity(n)`, `letter(p,q)`,
+`setLetter(p,q,letter)`, `tableauIdentity(n)` and `tableauRow(t,row)` are reserved
+members in the current ABI and throw status 100.
+
+`f64.call(name, args)` takes a raw list of numbers and bigint word patterns, or a
+`Float64Array`, and returns a copied `Float64Array` in the documented ABI layout.
+It rejects unknown names before any module call. Memory views are made again after
+exports, so memory growth does not invalidate later calls or returned copies.
+`PauliError extends Error` exposes `status` (the full C status), `code` (the status
+name), `input` (the detail field), and `reason`. Status 100 has code `bad_call`.
+Handwritten `pauli.d.ts` declares every member and exports result types.
+
+```js
+import { load } from './wasm/js/pauli.js';
+// bytes is a Uint8Array supplied by the application.
+const m = await load(bytes);
+console.log(m.f64.words(70), m.f64.tableauBitsLen(3)); // 2 12
+const p = m.f64.parsePauli('-XYZ', 1);
+console.log(m.f64.writePauli(p)); // -XYZ
+```
+
+Build: `nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-pauli-wasm --target wasm32-unknown-unknown`.
+From the repository root, the following Node check proves the successful-call,
+error-detail and declaration-parity criteria (each assertion is observable):
+
+```sh
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {load, PauliError} from './wasm/js/pauli.js';
+const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_pauli_wasm.wasm'));
+assert.equal(m.f64.words(70), 2);
+assert.equal(m.f64.tableauBitsLen(3), 12);
+console.log('core values:', m.f64.words(70), m.f64.tableauBitsLen(3));
+assert.throws(() => m.f64.tableauBitsLen(0), e => e instanceof PauliError && e.status === 257 && e.code === 'invalid_input' && e.input === 'n');
+assert.throws(() => m.f64.call('unknown', []), e => e instanceof PauliError && e.status === 100);
+console.log('errors: invalid_input n 257; bad_call 100');
+const d = readFileSync('wasm/js/pauli.d.ts', 'utf8').split('export interface Functions {')[1].split('\n}')[0];
+assert.deepEqual([...d.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort());
+console.log('Functions parity:', Object.keys(m.f64).length);
+JS
+```
+
+Given this checkout, when `nice -n 10 tools/gate.sh` runs, then it must exit 0
+with final line `GATE GREEN`. Part 4 adds wrapper checks to that gate.

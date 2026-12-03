@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/pauli",
+  "private": true,
+  "type": "module",
+  "main": "./pauli.js",
+  "types": "./pauli.d.ts",
+  "exports": { ".": { "types": "./pauli.d.ts", "import": "./pauli.js" } },
+  "license": "MIT OR Apache-2.0"
+}
