@@ -234,31 +234,30 @@ def synthesis_bound(n: int) -> int:
     return (5 * n * n + 7 * n) // 2
 
 
-def _add(elim: list[Gate], t: list[Row], g: Gate) -> list[Row]:
-    """Record gate g in elim and return the tableau after it."""
-    elim.append(g)
-    return apply_gate(t, g)
-
-
 def _clear_x_row(n: int, j: int, t: list[Row], elim: list[Gate]) -> list[Row]:
     """Step a: the row of X_j becomes +-X_j."""
     x, z, _ = t[j]
+    gates: list[Gate] = []
     for k in range(j, n):
         a, b = bit(x, k), bit(z, k)
         if a == 0 and b == 1:
-            t = _add(elim, t, ("H", k))
+            gates.append(("H", k))
         elif a == 1 and b == 1:
-            t = _add(elim, t, ("S", k))
+            gates.append(("S", k))
+    for g in gates:
+        elim.append(g)
+        t = apply_gate(t, g)
     x = t[j][0]
     assert t[j][1] == 0
     assert x >> j != 0
     assert x & ((1 << j) - 1) == 0
     p = (x & -x).bit_length() - 1
-    for k in range(p + 1, n):
-        if bit(x, k):
-            t = _add(elim, t, ("CX", p, k))
+    gates = [("CX", p, k) for k in range(p + 1, n) if bit(x, k)]
     if p != j:
-        t = _add(elim, t, ("SWAP", j, p))
+        gates.append(("SWAP", j, p))
+    for g in gates:
+        elim.append(g)
+        t = apply_gate(t, g)
     assert t[j][:2] == (1 << j, 0)
     return t
 
@@ -266,21 +265,25 @@ def _clear_x_row(n: int, j: int, t: list[Row], elim: list[Gate]) -> list[Row]:
 def _clear_z_row(n: int, j: int, t: list[Row], elim: list[Gate]) -> list[Row]:
     """Step b: the row of Z_j becomes +-Z_j, the row of X_j stays."""
     x, z, _ = t[n + j]
+    gates: list[Gate] = []
     for k in range(j + 1, n):
         a, b = bit(x, k), bit(z, k)
         if a == 1 and b == 0:
-            t = _add(elim, t, ("H", k))
+            gates.append(("H", k))
         elif a == 1 and b == 1:
-            t = _add(elim, t, ("S", k))
-            t = _add(elim, t, ("H", k))
+            gates += [("S", k), ("H", k)]
+    for g in gates:
+        elim.append(g)
+        t = apply_gate(t, g)
     z = t[n + j][1]
-    for k in range(j + 1, n):
-        if bit(z, k):
-            t = _add(elim, t, ("CX", k, j))
+    gates = [("CX", k, j) for k in range(j + 1, n) if bit(z, k)]
+    for g in gates:
+        elim.append(g)
+        t = apply_gate(t, g)
     if bit(t[n + j][0], j):
-        t = _add(elim, t, ("H", j))
-        t = _add(elim, t, ("S", j))
-        t = _add(elim, t, ("H", j))
+        for g in (("H", j), ("S", j), ("H", j)):
+            elim.append(g)
+            t = apply_gate(t, g)
     assert t[n + j][:2] == (0, 1 << j)
     assert t[j][:2] == (1 << j, 0)
     return t
@@ -294,11 +297,9 @@ def synthesize(n: int, t: list[Row]) -> list[Gate]:
         t = _clear_z_row(n, j, t, elim)
     for j in range(n):
         sx, sz = t[j][2], t[n + j][2]
-        if sx and sz:
-            t = _add(elim, t, ("Y", j))
-        elif sx:
-            t = _add(elim, t, ("Z", j))
-        elif sz:
-            t = _add(elim, t, ("X", j))
+        if sx or sz:
+            g = ("Y" if sx and sz else "Z" if sx else "X", j)
+            elim.append(g)
+            t = apply_gate(t, g)
     assert t == identity(n)
     return [(INVERSE_GATE[g[0]], *g[1:]) for g in reversed(elim)]
