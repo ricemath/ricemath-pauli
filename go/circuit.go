@@ -6,10 +6,10 @@ func ApplyGate[T ~[]uint64](t *Tableau[T], gate Gate) error {
 	if gate.Kind < GateCX {
 		return single(t, gate.A, circuitRules[gate.Kind])
 	}
-	if err := gate.Check(t.n); err != nil {
-		return err
+	if gate.Kind <= GateSwap {
+		return pairRows(t, gate.A, gate.B, int(gate.Kind-GateCX))
 	}
-	return pairRows(t, gate.A, gate.B, int(gate.Kind-GateCX))
+	return gate.Check(t.n)
 }
 
 var circuitRules = [...]func(uint64, uint64) (uint64, uint64, uint64){hRule, sRule, sDagRule, xRule, yRule, zRule}
@@ -74,8 +74,7 @@ func lastShared(gates []Gate, g Gate) int {
 func inversePair(g, h Gate) bool {
 	a, b := gateQubits(g)
 	c, d := gateQubits(h)
-	u, v := gateQubits(g.Inverse())
-	return (h.Kind == g.Inverse().Kind && c == u && d == v) || ((g.Kind == GateCZ || g.Kind == GateSwap) && h.Kind == g.Kind && a == d && b == c)
+	return (h.Kind == g.Inverse().Kind && c == a && d == b) || ((g.Kind == GateCZ || g.Kind == GateSwap) && h.Kind == g.Kind && a == d && b == c)
 }
 
 // CancelInversePairs removes inverse pairs across disjoint gates in O(gates^2)
