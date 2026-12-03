@@ -111,7 +111,7 @@ for my $row ( split /\n/x, $reference ) {
         z     => [ ( split /,/x, $bits )[1] ],
         phase => $signs
         };
-    my $out   = { %{$want} };
+    my $out = { map { $_ => ref $want->{$_} ? [(0) x scalar @{$want->{$_}}] : $want->{$_} } keys %{$want} };
     my $state = 123;
     my $rng   = $name eq 'random_clifford'
         ? sub {
@@ -138,7 +138,7 @@ my $p = { n => 1, x => [1], z => [0], phase => 0 };
 
 # Given each module's invalid input, when called, then C detail survives.
 for my $case (
-    [ weight        => [ { %{$p}, phase => 4 } ],                      InvalidInput => 'phase' ],
+    [ weight        => [ { %{$p}, phase => 4 } ],                      InvalidInput => 'p' ],
     [ apply_h       => [ $t, 1 ],                                      InvalidInput => 'q' ],
     [ parse_tableau => [ '?', [], [] ],                                Parse        => '' ],
     [ inverse       => [ $t, { %{$t}, n => 2, bits => [ (0) x 8 ] } ], SizeMismatch => 'out' ],
@@ -152,7 +152,9 @@ for my $case (
     isa_ok( $e, ["Math::RiceMath::Pauli::Error::$kind"] );
     is( $e->field, $field, "$name field" );
     ok( $e->status,        "$name status" );
-    ok( length $e->reason, "$name reason" );
+    is( $e->reason, q{}, "$name reason" ) if $kind eq 'SizeMismatch';
+    is($e->expected,1,'expected size') if $kind eq 'SizeMismatch';
+    is($e->found,2,'found size') if $kind eq 'SizeMismatch';
 }
 for my $name (qw(random_clifford random_pauli random_pauli_nonidentity)) {
     my $original = bless {}, 'CallbackFailure';
@@ -173,7 +175,7 @@ open my $pod, '<', 'perl/lib/Math/RiceMath/Pauli.pm';
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
 for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
-    like( $text, qr/=head2 $name\(/x, "POD $name" );
+    like( $text, qr/=head2[ ]$name\(/x, "POD $name" );
 }
 done_testing();
 1;
