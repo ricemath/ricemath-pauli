@@ -82,6 +82,30 @@ my $e = dies( sub { Math::RiceMath::Pauli::parse_pauli( '+X', [0], [] ) } );
 isa_ok( $e, ['Math::RiceMath::Pauli::Error::SizeMismatch'] );
 is( [ $e->field, $e->expected, $e->found ], [ 'z', 1, 0 ], 'unequal parse buffers rejected' );
 
+# Given const gates or invalid circuits, when dispatched, then input storage stays unchanged.
+my $single = { kind => 0 };
+Math::RiceMath::Pauli::apply_gate( $t, $single );
+is( $single, { kind => 0 }, 'single gate input untouched' );
+my $input = [ { kind => 1, a => 0 } ];
+Math::RiceMath::Pauli::apply_circuit( $t, $input );
+is( $input, [ { kind => 1, a => 0 } ], 'circuit input untouched' );
+my $before = [ @{ $t->{bits} } ];
+$e = dies(
+    sub {
+        Math::RiceMath::Pauli::apply_circuit( $t, [ { kind => 0 }, { kind => 6, a => 0, b => 2 } ] );
+    }
+);
+isa_ok( $e, ['Math::RiceMath::Pauli::Error::InvalidInput'] );
+is( $t->{bits}, $before, 'invalid later gate preserves tableau' );
+$e = dies( sub { Math::RiceMath::Pauli::parse_pauli( '+X', [], [] ) } );
+isa_ok( $e, ['Math::RiceMath::Pauli::Error::BufferTooSmall'] );
+is( [ $e->expected, $e->found ], [ 1, 0 ], 'short parse storage' );
+my $out = [];
+$e = dies( sub { Math::RiceMath::Pauli::invert_circuit( 2, $input, $out ) } );
+isa_ok( $e, ['Math::RiceMath::Pauli::Error::SizeMismatch'] );
+is( [ $e->field, $e->expected, $e->found ], [ 'out', 1, 0 ], 'short inverse output' );
+is( $out,                                   [],              'inverse error preserves output' );
+
 # Given POD, when exports are examined, then every name has a signature.
 open my $pod, '<', 'perl/lib/Math/RiceMath/Pauli.pm';
 my $text = do { local $/ = undef; <$pod> };
