@@ -95,6 +95,7 @@ for my $name (qw(random_clifford random_pauli random_pauli_nonidentity)) {
     is( refaddr($e), refaddr($original), 'original callback exception' );
     is( $calls,      1,                  'no callback after failure' );
 }
+
 # Part 2 owns these bindings; later parts check their own valid input coverage.
 my @part2 = qw(words tableau_bits_len tableau_signs_len weight support product
     symplectic_inner_product commutes is_symplectic conjugate compose inverse
