@@ -449,7 +449,7 @@ pub unsafe extern "C" fn rm_pauli_tableau_row(t: *const RmPauliTableau, r: usize
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_pauli_apply_gate(t: *mut RmPauliTableau, gate: *const RmPauliGate, detail: *mut RmPauliErrorDetail) -> i32 {
     finish(call(&["t", "gate"], || { let mut tab = tableau_mut(t, "t")?; let g = read(gate, "gate")?;
-    let g = gate_of(&g, "gate")?; g.check(tab.n())?; ricemath_pauli::apply_gate(&mut tab, g) }), detail) }
+    let g = gate_of(&g, "gate")?; ricemath_pauli::apply_gate(&mut tab, g) }), detail) }
 /// Apply gates in time order; every gate is checked before any gate is applied.
 /// # Safety
 /// `t` must satisfy the crate storage contract for a writable tableau; `gates` must point to `gates_len` live
@@ -926,7 +926,10 @@ mod tests {
         assert_eq!(invoke!(rm_pauli_apply_gate(core::ptr::null_mut(), &raw const bad)), 262);
         assert_eq!(invoke!(rm_pauli_apply_h(core::ptr::null_mut(), 0)), 262);
         let mut st2 = parsed("+XI,+IX,+ZI,+IZ")?; let before2 = st2.clone(); let mut t2 = raw(&mut st2);
-        let off = RmPauliGate { kind: 0, a: 5, b: 0 }; assert_eq!(invoke!(rm_pauli_apply_gate(&raw mut t2, &raw const off)), 513);
+        let off = RmPauliGate { kind: 0, a: 5, b: 0 };
+        let mut core = Tableau::identity(2, vec![0; 8], vec![0; 1])?;
+        let Err(e) = ricemath_pauli::apply_gate(&mut core, Gate::H(5)) else { return Err("expected bad gate".into()); };
+        assert_eq!(invoke!(rm_pauli_apply_gate(&raw mut t2, &raw const off)), error_code(&e, &["t", "gate"]));
         for (g, code) in [(off, 1), (bad, 513)] {
             let mut list = vec![RmPauliGate { kind: 0, a: 0, b: 0 }; 121]; list.splice(120..121, [g]);
             assert_eq!(invoke!(rm_pauli_apply_circuit(&raw mut t2, list.as_ptr(), list.len())), code);
