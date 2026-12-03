@@ -15,3 +15,4 @@ The gate stopped at staticcheck because its default cache is read-only in this s
 Corrected the runtime Test2 import call syntax; the complete Perl suite is running again. The gate retry uses a writable staticcheck cache; exact status parity still requires an out-of-scope ABI decision.
 Final complete Perl prove run: 454 checks in 8 wall-clock seconds; one assertion fails on exactly two of 30,345 replay lines (sparse_text:63 and :64, status 769 versus 513). Coverage, END, missing environment and mutation checks pass. No fixture or binding code changed.
 Scope blocks changing capi/src/lib.rs or wasm/src/lib.rs to align packed argument positions. Preserve the failing regression instead of masking status differences; waiting for the gate retry to finish.
+The gate retry passed staticcheck with the writable cache and reached Go race-detector tests. The remaining replay failure is an ABI argument-number incompatibility, not a fixture value discrepancy.
