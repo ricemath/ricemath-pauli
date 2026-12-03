@@ -830,10 +830,8 @@ pub unsafe extern "C" fn rm_pauli_cancel_inverse_pairs(n: usize, gates: *mut RmP
 pub unsafe extern "C" fn rm_pauli_propagate_pauli(gates: *const RmPauliGate, gates_len: usize,
     p: *mut RmPauliString, detail: *mut RmPauliErrorDetail) -> i32 {
     finish(call(&["gates", "gates_len", "p"], || {
-    let mut value = pauli_in(p, "p")?; let list = gate_list(gates, gates_len, value.n())?;
-    let _ = &mut value;
-    let d = descriptor(p, "p")?; let (x, z) = words_out(d, ricemath_pauli::words(d.n))?;
-    let mut value = Pauli::new(d.n, Phase::from_exponent(d.phase), x, z)?;
+    let n = pauli_in(p, "p")?.n(); let list = gate_list(gates, gates_len, n)?;
+    let d = descriptor(p, "p")?; separate(d, &[], "p")?; let mut value = pauli_mut(d, false)?;
     for g in list.iter() { ricemath_pauli::circuit::propagate_pauli(&[gate_of(g, "gates")?], &mut value)?; }
     let v = value.phase(); phase(p, v); Ok(()) }), detail) }
 /// Conjugate a Pauli string backward through a circuit.
@@ -845,10 +843,8 @@ pub unsafe extern "C" fn rm_pauli_propagate_pauli(gates: *const RmPauliGate, gat
 pub unsafe extern "C" fn rm_pauli_propagate_pauli_back(gates: *const RmPauliGate, gates_len: usize,
     p: *mut RmPauliString, detail: *mut RmPauliErrorDetail) -> i32 {
     finish(call(&["gates", "gates_len", "p"], || {
-    let mut value = pauli_in(p, "p")?; let list = gate_list(gates, gates_len, value.n())?;
-    let _ = &mut value;
-    let d = descriptor(p, "p")?; let (x, z) = words_out(d, ricemath_pauli::words(d.n))?;
-    let mut value = Pauli::new(d.n, Phase::from_exponent(d.phase), x, z)?;
+    let n = pauli_in(p, "p")?.n(); let list = gate_list(gates, gates_len, n)?;
+    let d = descriptor(p, "p")?; separate(d, &[], "p")?; let mut value = pauli_mut(d, false)?;
     for g in list.iter().rev() { ricemath_pauli::circuit::propagate_pauli_back(&[gate_of(g, "gates")?], &mut value)?; }
     let v = value.phase(); phase(p, v); Ok(()) }), detail) }
 /// Build a Pauli-to-Z circuit and return its length and target qubit.
