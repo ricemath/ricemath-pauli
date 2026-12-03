@@ -214,17 +214,17 @@ fn phase(out: *mut RmPauliString, value: Phase) {
 fn scalar<T>(inputs: &[&str], out: *mut T, f: impl FnOnce() -> Result<T, Error>) -> Result<(), Fault> { if out.is_null() {
     return Err(null("out", "out", inputs)); } call(inputs, || { let value = f()?; store(out, value); Ok(()) }) }
 macro_rules! sized {
-    ($doc:literal, $name:ident, $module:ident::$function:ident, $n:ident) => {
+    ($doc:literal, $name:ident, $module:ident::$($function:ident)::+, $n:ident) => {
         #[doc = $doc]
         /// # Safety
         /// `out` must point to exclusive writable storage for one usize. `detail` is null, or aligned and valid
         /// for a write of one struct, and it does not overlap another argument.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($n: usize, out: *mut usize, detail: *mut RmPauliErrorDetail) -> i32 {
-            finish(scalar(&[stringify!($n), "out"], out, || sized!(@run $module::$function, $n)), detail) }
+            finish(scalar(&[stringify!($n), "out"], out, || sized!(@run $module::$($function)::+, $n)), detail) }
     };
     (@run ricemath_pauli::words, $n:ident) => { Ok(ricemath_pauli::words($n)) };
-    (@run $core:path, $n:ident) => { $core($n) };
+    (@run $module:ident::$($function:ident)::+, $n:ident) => { $module::$($function)::+($n) };
 }
 #[rustfmt::skip]
 sized!("Number of u64 words for n bits.",rm_pauli_words,ricemath_pauli::words,n);
