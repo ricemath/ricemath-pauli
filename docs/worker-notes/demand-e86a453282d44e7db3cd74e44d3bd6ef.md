@@ -5,3 +5,4 @@ Why: part 3 of the C library; core functions are only wrapped, with no formula i
 - 2026-12-03T11:04:20Z launcher: no commit for 60 s; 300 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-e86a453282d44e7db3cd74e44d3bd6ef.md.
 - 2026-12-03T11:05:20Z launcher: no commit for 60 s; 361 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-e86a453282d44e7db3cd74e44d3bd6ef.md.
 - 2026-12-03T11:06:20Z launcher: no commit for 60 s; 421 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-e86a453282d44e7db3cd74e44d3bd6ef.md.
+- Done: 9 exports and tests written; capi tests pass (26) and tools/gate.sh ends with GATE GREEN. Committing.
