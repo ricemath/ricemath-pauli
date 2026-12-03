@@ -2,6 +2,8 @@
 
 Compute exact Pauli string products and Clifford tableaux in Rust for quantum information work, using the binary symplectic representation, Clifford elimination and symplectic Gram-Schmidt sampling.
 
+A pure Go port of every function is in `go/` (package `pauli`, standard library only); see [docs/go.md](docs/go.md).
+
 ## What you can compute
 
 - [Multiply Pauli strings and test commutation](docs/guide/multiply-pauli-strings.md): exact phases, symplectic inner products, weight and support.
