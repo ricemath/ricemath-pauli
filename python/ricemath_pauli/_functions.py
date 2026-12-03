@@ -46,6 +46,26 @@ class Tableau:
     signs: tuple[int, ...]
 
 
+class _GateStruct(ctypes.Structure):
+    """C gate descriptor: kind and two qubit indices."""
+
+    _fields_ = (("kind", ctypes.c_int32), ("a", ctypes.c_size_t), ("b", ctypes.c_size_t))
+
+
+PART2 = {
+    "parse_pauli_sparse": (("s", "n", "pparse"), ("s", "n", "x", "z")),
+    "write_pauli_sparse": (("pin", "buf"), ("p", "w")),
+    "parse_pauli_reversed": (("s", "pparse"), ("s", "x", "z")),
+    "write_pauli_reversed": (("pin", "buf"), ("p", "w")),
+    "invert_circuit": (("n", "gin", "gout"), ("n", "gates", "out")),
+    "cancel_inverse_pairs": (("n", "gmut"), ("n", "gates")),
+    "propagate_pauli": (("gin", "pmut"), ("gates", "p")),
+    "propagate_pauli_back": (("gin", "pmut"), ("gates", "p")),
+    "pauli_to_z_circuit": (("pin", "gcount", "sz"), ("p", "gates")),
+}
+PROTOTYPES.update({name: entry[0] for name, entry in PART2.items()})
+
+
 def _words(values: Sequence[int]) -> Value:
     return (U64 * len(values))(*values)
 
@@ -110,12 +130,58 @@ class _Call:
 
         self.results.append(result)
 
+    def k_pparse(self, x: int, z: int) -> None:
+        """Parse into word capacities, returning only the used words."""
+        capacity = min(x, z)
+        xbuf, zbuf = _words([0] * capacity), _words([0] * capacity)
+        out = PauliStruct(self.n, xbuf, zbuf, 0)
+        self.args += [ctypes.byref(out), capacity]
+
+        def result() -> PauliString:
+            words = (out.n + 63) // 64
+            return PauliString(out.n, tuple(xbuf[:words]), tuple(zbuf[:words]), out.phase)
+
+        self.results.append(result)
+
+    def k_pmut(self, p: PauliString) -> None:
+        """Return a changed copy of the input Pauli."""
+        out = self.pauli(p)
+        self.args.append(ctypes.byref(out))
+        self.results.append(
+            lambda: PauliString(p.n, tuple(out.x[: len(p.x)]), tuple(out.z[: len(p.z)]), out.phase),
+        )
+
+    def k_gin(self, gates: Sequence[tuple[int, int, int]]) -> None:
+        """Input gate descriptors."""
+        self.args += [(_GateStruct * len(gates))(*(_GateStruct(*g) for g in gates)), len(gates)]
+
+    def k_gout(self, capacity: int) -> None:
+        """Output gate descriptors."""
+        out = (_GateStruct * capacity)()
+        self.args += [out, capacity]
+        self.results.append(lambda: tuple((g.kind, g.a, g.b) for g in out))
+
+    def k_gcount(self, capacity: int) -> None:
+        """Output gates with a returned prefix length."""
+        self.k_gout(capacity)
+        out = self.args[-2]
+        count = ctypes.c_size_t()
+        self.args.append(ctypes.byref(count))
+        self.results[-1] = lambda: tuple((g.kind, g.a, g.b) for g in out[: count.value])
+
+    def k_gmut(self, gates: Sequence[tuple[int, int, int]]) -> None:
+        """Copy gates and return the retained prefix."""
+        self.k_gin(gates)
+        out, count = self.args[-2], ctypes.c_size_t()
+        self.args.append(ctypes.byref(count))
+        self.results.append(lambda: tuple((g.kind, g.a, g.b) for g in out[: count.value]))
+
     def callback(self, source: Callable[[], int]) -> None:
         """Wrap a Python callable; keep the first exception and return 0 for it."""
 
         def wrapper(_ctx: object) -> int:
             try:
-                return int(source()) & 0xFFFFFFFFFFFFFFFF
+                return source() & 0xFFFFFFFFFFFFFFFF
             except CAUGHT as exc:
                 self.saved.append(exc)
                 return 0
@@ -132,7 +198,15 @@ class _Call:
 
     def add(self, kind: str, values: list[Value]) -> None:
         """Handle one argument kind."""
-        getattr(self, f"k_{kind}")(*values)
+        handlers = {
+            "pparse": self.k_pparse,
+            "pmut": self.k_pmut,
+            "gin": self.k_gin,
+            "gout": self.k_gout,
+            "gcount": self.k_gcount,
+            "gmut": self.k_gmut,
+        }
+        handlers.get(kind, getattr(self, f"k_{kind}"))(*values)
 
     def k_n(self, v: int) -> None:
         """Size argument."""
@@ -236,7 +310,14 @@ CONSUMES = {
     "sz": (),
     "u8": (),
     "bool": (),
+    "pparse": ("int", "int"),
+    "pmut": ("PauliString",),
+    "gin": ("Sequence[tuple[int, int, int]]",),
+    "gout": ("int",),
+    "gcount": ("int",),
+    "gmut": ("Sequence[tuple[int, int, int]]",),
 }
+
 RETURNS = {
     "sz": "int",
     "u8": "int",
@@ -247,7 +328,13 @@ RETURNS = {
     "tparse": "Tableau",
     "tmut": "Tableau",
     "buf": "str",
+    "pparse": "PauliString",
+    "pmut": "PauliString",
+    "gout": "tuple[tuple[int, int, int], ...]",
+    "gcount": "tuple[tuple[int, int, int], ...]",
+    "gmut": "tuple[tuple[int, int, int], ...]",
 }
+
 
 # name, parameter names in C order (the Rust parameter names)
 FUNCTIONS = (
@@ -314,7 +401,10 @@ def _make(name: str, params: tuple[str, ...]) -> Callable[..., Value]:
     return function
 
 
-PUBLIC = {name: _make(name, params) for name, params in FUNCTIONS}
+PUBLIC = {
+    name: _make(name, params)
+    for name, params in (*FUNCTIONS, *((n, e[1]) for n, e in PART2.items()))
+}
 
 
 def version() -> str:
