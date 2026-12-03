@@ -173,4 +173,51 @@ if have node; then
     echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly example"
   fi
 fi
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+step "Perl: perl -c and podchecker (perl/)"
+for f in "${PERL_FILES[@]}"; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" == *.pm ]]; then
+    if pod_output=$(podchecker -warnings -warnings "$f" 2>&1); then
+      printf '%s\n' "$pod_output"
+      if printf '%s\n' "$pod_output" | grep -Eq '^\*\*\* (ERROR|WARNING)'; then exit 1; fi
+    else
+      printf '%s\n' "$pod_output"
+      exit 1
+    fi
+  fi
+done
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+perl -ne '
+  if (/##\s*no\s+critic\b/ &&
+      !/## no critic \([A-Za-z]\w*(?:::\w+)+(?:,\s*[A-Za-z]\w*(?:::\w+)+)*\) -- \S/) {
+    die "$ARGV:$.: lint exception needs a named policy and a -- reason\n";
+  }
+  close ARGV if eof;
+' "${PERL_FILES[@]}"
+if have perlcritic; then perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"; fi
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in "${PERL_FILES[@]}"; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+step "Perl: tests under prove"
+perl_test_deps=true
+if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed; Perl tests"
+  perl_test_deps=false
+fi
+if ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+  perl_test_deps=false
+fi
+if "$perl_test_deps"; then
+  cargo build --offline --locked $J --release -p ricemath-pauli-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-pauli-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_PAULI_LIB="$PWD/target/release/libricemath_pauli_capi.so" RICEMATH_PAULI_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
 printf '\nGATE GREEN\n'
