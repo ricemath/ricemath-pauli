@@ -38,8 +38,7 @@ extern "C" {
  * Text: write functions append a 0 byte; buffers need n + 3 bytes for a string
  * and 2 n (n + 2) bytes for a tableau, including the 0 byte.
  * Callback: rm_pauli_rng must not unwind. No state; returned strings are static.
- * A null detail is allowed; otherwise it points
- * to exclusive, aligned storage for one rm_pauli_error_detail struct.
+ * Null detail is allowed; otherwise supply exclusive, aligned rm_pauli_error_detail storage.
  */"""
 GROUPS = {"words": "sizes", "identity": "Pauli strings", "apply_h": "single-qubit gates",
           "apply_cx": "two-qubit gates", "tableau_identity": "tableau", "apply_gate": "circuit",
