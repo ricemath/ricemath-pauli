@@ -3,11 +3,11 @@ use 5.020;
 use strict;
 use warnings;
 use autodie;
-use Carp                  ();
-use Scalar::Util          qw(refaddr);
-use Math::RiceMath::Pauli ();
+use Carp         ();
+use Scalar::Util qw(refaddr);
 require Test2::V0;
 Test2::V0->import();
+require Math::RiceMath::Pauli;
 
 use JSON::PP qw(decode_json);
 

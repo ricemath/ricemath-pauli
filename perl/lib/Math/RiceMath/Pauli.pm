@@ -66,18 +66,14 @@ text and stores it in the optional scalar reference w. RNGs are code references 
 
 =head1 FUNCTIONS
 
-The exports use the Rust argument names:
+Signatures (Rust argument names):
 
-C<words(n)> C<weight(p)> C<support(p)>
-C<product(a, b, out)> C<symplectic_inner_product(a, b)> C<commutes(a, b)>
-C<tableau_bits_len(n)> C<tableau_signs_len(n)> C<is_symplectic(n, bits)>
-C<conjugate(t, p, out)> C<compose(first, second, out)> C<inverse(t, out)>
-C<conjugate_inverse(t, p, out, work)> C<random_clifford(out, rng)> C<random_pauli(out, rng)>
-C<random_pauli_nonidentity(out, rng)> C<apply_h(t, q)> C<apply_s(t, q)>
-C<apply_s_dag(t, q)> C<apply_x(t, q)> C<apply_y(t, q)>
-C<apply_z(t, q)> C<apply_sqrt_x(t, q)> C<apply_sqrt_x_dag(t, q)>
-C<apply_sqrt_y(t, q)> C<apply_sqrt_y_dag(t, q)> C<parse_tableau(s, bits, signs)>
-C<write_tableau(t, w)>
+C<words(n)> C<weight(p)> C<support(p)> C<product(a, b, out)> C<symplectic_inner_product(a, b)>
+C<commutes(a, b)> C<tableau_bits_len(n)> C<tableau_signs_len(n)> C<is_symplectic(n, bits)> C<conjugate(t, p, out)>
+C<compose(first, second, out)> C<inverse(t, out)> C<conjugate_inverse(t, p, out, work)> C<random_clifford(out, rng)> C<random_pauli(out, rng)>
+C<random_pauli_nonidentity(out, rng)> C<apply_h(t, q)> C<apply_s(t, q)> C<apply_s_dag(t, q)> C<apply_x(t, q)>
+C<apply_y(t, q)> C<apply_z(t, q)> C<apply_sqrt_x(t, q)> C<apply_sqrt_x_dag(t, q)> C<apply_sqrt_y(t, q)>
+C<apply_sqrt_y_dag(t, q)> C<parse_tableau(s, bits, signs)> C<write_tableau(t, w)>
 
 =head1 ERRORS
 
@@ -88,8 +84,6 @@ exception is rethrown unchanged after C returns.
 
 =head1 LICENSE
 
-MIT OR Apache-2.0
-
-Copyright Kevin J. Rice.
+MIT OR Apache-2.0. Copyright Kevin J. Rice.
 
 =cut
