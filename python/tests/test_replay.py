@@ -7,9 +7,11 @@ import os
 import struct
 from dataclasses import dataclass
 from pathlib import Path
+from typing import cast
 from unittest.mock import patch
 
 import ricemath_pauli as rp
+from test_part1 import words as decode_bits
 
 # In ABI number order: public function, input layout, integer argument positions.
 # p/t are storage objects, g/G a gate/list, s UTF-8, w the remaining raw words.
@@ -107,14 +109,12 @@ def decode_line(line: str) -> Row:
     assert field, "missing detail field"
     assert number.isdecimal(), "invalid function number"
     assert int(number) < len(NAMES), "unknown function number"
+    for text in (args, expected):
+        assert all(
+            len(w) == 16 and all(c in "0123456789abcdef" for c in w)
+            for w in text.split(",") if text
+        ), "invalid hex slot"
     return Row(kind, NAMES[int(number)], case, decode_bits(args), expected, int(status), field)
-
-
-def decode_bits(text: str) -> tuple[int, ...]:
-    """Read hex slots as integers so NaN payloads and high bits survive."""
-    words = text.split(",") if text else []
-    assert all(len(w) == 16 and all(c in "0123456789abcdef" for c in w) for w in words)
-    return tuple(int(w, 16) for w in words)
 
 
 def number_bits(value: int) -> int:
@@ -122,57 +122,48 @@ def number_bits(value: int) -> int:
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
+@dataclass
 class Reader:
     """Decode the argument layout specified by the numbered ABI."""
 
-    def __init__(self, words: tuple[int, ...]) -> None:
-        """Keep an independent cursor for each call."""
-        self.words = words
-        self.at = 0
+    words: tuple[int, ...]
+    at: int = 0
 
-    def take(self, count: int) -> tuple[int, ...]:
-        """Consume exactly count raw slots."""
-        end = self.at + count
-        if end > len(self.words):
-            raise BadCallError
-        result = self.words[self.at : end]
-        self.at = end
-        return result
-
-    def n(self) -> int:
-        """Read an integer subject to the ABI limit."""
-        value = struct.unpack("<d", struct.pack("<Q", self.take(1)[0]))[0]
-        if not 0 <= value <= LIMIT or not value.is_integer():
-            raise BadCallError
-        return int(value)
-
-    def p(self) -> rp.PauliString:
-        """Read a Pauli descriptor and raw storage words."""
-        n, phase = self.n(), self.n()
-        assert phase < 4, "phase above 3"
+    def read(self, kind: str, count: int | None = None) -> object:
+        """Read a descriptor, integer, or exact slice of raw storage words."""
+        if kind == "w":
+            end = len(self.words) if count is None else self.at + count
+            if end > len(self.words):
+                raise BadCallError
+            result = self.words[self.at : end]
+            self.at = end
+            return result
+        if kind == "n":
+            raw = cast(tuple[int, ...], self.read("w", 1))[0]
+            number = struct.unpack("<d", struct.pack("<Q", raw))[0]
+            if not 0 <= number <= LIMIT or not number.is_integer():
+                raise BadCallError
+            return int(number)
+        if kind == "g":
+            return tuple(self.read("n") for _ in range(3))
+        if kind == "G":
+            return tuple(self.read("g") for _ in range(cast(int, self.read("n"))))
+        if kind == "s":
+            return bytes(
+                cast(int, self.read("n")) for _ in range(cast(int, self.read("n")))
+            ).decode("utf-8")
+        n = cast(int, self.read("n"))
         w = (n + 63) // 64
-        return rp.PauliString(n, self.take(w), self.take(w), phase)
-
-    def t(self) -> rp.Tableau:
-        """Read a tableau descriptor and raw storage words."""
-        n = self.n()
-        return rp.Tableau(n, self.take(4 * n * ((n + 63) // 64)), self.take((2 * n + 63) // 64))
-
-    def g(self) -> tuple[int, int, int]:
-        """Read one gate descriptor."""
-        return self.n(), self.n(), self.n()
-
-    def gates(self) -> tuple[tuple[int, int, int], ...]:
-        """Read a counted list of gate descriptors."""
-        return tuple(self.g() for _ in range(self.n()))
-
-    def s(self) -> str:
-        """Read counted UTF-8 bytes."""
-        return bytes(self.n() for _ in range(self.n())).decode("utf-8")
-
-    def w(self) -> tuple[int, ...]:
-        """Read the remaining raw words."""
-        return self.take(len(self.words) - self.at)
+        if kind == "p":
+            phase = cast(int, self.read("n"))
+            assert phase < 4, "phase above 3"
+            x = cast(tuple[int, ...], self.read("w", w))
+            z = cast(tuple[int, ...], self.read("w", w))
+            return rp.PauliString(n, x, z, phase)
+        assert kind == "t", kind
+        bits = cast(tuple[int, ...], self.read("w", 4 * n * w))
+        signs = cast(tuple[int, ...], self.read("w", (2 * n + 63) // 64))
+        return rp.Tableau(n, bits, signs)
 
 
 def random_source(slot: int) -> object:
@@ -190,15 +181,6 @@ def random_source(slot: int) -> object:
     return word
 
 
-def native_source(case: str) -> object:
-    """Use the generator's explicit stream for native-random fixture rows."""
-    lines = (ROOT / "tests/data/random_pauli.tsv").read_text(encoding="utf-8").splitlines()
-    data = [line for line in lines if line and not line.startswith("#")]
-    cells = dict(zip(data[0].split("\t"), data[int(case.split(":")[1])].split("\t"), strict=True))
-    words = iter(int(w, 16) for w in cells["words_hex"].split(",") if w != "-")
-    return lambda: next(words, 0)
-
-
 def arguments(row: Row) -> list[object]:
     """Convert wire arguments and supply the package's explicit capacities."""
     layout, integers = FUNCTIONS[row.function]
@@ -206,13 +188,18 @@ def arguments(row: Row) -> list[object]:
         # These five reserved ABI numbers have no callable implementation in Rust.
         raise BadCallError
     reader = Reader(row.args)
-    args = [reader.gates() if k == "G" else getattr(reader, k)() for k in layout]
+    args: list[object] = [reader.read(k) for k in layout]
     assert reader.at == len(row.args), "unused arguments"
     name = row.function
     first = args[0]
     n = first.n if isinstance(first, (rp.PauliString, rp.Tableau)) else 0
     if name in {"product", "compose", "inverse", "conjugate", "conjugate_inverse"}:
-        args.append(args[1].n if name.startswith("conjugate") else n)
+        if name.startswith("conjugate"):
+            pauli = args[1]
+            assert isinstance(pauli, rp.PauliString)
+            args.append(pauli.n)
+        else:
+            args.append(n)
     if name == "conjugate_inverse":
         args.append(2 * ((n + 63) // 64))
     if name.startswith("parse_pauli"):
@@ -220,9 +207,22 @@ def arguments(row: Row) -> list[object]:
     if name.startswith("write_"):
         args.append(32 * n + 16 if isinstance(first, rp.PauliString) else 8 * n * n + 8 * n)
     if name.startswith("random_"):
-        args[1] = native_source(row.case) if row.kind == "native-random" else random_source(args[1])
+        slot = args[1]
+        assert isinstance(slot, int)
+        if row.kind == "native-random":
+            lines = (ROOT / "tests/data/random_pauli.tsv").read_text(encoding="utf-8").splitlines()
+            data = [line for line in lines if line and not line.startswith("#")]
+            cells = dict(zip(
+                data[0].split("\t"), data[int(row.case.split(":")[1])].split("\t"), strict=True,
+            ))
+            source = iter(decode_bits(cells["words_hex"]) if cells["words_hex"] != "-" else ())
+            args[1] = lambda: next(source, 0)
+        else:
+            args[1] = random_source(slot)
     if name == "invert_circuit":
-        args.append(len(args[1]))
+        gates = args[1]
+        assert isinstance(gates, tuple)
+        args.append(len(gates))
     if name == "pauli_to_z_circuit":
         args.append(3 * n)
     if name == "synthesize":
@@ -241,6 +241,7 @@ def result_bits(result: object) -> tuple[int, ...]:
         return tuple(number_bits(b) for b in result.encode("utf-8"))
     if isinstance(result, (tuple, list)):
         return tuple(word for item in result for word in result_bits(item))
+    assert isinstance(result, int), type(result)
     return (number_bits(result),)
 
 
@@ -251,9 +252,12 @@ def compare_call(row: Row) -> str | None:
         args = arguments(row)
         result = getattr(rp, row.function)(*args)
         if row.function in {"cancel_inverse_pairs", "synthesize"}:
+            assert isinstance(result, tuple)
             result = (len(result), result)
         if row.function == "pauli_to_z_circuit":
+            assert isinstance(result, tuple)
             gates, target = result
+            assert isinstance(gates, tuple)
             result = (len(gates), target, gates)
         bits = result_bits(result)
     except BadCallError:
