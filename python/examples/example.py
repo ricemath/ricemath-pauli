@@ -10,9 +10,11 @@ SIGNS = ("+", "+i", "-", "-i")
 
 def text(p: rp.PauliString) -> str:
     """Write a Pauli string as a sign and one letter for each qubit, qubit 0 first."""
-    letters = "".join(
-        "IXZY"[(p.x[q // 64] >> (q % 64) & 1) + 2 * (p.z[q // 64] >> (q % 64) & 1)] for q in range(p.n)
-    )
+    letters = ""
+    for q in range(p.n):
+        x = p.x[q // 64] >> (q % 64) & 1
+        z = p.z[q // 64] >> (q % 64) & 1
+        letters += "IXZY"[x + 2 * z]
     return SIGNS[p.phase] + letters
 
 

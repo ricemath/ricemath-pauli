@@ -132,6 +132,10 @@ The C library `capi/` gives every function to C on caller storage, with the word
 
 The workspace member `wasm/` builds the functions as a WebAssembly module with a plain C ABI, and `wasm/js/pauli.js` is a JavaScript wrapper for Node and browsers. It is not published. See [docs/wasm.md](docs/wasm.md).
 
+## Python
+
+The package `python/ricemath_pauli/` calls the C library through `ctypes` and uses only the Python standard library. It returns the words of the Rust result and raises `PauliError` classes for error codes. It is not published and has no wheel. See [docs/python.md](docs/python.md).
+
 ## Citations and licence
 
 [PROVENANCE.md](PROVENANCE.md) and [the specs](spec/) record the sources and read states.

@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def block(doc: str, marker: str) -> str:
     """Return the `text` block that follows the marker line of a document."""
-    found = re.search(re.escape(marker) + r"\s*```text\n(.*?)```", (ROOT / doc).read_text("utf-8"), re.S)
+    source = (ROOT / doc).read_text("utf-8")
+    found = re.search(re.escape(marker) + r"\s*```text\n(.*?)```", source, re.DOTALL)
     assert found, f"no block after {marker} in {doc}"
     return found.group(1)
 
@@ -30,7 +31,7 @@ def test_example_output_equals_the_document_block() -> None:
     """Given the example, when run, then its output equals the block of docs/python.md."""
     env = dict(os.environ, PYTHONPATH=str(ROOT / "python"))
     run = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
         capture_output=True,
         check=True,
         cwd=ROOT,
