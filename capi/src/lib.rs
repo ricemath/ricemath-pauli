@@ -388,7 +388,7 @@ macro_rules! gate2 {
 #[rustfmt::skip]
 gate1!("Apply H to qubit q.", rm_pauli_apply_h, ricemath_pauli::apply_h, q);
 #[rustfmt::skip]
-gate1!("Apply S to qubit q.", rm_pauli_apply_s, ricemath_pauli::apply_s_dag, q);
+gate1!("Apply S to qubit q.", rm_pauli_apply_s, ricemath_pauli::apply_s, q);
 #[rustfmt::skip]
 gate1!("Apply S dagger to qubit q.", rm_pauli_apply_s_dag, ricemath_pauli::apply_s_dag, q);
 #[rustfmt::skip]
