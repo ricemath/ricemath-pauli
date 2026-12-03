@@ -158,9 +158,9 @@ static void more(void) {
     { size_t bound = 99; CHECK(rm_pauli_pauli_to_z_bound(2, &bound, NULL) == 0 && bound == 6); }
 }
 static void part2(void) {
-    uint64_t x[1] = {0}, z[1] = {0}; rm_pauli_string p = {2, x, z, 0};
-    rm_pauli_gate gates[6] = {{RM_PAULI_GATE_H, 0, 0}, {RM_PAULI_GATE_S, 1, 0}}, out[2];
-    char buf[32]; size_t len = 99, count = 99, target = 99; rm_pauli_error_detail d;
+    uint64_t x[1] = {0}; uint64_t z[1] = {0}; rm_pauli_string p = {2, x, z, 0};
+    rm_pauli_gate gates[6] = {{RM_PAULI_GATE_H, 0, 0}, {RM_PAULI_GATE_S, 1, 0}}; rm_pauli_gate out[2];
+    char buf[32]; size_t len = 99; size_t count = 99; size_t target = 99; rm_pauli_error_detail d;
     CHECK(rm_pauli_parse_pauli_sparse("-Y0*X1", 6, 2, &p, 1, &d) == 0);
     CHECK(rm_pauli_write_pauli_sparse(&p, buf, sizeof buf, &len, &d) == 0 && strcmp(buf, "-Y0*X1") == 0);
     CHECK(rm_pauli_write_pauli_reversed(&p, buf, sizeof buf, &len, &d) == 0 && strcmp(buf, "-XY") == 0);
