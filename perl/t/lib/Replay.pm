@@ -251,13 +251,21 @@ sub result_words {
     return map { result_words($_) } @{$value} if ref $value eq 'ARRAY';
     if ( ref $value eq 'HASH' ) {
         return map { number_bits( $value->{$_} // 0 ) } qw(kind a b) if exists $value->{kind};
+        my $n = $value->{n};
+        my $w = int( ( $n + 63 ) / 64 );
+
+        # Parsers retain caller capacity; the wire contains only the used words.
         return (
-            number_bits( $value->{n} ),
+            number_bits($n),
             number_bits( $value->{phase} ),
-            @{ $value->{x} },
-            @{ $value->{z} }
+            @{ $value->{x} }[ 0 .. $w - 1 ],
+            @{ $value->{z} }[ 0 .. $w - 1 ]
         ) if exists $value->{x};
-        return ( number_bits( $value->{n} ), @{ $value->{bits} }, @{ $value->{signs} } );
+        return (
+            number_bits($n),
+            @{ $value->{bits} }[ 0 .. 4 * $n * $w - 1 ],
+            @{ $value->{signs} }[ 0 .. int( ( 2 * $n + 63 ) / 64 ) - 1 ]
+        );
     }
     return number_bits($value);
 }
