@@ -34,6 +34,7 @@ const bits = values => {
 };
 const seen = new Set();
 const cases = new Set();
+const tables = {};
 let rows = 0, fixtures = 0, native = 0, oversized = 0, differences = 0, end;
 for (const line of readFileSync(process.argv[3] ?? 'target/wasm/fixture_results.tsv', 'utf8').trimEnd().split('\n')) {
   assert.equal(end, undefined, 'data after END');
@@ -44,7 +45,7 @@ for (const line of readFileSync(process.argv[3] ?? 'target/wasm/fixture_results.
   const f = Number(number); assert.ok(m.functionNames[f]);
   assert.ok(!cases.has(`${type}:${id}:${f}`), 'duplicate row'); cases.add(`${type}:${id}:${f}`);
   rows++;
-  if (type !== 'probe') fixtures++;
+  if (type !== 'probe') { fixtures++; const table = id.split(':')[0]; tables[table] = (tables[table] ?? 0) + 1; }
   if (type === 'native-random') { assert.ok(f === 40 || f === 41); native++; continue; }
   if (type === 'oversized-index') { oversized++; assert.equal(status, '100'); }
   seen.add(f); draw = 0;
@@ -56,6 +57,9 @@ for (const line of readFileSync(process.argv[3] ?? 'target/wasm/fixture_results.
   }
 }
 assert.equal(rows, end, 'END count'); assert.equal(fixtures, 30331, 'fixture count');
+assert.deepEqual(tables, { gates: 10256, ops: 3629, paulis: 3464, sizes: 43, tableaux: 12256, text: 109,
+  circuit_ops: 60, conjugate_inverse: 45, pauli_to_z: 69, propagate: 62, random_pauli: 50,
+  reversed_text: 43, sparse_text: 65, sqrt_gates: 60, sqrt_pp: 66, two_more: 54 });
 assert.equal(native, 50, 'native-only random stream rows'); assert.equal(oversized, 17, 'native-only oversized-index rows');
 // Reserved ABI numbers: identity, letter, set_letter, tableau_identity, tableau_row.
 for (const f of [4, 5, 6, 21, 23]) {
