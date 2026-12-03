@@ -3,3 +3,4 @@ Read the repository plan and existing replay formats before writing the tests.
 Validate missing-environment failure, replay parity, and the full declared gate.
 Keep all implementation changes in the named Perl paths; this required worker note records progress.
 Read the native, JavaScript and Python replay formats and Perl signatures; the new replay test fails because its helper does not exist yet, as intended.
+Implemented the replay decoder, public-call adapters and exact-bit comparison; next run the generated Rust stream through all Perl rows and check lint.
