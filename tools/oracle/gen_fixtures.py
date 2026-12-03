@@ -320,9 +320,8 @@ def enumerate_cliffords(n: int) -> list[Any]:
     return [(list(t), found[t]) for t in order]
 
 
-def tableau_rows(rng: random.Random) -> tuple[list[Any], list[Any]]:
-    """Return the tableau rows and the valid tableaux."""
-    rows, valid = [], []
+def _tableau_sets(rng: random.Random) -> list[Any]:
+    """Return (n, index, tableau, circuit) for all 1 and 2 qubit tableaux and random circuits."""
     one = enumerate_cliffords(1)
     two = enumerate_cliffords(2)
     check(len(one) == 24 and len(two) == 11520, f"group orders {len(one)} {len(two)}")
@@ -341,22 +340,37 @@ def tableau_rows(rng: random.Random) -> tuple[list[Any], list[Any]]:
         for i in range(count):
             c = random_circuit(rng, n, length)
             sets.append((n, i, model.run_circuit(n, c), c))
-    for n, i, t, c in sets:
-        route = "M"
-        check(model.is_symplectic(n, t), f"symplectic {n} {i}")
-        if n <= 4 and (n < 4 or i < 120):
-            got = dense.tableau_of_unitary(n, dense.circuit_unitary(n, c))
-            check(got == model.tableau_text(n, t), f"tableau O {n} {i}")
-            route = "OM"
-        if n == 1 or (n == 2 and i < 60):
-            check(dense.s_tableau(n, c) == model.tableau_text(n, t), f"tableau S {n} {i}")
-            route = "OMS"
-        rows.append(
-            [f"c{n}-{i}", n, model.circuit_text(c), model.tableau_text(n, t), "true", route]
-        )
-        valid.append((n, t, c))
-    # tableaux that are not symplectic: one or two bit changes of valid ones, and a sign-free copy
-    bad = 0
+    return sets
+
+
+def _valid_row(n: int, i: int, t: Any, c: Any) -> list[Any]:
+    """Check one valid tableau by every route that exists for it and return its row."""
+    route = "M"
+    check(model.is_symplectic(n, t), f"symplectic {n} {i}")
+    if n <= 4 and (n < 4 or i < 120):
+        got = dense.tableau_of_unitary(n, dense.circuit_unitary(n, c))
+        check(got == model.tableau_text(n, t), f"tableau O {n} {i}")
+        route = "OM"
+    if n == 1 or (n == 2 and i < 60):
+        check(dense.s_tableau(n, c) == model.tableau_text(n, t), f"tableau S {n} {i}")
+        route = "OMS"
+    return [f"c{n}-{i}", n, model.circuit_text(c), model.tableau_text(n, t), "true", route]
+
+
+def _sympy_symplectic_check(n: int, t: Any, *, ok: bool) -> None:
+    """Check the symplectic test of a tableau of at most 2 qubits with exact sympy matrices."""
+    omega = sympy.zeros(2 * n, 2 * n)
+    for j in range(n):
+        omega[j, n + j] = omega[n + j, j] = 1
+    mat = sympy.Matrix(
+        [[model.bit(x, q) for q in range(n)] + [model.bit(z, q) for q in range(n)] for x, z, _ in t]
+    )
+    check(((mat * omega * mat.T).applyfunc(lambda v: v % 2) == omega) == ok, "symplectic S")
+
+
+def _bad_tableau_rows(rng: random.Random, valid: list[Any]) -> list[list[Any]]:
+    """Return rows of tableaux made by one or two bit changes of valid ones."""
+    rows = []
     for n, count in ((1, 12), (2, 60), (3, 40), (4, 30), (65, 2)):
         pool = [v for v in valid if v[0] == n]
         made = 0
@@ -369,19 +383,7 @@ def tableau_rows(rng: random.Random) -> tuple[list[Any], list[Any]]:
             t = [tuple(r) for r in t]
             ok = model.is_symplectic(n, t)
             if n <= 2:
-                omega = sympy.zeros(2 * n, 2 * n)
-                for j in range(n):
-                    omega[j, n + j] = omega[n + j, j] = 1
-                mat = sympy.Matrix(
-                    [
-                        [model.bit(x, q) for q in range(n)] + [model.bit(z, q) for q in range(n)]
-                        for x, z, _ in t
-                    ]
-                )
-                check(
-                    ((mat * omega * mat.T).applyfunc(lambda v: v % 2) == omega) == ok,
-                    "symplectic S",
-                )
+                _sympy_symplectic_check(n, t, ok=ok)
             rows.append(
                 [
                     f"m{n}-{made}",
@@ -392,8 +394,18 @@ def tableau_rows(rng: random.Random) -> tuple[list[Any], list[Any]]:
                     "MS" if n <= 2 else "M",
                 ]
             )
-            bad += 0 if ok else 1
             made += 1
+    return rows
+
+
+def tableau_rows(rng: random.Random) -> tuple[list[Any], list[Any]]:
+    """Return the tableau rows and the valid tableaux."""
+    rows, valid = [], []
+    for n, i, t, c in _tableau_sets(rng):
+        rows.append(_valid_row(n, i, t, c))
+        valid.append((n, t, c))
+    # tableaux that are not symplectic: one or two bit changes of valid ones, and a sign-free copy
+    rows += _bad_tableau_rows(rng, valid)
     return rows, valid
 
 
@@ -433,34 +445,97 @@ def gate_rows(rng: random.Random, valid: list[Any]) -> list[tuple[Any, ...]]:
     return rows
 
 
+def _unitary(cache: dict[int, Any], v: Any) -> Any:
+    """Return the cached unitary of a valid tableau row."""
+    key = id(v)
+    if key not in cache:
+        cache[key] = dense.circuit_unitary(v[0], v[2])
+    return cache[key]
+
+
+def _compose_rows(n: int, comps: list[Any], cache: dict[int, Any]) -> list[tuple[Any, ...]]:
+    """Return the compose rows of the pairs, checked with the dense route for n <= 4."""
+    rows = []
+    for a, b in comps:
+        o = model.compose(n, a[1], b[1])
+        route = "M"
+        if n <= 4:
+            check(
+                dense.tableau_of_unitary(n, _unitary(cache, b) @ _unitary(cache, a))
+                == model.tableau_text(n, o),
+                "compose O",
+            )
+            route = "OM"
+        rows.append(
+            (
+                "compose",
+                model.tableau_text(n, a[1]),
+                model.tableau_text(n, b[1]),
+                model.tableau_text(n, o),
+                route,
+            )
+        )
+    return rows
+
+
+def _inverse_rows(n: int, invs: list[Any], cache: dict[int, Any]) -> list[tuple[Any, ...]]:
+    """Return the inverse rows, checked with the dense route for n <= 4."""
+    rows = []
+    for v in invs:
+        o = model.inverse(n, v[1])
+        route = "M"
+        if n <= 4:
+            check(
+                dense.tableau_of_unitary(n, _unitary(cache, v).conj().T)
+                == model.tableau_text(n, o),
+                "inverse O",
+            )
+            route = "OM"
+        check(model.compose(n, v[1], o) == model.identity(n), "inverse P")
+        rows.append(("inverse", model.tableau_text(n, v[1]), "-", model.tableau_text(n, o), route))
+    return rows
+
+
+def _conjugate_rows(
+    rng: random.Random, n: int, pool: list[Any], count: int, cache: dict[int, Any]
+) -> list[tuple[Any, ...]]:
+    """Return the conjugate rows, checked with the dense route for n <= 4."""
+    rows = []
+    for _ in range(count):
+        v = rng.choice(pool)
+        p = random_pauli(rng, n)
+        o = model.conjugate(n, v[1], p)
+        route = "M"
+        if n <= 4:
+            u = _unitary(cache, v)
+            got = dense.decompose(u @ dense.pauli_matrix(text(n, p)) @ u.conj().T, n)
+            check(got == text(n, o), "conjugate O")
+            route = "OM"
+        rows.append(("conjugate", model.tableau_text(n, v[1]), text(n, p), text(n, o), route))
+    return rows
+
+
+OP_PLAN = (
+    (1, 576, 384, 24),
+    (2, 600, 600, 600),
+    (3, 200, 200, 120),
+    (4, 80, 80, 60),
+    (6, 20, 20, 20),
+    (10, 10, 10, 10),
+    (65, 2, 3, 3),
+    (129, 1, 2, 2),
+)
+
+
 def op_rows(rng: random.Random, valid: list[Any]) -> list[tuple[Any, ...]]:
     """Return the rows of the ops fixture."""
-    rows = []
-    by_n = {}
+    rows: list[tuple[Any, ...]] = []
+    by_n: dict[int, list[Any]] = {}
     for v in valid:
         by_n.setdefault(v[0], []).append(v)
-    unitary = {}
-
-    def u_of(v: Any) -> Any:
-        """Return the cached unitary of a valid tableau row."""
-        key = id(v)
-        if key not in unitary:
-            unitary[key] = dense.circuit_unitary(v[0], v[2])
-        return unitary[key]
-
-    plan = [
-        (1, 576, 384, 24),
-        (2, 600, 600, 600),
-        (3, 200, 200, 120),
-        (4, 80, 80, 60),
-        (6, 20, 20, 20),
-        (10, 10, 10, 10),
-        (65, 2, 3, 3),
-        (129, 1, 2, 2),
-    ]
-    for n, n_comp, n_conj, n_inv in plan:
+    cache: dict[int, Any] = {}
+    for n, n_comp, n_conj, n_inv in OP_PLAN:
         pool = by_n[n]
-        dense_ok = n <= 4
         if n == 1:
             comps = [(a, b) for a in pool for b in pool]
             invs = pool
@@ -470,48 +545,9 @@ def op_rows(rng: random.Random, valid: list[Any]) -> list[tuple[Any, ...]]:
                 for _ in range(n_comp)
             ]
             invs = rng.sample(pool, min(n_inv, len(pool)))
-        for a, b in comps:
-            o = model.compose(n, a[1], b[1])
-            route = "M"
-            if dense_ok:
-                check(
-                    dense.tableau_of_unitary(n, u_of(b) @ u_of(a)) == model.tableau_text(n, o),
-                    "compose O",
-                )
-                route = "OM"
-            rows.append(
-                (
-                    "compose",
-                    model.tableau_text(n, a[1]),
-                    model.tableau_text(n, b[1]),
-                    model.tableau_text(n, o),
-                    route,
-                )
-            )
-        for v in invs:
-            o = model.inverse(n, v[1])
-            route = "M"
-            if dense_ok:
-                check(
-                    dense.tableau_of_unitary(n, u_of(v).conj().T) == model.tableau_text(n, o),
-                    "inverse O",
-                )
-                route = "OM"
-            check(model.compose(n, v[1], o) == model.identity(n), "inverse P")
-            rows.append(
-                ("inverse", model.tableau_text(n, v[1]), "-", model.tableau_text(n, o), route)
-            )
-        for _ in range(n_conj):
-            v = rng.choice(pool)
-            p = random_pauli(rng, n)
-            o = model.conjugate(n, v[1], p)
-            route = "M"
-            if dense_ok:
-                u = u_of(v)
-                got = dense.decompose(u @ dense.pauli_matrix(text(n, p)) @ u.conj().T, n)
-                check(got == text(n, o), "conjugate O")
-                route = "OM"
-            rows.append(("conjugate", model.tableau_text(n, v[1]), text(n, p), text(n, o), route))
+        rows += _compose_rows(n, comps, cache)
+        rows += _inverse_rows(n, invs, cache)
+        rows += _conjugate_rows(rng, n, pool, n_conj, cache)
     a, b = by_n[1][3], by_n[2][5]
     rows.append(("compose", model.tableau_text(1, a[1]), model.tableau_text(2, b[1]), ERROR, "M"))
     rows.append(("conjugate", model.tableau_text(2, b[1]), "+XYZ", ERROR, "M"))
