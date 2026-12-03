@@ -105,7 +105,6 @@ fn expected(file: &str, r: &Row<'_>, f: u32) -> Result<Option<Vec<f64>>> {
         _ => return Err("expected result".into()),
     }; Ok(Some(v))
 }
-#[expect(clippy::too_many_arguments, reason = "stream columns are explicit at the output boundary")]
 fn emit(w: &mut impl Write, kind: &str, f: u32, case: &str, args: &[f64], out: &[f64], status: i32, field: &str) -> Result {
     writeln!(w, "R\t{kind}\t{f}\t{case}\t{}\t{}\t{status}\t{field}", bits(args), bits(out))?; Ok(())
 }
