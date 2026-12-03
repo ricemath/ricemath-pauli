@@ -184,3 +184,26 @@ invalid input: true
 input: n
 reason: the number of qubits must be 1 to MAX_QUBITS
 ```
+
+## cgo package
+
+The optional package `paulicgo` (import path `github.com/ricemath/ricemath-pauli-rust/go/cgo`) calls the Rust code itself through the C library, so a Go user who needs the exact Rust results can have them. It uses the types and error types of `pauli`, and has the same names and signatures for the functions listed in its package comment. The other functions stay in the pure Go package only.
+
+Build the static library first, from the repository root, then build or test with cgo enabled and a C compiler:
+
+```sh
+cargo build --release -p ricemath-pauli-capi
+```
+
+With `CGO_ENABLED=0` only the package comment is built, so `go build ./...` and the cross builds still pass. The tests of `go/cgo` replay `sizes.tsv`, `gates.tsv`, `ops.tsv`, `paulis.tsv` and `tableaux.tsv` through both packages: values must be equal text, and an invalid input must give an error of the same type and input name. A test with 8 goroutines checks that concurrent calls each get their own value or error.
+
+Benchmark results of one run (`go test -run '^$' -bench . -benchtime 1x ./cgo/`, so one iteration each, CPU 11th Gen Intel(R) Core(TM) i7-11850H):
+
+| Benchmark | ns/op |
+|---|---|
+| `BenchmarkApplyGateGo` | 1884 |
+| `BenchmarkApplyGateCgo` | 34150 |
+| `BenchmarkWordsGo` | 1250 |
+| `BenchmarkWordsCgo` | 13593 |
+
+Each cgo call copies its slices to C memory and back, and a single iteration includes first-call set-up, so the figures show the cost order, not a steady rate. Choose the pure Go package `pauli` by default: it is faster for these small calls and needs no C compiler. Choose `paulicgo` only when the results must come from the Rust code itself.
