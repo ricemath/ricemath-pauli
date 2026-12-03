@@ -1,6 +1,7 @@
 //! Native ABI result stream for cross-language fixture replay.
+#![cfg_attr(rustfmt, rustfmt::skip)]
 use core::error::Error;
-use ricemath_pauli::{self as c, Pauli, Phase};
+use ricemath_pauli::{self as c, Pauli};
 use ricemath_pauli_wasm::{FUNCTION_NAMES, Fault, call};
 use std::io::{self, Write};
 type Result<T = ()> = core::result::Result<T, Box<dyn Error>>;
@@ -91,24 +92,23 @@ fn expected(file: &str, r: &Row<'_>, f: u32) -> Result<Option<Vec<f64>>> {
         0..=3 | 7 | 50 => vec![o.parse()?],
         10 | 11 => vec![if o == "true" { 1.0 } else if o == "false" { 0.0 } else { o.parse()? }],
         8 => o.split(',').filter(|s| !s.is_empty() && *s != "-").map(str::parse).collect::<core::result::Result<_, _>>()?,
-        9 | 26 | 31 | 39 | 52 => pauli(o)?,
+        9 | 26 | 31 | 39 | 48 | 49 | 52 => pauli(o)?,
         54 => { let cut = o.find(['I','X','Y','Z']).ok_or("letters")?;
             pauli(&format!("{}{}", o.get(..cut).ok_or("prefix")?, o.get(cut..).ok_or("letters")?.chars().rev().collect::<String>()))? }
         12..=20 | 27 | 28 | 33 | 35..=38 | 42..=45 | 56..=60 => tableau(o)?,
         22 => vec![if r.get("symplectic") == "true" { 1.0 } else { 0.0 }],
         46 => gates(o)?,
         47 => { let g = gates(o)?; core::iter::once(num(g.len()/3)?).chain(g).collect() }
-        48 | 49 => pauli(o)?,
         51 => { let (g, target) = o.split_once('|').ok_or("target")?; let g = gates(g)?;
             [num(g.len()/3)?, target.parse()?].into_iter().chain(g).collect() }
         53 | 55 => o.bytes().map(f64::from).collect(),
         _ => return Err("expected result".into()),
     }; Ok(Some(v))
 }
+#[expect(clippy::too_many_arguments, reason = "stream columns are explicit at the output boundary")]
 fn emit(w: &mut impl Write, kind: &str, f: u32, case: &str, args: &[f64], out: &[f64], status: i32, field: &str) -> Result {
     writeln!(w, "R\t{kind}\t{f}\t{case}\t{}\t{}\t{status}\t{field}", bits(args), bits(out))?; Ok(())
 }
-#[expect(clippy::too_many_arguments, reason = "stream columns are explicit at the output boundary")]
 fn record(w: &mut impl Write, file: &str, r: &Row<'_>, case: &str, counts: &mut [usize; 2]) -> Result {
     let (f, args) = arguments(file, r)?; let want = expected(file, r, f)?;
     let mut out = Vec::new(); let got = call(f, &args, &mut out);
@@ -119,10 +119,10 @@ fn record(w: &mut impl Write, file: &str, r: &Row<'_>, case: &str, counts: &mut 
             let d = e.detail(); let field = d.field.iter().map(|b| b.to_ne_bytes()[0]).take_while(|b| *b != 0).collect();
             (d.code, String::from_utf8(field)?, "fixture") }
         Err(Fault::BadCall(why)) => { if !oversized || want.is_some() { return Err(format!("{case}: BadCall {why}").into()); }
-            counts[1] += 1; (100, String::new(), "oversized-index") }
+            *counts.get_mut(1).ok_or("count")? += 1; (100, String::new(), "oversized-index") }
     };
     emit(w, kind, f, case, &args, &out, status, if field.is_empty() { "-" } else { &field })?;
-    counts[0] += 1; Ok(())
+    *counts.first_mut().ok_or("count")? += 1; Ok(())
 }
 fn native_random(w: &mut impl Write, r: &Row<'_>, case: &str) -> Result {
     let n = r.get("n").parse::<usize>()?;
@@ -146,10 +146,29 @@ fn run() -> Result {
         let names: Vec<_> = lines.next().ok_or("header")?.split('\t').collect();
         for (i, line) in lines.enumerate() {
             let r = Row { names: &names, cells: line.split('\t').collect() }; let case = format!("{file}:{}", i+1);
-            if file == "random_pauli" { native_random(&mut w, &r, &case)?; counts[0] += 1; }
+            if file == "random_pauli" { native_random(&mut w, &r, &case)?; *counts.first_mut().ok_or("count")? += 1; }
             else { record(&mut w, file, &r, &case, &mut counts)?; }
         }
     }
-    writeln!(w, "END {}", counts[0])?; w.flush()?; Ok(())
+    // These calls cover ABI operations with no dedicated fixture function row.
+    for f in [4, 5, 6, 21, 23, 24, 25, 29, 30, 32, 34, 40, 41, 55] {
+        let args = match f {
+            24 => { let mut t = tableau("+XI,+IX,+ZI,+IZ")?; t.extend(gates("CX 0 1")?); t }
+            25 => { let mut t = tableau("+X,+Z")?; t.extend(list("H 0;S 0")?); t }
+            29 | 40 | 41 => vec![2.0, 0.0],
+            30 | 34 => tableau("+Z,+X")?,
+            32 | 55 => pauli("-iXYZ")?,
+            _ => Vec::new(),
+        };
+        let mut out = Vec::new();
+        let status = match call(f, &args, &mut out) {
+            Ok(()) => 0,
+            Err(Fault::BadCall(_)) if [4, 5, 6, 21, 23].contains(&f) => 100,
+            Err(e) => return Err(format!("probe {f}: {e:?}").into()),
+        };
+        emit(&mut w, "probe", f, "coverage", &args, &out, status, "-")?;
+        *counts.first_mut().ok_or("count")? += 1;
+    }
+    writeln!(w, "END {}", counts.first().ok_or("count")?)?; w.flush()?; Ok(())
 }
 fn main() -> Result { run() }
