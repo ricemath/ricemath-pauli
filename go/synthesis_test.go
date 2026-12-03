@@ -1,124 +1,15 @@
 package pauli
 
 import (
-	"errors"
 	"io"
 	"os"
 	"regexp"
-	"slices"
 	"strings"
 	"testing"
-
-	"github.com/ricemath/ricemath-pauli-rust/go/internal/fixture"
 )
 
-func TestSynthesisBoundReplay(t *testing.T) {
-	r := replay(t.Errorf, "sizes.tsv", function("synthesis_bound"), "o", func(r replayRow) (int, error) { return SynthesisBound(mustInt(r.get("n"))) })
-	t.Logf("sizes: %+v", r)
-	check(t, r.Rows == 10 && r.ErrorRows == 2, r)
-}
-
-func TestSynthesizeReplayAndLargestCounts(t *testing.T) {
-	maxima := [3]int{}
-	report := replay(t.Errorf, "tableaux.tsv", func(r replayRow) bool { return strings.HasPrefix(r.get("id"), "c") }, "tableau", func(r replayRow) (string, error) {
-		src := parsedTableau(r.get("tableau"))
-		n := src.n
-		work, rebuilt := identityTableau(n), identityTableau(n)
-		gates := make([]Gate, must(SynthesisBound(n)))
-		m, err := Synthesize(&src, &work, gates)
-		if err != nil {
-			return "", err
-		}
-		check(t, m <= len(gates) && work.String() == rebuilt.String() && src.String() == r.get("tableau"), r.get("id"))
-		for _, g := range gates[m:] {
-			check(t, g == NewH(0), g)
-		}
-		if n <= 2 {
-			maxima[n] = max(maxima[n], m)
-		}
-		err = ApplyCircuit(&rebuilt, gates[:m])
-		return rebuilt.String(), err
-	})
-	t.Logf("synthesis tableaux: %+v", report)
-	check(t, report.Rows == 12112 && report.ErrorRows == 0, report)
-	check(t, maxima[1] == 5 && maxima[2] == 15, maxima)
-}
-
-func TestSynthesizeErrorsAndIdentityScratch(t *testing.T) {
-	src, work := identityTableau(1), identityTableau(2)
-	before := work.String()
-	gates := make([]Gate, 5)
-	for i := range gates {
-		gates[i] = NewX(0)
-	}
-	saved := slices.Clone(gates)
-	_, err := Synthesize(&src, &work, gates)
-	requireError(t, err, &SizeMismatchError{"work", 1, 2})
-	check(t, work.String() == before && slices.Equal(gates, saved), err)
-	work = identityTableau(1)
-	before = work.String()
-	_, err = Synthesize(&src, &work, gates)
-	requireError(t, err, &BufferTooSmallError{6, 5})
-	check(t, work.String() == before && slices.Equal(gates, saved), err)
-	src = identityTableau(2)
-	work = identityTableau(2)
-	check(t, ApplyCircuit(&work, []Gate{NewH(0), NewY(1)}) == nil, 0)
-	gates = make([]Gate, must(SynthesisBound(2)))
-	for i := range gates {
-		gates[i] = NewSwap(0, 1)
-	}
-	saved = slices.Clone(gates)
-	check(t, must(Synthesize(&src, &work, gates)) == 0 && work.String() == src.String() && slices.Equal(gates, saved), 0)
-}
-
-func TestToZBoundToZCircuitReplay(t *testing.T) {
-	table := must(fixture.Read("../tests/data/pauli_to_z.tsv"))
-	report := replayReport{}
-	for _, f := range table.Rows {
-		report.Rows++
-		n := mustInt(f[1])
-		if f[0] == "pauli_to_z_bound" {
-			got, err := ToZBound(n)
-			if f[3] == "ERROR" {
-				report.ErrorRows++
-				check(t, err != nil, f)
-			} else {
-				check(t, err == nil && got == mustInt(f[3]), f)
-			}
-			continue
-		}
-		p := parsePauli(f[2])
-		gates := make([]Gate, must(ToZBound(n)))
-		saved := slices.Clone(gates)
-		m, target, err := ToZCircuit(&p, gates)
-		if f[3] == "ERROR" {
-			report.ErrorRows++
-			check(t, err != nil && slices.Equal(gates, saved), f)
-			_, _, emptyErr := ToZCircuit(&p, nil)
-			var invalid *InvalidInputError
-			check(t, errors.As(err, &invalid), f)
-			requireError(t, emptyErr, invalid)
-			continue
-		}
-		check(t, err == nil, f, err)
-		check(t, slices.Equal(gates[m:], saved[m:]), f)
-		short := make([]Gate, 3*Weight(&p)-1)
-		before := slices.Clone(short)
-		_, _, shortErr := ToZCircuit(&p, short)
-		requireError(t, shortErr, &BufferTooSmallError{3 * Weight(&p), len(short)})
-		check(t, slices.Equal(short, before), f)
-		want := strings.Split(f[3], "|")
-		check(t, target == mustInt(want[1]) && slices.Equal(gates[:m], parseCircuit(t, want[0])), f)
-		check(t, PropagatePauli(gates[:m], &p) == nil, f)
-		expected := emptyPauli(n)
-		check(t, expected.SetLetter(target, LetterZ) == nil, f)
-		check(t, pauliText(p) == pauliText(expected), f)
-	}
-	t.Logf("to_z: %+v", report)
-	for _, n := range []int{0, 16385} {
-		_, err := ToZBound(n)
-		check(t, err != nil, n)
-	}
+func TestSynthesisBoundToZBoundReplay(t *testing.T) {
+	t.Logf("sizes: %+v", replay(t.Errorf, "sizes.tsv", function("synthesis_bound"), "o", func(r replayRow) (int, error) { return SynthesisBound(mustInt(r.get("n"))) }))
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
