@@ -728,6 +728,144 @@ gate2!("Apply sqrt(ZZ) to qubits a and b.", rm_pauli_apply_sqrt_zz, ricemath_pau
 gate2!("Apply sqrt(ZZ) dagger to qubits a and b.", rm_pauli_apply_sqrt_zz_dag, ricemath_pauli::two::apply_sqrt_zz_dag, a, b);
 #[rustfmt::skip]
 sized!("Maximum gate count of a Pauli-to-Z circuit.",rm_pauli_pauli_to_z_bound,ricemath_pauli::synthesis::pauli_to_z_bound,n);
+/// Parse the text of a Pauli string; core function `parse_pauli_sparse`. Writes `out.n` and `out.phase` on success.
+/// # Safety
+/// `s` holds `s_len` readable bytes; `out.x` and `out.z` hold `words_len` exclusive writable words each. `detail` is
+/// null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_parse_pauli_sparse(s: *const c_char, s_len: usize, n: usize, out: *mut RmPauliString, words_len: usize,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { let inputs = &["s", "s_len", "n", "out", "words_len"];
+    finish(if s.is_null() { Err(null("s", "s", inputs)) } else { call(inputs, || { let text = text_in(s, s_len)?;
+    let (x, z) = words_out(read(out, "out")?, words_len)?; let p = ricemath_pauli::text::parse_pauli_sparse(text, n, x, z)?; let (n, v) = (p.n(), p.phase());
+    // SAFETY: A validated writable descriptor remains live; only its n field is written.
+    store(unsafe { &raw mut (*out).n }, n); phase(out, v); Ok(()) }) }, detail) }
+/// Parse the text of a Pauli string; core function `parse_pauli_reversed`. Writes `out.n` and `out.phase` on success.
+/// # Safety
+/// `s` holds `s_len` readable bytes; `out.x` and `out.z` hold `words_len` exclusive writable words each. `detail` is
+/// null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_parse_pauli_reversed(s: *const c_char, s_len: usize, out: *mut RmPauliString, words_len: usize,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { let inputs = &["s", "s_len", "out", "words_len"];
+    finish(if s.is_null() { Err(null("s", "s", inputs)) } else { call(inputs, || { let text = text_in(s, s_len)?;
+    let (x, z) = words_out(read(out, "out")?, words_len)?; let p = ricemath_pauli::text::parse_pauli_reversed(text, x, z)?; let (n, v) = (p.n(), p.phase());
+    // SAFETY: A validated writable descriptor remains live; only its n field is written.
+    store(unsafe { &raw mut (*out).n }, n); phase(out, v); Ok(()) }) }, detail) }
+/// Write the text of a Pauli string and a 0 byte; core function `write_pauli_sparse`. `*len` is the length without the 0 byte.
+/// # Safety
+/// `p` must satisfy the crate storage contract; `buf` holds `buf_len` writable bytes; `len` holds one usize. `detail`
+/// is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_write_pauli_sparse(p: *const RmPauliString, buf: *mut c_char, buf_len: usize, len: *mut usize,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { let inputs = &["p", "buf", "buf_len", "len"]; let mut bad = false;
+    let r = if buf.is_null() { Err(null("buf", "buf", inputs)) } else if len.is_null() { Err(null("len", "len", inputs)) }
+    else { call(inputs, || { let p = pauli_in(p, "p")?;
+    bad = !text_out(buf, buf_len, len, |mut w| ricemath_pauli::text::write_pauli_sparse(&p, &mut w))?; Ok(()) }) }; finish(text_result(bad, r), detail) }
+/// Write the text of a Pauli string and a 0 byte; core function `write_pauli_reversed`. `*len` is the length without the 0 byte.
+/// # Safety
+/// `p` must satisfy the crate storage contract; `buf` holds `buf_len` writable bytes; `len` holds one usize. `detail`
+/// is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_write_pauli_reversed(p: *const RmPauliString, buf: *mut c_char, buf_len: usize, len: *mut usize,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { let inputs = &["p", "buf", "buf_len", "len"]; let mut bad = false;
+    let r = if buf.is_null() { Err(null("buf", "buf", inputs)) } else if len.is_null() { Err(null("len", "len", inputs)) }
+    else { call(inputs, || { let p = pauli_in(p, "p")?;
+    bad = !text_out(buf, buf_len, len, |mut w| ricemath_pauli::text::write_pauli_reversed(&p, &mut w))?; Ok(()) }) }; finish(text_result(bad, r), detail) }
+#[rustfmt::skip]
+fn gate_list<'a>(gates: *const RmPauliGate, len: usize, n: usize) -> Result<&'a [RmPauliGate], Error> {
+    if gates.is_null() { return Err(invalid("gates", "null pointer")); }
+    // SAFETY: The caller supplies len readable descriptors, including a nonnull pointer for an empty slice.
+    let list = unsafe { core::slice::from_raw_parts(gates, len) };
+    for g in list { gate_of(g, "gates")?.check(n)?; } Ok(list) }
+#[rustfmt::skip]
+fn packed_gates<'a>(gates: *mut RmPauliGate, len: usize) -> &'a mut [Gate] {
+    let core = gates.cast::<Gate>(); for i in 0..len { store(core.wrapping_add(i), Gate::H(0)); }
+    // SAFETY: Caller supplies exclusive descriptor storage; initialized core gates fit by the const assertion.
+    unsafe { core::slice::from_raw_parts_mut(core, len) } }
+#[rustfmt::skip]
+fn unpack_gates(gates: *mut RmPauliGate, len: usize) -> Result<(), Error> {
+    for i in (0..len).rev() { let g = read(gates.cast::<Gate>().wrapping_add(i), "gates")?;
+    store(gates.wrapping_add(i), export_gate(g)?); } Ok(()) }
+/// Write the inverse circuit in time order, with exactly one output slot per input.
+/// # Safety
+/// Input descriptors are readable; out holds out_len exclusive descriptors disjoint from inputs.
+/// detail is null or points to one exclusive writable detail struct.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_invert_circuit(n: usize, gates: *const RmPauliGate, gates_len: usize,
+    out: *mut RmPauliGate, out_len: usize, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["n", "gates", "gates_len", "out", "out_len"], || {
+    if out.is_null() { return Err(invalid("out", "null pointer")); }
+    let list = gate_list(gates, gates_len, n)?;
+    if out_len != gates_len { return Err(Error::SizeMismatch { name: "out", expected: gates_len, found: out_len }); }
+    for (i, g) in list.iter().rev().enumerate() { let mut inverse = [Gate::H(0)];
+    ricemath_pauli::circuit::invert_circuit(n, &[gate_of(g, "gates")?], &mut inverse)?;
+    store(out.wrapping_add(i), export_gate(inverse[0])?); } Ok(()) }), detail) }
+/// Cancel inverse pairs and write the retained prefix length.
+/// # Safety
+/// gates holds gates_len exclusive descriptors; count holds one exclusive usize.
+/// detail is null or points to one exclusive writable detail struct.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_cancel_inverse_pairs(n: usize, gates: *mut RmPauliGate, gates_len: usize,
+    count: *mut usize, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["n", "gates", "gates_len", "count"], || {
+    if count.is_null() { return Err(invalid("count", "null pointer")); }
+    gate_list(gates, gates_len, n)?;
+    let core = gates.cast::<Gate>();
+    for i in 0..gates_len { let g = gate_of(&read(gates.wrapping_add(i), "gates")?, "gates")?; store(core.wrapping_add(i), g); }
+    // SAFETY: All slots hold valid Gate values; forward packing never overwrites an unread descriptor.
+    let list = unsafe { core::slice::from_raw_parts_mut(core, gates_len) };
+    let kept = ricemath_pauli::circuit::cancel_inverse_pairs(n, list)?;
+    unpack_gates(gates, kept)?; store(count, kept); Ok(()) }), detail) }
+/// Conjugate a Pauli string forward through a circuit.
+/// # Safety
+/// gates holds gates_len readable descriptors; p has exclusive writable words disjoint from gates.
+/// detail is null or points to one exclusive writable detail struct.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_propagate_pauli(gates: *const RmPauliGate, gates_len: usize,
+    p: *mut RmPauliString, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["gates", "gates_len", "p"], || {
+    let mut value = pauli_in(p, "p")?; let list = gate_list(gates, gates_len, value.n())?;
+    let _ = &mut value;
+    let d = descriptor(p, "p")?; let (x, z) = words_out(d, ricemath_pauli::words(d.n))?;
+    let mut value = Pauli::new(d.n, Phase::from_exponent(d.phase), x, z)?;
+    for g in list.iter() { ricemath_pauli::circuit::propagate_pauli(&[gate_of(g, "gates")?], &mut value)?; }
+    let v = value.phase(); phase(p, v); Ok(()) }), detail) }
+/// Conjugate a Pauli string backward through a circuit.
+/// # Safety
+/// gates holds gates_len readable descriptors; p has exclusive writable words disjoint from gates.
+/// detail is null or points to one exclusive writable detail struct.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_propagate_pauli_back(gates: *const RmPauliGate, gates_len: usize,
+    p: *mut RmPauliString, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["gates", "gates_len", "p"], || {
+    let mut value = pauli_in(p, "p")?; let list = gate_list(gates, gates_len, value.n())?;
+    let _ = &mut value;
+    let d = descriptor(p, "p")?; let (x, z) = words_out(d, ricemath_pauli::words(d.n))?;
+    let mut value = Pauli::new(d.n, Phase::from_exponent(d.phase), x, z)?;
+    for g in list.iter().rev() { ricemath_pauli::circuit::propagate_pauli_back(&[gate_of(g, "gates")?], &mut value)?; }
+    let v = value.phase(); phase(p, v); Ok(()) }), detail) }
+/// Build a Pauli-to-Z circuit and return its length and target qubit.
+/// # Safety
+/// p holds readable words; gates holds gates_len exclusive descriptors disjoint from p.
+/// count and target each hold an exclusive usize; detail is null or one exclusive writable struct.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_pauli_to_z_circuit(p: *const RmPauliString, gates: *mut RmPauliGate,
+    gates_len: usize, count: *mut usize, target: *mut usize, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["p", "gates", "gates_len", "count", "target"], || {
+    if gates.is_null() { return Err(invalid("gates", "null pointer")); }
+    if count.is_null() { return Err(invalid("count", "null pointer")); }
+    if target.is_null() { return Err(invalid("target", "null pointer")); }
+    let pin = pauli_in(p, "p")?;
+    let (m, q) = ricemath_pauli::synthesis::pauli_to_z_circuit(&pin, packed_gates(gates, gates_len))?;
+    unpack_gates(gates, m)?; store(count, m); store(target, q); Ok(()) }), detail) }
 #[rustfmt::skip]
 #[cfg(all(test, feature = "std"))]
 mod tests {

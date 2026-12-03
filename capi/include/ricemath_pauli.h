@@ -119,6 +119,15 @@ int32_t rm_pauli_apply_sqrt_yy_dag(rm_pauli_tableau *t, size_t a, size_t b, rm_p
 int32_t rm_pauli_apply_sqrt_zz(rm_pauli_tableau *t, size_t a, size_t b, rm_pauli_error_detail *detail);
 int32_t rm_pauli_apply_sqrt_zz_dag(rm_pauli_tableau *t, size_t a, size_t b, rm_pauli_error_detail *detail);
 int32_t rm_pauli_pauli_to_z_bound(size_t n, size_t *out, rm_pauli_error_detail *detail);
+int32_t rm_pauli_parse_pauli_sparse(const char *s, size_t s_len, size_t n, rm_pauli_string *out, size_t words_len, rm_pauli_error_detail *detail);
+int32_t rm_pauli_parse_pauli_reversed(const char *s, size_t s_len, rm_pauli_string *out, size_t words_len, rm_pauli_error_detail *detail);
+int32_t rm_pauli_write_pauli_sparse(const rm_pauli_string *p, char *buf, size_t buf_len, size_t *len, rm_pauli_error_detail *detail);
+int32_t rm_pauli_write_pauli_reversed(const rm_pauli_string *p, char *buf, size_t buf_len, size_t *len, rm_pauli_error_detail *detail);
+int32_t rm_pauli_invert_circuit(size_t n, const rm_pauli_gate *gates, size_t gates_len, rm_pauli_gate *out, size_t out_len, rm_pauli_error_detail *detail);
+int32_t rm_pauli_cancel_inverse_pairs(size_t n, rm_pauli_gate *gates, size_t gates_len, size_t *count, rm_pauli_error_detail *detail);
+int32_t rm_pauli_propagate_pauli(const rm_pauli_gate *gates, size_t gates_len, rm_pauli_string *p, rm_pauli_error_detail *detail);
+int32_t rm_pauli_propagate_pauli_back(const rm_pauli_gate *gates, size_t gates_len, rm_pauli_string *p, rm_pauli_error_detail *detail);
+int32_t rm_pauli_pauli_to_z_circuit(const rm_pauli_string *p, rm_pauli_gate *gates, size_t gates_len, size_t *count, size_t *target, rm_pauli_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
