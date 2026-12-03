@@ -372,7 +372,7 @@ def rel(root: Path, path: Path) -> str:
 
 
 def check_workspace(root: Path, faults: list[str]) -> None:
-    """R1: workspace lint tables, ``[lints] workspace = true``, and ``forbid(unsafe_code)`` except in capi/Cargo.toml."""
+    """R1: workspace lints; forbid unsafe except for the member capi/Cargo.toml."""
     cargo_files = [path for path in iter_files(root, None) if path.name == "Cargo.toml"]
     workspaces = []
     for path in cargo_files:
