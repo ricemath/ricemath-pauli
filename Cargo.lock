@@ -12,3 +12,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-pauli",
 ]
+
+[[package]]
+name = "ricemath-pauli-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-pauli",
+ "ricemath-pauli-capi",
+]
