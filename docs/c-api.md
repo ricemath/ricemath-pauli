@@ -101,3 +101,7 @@ The example is `capi/examples/example.c`. The gate builds it with the static and
 the output with the block below.
 
 <!-- expected output of capi/examples/example.c -->
+
+```text
+placeholder
+```
