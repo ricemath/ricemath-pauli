@@ -9,15 +9,15 @@ extern "C" {
 /* Code: 0 success; otherwise kind + 256 * (position + 1) for the named argument,
  * or kind alone. Kinds: 1 invalid_input, 2 size_mismatch, 3 not_symplectic,
  * 4 parse, 5 buffer_too_small, 6 null_pointer, 7 panic, 8 unknown_error.
- * rm_pauli_error_kind extracts the kind; rm_pauli_error_kind_name names it.
- * Storage: use rm_pauli_words(n), rm_pauli_tableau_bits_len(n), and
+ * rm_pauli_error_kind extracts the kind; rm_pauli_error_kind_name names it. Storage:
+ * use rm_pauli_words(n), rm_pauli_tableau_bits_len(n), and
  * rm_pauli_tableau_signs_len(n). Qubit q is bit q % 64 of word q / 64.
  * Scalar outputs are written only on code 0. Output words and the gate buffer
  * are storage and may change on error. Output storage must not overlap inputs.
  * Text: write functions append a 0 byte; buffers need n + 3 bytes for a string
  * and 2 n (n + 2) bytes for a tableau, including the 0 byte.
- * Callback: rm_pauli_rng must not unwind. Threading: no state between calls.
- * Returned strings are static. A null detail is allowed; otherwise it points
+ * Callback: rm_pauli_rng must not unwind. No state; returned strings are static.
+ * A null detail is allowed; otherwise it points
  * to exclusive, aligned storage for one rm_pauli_error_detail struct.
  */
 #define RM_PAULI_OK 0
