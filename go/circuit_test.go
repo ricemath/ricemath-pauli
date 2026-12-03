@@ -169,3 +169,38 @@ func TestPropagatePauliPropagatePauliBackReplay(t *testing.T) {
 	}
 	t.Logf("propagate: %+v", report)
 }
+
+func TestPropagatePauliTableauEquivalenceAndRoundtrip(t *testing.T) {
+	table := readFixture(t, "tableaux.tsv")
+	count := 0
+	for _, f := range table.Rows {
+		r := replayRow{table, f}
+		if !strings.HasPrefix(r.get("id"), "c") {
+			continue
+		}
+		count++
+		if (count-1)%97 != 0 {
+			continue
+		}
+		n := mustInt(r.get("n"))
+		gates := parseCircuit(t, r.get("circuit"))
+		tab := identityTableau(n)
+		check(t, ApplyCircuit(&tab, gates) == nil, r.get("id"))
+		for _, phase := range []Phase{PhaseOne, PhaseI, PhaseMinusOne, PhaseMinusI} {
+			p := emptyPauli(n)
+			for q := 0; q < n; q++ {
+				check(t, p.SetLetter(q, []Letter{LetterX, LetterY, LetterZ, LetterI}[q%4]) == nil, q)
+			}
+			p.SetPhase(phase)
+			before := pauliText(p)
+			want := emptyPauli(n)
+			check(t, Conjugate(&tab, &p, &want) == nil, n)
+			weight := Weight(&p)
+			check(t, PropagatePauli(gates, &p) == nil && pauliText(p) == pauliText(want), r.get("id"), phase)
+			check(t, PropagatePauliBack(gates, &p) == nil && pauliText(p) == before, r.get("id"), phase)
+			if n > 1 {
+				check(t, PropagatePauli([]Gate{NewSwap(0, n-1)}, &p) == nil && Weight(&p) == weight, n)
+			}
+		}
+	}
+}
