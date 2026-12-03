@@ -2,3 +2,5 @@ Inspect the merged C ABI implementation against the work packet and repository r
 Complete missing boundary checks and tests within the authorized file set.
 Run the focused C ABI tests, lint checks, and tools/gate.sh; record remaining limitations.
 Merged checkout already contains the C ABI and six unit tests; focused tests started, firmware target is not installed.
+Focused C ABI tests passed (6/6). Gate stopped because the inherited S603 noqa conflicts with the repository lint checker; apply the latest owner decision to restore the Ruff baseline entry.
+Removed only the superseded S603 noqa and restored its Ruff baseline entry. Lint standard and its mutation self-test now pass; full gate restarted.
