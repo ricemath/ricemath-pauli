@@ -12,3 +12,5 @@ Gate hit an environment restriction: Staticcheck cannot write its default cache 
 Gate rerun continues with a writable project cache; no additional implementation changes.
 Writable-cache rerun passed Staticcheck and golangci-lint (0 issues); Go race tests, benchmarks, and cross-builds are the remaining gate steps.
 Continued waiting for the final Go gate checks; the writable cache resolves the earlier environment failure.
+Go race tests and benchmarks passed. Gate is completing cross-builds; capi-only unsafe checker exemption and AGENTS.md boundary exception remain intact.
+Completed: focused C ABI tests 6/6, lint checker and self-test passed; full gate exited 0 with last line GATE GREEN using XDG_CACHE_HOME under target/. Firmware staticlib check skipped because thumbv7em-none-eabihf is not installed. Final changes restore the owner-approved S603 baseline and remove the superseded noqa; no C ABI source changes were needed.
