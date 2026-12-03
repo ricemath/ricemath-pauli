@@ -10,3 +10,4 @@ Tests replay sizes, gates, ops, paulis fixtures for cgo vs pure Go; 8-goroutine 
 - 2026-12-03T14:01:49Z launcher: no commit for 60 s; 601 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-377ddbfe3abb4d7ba6b1eeabacf0fccd.md, go/cgo/doc.go, go/cgo/paulicgo.go, go/cgo/paulicgo_test.go.
 - 2026-12-03T14:02:49Z launcher: no commit for 60 s; 661 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-377ddbfe3abb4d7ba6b1eeabacf0fccd.md, go/cgo/doc.go, go/cgo/paulicgo.go, go/cgo/paulicgo_test.go.
 - 2026-12-03T14:03:50Z launcher: no commit for 60 s; 722 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-377ddbfe3abb4d7ba6b1eeabacf0fccd.md, go/cgo/doc.go, go/cgo/paulicgo.go, go/cgo/paulicgo_test.go.
+- 2026-12-03T14:04:50Z launcher: no commit for 60 s; 782 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-377ddbfe3abb4d7ba6b1eeabacf0fccd.md, go/cgo/doc.go, go/cgo/paulicgo.go, go/cgo/paulicgo_test.go.
