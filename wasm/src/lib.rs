@@ -3,7 +3,7 @@
 //! A Pauli string is `n, phase, x words, z words`; a tableau is `n, bit words, sign words`.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
-use ricemath_pauli::{Error, Pauli, Phase, Tableau};
+use ricemath_pauli::{self as c, Error, Pauli, Phase, Tableau};
 use ricemath_pauli_capi::{Fault as CoreFault, RmPauliErrorDetail, fault_of};
 
 /// Status of a call that the module refuses before it reaches the core.
@@ -11,17 +11,62 @@ pub const RM_PAULI_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
 /// Names of the functions; the index is the function number.
 pub const FUNCTION_NAMES: [&CStr; 56] = [
-    c"words", c"tableau_bits_len", c"tableau_signs_len", c"synthesis_bound", c"identity", c"letter",
-    c"set_letter", c"weight", c"support", c"product", c"symplectic_inner_product", c"commutes",
-    c"apply_h", c"apply_s", c"apply_s_dag", c"apply_x", c"apply_y", c"apply_z", c"apply_cx",
-    c"apply_cz", c"apply_swap", c"tableau_identity", c"is_symplectic", c"tableau_row", c"apply_gate",
-    c"apply_circuit", c"conjugate", c"compose", c"inverse", c"random_clifford", c"synthesize",
-    c"parse_pauli", c"write_pauli", c"parse_tableau", c"write_tableau", c"apply_sqrt_x",
-    c"apply_sqrt_x_dag", c"apply_sqrt_y", c"apply_sqrt_y_dag", c"conjugate_inverse", c"random_pauli",
-    c"random_pauli_nonidentity", c"apply_cy", c"apply_iswap", c"apply_iswap_dag", c"apply_sqrt_xx",
-    c"invert_circuit", c"cancel_inverse_pairs", c"propagate_pauli", c"propagate_pauli_back",
-    c"pauli_to_z_bound", c"pauli_to_z_circuit", c"parse_pauli_sparse", c"write_pauli_sparse",
-    c"parse_pauli_reversed", c"write_pauli_reversed",
+    c"words",
+    c"tableau_bits_len",
+    c"tableau_signs_len",
+    c"synthesis_bound",
+    c"identity",
+    c"letter",
+    c"set_letter",
+    c"weight",
+    c"support",
+    c"product",
+    c"symplectic_inner_product",
+    c"commutes",
+    c"apply_h",
+    c"apply_s",
+    c"apply_s_dag",
+    c"apply_x",
+    c"apply_y",
+    c"apply_z",
+    c"apply_cx",
+    c"apply_cz",
+    c"apply_swap",
+    c"tableau_identity",
+    c"is_symplectic",
+    c"tableau_row",
+    c"apply_gate",
+    c"apply_circuit",
+    c"conjugate",
+    c"compose",
+    c"inverse",
+    c"random_clifford",
+    c"synthesize",
+    c"parse_pauli",
+    c"write_pauli",
+    c"parse_tableau",
+    c"write_tableau",
+    c"apply_sqrt_x",
+    c"apply_sqrt_x_dag",
+    c"apply_sqrt_y",
+    c"apply_sqrt_y_dag",
+    c"conjugate_inverse",
+    c"random_pauli",
+    c"random_pauli_nonidentity",
+    c"apply_cy",
+    c"apply_iswap",
+    c"apply_iswap_dag",
+    c"apply_sqrt_xx",
+    c"invert_circuit",
+    c"cancel_inverse_pairs",
+    c"propagate_pauli",
+    c"propagate_pauli_back",
+    c"pauli_to_z_bound",
+    c"pauli_to_z_circuit",
+    c"parse_pauli_sparse",
+    c"write_pauli_sparse",
+    c"parse_pauli_reversed",
+    c"write_pauli_reversed",
 ];
 
 /// Why a call failed.
@@ -34,19 +79,30 @@ pub enum Fault {
 }
 
 const BAD_COUNT: Fault = Fault::BadCall("wrong number of values");
-const BAD_FUNCTION: Fault = Fault::BadCall("unknown function number");
 
-#[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "the value is a whole number in range")]
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "the value is a whole number in range"
+)]
 fn count_of(v: f64) -> Result<usize, Fault> {
     if (0.0..=16_777_216.0).contains(&v) && v.fract() <= 0.0 {
         Ok(v as usize)
     } else {
-        Err(Fault::BadCall("value is not a whole count"))
+        Err(BAD_COUNT)
     }
 }
 
 fn float(v: usize) -> f64 {
     f64::from(u32::try_from(v).unwrap_or(u32::MAX))
+}
+
+fn flag(v: bool) -> f64 {
+    f64::from(u8::from(v))
+}
+
+fn core(names: &'static [&'static str]) -> impl Fn(Error) -> Fault + Copy {
+    move |e| Fault::Core(fault_of(&e, names))
 }
 
 struct Reader<'a> {
@@ -56,66 +112,77 @@ struct Reader<'a> {
 }
 
 impl Reader<'_> {
-    fn core(&self, e: &Error) -> Fault {
-        Fault::Core(fault_of(e, self.names))
-    }
     fn num(&mut self) -> Result<usize, Fault> {
         let v = *self.list.get(self.at).ok_or(BAD_COUNT)?;
         self.at += 1;
         count_of(v)
     }
-    fn words(&mut self, len: usize) -> Result<Vec<u64>, Fault> {
-        let end = self.at.checked_add(len).filter(|e| *e <= self.list.len()).ok_or(BAD_COUNT)?;
+    fn take(&mut self, len: usize) -> Result<&[f64], Fault> {
+        let end = self
+            .at
+            .checked_add(len)
+            .filter(|e| *e <= self.list.len())
+            .ok_or(BAD_COUNT)?;
         let part = self.list.get(self.at..end).unwrap_or_default();
         self.at = end;
-        Ok(part.iter().map(|v| v.to_bits()).collect())
+        Ok(part)
+    }
+    fn words(&mut self, len: usize) -> Result<Vec<u64>, Fault> {
+        Ok(self.take(len)?.iter().map(|v| v.to_bits()).collect())
     }
     fn rest(&mut self) -> Result<Vec<u64>, Fault> {
         self.words(self.list.len() - self.at)
     }
     fn text(&mut self) -> Result<String, Fault> {
         let len = self.num()?;
-        let end = self.at.checked_add(len).filter(|e| *e <= self.list.len()).ok_or(BAD_COUNT)?;
-        let part = self.list.get(self.at..end).unwrap_or_default();
-        self.at = end;
-        let bytes = part.iter().map(|v| count_of(*v).and_then(|b| u8::try_from(b).map_err(|_| BAD_COUNT)));
-        String::from_utf8(bytes.collect::<Result<Vec<u8>, Fault>>()?).map_err(|_| Fault::BadCall("text is not UTF-8"))
+        let bytes = self
+            .take(len)?
+            .iter()
+            .map(|v| count_of(*v).and_then(|b| u8::try_from(b).map_err(|_| BAD_COUNT)));
+        String::from_utf8(bytes.collect::<Result<Vec<u8>, Fault>>()?)
+            .map_err(|_| Fault::BadCall("text is not UTF-8"))
     }
     fn pauli(&mut self) -> Result<Pauli<Vec<u64>>, Fault> {
         let (n, phase) = (self.num()?, self.num()?);
-        if phase > 3 {
-            return Err(Fault::BadCall("phase above 3"));
-        }
-        let w = ricemath_pauli::words(n);
+        let phase = u32::try_from(phase)
+            .ok()
+            .filter(|p| *p < 4)
+            .ok_or(Fault::BadCall("phase above 3"))?;
+        let w = c::words(n);
         let (x, z) = (self.words(w)?, self.words(w)?);
-        Pauli::new(n, Phase::from_exponent(u32::try_from(phase).unwrap_or(0)), x, z).map_err(|e| self.core(&e))
-    }
-    fn sizes(&self, n: usize) -> Result<(usize, usize), Fault> {
-        let bits = ricemath_pauli::tableau_bits_len(n).map_err(|e| self.core(&e))?;
-        Ok((bits, ricemath_pauli::tableau_signs_len(n).map_err(|e| self.core(&e))?))
+        Pauli::new(n, Phase::from_exponent(phase), x, z).map_err(core(self.names))
     }
     fn tableau(&mut self) -> Result<Tableau<Vec<u64>>, Fault> {
         let n = self.num()?;
         let (bl, sl) = self.sizes(n)?;
         let (bits, signs) = (self.words(bl)?, self.words(sl)?);
-        Tableau::new(n, bits, signs).map_err(|e| self.core(&e))
+        Tableau::new(n, bits, signs).map_err(core(self.names))
+    }
+    fn sizes(&self, n: usize) -> Result<(usize, usize), Fault> {
+        let m = core(self.names);
+        Ok((
+            c::tableau_bits_len(n).map_err(m)?,
+            c::tableau_signs_len(n).map_err(m)?,
+        ))
     }
     fn done(&self) -> Result<(), Fault> {
-        if self.at == self.list.len() { Ok(()) } else { Err(BAD_COUNT) }
+        if self.at == self.list.len() {
+            Ok(())
+        } else {
+            Err(BAD_COUNT)
+        }
     }
     fn blank_pauli(&self, n: usize) -> Result<Pauli<Vec<u64>>, Fault> {
-        let w = ricemath_pauli::words(n);
-        Pauli::identity(n, vec![0; w], vec![0; w]).map_err(|e| self.core(&e))
+        Pauli::identity(n, vec![0; c::words(n)], vec![0; c::words(n)]).map_err(core(self.names))
     }
     fn blank_tableau(&self, n: usize) -> Result<Tableau<Vec<u64>>, Fault> {
         let (bl, sl) = self.sizes(n)?;
-        Tableau::identity(n, vec![0; bl], vec![0; sl]).map_err(|e| self.core(&e))
+        Tableau::identity(n, vec![0; bl], vec![0; sl]).map_err(core(self.names))
     }
 }
 
 fn put_pauli<S: AsRef<[u64]>>(out: &mut Vec<f64>, p: &Pauli<S>) {
-    out.push(float(p.n()));
-    out.push(f64::from(p.phase().exponent()));
+    out.extend([float(p.n()), f64::from(p.phase().exponent())]);
     out.extend(p.x().iter().chain(p.z()).map(|w| f64::from_bits(*w)));
 }
 
@@ -168,146 +235,137 @@ fn names_of(function: u32) -> Result<&'static [&'static str], Fault> {
         33 => &["s", "bits", "signs"],
         34 => &["t", "w"],
         39 => &["t", "p", "out", "work"],
-        _ => return Err(BAD_FUNCTION),
+        _ => return Err(Fault::BadCall("unknown function number")),
     })
 }
 
-fn pauli_calls(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
-    if function == 0 {
-        let n = r.num()?;
-        r.done()?;
-        out.push(float(ricemath_pauli::words(n)));
-    } else if function == 7 || function == 8 {
-        let p = r.pauli()?;
-        r.done()?;
-        if function == 7 {
-            out.push(float(ricemath_pauli::weight(&p)));
-        } else {
-            out.extend(ricemath_pauli::support(&p).map(float));
-        }
-    } else {
-        let (a, b) = (r.pauli()?, r.pauli()?);
-        r.done()?;
-        let core = |e: Error| r.core(&e);
-        match function {
-            9 => {
-                let mut o = r.blank_pauli(a.n())?;
-                ricemath_pauli::product(&a, &b, &mut o).map_err(core)?;
-                put_pauli(out, &o);
-            }
-            10 => out.push(f64::from(ricemath_pauli::symplectic_inner_product(&a, &b).map_err(core)?)),
-            _ => out.push(f64::from(u8::from(ricemath_pauli::commutes(&a, &b).map_err(core)?))),
-        }
-    }
-    Ok(())
-}
+type Gate = fn(&mut Tableau<Vec<u64>>, usize) -> Result<(), Error>;
+const GATES: [(u32, Gate); 10] = [
+    (12, c::apply_h),
+    (13, c::apply_s),
+    (14, c::apply_s_dag),
+    (15, c::apply_x),
+    (16, c::apply_y),
+    (17, c::apply_z),
+    (35, c::apply_sqrt_x),
+    (36, c::apply_sqrt_x_dag),
+    (37, c::apply_sqrt_y),
+    (38, c::apply_sqrt_y_dag),
+];
 
-fn gate_call(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
-    use ricemath_pauli as c;
-    let mut t = r.tableau()?;
-    let q = r.num()?;
-    r.done()?;
-    let apply: fn(&mut Tableau<Vec<u64>>, usize) -> Result<(), Error> = match function {
-        12 => c::apply_h,
-        13 => c::apply_s,
-        14 => c::apply_s_dag,
-        15 => c::apply_x,
-        16 => c::apply_y,
-        17 => c::apply_z,
-        35 => c::apply_sqrt_x,
-        36 => c::apply_sqrt_x_dag,
-        37 => c::apply_sqrt_y,
-        _ => c::apply_sqrt_y_dag,
-    };
-    apply(&mut t, q).map_err(|e| r.core(&e))?;
-    put_tableau(out, &t);
-    Ok(())
-}
-
-fn tableau_calls(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
-    if function == 22 {
-        let n = r.num()?;
-        let bits = r.rest()?;
-        let ok = ricemath_pauli::is_symplectic(n, &bits).map_err(|e| r.core(&e))?;
-        out.push(f64::from(u8::from(ok)));
-        return Ok(());
-    }
-    let first = r.tableau()?;
-    match function {
-        26 | 39 => {
+fn run(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    let m = core(r.names);
+    match f {
+        0..=2 => {
+            let n = r.num()?;
+            r.done()?;
+            out.push(float(match f {
+                0 => c::words(n),
+                1 => c::tableau_bits_len(n).map_err(m)?,
+                _ => c::tableau_signs_len(n).map_err(m)?,
+            }));
+        }
+        7 | 8 => {
             let p = r.pauli()?;
             r.done()?;
-            let mut o = r.blank_pauli(p.n())?;
-            if function == 26 {
-                ricemath_pauli::conjugate(&first, &p, &mut o).map_err(|e| r.core(&e))?;
+            if f == 7 {
+                out.push(float(c::weight(&p)))
             } else {
-                let mut work = vec![0; 2 * ricemath_pauli::words(first.n())];
-                ricemath_pauli::conjugate_inverse(&first, &p, &mut o, &mut work).map_err(|e| r.core(&e))?;
+                out.extend(c::support(&p).map(float))
             }
-            put_pauli(out, &o);
         }
-        27 => {
-            let second = r.tableau()?;
+        9..=11 => {
+            let (a, b) = (r.pauli()?, r.pauli()?);
             r.done()?;
-            let mut o = r.blank_tableau(first.n())?;
-            ricemath_pauli::compose(&first, &second, &mut o).map_err(|e| r.core(&e))?;
-            put_tableau(out, &o);
+            match f {
+                9 => {
+                    let mut o = r.blank_pauli(a.n())?;
+                    c::product(&a, &b, &mut o).map_err(m)?;
+                    put_pauli(out, &o);
+                }
+                10 => out.push(f64::from(c::symplectic_inner_product(&a, &b).map_err(m)?)),
+                _ => out.push(flag(c::commutes(&a, &b).map_err(m)?)),
+            }
+        }
+        12..=17 | 35..=38 => {
+            let (mut t, q) = (r.tableau()?, r.num()?);
+            r.done()?;
+            let apply = GATES
+                .iter()
+                .find(|g| g.0 == f)
+                .map_or(c::apply_h as Gate, |g| g.1);
+            apply(&mut t, q).map_err(m)?;
+            put_tableau(out, &t);
+        }
+        22 => {
+            let n = r.num()?;
+            let bits = r.rest()?;
+            out.push(flag(c::is_symplectic(n, &bits).map_err(m)?));
+        }
+        26..=28 | 39 => {
+            let first = r.tableau()?;
+            if f == 26 || f == 39 {
+                let p = r.pauli()?;
+                r.done()?;
+                let mut o = r.blank_pauli(p.n())?;
+                if f == 26 {
+                    c::conjugate(&first, &p, &mut o).map_err(m)?;
+                } else {
+                    c::conjugate_inverse(&first, &p, &mut o, &mut vec![0; 2 * c::words(first.n())])
+                        .map_err(m)?;
+                }
+                put_pauli(out, &o);
+            } else {
+                let second = if f == 27 { Some(r.tableau()?) } else { None };
+                r.done()?;
+                let mut o = r.blank_tableau(first.n())?;
+                match second {
+                    Some(s) => c::compose(&first, &s, &mut o),
+                    None => c::inverse(&first, &mut o),
+                }
+                .map_err(m)?;
+                put_tableau(out, &o);
+            }
+        }
+        29 => {
+            let (n, slot) = (r.num()?, r.num()?);
+            r.done()?;
+            let mut t = r.blank_tableau(n)?;
+            c::random_clifford(&mut t, &mut rng(slot)).map_err(m)?;
+            put_tableau(out, &t);
+        }
+        40 | 41 => {
+            let (n, slot) = (r.num()?, r.num()?);
+            r.done()?;
+            let mut p = r.blank_pauli(n)?;
+            let draw = if f == 40 {
+                c::random_pauli::<_, _>
+            } else {
+                c::random_pauli_nonidentity::<_, _>
+            };
+            draw(&mut p, &mut rng(slot)).map_err(m)?;
+            put_pauli(out, &p);
+        }
+        33 => {
+            let s = r.text()?;
+            let (bl, sl) = (r.num()?, r.num()?);
+            r.done()?;
+            if bl > 1 << 22 || sl > 1 << 22 {
+                return Err(Fault::BadCall("storage above the limit"));
+            }
+            let (mut bits, mut signs) = (vec![0; bl], vec![0; sl]);
+            put_tableau(
+                out,
+                &c::parse_tableau(&s, &mut bits, &mut signs).map_err(m)?,
+            );
         }
         _ => {
+            let t = r.tableau()?;
             r.done()?;
-            let mut o = r.blank_tableau(first.n())?;
-            ricemath_pauli::inverse(&first, &mut o).map_err(|e| r.core(&e))?;
-            put_tableau(out, &o);
+            let mut s = String::new();
+            c::write_tableau(&t, &mut s).map_err(|_| Fault::BadCall("write failed"))?;
+            out.extend(s.bytes().map(f64::from));
         }
-    }
-    Ok(())
-}
-
-fn size_call(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
-    let n = r.num()?;
-    r.done()?;
-    let v = if function == 1 { ricemath_pauli::tableau_bits_len(n) } else { ricemath_pauli::tableau_signs_len(n) };
-    out.push(float(v.map_err(|e| r.core(&e))?));
-    Ok(())
-}
-
-fn random_calls(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
-    let (n, slot) = (r.num()?, r.num()?);
-    r.done()?;
-    if function == 29 {
-        let mut t = r.blank_tableau(n)?;
-        ricemath_pauli::random_clifford(&mut t, &mut rng(slot)).map_err(|e| r.core(&e))?;
-        put_tableau(out, &t);
-    } else {
-        let mut p = r.blank_pauli(n)?;
-        let done = if function == 40 {
-            ricemath_pauli::random_pauli(&mut p, &mut rng(slot))
-        } else {
-            ricemath_pauli::random_pauli_nonidentity(&mut p, &mut rng(slot))
-        };
-        done.map_err(|e| r.core(&e))?;
-        put_pauli(out, &p);
-    }
-    Ok(())
-}
-
-fn text_calls(function: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
-    if function == 33 {
-        let s = r.text()?;
-        let (bl, sl) = (r.num()?, r.num()?);
-        r.done()?;
-        if bl > 1 << 22 || sl > 1 << 22 {
-            return Err(Fault::BadCall("storage above the limit"));
-        }
-        let (mut bits, mut signs) = (vec![0; bl], vec![0; sl]);
-        let t = ricemath_pauli::parse_tableau(&s, &mut bits, &mut signs).map_err(|e| r.core(&e))?;
-        put_tableau(out, &t);
-    } else {
-        let t = r.tableau()?;
-        r.done()?;
-        let mut s = String::new();
-        ricemath_pauli::write_tableau(&t, &mut s).map_err(|_| Fault::BadCall("write failed"))?;
-        out.extend(s.bytes().map(f64::from));
     }
     Ok(())
 }
@@ -321,15 +379,17 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
     if args.len() > LIMIT {
         return Err(Fault::BadCall("argument list too long"));
     }
-    let mut r = Reader { list: args, at: 0, names: names_of(function)? };
-    let done = match function {
-        0 | 7..=11 => pauli_calls(function, &mut r, out),
-        1 | 2 => size_call(function, &mut r, out),
-        12..=17 | 35..=38 => gate_call(function, &mut r, out),
-        29 | 40 | 41 => random_calls(function, &mut r, out),
-        33 | 34 => text_calls(function, &mut r, out),
-        _ => tableau_calls(function, &mut r, out),
-    };
+    let done = names_of(function).and_then(|names| {
+        run(
+            function,
+            &mut Reader {
+                list: args,
+                at: 0,
+                names,
+            },
+            out,
+        )
+    });
     if done.is_err() {
         out.clear();
     }
@@ -394,21 +454,17 @@ pub extern "C" fn rm_pauli_wasm_args(count: u32) -> u32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_pauli_wasm_call(function: u32) -> i32 {
     with_state(|s| {
-        let State { args, result, detail } = s;
-        match call(function, args, result) {
-            Ok(()) => {
-                *detail = EMPTY;
-                0
-            }
-            Err(Fault::Core(f)) => {
-                *detail = f.detail();
-                detail.code
-            }
-            Err(Fault::BadCall(why)) => {
-                *detail = bad_detail(why);
-                RM_PAULI_WASM_BAD_CALL
-            }
-        }
+        let State {
+            args,
+            result,
+            detail,
+        } = s;
+        *detail = match call(function, args, result) {
+            Ok(()) => EMPTY,
+            Err(Fault::Core(f)) => f.detail(),
+            Err(Fault::BadCall(why)) => bad_detail(why),
+        };
+        detail.code
     })
     .unwrap_or(RM_PAULI_WASM_BAD_CALL)
 }
@@ -441,7 +497,9 @@ pub extern "C" fn rm_pauli_wasm_function_count() -> u32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_pauli_wasm_function_name(function: u32) -> u32 {
     let index = usize::try_from(function).unwrap_or(usize::MAX);
-    FUNCTION_NAMES.get(index).map_or(0, |name| addr(name.as_ptr()))
+    FUNCTION_NAMES
+        .get(index)
+        .map_or(0, |name| addr(name.as_ptr()))
 }
 
 /// Address of the NUL-terminated name of a status; `bad_call` for 100.
@@ -463,20 +521,10 @@ pub extern "C" fn rm_pauli_wasm_version() -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ricemath_pauli as c;
 
     fn run(function: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
         let mut out = vec![1.0];
         call(function, args, &mut out).map(|()| out)
-    }
-    fn status(function: u32, args: &[f64]) -> (i32, Vec<f64>) {
-        let mut out = vec![1.0];
-        let code = match call(function, args, &mut out) {
-            Ok(()) => 0,
-            Err(Fault::Core(f)) => f.detail().code,
-            Err(Fault::BadCall(_)) => RM_PAULI_WASM_BAD_CALL,
-        };
-        (code, out)
     }
     fn pauli(text: &str) -> Pauli<Vec<u64>> {
         let (mut x, mut z) = (vec![0; 1], vec![0; 1]);
@@ -489,7 +537,8 @@ mod tests {
         v
     }
     fn tableau(seed: usize) -> Tableau<Vec<u64>> {
-        let mut t = Tableau::identity(3, vec![0; c::tableau_bits_len(3).unwrap()], vec![0; 1]).unwrap();
+        let mut t =
+            Tableau::identity(3, vec![0; c::tableau_bits_len(3).unwrap()], vec![0; 1]).unwrap();
         c::random_clifford(&mut t, &mut rng(seed)).unwrap();
         t
     }
@@ -505,24 +554,35 @@ mod tests {
     #[test]
     fn sizes_and_pauli_calls_give_core_bits() {
         let (a, b) = (pauli("+XYZ"), pauli("+ZZI"));
-        let (la, lb) = (plist(&a), plist(&b));
+        let (la, ab) = (plist(&a), join(&plist(&a), &plist(&b)));
         assert_eq!(run(0, &[70.0]).unwrap(), vec![2.0]);
-        assert_eq!(run(1, &[3.0]).unwrap(), vec![float(c::tableau_bits_len(3).unwrap())]);
-        assert_eq!(run(2, &[3.0]).unwrap(), vec![float(c::tableau_signs_len(3).unwrap())]);
+        assert_eq!(
+            run(1, &[3.0]).unwrap(),
+            vec![float(c::tableau_bits_len(3).unwrap())]
+        );
+        assert_eq!(
+            run(2, &[3.0]).unwrap(),
+            vec![float(c::tableau_signs_len(3).unwrap())]
+        );
         assert_eq!(run(7, &la).unwrap(), vec![3.0]);
         assert_eq!(run(8, &la).unwrap(), vec![0.0, 1.0, 2.0]);
         let mut o = pauli("+III");
         c::product(&a, &b, &mut o).unwrap();
-        assert_eq!(run(9, &join(&la, &lb)).unwrap(), plist(&o));
-        let inner = f64::from(c::symplectic_inner_product(&a, &b).unwrap());
-        assert_eq!(run(10, &join(&la, &lb)).unwrap(), vec![inner]);
-        assert_eq!(run(11, &join(&la, &lb)).unwrap(), vec![f64::from(u8::from(c::commutes(&a, &b).unwrap()))]);
+        assert_eq!(run(9, &ab).unwrap(), plist(&o));
+        assert_eq!(
+            run(10, &ab).unwrap(),
+            vec![f64::from(c::symplectic_inner_product(&a, &b).unwrap())]
+        );
+        assert_eq!(
+            run(11, &ab).unwrap(),
+            vec![flag(c::commutes(&a, &b).unwrap())]
+        );
     }
 
     #[test]
     fn tableau_calls_give_core_bits() {
         let (t, u, p) = (tableau(1), tableau(2), pauli("+XZY"));
-        let (lt, lu, lp) = (tlist(&t), tlist(&u), plist(&p));
+        let (lt, lp) = (tlist(&t), plist(&p));
         let bits: Vec<f64> = t.bits().iter().map(|w| f64::from_bits(*w)).collect();
         assert_eq!(run(22, &join(&[3.0], &bits)).unwrap(), vec![1.0]);
         let mut o = pauli("+III");
@@ -532,7 +592,7 @@ mod tests {
         assert_eq!(run(39, &join(&lt, &lp)).unwrap(), plist(&o));
         let mut m = tableau(3);
         c::compose(&t, &u, &mut m).unwrap();
-        assert_eq!(run(27, &join(&lt, &lu)).unwrap(), tlist(&m));
+        assert_eq!(run(27, &join(&lt, &tlist(&u))).unwrap(), tlist(&m));
         c::inverse(&t, &mut m).unwrap();
         assert_eq!(run(28, &lt).unwrap(), tlist(&m));
     }
@@ -541,12 +601,7 @@ mod tests {
     fn gates_random_and_text_give_core_bits() {
         let t = tableau(4);
         let lt = join(&tlist(&t), &[1.0]);
-        let gates: [(u32, fn(&mut Tableau<Vec<u64>>, usize) -> Result<(), Error>); 10] = [
-            (12, c::apply_h), (13, c::apply_s), (14, c::apply_s_dag), (15, c::apply_x), (16, c::apply_y),
-            (17, c::apply_z), (35, c::apply_sqrt_x), (36, c::apply_sqrt_x_dag), (37, c::apply_sqrt_y),
-            (38, c::apply_sqrt_y_dag),
-        ];
-        for (number, f) in gates {
+        for (number, f) in GATES {
             let mut g = t.clone();
             f(&mut g, 1).unwrap();
             assert_eq!(run(number, &lt).unwrap(), tlist(&g), "function {number}");
@@ -561,41 +616,62 @@ mod tests {
         c::write_tableau(&t, &mut text).unwrap();
         let bytes: Vec<f64> = text.bytes().map(f64::from).collect();
         assert_eq!(run(34, &tlist(&t)).unwrap(), bytes);
-        let args = [vec![float(bytes.len())], bytes, vec![float(t.bits().len()), 1.0]].concat();
+        let args = [
+            vec![float(bytes.len())],
+            bytes,
+            vec![float(t.bits().len()), 1.0],
+        ]
+        .concat();
         assert_eq!(run(33, &args).unwrap(), tlist(&t));
     }
 
     #[test]
     fn core_error_gives_its_code_and_detail() {
-        let (t, p) = (tableau(1), pauli("+XZ"));
-        let args = join(&tlist(&t), &plist(&p));
-        let Err(Fault::Core(f)) = run(26, &args) else { panic!("no core error") };
+        let args = join(&tlist(&tableau(1)), &plist(&pauli("+XZ")));
+        let Err(Fault::Core(f)) = run(26, &args) else {
+            panic!("no core error")
+        };
         let d = f.detail();
-        assert_eq!(d.code, c_code(&Error::SizeMismatch { name: "p", expected: 3, found: 2 }));
+        let e = Error::SizeMismatch {
+            name: "p",
+            expected: 3,
+            found: 2,
+        };
+        assert_eq!(
+            d.code,
+            ricemath_pauli_capi::error_code(&e, &["t", "p", "out"])
+        );
         assert_eq!((d.set & 3, d.expected, d.found), (3, 3, 2));
         assert_eq!(d.field[0], c_char::from_ne_bytes([b'p']));
-        assert_eq!(rm_pauli_wasm_call(7), RM_PAULI_WASM_BAD_CALL);
-    }
-    fn c_code(e: &Error) -> i32 {
-        ricemath_pauli_capi::error_code(e, &["t", "p", "out"])
     }
 
     #[test]
     fn wrong_count_or_number_gives_100_and_an_empty_result() {
         let t = tlist(&tableau(1));
         let big = vec![0.0; LIMIT + 1];
-        let cases: [(u32, &[f64]); 7] =
-            [(0, &[]), (0, &[1.0, 2.0]), (26, &t), (7, &[-1.0]), (99, &[]), (4, &[]), (0, &big)];
+        let cases: [(u32, &[f64]); 7] = [
+            (0, &[]),
+            (0, &[1.0, 2.0]),
+            (26, &t),
+            (7, &[-1.0]),
+            (99, &[]),
+            (4, &[]),
+            (0, &big),
+        ];
         for (function, args) in cases {
-            let (code, out) = status(function, args);
-            assert_eq!((code, out.len()), (RM_PAULI_WASM_BAD_CALL, 0), "function {function}");
+            let mut out = vec![1.0];
+            assert!(
+                matches!(call(function, args, &mut out), Err(Fault::BadCall(_))),
+                "function {function}"
+            );
+            assert!(out.is_empty());
         }
+        assert_eq!(rm_pauli_wasm_call(7), RM_PAULI_WASM_BAD_CALL);
     }
 
     #[test]
     fn function_names_follow_the_export_lines() {
         let source = include_str!("../../capi/src/lib.rs");
-        assert_eq!(FUNCTION_NAMES.len(), 56);
         for name in &FUNCTION_NAMES[..42] {
             let name = name.to_str().unwrap();
             assert!(source.contains(&format!("rm_pauli_{name}")), "{name}");
