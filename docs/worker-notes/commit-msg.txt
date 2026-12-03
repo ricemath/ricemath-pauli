@@ -1,0 +1,7 @@
+PAULI-WASM-2: calls of text, two, circuit and synthesis functions
+
+Adds wasm calls for 28 functions (numbers 56 to 60 are new) and C exports
+for the nine two-qubit gates and pauli_to_z_bound. Release wasm build:
+225.3K. Gate and import list check not run here.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
