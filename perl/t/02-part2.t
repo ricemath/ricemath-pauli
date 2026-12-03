@@ -58,25 +58,21 @@ my $p = { n => 1, x => [1], z => [0], phase => 0 };
 my $bad_p = { %{$p} };
 $bad_p->{phase} = 4;
 my @errors = (
-    [ weight        => [$bad_p],                                       'InvalidInput' => 'p' ],
-    [ apply_h       => [ $t, 1 ],                                      'InvalidInput' => 'q' ],
-    [ parse_tableau => [ '?', [], [] ],                                'Parse'        => '' ],
-    [ inverse       => [ $t, { %{$t}, n => 2, bits => [ (0) x 8 ] } ], 'SizeMismatch' => 'out' ],
-    [ conjugate     => [ $t, { %{$p}, n => 2 }, $p ],                  'SizeMismatch' => 'p' ],
-    [ random_pauli_nonidentity => [ $p, sub { return 0; } ],           'InvalidInput' => 'rng' ],
-    [ tableau_bits_len         => [0],                                 'InvalidInput' => 'n' ]
+    [ weight        => [$bad_p],                                   'InvalidInput' => 'p',   257 ],
+    [ apply_h       => [ $t, 1 ],                                  'InvalidInput' => 'q',   513 ],
+    [ parse_tableau => [ '?', [], [] ],                            'Parse'        => '',    4 ],
+    [ inverse   => [ $t, { %{$t}, n => 2, bits => [ (0) x 8 ] } ], 'SizeMismatch' => 'out', 514 ],
+    [ conjugate => [ $t, { %{$p}, n => 2 }, $p ],                  'SizeMismatch' => 'p',   514 ],
+    [ random_pauli_nonidentity => [ $p, sub { return 0; } ],       'InvalidInput' => 'rng', 513 ],
+    [ tableau_bits_len         => [0],                             'InvalidInput' => 'n',   257 ]
 );
 for my $case (@errors) {
-    my ( $name, $args, $kind, $field ) = @{$case};
+    my ( $name, $args, $kind, $field, $status ) = @{$case};
     my $e = dies( sub { Math::RiceMath::Pauli->can($name)->( @{$args} ) } );
     isa_ok( $e, ["Math::RiceMath::Pauli::Error::$kind"] );
-    is( $e->field, $field, "$name field" );
-    my %positions
-        = qw(weight 0 apply_h 1 inverse 1 conjugate 1 random_pauli_nonidentity 1 tableau_bits_len 0);
-    my %kinds = qw(InvalidInput 1 SizeMismatch 2 Parse 4);
-    my $pos   = $positions{$name};
-    is( $e->position, $pos,                                                      "$name position" );
-    is( $e->status,   $kinds{$kind} + ( defined $pos ? 256 * ( $pos + 1 ) : 0 ), "$name status" );
+    is( $e->field,    $field,                                          "$name field" );
+    is( $e->position, ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef, "$name position" );
+    is( $e->status,   $status,                                         "$name status" );
     unlike( $e->reason, qr/\0/x, 'reason is terminated' );
     is( $e->reason,   q{}, "$name reason" )  if $kind eq 'SizeMismatch';
     is( $e->expected, 1,   'expected size' ) if $kind eq 'SizeMismatch';
@@ -85,14 +81,9 @@ for my $case (@errors) {
 for my $name (qw(random_clifford random_pauli random_pauli_nonidentity)) {
     my $original = bless {}, 'CallbackFailure';
     my $calls    = 0;
-    my $e        = dies(
-        sub {
-            Math::RiceMath::Pauli->can($name)->(
-                $name eq 'random_clifford' ? $t : $p,
-                sub { $calls++; Carp::croak($original); }
-            );
-        }
-    );
+    my $out      = $name eq 'random_clifford' ? $t : $p;
+    my $callback = sub { $calls++; Carp::croak($original); };
+    my $e        = dies( sub { Math::RiceMath::Pauli->can($name)->( $out, $callback ) } );
     is( refaddr($e), refaddr($original), 'original callback exception' );
     is( $calls,      1,                  'no callback after failure' );
 }
