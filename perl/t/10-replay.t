@@ -48,5 +48,5 @@ for my $changed (qw(status field expected)) {
     $mutant{$changed} = $changed eq 'status' ? $sample->{status} + 1 : 'changed';
     ok( defined Replay::compare_call( \%mutant ), "detect changed $changed" );
 }
-done_testing;
+done_testing();
 1;
