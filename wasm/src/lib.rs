@@ -152,8 +152,8 @@ fn names_of(function: u32) -> Result<Names, Fault> {
     })
 }
 
-type Gate = fn(&mut Tableau<Vec<u64>>, usize) -> Result<(), Error>;
-const GATES: [(u32, Gate); 10] = [
+type Gate1 = fn(&mut Tableau<Vec<u64>>, usize) -> Result<(), Error>;
+const GATES: [(u32, Gate1); 10] = [
     (12, c::apply_h), (13, c::apply_s), (14, c::apply_s_dag), (15, c::apply_x), (16, c::apply_y),
     (17, c::apply_z), (35, c::single::apply_sqrt_x), (36, c::single::apply_sqrt_x_dag),
     (37, c::single::apply_sqrt_y), (38, c::single::apply_sqrt_y_dag),
@@ -481,6 +481,100 @@ mod tests {
         assert_eq!(run(33, &args).unwrap(), tlist(&t));
     }
 
+    fn glist(g: &[Gate]) -> Vec<f64> { let mut v = Vec::new(); put_gates(&mut v, g); v }
+    fn bytes(s: &str) -> Vec<f64> { join(&[float(s.len())], &s.bytes().map(f64::from).collect::<Vec<_>>()) }
+
+    #[test]
+    fn two_qubit_calls_give_core_bits() {
+        let t = tableau(7);
+        let args = join(&tlist(&t), &[0.0, 2.0]);
+        let fs: [(u32, Gate2); 12] = [
+            (18, c::two::apply_cx), (19, c::two::apply_cz), (20, c::two::apply_swap), (42, c::two::apply_cy),
+            (43, c::two::apply_iswap), (44, c::two::apply_iswap_dag), (45, c::two::apply_sqrt_xx), (56, c::two::apply_sqrt_xx_dag),
+            (57, c::two::apply_sqrt_yy), (58, c::two::apply_sqrt_yy_dag), (59, c::two::apply_sqrt_zz), (60, c::two::apply_sqrt_zz_dag),
+        ];
+        for (number, f) in fs {
+            let mut g = t.clone();
+            f(&mut g, 0, 2).unwrap();
+            assert_eq!(run(number, &args).unwrap(), tlist(&g), "function {number}");
+        }
+    }
+
+    #[test]
+    fn text_calls_give_core_bits() {
+        let p = pauli("-XYZ");
+        let lp = plist(&p);
+        for (number, w) in [(32_u32, "-XYZ"), (53, "-X0Y1Z2"), (55, "-ZYX")] {
+            let mut s = String::new();
+            match number { 32 => c::write_pauli(&p, &mut s), 53 => c::text::write_pauli_sparse(&p, &mut s), _ => c::text::write_pauli_reversed(&p, &mut s) }.unwrap();
+            assert_eq!(run(number, &lp).unwrap(), s.bytes().map(f64::from).collect::<Vec<_>>());
+            let _ = w;
+        }
+        assert_eq!(run(31, &join(&bytes("-XYZ"), &[1.0])).unwrap(), lp);
+        let (mut x, mut z) = (vec![0; 1], vec![0; 1]);
+        let q = c::text::parse_pauli_reversed("-ZYX", &mut x, &mut z).unwrap();
+        assert_eq!(run(54, &join(&bytes("-ZYX"), &[1.0])).unwrap(), plist(&Pauli::new(q.n(), q.phase(), vec![x[0]], vec![z[0]]).unwrap()));
+        let mut s = String::new();
+        c::text::write_pauli_sparse(&p, &mut s).unwrap();
+        assert_eq!(run(52, &join(&bytes(&s), &[3.0, 1.0])).unwrap(), lp);
+        assert!(matches!(run(31, &join(&bytes("Q"), &[1.0])), Err(Fault::Core(_))));
+    }
+
+    #[test]
+    fn circuit_and_synthesis_calls_give_core_bits() {
+        let t = tableau(8);
+        let g = [Gate::H(0), Gate::Cx(0, 1), Gate::S(2), Gate::Swap(1, 2), Gate::Swap(1, 2)];
+        let lg = join(&[float(g.len())], &glist(&g));
+        let mut u = t.clone();
+        c::apply_gate(&mut u, g[0]).unwrap();
+        assert_eq!(run(24, &join(&tlist(&t), &glist(&g[..1]))).unwrap(), tlist(&u));
+        c::apply_circuit(&mut u, &g[1..]).unwrap();
+        c::apply_gate(&mut u, g[0]).ok();
+        let mut v = t.clone();
+        c::apply_circuit(&mut v, &g).unwrap();
+        assert_eq!(run(25, &join(&tlist(&t), &lg)).unwrap(), tlist(&v));
+        let mut o = [Gate::H(0); 5];
+        c::circuit::invert_circuit(3, &g, &mut o).unwrap();
+        assert_eq!(run(46, &join(&[3.0], &lg)).unwrap(), glist(&o));
+        let mut k = g;
+        let kept = c::circuit::cancel_inverse_pairs(3, &mut k).unwrap();
+        assert_eq!(run(47, &join(&[3.0], &lg)).unwrap(), join(&[float(kept)], &glist(&k[..kept])));
+        let mut p = pauli("+XYZ");
+        let args = join(&lg, &plist(&p));
+        c::circuit::propagate_pauli(&g, &mut p).unwrap();
+        assert_eq!(run(48, &args).unwrap(), plist(&p));
+        let mut p = pauli("+XYZ");
+        c::circuit::propagate_pauli_back(&g, &mut p).unwrap();
+        assert_eq!(run(49, &args).unwrap(), plist(&p));
+        assert_eq!(run(3, &[3.0]).unwrap(), vec![float(c::synthesis_bound(3).unwrap())]);
+        assert_eq!(run(50, &[3.0]).unwrap(), vec![float(c::synthesis::pauli_to_z_bound(3).unwrap())]);
+        let (mut w, mut s) = (tableau(1), vec![Gate::H(0); c::synthesis_bound(3).unwrap()]);
+        let count = c::synthesis::synthesize(&t, &mut w, &mut s).unwrap();
+        assert_eq!(run(30, &tlist(&t)).unwrap(), join(&[float(count)], &glist(&s[..count])));
+        let p = pauli("-XYZ");
+        let mut s = vec![Gate::H(0); 9];
+        let (count, target) = c::synthesis::pauli_to_z_circuit(&p, &mut s).unwrap();
+        assert_eq!(run(51, &plist(&p)).unwrap(), join(&[float(count), float(target)], &glist(&s[..count])));
+        for (function, args) in [(24_u32, join(&tlist(&t), &[0.0, 9.0, 0.0])), (24, join(&tlist(&t), &[0.0, 5.0, 0.0])), (25, tlist(&t))] {
+            assert!(matches!(run(function, &args), Err(Fault::Core(_) | Fault::BadCall(_))));
+        }
+    }
+
+    #[test]
+    fn core_errors_of_each_module_give_their_code() {
+        let t = tableau(1);
+        let cases: [(u32, Vec<f64>); 3] = [
+            (18, join(&tlist(&t), &[1.0, 1.0])),
+            (24, join(&tlist(&t), &[0.0, 7.0, 0.0])),
+            (51, plist(&pauli("+III"))),
+        ];
+        for (function, args) in cases {
+            let Err(Fault::Core(f)) = run(function, &args) else { panic!("no core error for {function}") };
+            assert_ne!(f.detail().code, 0);
+        }
+        assert!(matches!(run(0, &[1.0, 2.0]), Err(Fault::BadCall(_))));
+    }
+
     #[test]
     fn core_error_gives_its_code_and_detail() {
         let args = join(&tlist(&tableau(1)), &plist(&pauli("+XZ")));
@@ -502,6 +596,6 @@ mod tests {
         assert_eq!(rm_pauli_wasm_call(7), RM_PAULI_WASM_BAD_CALL);
         let source = include_str!("../../capi/src/lib.rs");
         assert!(FUNCTION_NAMES[..42].iter().all(|n| source.contains(&format!("rm_pauli_{}", n.to_str().unwrap()))));
-        assert_eq!(rm_pauli_wasm_function_count(), 56);
+        assert_eq!(rm_pauli_wasm_function_count(), 61);
     }
 }
