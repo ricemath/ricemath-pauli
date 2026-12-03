@@ -13,3 +13,4 @@ Mutation verified: replacing rm_pauli_apply_s with apply_s_dag made replay fail 
 Full gate has passed fixture/spec/doc checks, rustfmt, workspace clippy, standard lint, C lint/sanitizers, and Python/shell checks; workspace tests are running. Final test files total 333 lines, below the 400-line limit.
 Gate workspace core tests are passing through synthesis/tableau/text suites; no further code edits. Mutation is restored and generic apply_gate now delegates directly to the core, preserving the requested error contract.
 Gate stopped at existing capi gate_errors: it expected the prior generic-gate precheck code 513 instead of core apply_gate code 1. Updated that assertion in the permitted capi/src/lib.rs to derive the expected error_code from the core, then restarted the full gate.
+Corrected the updated unit test's storage type: Tableau requires bits and signs to use the same generic storage type, so both now use Vec. Restarting gate after that compile fix.
