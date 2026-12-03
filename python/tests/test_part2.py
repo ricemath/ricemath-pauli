@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Part 2 tests for the nine newly exported C calls and their bindings."""
 
@@ -86,3 +87,13 @@ def test_error_detail(call: object, cls: type[rp.PauliError], want: tuple[object
     with pytest.raises(cls) as caught:
         call()
     expect(ok=tuple(getattr(caught.value, field) for field in FIELDS) == want)
+
+
+@pytest.mark.parametrize("length", [0, 65])
+def test_empty_and_long_circuit_round_trip(length: int) -> None:
+    """Given empty or long circuits, when inverted and replayed, then the Pauli is restored."""
+    gates = [(0, 0, 0)] * length
+    forward = rp.propagate_pauli(gates, P)
+    expect(ok=rp.propagate_pauli(rp.invert_circuit(2, gates, length), forward) == P)
+    expect(ok=rp.propagate_pauli_back(gates, forward) == P)
+    expect(ok=rp.cancel_inverse_pairs(2, gates) == tuple(gates[: length % 2]))

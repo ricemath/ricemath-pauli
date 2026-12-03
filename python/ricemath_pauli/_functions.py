@@ -150,7 +150,7 @@ class _Call:
         out = self.pauli(p)
         self.args.append(ctypes.byref(out))
         self.results.append(
-            lambda: PauliString(p.n, tuple(out.x[: len(p.x)]), tuple(out.z[: len(p.z)]), out.phase)
+            lambda: PauliString(p.n, tuple(out.x[: len(p.x)]), tuple(out.z[: len(p.z)]), out.phase),
         )
 
     def k_gin(self, gates: Sequence[tuple[int, int, int]]) -> None:
@@ -313,7 +313,7 @@ CONSUMES.update(
         "gout": ("int",),
         "gcount": ("int",),
         "gmut": ("Sequence[tuple[int, int, int]]",),
-    }
+    },
 )
 RETURNS = {
     "sz": "int",
@@ -334,7 +334,7 @@ RETURNS.update(
         "gout": "tuple[tuple[int, int, int], ...]",
         "gcount": "tuple[tuple[int, int, int], ...]",
         "gmut": "tuple[tuple[int, int, int], ...]",
-    }
+    },
 )
 
 # name, parameter names in C order (the Rust parameter names)
