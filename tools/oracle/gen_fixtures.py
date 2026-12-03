@@ -93,55 +93,64 @@ def check(cond: object, what: str) -> None:
 # ---------------------------------------------------------------- Pauli strings
 
 
-def pauli_rows(rng: random.Random) -> list[tuple[Any, ...]]:
-    """Return the rows of the Pauli string fixture."""
-    table = dense.s_one_qubit_table()
+def _s_product(table: dict[Any, Any], n: int, a: Pauli, b: Pauli) -> str:
+    """Return the product text by the exact 1-qubit table."""
+    ka, kb = a[0], b[0]
+    sa, sb = text(n, (0, a[1], a[2])).lstrip("+"), text(n, (0, b[1], b[2])).lstrip("+")
+    k, letters = ka + kb, []
+    for ca, cb in zip(sa, sb, strict=False):
+        dk, c = table[(ca, cb)]
+        k += dk
+        letters.append(c)
+    return {0: "+", 1: "+i", 2: "-", 3: "-i"}[k % 4] + "".join(letters)
 
-    def s_product(n: int, a: Pauli, b: Pauli) -> str:
-        """Return the product text by the exact 1-qubit table."""
-        ka, kb = a[0], b[0]
-        sa, sb = text(n, (0, a[1], a[2])).lstrip("+"), text(n, (0, b[1], b[2])).lstrip("+")
-        k, letters = ka + kb, []
-        for ca, cb in zip(sa, sb):
-            dk, c = table[(ca, cb)]
-            k += dk
-            letters.append(c)
-        return {0: "+", 1: "+i", 2: "-", 3: "-i"}[k % 4] + "".join(letters)
 
-    rows = []
-    pairs = []
+RANDOM_PAIR_COUNTS = (
+    (3, 120),
+    (4, 120),
+    (5, 40),
+    (63, 20),
+    (64, 20),
+    (65, 20),
+    (127, 10),
+    (128, 10),
+    (129, 10),
+    (1000, 6),
+)
+
+
+def _pauli_pairs(rng: random.Random) -> list[tuple[int, Pauli, Pauli]]:
+    """Return the Pauli pairs of the product rows: small n in full, then random, then hard cases."""
+    pairs: list[tuple[int, Pauli, Pauli]] = []
     for n in (1, 2):
         for xa in range(1 << n):
             for za in range(1 << n):
                 for xb in range(1 << n):
-                    for zb in range(1 << n):
-                        pairs.append((n, (rng.randrange(4), xa, za), (rng.randrange(4), xb, zb)))
-    for n, count in (
-        (3, 120),
-        (4, 120),
-        (5, 40),
-        (63, 20),
-        (64, 20),
-        (65, 20),
-        (127, 10),
-        (128, 10),
-        (129, 10),
-        (1000, 6),
-    ):
-        for _ in range(count):
-            pairs.append((n, random_pauli(rng, n), random_pauli(rng, n)))
+                    pairs.extend(
+                        (n, (rng.randrange(4), xa, za), (rng.randrange(4), xb, zb))
+                        for zb in range(1 << n)
+                    )
+    for n, count in RANDOM_PAIR_COUNTS:
+        pairs.extend((n, random_pauli(rng, n), random_pauli(rng, n)) for _ in range(count))
     # hard cases: all Y (the phase of each qubit adds up), all qubits anticommuting
     for n in (1, 3, 64, 65, 1000):
         ally = (1 << n) - 1
         pairs.append((n, (0, ally, ally), (0, ally, ally)))
         pairs.append((n, (1, ally, ally), (3, ally, 0)))
         pairs.append((n, (0, ally, 0), (0, 0, ally)))
+    return pairs
+
+
+def _product_rows(pairs: list[tuple[int, Pauli, Pauli]]) -> list[tuple[Any, ...]]:
+    """Return the product, commutes and symplectic rows, checked by routes O, S and M."""
+    table = dense.s_one_qubit_table()
+    rows: list[tuple[Any, ...]] = []
     for n, a, b in pairs:
         ta, tb = text(n, a), text(n, b)
         p = model.product(a, b)
         sp = model.symplectic(a, b)
         route = "MS"
-        check(s_product(n, a, b) == text(n, p), f"product S {ta} {tb}")
+        check(_s_product(table, n, a, b) == text(n, p), f"product S {ta} {tb}")
         if n <= 4:
             ma, mb = dense.pauli_matrix(ta), dense.pauli_matrix(tb)
             check(dense.decompose(ma @ mb, n) == text(n, p), f"product O {ta} {tb}")
@@ -155,7 +164,13 @@ def pauli_rows(rng: random.Random) -> list[tuple[Any, ...]]:
         rows.append(("product", n, ta, tb, text(n, p), route))
         rows.append(("commutes", n, ta, tb, "true" if sp == 0 else "false", route))
         rows.append(("symplectic_inner_product", n, ta, tb, sp, route))
-    seen = set()
+    return rows
+
+
+def _weight_rows(pairs: list[tuple[int, Pauli, Pauli]]) -> list[tuple[Any, ...]]:
+    """Return the weight and support rows of each distinct Pauli of the pairs."""
+    rows: list[tuple[Any, ...]] = []
+    seen: set[str] = set()
     for n, a, b in pairs:
         for p in (a, b):
             t = text(n, p)
@@ -167,19 +182,36 @@ def pauli_rows(rng: random.Random) -> list[tuple[Any, ...]]:
             check(w == sum(c != "I" for c in t.lstrip("+-i")), f"weight {t}")
             rows.append(("weight", n, t, "-", w, "M"))
             rows.append(("support", n, t, "-", support, "M"))
-    # different lengths: an error
+    return rows
+
+
+def _length_error_rows(rng: random.Random) -> list[tuple[Any, ...]]:
+    """Return the rows for Pauli strings of different lengths: an error."""
+    rows: list[tuple[Any, ...]] = []
     for na, nb in ((1, 2), (3, 2), (64, 65)):
         a, b = random_pauli(rng, na), random_pauli(rng, nb)
-        for f in ("product", "commutes", "symplectic_inner_product"):
-            rows.append((f, f"{na}/{nb}", text(na, a), text(nb, b), ERROR, "M"))
+        rows.extend(
+            (f, f"{na}/{nb}", text(na, a), text(nb, b), ERROR, "M")
+            for f in ("product", "commutes", "symplectic_inner_product")
+        )
+    return rows
+
+
+def pauli_rows(rng: random.Random) -> list[tuple[Any, ...]]:
+    """Return the rows of the Pauli string fixture."""
+    pairs = _pauli_pairs(rng)
+    rows = _product_rows(pairs)
+    rows += _weight_rows(pairs)
+    rows += _length_error_rows(rng)
     return rows
 
 
 def size_rows() -> list[tuple[Any, ...]]:
     """Return the rows of the sizes fixture."""
-    rows = []
-    for n in (0, 1, 2, 63, 64, 65, 127, 128, 129, 1000, 16383, 16384, 16385):
-        rows.append(("words", n, (n + 63) // 64))
+    rows: list[tuple[Any, ...]] = [
+        ("words", n, (n + 63) // 64)
+        for n in (0, 1, 2, 63, 64, 65, 127, 128, 129, 1000, 16383, 16384, 16385)
+    ]
     for n in (1, 2, 3, 63, 64, 65, 1000, 16384, 0, 16385):
         ok = 1 <= n <= 16384
         w = (n + 63) // 64
