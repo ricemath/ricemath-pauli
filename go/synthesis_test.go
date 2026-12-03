@@ -1,7 +1,6 @@
 package pauli
 
 import (
-	"io"
 	"os"
 	"regexp"
 	"strings"
@@ -28,9 +27,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	seen := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub (?:const )?fn ([a-z_]+)`)
 	for _, name := range []string{"circuit", "compose", "inverse", "pauli", "random", "single", "synthesis", "tableau", "tableau_text", "text", "two"} {
-		source := must(root.Open(name + ".rs"))
-		data := must(io.ReadAll(source))
-		check(t, source.Close() == nil, name)
+		data := must(root.ReadFile(name + ".rs"))
 		for _, match := range pattern.FindAllStringSubmatch(strings.SplitN(string(data), "#[cfg(test)]", 2)[0], -1) {
 			seen[match[1]] = true
 			check(t, ports[match[1]] != nil, match[1])
