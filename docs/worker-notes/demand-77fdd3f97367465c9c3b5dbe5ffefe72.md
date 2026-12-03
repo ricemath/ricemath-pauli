@@ -4,3 +4,4 @@ Will verify error details, scalar output preservation, replay counts, and determ
 Will run focused tests, the S-gate mutation check, and tools/gate.sh; no git writes.
 - 2026-12-03T12:00:24Z launcher: no commit for 60 s; 93 s elapsed. Files changed so far: docs/worker-notes/demand-77fdd3f97367465c9c3b5dbe5ffefe72.md.
 - 2026-12-03T12:01:27Z launcher: no commit for 60 s; 156 s elapsed. Files changed so far: docs/worker-notes/demand-77fdd3f97367465c9c3b5dbe5ffefe72.md.
+Implemented first replay draft with core comparisons, detail sentinels, null-detail retries and operation counts; compiling next.
