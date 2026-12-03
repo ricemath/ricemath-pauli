@@ -210,15 +210,17 @@ fn phase(out: *mut RmPauliString, value: Phase) {
     // SAFETY: A validated writable descriptor remains live; only its phase field is written.
     unsafe { (*out).phase = u32::from(value.exponent()); } }
 #[rustfmt::skip]
-fn scalar<T>(inputs: &[&str], out: *mut T, f: impl FnOnce() -> Result<T, Error>) -> i32 { if out.is_null() {
-    return null("out", inputs); } call(inputs, || { let value = f()?; store(out, value); Ok(()) }) }
+fn scalar<T>(inputs: &[&str], out: *mut T, f: impl FnOnce() -> Result<T, Error>) -> Result<(), Fault> { if out.is_null() {
+    return Err(null("out", "out", inputs)); } call(inputs, || { let value = f()?; store(out, value); Ok(()) }) }
 macro_rules! sized {
     ($doc:literal, $name:ident, $module:ident::$function:ident, $n:ident) => {
         #[doc = $doc]
         /// # Safety
-        /// `out` must point to exclusive writable storage for one usize.
+        /// `out` must point to exclusive writable storage for one usize. `detail` is null, or aligned and valid
+        /// for a write of one struct, and it does not overlap another argument.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($n: usize, out: *mut usize) -> i32 { scalar(&[stringify!($n), "out"], out, || sized!(@run $module::$function, $n)) }
+        pub unsafe extern "C" fn $name($n: usize, out: *mut usize, detail: *mut RmPauliErrorDetail) -> i32 {
+            finish(scalar(&[stringify!($n), "out"], out, || sized!(@run $module::$function, $n)), detail) }
     };
     (@run ricemath_pauli::words, $n:ident) => { Ok(ricemath_pauli::words($n)) };
     (@run $core:path, $n:ident) => { $core($n) };
@@ -233,71 +235,84 @@ sized!("Number of tableau sign words.",rm_pauli_tableau_signs_len,ricemath_pauli
 sized!("Maximum synthesis gate count.",rm_pauli_synthesis_bound,ricemath_pauli::synthesis_bound,n);
 /// Set the string to identity, with phase exponent 0.
 /// # Safety
-/// `out` must satisfy the crate storage contract for a writable string.
+/// `out` must satisfy the crate storage contract for a writable string. `detail` is null, or aligned and
+/// valid for a write of one struct, and it does not overlap another argument.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
-pub unsafe extern "C" fn rm_pauli_identity(out: *mut RmPauliString) -> i32 { call(&["out"], || { let p = pauli_out(out, "out")?;
-    let value = p.phase(); phase(out, value); Ok(()) }) }
+pub unsafe extern "C" fn rm_pauli_identity(out: *mut RmPauliString, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["out"], || { let p = pauli_out(out, "out")?; let value = p.phase(); phase(out, value); Ok(()) }), detail) }
 /// Read one letter code at qubit q.
 /// # Safety
-/// `p` must satisfy the crate storage contract; `out` must hold one writable i32.
+/// `p` must satisfy the crate storage contract; `out` must hold one writable i32. `detail` is null, or aligned
+/// and valid for a write of one struct, and it does not overlap another argument.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
-pub unsafe extern "C" fn rm_pauli_letter(p: *const RmPauliString, q: usize, out: *mut i32) -> i32 {
-    scalar(&["p", "q", "out"], out, || { Ok(match pauli_in(p, "p")?.letter(q)? { Letter::I => 0, Letter::X => 1, Letter::Y => 2,
-    Letter::Z => 3, }) }) }
+pub unsafe extern "C" fn rm_pauli_letter(p: *const RmPauliString, q: usize, out: *mut i32, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(scalar(&["p", "q", "out"], out, || { Ok(match pauli_in(p, "p")?.letter(q)? { Letter::I => 0, Letter::X => 1,
+    Letter::Y => 2, Letter::Z => 3, }) }), detail) }
 /// Set one letter code at qubit q.
 /// # Safety
-/// `p` must satisfy the crate storage contract for a writable string.
+/// `p` must satisfy the crate storage contract for a writable string. `detail` is null, or aligned and valid
+/// for a write of one struct, and it does not overlap another argument.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
-pub unsafe extern "C" fn rm_pauli_set_letter(p: *mut RmPauliString, q: usize, letter: i32) -> i32 {
-    call(&["p", "q", "letter"], || { let raw = descriptor(p, "p")?; separate(raw, &[], "p")?; let letter = match letter {
+pub unsafe extern "C" fn rm_pauli_set_letter(p: *mut RmPauliString, q: usize, letter: i32, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["p", "q", "letter"], || { let raw = descriptor(p, "p")?; separate(raw, &[], "p")?; let letter = match letter {
     0 => Letter::I, 1 => Letter::X, 2 => Letter::Y, 3 => Letter::Z, _ => return Err(invalid("letter", "unknown letter code")), };
-    pauli_mut(raw, false)?.set_letter(q, letter) }) }
+    pauli_mut(raw, false)?.set_letter(q, letter) }), detail) }
 /// Count nonidentity qubits.
 /// # Safety
-/// `p` must satisfy the crate storage contract; `out` must hold one writable usize.
+/// `p` must satisfy the crate storage contract; `out` must hold one writable usize. `detail` is null, or aligned
+/// and valid for a write of one struct, and it does not overlap another argument.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
-pub unsafe extern "C" fn rm_pauli_weight(p: *const RmPauliString, out: *mut usize) -> i32 { scalar(&["p", "out"], out, || {
-    Ok(ricemath_pauli::weight(&pauli_in(p, "p")?)) }) }
+pub unsafe extern "C" fn rm_pauli_weight(p: *const RmPauliString, out: *mut usize, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(scalar(&["p", "out"], out, || { Ok(ricemath_pauli::weight(&pauli_in(p, "p")?)) }), detail) }
 /// Write increasing support qubit indices and their count.
 /// # Safety
 /// `p` must satisfy the crate storage contract; `out` holds `out_len` exclusive usize values,
-/// and `count` holds one exclusive usize, disjoint from out and the input.
+/// and `count` holds one exclusive usize, disjoint from out and the input. `detail` is null, or aligned and
+/// valid for a write of one struct, and it does not overlap another argument.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
-pub unsafe extern "C" fn rm_pauli_support( p: *const RmPauliString, out: *mut usize, out_len: usize, count: *mut usize, ) -> i32 {
-    let inputs = &["p", "out", "out_len", "count"]; if out.is_null() { return null("out", inputs); } else if count.is_null() {
-    return null("count", inputs); } call(inputs, || { let p = pauli_in(p, "p")?; let weight = ricemath_pauli::weight(&p);
+pub unsafe extern "C" fn rm_pauli_support( p: *const RmPauliString, out: *mut usize, out_len: usize, count: *mut usize,
+    detail: *mut RmPauliErrorDetail, ) -> i32 {
+    let inputs = &["p", "out", "out_len", "count"];
+    let result = if out.is_null() { Err(null("out", "out", inputs)) } else if count.is_null() { Err(null("count", "count", inputs)) }
+    else { call(inputs, || { let p = pauli_in(p, "p")?; let weight = ricemath_pauli::weight(&p);
     if out_len < weight { return Err(Error::BufferTooSmall { needed: weight, found: out_len, }); }
-    for (i, q) in ricemath_pauli::support(&p).enumerate() { store(out.wrapping_add(i), q); } store(count, weight); Ok(()) }) }
+    for (i, q) in ricemath_pauli::support(&p).enumerate() { store(out.wrapping_add(i), q); } store(count, weight); Ok(()) }) };
+    finish(result, detail) }
 /// Multiply two strings, preserving the exact phase exponent.
 /// # Safety
-/// Inputs and output must satisfy the crate storage contract, including exclusive output storage.
+/// Inputs and output must satisfy the crate storage contract, including exclusive output storage. `detail` is
+/// null, or aligned and valid for a write of one struct, and it does not overlap another argument.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
-pub unsafe extern "C" fn rm_pauli_product( a: *const RmPauliString, b: *const RmPauliString, out: *mut RmPauliString, ) -> i32 {
-    call(&["a", "b", "out"], || { let raw = descriptor(out, "out")?;
+pub unsafe extern "C" fn rm_pauli_product( a: *const RmPauliString, b: *const RmPauliString, out: *mut RmPauliString,
+    detail: *mut RmPauliErrorDetail, ) -> i32 {
+    finish(call(&["a", "b", "out"], || { let raw = descriptor(out, "out")?;
     separate(raw, &[descriptor(a, "a")?, descriptor(b, "b")?], "out")?; let a = pauli_in(a, "a")?; let b = pauli_in(b, "b")?;
     let mut p = pauli_out(out, "out")?; ricemath_pauli::product(&a, &b, &mut p)?; let value = p.phase(); phase(out, value); Ok(())
-    }) }
+    }), detail) }
 /// Return the symplectic inner product, 0 or 1.
 /// # Safety
-/// Inputs must satisfy the crate storage contract; `out` must hold one exclusive writable u8.
+/// Inputs must satisfy the crate storage contract; `out` must hold one exclusive writable u8. `detail` is null,
+/// or aligned and valid for a write of one struct, and it does not overlap another argument.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_pauli_symplectic_inner_product( a: *const RmPauliString, b: *const RmPauliString, out: *mut u8,
-    ) -> i32 { scalar(&["a", "b", "out"], out, || {
-    ricemath_pauli::symplectic_inner_product(&pauli_in(a, "a")?, &pauli_in(b, "b")?) }) }
+    detail: *mut RmPauliErrorDetail, ) -> i32 { finish(scalar(&["a", "b", "out"], out, || {
+    ricemath_pauli::symplectic_inner_product(&pauli_in(a, "a")?, &pauli_in(b, "b")?) }), detail) }
 /// Return 1 when strings commute, otherwise 0.
 /// # Safety
-/// Inputs must satisfy the crate storage contract; `out` must hold one exclusive writable i32.
+/// Inputs must satisfy the crate storage contract; `out` must hold one exclusive writable i32. `detail` is null,
+/// or aligned and valid for a write of one struct, and it does not overlap another argument.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
-pub unsafe extern "C" fn rm_pauli_commutes( a: *const RmPauliString, b: *const RmPauliString, out: *mut i32, ) -> i32 {
-    scalar(&["a", "b", "out"], out, || { Ok(i32::from(ricemath_pauli::commutes( &pauli_in(a, "a")?, &pauli_in(b, "b")?, )?)) }) }
+pub unsafe extern "C" fn rm_pauli_commutes( a: *const RmPauliString, b: *const RmPauliString, out: *mut i32,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { finish(scalar(&["a", "b", "out"], out, || {
+    Ok(i32::from(ricemath_pauli::commutes( &pauli_in(a, "a")?, &pauli_in(b, "b")?, )?)) }), detail) }
 /// Extract the error kind from a status code.
 #[must_use]
 #[unsafe(no_mangle)]
