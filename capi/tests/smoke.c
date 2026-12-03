@@ -97,8 +97,46 @@ static void tableaux(void) {
     CHECK(rm_pauli_random_clifford(&random, NULL, NULL, NULL) == 518);
     CHECK(rm_pauli_parse_tableau("+X,+X", 5, &t, 4, 1, NULL) == 3);
 }
+static void details(void) {
+    uint64_t ax[1] = {0}; uint64_t az[1] = {0}; uint64_t bx[1] = {0}; uint64_t bz[1] = {0}; uint64_t ox[1] = {0}; uint64_t oz[1] = {0};
+    rm_pauli_string a = {2, ax, az, 0}; rm_pauli_string b = {3, bx, bz, 0}; rm_pauli_string out = {2, ox, oz, 0};
+    rm_pauli_error_detail d; rm_pauli_error_detail zero; int32_t letter = 99; size_t count = 99;
+    (void)memset(&zero, 0, sizeof zero);
+    CHECK(sizeof(rm_pauli_error_detail) == 208 && offsetof(rm_pauli_error_detail, code) == 0);
+    CHECK(offsetof(rm_pauli_error_detail, set) == 4 && offsetof(rm_pauli_error_detail, expected) == 8);
+    CHECK(offsetof(rm_pauli_error_detail, found) == 16 && offsetof(rm_pauli_error_detail, index) == 24);
+    CHECK(offsetof(rm_pauli_error_detail, expected_value) == 32 && offsetof(rm_pauli_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_pauli_error_detail, field) == 48 && offsetof(rm_pauli_error_detail, reason) == 80);
+    CHECK(rm_pauli_parse_pauli("+iXYZI", 6, &a, 1, NULL) == 0);
+    (void)memset(&d, 0x5A, sizeof d);
+    CHECK(rm_pauli_letter(&a, 4, &letter, &d) == 513 && strcmp(d.field, "q") == 0 && d.set == 0);
+    CHECK(strcmp(d.reason, "the qubit index must be less than the number of qubits") == 0);
+    CHECK(rm_pauli_letter(&a, 4, &letter, NULL) == 513);
+    CHECK(rm_pauli_parse_pauli("+XY", 3, &a, 1, NULL) == 0 && rm_pauli_parse_pauli("+XYZ", 4, &b, 1, NULL) == 0);
+    CHECK(rm_pauli_product(&a, &b, &out, &d) == 514 && strcmp(d.field, "b") == 0);
+    CHECK(d.set == (RM_PAULI_DETAIL_EXPECTED | RM_PAULI_DETAIL_FOUND) && d.expected == 2 && d.found == 3);
+    CHECK(rm_pauli_parse_pauli("+x", 2, &a, 1, &d) == 4 && d.set == RM_PAULI_DETAIL_INDEX && d.index == 1);
+    (void)memset(&d, 0x5A, sizeof d);
+    CHECK(rm_pauli_weight(&a, &count, &d) == 0 && memcmp((const unsigned char *)&d, (const unsigned char *)&zero, sizeof d) == 0);
+}
+static void more(void) {
+    uint64_t bits[8] = {0}; uint64_t signs[1] = {0}; rm_pauli_tableau t = {2, bits, signs};
+    rm_pauli_gate cx = {RM_PAULI_GATE_CX, 0, 1}; int32_t code;
+    static const char *const names[9] = {"ok", "invalid_input", "size_mismatch", "not_symplectic", "parse",
+        "buffer_too_small", "null_pointer", "panic", "unknown_error"};
+    for (code = 0; code <= 8; ++code) {
+        CHECK(strcmp(rm_pauli_error_kind_name(code), names[code]) == 0);
+    }
+    CHECK(strcmp(rm_pauli_error_kind_name(99), "unknown") == 0);
+    CHECK(rm_pauli_version()[0] != '\0');
+    CHECK(rm_pauli_tableau_identity(&t, NULL) == 0);
+    CHECK(rm_pauli_apply_s(&t, 0, NULL) == 0 && rm_pauli_apply_s_dag(&t, 0, NULL) == 0);
+    CHECK(rm_pauli_apply_x(&t, 0, NULL) == 0 && rm_pauli_apply_y(&t, 0, NULL) == 0 && rm_pauli_apply_z(&t, 0, NULL) == 0);
+    CHECK(rm_pauli_apply_cz(&t, 0, 1, NULL) == 0 && rm_pauli_apply_swap(&t, 0, 1, NULL) == 0);
+    CHECK(rm_pauli_apply_gate(&t, &cx, NULL) == 0);
+}
 int main(void) {
-    layouts_and_sizes(); strings(); tableaux();
+    layouts_and_sizes(); strings(); tableaux(); details(); more();
     (void)printf("%u checks\n", checks);
     return failures == 0 ? 0 : 1;
 }
