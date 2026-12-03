@@ -111,7 +111,9 @@ fn invalid(name: &'static str, reason: &'static str) -> Error {
 }
 fn call(inputs: &[&str], f: impl FnOnce() -> Result<(), Error>) -> i32 {
     #[cfg(feature = "std")]
-    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else { return RM_PAULI_PANIC; };
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
+        return RM_PAULI_PANIC;
+    };
     #[cfg(not(feature = "std"))]
     let result = f();
     match result {
@@ -492,6 +494,18 @@ mod tests {
         assert_eq!(invoke!(rm_pauli_letter(core::ptr::null(),0,&mut value)),262);
         assert_eq!(invoke!(rm_pauli_letter(&a,0,core::ptr::null_mut())),774);
         a.x=core::ptr::null_mut(); assert_eq!(invoke!(rm_pauli_letter(&a,0,&mut value)),262); assert_eq!(value,99);
+    }
+    #[test]
+    fn boundary_edge_cases() {
+        let (_x,_z,mut p)=string("+XYZI"); let mut value=99;
+        p.z=p.x; assert_eq!(invoke!(rm_pauli_identity(&mut p)),257);
+        p.n=RM_PAULI_MAX_QUBITS+1; assert_eq!(invoke!(rm_pauli_letter(&p,0,&mut value)),257); assert_eq!(value,99);
+        let (_x,_z,p)=string("+XYZI"); let mut count=99;
+        assert_eq!(invoke!(rm_pauli_support(&p,core::ptr::null_mut(),0,&mut count)),518); assert_eq!(count,99);
+        let (_x2,_z2,b)=string("+X"); let mut inner=99;
+        assert_eq!(invoke!(rm_pauli_symplectic_inner_product(&p,&b,&mut inner)),514); assert_eq!(inner,99);
+        assert_eq!(call(&[],|| -> Result<(),Error> { panic!("test boundary"); }),RM_PAULI_PANIC);
+        assert_eq!(error_code(&Error::InvalidInput{name:"n",reason:"r"},&["p"]),1);
     }
     #[test]
     fn error_names_and_version() {
