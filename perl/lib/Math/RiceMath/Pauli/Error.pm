@@ -8,6 +8,7 @@ my @kinds
 
 sub throw {
     my ( $class, %fields ) = @_;
+    ## no critic (ErrorHandling::RequireCarping) -- Throw a structured exception object.
     die bless \%fields, $class;
 }
 
@@ -33,6 +34,7 @@ sub from_detail {
     return $target->throw(%fields);
 }
 {
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven accessors and subclasses.
     no strict 'refs';
     for my $name (
         qw(status kind kind_name field reason position expected found index expected_value found_value)
