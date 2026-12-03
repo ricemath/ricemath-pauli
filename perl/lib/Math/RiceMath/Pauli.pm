@@ -6,7 +6,7 @@ use Exporter                   qw(import);
 use Math::RiceMath::Pauli::FFI ();
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
-my @table = map { chomp; [ split /\|/x ] } split /\n/x, <<'API';
+my @table = map { [ split /\|/x ] } split /\n/x, <<'API';
 words|n|size_t|size_t
 tableau_bits_len|n|size_t|size_t
 tableau_signs_len|n|size_t|size_t
