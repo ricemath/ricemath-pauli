@@ -1,3 +1,0 @@
-gen_fixtures: fix ANN401, sync ruff baseline and MANIFEST sha
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
