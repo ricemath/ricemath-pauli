@@ -2,3 +2,4 @@ Plan: write wasm/js/example.mjs, add Build/Use/Rules/Example to docs/wasm.md, ga
 - Wrote example.mjs; next build wasm and run it to get the expected output.
 - 2026-12-03T17:55:55Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ad957721b8db4b5f8e04fcf4a5ecc48e.md, wasm/js/example.mjs.
 - 2026-12-03T17:56:55Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ad957721b8db4b5f8e04fcf4a5ecc48e.md, wasm/js/example.mjs.
+- 2026-12-03T17:57:55Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-ad957721b8db4b5f8e04fcf4a5ecc48e.md, wasm/js/example.mjs.
