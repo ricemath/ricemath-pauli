@@ -16,3 +16,4 @@ Corrected the runtime Test2 import call syntax; the complete Perl suite is runni
 Final complete Perl prove run: 454 checks in 8 wall-clock seconds; one assertion fails on exactly two of 30,345 replay lines (sparse_text:63 and :64, status 769 versus 513). Coverage, END, missing environment and mutation checks pass. No fixture or binding code changed.
 Scope blocks changing capi/src/lib.rs or wasm/src/lib.rs to align packed argument positions. Preserve the failing regression instead of masking status differences; waiting for the gate retry to finish.
 The gate retry passed staticcheck with the writable cache and reached Go race-detector tests. The remaining replay failure is an ABI argument-number incompatibility, not a fixture value discrepancy.
+- 2026-12-03T23:51:24Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: docs/worker-notes/demand-a93fdaa4f12341ffa3615c2cb11ecd70.md, perl/MANIFEST, perl/t/10-replay.t, perl/t/lib/Replay.pm.
