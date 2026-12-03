@@ -117,14 +117,16 @@ static void details(void) {
     CHECK(d.set == (RM_PAULI_DETAIL_EXPECTED | RM_PAULI_DETAIL_FOUND) && d.expected == 2 && d.found == 3);
     CHECK(rm_pauli_parse_pauli("+x", 2, &a, 1, &d) == 4 && d.set == RM_PAULI_DETAIL_INDEX && d.index == 1);
     (void)memset(&d, 0x5A, sizeof d);
-    CHECK(rm_pauli_weight(&a, &count, &d) == 0 && memcmp(&d, &zero, sizeof d) == 0);
+    CHECK(rm_pauli_weight(&a, &count, &d) == 0 && memcmp((const unsigned char *)&d, (const unsigned char *)&zero, sizeof d) == 0);
 }
 static void more(void) {
     uint64_t bits[8] = {0}; uint64_t signs[1] = {0}; rm_pauli_tableau t = {2, bits, signs};
     rm_pauli_gate cx = {RM_PAULI_GATE_CX, 0, 1}; int32_t code;
     static const char *const names[9] = {"ok", "invalid_input", "size_mismatch", "not_symplectic", "parse",
         "buffer_too_small", "null_pointer", "panic", "unknown_error"};
-    for (code = 0; code <= 8; ++code) CHECK(strcmp(rm_pauli_error_kind_name(code), names[code]) == 0);
+    for (code = 0; code <= 8; ++code) {
+        CHECK(strcmp(rm_pauli_error_kind_name(code), names[code]) == 0);
+    }
     CHECK(strcmp(rm_pauli_error_kind_name(99), "unknown") == 0);
     CHECK(rm_pauli_version()[0] != '\0');
     CHECK(rm_pauli_tableau_identity(&t, NULL) == 0);
