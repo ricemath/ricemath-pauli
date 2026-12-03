@@ -7,3 +7,5 @@ Removed only the superseded S603 noqa and restored its Ruff baseline entry. Lint
 Reviewed ABI exports, exact error positions, overlap checks, scalar preservation, layouts, and version tests; existing implementation covers the packet without further source changes.
 Full gate has passed formatting, Clippy, lint self-tests, Python lint, and the first Rust suites; waiting for the remaining Rust and Go checks.
 Workspace Rust tests and all 82 doctests passed; generated validation report matches. Gate is now checking the host no_std build and tests.
+All Rust default/no_std tests, docs, and report checks passed. Go build/vet/formatting passed; static analysis and race tests remain in the gate.
+Gate hit an environment restriction: Staticcheck cannot write its default cache outside the checkout. Restarting with XDG_CACHE_HOME under target/; no gate or source changes needed.
