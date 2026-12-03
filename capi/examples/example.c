@@ -22,7 +22,7 @@ int main(void) {
     rm_pauli_string p = {2, x[0], z[0], 0};
     rm_pauli_string q = {2, x[1], z[1], 0};
     rm_pauli_string r = {2, x[2], z[2], 0};
-    rm_pauli_gate g[16];
+    rm_pauli_gate g[17];
     rm_pauli_error_detail d;
     char text[64];
     size_t nb = 0;
@@ -40,8 +40,8 @@ int main(void) {
     (void)rm_pauli_parse_pauli("+XY", 3, &p, 1, NULL); (void)rm_pauli_parse_pauli("-iZZ", 4, &q, 1, NULL);
     (void)rm_pauli_product(&p, &q, &r, NULL); show("product", &r);
     (void)rm_pauli_commutes(&p, &q, &cm, NULL); printf("commutes %d\n", (int)cm);
-    c = rm_pauli_synthesize(&t, &w, g, 16, &cnt, NULL);
-    printf("gates %zu code %d\n", cnt, (int)c);
+    (void)rm_pauli_synthesize(&t, &w, g, 17, &cnt, NULL);
+    printf("gates %zu\n", cnt);
     for (i = 0; i < cnt; i++) {
         printf("%d %zu %zu\n", (int)g[i].kind, g[i].a, g[i].b);
     }
