@@ -939,8 +939,137 @@ mod tests {
         let (_x2, _z2, mut out2) = string("+II")?; assert_eq!(invoke!(rm_pauli_tableau_row(&raw const t, 0, &raw mut out2)), 770);
         Ok(())
     }
+    fn mix(s: &mut u64) -> u64 {
+        *s = s.wrapping_add(0x9E37_79B9_7F4A_7C15); let mut z = *s; z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB); z ^ (z >> 31)
+    }
+    unsafe extern "C" fn c_mix(ctx: *mut c_void) -> u64 {
+        // SAFETY: The tests pass a live u64 as ctx.
+        mix(unsafe { &mut *ctx.cast::<u64>() })
+    }
+    unsafe extern "C" fn c_zero(_ctx: *mut c_void) -> u64 { 0 }
+    fn rnd(n: usize, seed: u64) -> Result<Store, Error> {
+        let mut st = ident(n)?; let mut s = seed;
+        { let mut t = Tableau::new(n, st.0.as_mut_slice(), st.1.as_mut_slice())?; ricemath_pauli::random_clifford(&mut t, &mut || mix(&mut s))?; }
+        Ok(st)
+    }
+    fn tab(st: &Store) -> Result<Tableau<&[u64]>, Error> { Tableau::new(st.2, st.0.as_slice(), st.1.as_slice()) }
+    fn core_out(n: usize, f: impl FnOnce(&mut Tableau<&mut [u64]>) -> Result<(), Error>) -> Result<Store, Error> { core_apply(&ident(n)?, f) }
     #[test]
-    fn gate_details() -> Result<(), Box<dyn core::error::Error>> {
+    fn conjugate_compose_inverse_random() -> Result<(), Box<dyn core::error::Error>> {
+        for mut st in [parsed("+Z,+X")?, parsed("+Y,+Z")?, rnd(3, 7)?] {
+            let t = raw(&mut st);
+            for text in if st.2 == 1 { ["+X", "+Y"] } else { ["-XYZ", "+ZZY"] } {
+                let (_px, _pz, p) = string(text)?; let (ox, oz, mut out) = string(text)?; let (mut ex, mut ez) = (vec![0; 2], vec![0; 2]);
+                assert_eq!(invoke!(rm_pauli_conjugate(&raw const t, &raw const p, &raw mut out)), 0);
+                let mut e = Pauli::identity(p.n, ex.as_mut_slice(), ez.as_mut_slice())?; ricemath_pauli::conjugate(&tab(&st)?, &pauli_in(&raw const p, "p")?, &mut e)?;
+                let ph = u32::from(e.phase().exponent());
+                assert_eq!((ox.first(), oz.first(), out.phase), (ex.first(), ez.first(), ph));
+            }
+            let mut c = ident(st.2)?; let mut o = raw(&mut c);
+            assert_eq!(invoke!(rm_pauli_compose(&raw const t, &raw const t, &raw mut o)), 0);
+            assert_eq!(c, core_out(st.2, |o| ricemath_pauli::compose(&tab(&st)?, &tab(&st)?, o))?);
+            let mut c = ident(st.2)?; let mut o = raw(&mut c);
+            assert_eq!(invoke!(rm_pauli_inverse(&raw const t, &raw mut o)), 0);
+            assert_eq!(c, core_out(st.2, |o| ricemath_pauli::inverse(&tab(&st)?, o))?);
+        }
+        Ok(())
+    }
+    #[test]
+    fn random_clifford_matches_core() -> Result<(), Box<dyn core::error::Error>> {
+        for n in 1..=4 { for seed in [1u64, 2, 3] {
+            let mut st = ident(n)?; let mut t = raw(&mut st); let mut s = seed;
+            assert_eq!(invoke!(rm_pauli_random_clifford(&raw mut t, Some(c_mix), (&raw mut s).cast())), 0);
+            assert_eq!(st, rnd(n, seed)?);
+        } }
+        let mut st = ident(2)?; let mut t = raw(&mut st);
+        assert_eq!(invoke!(rm_pauli_random_clifford(&raw mut t, Some(c_zero), core::ptr::null_mut())), 513);
+        Ok(())
+    }
+    #[test]
+    fn synthesize_matches_core() -> Result<(), Box<dyn core::error::Error>> {
+        for i in 0..20usize {
+            let n = i % 6 + 1; let mut st = rnd(n, u64::try_from(i)?)?; let t = raw(&mut st); let bound = ricemath_pauli::synthesis_bound(n)?;
+            let mut gates = vec![RmPauliGate { kind: 0, a: 0, b: 0 }; bound]; let (mut w, mut count) = (ident(n)?, 99usize); let mut wt = raw(&mut w);
+            assert_eq!(invoke!(rm_pauli_synthesize(&raw const t, &raw mut wt, gates.as_mut_ptr(), bound, &raw mut count)), 0);
+            let (mut cw, mut list) = (ident(n)?, vec![Gate::H(0); bound]);
+            let m = { let mut ct = Tableau::new(n, cw.0.as_mut_slice(), cw.1.as_mut_slice())?; ricemath_pauli::synthesize(&tab(&st)?, &mut ct, &mut list)? };
+            assert_eq!(count, m);
+            for (g, c) in gates.iter().zip(&list).take(m) { assert_eq!(*g, export_gate(*c)?); }
+            let mut id = ident(n)?; let mut it = raw(&mut id);
+            assert_eq!(invoke!(rm_pauli_apply_circuit(&raw mut it, gates.as_ptr(), m)), 0); assert_eq!(id, st);
+            assert_eq!(invoke!(rm_pauli_synthesize(&raw const t, &raw mut wt, gates.as_mut_ptr(), bound.saturating_sub(1), &raw mut count)), if bound > m { 0 } else { 5 });
+            let mut other = ident(n + 1)?; let mut ot = raw(&mut other);
+            assert_eq!(invoke!(rm_pauli_synthesize(&raw const t, &raw mut ot, gates.as_mut_ptr(), bound, &raw mut count)), 514);
+        }
+        Ok(())
+    }
+    fn parse_p(text: &str, words_len: usize, d: *mut RmPauliErrorDetail) -> (i32, RmPauliString, Vec<u64>, Vec<u64>) {
+        let (mut x, mut z) = (vec![0u64; 2], vec![0u64; 2]); let mut o = RmPauliString { n: 0, x: x.as_mut_ptr(), z: z.as_mut_ptr(), phase: 9 };
+        (invoke!(d, rm_pauli_parse_pauli(text.as_ptr().cast::<c_char>(), text.len(), &raw mut o, words_len)), o, x, z)
+    }
+    fn write_p(p: &RmPauliString, buf_len: usize, d: *mut RmPauliErrorDetail) -> (i32, [c_char; 80], usize) {
+        let (mut buf, mut len) = ([0; 80], 99usize);
+        (invoke!(d, rm_pauli_write_pauli(p, buf.as_mut_ptr(), buf_len, &raw mut len)), buf, len)
+    }
+    #[test]
+    fn text_round_trips() -> Result<(), Box<dyn core::error::Error>> {
+        for text in ["+iXYZI", "XYZ", &format!("i{}", "XYZI".repeat(17).get(..65).ok_or("cut")?)] {
+            let (code, o, _x, _z) = parse_p(text, 2, core::ptr::null_mut()); assert_eq!(code, 0);
+            let (code, buf, len) = write_p(&o, 80, core::ptr::null_mut()); let (mut cx, mut cz) = (vec![0; 2], vec![0; 2]);
+            let mut want = String::new(); ricemath_pauli::write_pauli(&ricemath_pauli::parse_pauli(text, &mut cx, &mut cz)?, &mut want)?;
+            assert_eq!((code, text_of(&buf)?, len), (0, want.clone(), want.len()));
+        }
+        for (text, code) in [("+", 4), ("+x", 4), (&"X".repeat(70), 5)] { assert_eq!(parse_p(text, 1, core::ptr::null_mut()).0, code); }
+        let (_x, _z, p) = string("+iXYZI")?; let (code, buf, len) = write_p(&p, 6, core::ptr::null_mut()); assert_eq!((code, len, buf.first()), (5, 99, Some(&0)));
+        let (code, buf, len) = write_p(&p, 7, core::ptr::null_mut()); assert_eq!((code, len, text_of(&buf)?.as_str()), (0, 6, "+iXYZI"));
+        let mut st = ident(1)?; let mut t = raw(&mut st); t.n = 0; let (bl, sl) = (st.0.len(), st.1.len());
+        let s = "+Z,+X"; assert_eq!(invoke!(rm_pauli_parse_tableau(s.as_ptr().cast::<c_char>(), s.len(), &raw mut t, bl, sl)), 0); assert_eq!(t.n, 1);
+        let (mut buf, mut len) = ([0; 80], 0usize);
+        assert_eq!(invoke!(rm_pauli_write_tableau(&raw const t, buf.as_mut_ptr(), 80, &raw mut len)), 0); assert_eq!((text_of(&buf)?.as_str(), len), (s, 5));
+        for (s, code) in [("+X,+X", 3), ("+Z,+iX", 4)] { assert_eq!(invoke!(rm_pauli_parse_tableau(s.as_ptr().cast::<c_char>(), s.len(), &raw mut t, bl, sl)), code); }
+        Ok(())
+    }
+    fn text_of(b: &[c_char]) -> Result<String, Box<dyn core::error::Error>> { text(b) }
+    #[test]
+    fn new_function_errors() -> Result<(), Box<dyn core::error::Error>> {
+        let (mut one, mut two) = (parsed("+Z,+X")?, ident(2)?); let (a, b) = (raw(&mut one), raw(&mut two)); let (_x, _z, p1) = string("+X")?; let (_x2, _z2, mut p2) = string("+XY")?;
+        let (_x3, _z3, mut p3) = string("+XY")?; let (mut o, mut b2) = (a, b);
+        assert_eq!(invoke!(rm_pauli_conjugate(&raw const a, &raw const p2, &raw mut p3)), 514);
+        assert_eq!(invoke!(rm_pauli_conjugate(&raw const a, &raw const p1, &raw mut p2)), 770);
+        assert_eq!(invoke!(rm_pauli_compose(&raw const a, &raw const b, &raw mut o)), 514);
+        assert_eq!(invoke!(rm_pauli_compose(&raw const a, &raw const a, &raw mut o)), 769);
+        assert_eq!(invoke!(rm_pauli_inverse(&raw const a, &raw mut b2)), 514);
+        assert_eq!(invoke!(rm_pauli_random_clifford(&raw mut o, None, core::ptr::null_mut())), 518);
+        let mut out = p1; assert_eq!(invoke!(rm_pauli_parse_pauli(core::ptr::null(), 0, &raw mut out, 2)), 262);
+        Ok(())
+    }
+    #[test]
+    fn new_function_details() -> Result<(), Box<dyn core::error::Error>> {
+        let mut d = dirty(); let (code, ..) = parse_p("+x", 2, &raw mut d);
+        assert_eq!((code, d.code, d.set, d.index, text(&d.field)?.as_str(), text(&d.reason)?.as_str()), (4, 4, 4, 1, "", "a Pauli letter is I, X, Y or Z"));
+        let (_x, _z, p) = string("+iXYZI")?; let code = write_p(&p, 2, &raw mut d).0;
+        assert_eq!((code, d.code, d.expected, d.found, d.set), (5, 5, 7, 2, 3)); assert_eq!(write_p(&p, 2, core::ptr::null_mut()).0, 5);
+        let (mut st, mut w) = (parsed("+Z,+X")?, ident(2)?); let t = raw(&mut st); let mut wt = raw(&mut w); let mut o = t;
+        assert_eq!(invoke!(&raw mut d, rm_pauli_random_clifford(&raw mut o, None, core::ptr::null_mut())), 518);
+        assert_eq!((d.code, text(&d.field)?.as_str(), text(&d.reason)?.as_str()), (518, "rng", "the pointer is null"));
+        let (mut g, mut count) = ([RmPauliGate { kind: 0, a: 0, b: 0 }; 4], 0usize);
+        assert_eq!(invoke!(&raw mut d, rm_pauli_synthesize(&raw const t, &raw mut wt, g.as_mut_ptr(), 4, &raw mut count)), 514);
+        assert_eq!((d.code, d.expected, d.found, d.set, text(&d.field)?.as_str()), (514, 1, 2, 3, "work"));
+        assert_eq!(invoke!(rm_pauli_synthesize(&raw const t, &raw mut wt, g.as_mut_ptr(), 4, &raw mut count)), 514);
+        Ok(())
+    }
+    #[test]
+    fn every_root_function_has_a_c_function() {
+        let _ = (rm_pauli_apply_circuit, rm_pauli_apply_gate, rm_pauli_compose, rm_pauli_conjugate, rm_pauli_inverse, rm_pauli_commutes,
+            rm_pauli_product, rm_pauli_support, rm_pauli_symplectic_inner_product, rm_pauli_weight, rm_pauli_words, rm_pauli_random_clifford,
+            rm_pauli_apply_h, rm_pauli_apply_s, rm_pauli_apply_s_dag, rm_pauli_apply_x, rm_pauli_apply_y, rm_pauli_apply_z,
+            rm_pauli_synthesis_bound, rm_pauli_synthesize, rm_pauli_is_symplectic, rm_pauli_tableau_bits_len, rm_pauli_tableau_signs_len);
+        let _ = (rm_pauli_parse_tableau, rm_pauli_write_tableau, rm_pauli_parse_pauli, rm_pauli_write_pauli, rm_pauli_apply_cx, rm_pauli_apply_cz,
+            rm_pauli_apply_swap);
+    }
+    #[test]
+    fn gate_details()-> Result<(), Box<dyn core::error::Error>> {
         let mut st = parsed("+X,+Z")?; let before = st.clone(); let mut t = raw(&mut st); let mut d = dirty();
         assert_eq!(invoke!(&raw mut d, rm_pauli_apply_h(&raw mut t, 1)), 513);
         assert_eq!((text(&d.field)?.as_str(), text(&d.reason)?.as_str()), ("q", "the qubit index must be less than the number of qubits"));
