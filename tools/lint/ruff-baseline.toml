@@ -4,5 +4,4 @@ extend = "ruff.toml"
 "tools/lint/check_lints.py" = ["S603"]
 "tools/check_fixtures.py" = ["ANN201", "C901", "D103", "D400", "D415", "PERF401", "PLR0912"]
 "tools/check_specs.py" = ["ANN001", "ANN201", "C901", "D103", "D400", "D415", "E501", "FURB167", "PLR0912", "PLR0915"]
-"tools/oracle/dense.py" = ["ANN001", "ANN201", "D103", "D401", "PERF401", "PLC0415"]
 "tools/oracle/gen_fixtures.py" = ["D205", "D401", "E501", "ISC004", "RUF005", "S311"]
