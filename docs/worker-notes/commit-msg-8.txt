@@ -1,6 +1,0 @@
-PAULI-C-LIBRARY-8: C checks of rm_pauli_error_detail and the smoke checks moved from part 4
-
-capi/tests/smoke.c now has 104 checks (was 71). No difference found between header and library.
-Offset trial: with the expected offset of reason set to 88 the gate did not reach GATE GREEN (it stopped at or after the C lint step; the smoke step output itself was not separately confirmed). Value 80 restored; gate GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
