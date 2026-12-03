@@ -9,7 +9,7 @@ The workspace member `wasm/` (`ricemath-pauli-wasm`, not published) is a WebAsse
 | 1 | The crate, the call exports and 28 function calls | written |
 | 2 | The other function calls | written |
 | 3 | The JavaScript wrapper | done |
-| 4 | The gate step with the types check and the fixture replay | not started |
+| 4 | The gate step with the types check and the fixture replay | done |
 | 5 | The document and the example | not started |
 
 ## Module ABI
@@ -133,4 +133,41 @@ JS
 ```
 
 Given this checkout, when `nice -n 10 tools/gate.sh` runs, then it must exit 0
-with final line `GATE GREEN`. Part 4 adds wrapper checks to that gate.
+with final line `GATE GREEN`. The gate includes the wrapper checks described below.
+
+
+## Tests and proof of equal bits
+
+Given Node and `wasm32-unknown-unknown`, running `nice -n 10 tools/gate.sh`
+builds `target/wasm/pauli.wasm`, runs `wasm/tests/check-types.mjs`, generates
+`target/wasm/fixture_results.tsv` with the native `fixture_results` example, and
+runs `wasm/tests/replay.mjs`. The step prints `types check:` and `wasm replay:`;
+the gate ends with `GATE GREEN`. A missing Node or target prints `SKIPPED:`.
+
+The example includes all six fixture tables and ten additional tables from
+`tests/data/`: 30,331 rows. It validates native results against their reference
+columns, then writes tab-separated `R` records: type, function number, case,
+argument bits, result bits, status and detail field (`-` for empty). Each slot is
+16 hexadecimal digits; comma separates slots, and an empty cell is an empty list.
+Fourteen additional ABI probes give a total of 30,345 records before `END 30345`.
+A native mismatch or unexpected `BadCall` exits with failure.
+
+The replay checks the sole host import, counts, function coverage and every
+result bit, including NaN payloads, plus status and detail field. It prints at
+most 20 differences. Three named wrapper members are compared with raw `call`.
+The type check compares runtime exports with source value exports and declarations,
+compares all `Functions` members with the loaded wrapper, and rejects dependencies
+or a non-private package.
+
+The approved ABI exclusions are asserted: reserved numbers 4 (`identity`),
+5 (`letter`), 6 (`set_letter`), 21 (`tableau_identity`) and 23 (`tableau_row`)
+return `BadCall`. Seventeen oversized-index fixture rows remain native-only for
+core validation; replay asserts their ABI `BadCall` responses. Fifty random-Pauli
+rows use explicit fixture streams unavailable through the fixed native ABI RNG;
+the example validates those with native core calls and the replay asserts their
+native-only count. Random ABI probes use a host stream matching the native RNG;
+this deterministic test source does not change the wrapper's production RNG.
+
+Given a removed `Functions.words` declaration, the type check fails. Given gate
+arguments exchanged only on wasm32, replay fails on asymmetric gates. Both faults
+were tried and restored; worker notes record their results and timings.
