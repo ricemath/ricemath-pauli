@@ -7,11 +7,8 @@ import (
 	"testing"
 )
 
-func TestSynthesisBoundToZBoundReplay(t *testing.T) {
-	t.Logf("sizes: %+v", replay(t.Errorf, "sizes.tsv", function("synthesis_bound"), "o", func(r replayRow) (int, error) { return SynthesisBound(mustInt(r.get("n"))) }))
-}
-
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+	t.Logf("sizes: %+v", replay(t.Errorf, "sizes.tsv", function("synthesis_bound"), "o", func(r replayRow) (int, error) { return SynthesisBound(mustInt(r.get("n"))) }))
 	ports := map[string]any{
 		"words": Words, "weight": Weight[[]uint64], "support": NewSupport[[]uint64], "product": Product[[]uint64, []uint64, []uint64], "symplectic_inner_product": SymplecticInnerProduct[[]uint64, []uint64], "commutes": Commutes[[]uint64, []uint64],
 		"tableau_bits_len": TableauBitsLen, "tableau_signs_len": TableauSignsLen, "is_symplectic": IsSymplectic,

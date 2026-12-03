@@ -1,7 +1,6 @@
 package pauli
 
-// SynthesisBound returns (5 n^2 + 7 n)/2 gates for n qubits.
-// InvalidInputError named n rejects counts outside [1,16384].
+// SynthesisBound returns (5 n^2 + 7 n)/2 gates; InvalidInputError named n rejects qubit counts outside [1,16384].
 func SynthesisBound(n int) (int, error) {
 	if err := checkQubits(n); err != nil {
 		return 0, err
@@ -12,14 +11,12 @@ func SynthesisBound(n int) (int, error) {
 type elimination[T ~[]uint64] struct {
 	work  *Tableau[T]
 	gates []Gate
-	m     int
 }
 
 func (e *elimination[T]) push(g Gate) {
 	// Elimination only constructs valid gates within the proved capacity bound.
 	_ = ApplyGate(e.work, g)
-	e.gates[e.m] = g
-	e.m++
+	e.gates = append(e.gates, g)
 }
 
 func (e *elimination[T]) letter(row, q int) Letter {
@@ -78,11 +75,11 @@ func (e *elimination[T]) finish() int {
 			e.push(Gate{Kind: [...]GateKind{GateH, GateZ, GateX, GateY}[sign], A: j})
 		}
 	}
-	for i, j := 0, e.m-1; i <= j; i, j = i+1, j-1 {
+	for i, j := 0, len(e.gates)-1; i <= j; i, j = i+1, j-1 {
 		a, b := e.gates[i], e.gates[j]
 		e.gates[i], e.gates[j] = b.Inverse(), a.Inverse()
 	}
-	return e.m
+	return len(e.gates)
 }
 
 // Synthesize writes m gates building t from identity and leaves identity in work.
@@ -100,15 +97,14 @@ func Synthesize[A, S ~[]uint64](t *Tableau[A], work *Tableau[S], gates []Gate) (
 	}
 	copy(work.bits, t.bits)
 	copy(work.signs, t.signs)
-	e := elimination[S]{work, gates, 0}
+	e := elimination[S]{work, gates[:0]}
 	for j := 0; j < t.n; j++ {
 		e.step(j)
 	}
 	return e.finish(), nil
 }
 
-// ToZBound returns 3 n gates for n qubits. InvalidInputError named n rejects
-// qubit counts outside [1,16384].
+// ToZBound returns 3 n gates; InvalidInputError named n rejects qubit counts outside [1,16384].
 func ToZBound(n int) (int, error) {
 	if err := checkQubits(n); err != nil {
 		return 0, err
@@ -132,24 +128,18 @@ func ToZCircuit[T ~[]uint64](p *Pauli[T], gates []Gate) (int, int, error) {
 	if len(gates) < needed {
 		return 0, 0, &BufferTooSmallError{needed, len(gates)}
 	}
-	m := 0
-	support = NewSupport(p)
-	for q, ok := support.Next(); ok; q, ok = support.Next() {
+	out := gates[:0]
+	for q := target; q < p.n; q++ {
 		letter, _ := p.Letter(q)
 		for _, kind := range basis[2][letter] {
-			gates[m] = Gate{Kind: kind, A: q}
-			m++
+			out = append(out, Gate{Kind: kind, A: q})
 		}
 	}
-	support = NewSupport(p)
-	_, _ = support.Next()
 	for q, ok := support.Next(); ok; q, ok = support.Next() {
-		gates[m] = NewCX(q, target)
-		m++
+		out = append(out, NewCX(q, target))
 	}
 	if p.phase == PhaseMinusOne {
-		gates[m] = NewX(target)
-		m++
+		out = append(out, NewX(target))
 	}
-	return m, target, nil
+	return len(out), target, nil
 }
