@@ -11,6 +11,16 @@ require Math::RiceMath::Pauli;
 
 use JSON::PP qw(decode_json);
 
+# Given unavailable FFI dependencies, when the internal module loads, then it defers them until a call.
+{
+    open my $child, '-|', $^X, '-Iperl/lib', '-e',
+        'unshift @INC, sub { die "unexpected FFI load" if $_[1] =~ m{\AFFI/}; return; };'
+        . 'eval { require Math::RiceMath::Pauli::FFI }; print $@ ? q{eager} : q{loaded};';
+    my @message = <$child>;
+    close $child;
+    is( join( q{}, @message ), 'loaded', 'FFI dependencies load only on invocation' );
+}
+
 # Given bits emitted by one Rust fixture_results run, when called twice,
 # then every binding reproduces the native output, including its phase.
 my $cases = <<'NATIVE_CASES';
