@@ -111,10 +111,7 @@ fn invalid(name: &'static str, reason: &'static str) -> Error {
 }
 fn call(inputs: &[&str], f: impl FnOnce() -> Result<(), Error>) -> i32 {
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
-        Ok(r) => r,
-        Err(_) => return RM_PAULI_PANIC,
-    };
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else { return RM_PAULI_PANIC; };
     #[cfg(not(feature = "std"))]
     let result = f();
     match result {
@@ -307,7 +304,7 @@ pub unsafe extern "C" fn rm_pauli_weight(p: *const RmPauliString, out: *mut usiz
 }
 /// Write increasing support qubit indices and their count.
 /// # Safety
-/// `p` must satisfy the crate storage contract; `out` holds out_len exclusive usize values,
+/// `p` must satisfy the crate storage contract; `out` holds `out_len` exclusive usize values,
 /// and `count` holds one exclusive usize, disjoint from out and the input.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_pauli_support(
