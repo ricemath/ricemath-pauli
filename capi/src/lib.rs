@@ -132,6 +132,7 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
     _ => {} } f }
 #[rustfmt::skip]
 fn copy_text(dst: &mut [c_char], text: &str) {
+    dst.fill(0);
     let mut len = text.len().min(dst.len().saturating_sub(1)); while !text.is_char_boundary(len) { len -= 1; }
     for (d, b) in dst.iter_mut().zip(text.as_bytes().iter().take(len)) { *d = c_char::from_ne_bytes([*b]); } }
 impl Fault {
@@ -414,7 +415,7 @@ mod tests {
     }
     #[test]
     fn text_copy_is_cut_on_a_boundary() -> Result<(), Box<dyn core::error::Error>> {
-        let mut b = [1 as c_char; 32];
+        let mut b: [c_char; 32] = [1; 32];
         for (len, want) in [(31, 31), (32, 31), (40, 31)] { b.fill(1); copy_text(&mut b, &"a".repeat(len)); assert_eq!(text(&b)?.len(), want); }
         b.fill(1); copy_text(&mut b, &format!("{}é{}", "a".repeat(30), "b")); assert_eq!(text(&b)?.len(), 30);
         Ok(())
