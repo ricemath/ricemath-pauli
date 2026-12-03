@@ -150,5 +150,5 @@ func propagateOne[T ~[]uint64](g Gate, p *Pauli[T]) {
 	p.z[a/64] ^= (pairBit(p.z, a) ^ v) << uint(a%64)
 	p.x[b/64] ^= (pairBit(p.x, b) ^ w) << uint(b%64)
 	p.z[b/64] ^= (pairBit(p.z, b) ^ z) << uint(b%64)
-	p.phase = p.phase.add(uint32(2 * flip))
+	p.phase = p.phase.add(uint32((2 * flip) & 2))
 }
