@@ -16,13 +16,10 @@ sub from_detail {
     my ( $class, $d, $kind_name ) = @_;
     my $status = $d->code;
     my ( $field, $reason ) = map { ( split /\0/x, $_, 2 )[0] // q{} } ( $d->field, $d->reason );
-    my %fields = (
-        status    => $status,
-        kind      => $status & 255,
-        kind_name => $kind_name,
-        field     => $field,
-        reason    => $reason,
-        position  => ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef
+    my %fields;
+    @fields{qw(status kind kind_name field reason position)} = (
+        $status,    $status & 255,
+        $kind_name, $field, $reason, ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef
     );
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
