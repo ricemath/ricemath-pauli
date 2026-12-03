@@ -5,3 +5,5 @@ Merged checkout already contains the C ABI and six unit tests; focused tests sta
 Focused C ABI tests passed (6/6). Gate stopped because the inherited S603 noqa conflicts with the repository lint checker; apply the latest owner decision to restore the Ruff baseline entry.
 Removed only the superseded S603 noqa and restored its Ruff baseline entry. Lint standard and its mutation self-test now pass; full gate restarted.
 Reviewed ABI exports, exact error positions, overlap checks, scalar preservation, layouts, and version tests; existing implementation covers the packet without further source changes.
+Full gate has passed formatting, Clippy, lint self-tests, Python lint, and the first Rust suites; waiting for the remaining Rust and Go checks.
+Workspace Rust tests and all 82 doctests passed; generated validation report matches. Gate is now checking the host no_std build and tests.
