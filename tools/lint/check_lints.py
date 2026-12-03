@@ -556,7 +556,7 @@ def _parse_exception_baseline(
 
 def _run_checked(command: list[str], cwd: Path) -> subprocess.CompletedProcess:
     """Run a locally selected tool with fixed arguments and repository paths."""
-    return subprocess.run(
+    return subprocess.run(  # noqa: S603  fixed argv, no shell
         command, cwd=cwd, capture_output=True, text=True, check=False
     )
 
