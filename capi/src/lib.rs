@@ -791,8 +791,7 @@ fn unpack_gates(gates: *mut RmPauliGate, len: usize) -> Result<(), Error> {
     store(gates.wrapping_add(i), export_gate(g)?); } Ok(()) }
 /// Write the inverse circuit in time order, with exactly one output slot per input.
 /// # Safety
-/// Input descriptors are readable; out holds `out_len` exclusive descriptors disjoint from inputs.
-/// detail is null or points to one exclusive writable detail struct.
+/// Inputs are readable; out holds `out_len` exclusive descriptors disjoint from inputs; detail is null or one exclusive writable detail struct.
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_pauli_invert_circuit(n: usize, gates: *const RmPauliGate, gates_len: usize,

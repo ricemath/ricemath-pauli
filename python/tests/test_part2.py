@@ -9,10 +9,9 @@ import pytest
 import ricemath_pauli as rp
 from test_part1 import expect, value
 
-# Expected bits from one direct Rust core run, encoded as hex words by that run.
-# Gate descriptors are (kind, a, b). There are no floating point values in this crate.
-CASES = """
-parse_pauli_sparse;-Y0*X1;2;1;1;=P2:2:3:1
+# Expected hex words from one direct Rust core run; no floating point values.
+# Gate descriptors are (kind, a, b).
+CASES = """parse_pauli_sparse;-Y0*X1;2;1;1;=P2:2:3:1
 write_pauli_sparse;P2:2:3:1;32;=-Y0*X1
 parse_pauli_sparse;+iZ3;4;1;1;=P4:1:0:8
 write_pauli_sparse;P4:1:0:8;32;=+iZ3
@@ -29,8 +28,7 @@ cancel_inverse_pairs;2;G[(0,0,0),(1,1,0),(0,0,0),(6,1,0)];=G[(1,1,0),(6,1,0)]
 propagate_pauli;G[(0,0,0),(1,1,0),(0,0,0),(6,1,0)];P2:2:3:1;=P2:0:2:1
 propagate_pauli_back;G[(0,0,0),(1,1,0),(0,0,0),(6,1,0)];P2:2:3:1;=P2:2:2:1
 pauli_to_z_circuit;P2:2:3:1;6;=R[(2,0,0),(0,0,0),(0,1,0),(6,1,0),(3,0,0)];0
-pauli_to_z_circuit;P2:0:0:2;6;=R[];1
-"""
+pauli_to_z_circuit;P2:0:0:2;6;=R[];1"""
 
 
 def decode(text: str) -> object:
