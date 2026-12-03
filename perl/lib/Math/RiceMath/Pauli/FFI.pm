@@ -9,23 +9,17 @@ use Math::RiceMath::Pauli::Error;
 ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay in the authorized internal module.
 sub initialize_records {
     require FFI::Platypus::Record;
-    {
 
-        package Math::RiceMath::Pauli::FFI::String;
-        FFI::Platypus::Record::record_layout_1(qw(size_t n opaque x opaque z uint32 phase));
-    }
-    {
+    package Math::RiceMath::Pauli::FFI::String;
+    FFI::Platypus::Record::record_layout_1(qw(size_t n opaque x opaque z uint32 phase));
 
-        package Math::RiceMath::Pauli::FFI::Tableau;
-        FFI::Platypus::Record::record_layout_1(qw(size_t n opaque bits opaque signs));
-    }
-    {
+    package Math::RiceMath::Pauli::FFI::Tableau;
+    FFI::Platypus::Record::record_layout_1(qw(size_t n opaque bits opaque signs));
 
-        package Math::RiceMath::Pauli::FFI::Detail;
-        FFI::Platypus::Record::record_layout_1(
-            qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value string(32) field string(128) reason)
-        );
-    }
+    package Math::RiceMath::Pauli::FFI::Detail;
+    FFI::Platypus::Record::record_layout_1(
+        qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value string(32) field string(128) reason)
+    );
     return;
 }
 my ( $ffi, $kind_name );
