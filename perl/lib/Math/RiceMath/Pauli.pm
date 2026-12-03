@@ -34,6 +34,34 @@ apply_sqrt_y|rm_pauli_apply_sqrt_y|t q|T size_t|mutate
 apply_sqrt_y_dag|rm_pauli_apply_sqrt_y_dag|t q|T size_t|mutate
 parse_tableau|rm_pauli_parse_tableau|s bits signs|string size_t T size_t size_t|parse
 write_tableau|rm_pauli_write_tableau|t w|T opaque size_t|size_t
+parse_pauli|rm_pauli_parse_pauli|s x z|string size_t P size_t|parse
+parse_pauli_sparse|rm_pauli_parse_pauli_sparse|s n x z|string size_t size_t P size_t|parse
+parse_pauli_reversed|rm_pauli_parse_pauli_reversed|s x z|string size_t P size_t|parse
+write_pauli|rm_pauli_write_pauli|p w|P opaque size_t|size_t
+write_pauli_sparse|rm_pauli_write_pauli_sparse|p w|P opaque size_t|size_t
+write_pauli_reversed|rm_pauli_write_pauli_reversed|p w|P opaque size_t|size_t
+apply_cx|rm_pauli_apply_cx|t control target|T size_t size_t|mutate
+apply_cz|rm_pauli_apply_cz|t a b|T size_t size_t|mutate
+apply_swap|rm_pauli_apply_swap|t a b|T size_t size_t|mutate
+apply_cy|rm_pauli_apply_cy|t control target|T size_t size_t|mutate
+apply_iswap|rm_pauli_apply_iswap|t a b|T size_t size_t|mutate
+apply_iswap_dag|rm_pauli_apply_iswap_dag|t a b|T size_t size_t|mutate
+apply_sqrt_xx|rm_pauli_apply_sqrt_xx|t a b|T size_t size_t|mutate
+apply_sqrt_xx_dag|rm_pauli_apply_sqrt_xx_dag|t a b|T size_t size_t|mutate
+apply_sqrt_yy|rm_pauli_apply_sqrt_yy|t a b|T size_t size_t|mutate
+apply_sqrt_yy_dag|rm_pauli_apply_sqrt_yy_dag|t a b|T size_t size_t|mutate
+apply_sqrt_zz|rm_pauli_apply_sqrt_zz|t a b|T size_t size_t|mutate
+apply_sqrt_zz_dag|rm_pauli_apply_sqrt_zz_dag|t a b|T size_t size_t|mutate
+apply_gate|rm_pauli_apply_gate|t gate|T G|mutate
+apply_circuit|rm_pauli_apply_circuit|t gates|T L|mutate
+invert_circuit|rm_pauli_invert_circuit|n gates out|size_t L B|gates
+cancel_inverse_pairs|rm_pauli_cancel_inverse_pairs|n gates|size_t B|count
+propagate_pauli|rm_pauli_propagate_pauli|gates p|L P|mutate
+propagate_pauli_back|rm_pauli_propagate_pauli_back|gates p|L P|mutate
+synthesis_bound|rm_pauli_synthesis_bound|n|size_t|size_t
+synthesize|rm_pauli_synthesize|t work gates|T T B|count
+pauli_to_z_bound|rm_pauli_pauli_to_z_bound|n|size_t|size_t
+pauli_to_z_circuit|rm_pauli_pauli_to_z_circuit|p gates|P B|target
 API
 {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install public functions from the API table.
@@ -67,6 +95,29 @@ parse_tableau uses the supplied arrays; write_tableau returns text and stores it
 Signatures (Rust argument names):
 
 C<words(n)> C<weight(p)> C<support(p)> C<product(a, b, out)> C<symplectic_inner_product(a, b)> C<commutes(a, b)> C<tableau_bits_len(n)> C<tableau_signs_len(n)> C<is_symplectic(n, bits)> C<conjugate(t, p, out)> C<compose(first, second, out)> C<inverse(t, out)> C<conjugate_inverse(t, p, out, work)> C<random_clifford(out, rng)> C<random_pauli(out, rng)> C<random_pauli_nonidentity(out, rng)> C<apply_h(t, q)> C<apply_s(t, q)> C<apply_s_dag(t, q)> C<apply_x(t, q)> C<apply_y(t, q)> C<apply_z(t, q)> C<apply_sqrt_x(t, q)> C<apply_sqrt_x_dag(t, q)> C<apply_sqrt_y(t, q)> C<apply_sqrt_y_dag(t, q)> C<parse_tableau(s, bits, signs)> C<write_tableau(t, w)>
+
+C<parse_pauli(s, x, z)> C<parse_pauli_sparse(s, n, x, z)> C<parse_pauli_reversed(s, x, z)> C<write_pauli(p, w)>
+
+C<write_pauli_sparse(p, w)> C<write_pauli_reversed(p, w)> C<apply_cx(t, control, target)> C<apply_cz(t, a, b)>
+
+C<apply_swap(t, a, b)> C<apply_cy(t, control, target)> C<apply_iswap(t, a, b)> C<apply_iswap_dag(t, a, b)>
+
+C<apply_sqrt_xx(t, a, b)> C<apply_sqrt_xx_dag(t, a, b)> C<apply_sqrt_yy(t, a, b)> C<apply_sqrt_yy_dag(t, a, b)>
+
+C<apply_sqrt_zz(t, a, b)> C<apply_sqrt_zz_dag(t, a, b)> C<apply_gate(t, gate)> C<apply_circuit(t, gates)>
+
+C<invert_circuit(n, gates, out)> C<cancel_inverse_pairs(n, gates)> C<propagate_pauli(gates, p)> C<propagate_pauli_back(gates, p)>
+
+C<synthesis_bound(n)> C<synthesize(t, work, gates)> C<pauli_to_z_bound(n)> C<pauli_to_z_circuit(p, gates)>
+
+Parsers return a Pauli hash and fill caller x/z arrays, which must have equal capacity.
+Writers return text and optionally set scalar reference w.
+Gates are hash references {kind, a, b}; kind is the C gate code 0 through 8,
+and omitted a/b default to zero. Gate arrays are array references; preallocate output
+capacity with undef entries. invert_circuit fills and returns out.
+cancel_inverse_pairs and synthesize return a count; only that prefix of gates is output.
+synthesize also leaves identity in work. pauli_to_z_circuit returns [count, target].
+The bound functions size caller gate arrays. Empty circuit arrays are accepted.
 
 =head1 ERRORS
 
