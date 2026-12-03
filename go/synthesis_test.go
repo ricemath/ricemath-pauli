@@ -75,7 +75,16 @@ func TestToZBoundToZCircuitReplay(t *testing.T) {
 	for _, f := range table.Rows {
 		report.Rows++
 		n := mustInt(f[1])
-        if f[0] == "pauli_to_z_bound" { got, err := ToZBound(n); if f[3] == "ERROR" { report.ErrorRows++; check(t,err!=nil,f) } else { check(t,err==nil && got==mustInt(f[3]),f) }; continue }
+		if f[0] == "pauli_to_z_bound" {
+			got, err := ToZBound(n)
+			if f[3] == "ERROR" {
+				report.ErrorRows++
+				check(t, err != nil, f)
+			} else {
+				check(t, err == nil && got == mustInt(f[3]), f)
+			}
+			continue
+		}
 		p := parsePauli(f[2])
 		gates := make([]Gate, must(ToZBound(n)))
 		saved := slices.Clone(gates)
@@ -112,7 +121,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"apply_gate": ApplyGate[[]uint64], "apply_circuit": ApplyCircuit[[]uint64], "invert_circuit": InvertCircuit, "cancel_inverse_pairs": CancelInversePairs, "propagate_pauli": PropagatePauli[[]uint64], "propagate_pauli_back": PropagatePauliBack[[]uint64], "synthesis_bound": SynthesisBound, "synthesize": Synthesize[[]uint64, []uint64], "pauli_to_z_bound": ToZBound, "pauli_to_z_circuit": ToZCircuit[[]uint64],
 	}
 	seen := map[string]bool{}
-	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
+	pattern := regexp.MustCompile(`(?m)^pub (?:const )?fn ([a-z_]+)`)
 	for _, name := range []string{"circuit", "compose", "inverse", "pauli", "random", "single", "synthesis", "tableau", "tableau_text", "text", "two"} {
 		data := must(os.ReadFile("../src/" + name + ".rs"))
 		for _, match := range pattern.FindAllStringSubmatch(strings.SplitN(string(data), "#[cfg(test)]", 2)[0], -1) {
