@@ -247,10 +247,10 @@ const GATES: [(u32, Gate); 10] = [
     (15, c::apply_x),
     (16, c::apply_y),
     (17, c::apply_z),
-    (35, c::apply_sqrt_x),
-    (36, c::apply_sqrt_x_dag),
-    (37, c::apply_sqrt_y),
-    (38, c::apply_sqrt_y_dag),
+    (35, c::single::apply_sqrt_x),
+    (36, c::single::apply_sqrt_x_dag),
+    (37, c::single::apply_sqrt_y),
+    (38, c::single::apply_sqrt_y_dag),
 ];
 
 fn run(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
@@ -290,10 +290,7 @@ fn run(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
         12..=17 | 35..=38 => {
             let (mut t, q) = (r.tableau()?, r.num()?);
             r.done()?;
-            let apply = GATES
-                .iter()
-                .find(|g| g.0 == f)
-                .map_or(c::apply_h as Gate, |g| g.1);
+            let apply = GATES.iter().find(|g| g.0 == f).map_or(GATES[0].1, |g| g.1);
             apply(&mut t, q).map_err(m)?;
             put_tableau(out, &t);
         }
@@ -311,7 +308,7 @@ fn run(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
                 if f == 26 {
                     c::conjugate(&first, &p, &mut o).map_err(m)?;
                 } else {
-                    c::conjugate_inverse(&first, &p, &mut o, &mut vec![0; 2 * c::words(first.n())])
+                    c::inverse::conjugate_inverse(&first, &p, &mut o, &mut vec![0; 2 * c::words(first.n())])
                         .map_err(m)?;
                 }
                 put_pauli(out, &o);
@@ -339,9 +336,9 @@ fn run(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
             r.done()?;
             let mut p = r.blank_pauli(n)?;
             let draw = if f == 40 {
-                c::random_pauli::<_, _>
+                c::random::random_pauli::<_, _>
             } else {
-                c::random_pauli_nonidentity::<_, _>
+                c::random::random_pauli_nonidentity::<_, _>
             };
             draw(&mut p, &mut rng(slot)).map_err(m)?;
             put_pauli(out, &p);
@@ -588,7 +585,7 @@ mod tests {
         let mut o = pauli("+III");
         c::conjugate(&t, &p, &mut o).unwrap();
         assert_eq!(run(26, &join(&lt, &lp)).unwrap(), plist(&o));
-        c::conjugate_inverse(&t, &p, &mut o, &mut [0; 2]).unwrap();
+        c::inverse::conjugate_inverse(&t,&p, &mut o, &mut [0; 2]).unwrap();
         assert_eq!(run(39, &join(&lt, &lp)).unwrap(), plist(&o));
         let mut m = tableau(3);
         c::compose(&t, &u, &mut m).unwrap();
@@ -608,9 +605,9 @@ mod tests {
         }
         assert_eq!(run(29, &[3.0, 9.0]).unwrap(), tlist(&tableau(9)));
         let mut p = pauli("+III");
-        c::random_pauli(&mut p, &mut rng(5)).unwrap();
+        c::random::random_pauli(&mut p, &mut rng(5)).unwrap();
         assert_eq!(run(40, &[3.0, 5.0]).unwrap(), plist(&p));
-        c::random_pauli_nonidentity(&mut p, &mut rng(6)).unwrap();
+        c::random::random_pauli_nonidentity(&mut p, &mut rng(6)).unwrap();
         assert_eq!(run(41, &[3.0, 6.0]).unwrap(), plist(&p));
         let mut text = String::new();
         c::write_tableau(&t, &mut text).unwrap();
