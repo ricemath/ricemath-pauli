@@ -32,33 +32,34 @@ var basis = [3][4][]GateKind{
 	{nil, {GateH}, {GateSDag, GateH}, nil},
 }
 
-func (e *elimination[T]) local(row, start, axis int) {
-	for k := start; k < e.work.n; k++ {
-		for _, kind := range basis[axis][e.letter(row, k)] {
-			e.push(Gate{Kind: kind, A: k})
-		}
-	}
-}
-
 func (e *elimination[T]) step(j int) {
 	n := e.work.n
-	e.local(j, j, 0)
-	p := j
-	for e.letter(j, p) != LetterX {
-		p++
-	}
-	for k := p + 1; k < n; k++ {
-		if e.letter(j, k) == LetterX {
-			e.push(NewCX(p, k))
+	for axis := 0; axis < 2; axis++ {
+		row, start, pivot := j, j, j
+		if axis == 1 {
+			row, start = n+j, j+1
 		}
-	}
-	if p != j {
-		e.push(NewSwap(j, p))
-	}
-	e.local(n+j, j+1, 1)
-	for k := j + 1; k < n; k++ {
-		if e.letter(n+j, k) == LetterZ {
-			e.push(NewCX(k, j))
+		for k := start; k < n; k++ {
+			for _, kind := range basis[axis][e.letter(row, k)] {
+				e.push(Gate{Kind: kind, A: k})
+			}
+		}
+		if axis == 0 {
+			for e.letter(row, pivot) != LetterX {
+				pivot++
+			}
+		}
+		for k := start; k < n; k++ {
+			a, b := pivot, k
+			if axis == 1 {
+				a, b = k, pivot
+			}
+			if k != pivot && e.letter(row, k) == [...]Letter{LetterX, LetterZ}[axis] {
+				e.push(NewCX(a, b))
+			}
+		}
+		if axis == 0 && pivot != j {
+			e.push(NewSwap(j, pivot))
 		}
 	}
 	if e.letter(n+j, j) == LetterY {
