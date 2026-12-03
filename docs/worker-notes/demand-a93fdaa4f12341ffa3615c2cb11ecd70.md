@@ -7,3 +7,4 @@ Implemented the replay decoder, public-call adapters and exact-bit comparison; n
 The Rust result generator and release C library built offline; fixed initial Perl lint findings and started the focused replay test.
 Perl lint passes. The first replay run exposed an END parser whitespace error; corrected it and reran the full stream without skipping native random or oversized-index rows.
 The focused run counted 30,345 lines in 27 seconds; corrected serialization of parser output capacity and the function-name coverage assertion. Full gate is running.
+After trimming unused parse storage, 30,343 of 30,345 rows match. Two invalid sparse-size cases differ only in packed argument position (C includes a text-length argument); inspect ABI mapping before choosing the correct test adapter.
