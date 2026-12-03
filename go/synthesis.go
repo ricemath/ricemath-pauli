@@ -1,7 +1,7 @@
 package pauli
 
 // SynthesisBound returns (5 n^2 + 7 n)/2 gates for n qubits.
-// InvalidInputError named n rejects counts outside [1,MaxQubits].
+// InvalidInputError named n rejects counts outside [1,16384].
 func SynthesisBound(n int) (int, error) {
 	if err := checkQubits(n); err != nil {
 		return 0, err
@@ -24,7 +24,7 @@ func (e *elimination[T]) push(g Gate) {
 
 func (e *elimination[T]) letter(row, q int) Letter {
 	x, z := e.work.rowWords(row)
-	return Letter(pairBit(x, q) + 3*pairBit(z, q) - 2*(pairBit(x, q)&pairBit(z, q)))
+	return [...]Letter{LetterI, LetterX, LetterZ, LetterY}[pairBit(x, q)+2*pairBit(z, q)]
 }
 
 func (e *elimination[T]) stepA(j int) {
@@ -33,6 +33,7 @@ func (e *elimination[T]) stepA(j int) {
 		switch e.letter(j, k) {
 		case LetterZ:
 			e.push(NewH(k))
+		case LetterI, LetterX:
 		case LetterY:
 			e.push(NewS(k))
 		}
@@ -58,6 +59,7 @@ func (e *elimination[T]) stepB(j int) {
 		switch e.letter(row, k) {
 		case LetterX:
 			e.push(NewH(k))
+		case LetterI, LetterZ:
 		case LetterY:
 			e.push(NewS(k))
 			e.push(NewH(k))
@@ -121,7 +123,7 @@ func Synthesize[A, S ~[]uint64](t *Tableau[A], work *Tableau[S], gates []Gate) (
 }
 
 // ToZBound returns 3 n gates for n qubits. InvalidInputError named n rejects
-// qubit counts outside [1,MaxQubits].
+// qubit counts outside [1,16384].
 func ToZBound(n int) (int, error) {
 	if err := checkQubits(n); err != nil {
 		return 0, err
@@ -150,6 +152,7 @@ func ToZCircuit[T ~[]uint64](p *Pauli[T], gates []Gate) (int, int, error) {
 	for q, ok := support.Next(); ok; q, ok = support.Next() {
 		letter, _ := p.Letter(q)
 		switch letter {
+		case LetterI, LetterZ:
 		case LetterY:
 			gates[m] = NewSDag(q)
 			gates[m+1] = NewH(q)
