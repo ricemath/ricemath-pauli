@@ -52,6 +52,7 @@ func ApplyCircuit[T ~[]uint64](t *Tableau[T], gates []Gate) error {
 
 // InvertCircuit writes inverse gates in reverse time order, one slot per gate.
 // InvalidInputError named gate precedes SizeMismatchError named out; errors preserve out.
+// Input and output storage must not overlap, as with the Rust mutable borrow.
 func InvertCircuit(n int, gates, out []Gate) error {
 	if err := checkCircuit(n, gates); err != nil {
 		return err
