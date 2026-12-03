@@ -6,7 +6,6 @@ from __future__ import annotations
 import os
 import struct
 from dataclasses import dataclass
-from unittest import TestCase
 from pathlib import Path
 from unittest.mock import patch
 
@@ -134,7 +133,7 @@ class Reader:
         end = self.at + count
         if end > len(self.words):
             raise BadCallError
-        result = self.words[self.at:end]
+        result = self.words[self.at : end]
         self.at = end
         return result
 
@@ -306,5 +305,9 @@ def test_results_environment_is_required() -> None:
     """Given no results variable, when reading, then fail and name the variable."""
     with patch.dict(os.environ):
         os.environ.pop("RICEMATH_PAULI_RESULTS", None)
-        with TestCase().assertRaisesRegex(AssertionError, "RICEMATH_PAULI_RESULTS"):
+        message = ""
+        try:
             read_rows()
+        except AssertionError as error:
+            message = str(error)
+        assert "RICEMATH_PAULI_RESULTS" in message
