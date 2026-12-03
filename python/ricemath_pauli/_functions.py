@@ -183,7 +183,7 @@ class _Call:
 
         def wrapper(_ctx: object) -> int:
             try:
-                return int(source()) & 0xFFFFFFFFFFFFFFFF
+                return source() & 0xFFFFFFFFFFFFFFFF
             except CAUGHT as exc:
                 self.saved.append(exc)
                 return 0
@@ -329,17 +329,14 @@ CONSUMES = {
     "sz": (),
     "u8": (),
     "bool": (),
+    "pparse": ("int", "int"),
+    "pmut": ("PauliString",),
+    "gin": ("Sequence[tuple[int, int, int]]",),
+    "gout": ("int",),
+    "gcount": ("int",),
+    "gmut": ("Sequence[tuple[int, int, int]]",),
 }
-CONSUMES.update(
-    {
-        "pparse": ("int", "int"),
-        "pmut": ("PauliString",),
-        "gin": ("Sequence[tuple[int, int, int]]",),
-        "gout": ("int",),
-        "gcount": ("int",),
-        "gmut": ("Sequence[tuple[int, int, int]]",),
-    },
-)
+
 RETURNS = {
     "sz": "int",
     "u8": "int",
@@ -350,17 +347,13 @@ RETURNS = {
     "tparse": "Tableau",
     "tmut": "Tableau",
     "buf": "str",
+    "pparse": "PauliString",
+    "pmut": "PauliString",
+    "gout": "tuple[tuple[int, int, int], ...]",
+    "gcount": "tuple[tuple[int, int, int], ...]",
+    "gmut": "tuple[tuple[int, int, int], ...]",
 }
 
-RETURNS.update(
-    {
-        "pparse": "PauliString",
-        "pmut": "PauliString",
-        "gout": "tuple[tuple[int, int, int], ...]",
-        "gcount": "tuple[tuple[int, int, int], ...]",
-        "gmut": "tuple[tuple[int, int, int], ...]",
-    },
-)
 
 # name, parameter names in C order (the Rust parameter names)
 FUNCTIONS = (
