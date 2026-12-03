@@ -1,8 +1,0 @@
-PAULI-GO-9: optional cgo package go/cgo over the C library, agreement tests and benchmarks
-
-go/cgo wraps 22 functions over the C library; the agreement tests replay sizes, gates, ops,
-paulis and tableaux fixtures. gates.tsv: 10256 rows, all with equal bits between cgo and pure Go.
-Not wrapped (pure Go only, listed in the package doc): text forms, random sampling, synthesis,
-support, sqrt gates, circuit helpers. The gate was green before the docs/go.md section was added.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
