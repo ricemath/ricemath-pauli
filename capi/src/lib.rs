@@ -85,8 +85,9 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 { let kind = match e { Erro
 #[rustfmt::skip]
 fn position(name: &str, inputs: &[&str]) -> i32 { inputs .iter() .position(|s| *s == name)
     .and_then(|k| i32::try_from(k + 1).ok()) .and_then(|k| k.checked_mul(256)) .unwrap_or(0) }
-#[rustfmt::skip]
-fn null(name: &str, inputs: &[&str]) -> i32 { RM_PAULI_NULL_POINTER + position(name, inputs) }
+fn null(name: &str, inputs: &[&str]) -> i32 {
+    RM_PAULI_NULL_POINTER + position(name, inputs)
+}
 #[rustfmt::skip]
 fn invalid(name: &'static str, reason: &'static str) -> Error { Error::InvalidInput { name, reason } }
 #[rustfmt::skip]
@@ -108,7 +109,7 @@ unsafe { p.write(value); } }
 #[rustfmt::skip]
 fn descriptor(p: *const RmPauliString, arg: &'static str) -> Result<RmPauliString, Error> { let p = read(p, arg)?;
     if !(1..=RM_PAULI_MAX_QUBITS).contains(&p.n) { return Err(invalid(arg, "the number of qubits must be 1 to MAX_QUBITS")); }
-    if p.phase > 3 { return Err(invalid(arg, "the phase must be 0 to 3")); } if p.x.is_null() || p.z.is_null() {
+    if p.phase > 3 { return Err(invalid(arg, "the phase must be 0 to 3")); } else if p.x.is_null() || p.z.is_null() {
     return Err(invalid(arg, "null pointer")); } Ok(p) }
 #[rustfmt::skip]
 fn pauli_in<'a>(p: *const RmPauliString, arg: &'static str) -> Result<Pauli<&'a [u64]>, Error> { let p = descriptor(p, arg)?;
@@ -199,7 +200,7 @@ pub unsafe extern "C" fn rm_pauli_weight(p: *const RmPauliString, out: *mut usiz
 #[unsafe(no_mangle)]
 #[rustfmt::skip]
 pub unsafe extern "C" fn rm_pauli_support( p: *const RmPauliString, out: *mut usize, out_len: usize, count: *mut usize, ) -> i32 {
-    let inputs = &["p", "out", "out_len", "count"]; if out.is_null() { return null("out", inputs); } if count.is_null() {
+    let inputs = &["p", "out", "out_len", "count"]; if out.is_null() { return null("out", inputs); } else if count.is_null() {
     return null("count", inputs); } call(inputs, || { let p = pauli_in(p, "p")?; let weight = ricemath_pauli::weight(&p);
     if out_len < weight { return Err(Error::BufferTooSmall { needed: weight, found: out_len, }); }
     for (i, q) in ricemath_pauli::support(&p).enumerate() { store(out.wrapping_add(i), q); } store(count, weight); Ok(()) }) }
@@ -314,7 +315,7 @@ mod tests {
     #[test]
     fn errors_preserve_outputs() -> Result<(), Box<dyn core::error::Error>> {
         let (_x,_z,mut a)=string("+XYZI")?; let (_x2,_z2,mut b)=string("+X")?; let (_xo,_zo,mut out)=string("+XYZI")?;
-        assert_eq!(invoke!(rm_pauli_product(&raw const a,&raw const b,&raw mut out)),514);
+        out.phase=2; assert_eq!(invoke!(rm_pauli_product(&raw const a,&raw const b,&raw mut out)),514); assert_eq!(out.phase,2);
         assert_eq!(invoke!(rm_pauli_product(&raw const a,&raw const a,&raw mut b)),770);
         let mut value=99; assert_eq!(invoke!(rm_pauli_letter(&raw const a,4,&raw mut value)),513); assert_eq!(value,99);
         assert_eq!(invoke!(rm_pauli_set_letter(&raw mut a,0,4)),769);
