@@ -106,7 +106,7 @@ static void details(void) {
     CHECK(offsetof(rm_pauli_error_detail, set) == 4 && offsetof(rm_pauli_error_detail, expected) == 8);
     CHECK(offsetof(rm_pauli_error_detail, found) == 16 && offsetof(rm_pauli_error_detail, index) == 24);
     CHECK(offsetof(rm_pauli_error_detail, expected_value) == 32 && offsetof(rm_pauli_error_detail, found_value) == 40);
-    CHECK(offsetof(rm_pauli_error_detail, field) == 48 && offsetof(rm_pauli_error_detail, reason) == 88);
+    CHECK(offsetof(rm_pauli_error_detail, field) == 48 && offsetof(rm_pauli_error_detail, reason) == 80);
     CHECK(rm_pauli_parse_pauli("+iXYZI", 6, &a, 1, NULL) == 0);
     (void)memset(&d, 0x5A, sizeof d);
     CHECK(rm_pauli_letter(&a, 4, &letter, &d) == 513 && strcmp(d.field, "q") == 0 && d.set == 0);
