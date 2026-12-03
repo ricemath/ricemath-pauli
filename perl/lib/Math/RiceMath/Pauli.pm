@@ -58,11 +58,9 @@ Math::RiceMath::Pauli - Exact Pauli strings and Clifford tableaux
 
 Perl bindings for the RiceMath Pauli C library, using FFI::Platypus 2.x.
 Pauli values are hash references {n, x => [words], z => [words], phase}.
-Tableaux are {n, bits => [words], signs => [words]}. Output hashes and their
-arrays are updated in place and returned. Storage must have the C word counts.
+Tableaux are {n, bits => [words], signs => [words]}; outputs are updated and returned, with C word counts.
 Sizes and predicates return integers; support returns an array reference.
-parse_tableau returns a tableau using the supplied arrays. write_tableau returns
-text and stores it in the optional scalar reference w. RNGs are code references returning uint64.
+parse_tableau uses the supplied arrays; write_tableau returns text and stores it in optional scalar reference w. RNG code references return uint64.
 
 =head1 FUNCTIONS
 
