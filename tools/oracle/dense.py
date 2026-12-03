@@ -11,6 +11,7 @@ basis index.
 
 from collections.abc import Sequence
 from itertools import product
+from typing import cast
 
 import numpy as np
 import sympy
@@ -70,7 +71,7 @@ def gate_matrix(n: int, g: Sequence[int | str]) -> np.ndarray:
         return kron_all([ONE[name] if q == g[1] else I2 for q in range(n)])
     d = 1 << n
     u = np.zeros((d, d), dtype=complex)
-    a, b = g[1], g[2]
+    a, b = int(g[1]), int(g[2])
     for i in range(d):
         ba = (i >> (n - 1 - a)) & 1
         bb = (i >> (n - 1 - b)) & 1
@@ -94,16 +95,11 @@ def circuit_unitary(n: int, gates: Sequence[Sequence[int | str]]) -> np.ndarray:
     return u
 
 
-def generator_texts(n: int) -> list[str]:
-    """Return the texts of X_0 .. X_(n-1), Z_0 .. Z_(n-1)."""
-    return ["+" + "".join(letter if q == j else "I" for q in range(n))
-            for letter in "XZ" for j in range(n)]
-
-
 def tableau_of_unitary(n: int, u: np.ndarray) -> str | None:
     """Return the tableau text of unitary u, or None if it is not Clifford."""
     rows = []
-    for t in generator_texts(n):
+    for t in ("+" + "".join(letter if q == j else "I" for q in range(n))
+              for letter in "XZ" for j in range(n)):
         r = decompose(u @ pauli_matrix(t) @ u.conj().T, n)
         if r is None or r.startswith(("+i", "-i")):
             return None
@@ -167,9 +163,10 @@ def s_tableau(n: int, gates: Sequence[Sequence[int | str]]) -> str:
         m, s = s_gate(n, g)
         u, scale = m * u, scale * s
     rows = []
-    for t in generator_texts(n):
+    for t in ("+" + "".join(letter if q == j else "I" for q in range(n))
+              for letter in "XZ" for j in range(n)):
         c = (u * s_pauli(t) * u.H) / scale
-        rows.append(s_decompose(sympy.expand(c), n))
+        rows.append(cast("str", s_decompose(sympy.expand(c), n)))
     return ",".join(rows)
 
 
@@ -178,7 +175,7 @@ def s_one_qubit_table() -> dict[tuple[str, str], tuple[int, str]]:
     table = {}
     for a in "IXYZ":
         for b in "IXYZ":
-            r = s_decompose(S_ONE[a] * S_ONE[b], 1)
+            r = cast("str", s_decompose(S_ONE[a] * S_ONE[b], 1))
             k = {"+": 0, "+i": 1, "-": 2, "-i": 3}[r[:-1]]
             table[(a, b)] = (k, r[-1])
     return table
