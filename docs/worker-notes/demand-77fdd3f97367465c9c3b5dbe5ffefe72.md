@@ -15,3 +15,4 @@ Gate workspace core tests are passing through synthesis/tableau/text suites; no 
 Gate stopped at existing capi gate_errors: it expected the prior generic-gate precheck code 513 instead of core apply_gate code 1. Updated that assertion in the permitted capi/src/lib.rs to derive the expected error_code from the core, then restarted the full gate.
 Corrected the updated unit test's storage type: Tableau requires bits and signs to use the same generic storage type, so both now use Vec. Restarting gate after that compile fix.
 The restarted gate now passes all 26 C API unit tests, including the corrected gate_errors assertion; replay is running with final count/detail checks. All core workspace test suites passed again.
+Final workspace results: replay 9.74 s, threads 12.10 s; all six file totals match (43, 3464, 109, 10256, 3629, 12256). All 26 C unit tests and 82 core doctests pass. Validation report matches; no_std/platform checks continue.
