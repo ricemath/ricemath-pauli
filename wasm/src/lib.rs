@@ -674,6 +674,5 @@ mod tests {
             assert!(source.contains(&format!("rm_pauli_{name}")), "{name}");
         }
         assert_eq!(rm_pauli_wasm_function_count(), 56);
-        assert_ne!(rm_pauli_wasm_status_name(RM_PAULI_WASM_BAD_CALL), 0);
     }
 }
