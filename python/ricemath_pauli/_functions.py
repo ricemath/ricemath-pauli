@@ -136,14 +136,12 @@ class _Call:
         xbuf, zbuf = _words([0] * capacity), _words([0] * capacity)
         out = PauliStruct(self.n, xbuf, zbuf, 0)
         self.args += [ctypes.byref(out), capacity]
-        self.results.append(
-            lambda: PauliString(
-                out.n,
-                tuple(xbuf[: (out.n + 63) // 64]),
-                tuple(zbuf[: (out.n + 63) // 64]),
-                out.phase,
-            ),
-        )
+
+        def result() -> PauliString:
+            words = (out.n + 63) // 64
+            return PauliString(out.n, tuple(xbuf[:words]), tuple(zbuf[:words]), out.phase)
+
+        self.results.append(result)
 
     def k_pmut(self, p: PauliString) -> None:
         """Return a changed copy of the input Pauli."""

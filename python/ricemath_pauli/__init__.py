@@ -35,5 +35,5 @@ __all__ = [
     "Tableau",
     "UnknownError",
     "__version__",
-    *PUBLIC,
+    *list(PUBLIC),
 ]

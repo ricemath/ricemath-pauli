@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import ast
-import re
 from typing import TYPE_CHECKING
 
 import pytest
@@ -47,7 +46,7 @@ def decode(text: str) -> object:
     return value(text)
 
 
-@pytest.mark.parametrize("line", re.sub(r"\n +", "", CASES.strip()).splitlines())
+@pytest.mark.parametrize("line", CASES.splitlines())
 def test_function_returns_rust_bits(line: str) -> None:
     """Given Rust inputs, when each binding runs, then its output matches the core bits."""
     head, want = line.split(";=")
