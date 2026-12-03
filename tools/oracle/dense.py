@@ -9,6 +9,10 @@ The Kronecker order: qubit 0 is the leftmost factor, so it is the most significa
 basis index.
 """
 
+from collections.abc import Sequence
+from itertools import product
+from typing import cast
+
 import numpy as np
 import sympy
 
@@ -23,15 +27,16 @@ ONE = {"I": I2, "X": PX, "Y": PY, "Z": PZ,
 PHASE = {0: 1, 1: 1j, 2: -1, 3: -1j}
 
 
-def kron_all(ms):
+def kron_all(ms: Sequence[np.ndarray]) -> np.ndarray:
+    """Return the Kronecker product of the matrices, qubit 0 leftmost."""
     out = np.eye(1, dtype=complex)
     for m in ms:
         out = np.kron(out, m)
     return out
 
 
-def pauli_matrix(text):
-    """The matrix of a Pauli string in the text form (+, -, +i, -i, then the letters)."""
+def pauli_matrix(text: str) -> np.ndarray:
+    """Return the matrix of a Pauli string in the text form (+, -, +i, -i, then the letters)."""
     k = 0
     for sign, v in (("+i", 1), ("-i", 3), ("+", 0), ("-", 2)):
         if text.startswith(sign):
@@ -40,8 +45,8 @@ def pauli_matrix(text):
     return PHASE[k] * kron_all([ONE[c] for c in text])
 
 
-def decompose(m, n):
-    """The Pauli string text of a matrix that is a phase times a Pauli string, else None."""
+def decompose(m: np.ndarray, n: int) -> str | None:
+    """Return the Pauli string text of a matrix that is a phase times a Pauli string, else None."""
     d = 1 << n
     col = m[:, 0]
     xi = int(np.argmax(np.abs(col)))
@@ -59,13 +64,14 @@ def decompose(m, n):
     return None
 
 
-def gate_matrix(n, g):
+def gate_matrix(n: int, g: Sequence[int | str]) -> np.ndarray:
+    """Return the matrix of gate g on n qubits."""
     name = g[0]
     if name in ONE:
         return kron_all([ONE[name] if q == g[1] else I2 for q in range(n)])
     d = 1 << n
     u = np.zeros((d, d), dtype=complex)
-    a, b = g[1], g[2]
+    a, b = int(g[1]), int(g[2])
     for i in range(d):
         ba = (i >> (n - 1 - a)) & 1
         bb = (i >> (n - 1 - b)) & 1
@@ -81,25 +87,19 @@ def gate_matrix(n, g):
     return u
 
 
-def circuit_unitary(n, gates):
+def circuit_unitary(n: int, gates: Sequence[Sequence[int | str]]) -> np.ndarray:
+    """Return the unitary of the gate list on n qubits."""
     u = np.eye(1 << n, dtype=complex)
     for g in gates:
         u = gate_matrix(n, g) @ u
     return u
 
 
-def generator_texts(n):
-    """The texts of X_0 .. X_(n-1), Z_0 .. Z_(n-1)."""
-    out = []
-    for letter in "XZ":
-        for j in range(n):
-            out.append("+" + "".join(letter if q == j else "I" for q in range(n)))
-    return out
-
-
-def tableau_of_unitary(n, u):
+def tableau_of_unitary(n: int, u: np.ndarray) -> str | None:
+    """Return the tableau text of unitary u, or None if it is not Clifford."""
     rows = []
-    for t in generator_texts(n):
+    for t in ("+" + "".join(letter if q == j else "I" for q in range(n))
+              for letter in "XZ" for j in range(n)):
         r = decompose(u @ pauli_matrix(t) @ u.conj().T, n)
         if r is None or r.startswith(("+i", "-i")):
             return None
@@ -116,14 +116,16 @@ S_H2 = sympy.Matrix([[1, 1], [1, -1]])  # sqrt(2) H: conjugation by it is conjug
 S_PHASE = {0: sympy.Integer(1), 1: sympy.I, 2: sympy.Integer(-1), 3: -sympy.I}
 
 
-def s_kron(ms):
+def s_kron(ms: Sequence[sympy.Matrix]) -> sympy.Matrix:
+    """Return the exact Kronecker product of the matrices."""
     out = sympy.eye(1)
     for m in ms:
         out = sympy.kronecker_product(out, m)
     return out
 
 
-def s_pauli(text):
+def s_pauli(text: str) -> sympy.Matrix:
+    """Return the exact matrix of a Pauli string text."""
     k = 0
     for sign, v in (("+i", 1), ("-i", 3), ("+", 0), ("-", 2)):
         if text.startswith(sign):
@@ -132,10 +134,10 @@ def s_pauli(text):
     return S_PHASE[k] * s_kron([S_ONE[c] for c in text])
 
 
-def s_decompose(m, n):
-    import itertools
+def s_decompose(m: sympy.Matrix, n: int) -> str | None:
+    """Return the Pauli string text of an exact matrix, else None."""
     d = 1 << n
-    for letters in itertools.product("IXYZ", repeat=n):
+    for letters in product("IXYZ", repeat=n):
         p = s_kron([S_ONE[c] for c in letters])
         c = sympy.expand((p.H * m).trace() / d)
         for k, v in S_PHASE.items():
@@ -144,8 +146,8 @@ def s_decompose(m, n):
     return None
 
 
-def s_gate(n, g):
-    """The exact matrix of a gate times its scale (H: sqrt(2) H), and the scale squared."""
+def s_gate(n: int, g: Sequence[int | str]) -> tuple[sympy.Matrix, int]:
+    """Return the exact matrix of a gate times its scale (H: sqrt(2) H), and the scale squared."""
     name = g[0]
     if name == "H":
         return s_kron([S_H2 if q == g[1] else sympy.eye(2) for q in range(n)]), 2
@@ -154,25 +156,26 @@ def s_gate(n, g):
     return sympy.Matrix(gate_matrix(n, g).real.astype(int)), 1
 
 
-def s_tableau(n, gates):
-    """The tableau text of a circuit, by exact conjugation of each generator."""
+def s_tableau(n: int, gates: Sequence[Sequence[int | str]]) -> str:
+    """Return the tableau text of a circuit, by exact conjugation of each generator."""
     u, scale = sympy.eye(1 << n), 1
     for g in gates:
         m, s = s_gate(n, g)
         u, scale = m * u, scale * s
     rows = []
-    for t in generator_texts(n):
+    for t in ("+" + "".join(letter if q == j else "I" for q in range(n))
+              for letter in "XZ" for j in range(n)):
         c = (u * s_pauli(t) * u.H) / scale
-        rows.append(s_decompose(sympy.expand(c), n))
+        rows.append(cast("str", s_decompose(sympy.expand(c), n)))
     return ",".join(rows)
 
 
-def s_one_qubit_table():
+def s_one_qubit_table() -> dict[tuple[str, str], tuple[int, str]]:
     """Exact products of the 16 pairs of letters: (a, b) -> (k, letter), a b = i^k letter."""
     table = {}
     for a in "IXYZ":
         for b in "IXYZ":
-            r = s_decompose(S_ONE[a] * S_ONE[b], 1)
+            r = cast("str", s_decompose(S_ONE[a] * S_ONE[b], 1))
             k = {"+": 0, "+i": 1, "-": 2, "-i": 3}[r[:-1]]
             table[(a, b)] = (k, r[-1])
     return table
