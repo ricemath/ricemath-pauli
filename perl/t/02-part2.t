@@ -2,6 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+no warnings 'portable';
 use autodie;
 use Math::RiceMath::Pauli ();
 require Test2::V0;
@@ -26,12 +27,13 @@ while (<$stream>) {
     my $name = $names[$id] // next;
     next if $tag ne 'R' || $status != 0 || $seen{$name} && $seen{$name} >= 2;
     my $sub = Math::RiceMath::Pauli->can($name) or next;
-    next if $name =~ /random|parse|write/x;
+    next if $name =~ /random|write/x;
     my @v = split /,/x, $input;
     my @o = split /,/x, $output;
     my (@args, $want);
-    if ($id < 3) { @args=(numeric($v[0])); $want=numeric($o[0]); }
-    elsif ($id == 22) { my $t=descriptor(\@v,1); @args=($t->{n},$t->{bits}); $want=numeric($o[0]); }
+    if ($id==33) { my $len=numeric(shift @v); my $text=join q{},map {chr numeric(shift @v)} 1..$len; $want=descriptor(\@o,1); @args=($text,[(0)x scalar @{$want->{bits}}],[(0)x scalar @{$want->{signs}}]); }
+    elsif ($id < 3) { @args=(numeric($v[0])); $want=numeric($o[0]); }
+    elsif ($id == 22) { my $n=numeric(shift @v); @args=($n,[map {hex $_} @v]); $want=numeric($o[0]); }
     elsif ($id >= 7 && $id <= 11) {
         @args=(descriptor(\@v,0));
         push @args, descriptor(\@v,0) if $id >= 9;
@@ -52,5 +54,46 @@ while (<$stream>) {
 close $stream;
 for my $name (@Math::RiceMath::Pauli::EXPORT_OK) { ok(Math::RiceMath::Pauli->can($name),"export $name"); }
 ok(scalar @Math::RiceMath::Pauli::EXPORT_OK == 28,'all 28 bindings exist');
+# These six expected results were emitted by one run of the Rust core.
+my $reference = <<'NATIVE';
+random_clifford|1|1,0,0,1|3
+random_pauli|1|1,1|2
+random_pauli_nonidentity|1|1,1|2
+random_clifford|2|3,2,1,3,3,0,0,3|2
+random_pauli|2|1,1|2
+random_pauli_nonidentity|2|1,1|2
+NATIVE
+for my $row (split /\n/x,$reference) {
+    my ($name,$n,$bits,$signs)=split /\|/x,$row;
+    my $want=$name eq 'random_clifford' ? {n=>$n,bits=>[split /,/x,$bits],signs=>[$signs]} : {n=>$n,x=>[(split /,/x,$bits)[0]],z=>[(split /,/x,$bits)[1]],phase=>$signs};
+    my $out={%{$want}};
+    my $state=123;
+    my $rng=$name eq 'random_clifford' ? sub { $state ^= $state << 13; $state ^= $state >> 7; $state ^= $state << 17; return $state; } : sub {return 1;};
+    is(Math::RiceMath::Pauli->can($name)->($out,$rng),$want,"$name Rust n=$n"); $seen{$name}++;
+}
+# Given parsed native tableaux, when written, then text and writer agree.
+for my $text ('+X,+Z','+Z,-X') {
+    my $t=Math::RiceMath::Pauli::parse_tableau($text,[0,0,0,0],[0]);
+    my $written;
+    is(Math::RiceMath::Pauli::write_tableau($t,\$written),$text,'text round trip');
+    is($written,$text,'writer'); $seen{write_tableau}++;
+}
+my $t=Math::RiceMath::Pauli::parse_tableau('+X,+Z',[0,0,0,0],[0]);
+my $p={n=>1,x=>[1],z=>[0],phase=>0};
+# Given each module's invalid input, when called, then C detail survives.
+for my $case ([words=>[0],InvalidInput=>'n'],[apply_h=>[$t,1],InvalidInput=>'q'],[parse_tableau=>['?',[],[]],Parse=>''],[inverse=>[$t,{%{$t},n=>2,bits=>[(0)x8]}],SizeMismatch=>'out'],[conjugate=>[$t,{%{$p},n=>2},$p],SizeMismatch=>'p'],[random_pauli_nonidentity=>[$p,sub {return 0;}],InvalidInput=>'rng'],[tableau_bits_len=>[0],InvalidInput=>'n']) {
+    my ($name,$args,$kind,$field)=@{$case};
+    my $e=dies(sub {Math::RiceMath::Pauli->can($name)->(@{$args})});
+    isa_ok($e,["Math::RiceMath::Pauli::Error::$kind"]);
+    is($e->field,$field,"$name field"); ok($e->status,"$name status"); ok(length $e->reason,"$name reason");
+}
+for my $name (qw(random_clifford random_pauli random_pauli_nonidentity)) {
+    my $original=bless {},'CallbackFailure'; my $calls=0;
+    my $e=dies(sub {Math::RiceMath::Pauli->can($name)->($name eq 'random_clifford' ? $t : $p,sub {$calls++; die $original;})});
+    is($e,$original,'original callback exception'); is($calls,1,'no callback after failure');
+}
+for my $name (@Math::RiceMath::Pauli::EXPORT_OK) { ok($seen{$name} && $seen{$name}>=2,"two valid cases for $name"); }
+open my $pod,'<','perl/lib/Math/RiceMath/Pauli.pm'; my $text=do {local $/=undef; <$pod>}; close $pod;
+for my $name (@Math::RiceMath::Pauli::EXPORT_OK) { like($text,qr/=head2 $name\(/x,"POD $name"); }
 done_testing();
 1;
