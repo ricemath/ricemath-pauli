@@ -36,7 +36,7 @@ is( $differences, 0, 'every R line has equal status, bits and detail field' );
 
 # Given the file, when counted, then END agrees and every function has a line.
 is( scalar @{$rows},     $end,                     'R count equals END' );
-is( [ sort keys %seen ], [ sort Replay::names() ], 'every ABI function has a line' );
+is( [ sort keys %seen ], [ sort( Replay::names() ) ], 'every ABI function has a line' );
 is( [ sort grep { !$seen{$_} } @Math::RiceMath::Pauli::EXPORT_OK ],
     [], 'every public sub has a replay line' );
 done_testing;
