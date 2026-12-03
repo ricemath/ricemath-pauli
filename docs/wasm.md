@@ -7,7 +7,7 @@ The workspace member `wasm/` (`ricemath-pauli-wasm`, not published) is a WebAsse
 | Part | Content | State |
 |---|---|---|
 | 1 | The crate, the call exports and 28 function calls | written |
-| 2 | The other function calls | written (C exports: see notes) |
+| 2 | The other function calls | written |
 | 3 | The JavaScript wrapper | not started |
 | 4 | The gate step with the types check and the fixture replay | not started |
 | 5 | The document and the example | not started |
