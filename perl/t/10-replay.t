@@ -5,7 +5,8 @@ use warnings;
 use Carp    qw(croak);
 use FindBin qw($Bin);
 use lib "$Bin/lib";
-use Test2::V0;
+require Test2::V0;
+Test2::V0->import();
 use Replay;
 
 # Given no results variable, when reading, then the failure names the variable.
@@ -39,5 +40,13 @@ is( scalar @{$rows},     $end,                        'R count equals END' );
 is( [ sort keys %seen ], [ sort( Replay::names() ) ], 'every ABI function has a line' );
 is( [ sort grep { !$seen{$_} } @Math::RiceMath::Pauli::EXPORT_OK ],
     [], 'every public sub has a replay line' );
+
+# Given a valid replay row, when one expected field changes, then comparison fails.
+my ($sample) = grep { $_->{name} eq 'words' && !$_->{status} } @{$rows};
+for my $changed (qw(status field expected)) {
+    my %mutant = %{$sample};
+    $mutant{$changed} = $changed eq 'status' ? $sample->{status} + 1 : 'changed';
+    ok( defined Replay::compare_call( \%mutant ), "detect changed $changed" );
+}
 done_testing;
 1;
