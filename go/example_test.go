@@ -11,6 +11,7 @@ func ExampleWords() {
 	// docs:start
 	fmt.Printf("words for 0 bits: %d\n", pauli.Words(0))
 	// docs:end
+
 	// Output:
 	// words for 0 bits: 0
 }
@@ -65,6 +66,7 @@ func Example_errors() {
 		fmt.Printf("input: %s\nreason: %s\n", detail.Name, detail.Reason)
 	}
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// input: n
