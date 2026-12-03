@@ -42,8 +42,8 @@ API
         my ($name) = @{$row};
         push @EXPORT_OK, $name;
         *{$name} = sub {
-            return Math::RiceMath::Pauli::FFI::invoke( $name, $c_name, $names, $types, $result,
-                @_ );
+            require Math::RiceMath::Pauli::FFI;
+            return Math::RiceMath::Pauli::FFI::invoke( $row, @_ );
         };
     }
 }
