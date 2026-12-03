@@ -151,7 +151,7 @@ def s_decompose(m: sympy.Matrix, n: int) -> str | None:
 
 
 def s_gate(n: int, g: Sequence[int | str]) -> tuple[sympy.Matrix, int]:
-    """The exact matrix of a gate times its scale (H: sqrt(2) H), and the scale squared."""
+    """Return the exact matrix of a gate times its scale (H: sqrt(2) H), and the scale squared."""
     name = g[0]
     if name == "H":
         return s_kron([S_H2 if q == g[1] else sympy.eye(2) for q in range(n)]), 2
@@ -161,7 +161,7 @@ def s_gate(n: int, g: Sequence[int | str]) -> tuple[sympy.Matrix, int]:
 
 
 def s_tableau(n: int, gates: Sequence[Sequence[int | str]]) -> str:
-    """The tableau text of a circuit, by exact conjugation of each generator."""
+    """Return the tableau text of a circuit, by exact conjugation of each generator."""
     u, scale = sympy.eye(1 << n), 1
     for g in gates:
         m, s = s_gate(n, g)
