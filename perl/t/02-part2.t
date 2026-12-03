@@ -22,6 +22,7 @@ my %seen;
 open my $stream, '<', $ENV{RICEMATH_PAULI_RESULTS};
 while (<$stream>) {
     my ($tag, $kind, $id, $case, $input, $output, $status) = split /\t/x;
+    next if !defined $id;
     my $name = $names[$id] // next;
     next if $tag ne 'R' || $status != 0 || $seen{$name} && $seen{$name} >= 2;
     my $sub = Math::RiceMath::Pauli->can($name) or next;
