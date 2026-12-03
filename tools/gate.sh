@@ -162,4 +162,15 @@ if have node; then
     echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly replay"
   fi
 fi
+step "WebAssembly: example of docs/wasm.md, output as in the document"
+if have node; then
+  if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+    awk 'f==1 && $0=="```text"{f=2; next} f==2 && $0=="```"{exit} f==2{print} $0=="<!-- expected output of wasm/js/example.mjs -->"{f=1}' docs/wasm.md > target/wasm/example.expected
+    test -s target/wasm/example.expected
+    node wasm/js/example.mjs target/wasm/pauli.wasm > target/wasm/example.out
+    diff -u target/wasm/example.expected target/wasm/example.out
+  else
+    echo "SKIPPED: rust target wasm32-unknown-unknown is not installed; WebAssembly example"
+  fi
+fi
 printf '\nGATE GREEN\n'

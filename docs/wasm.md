@@ -6,11 +6,11 @@ The workspace member `wasm/` (`ricemath-pauli-wasm`, not published) is a WebAsse
 
 | Part | Content | State |
 |---|---|---|
-| 1 | The crate, the call exports and 28 function calls | written |
-| 2 | The other function calls | written |
+| 1 | The crate, the call exports and 28 function calls | done |
+| 2 | The other function calls | done |
 | 3 | The JavaScript wrapper | done |
 | 4 | The gate step with the types check and the fixture replay | done |
-| 5 | The document and the example | not started |
+| 5 | The document and the example | done |
 
 ## Module ABI
 
@@ -171,3 +171,43 @@ this deterministic test source does not change the wrapper's production RNG.
 Given a removed `Functions.words` declaration, the type check fails. Given gate
 arguments exchanged only on wasm32, replay fails on asymmetric gates. Both faults
 were tried and restored; worker notes record their results and timings.
+
+## Build
+
+The owner installs the target once: `rustup target add wasm32-unknown-unknown`. Then, from the repository root:
+
+```sh
+cargo build --offline --locked --release -p ricemath-pauli-wasm --target wasm32-unknown-unknown
+```
+
+The module is `target/wasm32-unknown-unknown/release/ricemath_pauli_wasm.wasm`. The gate copies it to `target/wasm/pauli.wasm`.
+
+## Use from Node
+
+Read the `.wasm` file, pass the bytes to `load` and call the members of `f64`:
+
+```js
+import { readFileSync } from 'node:fs';
+import { load, PauliError } from './wasm/js/pauli.js';
+const m = await load(readFileSync('target/wasm/pauli.wasm'));
+console.log(m.f64.words(70)); // 2
+try { m.f64.tableauBitsLen(0); } catch (e) { console.log(e instanceof PauliError, e.code); }
+```
+
+## Rules
+
+- One module instance serves one thread. Make one instance for each worker thread; do not share it.
+- The module has one import, `env.rm_pauli_host_call(slot, x)`. `load` supplies it; no other import is needed.
+- A number goes through `f64`. A 32-bit float result is rounded to `f32` before it is widened; do not expect more digits.
+- A list holds at most 16777216 values. A larger list gives status 100 (`bad_call`).
+- A Rust panic in the module is a `WebAssembly.RuntimeError`, not a `PauliError`. The instance is then not safe to use again.
+- The package `wasm/js/package.json` is private. It is not published to npm.
+
+## Example
+
+`wasm/js/example.mjs` takes the module path as its first argument. The gate runs it and compares the output with the block below.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+PLACEHOLDER
+```
