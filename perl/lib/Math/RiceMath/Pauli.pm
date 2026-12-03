@@ -2,8 +2,7 @@ package Math::RiceMath::Pauli;
 use 5.020;
 use strict;
 use warnings;
-use Exporter                   qw(import);
-use Math::RiceMath::Pauli::FFI ();
+use Exporter qw(import);
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my @table = map { [ split /\|/x ] } split /\n/x, <<'API';
@@ -40,7 +39,7 @@ API
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install public functions from the API table.
     no strict 'refs';
     for my $row (@table) {
-        my ( $name, $c_name, $names, $types, $result ) = @{$row};
+        my ($name) = @{$row};
         push @EXPORT_OK, $name;
         *{$name} = sub {
             return Math::RiceMath::Pauli::FFI::invoke( $name, $c_name, $names, $types, $result,

@@ -42,8 +42,6 @@ $ffi->type( 'record(Math::RiceMath::Pauli::FFI::Detail)*'  => 'D' );
 my %functions;
 my $kind_name = $ffi->function( 'rm_pauli_error_kind_name', ['sint32'], 'string' );
 
-END { %functions = (); undef $kind_name; undef $ffi; }
-
 sub buffer {
     my ( $a, $format, $buffers ) = @_;
     push @{$buffers}, [ $a, pack( $format, @{$a} ), $format ];
@@ -102,13 +100,15 @@ sub sync_records {
 }
 
 sub invoke {
-    my ( $name, $c_name, $names, $types, $result, @args ) = @_;
-    my ( @c, @ct, @buffers, @records );
+    my ( $row,  @args ) = @_;
+    my ( $name, $c_name, $names,   $types, $result ) = @{$row};
+    my ( @c,    @ct,     @buffers, @records );
     my $failure = {};
     my ( $out, $value, $count ) = ( undef, 0, 0 );
     my $writer = $args[1];
     my ($return_hash) = grep { ref $_ eq 'HASH' } reverse @args;
     $return_hash = $args[0] if $name =~ /\A(?:apply_|random_)/x;
+
     if ( $name eq 'parse_tableau' ) {
         my ( $s, $bits, $signs ) = @args;
         $out  = { n => 0, bits => $bits, signs => $signs };
