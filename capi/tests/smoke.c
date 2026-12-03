@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-static unsigned checks, failures;
+static unsigned checks; static unsigned failures;
 static void check(int ok, const char *name) {
     ++checks;
     if (!ok) { (void)printf("FAIL: %s\n", name); ++failures; }
@@ -44,9 +44,9 @@ static void layouts_and_sizes(void) {
     CHECK(rm_pauli_tableau_bits_len(0, &out, NULL) == 257 && out == 6);
 }
 static void strings(void) {
-    uint64_t ax[1] = {0}, az[1] = {0}, bx[1] = {0}, bz[1] = {0}, ox[1] = {0}, oz[1] = {0};
-    rm_pauli_string a = {4, ax, az, 0}, b = {1, bx, bz, 0}, out = {1, ox, oz, 0};
-    size_t count = 99, support[3] = {99, 99, 99}; int32_t letter = 99; uint8_t inner = 99;
+    uint64_t ax[1] = {0}; uint64_t az[1] = {0}; uint64_t bx[1] = {0}; uint64_t bz[1] = {0}; uint64_t ox[1] = {0}; uint64_t oz[1] = {0};
+    rm_pauli_string a = {4, ax, az, 0}; rm_pauli_string b = {1, bx, bz, 0}; rm_pauli_string out = {1, ox, oz, 0};
+    size_t count = 99; size_t support[3] = {99, 99, 99}; int32_t letter = 99; uint8_t inner = 99;
     char buf[2] = {0};
     CHECK(rm_pauli_parse_pauli("+iXYZI", 6, &a, 1, NULL) == 0 && a.n == 4 && a.phase == 1);
     CHECK(rm_pauli_weight(&a, &count, NULL) == 0 && count == 3);
@@ -67,11 +67,11 @@ static void strings(void) {
     CHECK(rm_pauli_set_letter(&out, 0, RM_PAULI_LETTER_X, NULL) == 0); pauli_text(&out, "+X");
 }
 static void tableaux(void) {
-    uint64_t bits[4] = {0}, signs[1] = {0}, ob[4] = {0}, os[1] = {0}, wb[4] = {0}, ws[1] = {0};
-    uint64_t px[1] = {1}, pz[1] = {0}, ox[1] = {0}, oz[1] = {0}, rb[8] = {0}, rs[1] = {0}, seed = 1;
-    rm_pauli_tableau t = {1, bits, signs}, out = {1, ob, os}, work = {1, wb, ws}, random = {2, rb, rs};
-    rm_pauli_string p = {1, px, pz, 0}, po = {1, ox, oz, 0};
-    rm_pauli_gate circuit[2] = {{RM_PAULI_GATE_H, 0, 0}, {RM_PAULI_GATE_S, 0, 0}}, gates[6];
+    uint64_t bits[4] = {0}; uint64_t signs[1] = {0}; uint64_t ob[4] = {0}; uint64_t os[1] = {0}; uint64_t wb[4] = {0}; uint64_t ws[1] = {0};
+    uint64_t px[1] = {1}; uint64_t pz[1] = {0}; uint64_t ox[1] = {0}; uint64_t oz[1] = {0}; uint64_t rb[8] = {0}; uint64_t rs[1] = {0}; uint64_t seed = 1;
+    rm_pauli_tableau t = {1, bits, signs}; rm_pauli_tableau out = {1, ob, os}; rm_pauli_tableau work = {1, wb, ws}; rm_pauli_tableau random = {2, rb, rs};
+    rm_pauli_string p = {1, px, pz, 0}; rm_pauli_string po = {1, ox, oz, 0};
+    rm_pauli_gate circuit[2] = {{RM_PAULI_GATE_H, 0, 0}, {RM_PAULI_GATE_S, 0, 0}}; rm_pauli_gate gates[6];
     size_t count = 99; int32_t valid = 99;
     CHECK(rm_pauli_tableau_identity(&t, NULL) == 0); tableau_text(&t, "+X,+Z");
     CHECK(rm_pauli_apply_h(&t, 0, NULL) == 0); tableau_text(&t, "+Z,+X");
