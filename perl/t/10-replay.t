@@ -10,8 +10,11 @@ use Replay;
 # Given no results variable, when reading, then the failure names the variable.
 {
     local $ENV{RICEMATH_PAULI_RESULTS};
-    like( dies( sub { Replay::read_rows() } ), qr/RICEMATH_PAULI_RESULTS/x,
-        'results environment is required' );
+    like(
+        dies( sub { Replay::read_rows() } ),
+        qr/RICEMATH_PAULI_RESULTS/x,
+        'results environment is required'
+    );
 }
 
 # Given Rust records, when replayed, then status, result bits and detail field agree.
@@ -26,13 +29,13 @@ for my $row ( @{$rows} ) {
     my $message = Replay::compare_call($row);
     note($message) if defined $message && ++$differences <= 10;
 }
-note( scalar @{$rows} . " replay lines; $differences differences; "
-        . join q{, }, map { "$_=$types{$_}" } sort keys %types );
+note( scalar @{$rows} . " replay lines; $differences differences; " . join q{, },
+    map {"$_=$types{$_}"} sort keys %types );
 is( $differences, 0, 'every R line has equal status, bits and detail field' );
 
 # Given the file, when counted, then END agrees and every function has a line.
-is( scalar @{$rows}, $end, 'R count equals END' );
+is( scalar @{$rows},     $end,                     'R count equals END' );
 is( [ sort keys %seen ], [ sort Replay::names() ], 'every ABI function has a line' );
-is( [ sort grep { !$seen{$_} } @Math::RiceMath::Pauli::EXPORT_OK ], [],
-    'every public sub has a replay line' );
+is( [ sort grep { !$seen{$_} } @Math::RiceMath::Pauli::EXPORT_OK ],
+    [], 'every public sub has a replay line' );
 done_testing;
