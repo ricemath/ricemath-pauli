@@ -1,15 +1,18 @@
-package Math::RiceMath::Pauli::Test::Dist;
+package main;
 
 use 5.020;
 use strict;
 use warnings;
 use autodie;
 
-use Test2::V0;
 use File::Find qw(find);
 use File::Spec;
 use FindBin               qw($RealBin);
 use Math::RiceMath::Pauli ();
+
+# Load test tools at run time so perl -c also works without Test2::V0.
+require Test2::V0;
+Test2::V0->import();
 
 my $dist = File::Spec->catdir( $RealBin, '..' );
 
@@ -47,6 +50,6 @@ ok( defined $version, 'Cargo.toml declares a version' );
 is( $Math::RiceMath::Pauli::VERSION, $version, 'Perl and Rust versions agree' );
 ok( Math::RiceMath::Pauli->can('VERSION'), 'module loads' );
 
-done_testing;
+done_testing();
 
 1;
