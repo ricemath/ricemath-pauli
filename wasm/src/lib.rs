@@ -141,11 +141,11 @@ fn rng(slot: usize) -> impl FnMut() -> u64 {
 
 fn names_of(function: u32) -> Result<Names, Fault> {
     Ok(match function {
-        0..=2 => &["n"], 7 | 8 => &["p"], 9 => &["a", "b", "out"], 10 | 11 => &["a", "b"],
+        0..=3 | 50 => &["n"], 7 | 8 => &["p"], 9 => &["a", "b", "out"], 10 | 11 => &["a", "b"],
         12..=17 | 35..=38 => &["t", "q"], 22 => &["n", "bits"], 26 => &["t", "p", "out"],
         27 => &["first", "second", "out"], 28 => &["t", "out"], 29 | 40 | 41 => &["out", "rng"],
         33 => &["s", "bits", "signs"], 34 => &["t", "w"], 39 => &["t", "p", "out", "work"],
-        3 | 50 => &["n"], 18..=20 | 42..=45 | 56..=60 => &["t", "a", "b"], 24 => &["t", "gate"], 25 => &["t", "gates"],
+        18..=20 | 42..=45 | 56..=60 => &["t", "a", "b"], 24 => &["t", "gate"], 25 => &["t", "gates"],
         30 => &["t", "work", "gates"], 31 | 54 => &["s", "x", "z"], 52 => &["s", "n", "x", "z"], 32 | 53 | 55 => &["p", "w"],
         46 => &["n", "gates", "out"], 47 => &["n", "gates"], 48 | 49 => &["gates", "p"], 51 => &["p", "gates"],
         _ => return Err(Fault::BadCall("unknown function number")),
@@ -258,12 +258,15 @@ fn circuit_call(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fa
 }
 
 fn run(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
-    let m = core(r.names);
     match f {
-        31 | 32 | 52..=55 => return text_call(f, r, out),
-        3 | 18..=20 | 24 | 25 | 30 | 42..=51 | 56..=60 => return circuit_call(f, r, out),
-        _ => {}
+        31 | 32 | 52..=55 => text_call(f, r, out),
+        3 | 18..=20 | 24 | 25 | 30 | 42..=51 | 56..=60 => circuit_call(f, r, out),
+        _ => base_call(f, r, out),
     }
+}
+
+fn base_call(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    let m = core(r.names);
     match f {
         0..=2 => {
             let n = r.num()?;
@@ -563,14 +566,21 @@ mod tests {
     #[test]
     fn core_errors_of_each_module_give_their_code() {
         let t = tableau(1);
-        let cases: [(u32, Vec<f64>); 3] = [
-            (18, join(&tlist(&t), &[1.0, 1.0])),
-            (24, join(&tlist(&t), &[0.0, 7.0, 0.0])),
-            (51, plist(&pauli("+III"))),
+        let (mut x, mut z) = ([0; 1], [0; 1]);
+        let mut u = t.clone();
+        let cases = [
+            (31, join(&bytes("Q"), &[1.0]), c::parse_pauli("Q", &mut x, &mut z).unwrap_err()),
+            (18, join(&tlist(&t), &[1.0, 1.0]), c::apply_cx(&mut u, 1, 1).unwrap_err()),
+            (24, join(&tlist(&t), &[0.0, 7.0, 0.0]), c::apply_gate(&mut u, Gate::H(7)).unwrap_err()),
+            (51, plist(&pauli("+III")), c::synthesis::pauli_to_z_circuit(&pauli("+III"), &mut [Gate::H(0); 9]).unwrap_err()),
         ];
-        for (function, args) in cases {
+        for (function, args, error) in cases {
             let Err(Fault::Core(f)) = run(function, &args) else { panic!("no core error for {function}") };
-            assert_ne!(f.detail().code, 0);
+            let (actual, expected) = (f.detail(), fault_of(&error, names_of(function).unwrap()).detail());
+            assert_eq!(actual.code, expected.code, "function {function}");
+            assert_eq!((actual.set, actual.expected, actual.found, actual.index), (expected.set, expected.expected, expected.found, expected.index));
+            assert_eq!(actual.field, expected.field);
+            assert_eq!(actual.reason, expected.reason);
         }
         assert!(matches!(run(0, &[1.0, 2.0]), Err(Fault::BadCall(_))));
     }
