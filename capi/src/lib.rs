@@ -6,7 +6,7 @@
 //! must not overlap each other or input words; these word overlaps are checked at runtime.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::{CStr, c_char};
-use ricemath_pauli::{Error, Letter, Pauli, Phase};
+use ricemath_pauli::{Error, Gate, Letter, Pauli, Phase, Tableau};
 // Core functions return errors and do not panic. A static library is the last Rust artifact
 // of a firmware image, so it must hold the handler; firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -314,6 +314,136 @@ pub unsafe extern "C" fn rm_pauli_symplectic_inner_product( a: *const RmPauliStr
 pub unsafe extern "C" fn rm_pauli_commutes( a: *const RmPauliString, b: *const RmPauliString, out: *mut i32,
     detail: *mut RmPauliErrorDetail, ) -> i32 { finish(scalar(&["a", "b", "out"], out, || {
     Ok(i32::from(ricemath_pauli::commutes( &pauli_in(a, "a")?, &pauli_in(b, "b")?, )?)) }), detail) }
+#[rustfmt::skip]
+fn tdesc(t: *const RmPauliTableau, arg: &'static str) -> Result<(RmPauliTableau, usize, usize), Error> { let t = read(t, arg)?;
+    if !(1..=RM_PAULI_MAX_QUBITS).contains(&t.n) { return Err(invalid(arg, "the number of qubits must be 1 to MAX_QUBITS")); }
+    if t.bits.is_null() || t.signs.is_null() { return Err(invalid(arg, "null pointer")); }
+    let (bl, sl) = (ricemath_pauli::tableau_bits_len(t.n)?, ricemath_pauli::tableau_signs_len(t.n)?);
+    if !disjoint(t.bits, bl, t.signs, sl) { return Err(invalid(arg, "the output storage overlaps an input")); } Ok((t, bl, sl)) }
+#[rustfmt::skip]
+fn tableau_in<'a>(t: *const RmPauliTableau, arg: &'static str) -> Result<Tableau<&'a [u64]>, Error> { let (t, bl, sl) = tdesc(t, arg)?;
+    // SAFETY: Validated n bounds the length; the C contract supplies live readable words.
+    let bits = unsafe { core::slice::from_raw_parts(t.bits, bl) };
+    // SAFETY: As for bits; signs is disjoint from bits.
+    let signs = unsafe { core::slice::from_raw_parts(t.signs, sl) }; Tableau::new(t.n, bits, signs) }
+#[rustfmt::skip]
+fn tableau_mut<'a>(t: *mut RmPauliTableau, arg: &'static str) -> Result<Tableau<&'a mut [u64]>, Error> { let (t, bl, sl) = tdesc(t, arg)?;
+    // SAFETY: Validated n bounds the length; the C contract supplies exclusive live words.
+    let bits = unsafe { core::slice::from_raw_parts_mut(t.bits, bl) };
+    // SAFETY: signs is disjoint from bits (checked); the C contract supplies exclusive live words.
+    let signs = unsafe { core::slice::from_raw_parts_mut(t.signs, sl) }; Tableau::new(t.n, bits, signs) }
+#[rustfmt::skip]
+fn tableau_out<'a>(t: *mut RmPauliTableau, arg: &'static str) -> Result<Tableau<&'a mut [u64]>, Error> { let (t, bl, sl) = tdesc(t, arg)?;
+    // SAFETY: Validated n bounds the length; the C contract supplies exclusive live words.
+    let bits = unsafe { core::slice::from_raw_parts_mut(t.bits, bl) };
+    // SAFETY: signs is disjoint from bits (checked); the C contract supplies exclusive live words.
+    let signs = unsafe { core::slice::from_raw_parts_mut(t.signs, sl) }; Tableau::identity(t.n, bits, signs) }
+#[rustfmt::skip]
+fn gate_of(g: &RmPauliGate, arg: &'static str) -> Result<Gate, Error> { Ok(match g.kind { 0 => Gate::H(g.a), 1 => Gate::S(g.a),
+    2 => Gate::SDag(g.a), 3 => Gate::X(g.a), 4 => Gate::Y(g.a), 5 => Gate::Z(g.a), 6 => Gate::Cx(g.a, g.b), 7 => Gate::Cz(g.a, g.b),
+    8 => Gate::Swap(g.a, g.b), _ => return Err(invalid(arg, "unknown gate kind")), }) }
+macro_rules! gate1 {
+    ($doc:literal, $name:ident, $core:path, $q:ident) => {
+        #[doc = $doc]
+        /// # Safety
+        /// `t` must satisfy the crate storage contract for a writable tableau. `detail` is null, or aligned and valid
+        /// for a write of one struct, and it does not overlap another argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(t: *mut RmPauliTableau, $q: usize, detail: *mut RmPauliErrorDetail) -> i32 {
+            finish(call(&["t", stringify!($q)], || $core(&mut tableau_mut(t, "t")?, $q)), detail) }
+    };
+}
+macro_rules! gate2 {
+    ($doc:literal, $name:ident, $core:path, $a:ident, $b:ident) => {
+        #[doc = $doc]
+        /// # Safety
+        /// `t` must satisfy the crate storage contract for a writable tableau. `detail` is null, or aligned and valid
+        /// for a write of one struct, and it does not overlap another argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(t: *mut RmPauliTableau, $a: usize, $b: usize, detail: *mut RmPauliErrorDetail) -> i32 {
+            finish(call(&["t", stringify!($a), stringify!($b)], || $core(&mut tableau_mut(t, "t")?, $a, $b)), detail) }
+    };
+}
+#[rustfmt::skip]
+gate1!("Apply H to qubit q.", rm_pauli_apply_h, ricemath_pauli::apply_h, q);
+#[rustfmt::skip]
+gate1!("Apply S to qubit q.", rm_pauli_apply_s, ricemath_pauli::apply_s, q);
+#[rustfmt::skip]
+gate1!("Apply S dagger to qubit q.", rm_pauli_apply_s_dag, ricemath_pauli::apply_s_dag, q);
+#[rustfmt::skip]
+gate1!("Apply X to qubit q.", rm_pauli_apply_x, ricemath_pauli::apply_x, q);
+#[rustfmt::skip]
+gate1!("Apply Y to qubit q.", rm_pauli_apply_y, ricemath_pauli::apply_y, q);
+#[rustfmt::skip]
+gate1!("Apply Z to qubit q.", rm_pauli_apply_z, ricemath_pauli::apply_z, q);
+#[rustfmt::skip]
+gate2!("Apply CX with control and target.", rm_pauli_apply_cx, ricemath_pauli::apply_cx, control, target);
+#[rustfmt::skip]
+gate2!("Apply CZ to qubits a and b.", rm_pauli_apply_cz, ricemath_pauli::apply_cz, a, b);
+#[rustfmt::skip]
+gate2!("Apply SWAP to qubits a and b.", rm_pauli_apply_swap, ricemath_pauli::apply_swap, a, b);
+/// Set the tableau to the identity.
+/// # Safety
+/// `out` must satisfy the crate storage contract for a writable tableau. `detail` is null, or aligned and
+/// valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_tableau_identity(out: *mut RmPauliTableau, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["out"], || { tableau_out(out, "out")?; Ok(()) }), detail) }
+/// Check `bits_len` stored bit words of an `n`-qubit tableau; `out` gets 1 when symplectic, else 0.
+/// # Safety
+/// `bits` must point to `bits_len` readable words; `out` must hold one exclusive writable i32. `detail` is null,
+/// or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_is_symplectic(n: usize, bits: *const u64, bits_len: usize, out: *mut i32,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { finish(scalar(&["n", "bits", "bits_len", "out"], out, || {
+    if bits.is_null() { return Err(invalid("bits", "null pointer")); }
+    // SAFETY: The C contract supplies bits_len live readable words.
+    let words = unsafe { core::slice::from_raw_parts(bits, bits_len) }; Ok(i32::from(ricemath_pauli::is_symplectic(n, words)?)) }), detail) }
+/// Copy row `r` of the tableau into `out`, which must have the same number of qubits.
+/// # Safety
+/// `t` and `out` must satisfy the crate storage contract, and `out` words must not overlap `t` words. `detail`
+/// is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_tableau_row(t: *const RmPauliTableau, r: usize, out: *mut RmPauliString,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { finish(call(&["t", "r", "out"], || {
+    let tab = tableau_in(t, "t")?; let o = descriptor(out, "out")?;
+    if o.n != tab.n() { return Err(Error::SizeMismatch { name: "out", expected: tab.n(), found: o.n }); }
+    let row = tab.row(r)?; separate(o, &[], "out")?; let w = ricemath_pauli::words(o.n);
+    for word in [o.x, o.z] { for input in [tab.bits(), tab.signs()] { if !disjoint(word, w, input.as_ptr(), input.len()) {
+    return Err(invalid("out", "the output storage overlaps an input")); } } }
+    // SAFETY: o.x is validated, disjoint from every other range, and the C contract supplies exclusive words.
+    let x = unsafe { core::slice::from_raw_parts_mut(o.x, w) };
+    // SAFETY: As for x.
+    let z = unsafe { core::slice::from_raw_parts_mut(o.z, w) };
+    for (d, s) in x.iter_mut().zip(row.x()) { *d = *s; } for (d, s) in z.iter_mut().zip(row.z()) { *d = *s; }
+    phase(out, row.phase()); Ok(()) }), detail) }
+/// Apply one gate to the tableau.
+/// # Safety
+/// `t` must satisfy the crate storage contract for a writable tableau; `gate` must point to one live descriptor.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_apply_gate(t: *mut RmPauliTableau, gate: *const RmPauliGate, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["t", "gate"], || { let mut tab = tableau_mut(t, "t")?; let g = read(gate, "gate")?;
+    ricemath_pauli::apply_gate(&mut tab, gate_of(&g, "gate")?) }), detail) }
+/// Apply gates in time order; every gate is checked before any gate is applied.
+/// # Safety
+/// `t` must satisfy the crate storage contract for a writable tableau; `gates` must point to `gates_len` live
+/// descriptors. `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_apply_circuit(t: *mut RmPauliTableau, gates: *const RmPauliGate, gates_len: usize,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { finish(call(&["t", "gates", "gates_len"], || {
+    let mut tab = tableau_mut(t, "t")?; if gates.is_null() { return Err(invalid("gates", "null pointer")); }
+    // SAFETY: The C contract supplies gates_len live readable descriptors.
+    let list = unsafe { core::slice::from_raw_parts(gates, gates_len) };
+    for g in list { gate_of(g, "gates")?.check(tab.n())?; }
+    for chunk in list.chunks(64) { let mut buf = [Gate::H(0); 64];
+    for (d, g) in buf.iter_mut().zip(chunk) { *d = gate_of(g, "gates")?; }
+    ricemath_pauli::apply_circuit(&mut tab, buf.get(..chunk.len()).ok_or_else(|| invalid("gates", "chunk"))?)?; } Ok(()) }), detail) }
 /// Extract the error kind from a status code.
 #[must_use]
 #[unsafe(no_mangle)]
