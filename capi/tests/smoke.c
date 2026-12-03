@@ -157,8 +157,25 @@ static void more(void) {
     CHECK(rm_pauli_apply_cy(&t, 0, 0, NULL) != 0);
     { size_t bound = 99; CHECK(rm_pauli_pauli_to_z_bound(2, &bound, NULL) == 0 && bound == 6); }
 }
+static void part2(void) {
+    uint64_t x[1] = {0}, z[1] = {0}; rm_pauli_string p = {2, x, z, 0};
+    rm_pauli_gate gates[6] = {{RM_PAULI_GATE_H, 0, 0}, {RM_PAULI_GATE_S, 1, 0}}, out[2];
+    char buf[32]; size_t len = 99, count = 99, target = 99; rm_pauli_error_detail d;
+    CHECK(rm_pauli_parse_pauli_sparse("-Y0*X1", 6, 2, &p, 1, &d) == 0);
+    CHECK(rm_pauli_write_pauli_sparse(&p, buf, sizeof buf, &len, &d) == 0 && strcmp(buf, "-Y0*X1") == 0);
+    CHECK(rm_pauli_write_pauli_reversed(&p, buf, sizeof buf, &len, &d) == 0 && strcmp(buf, "-XY") == 0);
+    CHECK(rm_pauli_parse_pauli_reversed("-XY", 3, &p, 1, &d) == 0 && x[0] == 3 && z[0] == 1);
+    CHECK(rm_pauli_invert_circuit(2, gates, 2, out, 2, &d) == 0 && out[0].kind == RM_PAULI_GATE_S_DAG);
+    CHECK(rm_pauli_propagate_pauli(gates, 2, &p, &d) == 0);
+    CHECK(rm_pauli_propagate_pauli_back(gates, 2, &p, &d) == 0 && x[0] == 3 && z[0] == 1 && p.phase == 2);
+    CHECK(rm_pauli_cancel_inverse_pairs(2, gates, 2, &count, &d) == 0 && count == 2);
+    CHECK(rm_pauli_pauli_to_z_circuit(&p, gates, 6, &count, &target, &d) == 0 && target == 0 && count == 5);
+    CHECK(rm_pauli_parse_pauli_reversed(NULL, 0, &p, 1, &d) == 262 && d.code == 262);
+    CHECK(rm_pauli_propagate_pauli(NULL, 0, &p, &d) == 262 && d.code == 262);
+    CHECK(rm_pauli_pauli_to_z_circuit(&p, gates, 0, &count, &target, &d) == 5 && d.expected == 6);
+}
 int main(void) {
-    layouts_and_sizes(); strings(); tableaux(); details(); more();
+    layouts_and_sizes(); strings(); tableaux(); details(); more(); part2();
     (void)printf("%u checks\n", checks);
     return failures == 0 ? 0 : 1;
 }
