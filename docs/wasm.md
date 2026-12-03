@@ -7,7 +7,7 @@ The workspace member `wasm/` (`ricemath-pauli-wasm`, not published) is a WebAsse
 | Part | Content | State |
 |---|---|---|
 | 1 | The crate, the call exports and 28 function calls | written |
-| 2 | The other function calls | not started |
+| 2 | The other function calls | written (C exports: see notes) |
 | 3 | The JavaScript wrapper | not started |
 | 4 | The gate step with the types check and the fixture replay | not started |
 | 5 | The document and the example | not started |
@@ -39,5 +39,16 @@ Records: a Pauli string is `n, phase, x words, z words`; a tableau is `n, bit wo
 | 29 | `random_clifford` | n, slot | tableau |
 | 40, 41 | `random_pauli`, `random_pauli_nonidentity` | n, slot | Pauli |
 | 33, 34 | `parse_tableau`, `write_tableau` | text, bits_len, signs_len / t | tableau, text bytes |
+| 3, 50 | `synthesis_bound`, `pauli_to_z_bound` | n | bound |
+| 18, 19, 20, 42 to 45, 56 to 60 | `apply_cx`, `_cz`, `_swap`, `_cy`, `_iswap`, `_iswap_dag`, `apply_sqrt_xx`, `_sqrt_xx_dag`, `_sqrt_yy`, `_sqrt_yy_dag`, `_sqrt_zz`, `_sqrt_zz_dag` | t, a, b | tableau |
+| 24, 25 | `apply_gate`, `apply_circuit` | t, gate / t, gates | tableau |
+| 30 | `synthesize` | t | gate count, gates |
+| 31, 52, 54 | `parse_pauli`, `parse_pauli_sparse`, `parse_pauli_reversed` | text, (n for 52), words_len | Pauli |
+| 32, 53, 55 | `write_pauli`, `write_pauli_sparse`, `write_pauli_reversed` | p | text bytes |
+| 46 | `invert_circuit` | n, gates | gates |
+| 47 | `cancel_inverse_pairs` | n, gates | kept count, kept gates |
+| 48, 49 | `propagate_pauli`, `propagate_pauli_back` | gates, p | Pauli |
+| 51 | `pauli_to_z_circuit` | p | gate count, target, gates |
 
-The other numbers give status 100 until part 2.
+A gate is three slots `kind, a, b` (kind 0 to 8: H, S, S_dag, X, Y, Z, CX, CZ, SWAP, as in `docs/c-api.md`; `b` is 0 for one-qubit gates); a gate list is a count, then the gates.
+The numbers 56 to 60 are the five two-qubit calls that had no number in part 1. Other numbers give status 100.
