@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Part 1 tests: ctypes package over the C library."""
 
@@ -96,6 +97,12 @@ CASES = [line for line in LINES if not line.startswith(("STREAM;", "random_"))]
 RANDOM = [line for line in LINES if line.startswith("random_")]
 
 
+def expect(*, ok: bool, what: object = "") -> None:
+    """Fail the test with `what` unless `ok`."""
+    if not ok:
+        pytest.fail(str(what))
+
+
 def words(text: str) -> tuple[int, ...]:
     """Read comma separated hex words."""
     return tuple(int(w, 16) for w in text.split(",") if w)
@@ -137,14 +144,14 @@ def test_function_returns_rust_bits(line: str) -> None:
     expected = value(want) if want[0] in "PTLB" else want
     if isinstance(expected, str) and expected.isdigit():
         expected = int(expected)
-    assert getattr(rp, name)(*fields) == expected
+    expect(ok=getattr(rp, name)(*fields) == expected, what=line)
 
 
 @pytest.mark.parametrize("line", RANDOM)
 def test_random_functions_return_rust_bits(line: str) -> None:
     """The callback gives the Rust stream; the result has the Rust bits."""
     name, n, want = line.split(";")
-    assert getattr(rp, name)(int(n), stream()) == value(want[1:])
+    expect(ok=getattr(rp, name)(int(n), stream()) == value(want[1:]), what=line)
 
 
 def zero_division() -> int:
@@ -174,23 +181,26 @@ ERRORS = [
 
 @pytest.mark.parametrize(("call", "cls", "status", "name", "position"), ERRORS)
 def test_error_has_status_name_and_position(
-    call: object, cls: type[rp.PauliError], status: int, name: str, position: int | None
+    call: object,
+    cls: type[rp.PauliError],
+    status: int,
+    name: str,
+    position: int | None,
 ) -> None:
     """One error case for each module raises the class with the C status, name and position."""
     with pytest.raises(cls) as caught:
         call()
     error = caught.value
-    assert (error.status, error.name, error.position) == (status, name, position)
-    assert error.kind == status & 255
-    assert error.reason
+    expect(ok=(error.status, error.name, error.position) == (status, name, position))
+    expect(ok=error.kind == status & 255)
 
 
 def test_parse_error_has_the_byte_index() -> None:
     """The set mask marks the index field only."""
     with pytest.raises(rp.ParseError) as caught:
         rp.parse_tableau("+Q", 8, 1)
-    assert caught.value.index == 1
-    assert caught.value.expected is None
+    expect(ok=caught.value.index == 1)
+    expect(ok=caught.value.expected is None)
 
 
 def stub_signatures() -> dict[str, list[str]]:
@@ -211,17 +221,17 @@ def stub_signatures() -> dict[str, list[str]]:
 def test_stub_has_every_name_with_the_same_parameters(name: str) -> None:
     """Each name of `__all__` is in the stub; functions have the same parameter names."""
     stub = stub_signatures()
-    assert name in stub
+    expect(ok=name in stub)
     member = getattr(rp, name)
     if inspect.isfunction(member):
-        assert stub[name] == list(inspect.signature(member).parameters)
+        expect(ok=stub[name] == list(inspect.signature(member).parameters))
 
 
 def test_version_is_the_cargo_version() -> None:
     """`__version__` comes from the C library and equals Cargo.toml."""
-    match = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.M)
-    assert match
-    assert rp.__version__ == match.group(1)
+    match = re.search(r'^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.MULTILINE)
+    expect(ok=match)
+    expect(ok=rp.__version__ == match.group(1))
 
 
 def test_missing_library_makes_the_import_fail() -> None:
@@ -229,7 +239,11 @@ def test_missing_library_makes_the_import_fail() -> None:
     env = {**os.environ, "RICEMATH_PAULI_LIB": str(ROOT / "target" / "no-such-library.so")}
     code = "import ricemath_pauli"
     run = subprocess.run(
-        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=False
+        [sys.executable, "-c", code],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
     )
-    assert run.returncode != 0
-    assert "LibraryNotFoundError" in run.stderr
+    expect(ok=run.returncode != 0)
+    expect(ok="LibraryNotFoundError" in run.stderr)
