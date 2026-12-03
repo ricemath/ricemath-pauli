@@ -1,3 +1,0 @@
-feat(capi): caller-owned error detail struct as last argument of the 12 part 1 functions
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
