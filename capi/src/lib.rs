@@ -5,7 +5,7 @@
 //! during a call, including with respect to descriptors and scalar outputs. Output word ranges
 //! must not overlap each other or input words; these word overlaps are checked at runtime.
 #![cfg_attr(not(feature = "std"), no_std)]
-use core::ffi::{CStr, c_char};
+use core::ffi::{CStr, c_char, c_void};
 use ricemath_pauli::{Error, Gate, Letter, Pauli, Phase, Tableau};
 // Core functions return errors and do not panic. A static library is the last Rust artifact
 // of a firmware image, so it must hold the handler; firmware links one Rust static library only.
@@ -465,6 +465,169 @@ pub unsafe extern "C" fn rm_pauli_apply_circuit(t: *mut RmPauliTableau, gates: *
     for chunk in list.chunks(64) { let mut buf = [Gate::H(0); 64];
     for (d, g) in buf.iter_mut().zip(chunk) { *d = gate_of(g, "gates")?; }
     ricemath_pauli::apply_circuit(&mut tab, buf.get(..chunk.len()).ok_or_else(|| invalid("gates", "chunk"))?)?; } Ok(()) }), detail) }
+/// A C function that gives independent uniform 64-bit words; it must not unwind.
+pub type RmPauliRng = Option<unsafe extern "C" fn(ctx: *mut c_void) -> u64>;
+// The gate buffer of `rm_pauli_synthesize` holds core gates first, then descriptors, in the same slots.
+const _: () = assert!(size_of::<Gate>() <= size_of::<RmPauliGate>() && align_of::<Gate>() <= align_of::<RmPauliGate>());
+type Span = (*const u64, usize);
+#[rustfmt::skip]
+fn tr(d: (RmPauliTableau, usize, usize)) -> [Span; 2] { [(d.0.bits.cast_const(), d.1), (d.0.signs.cast_const(), d.2)] }
+#[rustfmt::skip]
+fn pr(p: RmPauliString) -> [Span; 2] { let w = ricemath_pauli::words(p.n); [(p.x.cast_const(), w), (p.z.cast_const(), w)] }
+#[rustfmt::skip]
+fn clear_of(out: [Span; 2], ins: &[[Span; 2]], arg: &'static str) -> Result<(), Error> {
+    if out.iter().any(|o| ins.iter().flatten().any(|i| !disjoint(o.0, o.1, i.0, i.1))) {
+    return Err(invalid(arg, "the output storage overlaps an input")); } Ok(()) }
+/// Conjugate a Pauli string by the tableau; core function `conjugate`.
+/// # Safety
+/// `t` and `p` must satisfy the crate storage contract; `out` must be a writable string with exclusive words. `detail`
+/// is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_conjugate(t: *const RmPauliTableau, p: *const RmPauliString, out: *mut RmPauliString,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { finish(call(&["t", "p", "out"], || {
+    let (td, pd, od) = (tdesc(t, "t")?, descriptor(p, "p")?, descriptor(out, "out")?); clear_of(pr(od), &[tr(td), pr(pd)], "out")?;
+    let (tab, pin) = (tableau_in(t, "t")?, pauli_in(p, "p")?); let mut o = pauli_out(out, "out")?;
+    ricemath_pauli::conjugate(&tab, &pin, &mut o)?; let v = o.phase(); phase(out, v); Ok(()) }), detail) }
+/// Compose two tableaux, `first` then `second`; core function `compose`.
+/// # Safety
+/// Inputs and output must satisfy the crate storage contract, including exclusive output words. `detail` is null,
+/// or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_compose(first: *const RmPauliTableau, second: *const RmPauliTableau, out: *mut RmPauliTableau,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { finish(call(&["first", "second", "out"], || {
+    let (a, b, o) = (tdesc(first, "first")?, tdesc(second, "second")?, tdesc(out, "out")?); clear_of(tr(o), &[tr(a), tr(b)], "out")?;
+    let (a, b) = (tableau_in(first, "first")?, tableau_in(second, "second")?);
+    ricemath_pauli::compose(&a, &b, &mut tableau_out(out, "out")?) }), detail) }
+/// Invert a tableau; core function `inverse`.
+/// # Safety
+/// `t` and `out` must satisfy the crate storage contract, including exclusive output words. `detail` is null, or
+/// aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_inverse(t: *const RmPauliTableau, out: *mut RmPauliTableau, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["t", "out"], || { let (a, o) = (tdesc(t, "t")?, tdesc(out, "out")?); clear_of(tr(o), &[tr(a)], "out")?;
+    let tab = tableau_in(t, "t")?; ricemath_pauli::inverse(&tab, &mut tableau_out(out, "out")?) }), detail) }
+/// Fill a tableau with a random Clifford; core function `random_clifford`. `ctx` is passed to `rng` and may be null.
+/// # Safety
+/// `out` must satisfy the crate storage contract; `rng` must be null or a C function that does not unwind. `detail`
+/// is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_random_clifford(out: *mut RmPauliTableau, rng: RmPauliRng, ctx: *mut c_void,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { let inputs = &["out", "rng", "ctx"];
+    finish(match rng { None => Err(null("rng", "rng", inputs)), Some(f) => call(inputs, || { let mut t = tableau_out(out, "out")?;
+    // SAFETY: The C contract says rng is a live C function that accepts ctx and does not unwind.
+    ricemath_pauli::random_clifford(&mut t, &mut || unsafe { f(ctx) }) }), }, detail) }
+#[rustfmt::skip]
+fn export_gate(g: Gate) -> Result<RmPauliGate, Error> { let (kind, a, b) = match g { Gate::H(q) => (0, q, 0), Gate::S(q) => (1, q, 0),
+    Gate::SDag(q) => (2, q, 0), Gate::X(q) => (3, q, 0), Gate::Y(q) => (4, q, 0), Gate::Z(q) => (5, q, 0), Gate::Cx(a, b) => (6, a, b),
+    Gate::Cz(a, b) => (7, a, b), Gate::Swap(a, b) => (8, a, b), _ => return Err(invalid("gates", "unknown gate kind")), };
+    Ok(RmPauliGate { kind, a, b }) }
+/// Synthesize a circuit for the tableau into the caller gate buffer; core function `synthesize`. The buffer may change on an error.
+/// # Safety
+/// `t` and `work` must satisfy the crate storage contract; `gates` holds `gates_len` writable descriptors and `count`
+/// one usize, all exclusive. `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_synthesize(t: *const RmPauliTableau, work: *mut RmPauliTableau, gates: *mut RmPauliGate,
+    gates_len: usize, count: *mut usize, detail: *mut RmPauliErrorDetail, ) -> i32 { let inputs = &["t", "work", "gates", "gates_len", "count"];
+    finish(if gates.is_null() { Err(null("gates", "gates", inputs)) } else if count.is_null() { Err(null("count", "count", inputs)) }
+    else { call(inputs, || { let (a, w) = (tdesc(t, "t")?, tdesc(work, "work")?); clear_of(tr(w), &[tr(a)], "work")?;
+    let tab = tableau_in(t, "t")?; let mut wk = tableau_out(work, "work")?; let g = gates.cast::<Gate>();
+    for i in 0..gates_len { store(g.wrapping_add(i), Gate::H(0)); }
+    // SAFETY: Every one of the gates_len slots holds a valid Gate, and a Gate fits a descriptor slot (const assertion above).
+    let list = unsafe { core::slice::from_raw_parts_mut(g, gates_len) };
+    let m = ricemath_pauli::synthesize(&tab, &mut wk, list)?;
+    // Convert from the last gate down: slot i of descriptors starts at or after the end of each Gate j < i, and gates j > i were read.
+    for i in (0..m).rev() { let d = export_gate(read(g.wrapping_add(i).cast_const(), "gates")?)?; store(gates.wrapping_add(i), d); }
+    store(count, m); Ok(()) }) }, detail) }
+#[rustfmt::skip]
+fn text_in<'a>(s: *const c_char, s_len: usize) -> Result<&'a str, Error> {
+    // SAFETY: The C contract supplies s_len live readable bytes at s, which the caller checked is not null.
+    let bytes = unsafe { core::slice::from_raw_parts(s.cast::<u8>(), s_len) };
+    core::str::from_utf8(bytes).map_err(|e| Error::Parse { position: e.valid_up_to(), reason: "not ASCII" }) }
+#[rustfmt::skip]
+fn set_n(out: *mut RmPauliTableau, n: usize) {
+    // SAFETY: A validated writable descriptor remains live; only its n field is written.
+    store(unsafe { &raw mut (*out).n }, n); }
+#[rustfmt::skip]
+fn words_out<'a>(o: RmPauliString, len: usize) -> Result<(&'a mut [u64], &'a mut [u64]), Error> {
+    if o.x.is_null() || o.z.is_null() { return Err(invalid("out", if o.x.is_null() { "null x" } else { "null z" })); }
+    if !disjoint(o.x, len, o.z, len) { return Err(invalid("out", "the output storage overlaps an input")); }
+    // SAFETY: The C contract supplies len exclusive writable words at x.
+    let x = unsafe { core::slice::from_raw_parts_mut(o.x, len) };
+    // SAFETY: As for x; z is disjoint from x (checked).
+    let z = unsafe { core::slice::from_raw_parts_mut(o.z, len) }; Ok((x, z)) }
+/// Parse the text of a Pauli string; core function `parse_pauli`. Writes `out.n` and `out.phase` on success.
+/// # Safety
+/// `s` holds `s_len` readable bytes; `out.x` and `out.z` hold `words_len` exclusive writable words each. `detail` is
+/// null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_parse_pauli(s: *const c_char, s_len: usize, out: *mut RmPauliString, words_len: usize,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { let inputs = &["s", "s_len", "out", "words_len"];
+    finish(if s.is_null() { Err(null("s", "s", inputs)) } else { call(inputs, || { let text = text_in(s, s_len)?;
+    let (x, z) = words_out(read(out, "out")?, words_len)?; let p = ricemath_pauli::parse_pauli(text, x, z)?; let (n, v) = (p.n(), p.phase());
+    // SAFETY: A validated writable descriptor remains live; only its n field is written.
+    store(unsafe { &raw mut (*out).n }, n); phase(out, v); Ok(()) }) }, detail) }
+struct Count(usize);
+impl core::fmt::Write for Count { fn write_str(&mut self, s: &str) -> core::fmt::Result {
+    self.0 = self.0.checked_add(s.len()).ok_or(core::fmt::Error)?; Ok(()) } }
+struct Sink<'a>(&'a mut [u8], usize);
+impl core::fmt::Write for Sink<'_> { fn write_str(&mut self, s: &str) -> core::fmt::Result {
+    let end = self.1.checked_add(s.len()).ok_or(core::fmt::Error)?;
+    self.0.get_mut(self.1..end).ok_or(core::fmt::Error)?.copy_from_slice(s.as_bytes()); self.1 = end; Ok(()) } }
+// Two passes: count the length L, then write the text and a 0 byte; Ok(false) means the core writer failed.
+#[rustfmt::skip]
+fn text_out(buf: *mut c_char, buf_len: usize, len: *mut usize, f: impl Fn(&mut dyn core::fmt::Write) -> core::fmt::Result) -> Result<bool, Error> {
+    let mut c = Count(0); if f(&mut c).is_err() { return Ok(false); } let need = c.0.saturating_add(1);
+    if buf_len < need { return Err(Error::BufferTooSmall { needed: need, found: buf_len }); }
+    // SAFETY: The C contract supplies buf_len exclusive writable bytes at buf, which the caller checked is not null.
+    let mut s = Sink(unsafe { core::slice::from_raw_parts_mut(buf.cast::<u8>(), buf_len) }, 0);
+    if f(&mut s).is_err() || core::fmt::Write::write_char(&mut s, '\0').is_err() { return Ok(false); } store(len, c.0); Ok(true) }
+#[rustfmt::skip]
+fn text_result(bad: bool, r: Result<(), Fault>) -> Result<(), Fault> {
+    if bad && r.is_ok() { Err(layer(RM_PAULI_UNKNOWN_ERROR, "", "")) } else { r } }
+/// Write the text of a Pauli string and a 0 byte; core function `write_pauli`. `*len` is the length without the 0 byte.
+/// # Safety
+/// `p` must satisfy the crate storage contract; `buf` holds `buf_len` writable bytes; `len` holds one usize. `detail`
+/// is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_write_pauli(p: *const RmPauliString, buf: *mut c_char, buf_len: usize, len: *mut usize,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { let inputs = &["p", "buf", "buf_len", "len"]; let mut bad = false;
+    let r = if buf.is_null() { Err(null("buf", "buf", inputs)) } else if len.is_null() { Err(null("len", "len", inputs)) }
+    else { call(inputs, || { let p = pauli_in(p, "p")?;
+    bad = !text_out(buf, buf_len, len, |mut w| ricemath_pauli::write_pauli(&p, &mut w))?; Ok(()) }) }; finish(text_result(bad, r), detail) }
+/// Parse the text of a tableau; core function `parse_tableau`. Writes `out.n` on success; the words may change on an error.
+/// # Safety
+/// `s` holds `s_len` readable bytes; `out.bits` and `out.signs` hold `bits_len` and `signs_len` exclusive writable words.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_parse_tableau(s: *const c_char, s_len: usize, out: *mut RmPauliTableau, bits_len: usize,
+    signs_len: usize, detail: *mut RmPauliErrorDetail, ) -> i32 { let inputs = &["s", "s_len", "out", "bits_len", "signs_len"];
+    finish(if s.is_null() { Err(null("s", "s", inputs)) } else { call(inputs, || { let text = text_in(s, s_len)?; let o = read(out, "out")?;
+    if o.bits.is_null() || o.signs.is_null() { return Err(invalid("out", "null pointer")); }
+    if !disjoint(o.bits, bits_len, o.signs, signs_len) { return Err(invalid("out", "the output storage overlaps an input")); }
+    // SAFETY: The C contract supplies bits_len exclusive writable words at bits.
+    let bits = unsafe { core::slice::from_raw_parts_mut(o.bits, bits_len) };
+    // SAFETY: As for bits; signs is disjoint from bits (checked).
+    let signs = unsafe { core::slice::from_raw_parts_mut(o.signs, signs_len) };
+    let n = ricemath_pauli::parse_tableau(text, bits, signs)?.n(); set_n(out, n); Ok(()) }) }, detail) }
+/// Write the text of a tableau and a 0 byte; core function `write_tableau`. `*len` is the length without the 0 byte.
+/// # Safety
+/// `t` must satisfy the crate storage contract; `buf` holds `buf_len` writable bytes; `len` holds one usize. `detail`
+/// is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_write_tableau(t: *const RmPauliTableau, buf: *mut c_char, buf_len: usize, len: *mut usize,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { let inputs = &["t", "buf", "buf_len", "len"]; let mut bad = false;
+    let r = if buf.is_null() { Err(null("buf", "buf", inputs)) } else if len.is_null() { Err(null("len", "len", inputs)) }
+    else { call(inputs, || { let tab = tableau_in(t, "t")?;
+    bad = !text_out(buf, buf_len, len, |mut w| ricemath_pauli::write_tableau(&tab, &mut w))?; Ok(()) }) }; finish(text_result(bad, r), detail) }
 /// Extract the error kind from a status code.
 #[must_use]
 #[unsafe(no_mangle)]
