@@ -108,7 +108,7 @@ sub read_rows {
     for my $line (@lines) {
         chomp $line;
         croak 'data after END' if defined $end;
-        if ( $line =~ /\AEND ([0-9]+)\z/x ) { $end = 0 + $1; next; }
+        if ( $line =~ /\AEND[ ]([0-9]+)\z/x ) { $end = 0 + $1; next; }
         my @cells = split /\t/x, $line, -1;
         croak 'invalid R record' if @cells != 8 || $cells[0] ne 'R';
         my ( undef, $type, $number, $id, $args, $expected, $status, $field ) = @cells;
