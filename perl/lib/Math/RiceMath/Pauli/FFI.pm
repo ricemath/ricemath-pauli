@@ -163,6 +163,6 @@ sub invoke {
 __END__
 =head1 NAME
 
-Math::RiceMath::Pauli::FFI - Internal C transport
+Math::RiceMath::Pauli::FFI - Internal FFI support
 
 =cut
