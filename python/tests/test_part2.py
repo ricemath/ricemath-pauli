@@ -2,6 +2,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Part 2 tests for the nine newly exported C calls and their bindings."""
 
+from __future__ import annotations
+
 import ast
 import re
 from typing import TYPE_CHECKING
@@ -85,7 +87,9 @@ FIELDS = ("status", "name", "position", "reason", "expected", "found", "index")
 
 @pytest.mark.parametrize(("call", "cls", "want"), ERRORS)
 def test_error_detail(
-    call: Callable[[], object], cls: type[rp.PauliError], want: tuple[object, ...]
+    call: Callable[[], object],
+    cls: type[rp.PauliError],
+    want: tuple[object, ...],
 ) -> None:
     """Given bad input, when the binding runs, then it exposes the C status and detail."""
     with pytest.raises(cls) as caught:
