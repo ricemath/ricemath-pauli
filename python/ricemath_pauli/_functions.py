@@ -103,7 +103,12 @@ class _Call:
         bits, signs = _words([0] * b), _words([0] * g)
         s = TableauStruct(n, bits, signs)
         self.args.append(ctypes.byref(s))
-        self.results.append(lambda: Tableau(s.n, tuple(bits), tuple(signs)))
+
+        def result() -> Tableau:
+            b, g = _size("tableau_bits_len", s.n), _size("tableau_signs_len", s.n)
+            return Tableau(s.n, tuple(bits[:b]), tuple(signs[:g]))
+
+        self.results.append(result)
 
     def callback(self, source: Callable[[], int]) -> None:
         """Wrap a Python callable; keep the first exception and return 0 for it."""
@@ -163,6 +168,7 @@ class _Call:
     def k_tparse(self, bits_len: int, signs_len: int) -> None:
         """Parse output."""
         self.tableau_out(0, bits_len, signs_len)
+        self.args += [bits_len, signs_len]
 
     def k_win(self, v: Sequence[int]) -> None:
         """Input words."""
