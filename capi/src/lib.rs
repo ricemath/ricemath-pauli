@@ -72,18 +72,100 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 { let kind = match e { Erro
 #[rustfmt::skip]
 fn position(name: &str, inputs: &[&str]) -> i32 { inputs.iter().position(|s| *s == name)
    .and_then(|k| i32::try_from(k + 1).ok()).and_then(|k| k.checked_mul(256)).unwrap_or(0) }
-fn null(name: &str, inputs: &[&str]) -> i32 {
-    RM_PAULI_NULL_POINTER + position(name, inputs)
+/// Bit of `set`: `expected` holds a value.
+pub const RM_PAULI_DETAIL_EXPECTED: u32 = 1;
+/// Bit of `set`: `found` holds a value.
+pub const RM_PAULI_DETAIL_FOUND: u32 = 2;
+/// Bit of `set`: `index` holds a value.
+pub const RM_PAULI_DETAIL_INDEX: u32 = 4;
+/// Bit of `set`: `expected_value` holds a value.
+pub const RM_PAULI_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Bit of `set`: `found_value` holds a value.
+pub const RM_PAULI_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned error detail; the library writes it whole as the last action of a call.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmPauliErrorDetail {
+    /// The status code that the call returns; 0 on success.
+    pub code: i32,
+    /// Bits `RM_PAULI_DETAIL_*` that say which numbers are set; a number without its bit is 0.
+    pub set: u32,
+    /// The size or value that the function needs.
+    pub expected: u64,
+    /// The size or value that the caller gave.
+    pub found: u64,
+    /// A position, such as the byte position of a parse error.
+    pub index: u64,
+    /// Reserved; always 0, because the crate has no float.
+    pub expected_value: f64,
+    /// Reserved; always 0, because the crate has no float.
+    pub found_value: f64,
+    /// Name of the core input at fault; UTF-8, NUL-terminated, empty when none.
+    pub field: [c_char; 32],
+    /// Fixed reason text; UTF-8, NUL-terminated, empty when none.
+    pub reason: [c_char; 128],
 }
+/// Internal error value of one call; it holds no state between calls.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+    expected: Option<u64>,
+    found: Option<u64>,
+    index: Option<u64>,
+}
+#[rustfmt::skip]
+fn layer(code: i32, field: &'static str, reason: &'static str) -> Fault {
+    Fault { code, field, reason, expected: None, found: None, index: None } }
+#[rustfmt::skip]
+fn num(v: usize) -> Option<u64> { u64::try_from(v).ok() }
+/// Make the fault of a core error; its code is `error_code(e, inputs)`.
+#[must_use]
+#[rustfmt::skip]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let mut f = layer(error_code(e, inputs), "", ""); match e {
+    Error::InvalidInput { name, reason } => { f.field = name; f.reason = reason; }
+    Error::SizeMismatch { name, expected, found } => { f.field = name; f.expected = num(*expected); f.found = num(*found); }
+    Error::Parse { position, reason } => { f.index = num(*position); f.reason = reason; }
+    Error::BufferTooSmall { needed, found } => { f.expected = num(*needed); f.found = num(*found); }
+    _ => {} } f }
+#[rustfmt::skip]
+fn copy_text(dst: &mut [c_char], text: &str) {
+    let mut len = text.len().min(dst.len().saturating_sub(1)); while !text.is_char_boundary(len) { len -= 1; }
+    for (d, b) in dst.iter_mut().zip(text.as_bytes().iter().take(len)) { *d = c_char::from_ne_bytes([*b]); } }
+impl Fault {
+    /// Make the detail struct of this fault; texts are cut at a character boundary.
+    #[must_use]
+    #[rustfmt::skip]
+    pub fn detail(&self) -> RmPauliErrorDetail {
+        let mut d = RmPauliErrorDetail { code: self.code, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0,
+        found_value: 0.0, field: [0; 32], reason: [0; 128] };
+        if let Some(v) = self.expected { d.expected = v; d.set |= RM_PAULI_DETAIL_EXPECTED; }
+        if let Some(v) = self.found { d.found = v; d.set |= RM_PAULI_DETAIL_FOUND; }
+        if let Some(v) = self.index { d.index = v; d.set |= RM_PAULI_DETAIL_INDEX; }
+        copy_text(&mut d.field, self.field); copy_text(&mut d.reason, self.reason); d }
+}
+#[rustfmt::skip]
+fn finish(result: Result<(), Fault>, detail: *mut RmPauliErrorDetail) -> i32 {
+    let (code, d) = match result { Ok(()) => (RM_PAULI_OK, layer(RM_PAULI_OK, "", "").detail()), Err(f) => (f.code, f.detail()), };
+    if !detail.is_null() {
+        // SAFETY: The C contract: detail is aligned, valid for one write, and not shared with another argument.
+        unsafe { detail.write(d); } } code }
+#[rustfmt::skip]
+fn null(name: &str, field: &'static str, inputs: &[&str]) -> Fault {
+    layer(RM_PAULI_NULL_POINTER + position(name, inputs), field, "the pointer is null") }
 #[rustfmt::skip]
 fn invalid(name: &'static str, reason: &'static str) -> Error { Error::InvalidInput { name, reason } }
 #[rustfmt::skip]
-fn call(inputs: &[&str], f: impl FnOnce() -> Result<(), Error>) -> i32 {
+fn call(inputs: &[&str], f: impl FnOnce() -> Result<(), Error>) -> Result<(), Fault> {
     #[cfg(feature = "std")]
-    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else { return RM_PAULI_PANIC; };
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f))
+    else { return Err(layer(RM_PAULI_PANIC, "", "the library had an internal error")); };
     #[cfg(not(feature = "std"))]
-    let result = f(); match result { Ok(()) => RM_PAULI_OK, Err(Error::InvalidInput { name, reason: "null pointer",
-    }) => null(name, inputs), Err(e) => error_code(&e, inputs), } }
+    let result = f(); match result { Ok(()) => Ok(()), Err(Error::InvalidInput { name, reason: "null pointer" }) =>
+    Err(null(name, name, inputs)), Err(Error::InvalidInput { name, reason: "null x" }) => Err(null(name, "x", inputs)),
+    Err(Error::InvalidInput { name, reason: "null z" }) => Err(null(name, "z", inputs)), Err(e) => Err(fault_of(&e, inputs)), } }
 #[rustfmt::skip]
 fn read<T: Copy>(p: *const T, name: &'static str) -> Result<T, Error> { if p.is_null() {
     return Err(invalid(name, "null pointer")); }
@@ -96,8 +178,8 @@ fn store<T>(p: *mut T, value: T) {
 #[rustfmt::skip]
 fn descriptor(p: *const RmPauliString, arg: &'static str) -> Result<RmPauliString, Error> { let p = read(p, arg)?;
     if !(1..=RM_PAULI_MAX_QUBITS).contains(&p.n) { return Err(invalid(arg, "the number of qubits must be 1 to MAX_QUBITS")); }
-    if p.phase > 3 { return Err(invalid(arg, "the phase must be 0 to 3")); } else if p.x.is_null() || p.z.is_null() {
-    return Err(invalid(arg, "null pointer")); } Ok(p) }
+    if p.phase > 3 { return Err(invalid(arg, "the phase must be 0 to 3")); } else if p.x.is_null() {
+    return Err(invalid(arg, "null x")); } else if p.z.is_null() { return Err(invalid(arg, "null z")); } Ok(p) }
 #[rustfmt::skip]
 fn pauli_in<'a>(p: *const RmPauliString, arg: &'static str) -> Result<Pauli<&'a [u64]>, Error> { let p = descriptor(p, arg)?;
     // SAFETY: Validated n bounds the length; the C contract supplies live readable words.
