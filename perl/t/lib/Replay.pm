@@ -102,8 +102,10 @@ sub read_rows {
     my $path = $ENV{RICEMATH_PAULI_RESULTS}
         or croak 'RICEMATH_PAULI_RESULTS must name the generated fixture_results.tsv';
     open my $file, '<', $path;
+    my @lines = <$file>;
+    close $file;
     my ( @rows, $end );
-    while ( my $line = <$file> ) {
+    for my $line (@lines) {
         chomp $line;
         croak 'data after END' if defined $end;
         if ( $line =~ /\AEND ([0-9]+)\z/x ) { $end = 0 + $1; next; }
@@ -126,7 +128,6 @@ sub read_rows {
             field    => $field
             };
     }
-    close $file;
     croak 'missing END count' if !defined $end;
     return ( \@rows, $end );
 }
@@ -207,7 +208,7 @@ sub random_source {
             $z->bxor( $z->copy()->brsft( $stage->[0] ) )->bmul( $stage->[1] )->band($mask);
         }
         return unpack 'Q<', scalar reverse pack 'H*',
-            substr( $z->bxor( $z->copy()->brsft(31) )->as_hex(), 2 );
+            sprintf '%016s', substr( $z->bxor( $z->copy()->brsft(31) )->as_hex(), 2 );
     };
 }
 
@@ -228,9 +229,9 @@ sub arguments {
     push @args, zero_tableau($n) if $name eq 'compose' || $name eq 'inverse';
     push @args, [ (0) x ( 2 * int( ( $n + 63 ) / 64 ) ) ] if $name eq 'conjugate_inverse';
     if ( $name =~ /\Aparse_/x ) {
-        my $capacity = pop @args;
-        my $second   = $name eq 'parse_tableau' ? pop @args : $capacity;
-        push @args, [ (0) x $second ], [ (0) x $capacity ];
+        my $capacity      = pop @args;
+        my $bits_capacity = $name eq 'parse_tableau' ? pop @args : $capacity;
+        push @args, [ (0) x $bits_capacity ], [ (0) x $capacity ];
     }
     if ( $name =~ /\Arandom_/x ) {
         @args = (

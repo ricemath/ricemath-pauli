@@ -2,6 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+use Carp    qw(croak);
 use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Test2::V0;
@@ -9,7 +10,7 @@ use Replay;
 
 # Given no results variable, when reading, then the failure names the variable.
 {
-    local $ENV{RICEMATH_PAULI_RESULTS};
+    local $ENV{RICEMATH_PAULI_RESULTS} = undef;
     like(
         dies( sub { Replay::read_rows() } ),
         qr/RICEMATH_PAULI_RESULTS/x,
@@ -25,7 +26,7 @@ for my $row ( @{$rows} ) {
     $seen{ $row->{name} }++;
     $types{ $row->{type} }++;
     my $key = join q{:}, @{$row}{qw(type id name)};
-    die "duplicate replay row: $key" if $cases{$key}++;
+    croak "duplicate replay row: $key" if $cases{$key}++;
     my $message = Replay::compare_call($row);
     note($message) if defined $message && ++$differences <= 10;
 }
@@ -39,3 +40,4 @@ is( [ sort keys %seen ], [ sort Replay::names() ], 'every ABI function has a lin
 is( [ sort grep { !$seen{$_} } @Math::RiceMath::Pauli::EXPORT_OK ],
     [], 'every public sub has a replay line' );
 done_testing;
+1;
