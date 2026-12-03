@@ -344,7 +344,7 @@ def _tableau_sets(rng: random.Random) -> list[Any]:
     return sets
 
 
-def _valid_row(n: int, i: int, t: Tab, c: Any) -> list[Any]:
+def _valid_row(n: int, i: int, t: Tab, c: list[tuple[Any, ...]]) -> list[Any]:
     """Check one valid tableau by every route that exists for it and return its row."""
     route = "M"
     check(model.is_symplectic(n, t), f"symplectic {n} {i}")
