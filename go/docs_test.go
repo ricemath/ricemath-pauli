@@ -2,6 +2,9 @@ package pauli
 
 import (
 	"fmt"
+	exampledoc "go/doc"
+	"go/parser"
+	"go/token"
 	"os"
 	"regexp"
 	"strings"
@@ -11,6 +14,16 @@ import (
 func TestDocsGoHoldsTheExample(t *testing.T) {
 	doc := string(must(os.ReadFile("../docs/go.md")))
 	source := string(must(os.ReadFile("example_test.go")))
+	parsed := must(parser.ParseFile(token.NewFileSet(), "example_test.go", source, parser.ParseComments))
+	examples := exampledoc.Examples(parsed)
+	if len(examples) != 5 {
+		t.Fatalf("want five examples, found %d", len(examples))
+	}
+	for _, example := range examples {
+		if example.Output == "" {
+			t.Errorf("Example%s has no checked output", example.Name)
+		}
+	}
 	if err := checkDocumentExamples(doc, source); err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +64,7 @@ func checkDocumentExamples(doc, source string) error {
 		if !strings.Contains(doc, "```go\n"+code+"```\n") {
 			return fmt.Errorf("marked example missing from a go block: %s", code)
 		}
-		output, _, ok := strings.Cut(rest, "\n}")
+		output, _, ok := strings.Cut(strings.TrimPrefix(rest, "\n"), "\n}")
 		if !ok || !strings.HasPrefix(output, "\t// Output:\n") {
 			return fmt.Errorf("marked example needs an Output block")
 		}
