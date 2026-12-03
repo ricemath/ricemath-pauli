@@ -51,6 +51,8 @@ impl T {
         let d = RmPauliTableau { n, bits: bits.as_mut_ptr(), signs: signs.as_mut_ptr() }; Ok(Self { bits, signs, d }) }
     fn parse(s: &str) -> TestResult<Self> { let mut t = Self::new(tableau_n(s).max(1))?;
         assert_eq!(c!(rm_pauli_parse_tableau(s.as_ptr().cast(), s.len(), &raw mut t.d, t.bits.len(), t.signs.len(), null_mut())), 0); Ok(t) }
+    fn fresh(&mut self, bits: &[u64], signs: &[u64]) { self.bits = bits.to_vec(); self.signs = signs.to_vec();
+        self.d.bits = self.bits.as_mut_ptr(); self.d.signs = self.signs.as_mut_ptr(); }
     fn text(&self) -> TestResult<String> { let mut buf = vec![0u8; 2 * self.d.n * (self.d.n + 2)]; let mut len = usize::MAX;
         assert_eq!(c!(rm_pauli_write_tableau(&raw const self.d, buf.as_mut_ptr().cast(), buf.len(), &raw mut len, null_mut())), 0);
         assert_eq!(buf.get(len), Some(&0)); Ok(String::from_utf8(buf.get(..len).ok_or("tableau length")?.to_vec())?) }
@@ -100,9 +102,9 @@ fn replay_row(file: &str, row: &Row) -> TestResult<bool> {
             let ok = check(&want, &["s","s_len","out","words_len"], |d| { p = P::new(s.len());
                 c!(rm_pauli_parse_pauli(s.as_ptr().cast(),s.len(),&raw mut p.d,p.x.len(),d)) });
             return Ok(ok && match want { Ok(w) => p.text()? == pt(&w)?, Err(_) => p.d.n == n && p.d.phase == 3 }); }
-        let want = core_t(s); let mut t = T::new(tableau_n(s).max(1))?; let initial_n = t.d.n;
+        let want = core_t(s); let mut t = T::new(tableau_n(s).max(1))?; let initial_n = t.d.n; let blank_bits = t.bits.clone(); let blank_signs = t.signs.clone();
         let ok = check(&want, &["s","s_len","out","bits_len","signs_len"], |d| {
-            t.bits.fill(0); t.signs.fill(0); t.d.n = initial_n;
+            t.fresh(&blank_bits,&blank_signs); t.d.n = initial_n;
             c!(rm_pauli_parse_tableau(s.as_ptr().cast(),s.len(),&raw mut t.d,t.bits.len(),t.signs.len(),d)) });
         if file == "text" { return Ok(ok && match want { Ok(w) => t.text()? == tt(&w)?, Err(_) => t.d.n == initial_n }); }
         let valid = row.get("symplectic") == "true"; let mut sym = -1;
@@ -123,16 +125,17 @@ fn replay_row(file: &str, row: &Row) -> TestResult<bool> {
             let mut ct = T::new(n)?; let mut rt = Tableau::identity(n,vec![0; r::tableau_bits_len(n)?],vec![0; r::tableau_signs_len(n)?])?;
             let result = r::apply_circuit(&mut rt,&rg);
             circuit_ok = check(&result, &["t","gates","gates_len"], |d| {
-                c!(rm_pauli_tableau_identity(&raw mut ct.d,null_mut()));
+                ct.fresh(&vec![0;ct.bits.len()],&vec![0;ct.signs.len()]);
+                assert_eq!(c!(rm_pauli_tableau_identity(&raw mut ct.d,null_mut())),0);
                 c!(rm_pauli_apply_circuit(&raw mut ct.d,gg.as_ptr(),gg.len(),d)) }) && ct.text()? == tt(&rt)?; }
         return Ok(ok && symok && sym == 1 && synthesis_ok && count == m && gates.get(..count) == Some(expected.as_slice()) && circuit_ok && t.text()? == tt(&w)?); }
     if file == "gates" { let s = row.get("tableau"); let (g,cg) = gate(row.get("gate"))?; let mut rt = core_t(s)?;
         let want = r::apply_gate(&mut rt,g); let mut t = T::parse(s)?;
         let original_bits = t.bits.clone(); let original_signs = t.signs.clone();
-        let ok = check(&want, &["t","gate"], |d| { t.bits.copy_from_slice(&original_bits); t.signs.copy_from_slice(&original_signs);
+        let ok = check(&want, &["t","gate"], |d| { t.fresh(&original_bits,&original_signs);
             c!(rm_pauli_apply_gate(&raw mut t.d,&raw const cg,d)) });
         let mut nt = T::parse(s)?; let names: &[&str] = match cg.kind { 0..=5 => &["t","q"], 6 => &["t","control","target"], _ => &["t","a","b"] };
-        let nok = check(&want,names,|d| { nt.bits.copy_from_slice(&original_bits); nt.signs.copy_from_slice(&original_signs); named(&mut nt.d,cg,d) });
+        let nok = check(&want,names,|d| { nt.fresh(&original_bits,&original_signs); named(&mut nt.d,cg,d) });
         return Ok(ok && nok && (row.get("o") == "ERROR") == want.is_err() && (want.is_err() || (t.text()? == tt(&rt)? && nt.text()? == tt(&rt)?))); }
     if file == "paulis" { let pa = core_p(a)?; let ca = P::parse(a); let mut out = P::new(pa.n());
         if f == "weight" { let want: Result<_,Error> = Ok(r::weight(&pa)); let mut value = usize::MAX;
@@ -173,14 +176,18 @@ fn replay() -> TestResult {
     let files = [("sizes",include_str!("../../tests/fixtures/sizes.tsv"),43), ("paulis",include_str!("../../tests/fixtures/paulis.tsv"),3464),
         ("text",include_str!("../../tests/fixtures/text.tsv"),109), ("gates",include_str!("../../tests/fixtures/gates.tsv"),10256),
         ("ops",include_str!("../../tests/fixtures/ops.tsv"),3629), ("tableaux",include_str!("../../tests/fixtures/tableaux.tsv"),12256)];
-    let mut failures = Vec::new(); let mut counts = std::collections::BTreeMap::new();
+    let mut failures = Vec::new(); let mut valid_count = 0; let mut invalid_count = 0; let mut circuit_count = 0; let mut counts = std::collections::BTreeMap::new();
     for (file,text,count) in files { let rows = rows(text); assert_eq!(rows.len(),count);
         // Write directly: the repository denies print macros, including in tests.
         writeln!(std::io::stdout(), "replay {file}.tsv: {} rows", rows.len())?;
-        for row in rows { let key = (file,row.get("function")); let entry = counts.entry(key).or_insert((0,0)); entry.0 += 1;
+        for row in rows { if file == "tableaux" { let valid = row.get("symplectic") == "true";
+                valid_count += usize::from(valid); invalid_count += usize::from(!valid); circuit_count += usize::from(row.get("id").starts_with('c')); }
+            let key = (file,row.get("function")); let entry = counts.entry(key).or_insert((0,0)); entry.0 += 1;
             entry.1 += usize::from(row.get("o") == "ERROR");
             if !replay_row(file,&row)? && failures.len() < 20 { let mut line = format!("{file}.tsv {} {:?}",row.get("function"),row.cells); line.truncate(line.len().min(300)); failures.push(line); } }
     }
+    assert_eq!((valid_count,invalid_count,circuit_count),(12124,132,12110));
+    writeln!(std::io::stdout(),"tableaux: {valid_count} valid, {invalid_count} invalid, {circuit_count} circuits")?;
     for (f,n,e) in [("words",13,0),("tableau_bits_len",10,2),("tableau_signs_len",10,2),("synthesis_bound",10,2)] { assert_eq!(counts.get(&("sizes",f)),Some(&(n,e))); }
     for (f,n,e) in [("product",666,3),("commutes",666,3),("symplectic_inner_product",666,3),("weight",733,0),("support",733,0)] { assert_eq!(counts.get(&("paulis",f)),Some(&(n,e))); }
     for (f,n,e) in [("parse_pauli",51,18),("parse_tableau",58,13)] { assert_eq!(counts.get(&("text",f)),Some(&(n,e))); }
