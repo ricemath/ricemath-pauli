@@ -18,3 +18,4 @@ The restarted gate now passes all 26 C API unit tests, including the corrected g
 Final workspace results: replay 9.74 s, threads 12.10 s; all six file totals match (43, 3464, 109, 10256, 3629, 12256). All 26 C unit tests and 82 core doctests pass. Validation report matches; no_std/platform checks continue.
 Host no_std tests, all documentation builds, and thumbv7em-none-eabihf core build pass. Gate has reached Go build/vet and will finish with C header/smoke/no_std checks.
 Gate reached Go staticcheck but its default cache under the home directory is read-only. No code failure: rerun unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in /tmp so lint tools can cache within writable storage.
+- 2026-12-03T12:12:29Z launcher: no commit for 60 s; 819 s elapsed. Files changed so far: capi/src/lib.rs, capi/tests/replay.rs, capi/tests/threads.rs, docs/worker-notes/demand-77fdd3f97367465c9c3b5dbe5ffefe72.md.
