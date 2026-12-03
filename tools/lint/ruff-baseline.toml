@@ -3,6 +3,7 @@ extend = "ruff.toml"
 [lint.extend-per-file-ignores]
 "tools/check_fixtures.py" = ["ANN201", "C901", "D103", "D400", "D415", "PERF401", "PLR0912"]
 "tools/check_specs.py" = ["ANN001", "ANN201", "C901", "D103", "D400", "D415", "E501", "FURB167", "PLR0912", "PLR0915"]
+"tools/lint/check_lints.py" = ["S603"]
 "tools/oracle/dense.py" = ["ANN001", "ANN201", "D103", "D401", "PERF401", "PLC0415"]
 "tools/oracle/gen_fixtures.py" = ["ANN001", "ANN201", "ANN202", "B905", "C901", "D103", "D205", "D209", "D401", "E501", "FBT002", "ICN001", "ISC004", "N812", "PERF401", "PLR0912", "RUF005", "S311"]
 "tools/oracle/model.py" = ["ANN001", "ANN201", "ANN202", "B007", "C901", "D103", "D401", "E501", "PLR0912", "PLW2901", "PT018", "RUF005"]
