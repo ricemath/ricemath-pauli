@@ -133,7 +133,7 @@ sub invoke {
         push @c,  scalar_to_pointer($out), $c[0]->n, \$count;
         push @ct, 'opaque',                'size_t', 'size_t*';
     }
-    elsif ( $result ne 'mutate' && $result ne 'parse' ) { push @c, \$value; push @ct, "$result*"; }
+    elsif ( $result =~ /\A(?:size_t|uint8|sint32)\z/x ) { push @c, \$value; push @ct, "$result*"; }
     my $d      = Math::RiceMath::Pauli::FFI::Detail->new;
     my $status = $ffi->function( "rm_pauli_$name", [ @ct, 'D' ], 'sint32' )->call( @c, $d );
     $_->() for @updates;
