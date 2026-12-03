@@ -7,43 +7,44 @@ use Math::RiceMath::Pauli::FFI ();
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my @table = map { [ split /\|/x ] } split /\n/x, <<'API';
-words|n|size_t|size_t
-tableau_bits_len|n|size_t|size_t
-tableau_signs_len|n|size_t|size_t
-weight|p|P|size_t
-support|p|P|support
-product|a b out|P P P|mutate
-symplectic_inner_product|a b|P P|uint8
-commutes|a b|P P|sint32
-is_symplectic|n bits|size_t A|sint32
-conjugate|t p out|T P P|mutate
-compose|first second out|T T T|mutate
-inverse|t out|T T|mutate
-conjugate_inverse|t p out work|T P P A|mutate
-random_clifford|out rng|T R|mutate
-random_pauli|out rng|P R|mutate
-random_pauli_nonidentity|out rng|P R|mutate
-apply_h|t q|T size_t|mutate
-apply_s|t q|T size_t|mutate
-apply_s_dag|t q|T size_t|mutate
-apply_x|t q|T size_t|mutate
-apply_y|t q|T size_t|mutate
-apply_z|t q|T size_t|mutate
-apply_sqrt_x|t q|T size_t|mutate
-apply_sqrt_x_dag|t q|T size_t|mutate
-apply_sqrt_y|t q|T size_t|mutate
-apply_sqrt_y_dag|t q|T size_t|mutate
-parse_tableau|s bits signs|string size_t T size_t size_t|parse
-write_tableau|t w|T opaque size_t|size_t
+words|rm_pauli_words|n|size_t|size_t
+tableau_bits_len|rm_pauli_tableau_bits_len|n|size_t|size_t
+tableau_signs_len|rm_pauli_tableau_signs_len|n|size_t|size_t
+weight|rm_pauli_weight|p|P|size_t
+support|rm_pauli_support|p|P|support
+product|rm_pauli_product|a b out|P P P|mutate
+symplectic_inner_product|rm_pauli_symplectic_inner_product|a b|P P|uint8
+commutes|rm_pauli_commutes|a b|P P|sint32
+is_symplectic|rm_pauli_is_symplectic|n bits|size_t A|sint32
+conjugate|rm_pauli_conjugate|t p out|T P P|mutate
+compose|rm_pauli_compose|first second out|T T T|mutate
+inverse|rm_pauli_inverse|t out|T T|mutate
+conjugate_inverse|rm_pauli_conjugate_inverse|t p out work|T P P A|mutate
+random_clifford|rm_pauli_random_clifford|out rng|T R|mutate
+random_pauli|rm_pauli_random_pauli|out rng|P R|mutate
+random_pauli_nonidentity|rm_pauli_random_pauli_nonidentity|out rng|P R|mutate
+apply_h|rm_pauli_apply_h|t q|T size_t|mutate
+apply_s|rm_pauli_apply_s|t q|T size_t|mutate
+apply_s_dag|rm_pauli_apply_s_dag|t q|T size_t|mutate
+apply_x|rm_pauli_apply_x|t q|T size_t|mutate
+apply_y|rm_pauli_apply_y|t q|T size_t|mutate
+apply_z|rm_pauli_apply_z|t q|T size_t|mutate
+apply_sqrt_x|rm_pauli_apply_sqrt_x|t q|T size_t|mutate
+apply_sqrt_x_dag|rm_pauli_apply_sqrt_x_dag|t q|T size_t|mutate
+apply_sqrt_y|rm_pauli_apply_sqrt_y|t q|T size_t|mutate
+apply_sqrt_y_dag|rm_pauli_apply_sqrt_y_dag|t q|T size_t|mutate
+parse_tableau|rm_pauli_parse_tableau|s bits signs|string size_t T size_t size_t|parse
+write_tableau|rm_pauli_write_tableau|t w|T opaque size_t|size_t
 API
 {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install public functions from the API table.
     no strict 'refs';
     for my $row (@table) {
-        my ( $name, $names, $types, $result ) = @{$row};
+        my ( $name, $c_name, $names, $types, $result ) = @{$row};
         push @EXPORT_OK, $name;
         *{$name} = sub {
-            return Math::RiceMath::Pauli::FFI::invoke( $name, $names, $types, $result, @_ );
+            return Math::RiceMath::Pauli::FFI::invoke( $name, $c_name, $names, $types, $result,
+                @_ );
         };
     }
 }
