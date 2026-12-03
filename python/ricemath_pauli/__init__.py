@@ -14,7 +14,7 @@ from ._errors import (
     SizeMismatchError,
     UnknownError,
 )
-from ._functions import PART2, PUBLIC, Gate, Letter, PauliString, Tableau, version
+from ._functions import PUBLIC, Gate, Letter, PauliString, Tableau, version
 from ._native import LibraryNotFoundError
 
 globals().update(PUBLIC)
@@ -63,6 +63,13 @@ __all__ = [
     "weight",
     "words",
     "write_tableau",
+    "parse_pauli_sparse",
+    "write_pauli_sparse",
+    "parse_pauli_reversed",
+    "write_pauli_reversed",
+    "invert_circuit",
+    "cancel_inverse_pairs",
+    "propagate_pauli",
+    "propagate_pauli_back",
+    "pauli_to_z_circuit",
 ]
-
-__all__ += list(PART2)
