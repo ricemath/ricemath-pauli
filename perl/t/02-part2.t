@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use autodie;
 use Carp                  ();
+use Scalar::Util          qw(refaddr);
 use Math::RiceMath::Pauli ();
 require Test2::V0;
 Test2::V0->import();
@@ -80,7 +81,13 @@ for my $case (@errors) {
     my $e = dies( sub { Math::RiceMath::Pauli->can($name)->( @{$args} ) } );
     isa_ok( $e, ["Math::RiceMath::Pauli::Error::$kind"] );
     is( $e->field, $field, "$name field" );
-    ok( $e->status, "$name status" );
+    my %positions
+        = qw(weight 0 apply_h 1 inverse 1 conjugate 1 random_pauli_nonidentity 1 tableau_bits_len 0);
+    my %kinds = qw(InvalidInput 1 SizeMismatch 2 Parse 4);
+    my $pos   = $positions{$name};
+    is( $e->position, $pos,                                                      "$name position" );
+    is( $e->status,   $kinds{$kind} + ( defined $pos ? 256 * ( $pos + 1 ) : 0 ), "$name status" );
+    unlike( $e->reason, qr/\0/x, 'reason is terminated' );
     is( $e->reason,   q{}, "$name reason" )  if $kind eq 'SizeMismatch';
     is( $e->expected, 1,   'expected size' ) if $kind eq 'SizeMismatch';
     is( $e->found,    2,   'found size' )    if $kind eq 'SizeMismatch';
@@ -96,8 +103,8 @@ for my $name (qw(random_clifford random_pauli random_pauli_nonidentity)) {
             );
         }
     );
-    is( $e,     $original, 'original callback exception' );
-    is( $calls, 1,         'no callback after failure' );
+    is( refaddr($e), refaddr($original), 'original callback exception' );
+    is( $calls,      1,                  'no callback after failure' );
 }
 for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
     ok( $seen{$name} && $seen{$name} >= 2, "two valid cases for $name" );
