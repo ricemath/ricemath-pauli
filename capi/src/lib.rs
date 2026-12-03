@@ -214,17 +214,17 @@ fn phase(out: *mut RmPauliString, value: Phase) {
 fn scalar<T>(inputs: &[&str], out: *mut T, f: impl FnOnce() -> Result<T, Error>) -> Result<(), Fault> { if out.is_null() {
     return Err(null("out", "out", inputs)); } call(inputs, || { let value = f()?; store(out, value); Ok(()) }) }
 macro_rules! sized {
-    ($doc:literal, $name:ident, $module:ident::$function:ident, $n:ident) => {
+    ($doc:literal, $name:ident, $module:ident::$($function:ident)::+, $n:ident) => {
         #[doc = $doc]
         /// # Safety
         /// `out` must point to exclusive writable storage for one usize. `detail` is null, or aligned and valid
         /// for a write of one struct, and it does not overlap another argument.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name($n: usize, out: *mut usize, detail: *mut RmPauliErrorDetail) -> i32 {
-            finish(scalar(&[stringify!($n), "out"], out, || sized!(@run $module::$function, $n)), detail) }
+            finish(scalar(&[stringify!($n), "out"], out, || sized!(@run $module::$($function)::+, $n)), detail) }
     };
     (@run ricemath_pauli::words, $n:ident) => { Ok(ricemath_pauli::words($n)) };
-    (@run $core:path, $n:ident) => { $core($n) };
+    (@run $module:ident::$($function:ident)::+, $n:ident) => { $module::$($function)::+($n) };
 }
 #[rustfmt::skip]
 sized!("Number of u64 words for n bits.",rm_pauli_words,ricemath_pauli::words,n);
@@ -708,6 +708,26 @@ pub unsafe extern "C" fn rm_pauli_random_pauli_nonidentity(out: *mut RmPauliStri
     finish(match rng { None => Err(null("rng", "rng", inputs)), Some(f) => call(inputs, || { let mut o = pauli_out(out, "out")?;
     // SAFETY: The C contract says rng is a live C function that accepts ctx and does not unwind.
     ricemath_pauli::random::random_pauli_nonidentity(&mut o, &mut || unsafe { f(ctx) })?; let v = o.phase(); phase(out, v); Ok(()) }), }, detail) }
+#[rustfmt::skip]
+gate2!("Apply CY with control and target.", rm_pauli_apply_cy, ricemath_pauli::two::apply_cy, control, target);
+#[rustfmt::skip]
+gate2!("Apply iSWAP to qubits a and b.", rm_pauli_apply_iswap, ricemath_pauli::two::apply_iswap, a, b);
+#[rustfmt::skip]
+gate2!("Apply iSWAP dagger to qubits a and b.", rm_pauli_apply_iswap_dag, ricemath_pauli::two::apply_iswap_dag, a, b);
+#[rustfmt::skip]
+gate2!("Apply sqrt(XX) to qubits a and b.", rm_pauli_apply_sqrt_xx, ricemath_pauli::two::apply_sqrt_xx, a, b);
+#[rustfmt::skip]
+gate2!("Apply sqrt(XX) dagger to qubits a and b.", rm_pauli_apply_sqrt_xx_dag, ricemath_pauli::two::apply_sqrt_xx_dag, a, b);
+#[rustfmt::skip]
+gate2!("Apply sqrt(YY) to qubits a and b.", rm_pauli_apply_sqrt_yy, ricemath_pauli::two::apply_sqrt_yy, a, b);
+#[rustfmt::skip]
+gate2!("Apply sqrt(YY) dagger to qubits a and b.", rm_pauli_apply_sqrt_yy_dag, ricemath_pauli::two::apply_sqrt_yy_dag, a, b);
+#[rustfmt::skip]
+gate2!("Apply sqrt(ZZ) to qubits a and b.", rm_pauli_apply_sqrt_zz, ricemath_pauli::two::apply_sqrt_zz, a, b);
+#[rustfmt::skip]
+gate2!("Apply sqrt(ZZ) dagger to qubits a and b.", rm_pauli_apply_sqrt_zz_dag, ricemath_pauli::two::apply_sqrt_zz_dag, a, b);
+#[rustfmt::skip]
+sized!("Maximum gate count of a Pauli-to-Z circuit.",rm_pauli_pauli_to_z_bound,ricemath_pauli::synthesis::pauli_to_z_bound,n);
 #[rustfmt::skip]
 #[cfg(all(test, feature = "std"))]
 mod tests {

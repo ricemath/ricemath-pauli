@@ -51,10 +51,10 @@ error. Output storage must not overlap input storage; if it does, the code is 1 
 
 | Module | Functions (C arguments before `detail`) |
 |---|---|
-| sizes | `rm_pauli_words(n, out)`, `rm_pauli_tableau_bits_len(n, out)`, `rm_pauli_tableau_signs_len(n, out)`, `rm_pauli_synthesis_bound(n, out)` |
+| sizes | `rm_pauli_words(n, out)`, `rm_pauli_tableau_bits_len(n, out)`, `rm_pauli_tableau_signs_len(n, out)`, `rm_pauli_synthesis_bound(n, out)`, `rm_pauli_pauli_to_z_bound(n, out)` |
 | pauli | `rm_pauli_identity(out)`, `rm_pauli_letter(p, q, out)`, `rm_pauli_set_letter(p, q, letter)`, `rm_pauli_weight(p, out)`, `rm_pauli_support(p, out, out_len, count)`, `rm_pauli_product(a, b, out)`, `rm_pauli_symplectic_inner_product(a, b, out)`, `rm_pauli_commutes(a, b, out)` |
 | single | `rm_pauli_apply_h`, `_s`, `_s_dag`, `_x`, `_y`, `_z` `(t, q)` |
-| two-qubit | `rm_pauli_apply_cx(t, control, target)`, `rm_pauli_apply_cz(t, a, b)`, `rm_pauli_apply_swap(t, a, b)` |
+| two-qubit | `rm_pauli_apply_cx(t, control, target)`, `rm_pauli_apply_cz(t, a, b)`, `rm_pauli_apply_swap(t, a, b)`, `rm_pauli_apply_cy(t, control, target)`, `rm_pauli_apply_iswap(t, a, b)`, `rm_pauli_apply_iswap_dag(t, a, b)`, `rm_pauli_apply_sqrt_xx(t, a, b)`, `rm_pauli_apply_sqrt_xx_dag(t, a, b)`, `rm_pauli_apply_sqrt_yy(t, a, b)`, `rm_pauli_apply_sqrt_yy_dag(t, a, b)`, `rm_pauli_apply_sqrt_zz(t, a, b)`, `rm_pauli_apply_sqrt_zz_dag(t, a, b)` |
 | tableau | `rm_pauli_tableau_identity(out)`, `rm_pauli_is_symplectic(n, bits, bits_len, out)`, `rm_pauli_tableau_row(t, r, out)` |
 | circuit | `rm_pauli_apply_gate(t, gate)`, `rm_pauli_apply_circuit(t, gates, gates_len)` |
 | compose | `rm_pauli_conjugate(t, p, out)`, `rm_pauli_compose(first, second, out)` |
