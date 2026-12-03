@@ -42,10 +42,14 @@ $ffi->type( 'record(Math::RiceMath::Pauli::FFI::Detail)*'  => 'D' );
 my %functions;
 my $kind_name = $ffi->function( 'rm_pauli_error_kind_name', ['sint32'], 'string' );
 
-END { %functions = (); undef $kind_name; undef $ffi; }
+sub buffer {
+    my ( $a, $format, $buffers ) = @_;
+    push @{$buffers}, [ $a, pack( $format, @{$a} ), $format ];
+    return scalar_to_pointer( $buffers->[-1][1] );
+}
 
 sub marshal_record {
-    my ( $h, $type, $keep, $updates, $parse ) = @_;
+    my ( $h, $type, $buffers, $records, $parse ) = @_;
     my @fields = $type eq 'P' ? qw(x z) : qw(bits signs);
     my $n      = $h->{n};
     my $w      = int( ( $n + 63 ) / 64 );
@@ -64,35 +68,33 @@ sub marshal_record {
             );
             Math::RiceMath::Pauli::Error->from_detail( $d, 'size_mismatch' );
         }
-        push @{$keep}, pack 'Q*', @{$a};
-        $values{ $fields[$i] } = scalar_to_pointer( $keep->[-1] );
-        my $slot = $#{$keep};
-        push @{$updates}, sub { @{$a} = unpack 'Q*', $keep->[$slot]; return; };
+        $values{ $fields[$i] } = buffer( $a, 'Q*', $buffers );
     }
     my $class = __PACKAGE__ . ( $type eq 'P' ? '::String' : '::Tableau' );
     my $r     = $class->new(%values);
-    push @{$updates}, sub { $h->{n} = $r->n; $h->{phase} = $r->phase if $type eq 'P'; return; };
+    push @{$records}, [ $h, $r, $type ];
     return $r;
 }
 
 sub rng_closure {
-    my ( $cb, $saved, $failed ) = @_;
+    my ( $cb, $failure ) = @_;
     return $ffi->closure(
         sub {
-            return 0 if ${$failed};
+            return 0 if $failure->{failed};
             my $v;
             local $@ = undef;
             my $ok = eval { $v = $cb->(); 1 };
-            if ( !$ok ) { ${$saved} = $@; ${$failed} = 1; }
-            return ${$failed} ? 0 : $v;
+            if ( !$ok ) { @{$failure}{qw(failed exception)} = ( 1, $@ ); }
+            return $failure->{failed} ? 0 : $v;
         }
     );
 }
 
 sub invoke {
     my ( $name, $names, $types, $result, @args ) = @_;
-    my ( @c, @ct, @keep, @updates, $saved, $failed );
-    my $out;
+    my ( @c, @ct, @buffers, @records );
+    my $failure = {};
+    my ( $out, $value, $count ) = ( undef, 0, 0 );
     my $writer = $args[1];
     my ($return_hash) = grep { ref $_ eq 'HASH' } reverse @args;
     $return_hash = $args[0] if $name =~ /\A(?:apply_|random_)/x;
@@ -107,30 +109,24 @@ sub invoke {
     }
     for my $type ( split /[ ]/x, $types ) {
         my $arg = shift @args;
-        if ( $type eq 'P' || $type eq 'T' ) {
-            $arg = marshal_record( $arg, $type, \@keep, \@updates, $name eq 'parse_tableau' );
-        }
+        $arg = marshal_record( $arg, $type, \@buffers, \@records, $name eq 'parse_tableau' )
+            if $type eq 'P' || $type eq 'T';
         if ( $type eq 'A' ) {
-            push @keep, pack 'Q*', @{$arg};
-            my $slot = $#keep;
-            push @updates, sub { @{$arg} = unpack 'Q*', $keep[$slot]; return; };
-            push @c,       scalar_to_pointer( $keep[-1] ), scalar @{$arg};
-            push @ct,      'opaque',                       'size_t';
+            push @c,  buffer( $arg, 'Q*', \@buffers ), scalar @{$arg};
+            push @ct, 'opaque',                        'size_t';
             next;
         }
         if ( $type eq 'R' ) {
-            my $cb = $arg;
-            $arg = rng_closure( $cb, \$saved, \$failed );
-            push @c,  $arg,               undef;
-            push @ct, '(opaque)->uint64', 'opaque';
+            push @c,  rng_closure( $arg, $failure ), undef;
+            push @ct, '(opaque)->uint64',            'opaque';
             next;
         }
         push @c,  $arg;
         push @ct, $type;
     }
-    my ( $value, $count ) = ( 0, 0 );
+    my $size = $ffi->sizeof('size_t');
     if ( $result eq 'support' ) {
-        $out = "\0" x ( $c[0]->n * $ffi->sizeof('size_t') );
+        $out = "\0" x ( $c[0]->n * $size );
         push @c,  scalar_to_pointer($out), $c[0]->n, \$count;
         push @ct, 'opaque',                'size_t', 'size_t*';
     }
@@ -138,16 +134,15 @@ sub invoke {
     my $d      = Math::RiceMath::Pauli::FFI::Detail->new;
     my $fn     = $functions{$name} //= $ffi->function( "rm_pauli_$name", [ @ct, 'D' ], 'sint32' );
     my $status = $fn->call( @c, $d );
-    $_->() for @updates;
-    ## no critic (ErrorHandling::RequireCarping) -- Preserve the exact callback exception.
-    die $saved                                                                 if $failed;
+    @{ $_->[0] } = unpack( $_->[2], $_->[1] ) for @buffers;
+    for my $r (@records) {
+        $r->[0]{n}     = $r->[1]->n;
+        $r->[0]{phase} = $r->[1]->phase if $r->[2] eq 'P';
+    }
+    ## no critic (ErrorHandling::RequireCarping) -- Preserve the original callback exception.
+    die $failure->{exception} if $failure->{failed};
     Math::RiceMath::Pauli::Error->from_detail( $d, $kind_name->call($status) ) if $status;
-    return [
-        unpack(
-            $ffi->sizeof('size_t') == 8 ? 'Q*' : 'L*',
-            substr( $out, 0, $count * $ffi->sizeof('size_t') )
-        )
-        ]
+    return [ unpack( $size == 8 ? 'Q*' : 'L*', substr( $out, 0, $count * $size ) ) ]
         if $result eq 'support';
     return $out if $result eq 'parse';
     if ( $name eq 'write_tableau' ) {
@@ -162,10 +157,6 @@ sub invoke {
 __END__
 =head1 NAME
 
-Math::RiceMath::Pauli::FFI - Internal FFI support
-
-=head1 LICENSE
-
-MIT OR Apache-2.0. Copyright Kevin J. Rice.
+Math::RiceMath::Pauli::FFI - Internal C transport
 
 =cut

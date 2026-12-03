@@ -125,8 +125,10 @@ my $t = Math::RiceMath::Pauli::parse_tableau( '+X,+Z', [ 0, 0, 0, 0 ], [0] );
 my $p = { n => 1, x => [1], z => [0], phase => 0 };
 
 # Given each module's invalid input, when called, then C detail survives.
+my $bad_p = { %{$p} };
+$bad_p->{phase} = 4;
 my @errors = (
-    [ weight        => [ { %{$p}, phase => 4 } ],                      'InvalidInput' => 'p' ],
+    [ weight        => [$bad_p],                                       'InvalidInput' => 'p' ],
     [ apply_h       => [ $t, 1 ],                                      'InvalidInput' => 'q' ],
     [ parse_tableau => [ '?', [], [] ],                                'Parse'        => '' ],
     [ inverse       => [ $t, { %{$t}, n => 2, bits => [ (0) x 8 ] } ], 'SizeMismatch' => 'out' ],
