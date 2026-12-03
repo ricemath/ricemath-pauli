@@ -11,3 +11,4 @@ All Rust default/no_std tests, docs, and report checks passed. Go build/vet/form
 Gate hit an environment restriction: Staticcheck cannot write its default cache outside the checkout. Restarting with XDG_CACHE_HOME under target/; no gate or source changes needed.
 Gate rerun continues with a writable project cache; no additional implementation changes.
 Writable-cache rerun passed Staticcheck and golangci-lint (0 issues); Go race tests, benchmarks, and cross-builds are the remaining gate steps.
+Continued waiting for the final Go gate checks; the writable cache resolves the earlier environment failure.
