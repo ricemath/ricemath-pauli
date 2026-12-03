@@ -1,0 +1,104 @@
+#include "ricemath_pauli.h"
+#include <stdio.h>
+#include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+
+static unsigned checks, failures;
+static void check(int ok, const char *name) {
+    ++checks;
+    if (!ok) { (void)printf("FAIL: %s\n", name); ++failures; }
+}
+#define CHECK(expr) check((expr), #expr)
+static void pauli_text(const rm_pauli_string *p, const char *want) {
+    char buf[32] = {0}; size_t len = 99;
+    CHECK(rm_pauli_write_pauli(p, buf, sizeof buf, &len, NULL) == 0);
+    CHECK(strcmp(buf, want) == 0 && len == strlen(want));
+}
+static void tableau_text(const rm_pauli_tableau *t, const char *want) {
+    char buf[32] = {0}; size_t len = 99;
+    CHECK(rm_pauli_write_tableau(t, buf, sizeof buf, &len, NULL) == 0);
+    CHECK(strcmp(buf, want) == 0 && len == strlen(want));
+}
+static uint64_t random_word(void *ctx) {
+    uint64_t *state = ctx;
+    *state ^= *state << 13; *state ^= *state >> 7; *state ^= *state << 17;
+    return *state;
+}
+static void layouts_and_sizes(void) {
+    size_t out = 99;
+#if SIZE_MAX == UINT64_MAX
+    CHECK(sizeof(rm_pauli_string) == 32 && offsetof(rm_pauli_string, n) == 0);
+    CHECK(offsetof(rm_pauli_string, x) == 8 && offsetof(rm_pauli_string, z) == 16);
+    CHECK(offsetof(rm_pauli_string, phase) == 24 && sizeof(((rm_pauli_string *)0)->phase) == 4);
+    CHECK(sizeof(rm_pauli_tableau) == 24 && offsetof(rm_pauli_tableau, n) == 0);
+    CHECK(offsetof(rm_pauli_tableau, bits) == 8 && offsetof(rm_pauli_tableau, signs) == 16);
+    CHECK(sizeof(rm_pauli_gate) == 24 && offsetof(rm_pauli_gate, kind) == 0);
+    CHECK(offsetof(rm_pauli_gate, a) == 8 && offsetof(rm_pauli_gate, b) == 16);
+#endif
+    CHECK(rm_pauli_words(64, &out, NULL) == 0 && out == 1);
+    CHECK(rm_pauli_words(65, &out, NULL) == 0 && out == 2);
+    CHECK(rm_pauli_tableau_bits_len(1, &out, NULL) == 0 && out == 4);
+    CHECK(rm_pauli_tableau_signs_len(1, &out, NULL) == 0 && out == 1);
+    CHECK(rm_pauli_synthesis_bound(1, &out, NULL) == 0 && out == 6);
+    CHECK(rm_pauli_tableau_bits_len(0, &out, NULL) == 257 && out == 6);
+}
+static void strings(void) {
+    uint64_t ax[1] = {0}, az[1] = {0}, bx[1] = {0}, bz[1] = {0}, ox[1] = {0}, oz[1] = {0};
+    rm_pauli_string a = {4, ax, az, 0}, b = {1, bx, bz, 0}, out = {1, ox, oz, 0};
+    size_t count = 99, support[3] = {99, 99, 99}; int32_t letter = 99; uint8_t inner = 99;
+    char buf[2] = {0};
+    CHECK(rm_pauli_parse_pauli("+iXYZI", 6, &a, 1, NULL) == 0 && a.n == 4 && a.phase == 1);
+    CHECK(rm_pauli_weight(&a, &count, NULL) == 0 && count == 3);
+    CHECK(rm_pauli_support(&a, support, 3, &count, NULL) == 0 && count == 3);
+    CHECK(support[0] == 0 && support[1] == 1 && support[2] == 2);
+    CHECK(rm_pauli_letter(&a, 1, &letter, NULL) == 0 && letter == RM_PAULI_LETTER_Y);
+    pauli_text(&a, "+iXYZI");
+    CHECK(rm_pauli_parse_pauli("+X", 2, &a, 1, NULL) == 0);
+    CHECK(rm_pauli_parse_pauli("+Z", 2, &b, 1, NULL) == 0);
+    CHECK(rm_pauli_product(&a, &b, &out, NULL) == 0); pauli_text(&out, "-iY");
+    CHECK(rm_pauli_commutes(&a, &b, &letter, NULL) == 0 && letter == 0);
+    CHECK(rm_pauli_symplectic_inner_product(&a, &b, &inner, NULL) == 0 && inner == 1);
+    CHECK(rm_pauli_write_pauli(&out, buf, sizeof buf, &count, NULL) == 5);
+    CHECK(rm_pauli_parse_pauli("+XY", 3, &b, 1, NULL) == 0);
+    CHECK(rm_pauli_product(&a, &b, &out, NULL) == 514);
+    CHECK(rm_pauli_parse_pauli("+", 1, &b, 1, NULL) == 4);
+    CHECK(rm_pauli_identity(&out, NULL) == 0); pauli_text(&out, "+I");
+    CHECK(rm_pauli_set_letter(&out, 0, RM_PAULI_LETTER_X, NULL) == 0); pauli_text(&out, "+X");
+}
+static void tableaux(void) {
+    uint64_t bits[4] = {0}, signs[1] = {0}, ob[4] = {0}, os[1] = {0}, wb[4] = {0}, ws[1] = {0};
+    uint64_t px[1] = {1}, pz[1] = {0}, ox[1] = {0}, oz[1] = {0}, rb[8] = {0}, rs[1] = {0}, seed = 1;
+    rm_pauli_tableau t = {1, bits, signs}, out = {1, ob, os}, work = {1, wb, ws}, random = {2, rb, rs};
+    rm_pauli_string p = {1, px, pz, 0}, po = {1, ox, oz, 0};
+    rm_pauli_gate circuit[2] = {{RM_PAULI_GATE_H, 0, 0}, {RM_PAULI_GATE_S, 0, 0}}, gates[6];
+    size_t count = 99; int32_t valid = 99;
+    CHECK(rm_pauli_tableau_identity(&t, NULL) == 0); tableau_text(&t, "+X,+Z");
+    CHECK(rm_pauli_apply_h(&t, 0, NULL) == 0); tableau_text(&t, "+Z,+X");
+    CHECK(rm_pauli_tableau_identity(&t, NULL) == 0);
+    CHECK(rm_pauli_apply_circuit(&t, circuit, 2, NULL) == 0); tableau_text(&t, "+Z,+Y");
+    CHECK(rm_pauli_parse_tableau("+Z,+X", 5, &t, 4, 1, NULL) == 0);
+    CHECK(rm_pauli_inverse(&t, &out, NULL) == 0); tableau_text(&out, "+Z,+X");
+    CHECK(rm_pauli_compose(&t, &t, &out, NULL) == 0); tableau_text(&out, "+X,+Z");
+    CHECK(rm_pauli_conjugate(&t, &p, &po, NULL) == 0); pauli_text(&po, "+Z");
+    CHECK(rm_pauli_tableau_row(&t, 1, &po, NULL) == 0); pauli_text(&po, "+X");
+    CHECK(rm_pauli_synthesize(&t, &work, gates, 6, &count, NULL) == 0 && count >= 1 && count <= 6);
+    if (count <= 6) {
+        CHECK(rm_pauli_tableau_identity(&out, NULL) == 0);
+        CHECK(rm_pauli_apply_circuit(&out, gates, count, NULL) == 0); tableau_text(&out, "+Z,+X");
+    }
+    CHECK(rm_pauli_random_clifford(&random, random_word, &seed, NULL) == 0);
+    CHECK(rm_pauli_is_symplectic(2, rb, 8, &valid, NULL) == 0 && valid == 1);
+    CHECK(rm_pauli_apply_cx(&random, 0, 1, NULL) == 0);
+    CHECK(rm_pauli_apply_h(&t, 1, NULL) == 513);
+    CHECK(strcmp(rm_pauli_error_kind_name(513), "invalid_input") == 0);
+    CHECK(rm_pauli_apply_cx(&t, 0, 0, NULL) == 1);
+    CHECK(rm_pauli_apply_h(NULL, 0, NULL) == 262);
+    CHECK(rm_pauli_random_clifford(&random, NULL, NULL, NULL) == 518);
+    CHECK(rm_pauli_parse_tableau("+X,+X", 5, &t, 4, 1, NULL) == 3);
+}
+int main(void) {
+    layouts_and_sizes(); strings(); tableaux();
+    (void)printf("%u checks\n", checks);
+    return failures == 0 ? 0 : 1;
+}
