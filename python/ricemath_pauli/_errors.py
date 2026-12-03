@@ -1,8 +1,8 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Errors raised for a nonzero C status code."""
 
 from __future__ import annotations
 
-import ctypes
 from typing import TYPE_CHECKING
 
 from ._native import LIB
@@ -10,6 +10,7 @@ from ._native import LIB
 if TYPE_CHECKING:
     from ._native import Detail
 
+MIN_POSITIONED = 256
 SET_FIELDS = (
     (1, "expected"),
     (2, "found"),
@@ -31,7 +32,7 @@ class PauliError(Exception):
         self.kind_name = (LIB.rm_pauli_error_kind_name(status) or b"").decode()
         self.name = detail.field.decode(errors="replace")
         self.reason = detail.reason.decode(errors="replace")
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >= MIN_POSITIONED else None
         for bit, field in SET_FIELDS:
             setattr(self, field, getattr(detail, field) if detail.set & bit else None)
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
@@ -81,7 +82,7 @@ KINDS = {
 }
 
 
-def check(code: int, detail: ctypes.Structure) -> None:
+def check(code: int, detail: Detail) -> None:
     """Raise the class of the kind of `code` unless it is 0."""
     if code:
         raise KINDS.get(code & 255, PauliError)(code, detail)

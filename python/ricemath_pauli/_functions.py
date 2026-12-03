@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """The public functions, made from one table through one factory."""
 
 from __future__ import annotations
@@ -5,37 +6,25 @@ from __future__ import annotations
 import ctypes
 import enum
 import inspect
-from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ._errors import check
 from ._native import LIB, PROTOTYPES, RNG, Detail, PauliStruct, TableauStruct
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
 U64 = ctypes.c_uint64
+Value = Any
+CAUGHT = BaseException
 
 
-class Letter(enum.IntEnum):
-    """Single-qubit Pauli letter codes."""
-
-    I = 0  # noqa: E741
-    X = 1
-    Y = 2
-    Z = 3
-
-
-class Gate(enum.IntEnum):
-    """Gate codes of the header."""
-
-    H = 0
-    S = 1
-    S_DAG = 2
-    X = 3
-    Y = 4
-    Z = 5
-    CX = 6
-    CZ = 7
-    SWAP = 8
+Letter = enum.IntEnum("Letter", {"I": 0, "X": 1, "Y": 2, "Z": 3})
+Gate = enum.IntEnum(
+    "Gate",
+    {"H": 0, "S": 1, "S_DAG": 2, "X": 3, "Y": 4, "Z": 5, "CX": 6, "CZ": 7, "SWAP": 8},
+)
 
 
 @dataclass(frozen=True)
@@ -57,7 +46,7 @@ class Tableau:
     signs: tuple[int, ...]
 
 
-def _words(values: Sequence[int]) -> Any:  # noqa: ANN401
+def _words(values: Sequence[int]) -> Value:
     return (U64 * len(values))(*values)
 
 
@@ -72,13 +61,13 @@ class _Call:
     """Arguments of one C call and the getters of its results."""
 
     def __init__(self) -> None:
-        self.args: list[Any] = []
-        self.results: list[Callable[[], Any]] = []
+        self.args: list[Value] = []
+        self.results: list[Callable[[], Value]] = []
         self.n = 0
         self.saved: list[BaseException] = []
-        self.keep: list[Any] = []
+        self.keep: list[Value] = []
 
-    def pauli(self, p: PauliString) -> Any:  # noqa: ANN401
+    def pauli(self, p: PauliString) -> Value:
         """Put a string struct on the arguments."""
         x, z = _words(p.x), _words(p.z)
         s = PauliStruct(p.n, x, z, p.phase)
@@ -86,7 +75,7 @@ class _Call:
         self.n = p.n
         return s
 
-    def tableau(self, t: Tableau) -> Any:  # noqa: ANN401
+    def tableau(self, t: Tableau) -> Value:
         """Put a tableau struct on the arguments."""
         bits, signs = _words(t.bits), _words(t.signs)
         s = TableauStruct(t.n, bits, signs)
@@ -103,7 +92,10 @@ class _Call:
         self.results.append(lambda: PauliString(n, tuple(x), tuple(z), s.phase))
 
     def tableau_out(
-        self, n: int, bits_len: int | None = None, signs_len: int | None = None
+        self,
+        n: int,
+        bits_len: int | None = None,
+        signs_len: int | None = None,
     ) -> None:
         """Add output storage for a tableau."""
         b = _size("tableau_bits_len", n) if bits_len is None else bits_len
@@ -119,7 +111,7 @@ class _Call:
         def wrapper(_ctx: object) -> int:
             try:
                 return int(source()) & 0xFFFFFFFFFFFFFFFF
-            except BaseException as exc:  # noqa: BLE001
+            except CAUGHT as exc:
                 self.saved.append(exc)
                 return 0
 
@@ -127,72 +119,110 @@ class _Call:
         self.keep.append(cb)
         self.args += [cb, None]
 
-    def scalar(self, ctype: Any, convert: Callable[[Any], Any]) -> None:  # noqa: ANN401
+    def scalar(self, ctype: Value, convert: Callable[[Value], Value]) -> None:
         """Add a scalar output."""
         out = ctype()
         self.args.append(ctypes.byref(out))
         self.results.append(lambda: convert(out.value))
 
-    def add(self, kind: str, values: list[Any]) -> None:  # noqa: C901, PLR0912
+    def add(self, kind: str, values: list[Value]) -> None:
         """Handle one argument kind."""
-        v = values[0] if values else None
-        if kind in ("n", "q"):
-            self.args.append(v)
-            self.n = v
-        elif kind == "P":
-            self.args.append(ctypes.byref(self.pauli(v)))
-        elif kind == "T":
-            self.args.append(ctypes.byref(self.tableau(v)))
-        elif kind == "Tm":
-            s = self.tableau(v)
-            self.args.append(ctypes.byref(s))
-            self.results.append(
-                lambda: Tableau(s.n, tuple(s.bits[: len(v.bits)]), tuple(s.signs[: len(v.signs)]))
-            )
-        elif kind == "Po":
-            self.pauli_out(v)
-        elif kind == "To":
-            self.tableau_out(v)
-        elif kind == "Tp":
-            self.tableau_out(0, values[0], values[1])
-        elif kind == "W":
-            self.args += [_words(v), len(v)]
-        elif kind == "Wk":
-            self.args += [_words([0] * v), v]
-        elif kind == "s":
-            data = v.encode()
-            self.keep.append(data)
-            self.args += [data, len(data)]
-        elif kind == "buf":
-            buf, length = ctypes.create_string_buffer(v), ctypes.c_size_t()
-            self.args += [buf, v, ctypes.byref(length)]
-            self.results.append(lambda: buf.raw[: length.value].decode())
-        elif kind == "rng":
-            self.callback(v)
-        elif kind == "supp":
-            out, count = _words([0] * self.n), ctypes.c_size_t()
-            self.args += [out, self.n, ctypes.byref(count)]
-            self.results.append(lambda: tuple(out[: count.value]))
-        elif kind == "sz":
-            self.scalar(ctypes.c_size_t, int)
-        elif kind == "u8":
-            self.scalar(ctypes.c_uint8, int)
-        else:
-            self.scalar(ctypes.c_int32, bool)
+        getattr(self, f"k_{kind}")(*values)
+
+    def k_n(self, v: int) -> None:
+        """Size argument."""
+        self.args.append(v)
+        self.n = v
+
+    k_q = k_n
+
+    def k_pin(self, v: PauliString) -> None:
+        """Input string."""
+        self.args.append(ctypes.byref(self.pauli(v)))
+
+    def k_tin(self, v: Tableau) -> None:
+        """Input tableau."""
+        self.args.append(ctypes.byref(self.tableau(v)))
+
+    def k_tmut(self, v: Tableau) -> None:
+        """Tableau changed in place."""
+        s = self.tableau(v)
+        self.args.append(ctypes.byref(s))
+        self.results.append(
+            lambda: Tableau(s.n, tuple(s.bits[: len(v.bits)]), tuple(s.signs[: len(v.signs)])),
+        )
+
+    def k_pout(self, v: int) -> None:
+        """Add a string output."""
+        self.pauli_out(v)
+
+    def k_tout(self, v: int) -> None:
+        """Tableau output."""
+        self.tableau_out(v)
+
+    def k_tparse(self, bits_len: int, signs_len: int) -> None:
+        """Parse output."""
+        self.tableau_out(0, bits_len, signs_len)
+
+    def k_win(self, v: Sequence[int]) -> None:
+        """Input words."""
+        self.args += [_words(v), len(v)]
+
+    def k_work(self, v: int) -> None:
+        """Scratch words."""
+        self.args += [_words([0] * v), v]
+
+    def k_s(self, v: str) -> None:
+        """Text input."""
+        data = v.encode()
+        self.keep.append(data)
+        self.args += [data, len(data)]
+
+    def k_buf(self, v: int) -> None:
+        """Text output."""
+        buf, length = ctypes.create_string_buffer(v), ctypes.c_size_t()
+        self.args += [buf, v, ctypes.byref(length)]
+
+        def text() -> str:
+            return buf.raw[: length.value].decode()
+
+        self.results.append(text)
+
+    def k_rng(self, v: Callable[[], int]) -> None:
+        """Add the callback."""
+        self.callback(v)
+
+    def k_supp(self) -> None:
+        """Support output."""
+        out, count = _words([0] * self.n), ctypes.c_size_t()
+        self.args += [out, self.n, ctypes.byref(count)]
+        self.results.append(lambda: tuple(out[: count.value]))
+
+    def k_sz(self) -> None:
+        """Size output."""
+        self.scalar(ctypes.c_size_t, int)
+
+    def k_u8(self) -> None:
+        """Byte output."""
+        self.scalar(ctypes.c_uint8, int)
+
+    def k_bool(self) -> None:
+        """Flag output."""
+        self.scalar(ctypes.c_int32, bool)
 
 
 # kind: (Python parameters consumed, annotation of each)
 CONSUMES = {
     "n": ("int",),
     "q": ("int",),
-    "P": ("PauliString",),
-    "T": ("Tableau",),
-    "Tm": ("Tableau",),
-    "Po": ("int",),
-    "To": ("int",),
-    "Tp": ("int", "int"),
-    "W": ("Sequence[int]",),
-    "Wk": ("int",),
+    "pin": ("PauliString",),
+    "tin": ("Tableau",),
+    "tmut": ("Tableau",),
+    "pout": ("int",),
+    "tout": ("int",),
+    "tparse": ("int", "int"),
+    "win": ("Sequence[int]",),
+    "work": ("int",),
     "s": ("str",),
     "buf": ("int",),
     "rng": ("Callable[[], int]",),
@@ -206,10 +236,10 @@ RETURNS = {
     "u8": "int",
     "bool": "bool",
     "supp": "tuple[int, ...]",
-    "Po": "PauliString",
-    "To": "Tableau",
-    "Tp": "Tableau",
-    "Tm": "Tableau",
+    "pout": "PauliString",
+    "tout": "Tableau",
+    "tparse": "Tableau",
+    "tmut": "Tableau",
     "buf": "str",
 }
 
@@ -246,12 +276,12 @@ FUNCTIONS = (
 )
 
 
-def _make(name: str, params: tuple[str, ...]) -> Callable[..., Any]:
+def _make(name: str, params: tuple[str, ...]) -> Callable[..., Value]:
     kinds = PROTOTYPES[name]
     notes = [a for k in kinds for a in CONSUMES[k]]
     cfunc = getattr(LIB, f"rm_pauli_{name}")
 
-    def function(*args: Any) -> Any:  # noqa: ANN401
+    def function(*args: Value) -> Value:
         call, rest = _Call(), list(args)
         for kind in kinds:
             take = len(CONSUMES[kind])
