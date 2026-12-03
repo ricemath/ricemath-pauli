@@ -33,10 +33,9 @@ sub from_detail {
 {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven accessors and subclasses.
     no strict 'refs';
-    for my $name (
-        qw(status kind kind_name field reason position expected found index expected_value found_value)
-        )
-    {
+    my @accessors
+        = qw(status kind kind_name field reason position expected found index expected_value found_value);
+    for my $name (@accessors) {
         *{$name} = sub { return $_[0]->{$name}; };
     }
     for my $kind (@kinds) { @{ __PACKAGE__ . "::${kind}::ISA" } = (__PACKAGE__); }
