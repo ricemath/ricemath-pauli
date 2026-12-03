@@ -105,7 +105,8 @@ def decode_line(line: str) -> Row:
     assert tag == "R", tag
     assert kind in {"fixture", "native-random", "oversized-index", "probe"}, kind
     assert field, "missing detail field"
-    assert number.isdecimal() and int(number) < len(NAMES), "unknown function number"
+    assert number.isdecimal(), "invalid function number"
+    assert int(number) < len(NAMES), "unknown function number"
     return Row(kind, NAMES[int(number)], case, decode_bits(args), expected, int(status), field)
 
 
@@ -270,7 +271,7 @@ def compare_call(row: Row) -> str | None:
 
 
 def read_rows() -> tuple[list[Row], int]:
-    """Require the gate's replay file, including one terminal END count."""
+    """Require the generated replay file, including one terminal END count."""
     path = os.environ.get("RICEMATH_PAULI_RESULTS")
     assert path, "RICEMATH_PAULI_RESULTS must name the generated fixture_results.tsv"
     rows, end = [], None
