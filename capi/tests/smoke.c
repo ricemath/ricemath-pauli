@@ -172,7 +172,7 @@ static void part2(void) {
     CHECK(rm_pauli_pauli_to_z_circuit(&p, gates, 6, &count, &target, &d) == 0 && target == 0 && count == 5);
     CHECK(rm_pauli_parse_pauli_reversed(NULL, 0, &p, 1, &d) == 262 && d.code == 262);
     CHECK(rm_pauli_propagate_pauli(NULL, 0, &p, &d) == 262 && d.code == 262);
-    CHECK(rm_pauli_invert_circuit(2, out, 2, gates, 1, &d) == 1026 && d.expected == 2 && d.found == 1);
+    CHECK(rm_pauli_invert_circuit(2, gates, 2, out, 1, &d) == 1026 && d.expected == 2 && d.found == 1);
     out[1].a = 2; count = 99;
     CHECK(rm_pauli_cancel_inverse_pairs(2, out, 2, &count, &d) == 1 && count == 99 && out[1].a == 2);
     CHECK(rm_pauli_pauli_to_z_circuit(&p, gates, 0, &count, &target, &d) == 5 && d.expected == 6);
