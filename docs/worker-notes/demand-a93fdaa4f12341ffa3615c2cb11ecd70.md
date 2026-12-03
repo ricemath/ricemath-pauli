@@ -6,3 +6,4 @@ Read the native, JavaScript and Python replay formats and Perl signatures; the n
 Implemented the replay decoder, public-call adapters and exact-bit comparison; next run the generated Rust stream through all Perl rows and check lint.
 The Rust result generator and release C library built offline; fixed initial Perl lint findings and started the focused replay test.
 Perl lint passes. The first replay run exposed an END parser whitespace error; corrected it and reran the full stream without skipping native random or oversized-index rows.
+The focused run counted 30,345 lines in 27 seconds; corrected serialization of parser output capacity and the function-name coverage assertion. Full gate is running.
