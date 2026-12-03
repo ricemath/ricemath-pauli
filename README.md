@@ -128,6 +128,10 @@ No comparison with another stabilizer package or speed measurement is recorded. 
 
 The C library `capi/` gives every function to C on caller storage, with the words of the Rust result. It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It builds without `std` and is not published. See [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+The workspace member `wasm/` builds the functions as a WebAssembly module with a plain C ABI, and `wasm/js/pauli.js` is a JavaScript wrapper for Node and browsers. It is not published. See [docs/wasm.md](docs/wasm.md).
+
 ## Citations and licence
 
 [PROVENANCE.md](PROVENANCE.md) and [the specs](spec/) record the sources and read states.
