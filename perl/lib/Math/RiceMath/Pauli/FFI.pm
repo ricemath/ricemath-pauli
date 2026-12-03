@@ -41,8 +41,6 @@ $ffi->type( 'record(Math::RiceMath::Pauli::FFI::Tableau)*' => 'T' );
 $ffi->type( 'record(Math::RiceMath::Pauli::FFI::Detail)*'  => 'D' );
 my $kind_name = $ffi->function( 'rm_pauli_error_kind_name', ['sint32'], 'string' );
 
-END { undef $kind_name; undef $ffi; }
-
 sub marshal_record {
     my ( $h, $type, $keep, $updates, $parse ) = @_;
     my @fields = $type eq 'P' ? qw(x z) : qw(bits signs);
@@ -54,14 +52,14 @@ sub marshal_record {
     for my $i ( 0 .. 1 ) {
         my $a = $h->{ $fields[$i] };
         if ( !$parse && @{$a} != $sizes[$i] ) {
-            Math::RiceMath::Pauli::Error::SizeMismatch->throw(
-                message   => 'storage length mismatch',
-                kind      => 2,
-                kind_name => 'size_mismatch',
-                field     => $fields[$i],
-                expected  => $sizes[$i],
-                found     => scalar @{$a}
+            my $d = Math::RiceMath::Pauli::FFI::Detail->new(
+                code     => 2,
+                set      => 3,
+                expected => $sizes[$i],
+                found    => scalar @{$a},
+                field    => $fields[$i]
             );
+            Math::RiceMath::Pauli::Error->from_detail( $d, 'size_mismatch' );
         }
         push @{$keep}, pack 'Q*', @{$a};
         $values{ $fields[$i] } = scalar_to_pointer( $keep->[-1] );
@@ -148,7 +146,6 @@ sub invoke {
         ]
         if $result eq 'support';
     return $out if $result eq 'parse';
-
     if ( $name eq 'write_tableau' ) {
         my $text = substr( $out, 0, $value );
         ${$writer} = $text if defined $writer;
@@ -161,12 +158,7 @@ sub invoke {
 __END__
 =head1 NAME
 
-Math::RiceMath::Pauli::FFI - Internal C library transport
-
-=head1 DESCRIPTION
-
-Loads RICEMATH_PAULI_LIB or the repository release library. Owns temporary
-records, storage and closures for each call. Not a public interface.
+Math::RiceMath::Pauli::FFI - Internal FFI support
 
 =head1 LICENSE
 

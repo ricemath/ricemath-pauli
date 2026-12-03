@@ -48,15 +48,7 @@ sub from_detail {
 __END__
 =head1 NAME
 
-Math::RiceMath::Pauli::Error - Structured C errors
-
-=head1 DESCRIPTION
-
-Errors stringify to a message. Accessors are status, kind, kind_name, field,
-reason and position (zero based C argument, or undef). Only numbers marked by
-C detail set bits are present: expected, found, index, expected_value, found_value.
-throw raises an instance. Each C kind has a CamelCase subclass; LibraryNotFound
-reports loader failure. Callback exceptions are rethrown unchanged.
+Math::RiceMath::Pauli::Error - Internal Error support
 
 =head1 LICENSE
 
