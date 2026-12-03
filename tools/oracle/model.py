@@ -110,8 +110,10 @@ def _one_qubit_row(name: str, q: int, x: int, z: int, s: int) -> Row:
     return (x, z, s)
 
 
-def _two_qubit_row(name: str, c: int, d: int, x: int, z: int, s: int) -> Row:
+def _two_qubit_row(name: str, cd: tuple[int, int], row: Row) -> Row:
     """Conjugate one row by a two-qubit gate."""
+    c, d = cd
+    x, z, s = row
     xc, zc, xd, zd = bit(x, c), bit(z, c), bit(x, d), bit(z, d)
     if name == "CX":
         s ^= xc & zd & (xd ^ zc ^ 1)
@@ -133,7 +135,7 @@ def apply_gate(t: list[Row], g: Gate) -> list[Row]:
     name = g[0]
     if name in ONE_QUBIT:
         return [_one_qubit_row(name, g[1], x, z, s) for x, z, s in t]
-    return [_two_qubit_row(name, g[1], g[2], x, z, s) for x, z, s in t]
+    return [_two_qubit_row(name, (g[1], g[2]), row) for row in t]
 
 
 def conjugate(n: int, t: list[Row], p: Pauli) -> Pauli:
@@ -150,8 +152,8 @@ def conjugate(n: int, t: list[Row], p: Pauli) -> Pauli:
     return acc
 
 
-def compose(n, first, second):
-    """The tableau of `second` after `first` (first runs first)."""
+def compose(n: int, first: list[Row], second: list[Row]) -> list[Row]:
+    """Return the tableau of `second` after `first` (first runs first)."""
     out = []
     for x, z, s in first:
         k, x2, z2 = conjugate(n, second, (2 * s, x, z))
@@ -160,8 +162,8 @@ def compose(n, first, second):
     return out
 
 
-def inverse(n, t):
-    """Bits by M^-1 = Omega M^T Omega, signs by conjugation with t."""
+def inverse(n: int, t: list[Row]) -> list[Row]:
+    """Return the inverse tableau: bits by M^-1 = Omega M^T Omega, signs by conjugation with t."""
     out = []
     for r in range(2 * n):
         i = r % n
@@ -177,102 +179,126 @@ def inverse(n, t):
     for r in range(2 * n):
         k, x, z = conjugate(n, t, (0, out[r][0], out[r][1]))
         want = (1 << (r % n), 0) if r < n else (0, 1 << (r % n))
-        assert (x, z) == want and k in (0, 2), (n, t, r)
+        assert (x, z) == want, (n, t, r)
+        assert k in (0, 2), (n, t, r)
         out[r][2] = k // 2
-    return [tuple(r) for r in out]
+    return [(r[0], r[1], r[2]) for r in out]
 
 
-def tableau_text(n, t):
+def tableau_text(n: int, t: list[Row]) -> str:
+    """Return the text form of the tableau t of n qubits."""
     return ",".join(pauli_text(n, 2 * s, x, z) for x, z, s in t)
 
 
-def parse_tableau(text):
+def parse_tableau(text: str) -> tuple[int, list[Row]]:
+    """Parse the text of a tableau into (n, rows)."""
     rows = [parse_pauli(r) for r in text.split(",")]
     n = rows[0][0]
-    assert len(rows) == 2 * n and all(r[0] == n and r[1] in (0, 2) for r in rows)
+    assert len(rows) == 2 * n
+    assert all(r[0] == n and r[1] in (0, 2) for r in rows)
     return n, [(x, z, k // 2) for _, k, x, z in rows]
 
 
-def gate_text(g):
+def gate_text(g: Gate) -> str:
+    """Return the text form of a gate."""
     return " ".join(str(v) for v in g)
 
 
-def parse_gate(s):
+def parse_gate(s: str) -> Gate:
+    """Parse the text of a gate."""
     f = s.split()
-    return (f[0],) + tuple(int(v) for v in f[1:])
+    return (f[0], *(int(v) for v in f[1:]))
 
 
-def circuit_text(gates):
+def circuit_text(gates: list[Gate]) -> str:
+    """Return the text form of a gate list ("-" when empty)."""
     return ";".join(gate_text(g) for g in gates) if gates else "-"
 
 
-def run_circuit(n, gates):
+def run_circuit(n: int, gates: list[Gate]) -> list[Row]:
+    """Return the tableau of the gate list on n qubits."""
     t = identity(n)
     for g in gates:
         t = apply_gate(t, g)
     return t
 
 
-INVERSE_GATE = {"H": "H", "S": "SDG", "SDG": "S", "X": "X", "Y": "Y", "Z": "Z", "CX": "CX", "CZ": "CZ",
-                "SWAP": "SWAP"}
+INVERSE_GATE = {
+    "H": "H", "S": "SDG", "SDG": "S", "X": "X", "Y": "Y", "Z": "Z",
+    "CX": "CX", "CZ": "CZ", "SWAP": "SWAP",
+}
 
 
-def synthesis_bound(n):
+def synthesis_bound(n: int) -> int:
+    """Return the gate-count bound of `synthesize` for n qubits."""
     return (5 * n * n + 7 * n) // 2
 
 
-def synthesize(n, t):
-    """The elimination method of design point D9: the gate list (time order) of the tableau."""
-    elim = []
+def _add(elim: list[Gate], t: list[Row], g: Gate) -> list[Row]:
+    """Record gate g in elim and return the tableau after it."""
+    elim.append(g)
+    return apply_gate(t, g)
 
-    def add(g):
-        nonlocal t
-        elim.append(g)
-        t = apply_gate(t, g)
 
+def _clear_x_row(n: int, j: int, t: list[Row], elim: list[Gate]) -> list[Row]:
+    """Step a: the row of X_j becomes +-X_j."""
+    x, z, _ = t[j]
+    for k in range(j, n):
+        a, b = bit(x, k), bit(z, k)
+        if a == 0 and b == 1:
+            t = _add(elim, t, ("H", k))
+        elif a == 1 and b == 1:
+            t = _add(elim, t, ("S", k))
+    x = t[j][0]
+    assert t[j][1] == 0
+    assert x >> j != 0
+    assert x & ((1 << j) - 1) == 0
+    p = (x & -x).bit_length() - 1
+    for k in range(p + 1, n):
+        if bit(x, k):
+            t = _add(elim, t, ("CX", p, k))
+    if p != j:
+        t = _add(elim, t, ("SWAP", j, p))
+    assert t[j][:2] == (1 << j, 0)
+    return t
+
+
+def _clear_z_row(n: int, j: int, t: list[Row], elim: list[Gate]) -> list[Row]:
+    """Step b: the row of Z_j becomes +-Z_j, the row of X_j stays."""
+    x, z, _ = t[n + j]
+    for k in range(j + 1, n):
+        a, b = bit(x, k), bit(z, k)
+        if a == 1 and b == 0:
+            t = _add(elim, t, ("H", k))
+        elif a == 1 and b == 1:
+            t = _add(elim, t, ("S", k))
+            t = _add(elim, t, ("H", k))
+    z = t[n + j][1]
+    for k in range(j + 1, n):
+        if bit(z, k):
+            t = _add(elim, t, ("CX", k, j))
+    if bit(t[n + j][0], j):
+        t = _add(elim, t, ("H", j))
+        t = _add(elim, t, ("S", j))
+        t = _add(elim, t, ("H", j))
+    assert t[n + j][:2] == (0, 1 << j)
+    assert t[j][:2] == (1 << j, 0)
+    return t
+
+
+def synthesize(n: int, t: list[Row]) -> list[Gate]:
+    """Return the gate list (time order) of the tableau by the method of design point D9."""
+    elim: list[Gate] = []
     for j in range(n):
-        # a. the row of X_j becomes +-X_j
-        x, z, _ = t[j]
-        for k in range(j, n):
-            a, b = bit(x, k), bit(z, k)
-            if a == 0 and b == 1:
-                add(("H", k))
-            elif a == 1 and b == 1:
-                add(("S", k))
-        x = t[j][0]
-        assert t[j][1] == 0 and x >> j != 0 and x & ((1 << j) - 1) == 0
-        p = (x & -x).bit_length() - 1
-        for k in range(p + 1, n):
-            if bit(x, k):
-                add(("CX", p, k))
-        if p != j:
-            add(("SWAP", j, p))
-        assert t[j][:2] == (1 << j, 0)
-        # b. the row of Z_j becomes +-Z_j, the row of X_j stays
-        x, z, _ = t[n + j]
-        for k in range(j + 1, n):
-            a, b = bit(x, k), bit(z, k)
-            if a == 1 and b == 0:
-                add(("H", k))
-            elif a == 1 and b == 1:
-                add(("S", k))
-                add(("H", k))
-        z = t[n + j][1]
-        for k in range(j + 1, n):
-            if bit(z, k):
-                add(("CX", k, j))
-        if bit(t[n + j][0], j):
-            add(("H", j))
-            add(("S", j))
-            add(("H", j))
-        assert t[n + j][:2] == (0, 1 << j) and t[j][:2] == (1 << j, 0)
+        t = _clear_x_row(n, j, t, elim)
+        t = _clear_z_row(n, j, t, elim)
     for j in range(n):
         sx, sz = t[j][2], t[n + j][2]
         if sx and sz:
-            add(("Y", j))
+            t = _add(elim, t, ("Y", j))
         elif sx:
-            add(("Z", j))
+            t = _add(elim, t, ("Z", j))
         elif sz:
-            add(("X", j))
+            t = _add(elim, t, ("X", j))
     assert t == identity(n)
-    return [(INVERSE_GATE[g[0]],) + g[1:] for g in reversed(elim)]
+    return [(INVERSE_GATE[g[0]], *g[1:]) for g in reversed(elim)]
