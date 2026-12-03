@@ -349,8 +349,18 @@ macro_rules! gate1 {
         /// `t` must satisfy the crate storage contract for a writable tableau. `detail` is null, or aligned and valid
         /// for a write of one struct, and it does not overlap another argument.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(t: *mut RmPauliTableau, $q: usize, detail: *mut RmPauliErrorDetail) -> i32 {
-            finish(call(&["t", stringify!($q)], || $core(&mut tableau_mut(t, "t")?, $q)), detail) }
+        pub unsafe extern "C" fn $name(
+            t: *mut RmPauliTableau,
+            $q: usize,
+            detail: *mut RmPauliErrorDetail,
+        ) -> i32 {
+            finish(
+                call(&["t", stringify!($q)], || {
+                    $core(&mut tableau_mut(t, "t")?, $q)
+                }),
+                detail,
+            )
+        }
     };
 }
 macro_rules! gate2 {
@@ -360,8 +370,19 @@ macro_rules! gate2 {
         /// `t` must satisfy the crate storage contract for a writable tableau. `detail` is null, or aligned and valid
         /// for a write of one struct, and it does not overlap another argument.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(t: *mut RmPauliTableau, $a: usize, $b: usize, detail: *mut RmPauliErrorDetail) -> i32 {
-            finish(call(&["t", stringify!($a), stringify!($b)], || $core(&mut tableau_mut(t, "t")?, $a, $b)), detail) }
+        pub unsafe extern "C" fn $name(
+            t: *mut RmPauliTableau,
+            $a: usize,
+            $b: usize,
+            detail: *mut RmPauliErrorDetail,
+        ) -> i32 {
+            finish(
+                call(&["t", stringify!($a), stringify!($b)], || {
+                    $core(&mut tableau_mut(t, "t")?, $a, $b)
+                }),
+                detail,
+            )
+        }
     };
 }
 #[rustfmt::skip]
@@ -655,7 +676,7 @@ mod tests {
     type One = unsafe extern "C" fn(*mut RmPauliTableau, usize, *mut RmPauliErrorDetail) -> i32;
     type Two = unsafe extern "C" fn(*mut RmPauliTableau, usize, usize, *mut RmPauliErrorDetail) -> i32;
     fn parsed(text: &str) -> Result<Store, Error> {
-        let n = (text.matches(',').count() + 1) / 2; let mut b = vec![0; ricemath_pauli::tableau_bits_len(n)?];
+        let n = text.split(',').count() / 2; let mut b = vec![0; ricemath_pauli::tableau_bits_len(n)?];
         let mut s = vec![0; ricemath_pauli::tableau_signs_len(n)?]; ricemath_pauli::parse_tableau(text, &mut b, &mut s)?; Ok((b, s, n))
     }
     fn ident(n: usize) -> Result<Store, Error> {
@@ -706,12 +727,12 @@ mod tests {
     fn apply_gate_and_circuit_match_core() -> Result<(), Box<dyn core::error::Error>> {
         for st in four()? { for g in all_gates() { if st.2 < 2 && g.check(st.2).is_err() { continue; }
             let want = core_apply(&st, |t| ricemath_pauli::apply_gate(t, g))?; let mut got = st.clone(); let mut t = raw(&mut got);
-            let rg = rm_gate_of(g).map_err(|f| f.code)?; assert_eq!(invoke!(rm_pauli_apply_gate(&raw mut t, &raw const rg)), 0); assert_eq!(got, want); } }
+            let rg = rm_gate_of(g).map_err(|f| f.code.to_string())?; assert_eq!(invoke!(rm_pauli_apply_gate(&raw mut t, &raw const rg)), 0); assert_eq!(got, want); } }
         let base = [Gate::H(0), Gate::S(0), Gate::Cx(0, 1), Gate::Swap(1, 0)];
         let long: Vec<Gate> = base.iter().copied().cycle().take(150).collect();
         for list in [base.to_vec(), long] {
             let st = parsed("+XI,+IX,+ZI,+IZ")?; let want = core_apply(&st, |t| ricemath_pauli::apply_circuit(t, &list))?;
-            let raws: Vec<RmPauliGate> = list.iter().map(|g| rm_gate_of(*g).map_err(|f| f.code)).collect::<Result<_, _>>()?;
+            let raws: Vec<RmPauliGate> = list.iter().map(|g| rm_gate_of(*g).map_err(|f| f.code.to_string())).collect::<Result<_, _>>()?;
             let mut got = st.clone(); let mut t = raw(&mut got);
             assert_eq!(invoke!(rm_pauli_apply_circuit(&raw mut t, raws.as_ptr(), raws.len())), 0); assert_eq!(got, want);
         }
