@@ -15,27 +15,14 @@ use ricemath_pauli::{Error, Letter, Pauli, Phase};
 fn panic(_info: &core::panic::PanicInfo<'_>) -> ! { loop { core::hint::spin_loop(); } }
 macro_rules! constants { ($($name:ident = $value:expr; $doc:literal;)*) => {$(#[doc = $doc] pub const $name: i32 = $value;)*}; }
 constants! {
-    RM_PAULI_OK = 0; "Success.";
-    RM_PAULI_INVALID_INPUT = 1; "Invalid input.";
-    RM_PAULI_SIZE_MISMATCH = 2; "Size mismatch.";
-    RM_PAULI_NOT_SYMPLECTIC = 3; "Not symplectic.";
-    RM_PAULI_PARSE = 4; "Parse error.";
-    RM_PAULI_BUFFER_TOO_SMALL = 5; "Buffer too small.";
-    RM_PAULI_NULL_POINTER = 6; "Null pointer.";
-    RM_PAULI_PANIC = 7; "Caught panic.";
-    RM_PAULI_UNKNOWN_ERROR = 8; "Unknown core error.";
-    RM_PAULI_LETTER_I = 0; "Identity letter.";
-    RM_PAULI_LETTER_X = 1; "X letter.";
-    RM_PAULI_LETTER_Y = 2; "Y letter.";
-    RM_PAULI_LETTER_Z = 3; "Z letter.";
-    RM_PAULI_GATE_H = 0; "Hadamard gate.";
-    RM_PAULI_GATE_S = 1; "S gate.";
-    RM_PAULI_GATE_S_DAG = 2; "Inverse S gate.";
-    RM_PAULI_GATE_X = 3; "X gate.";
-    RM_PAULI_GATE_Y = 4; "Y gate.";
-    RM_PAULI_GATE_Z = 5; "Z gate.";
-    RM_PAULI_GATE_CX = 6; "Controlled X gate.";
-    RM_PAULI_GATE_CZ = 7; "Controlled Z gate.";
+    RM_PAULI_OK = 0; "Success."; RM_PAULI_INVALID_INPUT = 1; "Invalid input."; RM_PAULI_SIZE_MISMATCH = 2; "Size mismatch.";
+    RM_PAULI_NOT_SYMPLECTIC = 3; "Not symplectic."; RM_PAULI_PARSE = 4; "Parse error.";
+    RM_PAULI_BUFFER_TOO_SMALL = 5; "Buffer too small."; RM_PAULI_NULL_POINTER = 6; "Null pointer.";
+    RM_PAULI_PANIC = 7; "Caught panic."; RM_PAULI_UNKNOWN_ERROR = 8; "Unknown core error.";
+    RM_PAULI_LETTER_I = 0; "Identity letter."; RM_PAULI_LETTER_X = 1; "X letter."; RM_PAULI_LETTER_Y = 2; "Y letter.";
+    RM_PAULI_LETTER_Z = 3; "Z letter."; RM_PAULI_GATE_H = 0; "Hadamard gate."; RM_PAULI_GATE_S = 1; "S gate.";
+    RM_PAULI_GATE_S_DAG = 2; "Inverse S gate."; RM_PAULI_GATE_X = 3; "X gate."; RM_PAULI_GATE_Y = 4; "Y gate.";
+    RM_PAULI_GATE_Z = 5; "Z gate."; RM_PAULI_GATE_CX = 6; "Controlled X gate."; RM_PAULI_GATE_CZ = 7; "Controlled Z gate.";
     RM_PAULI_GATE_SWAP = 8; "Swap gate.";
 }
 /// Maximum supported number of qubits.
@@ -83,8 +70,8 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 { let kind = match e { Erro
     _ => 8, }; let name = match e { Error::InvalidInput { name, .. } | Error::SizeMismatch { name, .. } => Some(*name), _ => None,
     }; kind + name.map_or(0, |name| position(name, inputs)) }
 #[rustfmt::skip]
-fn position(name: &str, inputs: &[&str]) -> i32 { inputs .iter() .position(|s| *s == name)
-    .and_then(|k| i32::try_from(k + 1).ok()) .and_then(|k| k.checked_mul(256)) .unwrap_or(0) }
+fn position(name: &str, inputs: &[&str]) -> i32 { inputs.iter().position(|s| *s == name)
+   .and_then(|k| i32::try_from(k + 1).ok()).and_then(|k| k.checked_mul(256)).unwrap_or(0) }
 fn null(name: &str, inputs: &[&str]) -> i32 {
     RM_PAULI_NULL_POINTER + position(name, inputs)
 }
@@ -93,19 +80,19 @@ fn invalid(name: &'static str, reason: &'static str) -> Error { Error::InvalidIn
 #[rustfmt::skip]
 fn call(inputs: &[&str], f: impl FnOnce() -> Result<(), Error>) -> i32 {
     #[cfg(feature = "std")]
-let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else { return RM_PAULI_PANIC; };
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else { return RM_PAULI_PANIC; };
     #[cfg(not(feature = "std"))]
-let result = f(); match result { Ok(()) => RM_PAULI_OK, Err(Error::InvalidInput { name, reason: "null pointer",
+    let result = f(); match result { Ok(()) => RM_PAULI_OK, Err(Error::InvalidInput { name, reason: "null pointer",
     }) => null(name, inputs), Err(e) => error_code(&e, inputs), } }
 #[rustfmt::skip]
 fn read<T: Copy>(p: *const T, name: &'static str) -> Result<T, Error> { if p.is_null() {
     return Err(invalid(name, "null pointer")); }
     // SAFETY: The C contract requires a live, aligned descriptor of type T.
-Ok(unsafe { p.read() }) }
+    Ok(unsafe { p.read() }) }
 #[rustfmt::skip]
 fn store<T>(p: *mut T, value: T) {
     // SAFETY: The caller checked non-null; the C contract supplies exclusive, aligned storage.
-unsafe { p.write(value); } }
+    unsafe { p.write(value); } }
 #[rustfmt::skip]
 fn descriptor(p: *const RmPauliString, arg: &'static str) -> Result<RmPauliString, Error> { let p = read(p, arg)?;
     if !(1..=RM_PAULI_MAX_QUBITS).contains(&p.n) { return Err(invalid(arg, "the number of qubits must be 1 to MAX_QUBITS")); }
@@ -114,9 +101,9 @@ fn descriptor(p: *const RmPauliString, arg: &'static str) -> Result<RmPauliStrin
 #[rustfmt::skip]
 fn pauli_in<'a>(p: *const RmPauliString, arg: &'static str) -> Result<Pauli<&'a [u64]>, Error> { let p = descriptor(p, arg)?;
     // SAFETY: Validated n bounds the length; the C contract supplies live readable words.
-let x = unsafe { core::slice::from_raw_parts(p.x, ricemath_pauli::words(p.n)) };
+    let x = unsafe { core::slice::from_raw_parts(p.x, ricemath_pauli::words(p.n)) };
     // SAFETY: As for x; shared input words may alias.
-let z = unsafe { core::slice::from_raw_parts(p.z, ricemath_pauli::words(p.n)) };
+    let z = unsafe { core::slice::from_raw_parts(p.z, ricemath_pauli::words(p.n)) };
     Pauli::new(p.n, Phase::from_exponent(p.phase), x, z) }
 #[rustfmt::skip]
 fn disjoint(a: *const u64, an: usize, b: *const u64, bn: usize) -> bool {
@@ -129,9 +116,9 @@ fn separate(p: RmPauliString, others: &[RmPauliString], arg: &'static str) -> Re
 #[rustfmt::skip]
 fn pauli_mut<'a>(p: RmPauliString, clear: bool) -> Result<Pauli<&'a mut [u64]>, Error> {
     // SAFETY: The descriptor is validated and its word ranges are checked disjoint before this call.
-let x = unsafe { core::slice::from_raw_parts_mut(p.x, ricemath_pauli::words(p.n)) };
+    let x = unsafe { core::slice::from_raw_parts_mut(p.x, ricemath_pauli::words(p.n)) };
     // SAFETY: z is disjoint from x and all inputs; the C contract supplies exclusive live words.
-let z = unsafe { core::slice::from_raw_parts_mut(p.z, ricemath_pauli::words(p.n)) }; if clear { Pauli::identity(p.n, x, z)
+    let z = unsafe { core::slice::from_raw_parts_mut(p.z, ricemath_pauli::words(p.n)) }; if clear { Pauli::identity(p.n, x, z)
     } else { Pauli::new(p.n, Phase::from_exponent(p.phase), x, z) } }
 #[rustfmt::skip]
 fn pauli_out<'a>(p: *mut RmPauliString, arg: &'static str) -> Result<Pauli<&'a mut [u64]>, Error> { let p = descriptor(p, arg)?;
@@ -139,7 +126,7 @@ fn pauli_out<'a>(p: *mut RmPauliString, arg: &'static str) -> Result<Pauli<&'a m
 #[rustfmt::skip]
 fn phase(out: *mut RmPauliString, value: Phase) {
     // SAFETY: A validated writable descriptor remains live; only its phase field is written.
-unsafe { (*out).phase = u32::from(value.exponent()); } }
+    unsafe { (*out).phase = u32::from(value.exponent()); } }
 #[rustfmt::skip]
 fn scalar<T>(inputs: &[&str], out: *mut T, f: impl FnOnce() -> Result<T, Error>) -> i32 { if out.is_null() {
     return null("out", inputs); } call(inputs, || { let value = f()?; store(out, value); Ok(()) }) }
@@ -260,7 +247,6 @@ mod tests {
         let raw = RmPauliString { n, x: x.as_mut_ptr(), z: z.as_mut_ptr(), phase };
         Ok((x, z, raw))
     }
-    // SAFETY: Each call uses live, aligned storage of the required size; invalid inputs are intentional.
     macro_rules! invoke { ($f:ident($($v:expr),*)) => {{
         // SAFETY: Test-owned storage is live and sized; invalid pointers exercise validation only.
         unsafe { $f($($v),*) }
