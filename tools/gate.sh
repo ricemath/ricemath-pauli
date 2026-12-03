@@ -188,7 +188,7 @@ for f in "${PERL_FILES[@]}"; do
       exit 1
     fi
   fi
- done
+done
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
 perl -ne '
   if (/##\s*no\s+critic\b/ &&

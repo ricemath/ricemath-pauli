@@ -1,3 +1,5 @@
+package Math::RiceMath::Pauli::Test::Dist;
+
 use 5.020;
 use strict;
 use warnings;
@@ -6,7 +8,7 @@ use autodie;
 use Test2::V0;
 use File::Find qw(find);
 use File::Spec;
-use FindBin qw($RealBin);
+use FindBin               qw($RealBin);
 use Math::RiceMath::Pauli ();
 
 my $dist = File::Spec->catdir( $RealBin, '..' );
@@ -24,8 +26,7 @@ sub read_lines {
 my @manifest = read_lines( File::Spec->catfile( $dist, 'MANIFEST' ) );
 my @files;
 find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
@@ -41,9 +42,11 @@ for my $file (@manifest) {
 
 # Given Cargo.toml, when the module loads, then the distribution versions agree.
 my @cargo = read_lines( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
-my ($version) = map { /^version\s*=\s*"([^"]+)"/ ? $1 : () } @cargo;
+my ($version) = map { /^version\s*=\s*"([^"]+)"/x ? $1 : () } @cargo;
 ok( defined $version, 'Cargo.toml declares a version' );
 is( $Math::RiceMath::Pauli::VERSION, $version, 'Perl and Rust versions agree' );
 ok( Math::RiceMath::Pauli->can('VERSION'), 'module loads' );
 
 done_testing;
+
+1;
