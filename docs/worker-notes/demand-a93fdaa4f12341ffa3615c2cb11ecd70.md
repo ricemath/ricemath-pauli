@@ -5,3 +5,4 @@ Keep all implementation changes in the named Perl paths; this required worker no
 Read the native, JavaScript and Python replay formats and Perl signatures; the new replay test fails because its helper does not exist yet, as intended.
 Implemented the replay decoder, public-call adapters and exact-bit comparison; next run the generated Rust stream through all Perl rows and check lint.
 The Rust result generator and release C library built offline; fixed initial Perl lint findings and started the focused replay test.
+Perl lint passes. The first replay run exposed an END parser whitespace error; corrected it and reran the full stream without skipping native random or oversized-index rows.
