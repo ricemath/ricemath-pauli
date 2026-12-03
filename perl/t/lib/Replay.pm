@@ -208,7 +208,7 @@ sub random_source {
             $z->bxor( $z->copy()->brsft( $stage->[0] ) )->bmul( $stage->[1] )->band($mask);
         }
         return unpack 'Q<', scalar reverse pack 'H*',
-            sprintf '%016s', substr( $z->bxor( $z->copy()->brsft(31) )->as_hex(), 2 );
+            substr( ( '0' x 16 ) . substr( $z->bxor( $z->copy()->brsft(31) )->as_hex(), 2 ), -16 );
     };
 }
 
