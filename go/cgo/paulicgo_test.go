@@ -39,18 +39,46 @@ type impl struct {
 }
 
 var (
-	pure = impl{pauli.Words, pauli.TableauBitsLen, pauli.TableauSignsLen, pauli.IsSymplectic, pauli.ApplyGate[[]uint64],
-		pauli.Conjugate[[]uint64, []uint64, []uint64], pauli.Compose[[]uint64, []uint64, []uint64], pauli.Inverse[[]uint64, []uint64],
-		pauli.Product[[]uint64, []uint64, []uint64], pauli.Commutes[[]uint64, []uint64], pauli.SymplecticInnerProduct[[]uint64, []uint64],
-		pauli.Weight[[]uint64], pauli.ApplyCircuit[[]uint64],
-		[6]func(*tableau, int) error{pauli.ApplyH[[]uint64], pauli.ApplyS[[]uint64], pauli.ApplySDag[[]uint64], pauli.ApplyX[[]uint64], pauli.ApplyY[[]uint64], pauli.ApplyZ[[]uint64]},
-		[3]func(*tableau, int, int) error{pauli.ApplyCx[[]uint64], pauli.ApplyCz[[]uint64], pauli.ApplySwap[[]uint64]}}
-	viaC = impl{Words, TableauBitsLen, TableauSignsLen, IsSymplectic, ApplyGate[[]uint64],
-		Conjugate[[]uint64, []uint64, []uint64], Compose[[]uint64, []uint64, []uint64], Inverse[[]uint64, []uint64],
-		Product[[]uint64, []uint64, []uint64], Commutes[[]uint64, []uint64], SymplecticInnerProduct[[]uint64, []uint64],
-		Weight[[]uint64], ApplyCircuit[[]uint64],
-		[6]func(*tableau, int) error{ApplyH[[]uint64], ApplyS[[]uint64], ApplySDag[[]uint64], ApplyX[[]uint64], ApplyY[[]uint64], ApplyZ[[]uint64]},
-		[3]func(*tableau, int, int) error{ApplyCx[[]uint64], ApplyCz[[]uint64], ApplySwap[[]uint64]}}
+	pure = impl{
+		pauli.Words,
+		pauli.TableauBitsLen,
+		pauli.TableauSignsLen,
+		pauli.IsSymplectic,
+		pauli.ApplyGate[[]uint64],
+		pauli.Conjugate[[]uint64, []uint64, []uint64],
+		pauli.Compose[[]uint64, []uint64, []uint64],
+		pauli.Inverse[[]uint64, []uint64],
+		pauli.Product[[]uint64, []uint64, []uint64],
+		pauli.Commutes[[]uint64, []uint64],
+		pauli.SymplecticInnerProduct[[]uint64, []uint64],
+		pauli.Weight[[]uint64],
+		pauli.ApplyCircuit[[]uint64],
+		[6]func(*tableau, int) error{
+			pauli.ApplyH[[]uint64], pauli.ApplyS[[]uint64], pauli.ApplySDag[[]uint64],
+			pauli.ApplyX[[]uint64], pauli.ApplyY[[]uint64], pauli.ApplyZ[[]uint64],
+		},
+		[3]func(*tableau, int, int) error{pauli.ApplyCx[[]uint64], pauli.ApplyCz[[]uint64], pauli.ApplySwap[[]uint64]},
+	}
+	viaC = impl{
+		Words,
+		TableauBitsLen,
+		TableauSignsLen,
+		IsSymplectic,
+		ApplyGate[[]uint64],
+		Conjugate[[]uint64, []uint64, []uint64],
+		Compose[[]uint64, []uint64, []uint64],
+		Inverse[[]uint64, []uint64],
+		Product[[]uint64, []uint64, []uint64],
+		Commutes[[]uint64, []uint64],
+		SymplecticInnerProduct[[]uint64, []uint64],
+		Weight[[]uint64],
+		ApplyCircuit[[]uint64],
+		[6]func(*tableau, int) error{
+			ApplyH[[]uint64], ApplyS[[]uint64], ApplySDag[[]uint64],
+			ApplyX[[]uint64], ApplyY[[]uint64], ApplyZ[[]uint64],
+		},
+		[3]func(*tableau, int, int) error{ApplyCx[[]uint64], ApplyCz[[]uint64], ApplySwap[[]uint64]},
+	}
 )
 
 type row struct {
