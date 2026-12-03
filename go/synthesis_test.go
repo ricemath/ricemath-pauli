@@ -33,8 +33,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			check(t, ports[match[1]] != nil, match[1])
 		}
 	}
-	for name := range ports {
-		check(t, seen[name], name)
-	}
 	check(t, len(seen) == 56 && len(ports) == 56, len(seen), len(ports))
 }
