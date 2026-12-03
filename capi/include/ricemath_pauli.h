@@ -109,6 +109,16 @@ int32_t rm_pauli_apply_sqrt_y_dag(rm_pauli_tableau *t, size_t q, rm_pauli_error_
 int32_t rm_pauli_conjugate_inverse(const rm_pauli_tableau *t, const rm_pauli_string *p, rm_pauli_string *out, uint64_t *work, size_t work_len, rm_pauli_error_detail *detail);
 int32_t rm_pauli_random_pauli(rm_pauli_string *out, rm_pauli_rng rng, void *ctx, rm_pauli_error_detail *detail);
 int32_t rm_pauli_random_pauli_nonidentity(rm_pauli_string *out, rm_pauli_rng rng, void *ctx, rm_pauli_error_detail *detail);
+int32_t rm_pauli_apply_cy(rm_pauli_tableau *t, size_t control, size_t target, rm_pauli_error_detail *detail);
+int32_t rm_pauli_apply_iswap(rm_pauli_tableau *t, size_t a, size_t b, rm_pauli_error_detail *detail);
+int32_t rm_pauli_apply_iswap_dag(rm_pauli_tableau *t, size_t a, size_t b, rm_pauli_error_detail *detail);
+int32_t rm_pauli_apply_sqrt_xx(rm_pauli_tableau *t, size_t a, size_t b, rm_pauli_error_detail *detail);
+int32_t rm_pauli_apply_sqrt_xx_dag(rm_pauli_tableau *t, size_t a, size_t b, rm_pauli_error_detail *detail);
+int32_t rm_pauli_apply_sqrt_yy(rm_pauli_tableau *t, size_t a, size_t b, rm_pauli_error_detail *detail);
+int32_t rm_pauli_apply_sqrt_yy_dag(rm_pauli_tableau *t, size_t a, size_t b, rm_pauli_error_detail *detail);
+int32_t rm_pauli_apply_sqrt_zz(rm_pauli_tableau *t, size_t a, size_t b, rm_pauli_error_detail *detail);
+int32_t rm_pauli_apply_sqrt_zz_dag(rm_pauli_tableau *t, size_t a, size_t b, rm_pauli_error_detail *detail);
+int32_t rm_pauli_pauli_to_z_bound(size_t n, size_t *out, rm_pauli_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

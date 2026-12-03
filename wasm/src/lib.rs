@@ -4,14 +4,14 @@
 #![cfg_attr(rustfmt, rustfmt::skip)]
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
-use ricemath_pauli::{self as c, Error, Pauli, Phase, Tableau};
+use ricemath_pauli::{self as c, Error, Gate, Pauli, Phase, Tableau};
 use ricemath_pauli_capi::{Fault as CoreFault, RmPauliErrorDetail, fault_of};
 
 /// Status of a call that the module refuses before it reaches the core.
 pub const RM_PAULI_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
 /// Names of the functions; the index is the function number.
-pub const FUNCTION_NAMES: [&CStr; 56] = [
+pub const FUNCTION_NAMES: [&CStr; 61] = [
     c"words", c"tableau_bits_len", c"tableau_signs_len", c"synthesis_bound", c"identity", c"letter",
     c"set_letter", c"weight", c"support", c"product", c"symplectic_inner_product", c"commutes",
     c"apply_h", c"apply_s", c"apply_s_dag", c"apply_x", c"apply_y", c"apply_z", c"apply_cx",
@@ -22,7 +22,8 @@ pub const FUNCTION_NAMES: [&CStr; 56] = [
     c"random_pauli_nonidentity", c"apply_cy", c"apply_iswap", c"apply_iswap_dag", c"apply_sqrt_xx",
     c"invert_circuit", c"cancel_inverse_pairs", c"propagate_pauli", c"propagate_pauli_back",
     c"pauli_to_z_bound", c"pauli_to_z_circuit", c"parse_pauli_sparse", c"write_pauli_sparse",
-    c"parse_pauli_reversed", c"write_pauli_reversed",
+    c"parse_pauli_reversed", c"write_pauli_reversed", c"apply_sqrt_xx_dag", c"apply_sqrt_yy",
+    c"apply_sqrt_yy_dag", c"apply_sqrt_zz", c"apply_sqrt_zz_dag",
 ];
 
 /// Why a call failed: the module refused it (`BadCall`), or the core gave an error with the C detail.
@@ -75,6 +76,19 @@ impl Reader<'_> {
         let m = core(self.names);
         Ok((c::tableau_bits_len(n).map_err(m)?, c::tableau_signs_len(n).map_err(m)?))
     }
+    fn gate(&mut self) -> Result<Gate, Fault> {
+        let (kind, a, b) = (self.num()?, self.num()?, self.num()?);
+        Ok(match kind {
+            0 => Gate::H(a), 1 => Gate::S(a), 2 => Gate::SDag(a), 3 => Gate::X(a), 4 => Gate::Y(a), 5 => Gate::Z(a),
+            6 => Gate::Cx(a, b), 7 => Gate::Cz(a, b), 8 => Gate::Swap(a, b),
+            _ => return Err(Fault::BadCall("unknown gate kind")),
+        })
+    }
+    fn gates(&mut self) -> Result<Vec<Gate>, Fault> {
+        let count = self.num()?;
+        if count > self.list.len() { return Err(BAD_COUNT); }
+        (0..count).map(|_| self.gate()).collect()
+    }
     fn done(&self) -> Result<(), Fault> { if self.at == self.list.len() { Ok(()) } else { Err(BAD_COUNT) } }
     fn blank_pauli(&self, n: usize) -> Result<Pauli<Vec<u64>>, Fault> {
         Pauli::identity(n, vec![0; c::words(n)], vec![0; c::words(n)]).map_err(core(self.names))
@@ -88,6 +102,16 @@ impl Reader<'_> {
 fn put_pauli<S: AsRef<[u64]>>(out: &mut Vec<f64>, p: &Pauli<S>) {
     out.extend([float(p.n()), f64::from(p.phase().exponent())]);
     out.extend(p.x().iter().chain(p.z()).map(|w| f64::from_bits(*w)));
+}
+fn put_gates(out: &mut Vec<f64>, gates: &[Gate]) {
+    for g in gates {
+        let (kind, a, b) = match *g {
+            Gate::H(q) => (0, q, 0), Gate::S(q) => (1, q, 0), Gate::SDag(q) => (2, q, 0), Gate::X(q) => (3, q, 0),
+            Gate::Y(q) => (4, q, 0), Gate::Z(q) => (5, q, 0), Gate::Cx(a, b) => (6, a, b), Gate::Cz(a, b) => (7, a, b),
+            Gate::Swap(a, b) => (8, a, b), _ => (9, 0, 0),
+        };
+        out.extend([f64::from(kind), float(a), float(b)]);
+    }
 }
 fn put_tableau<S: AsRef<[u64]>>(out: &mut Vec<f64>, t: &Tableau<S>) {
     out.push(float(t.n()));
@@ -117,22 +141,131 @@ fn rng(slot: usize) -> impl FnMut() -> u64 {
 
 fn names_of(function: u32) -> Result<Names, Fault> {
     Ok(match function {
-        0..=2 => &["n"], 7 | 8 => &["p"], 9 => &["a", "b", "out"], 10 | 11 => &["a", "b"],
+        0..=3 | 50 => &["n"], 7 | 8 => &["p"], 9 => &["a", "b", "out"], 10 | 11 => &["a", "b"],
         12..=17 | 35..=38 => &["t", "q"], 22 => &["n", "bits"], 26 => &["t", "p", "out"],
         27 => &["first", "second", "out"], 28 => &["t", "out"], 29 | 40 | 41 => &["out", "rng"],
         33 => &["s", "bits", "signs"], 34 => &["t", "w"], 39 => &["t", "p", "out", "work"],
+        18..=20 | 42..=45 | 56..=60 => &["t", "a", "b"], 24 => &["t", "gate"], 25 => &["t", "gates"],
+        30 => &["t", "work", "gates"], 31 | 54 => &["s", "x", "z"], 52 => &["s", "n", "x", "z"], 32 | 53 | 55 => &["p", "w"],
+        46 => &["n", "gates", "out"], 47 => &["n", "gates"], 48 | 49 => &["gates", "p"], 51 => &["p", "gates"],
         _ => return Err(Fault::BadCall("unknown function number")),
     })
 }
 
-type Gate = fn(&mut Tableau<Vec<u64>>, usize) -> Result<(), Error>;
-const GATES: [(u32, Gate); 10] = [
+type Gate1 = fn(&mut Tableau<Vec<u64>>, usize) -> Result<(), Error>;
+const GATES: [(u32, Gate1); 10] = [
     (12, c::apply_h), (13, c::apply_s), (14, c::apply_s_dag), (15, c::apply_x), (16, c::apply_y),
     (17, c::apply_z), (35, c::single::apply_sqrt_x), (36, c::single::apply_sqrt_x_dag),
     (37, c::single::apply_sqrt_y), (38, c::single::apply_sqrt_y_dag),
 ];
 
+type Gate2 = fn(&mut Tableau<Vec<u64>>, usize, usize) -> Result<(), Error>;
+const TWOS: [(u32, Gate2); 12] = [
+    (18, c::two::apply_cx), (19, c::two::apply_cz), (20, c::two::apply_swap), (42, c::two::apply_cy),
+    (43, c::two::apply_iswap), (44, c::two::apply_iswap_dag), (45, c::two::apply_sqrt_xx), (56, c::two::apply_sqrt_xx_dag),
+    (57, c::two::apply_sqrt_yy), (58, c::two::apply_sqrt_yy_dag), (59, c::two::apply_sqrt_zz), (60, c::two::apply_sqrt_zz_dag),
+];
+
+fn text_call(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    let m = core(r.names);
+    match f {
+        31 | 52 | 54 => {
+            let s = r.text()?;
+            let n = if f == 52 { r.num()? } else { 0 };
+            let len = r.num()?;
+            r.done()?;
+            if len > 1 << 22 { return Err(Fault::BadCall("storage above the limit")); }
+            let (mut x, mut z) = (vec![0; len], vec![0; len]);
+            let p = match f {
+                31 => c::parse_pauli(&s, &mut x, &mut z),
+                52 => c::text::parse_pauli_sparse(&s, n, &mut x, &mut z),
+                _ => c::text::parse_pauli_reversed(&s, &mut x, &mut z),
+            }
+            .map_err(m)?;
+            put_pauli(out, &p);
+        }
+        _ => {
+            let p = r.pauli()?;
+            r.done()?;
+            let mut s = String::new();
+            match f { 32 => c::write_pauli(&p, &mut s), 53 => c::text::write_pauli_sparse(&p, &mut s), _ => c::text::write_pauli_reversed(&p, &mut s) }
+                .map_err(|_| Fault::BadCall("write failed"))?;
+            out.extend(s.bytes().map(f64::from));
+        }
+    }
+    Ok(())
+}
+
+fn circuit_call(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    let m = core(r.names);
+    match f {
+        3 | 50 => {
+            let n = r.num()?;
+            r.done()?;
+            out.push(float(if f == 3 { c::synthesis_bound(n) } else { c::synthesis::pauli_to_z_bound(n) }.map_err(m)?));
+        }
+        18..=20 | 42..=45 | 56..=60 => {
+            let (mut t, a, b) = (r.tableau()?, r.num()?, r.num()?);
+            r.done()?;
+            (TWOS.iter().find(|g| g.0 == f).map_or(TWOS[0].1, |g| g.1))(&mut t, a, b).map_err(m)?;
+            put_tableau(out, &t);
+        }
+        24 | 25 => {
+            let mut t = r.tableau()?;
+            if f == 24 { let g = r.gate()?; r.done()?; c::apply_gate(&mut t, g) } else { let g = r.gates()?; r.done()?; c::apply_circuit(&mut t, &g) }.map_err(m)?;
+            put_tableau(out, &t);
+        }
+        46 | 47 => {
+            let (n, mut g) = (r.num()?, Vec::new());
+            g.extend(r.gates()?);
+            r.done()?;
+            if f == 46 {
+                let mut o = vec![Gate::H(0); g.len()];
+                c::circuit::invert_circuit(n, &g, &mut o).map_err(m)?;
+                put_gates(out, &o);
+            } else {
+                let kept = c::circuit::cancel_inverse_pairs(n, &mut g).map_err(m)?;
+                out.push(float(kept));
+                put_gates(out, g.get(..kept).unwrap_or_default());
+            }
+        }
+        48 | 49 => {
+            let g = r.gates()?;
+            let mut p = r.pauli()?;
+            r.done()?;
+            if f == 48 { c::circuit::propagate_pauli(&g, &mut p) } else { c::circuit::propagate_pauli_back(&g, &mut p) }.map_err(m)?;
+            put_pauli(out, &p);
+        }
+        30 => {
+            let t = r.tableau()?;
+            r.done()?;
+            let mut work = r.blank_tableau(t.n())?;
+            let mut g = vec![Gate::H(0); c::synthesis_bound(t.n()).map_err(m)?];
+            let count = c::synthesis::synthesize(&t, &mut work, &mut g).map_err(m)?;
+            out.push(float(count));
+            put_gates(out, g.get(..count).unwrap_or_default());
+        }
+        _ => {
+            let p = r.pauli()?;
+            r.done()?;
+            let mut g = vec![Gate::H(0); c::synthesis::pauli_to_z_bound(p.n()).map_err(m)?];
+            let (count, target) = c::synthesis::pauli_to_z_circuit(&p, &mut g).map_err(m)?;
+            out.extend([float(count), float(target)]);
+            put_gates(out, g.get(..count).unwrap_or_default());
+        }
+    }
+    Ok(())
+}
+
 fn run(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    match f {
+        31 | 32 | 52..=55 => text_call(f, r, out),
+        3 | 18..=20 | 24 | 25 | 30 | 42..=51 | 56..=60 => circuit_call(f, r, out),
+        _ => base_call(f, r, out),
+    }
+}
+
+fn base_call(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let m = core(r.names);
     match f {
         0..=2 => {
@@ -351,6 +484,107 @@ mod tests {
         assert_eq!(run(33, &args).unwrap(), tlist(&t));
     }
 
+    fn glist(g: &[Gate]) -> Vec<f64> { let mut v = Vec::new(); put_gates(&mut v, g); v }
+    fn bytes(s: &str) -> Vec<f64> { join(&[float(s.len())], &s.bytes().map(f64::from).collect::<Vec<_>>()) }
+
+    #[test]
+    fn two_qubit_calls_give_core_bits() {
+        let t = tableau(7);
+        let args = join(&tlist(&t), &[0.0, 2.0]);
+        let fs: [(u32, Gate2); 12] = [
+            (18, c::two::apply_cx), (19, c::two::apply_cz), (20, c::two::apply_swap), (42, c::two::apply_cy),
+            (43, c::two::apply_iswap), (44, c::two::apply_iswap_dag), (45, c::two::apply_sqrt_xx), (56, c::two::apply_sqrt_xx_dag),
+            (57, c::two::apply_sqrt_yy), (58, c::two::apply_sqrt_yy_dag), (59, c::two::apply_sqrt_zz), (60, c::two::apply_sqrt_zz_dag),
+        ];
+        for (number, f) in fs {
+            let mut g = t.clone();
+            f(&mut g, 0, 2).unwrap();
+            assert_eq!(run(number, &args).unwrap(), tlist(&g), "function {number}");
+        }
+    }
+
+    #[test]
+    fn text_calls_give_core_bits() {
+        let p = pauli("-XYZ");
+        let lp = plist(&p);
+        for (number, w) in [(32_u32, "-XYZ"), (53, "-X0Y1Z2"), (55, "-ZYX")] {
+            let mut s = String::new();
+            match number { 32 => c::write_pauli(&p, &mut s), 53 => c::text::write_pauli_sparse(&p, &mut s), _ => c::text::write_pauli_reversed(&p, &mut s) }.unwrap();
+            assert_eq!(run(number, &lp).unwrap(), s.bytes().map(f64::from).collect::<Vec<_>>());
+            let _ = w;
+        }
+        assert_eq!(run(31, &join(&bytes("-XYZ"), &[1.0])).unwrap(), lp);
+        let (mut x, mut z) = (vec![0; 1], vec![0; 1]);
+        let q = c::text::parse_pauli_reversed("-ZYX", &mut x, &mut z).unwrap();
+        assert_eq!(run(54, &join(&bytes("-ZYX"), &[1.0])).unwrap(), plist(&Pauli::new(q.n(), q.phase(), vec![x[0]], vec![z[0]]).unwrap()));
+        let mut s = String::new();
+        c::text::write_pauli_sparse(&p, &mut s).unwrap();
+        assert_eq!(run(52, &join(&bytes(&s), &[3.0, 1.0])).unwrap(), lp);
+        assert!(matches!(run(31, &join(&bytes("Q"), &[1.0])), Err(Fault::Core(_))));
+    }
+
+    #[test]
+    fn circuit_and_synthesis_calls_give_core_bits() {
+        let t = tableau(8);
+        let g = [Gate::H(0), Gate::Cx(0, 1), Gate::S(2), Gate::Swap(1, 2), Gate::Swap(1, 2)];
+        let lg = join(&[float(g.len())], &glist(&g));
+        let mut u = t.clone();
+        c::apply_gate(&mut u, g[0]).unwrap();
+        assert_eq!(run(24, &join(&tlist(&t), &glist(&g[..1]))).unwrap(), tlist(&u));
+        c::apply_circuit(&mut u, &g[1..]).unwrap();
+        c::apply_gate(&mut u, g[0]).ok();
+        let mut v = t.clone();
+        c::apply_circuit(&mut v, &g).unwrap();
+        assert_eq!(run(25, &join(&tlist(&t), &lg)).unwrap(), tlist(&v));
+        let mut o = [Gate::H(0); 5];
+        c::circuit::invert_circuit(3, &g, &mut o).unwrap();
+        assert_eq!(run(46, &join(&[3.0], &lg)).unwrap(), glist(&o));
+        let mut k = g;
+        let kept = c::circuit::cancel_inverse_pairs(3, &mut k).unwrap();
+        assert_eq!(run(47, &join(&[3.0], &lg)).unwrap(), join(&[float(kept)], &glist(&k[..kept])));
+        let mut p = pauli("+XYZ");
+        let args = join(&lg, &plist(&p));
+        c::circuit::propagate_pauli(&g, &mut p).unwrap();
+        assert_eq!(run(48, &args).unwrap(), plist(&p));
+        let mut p = pauli("+XYZ");
+        c::circuit::propagate_pauli_back(&g, &mut p).unwrap();
+        assert_eq!(run(49, &args).unwrap(), plist(&p));
+        assert_eq!(run(3, &[3.0]).unwrap(), vec![float(c::synthesis_bound(3).unwrap())]);
+        assert_eq!(run(50, &[3.0]).unwrap(), vec![float(c::synthesis::pauli_to_z_bound(3).unwrap())]);
+        let (mut w, mut s) = (tableau(1), vec![Gate::H(0); c::synthesis_bound(3).unwrap()]);
+        let count = c::synthesis::synthesize(&t, &mut w, &mut s).unwrap();
+        assert_eq!(run(30, &tlist(&t)).unwrap(), join(&[float(count)], &glist(&s[..count])));
+        let p = pauli("-XYZ");
+        let mut s = vec![Gate::H(0); 9];
+        let (count, target) = c::synthesis::pauli_to_z_circuit(&p, &mut s).unwrap();
+        assert_eq!(run(51, &plist(&p)).unwrap(), join(&[float(count), float(target)], &glist(&s[..count])));
+        for (function, args) in [(24_u32, join(&tlist(&t), &[0.0, 9.0, 0.0])), (24, join(&tlist(&t), &[0.0, 5.0, 0.0])), (25, tlist(&t))] {
+            assert!(matches!(run(function, &args), Err(Fault::Core(_) | Fault::BadCall(_))));
+        }
+    }
+
+    #[test]
+    fn core_errors_of_each_module_give_their_code() {
+        let t = tableau(1);
+        let (mut x, mut z) = ([0; 1], [0; 1]);
+        let mut u = t.clone();
+        let cases = [
+            (31, join(&bytes("Q"), &[1.0]), c::parse_pauli("Q", &mut x, &mut z).unwrap_err()),
+            (18, join(&tlist(&t), &[1.0, 1.0]), c::apply_cx(&mut u, 1, 1).unwrap_err()),
+            (24, join(&tlist(&t), &[0.0, 7.0, 0.0]), c::apply_gate(&mut u, Gate::H(7)).unwrap_err()),
+            (51, plist(&pauli("+III")), c::synthesis::pauli_to_z_circuit(&pauli("+III"), &mut [Gate::H(0); 9]).unwrap_err()),
+        ];
+        for (function, args, error) in cases {
+            let Err(Fault::Core(f)) = run(function, &args) else { panic!("no core error for {function}") };
+            let (actual, expected) = (f.detail(), fault_of(&error, names_of(function).unwrap()).detail());
+            assert_eq!(actual.code, expected.code, "function {function}");
+            assert_eq!((actual.set, actual.expected, actual.found, actual.index), (expected.set, expected.expected, expected.found, expected.index));
+            assert_eq!(actual.field, expected.field);
+            assert_eq!(actual.reason, expected.reason);
+        }
+        assert!(matches!(run(0, &[1.0, 2.0]), Err(Fault::BadCall(_))));
+    }
+
     #[test]
     fn core_error_gives_its_code_and_detail() {
         let args = join(&tlist(&tableau(1)), &plist(&pauli("+XZ")));
@@ -372,6 +606,6 @@ mod tests {
         assert_eq!(rm_pauli_wasm_call(7), RM_PAULI_WASM_BAD_CALL);
         let source = include_str!("../../capi/src/lib.rs");
         assert!(FUNCTION_NAMES[..42].iter().all(|n| source.contains(&format!("rm_pauli_{}", n.to_str().unwrap()))));
-        assert_eq!(rm_pauli_wasm_function_count(), 56);
+        assert_eq!(rm_pauli_wasm_function_count(), 61);
     }
 }
