@@ -112,7 +112,8 @@ def decode_line(line: str) -> Row:
     for text in (args, expected):
         assert all(
             len(w) == 16 and all(c in "0123456789abcdef" for c in w)
-            for w in text.split(",") if text
+            for w in text.split(",")
+            if text
         ), "invalid hex slot"
     return Row(kind, NAMES[int(number)], case, decode_bits(args), expected, int(status), field)
 
@@ -139,7 +140,7 @@ class Reader:
             self.at = end
             return result
         if kind == "n":
-            raw = cast(tuple[int, ...], self.read("w", 1))[0]
+            raw = cast("tuple[int, ...]", self.read("w", 1))[0]
             number = struct.unpack("<d", struct.pack("<Q", raw))[0]
             if not 0 <= number <= LIMIT or not number.is_integer():
                 raise BadCallError
@@ -147,27 +148,41 @@ class Reader:
         if kind == "g":
             return tuple(self.read("n") for _ in range(3))
         if kind == "G":
-            return tuple(self.read("g") for _ in range(cast(int, self.read("n"))))
+            return tuple(self.read("g") for _ in range(cast("int", self.read("n"))))
         if kind == "s":
             return bytes(
-                cast(int, self.read("n")) for _ in range(cast(int, self.read("n")))
+                cast("int", self.read("n")) for _ in range(cast("int", self.read("n")))
             ).decode("utf-8")
-        n = cast(int, self.read("n"))
+        n = cast("int", self.read("n"))
         w = (n + 63) // 64
         if kind == "p":
-            phase = cast(int, self.read("n"))
+            phase = cast("int", self.read("n"))
             assert phase < 4, "phase above 3"
-            x = cast(tuple[int, ...], self.read("w", w))
-            z = cast(tuple[int, ...], self.read("w", w))
-            return rp.PauliString(n, x, z, phase)
-        assert kind == "t", kind
-        bits = cast(tuple[int, ...], self.read("w", 4 * n * w))
-        signs = cast(tuple[int, ...], self.read("w", (2 * n + 63) // 64))
-        return rp.Tableau(n, bits, signs)
+            x = cast("tuple[int, ...]", self.read("w", w))
+            z = cast("tuple[int, ...]", self.read("w", w))
+            storage = rp.PauliString(n, x, z, phase)
+        else:
+            assert kind == "t", kind
+            bits = cast("tuple[int, ...]", self.read("w", 4 * n * w))
+            signs = cast("tuple[int, ...]", self.read("w", (2 * n + 63) // 64))
+            storage = rp.Tableau(n, bits, signs)
+        return storage
 
 
-def random_source(slot: int) -> object:
+def random_source(slot: int, row: Row) -> object:
     """Reproduce the native ABI host stream, independently for each call."""
+    if row.kind == "native-random":
+        lines = (ROOT / "tests/data/random_pauli.tsv").read_text(encoding="utf-8").splitlines()
+        data = [line for line in lines if line and not line.startswith("#")]
+        cells = dict(
+            zip(
+                data[0].split("\t"),
+                data[int(row.case.split(":")[1])].split("\t"),
+                strict=True,
+            )
+        )
+        source = iter(decode_bits(cells["words_hex"]) if cells["words_hex"] != "-" else ())
+        return lambda: next(source, 0)
     draw = 0
 
     def word() -> int:
@@ -194,12 +209,7 @@ def arguments(row: Row) -> list[object]:
     first = args[0]
     n = first.n if isinstance(first, (rp.PauliString, rp.Tableau)) else 0
     if name in {"product", "compose", "inverse", "conjugate", "conjugate_inverse"}:
-        if name.startswith("conjugate"):
-            pauli = args[1]
-            assert isinstance(pauli, rp.PauliString)
-            args.append(pauli.n)
-        else:
-            args.append(n)
+        args.append(cast("rp.PauliString", args[1]).n if name.startswith("conjugate") else n)
     if name == "conjugate_inverse":
         args.append(2 * ((n + 63) // 64))
     if name.startswith("parse_pauli"):
@@ -209,16 +219,7 @@ def arguments(row: Row) -> list[object]:
     if name.startswith("random_"):
         slot = args[1]
         assert isinstance(slot, int)
-        if row.kind == "native-random":
-            lines = (ROOT / "tests/data/random_pauli.tsv").read_text(encoding="utf-8").splitlines()
-            data = [line for line in lines if line and not line.startswith("#")]
-            cells = dict(zip(
-                data[0].split("\t"), data[int(row.case.split(":")[1])].split("\t"), strict=True,
-            ))
-            source = iter(decode_bits(cells["words_hex"]) if cells["words_hex"] != "-" else ())
-            args[1] = lambda: next(source, 0)
-        else:
-            args[1] = random_source(slot)
+        args[1] = random_source(slot, row)
     if name == "invert_circuit":
         gates = args[1]
         assert isinstance(gates, tuple)
