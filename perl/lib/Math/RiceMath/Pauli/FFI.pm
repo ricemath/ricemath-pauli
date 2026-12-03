@@ -39,7 +39,10 @@ my $ffi = FFI::Platypus->new( api => 2, lib => $path );
 $ffi->type( 'record(Math::RiceMath::Pauli::FFI::String)*'  => 'P' );
 $ffi->type( 'record(Math::RiceMath::Pauli::FFI::Tableau)*' => 'T' );
 $ffi->type( 'record(Math::RiceMath::Pauli::FFI::Detail)*'  => 'D' );
+my %functions;
 my $kind_name = $ffi->function( 'rm_pauli_error_kind_name', ['sint32'], 'string' );
+
+END { %functions = (); undef $kind_name; undef $ffi; }
 
 sub marshal_record {
     my ( $h, $type, $keep, $updates, $parse ) = @_;
@@ -133,7 +136,8 @@ sub invoke {
     }
     elsif ( $result =~ /\A(?:size_t|uint8|sint32)\z/x ) { push @c, \$value; push @ct, "$result*"; }
     my $d      = Math::RiceMath::Pauli::FFI::Detail->new;
-    my $status = $ffi->function( "rm_pauli_$name", [ @ct, 'D' ], 'sint32' )->call( @c, $d );
+    my $fn     = $functions{$name} //= $ffi->function( "rm_pauli_$name", [ @ct, 'D' ], 'sint32' );
+    my $status = $fn->call( @c, $d );
     $_->() for @updates;
     ## no critic (ErrorHandling::RequireCarping) -- Preserve the exact callback exception.
     die $saved                                                                 if $failed;

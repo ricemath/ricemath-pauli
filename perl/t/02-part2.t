@@ -24,36 +24,16 @@ sub descriptor {
     my ( $v, $tableau ) = @_;
     my $n = numeric( shift @{$v} );
     my $w = int( ( $n + 63 ) / 64 );
-    return {
-        n     => $n,
-        bits  => [ map { hex shift @{$v} } 1 .. 4 * $n * $w ],
-        signs => [ map { hex shift @{$v} } 1 .. int( ( 2 * $n + 63 ) / 64 ) ]
-        }
-        if $tableau;
-    return {
-        n     => $n,
-        phase => numeric( shift @{$v} ),
-        x     => [ map { hex shift @{$v} } 1 .. $w ],
-        z     => [ map { hex shift @{$v} } 1 .. $w ]
-    };
+    my %h = ( n => $n );
+    $h{phase} = numeric( shift @{$v} ) if !$tableau;
+    my @fields  = $tableau ? qw(bits signs)                               : qw(x z);
+    my @lengths = $tableau ? ( 4 * $n * $w, int( ( 2 * $n + 63 ) / 64 ) ) : ( $w, $w );
+    $h{ $fields[$_] } = [ map { hex shift @{$v} } 1 .. $lengths[$_] ] for 0 .. 1;
+    return \%h;
 }
 is( scalar @Math::RiceMath::Pauli::EXPORT_OK, 28, 'all bindings exist' );
 my %seen;
-my %shape = (
-    0  => 'n',
-    1  => 'n',
-    2  => 'n',
-    7  => 'P',
-    8  => 'P',
-    9  => 'PP',
-    10 => 'PP',
-    11 => 'PP',
-    22 => 'nA',
-    26 => 'TP',
-    27 => 'TT',
-    28 => 'T',
-    39 => 'TP'
-);
+my %shape = qw(0 n 1 n 2 n 7 P 8 P 9 PP 10 PP 11 PP 22 nA 26 TP 27 TT 28 T 39 TP);
 $shape{$_} = 'Tn' for ( 12 .. 17, 35 .. 38 );
 
 sub replay {
@@ -100,7 +80,7 @@ sub clone_zero {
 open my $stream, '<', $ENV{RICEMATH_PAULI_RESULTS};
 my @rows = <$stream>;
 close $stream;
-replay( $_, \%seen ) for @rows;
+replay($_) for @rows;
 
 # These six expected results were emitted by one run of the Rust core.
 my $reference = <<'NATIVE';
@@ -113,19 +93,12 @@ random_pauli_nonidentity|2|1,1|2
 NATIVE
 for my $row ( split /\n/x, $reference ) {
     my ( $name, $n, $bits, $signs ) = split /\|/x, $row;
-    my $want
-        = $name eq 'random_clifford'
-        ? { n => $n, bits => [ split /,/x, $bits ], signs => [$signs] }
-        : {
-        n     => $n,
-        x     => [ ( split /,/x, $bits )[0] ],
-        z     => [ ( split /,/x, $bits )[1] ],
-        phase => $signs
-        };
-    my $out = {
-        map { $_ => ref $want->{$_} ? [ (0) x scalar @{ $want->{$_} } ] : $want->{$_} }
-            keys %{$want}
-    };
+    my %want  = ( n => $n );
+    my @words = split /,/x, $bits;
+    if ( $name eq 'random_clifford' ) { @want{qw(bits signs)} = ( \@words, [$signs] ); }
+    else { @want{qw(x z phase)} = ( [ $words[0] ], [ $words[1] ], $signs ); }
+    my $want  = \%want;
+    my $out   = clone_zero($want);
     my $state = 123;
     my $rng   = $name eq 'random_clifford'
         ? sub {
@@ -153,13 +126,13 @@ my $p = { n => 1, x => [1], z => [0], phase => 0 };
 
 # Given each module's invalid input, when called, then C detail survives.
 my @errors = (
-    [ weight        => [ { %{$p}, phase => 4 } ],                      InvalidInput => 'p' ],
-    [ apply_h       => [ $t, 1 ],                                      InvalidInput => 'q' ],
-    [ parse_tableau => [ '?', [], [] ],                                Parse        => '' ],
-    [ inverse       => [ $t, { %{$t}, n => 2, bits => [ (0) x 8 ] } ], SizeMismatch => 'out' ],
-    [ conjugate     => [ $t, { %{$p}, n => 2 }, $p ],                  SizeMismatch => 'p' ],
-    [ random_pauli_nonidentity => [ $p, sub { return 0; } ],           InvalidInput => 'rng' ],
-    [ tableau_bits_len         => [0],                                 InvalidInput => 'n' ]
+    [ weight        => [ { %{$p}, phase => 4 } ],                      'InvalidInput' => 'p' ],
+    [ apply_h       => [ $t, 1 ],                                      'InvalidInput' => 'q' ],
+    [ parse_tableau => [ '?', [], [] ],                                'Parse'        => '' ],
+    [ inverse       => [ $t, { %{$t}, n => 2, bits => [ (0) x 8 ] } ], 'SizeMismatch' => 'out' ],
+    [ conjugate     => [ $t, { %{$p}, n => 2 }, $p ],                  'SizeMismatch' => 'p' ],
+    [ random_pauli_nonidentity => [ $p, sub { return 0; } ],           'InvalidInput' => 'rng' ],
+    [ tableau_bits_len         => [0],                                 'InvalidInput' => 'n' ]
 );
 for my $case (@errors) {
     my ( $name, $args, $kind, $field ) = @{$case};
