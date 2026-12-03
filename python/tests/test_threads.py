@@ -44,9 +44,13 @@ def test_threads_equal_serial_bits() -> None:
     rows, _ = read_rows()
     serial = [outcome(row) for row in rows]
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        futures = [(i, pool.submit(outcome, rows[i])) for _ in range(REPEATS) for i in range(len(rows))]
+        futures = [
+            (i, pool.submit(outcome, rows[i])) for _ in range(REPEATS) for i in range(len(rows))
+        ]
         differences = [
-            f"{rows[i].case} {rows[i].function}" for i, future in futures if future.result() != serial[i]
+            f"{rows[i].case} {rows[i].function}"
+            for i, future in futures
+            if future.result() != serial[i]
         ]
     assert not differences, f"{len(differences)} thread differences; first ten: {differences[:10]}"
     assert any(item[0] == "ok" for item in serial)

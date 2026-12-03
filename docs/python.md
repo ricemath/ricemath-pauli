@@ -1,0 +1,119 @@
+# Python package
+
+## Status
+
+The package `python/ricemath_pauli/` is not published: there is no wheel, no PyPI upload and no release. It is
+used from this repository, and it calls the C library of [docs/c-api.md](c-api.md).
+
+## Why ctypes
+
+The package uses only the Python standard library. `ctypes` loads the C library and calls its functions on
+storage that the package makes for each call, so there is no compiler step in Python and no extra dependency.
+The words of every result are the words of the Rust result.
+
+## Setup
+
+1. Build the C library: `cargo build --release -p ricemath-pauli-capi`. This makes
+   `target/release/libricemath_pauli_capi.so` (`.dylib` or `.dll` on other systems).
+2. Put the package on the path: `PYTHONPATH=python`.
+3. To use another library file, set `RICEMATH_PAULI_LIB` to its path. Without the variable, the package loads the
+   release build in `target/release/`. If no library is found, `import ricemath_pauli` raises
+   `LibraryNotFoundError`.
+
+## API
+
+A function takes `PauliString` and `Tableau` values and returns new ones; it never changes its arguments.
+A capacity argument (`out`, `bits`, `signs`, `w`, `work`, `gates`) is the size of the C storage that the package
+makes for the call. A text function (`parse_*`) takes a `str`; a write function returns a `str`.
+
+| Function | C function | Result |
+| --- | --- | --- |
+| `words` | `rm_pauli_words` | `int` |
+| `tableau_bits_len` | `rm_pauli_tableau_bits_len` | `int` |
+| `tableau_signs_len` | `rm_pauli_tableau_signs_len` | `int` |
+| `weight` | `rm_pauli_weight` | `int` |
+| `support` | `rm_pauli_support` | `tuple[int, ...]` |
+| `product` | `rm_pauli_product` | `PauliString` |
+| `symplectic_inner_product` | `rm_pauli_symplectic_inner_product` | `int` |
+| `commutes` | `rm_pauli_commutes` | `bool` |
+| `apply_h` | `rm_pauli_apply_h` | `Tableau` |
+| `apply_s` | `rm_pauli_apply_s` | `Tableau` |
+| `apply_s_dag` | `rm_pauli_apply_s_dag` | `Tableau` |
+| `apply_x` | `rm_pauli_apply_x` | `Tableau` |
+| `apply_y` | `rm_pauli_apply_y` | `Tableau` |
+| `apply_z` | `rm_pauli_apply_z` | `Tableau` |
+| `apply_sqrt_x` | `rm_pauli_apply_sqrt_x` | `Tableau` |
+| `apply_sqrt_x_dag` | `rm_pauli_apply_sqrt_x_dag` | `Tableau` |
+| `apply_sqrt_y` | `rm_pauli_apply_sqrt_y` | `Tableau` |
+| `apply_sqrt_y_dag` | `rm_pauli_apply_sqrt_y_dag` | `Tableau` |
+| `is_symplectic` | `rm_pauli_is_symplectic` | `bool` |
+| `conjugate` | `rm_pauli_conjugate` | `PauliString` |
+| `conjugate_inverse` | `rm_pauli_conjugate_inverse` | `PauliString` |
+| `compose` | `rm_pauli_compose` | `Tableau` |
+| `inverse` | `rm_pauli_inverse` | `Tableau` |
+| `random_clifford` | `rm_pauli_random_clifford` | `Tableau` |
+| `random_pauli` | `rm_pauli_random_pauli` | `PauliString` |
+| `random_pauli_nonidentity` | `rm_pauli_random_pauli_nonidentity` | `PauliString` |
+| `parse_tableau` | `rm_pauli_parse_tableau` | `Tableau` |
+| `write_tableau` | `rm_pauli_write_tableau` | `str` |
+| `parse_pauli_sparse` | `rm_pauli_parse_pauli_sparse` | `PauliString` |
+| `write_pauli_sparse` | `rm_pauli_write_pauli_sparse` | `str` |
+| `parse_pauli_reversed` | `rm_pauli_parse_pauli_reversed` | `PauliString` |
+| `write_pauli_reversed` | `rm_pauli_write_pauli_reversed` | `str` |
+| `invert_circuit` | `rm_pauli_invert_circuit` | `tuple` of `(kind, a, b)` |
+| `cancel_inverse_pairs` | `rm_pauli_cancel_inverse_pairs` | `tuple` of `(kind, a, b)` |
+| `propagate_pauli` | `rm_pauli_propagate_pauli` | `PauliString` |
+| `propagate_pauli_back` | `rm_pauli_propagate_pauli_back` | `PauliString` |
+| `pauli_to_z_circuit` | `rm_pauli_pauli_to_z_circuit` | gates and target qubit |
+
+Result types (frozen dataclasses of Python integers; a word is an unsigned 64-bit integer):
+
+- `PauliString`: `n`, `x`, `z` (tuples of words), `phase` (the exponent `k` of `i^k`, 0 to 3).
+- `Tableau`: `n`, `bits`, `signs` (tuples of words).
+- `Gate` and `Letter`: `IntEnum` values for the gate kinds and the letters. A gate is a tuple `(kind, a, b)`.
+- `__version__`: the version string of the C library.
+
+Errors: a nonzero C code raises a subclass of `PauliError`. The classes are `InvalidInputError`,
+`SizeMismatchError`, `NotSymplecticError`, `ParseError`, `BufferTooSmallError`, `NullPointerError`,
+`PanicError` and `UnknownError` (kinds 1 to 8), and `LibraryNotFoundError` (an `OSError`) for a missing library.
+Fields of `PauliError`: `status` (the C code), `kind`, `kind_name`, `name` (the core name of the field),
+`reason`, `position` (the argument, 0 for the first, or `None`), and `expected`, `found`, `index`,
+`expected_value`, `found_value` (each `None` unless the C detail sets it). An exception in a random callback is
+raised again unchanged.
+
+The package has no function for the C functions that are not in the table: for example `parse_pauli`,
+`write_pauli`, `apply_cx` and `synthesize`.
+
+## Threads
+
+Calls on separate objects from different threads are safe. The C library has no state, each call makes its own
+detail struct, and `ctypes` releases the interpreter lock during a call. The values are immutable, so one value
+may be read by many threads. `python/tests/test_threads.py` runs every fixture row 4 times in 8 threads and
+compares each result with the serial result.
+
+## Equal bits
+
+Every result has the same words, status code and detail fields as the Rust core. `python/tests/test_replay.py`
+replays every row of the fixture results and compares the bits. No floating point is used for results.
+
+## Example
+
+The example is `python/examples/example.py`. It prints the lines of the C example in the same formats, and
+`python/tests/test_example.py` compares its output with the block below and the block below with the C block.
+
+<!-- expected output of python/examples/example.py -->
+
+```text
+lengths 8 1
+tableau
++ZI,+IX,+XX,+ZZ
+conjugate 0 +ZX
+product 0 -iYX
+commutes 1
+gates 4
+0 1 0
+6 1 0
+0 1 0
+0 0 0
+code 513 kind 1 position 2 name invalid_input field q
+```
