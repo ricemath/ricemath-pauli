@@ -1,6 +1,8 @@
 package pauli
 
 import (
+	"errors"
+	"io"
 	"os"
 	"regexp"
 	"slices"
@@ -92,9 +94,19 @@ func TestToZBoundToZCircuitReplay(t *testing.T) {
 		if f[3] == "ERROR" {
 			report.ErrorRows++
 			check(t, err != nil && slices.Equal(gates, saved), f)
+			_, _, emptyErr := ToZCircuit(&p, nil)
+			var invalid *InvalidInputError
+			check(t, errors.As(err, &invalid), f)
+			requireError(t, emptyErr, invalid)
 			continue
 		}
 		check(t, err == nil, f, err)
+		check(t, slices.Equal(gates[m:], saved[m:]), f)
+		short := make([]Gate, 3*Weight(&p)-1)
+		before := slices.Clone(short)
+		_, _, shortErr := ToZCircuit(&p, short)
+		requireError(t, shortErr, &BufferTooSmallError{3 * Weight(&p), len(short)})
+		check(t, slices.Equal(short, before), f)
 		want := strings.Split(f[3], "|")
 		check(t, target == mustInt(want[1]) && slices.Equal(gates[:m], parseCircuit(t, want[0])), f)
 		check(t, PropagatePauli(gates[:m], &p) == nil, f)
@@ -125,7 +137,9 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	seen := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub (?:const )?fn ([a-z_]+)`)
 	for _, name := range []string{"circuit", "compose", "inverse", "pauli", "random", "single", "synthesis", "tableau", "tableau_text", "text", "two"} {
-		data := must(root.ReadFile(name + ".rs"))
+		source := must(root.Open(name + ".rs"))
+		data := must(io.ReadAll(source))
+		check(t, source.Close() == nil, name)
 		for _, match := range pattern.FindAllStringSubmatch(strings.SplitN(string(data), "#[cfg(test)]", 2)[0], -1) {
 			seen[match[1]] = true
 			check(t, ports[match[1]] != nil, match[1])
