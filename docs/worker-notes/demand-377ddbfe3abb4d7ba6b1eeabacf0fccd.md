@@ -2,3 +2,4 @@ Plan: add go/cgo (doc.go, paulicgo.go, paulicgo_test.go) over the C header, and 
 Wrappers copy Go slices into C memory per call (cgo pointer rules), map C error detail to pauli error types.
 Tests replay sizes, gates, ops, paulis fixtures for cgo vs pure Go; 8-goroutine test; 4 benchmarks.
 - Read header, errors, fixtures; now writing code. Go is at ~/.local/go/bin.
+- 2026-12-03T13:56:48Z launcher: no commit for 60 s; 300 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-377ddbfe3abb4d7ba6b1eeabacf0fccd.md, go/cgo/doc.go, go/cgo/paulicgo.go, go/cgo/paulicgo_test.go.
