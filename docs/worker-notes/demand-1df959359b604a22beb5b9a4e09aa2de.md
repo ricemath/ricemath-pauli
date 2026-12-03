@@ -9,3 +9,4 @@ Full gate has passed formatting, Clippy, lint self-tests, Python lint, and the f
 Workspace Rust tests and all 82 doctests passed; generated validation report matches. Gate is now checking the host no_std build and tests.
 All Rust default/no_std tests, docs, and report checks passed. Go build/vet/formatting passed; static analysis and race tests remain in the gate.
 Gate hit an environment restriction: Staticcheck cannot write its default cache outside the checkout. Restarting with XDG_CACHE_HOME under target/; no gate or source changes needed.
+Gate rerun continues with a writable project cache; no additional implementation changes.
