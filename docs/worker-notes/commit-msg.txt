@@ -1,0 +1,8 @@
+PAULI-REFACTORY-2-MODEL: clear ruff findings in tools/oracle/model.py
+
+Add annotations and docstrings, split apply_gate and synthesize into helpers,
+break up asserts, drop model.py from the ruff baseline, and update only the
+model.py sha256 line in tests/fixtures/MANIFEST (rule R2). Fixtures unchanged.
+tools/gate.sh ends with GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
