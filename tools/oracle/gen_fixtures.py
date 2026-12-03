@@ -18,6 +18,7 @@ import pathlib
 import platform
 import random
 import sys
+from typing import Any
 
 import numpy as np
 import sympy
@@ -31,9 +32,11 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 FIX = ROOT / "tests" / "fixtures"
 SOURCES = ["tools/oracle/model.py", "tools/oracle/dense.py", "tools/oracle/gen_fixtures.py"]
 ERROR = "ERROR"
+Pauli = tuple[int, int, int]
 
 
-def header(date, what, lines):
+def header(date: str, what: str, lines: list[str]) -> list[str]:
+    """Return the header lines of a fixture file."""
     head = [
         f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; "
         f"numpy {np.__version__}; sympy {sympy.__version__}; date {date}",
@@ -42,7 +45,8 @@ def header(date, what, lines):
     return head + [f"# {t}" for t in lines]
 
 
-def write(name, head, columns, rows):
+def write(name: str, head: list[str], columns: list[str], rows: list[Any]) -> tuple[str, int]:
+    """Write one fixture file and return its name and row count."""
     text = (
         "\n".join(head + ["\t".join(columns)] + ["\t".join(str(v) for v in r) for r in rows]) + "\n"
     )
@@ -50,16 +54,19 @@ def write(name, head, columns, rows):
     return name, len(rows)
 
 
-def random_pauli(rng, n, hermitian=False):
+def random_pauli(rng: random.Random, n: int, *, hermitian: bool = False) -> Pauli:
+    """Return a random Pauli (phase, x bits, z bits) of n qubits."""
     k = rng.choice((0, 2)) if hermitian else rng.randrange(4)
     return (k, rng.getrandbits(n), rng.getrandbits(n))
 
 
-def text(n, p):
+def text(n: int, p: Pauli) -> str:
+    """Return the text form of a Pauli."""
     return model.pauli_text(n, *p)
 
 
-def random_circuit(rng, n, length):
+def random_circuit(rng: random.Random, n: int, length: int) -> list[tuple[Any, ...]]:
+    """Return a random circuit of the given length."""
     gates = []
     for _ in range(length):
         if n > 1 and rng.random() < 0.4:
@@ -70,13 +77,15 @@ def random_circuit(rng, n, length):
     return gates
 
 
-def all_gates(n):
+def all_gates(n: int) -> list[tuple[Any, ...]]:
+    """Return every gate on n qubits."""
     out = [(g, q) for q in range(n) for g in model.ONE_QUBIT]
     out += [(g, a, b) for g in model.TWO_QUBIT for a in range(n) for b in range(n) if a != b]
     return out
 
 
-def check(cond, what):
+def check(cond: object, what: str) -> None:
+    """Stop the generator when a condition is false."""
     if not cond:
         sys.exit(f"gen_fixtures: routes differ: {what}")
 
@@ -84,10 +93,12 @@ def check(cond, what):
 # ---------------------------------------------------------------- Pauli strings
 
 
-def pauli_rows(rng):
+def pauli_rows(rng: random.Random) -> list[tuple[Any, ...]]:
+    """Return the rows of the Pauli string fixture."""
     table = dense.s_one_qubit_table()
 
-    def s_product(n, a, b):
+    def s_product(n: int, a: Pauli, b: Pauli) -> str:
+        """Return the product text by the exact 1-qubit table."""
         ka, kb = a[0], b[0]
         sa, sb = text(n, (0, a[1], a[2])).lstrip("+"), text(n, (0, b[1], b[2])).lstrip("+")
         k, letters = ka + kb, []
@@ -164,7 +175,8 @@ def pauli_rows(rng):
     return rows
 
 
-def size_rows():
+def size_rows() -> list[tuple[Any, ...]]:
+    """Return the rows of the sizes fixture."""
     rows = []
     for n in (0, 1, 2, 63, 64, 65, 127, 128, 129, 1000, 16383, 16384, 16385):
         rows.append(("words", n, (n + 63) // 64))
@@ -212,7 +224,8 @@ TEXT_PAULI = [
 ]
 
 
-def text_rows(rng, valid):
+def text_rows(rng: random.Random, valid: list[str]) -> list[tuple[Any, ...]]:
+    """Return the rows of the text fixture."""
     rows = [("parse_pauli", i, o) for i, o in TEXT_PAULI]
     for n in (1, 2, 5, 64, 65):
         for _ in range(4):
@@ -254,7 +267,7 @@ def text_rows(rng, valid):
 # ---------------------------------------------------------------- tableaux
 
 
-def enumerate_cliffords(n):
+def enumerate_cliffords(n: int) -> list[Any]:
     """Every tableau of n qubits (n = 1 or 2) by breadth-first search over H, S and CX, with the
     shortest circuit (first found) and its unitary.
     """
@@ -276,7 +289,8 @@ def enumerate_cliffords(n):
     return [(list(t), found[t]) for t in order]
 
 
-def tableau_rows(rng):
+def tableau_rows(rng: random.Random) -> tuple[list[Any], list[Any]]:
+    """Return the tableau rows and the valid tableaux."""
     rows, valid = [], []
     one = enumerate_cliffords(1)
     two = enumerate_cliffords(2)
@@ -352,7 +366,8 @@ def tableau_rows(rng):
     return rows, valid
 
 
-def gate_rows(rng, valid):
+def gate_rows(rng: random.Random, valid: list[Any]) -> list[tuple[Any, ...]]:
+    """Return the rows of the gates fixture."""
     rows = []
     picks = [v for v in valid if v[0] == 1]
     picks += rng.sample([v for v in valid if v[0] == 2], 300)
@@ -387,14 +402,16 @@ def gate_rows(rng, valid):
     return rows
 
 
-def op_rows(rng, valid):
+def op_rows(rng: random.Random, valid: list[Any]) -> list[tuple[Any, ...]]:
+    """Return the rows of the ops fixture."""
     rows = []
     by_n = {}
     for v in valid:
         by_n.setdefault(v[0], []).append(v)
     unitary = {}
 
-    def u_of(v):
+    def u_of(v: Any) -> Any:
+        """Return the cached unitary of a valid tableau row."""
         key = id(v)
         if key not in unitary:
             unitary[key] = dense.circuit_unitary(v[0], v[2])
@@ -470,7 +487,7 @@ def op_rows(rng, valid):
     return rows
 
 
-def synthesis_check(valid):
+def synthesis_check(valid: list[Any]) -> dict[int, int]:
     """The elimination method of design point D9 rebuilds every valid tableau within the bound.
     Returns the largest gate count for each n.
     """
@@ -485,7 +502,8 @@ def synthesis_check(valid):
     return worst
 
 
-def main():
+def main() -> None:
+    """Write every fixture and the MANIFEST."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     date = ap.parse_args().date
