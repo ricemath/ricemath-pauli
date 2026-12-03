@@ -18,7 +18,10 @@ func TestApplyGateApplyCircuitSynthesizeReplay(t *testing.T) {
 		src := parsedTableau(r.get("tableau"))
 		work, rebuilt := identityTableau(src.n), identityTableau(src.n)
 		gates := parseCircuit(t, r.get("circuit"))
-		check(t, ApplyCircuit(&rebuilt, gates) == nil && rebuilt.String() == src.String(), r.cells)
+		for _, g := range gates {
+			check(t, ApplyGate(&work, g) == nil, g)
+		}
+		check(t, ApplyCircuit(&rebuilt, gates) == nil && rebuilt.String() == src.String() && work.String() == rebuilt.String(), r.cells)
 		gates = make([]Gate, must(SynthesisBound(src.n)))
 		m := must(Synthesize(&src, &work, gates))
 		check(t, work.String() == identityTableau(src.n).String() && src.String() == r.get("tableau"), r.cells)
@@ -41,7 +44,7 @@ func TestInvertCircuitCancelInversePairsPropagatePauliToZCircuitReplay(t *testin
 			if file == "circuit_ops" {
 				gates := parseCircuit(t, r.get("circuit"))
 				before := slices.Clone(gates)
-				out := make([]Gate, len(gates))
+				out := slices.Repeat([]Gate{NewZ(0)}, len(gates))
 				var err error
 				if name == "invert_circuit" {
 					err = InvertCircuit(n, gates, out)
@@ -51,7 +54,7 @@ func TestInvertCircuitCancelInversePairsPropagatePauliToZCircuitReplay(t *testin
 					out = gates[:m]
 				}
 				if err != nil {
-					check(t, slices.Equal(gates, before), r.cells)
+					check(t, slices.Equal(gates, before) && slices.Equal(out, slices.Repeat([]Gate{NewZ(0)}, len(out))), r.cells)
 					return "", err
 				}
 				check(t, slices.Equal(out, parseCircuit(t, r.get("o"))), r.cells)
