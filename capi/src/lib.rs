@@ -651,4 +651,119 @@ mod tests {
         assert_eq!(unsafe { CStr::from_ptr(rm_pauli_version()) }.to_str()?,ricemath_pauli::VERSION);
         Ok(())
     }
+    type Store = (Vec<u64>, Vec<u64>, usize);
+    type One = unsafe extern "C" fn(*mut RmPauliTableau, usize, *mut RmPauliErrorDetail) -> i32;
+    type Two = unsafe extern "C" fn(*mut RmPauliTableau, usize, usize, *mut RmPauliErrorDetail) -> i32;
+    fn parsed(text: &str) -> Result<Store, Error> {
+        let n = (text.matches(',').count() + 1) / 2; let mut b = vec![0; ricemath_pauli::tableau_bits_len(n)?];
+        let mut s = vec![0; ricemath_pauli::tableau_signs_len(n)?]; ricemath_pauli::parse_tableau(text, &mut b, &mut s)?; Ok((b, s, n))
+    }
+    fn ident(n: usize) -> Result<Store, Error> {
+        let mut b = vec![0; ricemath_pauli::tableau_bits_len(n)?]; let mut s = vec![0; ricemath_pauli::tableau_signs_len(n)?];
+        Tableau::identity(n, b.as_mut_slice(), s.as_mut_slice())?; Ok((b, s, n))
+    }
+    fn raw(st: &mut Store) -> RmPauliTableau { RmPauliTableau { n: st.2, bits: st.0.as_mut_ptr(), signs: st.1.as_mut_ptr() } }
+    // The core result on a copy; only the core functions are used.
+    fn core_apply(st: &Store, f: impl FnOnce(&mut Tableau<&mut [u64]>) -> Result<(), Error>) -> Result<Store, Error> {
+        let (mut b, mut s) = (st.0.clone(), st.1.clone());
+        { let mut t = Tableau::new(st.2, b.as_mut_slice(), s.as_mut_slice())?; f(&mut t)?; } Ok((b, s, st.2))
+    }
+    fn rm_gate_of(g: Gate) -> Result<RmPauliGate, Fault> {
+        let (kind, a, b) = match g { Gate::H(q) => (0, q, 0), Gate::S(q) => (1, q, 0), Gate::SDag(q) => (2, q, 0), Gate::X(q) => (3, q, 0),
+            Gate::Y(q) => (4, q, 0), Gate::Z(q) => (5, q, 0), Gate::Cx(a, b) => (6, a, b), Gate::Cz(a, b) => (7, a, b),
+            Gate::Swap(a, b) => (8, a, b), _ => return Err(layer(RM_PAULI_UNKNOWN_ERROR, "", "")), };
+        Ok(RmPauliGate { kind, a, b })
+    }
+    fn all_gates() -> [Gate; 9] { [Gate::H(0), Gate::S(0), Gate::SDag(0), Gate::X(0), Gate::Y(0), Gate::Z(0), Gate::Cx(0, 1), Gate::Cz(0, 1), Gate::Swap(1, 0)] }
+    fn four() -> Result<Vec<Store>, Error> { Ok(vec![parsed("+X,+Z")?, parsed("+Z,+X")?, parsed("+XI,+IX,+ZI,+IZ")?, ident(65)?]) }
+    #[test]
+    fn identity_matches_core() -> Result<(), Box<dyn core::error::Error>> {
+        for n in [1, 2, 65] {
+            let want = ident(n)?; let mut got: Store = (vec![7; want.0.len()], vec![7; want.1.len()], n); let mut t = raw(&mut got);
+            assert_eq!(invoke!(rm_pauli_tableau_identity(&raw mut t)), 0); assert_eq!((got.0, got.1), (want.0, want.1));
+        }
+        Ok(())
+    }
+    #[test]
+    fn gate_functions_match_core() -> Result<(), Box<dyn core::error::Error>> {
+        let singles: [(One, fn(usize) -> Gate); 6] = [(rm_pauli_apply_h, Gate::H), (rm_pauli_apply_s, Gate::S), (rm_pauli_apply_s_dag, Gate::SDag),
+            (rm_pauli_apply_x, Gate::X), (rm_pauli_apply_y, Gate::Y), (rm_pauli_apply_z, Gate::Z)];
+        let twos: [(Two, fn(usize, usize) -> Gate); 3] = [(rm_pauli_apply_cx, Gate::Cx), (rm_pauli_apply_cz, Gate::Cz), (rm_pauli_apply_swap, Gate::Swap)];
+        for st in four()? {
+            for (f, g) in singles {
+                let want = core_apply(&st, |t| ricemath_pauli::apply_gate(t, g(0)))?; let mut got = st.clone(); let mut t = raw(&mut got);
+                assert_eq!(invoke!(f(&raw mut t, 0)), 0); assert_eq!(got, want);
+            }
+            if st.2 < 2 { continue; }
+            for (f, g) in twos {
+                let want = core_apply(&st, |t| ricemath_pauli::apply_gate(t, g(0, 1)))?; let mut got = st.clone(); let mut t = raw(&mut got);
+                assert_eq!(invoke!(f(&raw mut t, 0, 1)), 0); assert_eq!(got, want);
+            }
+        }
+        Ok(())
+    }
+    #[test]
+    fn apply_gate_and_circuit_match_core() -> Result<(), Box<dyn core::error::Error>> {
+        for st in four()? { for g in all_gates() { if st.2 < 2 && g.check(st.2).is_err() { continue; }
+            let want = core_apply(&st, |t| ricemath_pauli::apply_gate(t, g))?; let mut got = st.clone(); let mut t = raw(&mut got);
+            let rg = rm_gate_of(g).map_err(|f| f.code)?; assert_eq!(invoke!(rm_pauli_apply_gate(&raw mut t, &raw const rg)), 0); assert_eq!(got, want); } }
+        let base = [Gate::H(0), Gate::S(0), Gate::Cx(0, 1), Gate::Swap(1, 0)];
+        let long: Vec<Gate> = base.iter().copied().cycle().take(150).collect();
+        for list in [base.to_vec(), long] {
+            let st = parsed("+XI,+IX,+ZI,+IZ")?; let want = core_apply(&st, |t| ricemath_pauli::apply_circuit(t, &list))?;
+            let raws: Vec<RmPauliGate> = list.iter().map(|g| rm_gate_of(*g).map_err(|f| f.code)).collect::<Result<_, _>>()?;
+            let mut got = st.clone(); let mut t = raw(&mut got);
+            assert_eq!(invoke!(rm_pauli_apply_circuit(&raw mut t, raws.as_ptr(), raws.len())), 0); assert_eq!(got, want);
+        }
+        Ok(())
+    }
+    #[test]
+    fn gate_errors() -> Result<(), Box<dyn core::error::Error>> {
+        let mut st = parsed("+X,+Z")?; let before = st.clone(); let mut t = raw(&mut st);
+        assert_eq!(invoke!(rm_pauli_apply_h(&raw mut t, 1)), 513); assert_eq!(invoke!(rm_pauli_apply_cx(&raw mut t, 0, 0)), 1);
+        let bad = RmPauliGate { kind: 9, a: 0, b: 0 }; assert_eq!(invoke!(rm_pauli_apply_gate(&raw mut t, &raw const bad)), 513);
+        assert_eq!(invoke!(rm_pauli_apply_gate(core::ptr::null_mut(), &raw const bad)), 262);
+        assert_eq!(invoke!(rm_pauli_apply_h(core::ptr::null_mut(), 0)), 262);
+        let mut st2 = parsed("+XI,+IX,+ZI,+IZ")?; let before2 = st2.clone(); let mut t2 = raw(&mut st2);
+        let off = RmPauliGate { kind: 0, a: 5, b: 0 }; assert_eq!(invoke!(rm_pauli_apply_gate(&raw mut t2, &raw const off)), 513);
+        for (g, code) in [(off, 1), (bad, 513)] {
+            let mut list = vec![RmPauliGate { kind: 0, a: 0, b: 0 }; 121]; list.splice(120..121, [g]);
+            assert_eq!(invoke!(rm_pauli_apply_circuit(&raw mut t2, list.as_ptr(), list.len())), code);
+        }
+        assert_eq!(invoke!(rm_pauli_apply_circuit(&raw mut t2, core::ptr::null(), 0)), 518);
+        assert_eq!(st2, before2);
+        let mut ns: Store = (vec![1, 0, 1, 0], vec![0], 1); let mut nt = raw(&mut ns);
+        assert_eq!(invoke!(rm_pauli_apply_h(&raw mut nt, 0)), 3);
+        let mut ok = 99; assert_eq!(invoke!(rm_pauli_is_symplectic(1, ns.0.as_ptr(), 4, &raw mut ok)), 0); assert_eq!(ok, 0);
+        assert_eq!(st, before);
+        Ok(())
+    }
+    #[test]
+    fn symplectic_and_rows() -> Result<(), Box<dyn core::error::Error>> {
+        let id = ident(2)?; let mut ok = 99;
+        assert_eq!(invoke!(rm_pauli_is_symplectic(2, id.0.as_ptr(), id.0.len(), &raw mut ok)), 0); assert_eq!(ok, 1);
+        assert_eq!(invoke!(rm_pauli_is_symplectic(0, id.0.as_ptr(), id.0.len(), &raw mut ok)), 257);
+        let mut st = parsed("+Z,+X")?; let t = raw(&mut st);
+        for (r, want) in [(0, "+Z"), (1, "+X")] {
+            let (ex, ez, expected) = string(want)?; let (mut ox, mut oz, mut out) = string("+I")?; out.x = ox.as_mut_ptr(); out.z = oz.as_mut_ptr();
+            assert_eq!(invoke!(rm_pauli_tableau_row(&raw const t, r, &raw mut out)), 0);
+            assert_eq!((ox.first(), oz.first(), out.phase), (ex.first(), ez.first(), expected.phase));
+        }
+        let (_x, _z, mut out) = string("+I")?; assert_eq!(invoke!(rm_pauli_tableau_row(&raw const t, 2, &raw mut out)), 513);
+        let (_x2, _z2, mut out2) = string("+II")?; assert_eq!(invoke!(rm_pauli_tableau_row(&raw const t, 0, &raw mut out2)), 770);
+        Ok(())
+    }
+    #[test]
+    fn gate_details() -> Result<(), Box<dyn core::error::Error>> {
+        let mut st = parsed("+X,+Z")?; let before = st.clone(); let mut t = raw(&mut st); let mut d = dirty();
+        assert_eq!(invoke!(&raw mut d, rm_pauli_apply_h(&raw mut t, 1)), 513);
+        assert_eq!((text(&d.field)?.as_str(), text(&d.reason)?.as_str()), ("q", "the qubit index must be less than the number of qubits"));
+        assert_eq!(invoke!(&raw mut d, rm_pauli_apply_cx(&raw mut t, 0, 0)), 1);
+        assert_eq!((text(&d.field)?.as_str(), text(&d.reason)?.as_str()), ("gate", "the two qubits of a two-qubit gate must differ"));
+        let (_x, _z, mut out) = string("+II")?; assert_eq!(invoke!(&raw mut d, rm_pauli_tableau_row(&raw const t, 0, &raw mut out)), 770);
+        assert_eq!((d.code, d.expected, d.found, d.set, text(&d.field)?.as_str()), (770, 1, 2, 3, "out"));
+        assert_eq!(invoke!(rm_pauli_apply_h(&raw mut t, 1)), 513); assert_eq!(invoke!(rm_pauli_apply_cx(&raw mut t, 0, 0)), 1);
+        assert_eq!(st, before);
+        Ok(())
+    }
 }
