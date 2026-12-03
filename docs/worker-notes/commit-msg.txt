@@ -1,0 +1,7 @@
+PAULI-C-LIBRARY-6: C API document, example, gate step (expected output block still missing)
+
+Example, document, gate step, README, CHANGELOG and PLAN edits. The expected output block of
+docs/c-api.md is not copied yet: running the built example was not permitted in this session.
+The gate step and the one-character failure try are not run.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
