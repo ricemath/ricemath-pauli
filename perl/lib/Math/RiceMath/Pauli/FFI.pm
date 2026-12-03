@@ -24,9 +24,9 @@ my $default=File::Spec->catfile($root,'target','release','libricemath_pauli_capi
 my $path=$ENV{RICEMATH_PAULI_LIB} // $default;
 -f $path or Math::RiceMath::Pauli::Error::LibraryNotFound->throw(message=>"C library not found: RICEMATH_PAULI_LIB ($path); repository default ($default)");
 my $ffi=FFI::Platypus->new(api=>2,lib=>$path);
-$ffi->type('record(Math::RiceMath::Pauli::FFI::String)' => 'P');
-$ffi->type('record(Math::RiceMath::Pauli::FFI::Tableau)' => 'T');
-$ffi->type('record(Math::RiceMath::Pauli::FFI::Detail)' => 'D');
+$ffi->type('record(Math::RiceMath::Pauli::FFI::String)*' => 'P');
+$ffi->type('record(Math::RiceMath::Pauli::FFI::Tableau)*' => 'T');
+$ffi->type('record(Math::RiceMath::Pauli::FFI::Detail)*' => 'D');
 my $kind_name=$ffi->function('rm_pauli_error_kind_name',['sint32'],'string');
 sub record {
     my ($h,$type,$keep,$updates,$parse)=@_;
@@ -58,7 +58,7 @@ sub invoke {
     $return_hash=$args[0] if $name =~ /\A(?:apply_|random_)/x;
     if ($name eq 'parse_tableau') { my ($s,$bits,$signs)=@args; $out={n=>0,bits=>$bits,signs=>$signs}; @args=($s,length($s),$out,scalar @{$bits},scalar @{$signs}); }
     if ($name eq 'write_tableau') { $out="\0" x (2*$args[0]{n}*($args[0]{n}+2)); @args=($args[0],scalar_to_pointer($out),length($out)); }
-    for my $type (split / /x,$types) {
+    for my $type (split /[ ]/x,$types) {
         my $a=shift @args;
         if ($type eq 'P' || $type eq 'T') { $a=record($a,$type,\@keep,\@updates,$name eq 'parse_tableau'); }
         if ($type eq 'A') { push @keep,pack 'Q*',@{$a}; my $slot=$#keep; push @updates,sub { @{$a}=unpack 'Q*',$keep[$slot]; return; }; push @c,scalar_to_pointer($keep[-1]),scalar @{$a}; push @ct,'opaque','size_t'; next; }
