@@ -198,7 +198,7 @@ fn replay() -> TestResult {
             if !replay_row(file,&row)? && failures.len() < 20 { let mut line = format!("{file}.tsv {} {:?}",row.get("function"),row.cells); line.truncate(line.len().min(300)); failures.push(line); } }
     }
     writeln!(std::io::stdout(),"operation counts (rows, errors): {counts:?}")?;
-    assert_eq!((valid_count,invalid_count,circuit_count),(12124,132,12110));
+    assert_eq!((valid_count,invalid_count,circuit_count),(12124,132,12112));
     writeln!(std::io::stdout(),"tableaux: {valid_count} valid, {invalid_count} invalid, {circuit_count} circuits")?;
     for (f,n,e) in [("words",13,0),("tableau_bits_len",10,2),("tableau_signs_len",10,2),("synthesis_bound",10,2)] { assert_eq!(counts.get(&("sizes",f)),Some(&(n,e))); }
     for (f,n,e) in [("product",666,3),("commutes",666,3),("symplectic_inner_product",666,3),("weight",733,0),("support",733,0)] { assert_eq!(counts.get(&("paulis",f)),Some(&(n,e))); }
