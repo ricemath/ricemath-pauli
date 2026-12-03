@@ -6,8 +6,35 @@ use Exporter                   qw(import);
 use Math::RiceMath::Pauli::FFI ();
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
-my @table = map { [ split /\|/x ] } split /;/x, <<'API';
-words|n|size_t|size_t;tableau_bits_len|n|size_t|size_t;tableau_signs_len|n|size_t|size_t;weight|p|P|size_t;support|p|P|support;product|a b out|P P P|mutate;symplectic_inner_product|a b|P P|uint8;commutes|a b|P P|sint32;is_symplectic|n bits|size_t A|sint32;conjugate|t p out|T P P|mutate;compose|first second out|T T T|mutate;inverse|t out|T T|mutate;conjugate_inverse|t p out work|T P P A|mutate;random_clifford|out rng|T R|mutate;random_pauli|out rng|P R|mutate;random_pauli_nonidentity|out rng|P R|mutate;apply_h|t q|T size_t|mutate;apply_s|t q|T size_t|mutate;apply_s_dag|t q|T size_t|mutate;apply_x|t q|T size_t|mutate;apply_y|t q|T size_t|mutate;apply_z|t q|T size_t|mutate;apply_sqrt_x|t q|T size_t|mutate;apply_sqrt_x_dag|t q|T size_t|mutate;apply_sqrt_y|t q|T size_t|mutate;apply_sqrt_y_dag|t q|T size_t|mutate;parse_tableau|s bits signs|string size_t T size_t size_t|parse;write_tableau|t w|T opaque size_t|size_t
+my @table = map { chomp; [ split /\|/x ] } split /\n/x, <<'API';
+words|n|size_t|size_t
+tableau_bits_len|n|size_t|size_t
+tableau_signs_len|n|size_t|size_t
+weight|p|P|size_t
+support|p|P|support
+product|a b out|P P P|mutate
+symplectic_inner_product|a b|P P|uint8
+commutes|a b|P P|sint32
+is_symplectic|n bits|size_t A|sint32
+conjugate|t p out|T P P|mutate
+compose|first second out|T T T|mutate
+inverse|t out|T T|mutate
+conjugate_inverse|t p out work|T P P A|mutate
+random_clifford|out rng|T R|mutate
+random_pauli|out rng|P R|mutate
+random_pauli_nonidentity|out rng|P R|mutate
+apply_h|t q|T size_t|mutate
+apply_s|t q|T size_t|mutate
+apply_s_dag|t q|T size_t|mutate
+apply_x|t q|T size_t|mutate
+apply_y|t q|T size_t|mutate
+apply_z|t q|T size_t|mutate
+apply_sqrt_x|t q|T size_t|mutate
+apply_sqrt_x_dag|t q|T size_t|mutate
+apply_sqrt_y|t q|T size_t|mutate
+apply_sqrt_y_dag|t q|T size_t|mutate
+parse_tableau|s bits signs|string size_t T size_t size_t|parse
+write_tableau|t w|T opaque size_t|size_t
 API
 {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install public functions from the API table.
@@ -39,36 +66,18 @@ text and stores it in the optional scalar reference w. RNGs are code references 
 
 =head1 FUNCTIONS
 
-The exported function signatures are:
+The exports use the Rust argument names:
 
-    words(n)
-    weight(p)
-    support(p)
-    product(a, b, out)
-    symplectic_inner_product(a, b)
-    commutes(a, b)
-    tableau_bits_len(n)
-    tableau_signs_len(n)
-    is_symplectic(n, bits)
-    conjugate(t, p, out)
-    compose(first, second, out)
-    inverse(t, out)
-    conjugate_inverse(t, p, out, work)
-    random_clifford(out, rng)
-    random_pauli(out, rng)
-    random_pauli_nonidentity(out, rng)
-    apply_h(t, q)
-    apply_s(t, q)
-    apply_s_dag(t, q)
-    apply_x(t, q)
-    apply_y(t, q)
-    apply_z(t, q)
-    apply_sqrt_x(t, q)
-    apply_sqrt_x_dag(t, q)
-    apply_sqrt_y(t, q)
-    apply_sqrt_y_dag(t, q)
-    parse_tableau(s, bits, signs)
-    write_tableau(t, w)
+C<words(n)> C<weight(p)> C<support(p)>
+C<product(a, b, out)> C<symplectic_inner_product(a, b)> C<commutes(a, b)>
+C<tableau_bits_len(n)> C<tableau_signs_len(n)> C<is_symplectic(n, bits)>
+C<conjugate(t, p, out)> C<compose(first, second, out)> C<inverse(t, out)>
+C<conjugate_inverse(t, p, out, work)> C<random_clifford(out, rng)> C<random_pauli(out, rng)>
+C<random_pauli_nonidentity(out, rng)> C<apply_h(t, q)> C<apply_s(t, q)>
+C<apply_s_dag(t, q)> C<apply_x(t, q)> C<apply_y(t, q)>
+C<apply_z(t, q)> C<apply_sqrt_x(t, q)> C<apply_sqrt_x_dag(t, q)>
+C<apply_sqrt_y(t, q)> C<apply_sqrt_y_dag(t, q)> C<parse_tableau(s, bits, signs)>
+C<write_tableau(t, w)>
 
 =head1 ERRORS
 

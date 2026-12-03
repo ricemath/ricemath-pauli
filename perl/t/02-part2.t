@@ -28,15 +28,9 @@ sub clone_zero {
 }
 
 # These six expected results were emitted by one run of the Rust core.
-my $reference = <<'NATIVE';
-random_clifford|1|1,0,0,1|3
-random_pauli|1|1,1|2
-random_pauli_nonidentity|1|1,1|2
-random_clifford|2|3,2,1,3,3,0,0,3|2
-random_pauli|2|1,1|2
-random_pauli_nonidentity|2|1,1|2
-NATIVE
-for my $row ( split /\n/x, $reference ) {
+my $reference
+    = q{random_clifford|1|1,0,0,1|3;random_pauli|1|1,1|2;random_pauli_nonidentity|1|1,1|2;random_clifford|2|3,2,1,3,3,0,0,3|2;random_pauli|2|1,1|2;random_pauli_nonidentity|2|1,1|2};
+for my $row ( split /;/x, $reference ) {
     my ( $name, $n, $bits, $signs ) = split /\|/x, $row;
     my %want  = ( n => $n );
     my @words = split /,/x, $bits;
