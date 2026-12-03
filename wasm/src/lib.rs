@@ -25,14 +25,9 @@ pub const FUNCTION_NAMES: [&CStr; 56] = [
     c"parse_pauli_reversed", c"write_pauli_reversed",
 ];
 
-/// Why a call failed.
+/// Why a call failed: the module refused it (`BadCall`), or the core gave an error with the C detail.
 #[derive(Clone, Copy, Debug)]
-pub enum Fault {
-    /// The module refused the call: a wrong count, an unknown number or a list that is too long.
-    BadCall(&'static str),
-    /// A core error, with the detail of the C library.
-    Core(CoreFault),
-}
+pub enum Fault { BadCall(&'static str), Core(CoreFault) }
 
 const BAD_COUNT: Fault = Fault::BadCall("wrong number of values");
 type Names = &'static [&'static str];
@@ -49,9 +44,8 @@ struct Reader<'a> { list: &'a [f64], at: usize, names: Names }
 
 impl Reader<'_> {
     fn num(&mut self) -> Result<usize, Fault> {
-        let v = *self.list.get(self.at).ok_or(BAD_COUNT)?;
         self.at += 1;
-        count_of(v)
+        count_of(*self.list.get(self.at - 1).ok_or(BAD_COUNT)?)
     }
     fn take(&mut self, len: usize) -> Result<&[f64], Fault> {
         let end = self.at.checked_add(len).filter(|e| *e <= self.list.len()).ok_or(BAD_COUNT)?;
@@ -60,7 +54,6 @@ impl Reader<'_> {
         Ok(part)
     }
     fn words(&mut self, len: usize) -> Result<Vec<u64>, Fault> { Ok(self.take(len)?.iter().map(|v| v.to_bits()).collect()) }
-    fn rest(&mut self) -> Result<Vec<u64>, Fault> { self.words(self.list.len() - self.at) }
     fn text(&mut self) -> Result<String, Fault> {
         let len = self.num()?;
         let bytes = self.take(len)?.iter().map(|v| count_of(*v).and_then(|b| u8::try_from(b).map_err(|_| BAD_COUNT)));
@@ -69,8 +62,7 @@ impl Reader<'_> {
     fn pauli(&mut self) -> Result<Pauli<Vec<u64>>, Fault> {
         let (n, phase) = (self.num()?, self.num()?);
         let phase = u32::try_from(phase).ok().filter(|p| *p < 4).ok_or(Fault::BadCall("phase above 3"))?;
-        let w = c::words(n);
-        let (x, z) = (self.words(w)?, self.words(w)?);
+        let (x, z) = (self.words(c::words(n))?, self.words(c::words(n))?);
         Pauli::new(n, Phase::from_exponent(phase), x, z).map_err(core(self.names))
     }
     fn tableau(&mut self) -> Result<Tableau<Vec<u64>>, Fault> {
@@ -105,13 +97,11 @@ fn put_tableau<S: AsRef<[u64]>>(out: &mut Vec<f64>, t: &Tableau<S>) {
 #[cfg(target_arch = "wasm32")]
 #[link(wasm_import_module = "env")]
 unsafe extern "C" { fn rm_pauli_host_call(slot: u32, x: f64) -> f64; }
-
 #[cfg(target_arch = "wasm32")]
 fn host(slot: u32, x: f64) -> f64 {
     // SAFETY: The host import takes two numbers and returns one; it keeps no pointer.
     unsafe { rm_pauli_host_call(slot, x) }
 }
-
 /// Without a host, native tests get a fixed word stream from the slot and the draw number.
 #[cfg(not(target_arch = "wasm32"))]
 fn host(slot: u32, x: f64) -> f64 {
@@ -120,7 +110,6 @@ fn host(slot: u32, x: f64) -> f64 {
     z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
     f64::from_bits(z ^ (z >> 31))
 }
-
 fn rng(slot: usize) -> impl FnMut() -> u64 {
     let (slot, mut draw) = (u32::try_from(slot).unwrap_or(u32::MAX), 0_u32);
     move || { draw = draw.wrapping_add(1); host(slot, f64::from(draw)).to_bits() }
@@ -171,7 +160,11 @@ fn run(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
             (GATES.iter().find(|g| g.0 == f).map_or(GATES[0].1, |g| g.1))(&mut t, q).map_err(m)?;
             put_tableau(out, &t);
         }
-        22 => { let n = r.num()?; let bits = r.rest()?; out.push(flag(c::is_symplectic(n, &bits).map_err(m)?)); }
+        22 => {
+            let n = r.num()?;
+            let bits = r.words(r.list.len() - r.at)?;
+            out.push(flag(c::is_symplectic(n, &bits).map_err(m)?));
+        }
         26 | 39 => {
             let (t, p) = (r.tableau()?, r.pauli()?);
             r.done()?;
@@ -234,18 +227,14 @@ pub fn call(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault
 }
 
 struct State { args: Vec<f64>, result: Vec<f64>, detail: RmPauliErrorDetail }
-
 const EMPTY: RmPauliErrorDetail = RmPauliErrorDetail {
     code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
 };
-
 std::thread_local! {
     static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: EMPTY }) };
 }
-
 fn with_state<T>(f: impl FnOnce(&mut State) -> T) -> Option<T> { STATE.with(|s| s.try_borrow_mut().ok().map(|mut s| f(&mut s))) }
 fn addr<T>(p: *const T) -> u32 { u32::try_from(p.addr()).unwrap_or(0) }
-
 fn bad_detail(why: &str) -> RmPauliErrorDetail {
     let mut d = EMPTY;
     d.code = RM_PAULI_WASM_BAD_CALL;
@@ -259,7 +248,6 @@ pub extern "C" fn rm_pauli_wasm_args(count: u32) -> u32 {
     let n = usize::try_from(count).unwrap_or(usize::MAX);
     with_state(|s| { s.args.clear(); if n > LIMIT { return 0; } s.args.resize(n, 0.0); addr(s.args.as_ptr()) }).unwrap_or(0)
 }
-
 /// Run function number `function` on the argument list; returns 0, the C code of a core error, or 100.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_pauli_wasm_call(function: u32) -> i32 {
@@ -274,35 +262,28 @@ pub extern "C" fn rm_pauli_wasm_call(function: u32) -> i32 {
     })
     .unwrap_or(RM_PAULI_WASM_BAD_CALL)
 }
-
 /// Address of the result list.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_pauli_wasm_result_ptr() -> u32 { with_state(|s| addr(s.result.as_ptr())).unwrap_or(0) }
-
 /// Number of values in the result list.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_pauli_wasm_result_len() -> u32 { with_state(|s| u32::try_from(s.result.len()).unwrap_or(0)).unwrap_or(0) }
-
 /// Address of the detail struct `rm_pauli_error_detail` of the last call.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_pauli_wasm_error_ptr() -> u32 { with_state(|s| addr(&raw const s.detail)).unwrap_or(0) }
-
 /// Number of function numbers.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_pauli_wasm_function_count() -> u32 { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) }
-
 /// Address of the NUL-terminated name of a function; 0 for an unknown number.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_pauli_wasm_function_name(function: u32) -> u32 {
     FUNCTION_NAMES.get(usize::try_from(function).unwrap_or(usize::MAX)).map_or(0, |name| addr(name.as_ptr()))
 }
-
 /// Address of the NUL-terminated name of a status; `bad_call` for 100.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_pauli_wasm_status_name(status: i32) -> u32 {
     if status == RM_PAULI_WASM_BAD_CALL { addr(c"bad_call".as_ptr()) } else { addr(ricemath_pauli_capi::rm_pauli_error_kind_name(status)) }
 }
-
 /// Address of the NUL-terminated version text.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_pauli_wasm_version() -> u32 { addr(ricemath_pauli_capi::rm_pauli_version()) }
@@ -330,32 +311,25 @@ mod tests {
     fn join(a: &[f64], b: &[f64]) -> Vec<f64> { [a, b].concat() }
 
     #[test]
-    fn sizes_and_pauli_calls_give_core_bits() {
-        let (a, b) = (pauli("+XYZ"), pauli("+ZZI"));
-        let (la, ab) = (plist(&a), join(&plist(&a), &plist(&b)));
+    fn pauli_and_tableau_calls_give_core_bits() {
+        let (a, b, t, u) = (pauli("+XYZ"), pauli("+ZZI"), tableau(1), tableau(2));
+        let (la, ab, lt) = (plist(&a), join(&plist(&a), &plist(&b)), tlist(&t));
         assert_eq!(run(0, &[70.0]).unwrap(), vec![2.0]);
         assert_eq!(run(1, &[3.0]).unwrap(), vec![float(c::tableau_bits_len(3).unwrap())]);
         assert_eq!(run(2, &[3.0]).unwrap(), vec![float(c::tableau_signs_len(3).unwrap())]);
-        assert_eq!(run(7, &la).unwrap(), vec![3.0]);
-        assert_eq!(run(8, &la).unwrap(), vec![0.0, 1.0, 2.0]);
+        assert_eq!((run(7, &la).unwrap(), run(8, &la).unwrap()), (vec![3.0], vec![0.0, 1.0, 2.0]));
         let mut o = pauli("+III");
         c::product(&a, &b, &mut o).unwrap();
         assert_eq!(run(9, &ab).unwrap(), plist(&o));
         assert_eq!(run(10, &ab).unwrap(), vec![f64::from(c::symplectic_inner_product(&a, &b).unwrap())]);
         assert_eq!(run(11, &ab).unwrap(), vec![flag(c::commutes(&a, &b).unwrap())]);
-    }
-
-    #[test]
-    fn tableau_calls_give_core_bits() {
-        let (t, u, p) = (tableau(1), tableau(2), pauli("+XZY"));
-        let (lt, lp) = (tlist(&t), plist(&p));
         let bits: Vec<f64> = t.bits().iter().map(|w| f64::from_bits(*w)).collect();
         assert_eq!(run(22, &join(&[3.0], &bits)).unwrap(), vec![1.0]);
-        let mut o = pauli("+III");
+        let p = pauli("+XZY");
         c::conjugate(&t, &p, &mut o).unwrap();
-        assert_eq!(run(26, &join(&lt, &lp)).unwrap(), plist(&o));
+        assert_eq!(run(26, &join(&lt, &plist(&p))).unwrap(), plist(&o));
         c::inverse::conjugate_inverse(&t, &p, &mut o, &mut [0; 2]).unwrap();
-        assert_eq!(run(39, &join(&lt, &lp)).unwrap(), plist(&o));
+        assert_eq!(run(39, &join(&lt, &plist(&p))).unwrap(), plist(&o));
         let mut m = tableau(3);
         c::compose(&t, &u, &mut m).unwrap();
         assert_eq!(run(27, &join(&lt, &tlist(&u))).unwrap(), tlist(&m));
@@ -390,17 +364,14 @@ mod tests {
     fn core_error_gives_its_code_and_detail() {
         let args = join(&tlist(&tableau(1)), &plist(&pauli("+XZ")));
         let Err(Fault::Core(f)) = run(26, &args) else { panic!("no core error") };
-        let d = f.detail();
-        let e = Error::SizeMismatch { name: "p", expected: 3, found: 2 };
+        let (d, e) = (f.detail(), Error::SizeMismatch { name: "p", expected: 3, found: 2 });
         assert_eq!(d.code, ricemath_pauli_capi::error_code(&e, &["t", "p", "out"]));
-        assert_eq!((d.set & 3, d.expected, d.found), (3, 3, 2));
-        assert_eq!(d.field[0], c_char::from_ne_bytes(*b"p"));
+        assert_eq!((d.set & 3, d.expected, d.found, d.field[0]), (3, 3, 2, c_char::from_ne_bytes(*b"p")));
     }
 
     #[test]
     fn wrong_count_or_number_gives_100_and_an_empty_result() {
-        let t = tlist(&tableau(1));
-        let big = vec![0.0; LIMIT + 1];
+        let (t, big) = (tlist(&tableau(1)), vec![0.0; LIMIT + 1]);
         let cases: [(u32, &[f64]); 7] = [(0, &[]), (0, &[1.0, 2.0]), (26, &t), (7, &[-1.0]), (99, &[]), (4, &[]), (0, &big)];
         for (function, args) in cases {
             let mut out = vec![1.0];
@@ -408,15 +379,8 @@ mod tests {
             assert_eq!(out.len(), 0);
         }
         assert_eq!(rm_pauli_wasm_call(7), RM_PAULI_WASM_BAD_CALL);
-    }
-
-    #[test]
-    fn function_names_follow_the_export_lines() {
         let source = include_str!("../../capi/src/lib.rs");
-        for name in &FUNCTION_NAMES[..42] {
-            let name = name.to_str().unwrap();
-            assert!(source.contains(&format!("rm_pauli_{name}")), "{name}");
-        }
+        assert!(FUNCTION_NAMES[..42].iter().all(|n| source.contains(&format!("rm_pauli_{}", n.to_str().unwrap()))));
         assert_eq!(rm_pauli_wasm_function_count(), 56);
     }
 }
