@@ -102,6 +102,13 @@ int32_t rm_pauli_write_tableau(const rm_pauli_tableau *t, char *buf, size_t buf_
 int32_t rm_pauli_error_kind(int32_t code);
 const char *rm_pauli_error_kind_name(int32_t code);
 const char *rm_pauli_version(void);
+int32_t rm_pauli_apply_sqrt_x(rm_pauli_tableau *t, size_t q, rm_pauli_error_detail *detail);
+int32_t rm_pauli_apply_sqrt_x_dag(rm_pauli_tableau *t, size_t q, rm_pauli_error_detail *detail);
+int32_t rm_pauli_apply_sqrt_y(rm_pauli_tableau *t, size_t q, rm_pauli_error_detail *detail);
+int32_t rm_pauli_apply_sqrt_y_dag(rm_pauli_tableau *t, size_t q, rm_pauli_error_detail *detail);
+int32_t rm_pauli_conjugate_inverse(const rm_pauli_tableau *t, const rm_pauli_string *p, rm_pauli_string *out, uint64_t *work, size_t work_len, rm_pauli_error_detail *detail);
+int32_t rm_pauli_random_pauli(rm_pauli_string *out, rm_pauli_rng rng, void *ctx, rm_pauli_error_detail *detail);
+int32_t rm_pauli_random_pauli_nonidentity(rm_pauli_string *out, rm_pauli_rng rng, void *ctx, rm_pauli_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

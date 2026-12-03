@@ -96,6 +96,7 @@ static void tableaux(void) {
     CHECK(rm_pauli_apply_h(NULL, 0, NULL) == 262);
     CHECK(rm_pauli_random_clifford(&random, NULL, NULL, NULL) == 518);
     CHECK(rm_pauli_parse_tableau("+X,+X", 5, &t, 4, 1, NULL) == 3);
+    more_calls(&t, &p, &po);
 }
 static void details(void) {
     uint64_t ax[1] = {0}; uint64_t az[1] = {0}; uint64_t bx[1] = {0}; uint64_t bz[1] = {0}; uint64_t ox[1] = {0}; uint64_t oz[1] = {0};
