@@ -273,19 +273,22 @@ func TestGatesAgree(t *testing.T) {
 	agree(t, "gates.tsv", "o", all, gateRow(pure), gateRow(viaC))
 	agree(t, "gates.tsv", "o", all, gateRow(pure), func(r row) (string, error) {
 		tab, g := parseTableau(r.get("tableau")), parseGate(r.get("gate"))
-		err := g.Check(tab.N())
-		if err == nil && g.Kind < pauli.GateCX {
+		var err error
+		if g.Kind < pauli.GateCX {
 			err = viaC.single[g.Kind](&tab, g.A)
-		} else if err == nil {
+		} else {
 			err = viaC.double[g.Kind-pauli.GateCX](&tab, g.A, g.B)
 		}
 		return tableauText(tab), err
 	})
-	agree(t, "gates.tsv", "o", all, gateRow(pure), func(r row) (string, error) {
-		tab := parseTableau(r.get("tableau"))
-		err := viaC.circuit(&tab, []pauli.Gate{parseGate(r.get("gate"))})
-		return tableauText(tab), err
-	})
+	circuitRow := func(m impl) func(row) (string, error) {
+		return func(r row) (string, error) {
+			tab := parseTableau(r.get("tableau"))
+			err := m.circuit(&tab, []pauli.Gate{parseGate(r.get("gate"))})
+			return tableauText(tab), err
+		}
+	}
+	agree(t, "gates.tsv", "o", all, circuitRow(pure), circuitRow(viaC))
 }
 
 func opsRow(m impl, name string) func(row) (string, error) {
