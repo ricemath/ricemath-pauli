@@ -27,19 +27,24 @@ func (e *elimination[T]) letter(row, q int) Letter {
 	return [...]Letter{LetterI, LetterX, LetterZ, LetterY}[pairBit(x, q)+2*pairBit(z, q)]
 }
 
-func (e *elimination[T]) stepA(j int) {
-	n := e.work.n
-	for k := j; k < n; k++ {
-		switch e.letter(j, k) {
-		case LetterZ:
-			e.push(NewH(k))
-		case LetterI, LetterX:
-		case LetterY:
+// local changes letters on row to one axis, in the stated elimination order.
+func (e *elimination[T]) local(row, start int, toX bool) {
+	for k := start; k < e.work.n; k++ {
+		letter := e.letter(row, k)
+		if letter == LetterY {
 			e.push(NewS(k))
 		}
+		if (toX && letter == LetterZ) || (!toX && (letter == LetterX || letter == LetterY)) {
+			e.push(NewH(k))
+		}
 	}
+}
+
+func (e *elimination[T]) step(j int) {
+	n := e.work.n
+	e.local(j, j, true)
 	p := j
-	for p < n && e.letter(j, p) != LetterX {
+	for e.letter(j, p) != LetterX {
 		p++
 	}
 	for k := p + 1; k < n; k++ {
@@ -50,27 +55,13 @@ func (e *elimination[T]) stepA(j int) {
 	if p != j {
 		e.push(NewSwap(j, p))
 	}
-}
-
-func (e *elimination[T]) stepB(j int) {
-	n := e.work.n
-	row := n + j
+	e.local(n+j, j+1, false)
 	for k := j + 1; k < n; k++ {
-		switch e.letter(row, k) {
-		case LetterX:
-			e.push(NewH(k))
-		case LetterI, LetterZ:
-		case LetterY:
-			e.push(NewS(k))
-			e.push(NewH(k))
-		}
-	}
-	for k := j + 1; k < n; k++ {
-		if e.letter(row, k) == LetterZ {
+		if e.letter(n+j, k) == LetterZ {
 			e.push(NewCX(k, j))
 		}
 	}
-	if e.letter(row, j) == LetterY {
+	if e.letter(n+j, j) == LetterY {
 		e.push(NewH(j))
 		e.push(NewS(j))
 		e.push(NewH(j))
@@ -80,14 +71,8 @@ func (e *elimination[T]) stepB(j int) {
 func (e *elimination[T]) finish() int {
 	n := e.work.n
 	for j := 0; j < n; j++ {
-		x, z := pairBit(e.work.signs, j), pairBit(e.work.signs, n+j)
-		switch {
-		case x == 1 && z == 1:
-			e.push(NewY(j))
-		case x == 1:
-			e.push(NewZ(j))
-		case z == 1:
-			e.push(NewX(j))
+		if sign := pairBit(e.work.signs, j) + 2*pairBit(e.work.signs, n+j); sign != 0 {
+			e.push(Gate{Kind: [...]GateKind{GateH, GateZ, GateX, GateY}[sign], A: j})
 		}
 	}
 	for i, j := 0, e.m-1; i <= j; i, j = i+1, j-1 {
@@ -116,8 +101,7 @@ func Synthesize[A, S ~[]uint64](t *Tableau[A], work *Tableau[S], gates []Gate) (
 	copy(work.signs, t.signs)
 	e := elimination[S]{work, gates, 0}
 	for j := 0; j < t.n; j++ {
-		e.stepA(j)
-		e.stepB(j)
+		e.step(j)
 	}
 	return e.finish(), nil
 }
