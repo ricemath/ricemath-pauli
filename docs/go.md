@@ -12,7 +12,7 @@
 | 6 | Conjugation, composition, inverse, random sampling | Done |
 | 7 | Circuits and synthesis; complete function coverage | Done |
 | 8 | This document and checked examples | Done |
-| 9 | cgo package | Planned |
+| 9 | cgo package | Done |
 
 ## Use
 
