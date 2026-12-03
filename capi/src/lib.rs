@@ -288,7 +288,7 @@ mod tests {
             let (_ax,_az,a)=string(left)?; let (_bx,_bz,b)=string(right)?;
             let (ox,oz,mut out)=string(left)?; let mut ex=vec![0;ricemath_pauli::words(a.n)]; let mut ez=ex.clone();
             let pa=pauli_in(&raw const a,"a")?; let pb=pauli_in(&raw const b,"b")?;
-            let mut expected=Pauli::identity(a.n,&mut ex[..],&mut ez[..])?;
+            let mut expected=Pauli::identity(a.n,ex.as_mut_slice(),ez.as_mut_slice())?;
             ricemath_pauli::product(&pa,&pb,&mut expected)?;
             assert_eq!(invoke!(rm_pauli_product(&raw const a,&raw const b,&raw mut out)),0);
             assert_eq!(ox.get(..ricemath_pauli::words(a.n)).ok_or("missing words")?,expected.x()); assert_eq!(oz.get(..ricemath_pauli::words(a.n)).ok_or("missing words")?,expected.z()); assert_eq!(out.phase,u32::from(expected.phase().exponent()));
