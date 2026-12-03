@@ -3,6 +3,7 @@
 ## Unreleased
 
 - C library `capi/` (static and shared library, generated header `capi/include/ricemath_pauli.h`, every function on caller storage, no_std, not published).
+- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/pauli.js` (all functions, fixture replay under Node, `docs/wasm.md`, not published).
 
 ## 0.1.0 (not yet published)
 
