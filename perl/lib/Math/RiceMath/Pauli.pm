@@ -54,14 +54,14 @@ apply_sqrt_zz|rm_pauli_apply_sqrt_zz|t a b|T size_t size_t|mutate
 apply_sqrt_zz_dag|rm_pauli_apply_sqrt_zz_dag|t a b|T size_t size_t|mutate
 apply_gate|rm_pauli_apply_gate|t gate|T G|mutate
 apply_circuit|rm_pauli_apply_circuit|t gates|T L|mutate
-invert_circuit|rm_pauli_invert_circuit|n gates out|size_t L L|gates
-cancel_inverse_pairs|rm_pauli_cancel_inverse_pairs|n gates|size_t L|count
+invert_circuit|rm_pauli_invert_circuit|n gates out|size_t L B|gates
+cancel_inverse_pairs|rm_pauli_cancel_inverse_pairs|n gates|size_t B|count
 propagate_pauli|rm_pauli_propagate_pauli|gates p|L P|mutate
 propagate_pauli_back|rm_pauli_propagate_pauli_back|gates p|L P|mutate
 synthesis_bound|rm_pauli_synthesis_bound|n|size_t|size_t
-synthesize|rm_pauli_synthesize|t work gates|T T L|count
+synthesize|rm_pauli_synthesize|t work gates|T T B|count
 pauli_to_z_bound|rm_pauli_pauli_to_z_bound|n|size_t|size_t
-pauli_to_z_circuit|rm_pauli_pauli_to_z_circuit|p gates|P L|target
+pauli_to_z_circuit|rm_pauli_pauli_to_z_circuit|p gates|P B|target
 API
 {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install public functions from the API table.

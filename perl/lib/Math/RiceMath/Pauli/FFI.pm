@@ -105,10 +105,10 @@ sub sync_records {
 }
 
 sub gate_buffer {
-    my ( $gates, $buffers ) = @_;
+    my ( $gates, $buffers, $write ) = @_;
     my $bytes = q{};
-    for my $g ( @{$gates} ) {
-        $g //= {};
+    for my $entry ( @{$gates} ) {
+        my $g = $entry // {};
         my $r = Math::RiceMath::Pauli::FFI::Gate->new(
             kind => $g->{kind} // 0,
             a    => $g->{a}    // 0,
@@ -116,14 +116,15 @@ sub gate_buffer {
         );
         $bytes .= ${$r};
     }
-    push @{$buffers}, [ $gates, $bytes ];
+    push @{$buffers}, [ $gates, $bytes, $write ];
     return FFI::Platypus::Buffer::scalar_to_pointer( $buffers->[-1][1] );
 }
 
 sub sync_gates {
     my ($buffers) = @_;
     for my $entry ( @{$buffers} ) {
-        my ( $gates, $bytes ) = @{$entry};
+        my ( $gates, $bytes, $write ) = @{$entry};
+        next if !$write;
         my $r    = Math::RiceMath::Pauli::FFI::Gate->new;
         my $size = length ${$r};
         for my $i ( 0 .. $#{$gates} ) {
@@ -173,17 +174,18 @@ sub text_args {
 }
 
 sub marshal_args {
-    my ( $types, $args, $parse, $buffers, $records, $gate_buffers, $failure ) = @_;
-    my ( @c, @ct );
+    my ( $types,   $args,    $parse,        $storage ) = @_;
+    my ( $buffers, $records, $gate_buffers, $failure ) = @{$storage};
+    my ( @c,       @ct );
     for my $type ( split /[ ]/x, $types ) {
         my $arg = shift @{$args};
         $arg = marshal_record( $arg, $type, $buffers, $records, $parse )
             if $type eq 'P' || $type eq 'T';
-        if ( $type eq 'G' || $type eq 'L' ) {
+        if ( $type eq 'G' || $type eq 'L' || $type eq 'B' ) {
             my $g = $type eq 'G' ? [$arg] : $arg;
-            push @c,  gate_buffer( $g, $gate_buffers );
+            push @c,  gate_buffer( $g, $gate_buffers, $type eq 'B' );
             push @ct, 'opaque';
-            if ( $type eq 'L' ) { push @c, scalar @{$g}; push @ct, 'size_t'; }
+            if ( $type ne 'G' ) { push @c, scalar @{$g}; push @ct, 'size_t'; }
             next;
         }
         if ( $type eq 'A' ) {
@@ -214,8 +216,11 @@ sub invoke {
     my ($return_hash) = grep { ref $_ eq 'HASH' && exists $_->{n} } reverse @args;
 
     my $out = text_args( $name, \@args );
-    my ( $c, $ct ) = marshal_args( $types, \@args, $result eq 'parse',
-        \@buffers, \@records, \@gate_buffers, $failure );
+    my ( $c, $ct ) = marshal_args(
+        $types, \@args,
+        $result eq 'parse',
+        [ \@buffers, \@records, \@gate_buffers, $failure ]
+    );
     my $size = $ffi->sizeof('size_t');
     if ( $result eq 'support' ) {
         $out = "\0" x ( $c->[0]->n * $size );
