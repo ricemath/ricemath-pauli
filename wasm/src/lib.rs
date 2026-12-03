@@ -405,7 +405,7 @@ mod tests {
         for (function, args) in cases {
             let mut out = vec![1.0];
             assert!(matches!(call(function, args, &mut out), Err(Fault::BadCall(_))), "function {function}");
-            assert!(out.is_empty());
+            assert_eq!(out.len(), 0);
         }
         assert_eq!(rm_pauli_wasm_call(7), RM_PAULI_WASM_BAD_CALL);
     }
