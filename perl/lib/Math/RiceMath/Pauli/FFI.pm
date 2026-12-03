@@ -109,7 +109,10 @@ sub gate_buffer {
     my $bytes = join q{}, map {
         my $g = $_ // {};
         my $r = Math::RiceMath::Pauli::FFI::Gate->new(
-            kind => $g->{kind} // 0, a => $g->{a} // 0, b => $g->{b} // 0 );
+            kind => $g->{kind} // 0,
+            a    => $g->{a}    // 0,
+            b    => $g->{b}    // 0
+        );
         ${$r};
     } @{$gates};
     push @{$buffers}, [ $gates, $bytes ];
@@ -118,12 +121,12 @@ sub gate_buffer {
 
 sub sync_gates {
     my ($buffers) = @_;
-    for my $entry (@{$buffers}) {
-        my ($gates, $bytes) = @{$entry};
-        my $r = Math::RiceMath::Pauli::FFI::Gate->new;
+    for my $entry ( @{$buffers} ) {
+        my ( $gates, $bytes ) = @{$entry};
+        my $r    = Math::RiceMath::Pauli::FFI::Gate->new;
         my $size = length ${$r};
-        for my $i (0 .. $#{$gates}) {
-            ${$r} = substr($bytes, $i * $size, $size);
+        for my $i ( 0 .. $#{$gates} ) {
+            ${$r} = substr( $bytes, $i * $size, $size );
             $gates->[$i] = { kind => $r->kind, a => $r->a, b => $r->b };
         }
     }
@@ -131,32 +134,38 @@ sub sync_gates {
 }
 
 sub text_args {
-    my ($name, $args) = @_;
+    my ( $name, $args ) = @_;
     if ( $name =~ /\Aparse_pauli/x ) {
-        my ($s, @rest) = @{$args};
+        my ( $s, @rest ) = @{$args};
         my $n = $name eq 'parse_pauli_sparse' ? shift @rest : 0;
-        my ($x, $z) = @rest;
-        if (@{$x} != @{$z}) {
+        my ( $x, $z ) = @rest;
+        if ( @{$x} != @{$z} ) {
             my $d = Math::RiceMath::Pauli::FFI::Detail->new(
-                code => 2, set => 3, expected => scalar @{$x}, found => scalar @{$z}, field => 'z');
-            Math::RiceMath::Pauli::Error->from_detail($d, 'size_mismatch');
+                code     => 2,
+                set      => 3,
+                expected => scalar @{$x},
+                found    => scalar @{$z},
+                field    => 'z'
+            );
+            Math::RiceMath::Pauli::Error->from_detail( $d, 'size_mismatch' );
         }
         my $p = { n => $n, x => $x, z => $z, phase => 0 };
-        @{$args} = ($s, length($s), ($name eq 'parse_pauli_sparse' ? ($n) : ()), $p, scalar @{$x});
+        @{$args}
+            = ( $s, length($s), ( $name eq 'parse_pauli_sparse' ? ($n) : () ), $p, scalar @{$x} );
         return $p;
     }
-    if ($name eq 'parse_tableau') {
-        my ($s, $bits, $signs) = @{$args};
+    if ( $name eq 'parse_tableau' ) {
+        my ( $s, $bits, $signs ) = @{$args};
         my $t = { n => 0, bits => $bits, signs => $signs };
-        @{$args} = ($s, length($s), $t, scalar @{$bits}, scalar @{$signs});
+        @{$args} = ( $s, length($s), $t, scalar @{$bits}, scalar @{$signs} );
         return $t;
     }
-    if ($name =~ /\Awrite_/x) {
-        my $n = $args->[0]{n};
-        my $capacity = $name eq 'write_tableau' ? 2 * $n * ($n + 2) : $n + 3;
-        $capacity = $n * (length($n) + 2) + 4 if $name eq 'write_pauli_sparse';
+    if ( $name =~ /\Awrite_/x ) {
+        my $n        = $args->[0]{n};
+        my $capacity = $name eq 'write_tableau' ? 2 * $n * ( $n + 2 ) : $n + 3;
+        $capacity = $n * ( length($n) + 2 ) + 4 if $name eq 'write_pauli_sparse';
         my $bytes = "\0" x $capacity;
-        @{$args} = ($args->[0], FFI::Platypus::Buffer::scalar_to_pointer($bytes), $capacity);
+        @{$args} = ( $args->[0], FFI::Platypus::Buffer::scalar_to_pointer($bytes), $capacity );
         return \$bytes;
     }
     return;
@@ -169,20 +178,20 @@ sub invoke {
     my ( @c, @ct, @buffers, @records, @gate_buffers );
     my $failure = {};
     my ( $value, $count, $target ) = ( 0, 0, 0 );
-    my $gate_out = $args[-1];
-    my $writer = $args[1];
+    my $gate_out      = $args[-1];
+    my $writer        = $args[1];
     my ($return_hash) = grep { ref $_ eq 'HASH' && exists $_->{n} } reverse @args;
 
-    my $out = text_args($name, \@args);
+    my $out = text_args( $name, \@args );
     for my $type ( split /[ ]/x, $types ) {
         my $arg = shift @args;
         $arg = marshal_record( $arg, $type, \@buffers, \@records, $result eq 'parse' )
             if $type eq 'P' || $type eq 'T';
-        if ($type eq 'G' || $type eq 'L') {
+        if ( $type eq 'G' || $type eq 'L' ) {
             my $g = $type eq 'G' ? [$arg] : $arg;
-            push @c, gate_buffer($g, \@gate_buffers);
+            push @c,  gate_buffer( $g, \@gate_buffers );
             push @ct, 'opaque';
-            if ($type eq 'L') { push @c, scalar @{$g}; push @ct, 'size_t'; }
+            if ( $type eq 'L' ) { push @c, scalar @{$g}; push @ct, 'size_t'; }
             next;
         }
         if ( $type eq 'A' ) {
@@ -205,11 +214,11 @@ sub invoke {
         push @ct, 'opaque',                                       'size_t', 'size_t*';
     }
     elsif ( $result =~ /\A(?:size_t|uint8|sint32)\z/x ) { push @c, \$value; push @ct, "$result*"; }
-    if ($result eq 'count' || $result eq 'target') {
-        push @c, \$count;
+    if    ( $result eq 'count' || $result eq 'target' ) {
+        push @c,  \$count;
         push @ct, 'size_t*';
     }
-    if ($result eq 'target') { push @c, \$target; push @ct, 'size_t*'; }
+    if ( $result eq 'target' ) { push @c, \$target; push @ct, 'size_t*'; }
     my $d      = Math::RiceMath::Pauli::FFI::Detail->new;
     my $fn     = $functions{$name} //= $ffi->function( $c_name, [ @ct, 'D' ], 'sint32' );
     my $status = $fn->call( @c, $d );
@@ -224,10 +233,10 @@ sub invoke {
     return $out if $result eq 'parse';
     $value = substr( ${$out}, 0, $value ) if $name =~ /\Awrite_/x;
     ${$writer} = $value if $name =~ /\Awrite_/x && defined $writer;
-    return $count if $result eq 'count';
-    return [$count, $target] if $result eq 'target';
-    return $gate_out if $result eq 'gates';
-    return $return_hash if $result eq 'mutate';
+    return $count              if $result eq 'count';
+    return [ $count, $target ] if $result eq 'target';
+    return $gate_out           if $result eq 'gates';
+    return $return_hash        if $result eq 'mutate';
     return $value;
 }
 1;

@@ -22,15 +22,65 @@ for my $case ( @{ decode_json($cases) } ) {
     my $written;
     push @{$args}, \$written if $name =~ /\Awrite_pauli/x;
     is( $fn->( @{$args} ), $want, "$name Rust result" );
-    is( $written, $want, "$name writer storage" ) if $name =~ /\Awrite_pauli/x;
+    is( $written,          $want, "$name writer storage" ) if $name =~ /\Awrite_pauli/x;
     is( [ @{ $args->[$slot] }[ 0 .. $#{$prefix} ] ], $prefix, "$name gate bits" )
         if defined $slot;
-    is( $args->[1], { n => 2, bits => [1,0,2,0,0,1,0,2], signs => [0] }, 'identity scratch' )
-        if $name eq 'synthesize';
+    is( $args->[1],
+        { n => 2, bits => [ 1, 0, 2, 0, 0, 1, 0, 2 ], signs => [0] },
+        'identity scratch'
+    ) if $name eq 'synthesize';
     $seen{$name}++;
 }
-for my $name (keys %seen) { is( $seen{$name}, 2, "two inputs for $name" ); }
+for my $name ( keys %seen ) { is( $seen{$name}, 2, "two inputs for $name" ); }
 is( scalar keys %seen, 28, 'all part 3 functions covered' );
+
+# Given invalid input in each module, when called, then the complete C detail survives.
+my $t      = { n => 2, bits => [ 1, 0, 2, 0, 0, 1, 0, 2 ], signs => [0] };
+my @errors = (
+    [   'parse_pauli',
+        [ '?', [0], [0] ],
+        'Parse',
+        [   4,     4,     'parse', '', 'a Pauli string starts with a sign or a letter I, X, Y or Z',
+            undef, undef, undef,   0
+        ]
+    ],
+    [   'apply_cx',
+        [ $t, 0, 0 ],
+        'InvalidInput',
+        [   1,     1,     'invalid_input', 'gate', 'the two qubits of a two-qubit gate must differ',
+            undef, undef, undef,           undef
+        ]
+    ],
+    [   'apply_gate', [ $t, { kind => 9 } ],
+        'InvalidInput',
+        [ 513, 1, 'invalid_input', 'gate', 'unknown gate kind', 1, undef, undef, undef ]
+    ],
+    [   'synthesize', [ $t, { %{$t}, bits => [ @{ $t->{bits} } ], signs => [0] }, [] ],
+        'BufferTooSmall', [ 5, 5, 'buffer_too_small', '', '', undef, 17, 0, undef ]
+    ],
+);
+for my $case (@errors) {
+    my ( $name, $args, $class, $want ) = @{$case};
+    my $e = dies( sub { Math::RiceMath::Pauli->can($name)->( @{$args} ) } );
+    isa_ok( $e, [ 'Math::RiceMath::Pauli::Error::' . $class ] );
+    is( [ map { $e->$_ } qw(status kind kind_name field reason position expected found index) ],
+        $want, "$name C detail" );
+    is( [ $e->expected_value, $e->found_value ], [ undef, undef ], 'unset numeric fields' );
+}
+
+# Given empty circuits and caller-owned buffers, when used, then identities and capacities hold.
+is( Math::RiceMath::Pauli::apply_circuit( $t, [] ),       $t, 'empty circuit' );
+is( Math::RiceMath::Pauli::invert_circuit( 2, [], [] ),   [], 'empty inverse' );
+is( Math::RiceMath::Pauli::cancel_inverse_pairs( 2, [] ), 0,  'empty cancellation' );
+my $p = { n => 65, x => [ 0, 1 ], z => [ 0, 1 ], phase => 2 };
+my $g = [ (undef) x Math::RiceMath::Pauli::pauli_to_z_bound(65) ];
+my ( $count, $target ) = @{ Math::RiceMath::Pauli::pauli_to_z_circuit( $p, $g ) };
+is( $target, 64, 'target across word boundary' );
+Math::RiceMath::Pauli::propagate_pauli( [ @{$g}[ 0 .. $count - 1 ] ], $p );
+is( $p, { n => 65, x => [ 0, 0 ], z => [ 0, 1 ], phase => 0 }, 'positive Z across word boundary' );
+my $e = dies( sub { Math::RiceMath::Pauli::parse_pauli( '+X', [0], [] ) } );
+isa_ok( $e, ['Math::RiceMath::Pauli::Error::SizeMismatch'] );
+is( [ $e->field, $e->expected, $e->found ], [ 'z', 1, 0 ], 'unequal parse buffers rejected' );
 
 # Given POD, when exports are examined, then every name has a signature.
 open my $pod, '<', 'perl/lib/Math/RiceMath/Pauli.pm';
