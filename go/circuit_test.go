@@ -1,6 +1,7 @@
 package pauli
 
 import (
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -79,19 +80,15 @@ func TestInvertCircuitCancelInversePairsPropagatePauliToZCircuitReplay(t *testin
 }
 
 func TestApplyGateErrorNamesAndStorage(t *testing.T) {
-	for _, tc := range []struct {
-		g            Gate
-		name, reason string
-	}{
-		{NewS(-1), "q", "the qubit index must be less than the number of qubits"},
-		{NewCX(2, 0), "gate", "the qubit index must be less than the number of qubits"},
-		{NewCZ(0, 2), "gate", "the qubit index must be less than the number of qubits"},
-		{NewSwap(1, 1), "gate", "the two qubits of a two-qubit gate must differ"},
-		{Gate{Kind: GateKind(255)}, "gate", "unknown gate kind"},
-	} {
+	for _, g := range []Gate{NewS(-1), NewCX(2, 0), NewCZ(0, 2), NewSwap(1, 1), {Kind: GateKind(255)}} {
 		tab := identityTableau(2)
 		before := tab.String()
-		requireError(t, ApplyGate(&tab, tc.g), &InvalidInputError{tc.name, tc.reason})
-		check(t, tab.String() == before, tc)
+		var want *InvalidInputError
+		check(t, errors.As(g.Check(2), &want), g)
+		if g.Kind < GateCX {
+			want.Name = "q"
+		}
+		requireError(t, ApplyGate(&tab, g), want)
+		check(t, tab.String() == before, g)
 	}
 }

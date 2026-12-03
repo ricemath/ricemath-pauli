@@ -27,22 +27,25 @@ func (e *elimination[T]) letter(row, q int) Letter {
 	return [...]Letter{LetterI, LetterX, LetterZ, LetterY}[pairBit(x, q)+2*pairBit(z, q)]
 }
 
-// local changes letters on row to one axis, in the stated elimination order.
-func (e *elimination[T]) local(row, start int, toX bool) {
+// Basis sequences indexed by I, X, Y, Z, for elimination to X, to Z,
+// and positive Pauli reduction to Z, respectively.
+var basis = [3][4][]GateKind{
+	{nil, nil, {GateS}, {GateH}},
+	{nil, {GateH}, {GateS, GateH}, nil},
+	{nil, {GateH}, {GateSDag, GateH}, nil},
+}
+
+func (e *elimination[T]) local(row, start, axis int) {
 	for k := start; k < e.work.n; k++ {
-		letter := e.letter(row, k)
-		if letter == LetterY {
-			e.push(NewS(k))
-		}
-		if (toX && letter == LetterZ) || (!toX && (letter == LetterX || letter == LetterY)) {
-			e.push(NewH(k))
+		for _, kind := range basis[axis][e.letter(row, k)] {
+			e.push(Gate{Kind: kind, A: k})
 		}
 	}
 }
 
 func (e *elimination[T]) step(j int) {
 	n := e.work.n
-	e.local(j, j, true)
+	e.local(j, j, 0)
 	p := j
 	for e.letter(j, p) != LetterX {
 		p++
@@ -55,7 +58,7 @@ func (e *elimination[T]) step(j int) {
 	if p != j {
 		e.push(NewSwap(j, p))
 	}
-	e.local(n+j, j+1, false)
+	e.local(n+j, j+1, 1)
 	for k := j + 1; k < n; k++ {
 		if e.letter(n+j, k) == LetterZ {
 			e.push(NewCX(k, j))
@@ -90,10 +93,8 @@ func Synthesize[A, S ~[]uint64](t *Tableau[A], work *Tableau[S], gates []Gate) (
 	if err := checkSize("work", t.n, work.n); err != nil {
 		return 0, err
 	}
-	needed, err := SynthesisBound(t.n)
-	if err != nil {
-		return 0, err
-	}
+	// Tableau construction has already validated n.
+	needed, _ := SynthesisBound(t.n)
 	if len(gates) < needed {
 		return 0, &BufferTooSmallError{needed, len(gates)}
 	}
@@ -135,14 +136,8 @@ func ToZCircuit[T ~[]uint64](p *Pauli[T], gates []Gate) (int, int, error) {
 	support = NewSupport(p)
 	for q, ok := support.Next(); ok; q, ok = support.Next() {
 		letter, _ := p.Letter(q)
-		switch letter {
-		case LetterI, LetterZ:
-		case LetterY:
-			gates[m] = NewSDag(q)
-			gates[m+1] = NewH(q)
-			m += 2
-		case LetterX:
-			gates[m] = NewH(q)
+		for _, kind := range basis[2][letter] {
+			gates[m] = Gate{Kind: kind, A: q}
 			m++
 		}
 	}
