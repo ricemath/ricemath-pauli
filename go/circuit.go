@@ -19,13 +19,12 @@ func runCircuit(n int, gates []Gate, back bool, apply func(Gate)) error {
 			return err
 		}
 	}
-	for i, g := range gates {
+	for i := 0; apply != nil && i < len(gates); i++ {
+		g := gates[i]
 		if back {
 			g = gates[len(gates)-1-i].Inverse()
 		}
-		if apply != nil {
-			apply(g)
-		}
+		apply(g)
 	}
 	return nil
 }

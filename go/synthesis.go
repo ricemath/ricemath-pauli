@@ -61,9 +61,8 @@ func (e *elimination[T]) step(j int) {
 }
 
 func (e *elimination[T]) finish() int {
-	n := e.work.n
-	for j := 0; j < n; j++ {
-		if sign := pairBit(e.work.signs, j) + 2*pairBit(e.work.signs, n+j); sign != 0 {
+	for j := 0; j < e.work.n; j++ {
+		if sign := pairBit(e.work.signs, j) + 2*pairBit(e.work.signs, e.work.n+j); sign != 0 {
 			e.push(Gate{Kind: [...]GateKind{GateH, GateZ, GateX, GateY}[sign], A: j})
 		}
 	}
@@ -73,8 +72,7 @@ func (e *elimination[T]) finish() int {
 	return len(e.gates)
 }
 
-// Synthesize writes m gates building t and leaves identity in work; SizeMismatchError named work (qubits) precedes BufferTooSmallError requiring SynthesisBound(n) gates.
-// Caller work and gates must not overlap t, as with the Rust mutable borrow.
+// Synthesize writes m gates building t and leaves identity in work; SizeMismatchError named work (qubits) precedes BufferTooSmallError requiring SynthesisBound(n) gates. Caller storage must not overlap t; errors preserve storage.
 func Synthesize[A, S ~[]uint64](t *Tableau[A], work *Tableau[S], gates []Gate) (int, error) {
 	if err := checkSize("work", t.n, work.n); err != nil {
 		return 0, err
