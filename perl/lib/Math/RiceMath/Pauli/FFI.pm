@@ -106,15 +106,16 @@ sub sync_records {
 
 sub gate_buffer {
     my ( $gates, $buffers ) = @_;
-    my $bytes = join q{}, map {
-        my $g = $_ // {};
+    my $bytes = q{};
+    for my $g ( @{$gates} ) {
+        $g //= {};
         my $r = Math::RiceMath::Pauli::FFI::Gate->new(
             kind => $g->{kind} // 0,
             a    => $g->{a}    // 0,
             b    => $g->{b}    // 0
         );
-        ${$r};
-    } @{$gates};
+        $bytes .= ${$r};
+    }
     push @{$buffers}, [ $gates, $bytes ];
     return FFI::Platypus::Buffer::scalar_to_pointer( $buffers->[-1][1] );
 }
@@ -171,32 +172,23 @@ sub text_args {
     return;
 }
 
-sub invoke {
-    my ( $row, @args ) = @_;
-    initialize();
-    my ( $name, $c_name, $names, $types, $result ) = @{$row};
-    my ( @c, @ct, @buffers, @records, @gate_buffers );
-    my $failure = {};
-    my ( $value, $count, $target ) = ( 0, 0, 0 );
-    my $gate_out      = $args[-1];
-    my $writer        = $args[1];
-    my ($return_hash) = grep { ref $_ eq 'HASH' && exists $_->{n} } reverse @args;
-
-    my $out = text_args( $name, \@args );
+sub marshal_args {
+    my ( $types, $args, $parse, $buffers, $records, $gate_buffers, $failure ) = @_;
+    my ( @c, @ct );
     for my $type ( split /[ ]/x, $types ) {
-        my $arg = shift @args;
-        $arg = marshal_record( $arg, $type, \@buffers, \@records, $result eq 'parse' )
+        my $arg = shift @{$args};
+        $arg = marshal_record( $arg, $type, $buffers, $records, $parse )
             if $type eq 'P' || $type eq 'T';
         if ( $type eq 'G' || $type eq 'L' ) {
             my $g = $type eq 'G' ? [$arg] : $arg;
-            push @c,  gate_buffer( $g, \@gate_buffers );
+            push @c,  gate_buffer( $g, $gate_buffers );
             push @ct, 'opaque';
             if ( $type eq 'L' ) { push @c, scalar @{$g}; push @ct, 'size_t'; }
             next;
         }
         if ( $type eq 'A' ) {
-            push @c,  buffer( $arg, 'Q*', \@buffers ), scalar @{$arg};
-            push @ct, 'opaque',                        'size_t';
+            push @c,  buffer( $arg, 'Q*', $buffers ), scalar @{$arg};
+            push @ct, 'opaque',                       'size_t';
             next;
         }
         if ( $type eq 'R' ) {
@@ -207,21 +199,41 @@ sub invoke {
         push @c,  $arg;
         push @ct, $type;
     }
+    return ( \@c, \@ct );
+}
+
+sub invoke {
+    my ( $row, @args ) = @_;
+    initialize();
+    my ( $name, $c_name, $names, $types, $result ) = @{$row};
+    my ( @buffers, @records, @gate_buffers );
+    my $failure = {};
+    my ( $value, $count, $target ) = ( 0, 0, 0 );
+    my $gate_out      = $args[-1];
+    my $writer        = $args[1];
+    my ($return_hash) = grep { ref $_ eq 'HASH' && exists $_->{n} } reverse @args;
+
+    my $out = text_args( $name, \@args );
+    my ( $c, $ct ) = marshal_args( $types, \@args, $result eq 'parse',
+        \@buffers, \@records, \@gate_buffers, $failure );
     my $size = $ffi->sizeof('size_t');
     if ( $result eq 'support' ) {
-        $out = "\0" x ( $c[0]->n * $size );
-        push @c,  FFI::Platypus::Buffer::scalar_to_pointer($out), $c[0]->n, \$count;
-        push @ct, 'opaque',                                       'size_t', 'size_t*';
+        $out = "\0" x ( $c->[0]->n * $size );
+        push @{$c},  FFI::Platypus::Buffer::scalar_to_pointer($out), $c->[0]->n, \$count;
+        push @{$ct}, 'opaque',                                       'size_t',   'size_t*';
     }
-    elsif ( $result =~ /\A(?:size_t|uint8|sint32)\z/x ) { push @c, \$value; push @ct, "$result*"; }
-    if    ( $result eq 'count' || $result eq 'target' ) {
-        push @c,  \$count;
-        push @ct, 'size_t*';
+    elsif ( $result =~ /\A(?:size_t|uint8|sint32)\z/x ) {
+        push @{$c},  \$value;
+        push @{$ct}, "$result*";
     }
-    if ( $result eq 'target' ) { push @c, \$target; push @ct, 'size_t*'; }
+    if ( $result eq 'count' || $result eq 'target' ) {
+        push @{$c},  \$count;
+        push @{$ct}, 'size_t*';
+    }
+    if ( $result eq 'target' ) { push @{$c}, \$target; push @{$ct}, 'size_t*'; }
     my $d      = Math::RiceMath::Pauli::FFI::Detail->new;
-    my $fn     = $functions{$name} //= $ffi->function( $c_name, [ @ct, 'D' ], 'sint32' );
-    my $status = $fn->call( @c, $d );
+    my $fn     = $functions{$name} //= $ffi->function( $c_name, [ @{$ct}, 'D' ], 'sint32' );
+    my $status = $fn->call( @{$c}, $d );
     @{ $_->[0] } = unpack( $_->[2], $_->[1] ) for @buffers;
     sync_records( \@records );
     sync_gates( \@gate_buffers );
