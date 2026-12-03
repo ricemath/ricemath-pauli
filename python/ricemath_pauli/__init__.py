@@ -14,7 +14,7 @@ from ._errors import (
     SizeMismatchError,
     UnknownError,
 )
-from ._functions import PUBLIC, Gate, Letter, PauliString, Tableau, version
+from ._functions import PART2, PUBLIC, Gate, Letter, PauliString, Tableau, version
 from ._native import LibraryNotFoundError
 
 globals().update(PUBLIC)
@@ -64,3 +64,5 @@ __all__ = [
     "words",
     "write_tableau",
 ]
+
+__all__ += list(PART2)
