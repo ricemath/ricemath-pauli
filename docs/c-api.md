@@ -63,6 +63,9 @@ error. Output storage must not overlap input storage; if it does, the code is 1 
 | synthesis | `rm_pauli_synthesize(t, work, gates, gates_len, count)` |
 | text | `rm_pauli_parse_pauli(s, s_len, out, words_len)`, `rm_pauli_write_pauli(p, buf, buf_len, len)`, `rm_pauli_parse_tableau(s, s_len, out, bits_len, signs_len)`, `rm_pauli_write_tableau(t, buf, buf_len, len)` |
 | errors | `rm_pauli_error_kind(code)`, `rm_pauli_error_kind_name(code)`, `rm_pauli_version()` |
+| single (more) | `rm_pauli_apply_sqrt_x`, `_sqrt_x_dag`, `_sqrt_y`, `_sqrt_y_dag` `(t, q)` |
+| inverse (more) | `rm_pauli_conjugate_inverse(t, p, out, work, work_len)`; `work` holds at least `2 * words(n)` words |
+| random (more) | `rm_pauli_random_pauli(out, rng, ctx)`, `rm_pauli_random_pauli_nonidentity(out, rng, ctx)` |
 
 ## Text and buffers
 
