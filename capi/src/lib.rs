@@ -663,6 +663,52 @@ pub extern "C" fn rm_pauli_version() -> *const c_char { const VERSION: &CStr =
     match CStr::from_bytes_with_nul(concat!(env!("CARGO_PKG_VERSION"), "\0").as_bytes()) { Ok(v) => v, Err(_) => c"", };
     VERSION.as_ptr() }
 #[rustfmt::skip]
+gate1!("Apply sqrt(X) to qubit q.", rm_pauli_apply_sqrt_x, ricemath_pauli::single::apply_sqrt_x, q);
+#[rustfmt::skip]
+gate1!("Apply sqrt(X) dagger to qubit q.", rm_pauli_apply_sqrt_x_dag, ricemath_pauli::single::apply_sqrt_x_dag, q);
+#[rustfmt::skip]
+gate1!("Apply sqrt(Y) to qubit q.", rm_pauli_apply_sqrt_y, ricemath_pauli::single::apply_sqrt_y, q);
+#[rustfmt::skip]
+gate1!("Apply sqrt(Y) dagger to qubit q.", rm_pauli_apply_sqrt_y_dag, ricemath_pauli::single::apply_sqrt_y_dag, q);
+/// Pull a Pauli string back through the tableau; core function `conjugate_inverse`. `work` needs `2 * words(n)` words.
+/// # Safety
+/// `t` and `p` must satisfy the crate storage contract; `out` must be a writable string with exclusive words; `work`
+/// must point to `work_len` exclusive writable words. `detail` is null, or aligned and valid for a write of one
+/// struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_conjugate_inverse(t: *const RmPauliTableau, p: *const RmPauliString, out: *mut RmPauliString,
+    work: *mut u64, work_len: usize, detail: *mut RmPauliErrorDetail, ) -> i32 {
+    let inputs = &["t", "p", "out", "work", "work_len"];
+    finish(if work.is_null() { Err(null("work", "work", inputs)) } else { call(inputs, || {
+    let (td, pd, od) = (tdesc(t, "t")?, descriptor(p, "p")?, descriptor(out, "out")?); clear_of(pr(od), &[tr(td), pr(pd)], "out")?;
+    let (tab, pin) = (tableau_in(t, "t")?, pauli_in(p, "p")?); let mut o = pauli_out(out, "out")?;
+    // SAFETY: The C contract supplies work_len live exclusive writable words.
+    let scratch = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
+    ricemath_pauli::inverse::conjugate_inverse(&tab, &pin, &mut o, scratch)?; let v = o.phase(); phase(out, v); Ok(()) }) }, detail) }
+/// Fill a Pauli string with a random one; core function `random_pauli`. `ctx` is passed to `rng` and may be null.
+/// # Safety
+/// `out` must be a writable string with exclusive words; `rng` must be null or a C function that does not unwind. `detail`
+/// is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_random_pauli(out: *mut RmPauliString, rng: RmPauliRng, ctx: *mut c_void,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { let inputs = &["out", "rng", "ctx"];
+    finish(match rng { None => Err(null("rng", "rng", inputs)), Some(f) => call(inputs, || { let mut o = pauli_out(out, "out")?;
+    // SAFETY: The C contract says rng is a live C function that accepts ctx and does not unwind.
+    ricemath_pauli::random::random_pauli(&mut o, &mut || unsafe { f(ctx) })?; let v = o.phase(); phase(out, v); Ok(()) }), }, detail) }
+/// Fill a Pauli string with a random nonidentity one; core function `random_pauli_nonidentity`. `ctx` is passed to `rng`.
+/// # Safety
+/// `out` must be a writable string with exclusive words; `rng` must be null or a C function that does not unwind. `detail`
+/// is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_random_pauli_nonidentity(out: *mut RmPauliString, rng: RmPauliRng, ctx: *mut c_void,
+    detail: *mut RmPauliErrorDetail, ) -> i32 { let inputs = &["out", "rng", "ctx"];
+    finish(match rng { None => Err(null("rng", "rng", inputs)), Some(f) => call(inputs, || { let mut o = pauli_out(out, "out")?;
+    // SAFETY: The C contract says rng is a live C function that accepts ctx and does not unwind.
+    ricemath_pauli::random::random_pauli_nonidentity(&mut o, &mut || unsafe { f(ctx) })?; let v = o.phase(); phase(out, v); Ok(()) }), }, detail) }
+#[rustfmt::skip]
 #[cfg(all(test, feature = "std"))]
 mod tests {
     use super::*;

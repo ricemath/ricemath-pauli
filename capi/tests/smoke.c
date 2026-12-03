@@ -66,6 +66,21 @@ static void strings(void) {
     CHECK(rm_pauli_identity(&out, NULL) == 0); pauli_text(&out, "+I");
     CHECK(rm_pauli_set_letter(&out, 0, RM_PAULI_LETTER_X, NULL) == 0); pauli_text(&out, "+X");
 }
+static void more_calls(rm_pauli_tableau *t, const rm_pauli_string *p, rm_pauli_string *po) {
+    uint64_t work[2] = {0}; uint64_t seed = 7; size_t weight = 99;
+    CHECK(rm_pauli_tableau_identity(t, NULL) == 0);
+    CHECK(rm_pauli_apply_sqrt_x(t, 0, NULL) == 0 && rm_pauli_apply_sqrt_x_dag(t, 0, NULL) == 0);
+    CHECK(rm_pauli_apply_sqrt_y(t, 0, NULL) == 0 && rm_pauli_apply_sqrt_y_dag(t, 0, NULL) == 0);
+    tableau_text(t, "+X,+Z");
+    CHECK(rm_pauli_apply_sqrt_x(t, 1, NULL) == 513 && rm_pauli_apply_sqrt_y_dag(t, 1, NULL) == 513);
+    CHECK(rm_pauli_conjugate_inverse(t, p, po, work, 2, NULL) == 0); pauli_text(po, "+X");
+    CHECK(rm_pauli_conjugate_inverse(t, p, po, work, 1, NULL) == 5);
+    CHECK(rm_pauli_random_pauli(po, random_word, &seed, NULL) == 0);
+    CHECK(rm_pauli_random_pauli(po, NULL, NULL, NULL) == 518);
+    CHECK(rm_pauli_random_pauli_nonidentity(po, random_word, &seed, NULL) == 0);
+    CHECK(rm_pauli_weight(po, &weight, NULL) == 0 && weight == 1);
+    CHECK(rm_pauli_random_pauli_nonidentity(po, NULL, NULL, NULL) == 518);
+}
 static void tableaux(void) {
     uint64_t bits[4] = {0}; uint64_t signs[1] = {0}; uint64_t ob[4] = {0}; uint64_t os[1] = {0}; uint64_t wb[4] = {0}; uint64_t ws[1] = {0};
     uint64_t px[1] = {1}; uint64_t pz[1] = {0}; uint64_t ox[1] = {0}; uint64_t oz[1] = {0}; uint64_t rb[8] = {0}; uint64_t rs[1] = {0}; uint64_t seed = 1;
@@ -96,6 +111,7 @@ static void tableaux(void) {
     CHECK(rm_pauli_apply_h(NULL, 0, NULL) == 262);
     CHECK(rm_pauli_random_clifford(&random, NULL, NULL, NULL) == 518);
     CHECK(rm_pauli_parse_tableau("+X,+X", 5, &t, 4, 1, NULL) == 3);
+    more_calls(&t, &p, &po);
 }
 static void details(void) {
     uint64_t ax[1] = {0}; uint64_t az[1] = {0}; uint64_t bx[1] = {0}; uint64_t bz[1] = {0}; uint64_t ox[1] = {0}; uint64_t oz[1] = {0};
