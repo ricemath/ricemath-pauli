@@ -150,6 +150,12 @@ static void more(void) {
     CHECK(rm_pauli_apply_x(&t, 0, NULL) == 0 && rm_pauli_apply_y(&t, 0, NULL) == 0 && rm_pauli_apply_z(&t, 0, NULL) == 0);
     CHECK(rm_pauli_apply_cz(&t, 0, 1, NULL) == 0 && rm_pauli_apply_swap(&t, 0, 1, NULL) == 0);
     CHECK(rm_pauli_apply_gate(&t, &cx, NULL) == 0);
+    CHECK(rm_pauli_apply_cy(&t, 0, 1, NULL) == 0 && rm_pauli_apply_iswap(&t, 0, 1, NULL) == 0 && rm_pauli_apply_iswap_dag(&t, 0, 1, NULL) == 0);
+    CHECK(rm_pauli_apply_sqrt_xx(&t, 0, 1, NULL) == 0 && rm_pauli_apply_sqrt_xx_dag(&t, 0, 1, NULL) == 0);
+    CHECK(rm_pauli_apply_sqrt_yy(&t, 0, 1, NULL) == 0 && rm_pauli_apply_sqrt_yy_dag(&t, 0, 1, NULL) == 0);
+    CHECK(rm_pauli_apply_sqrt_zz(&t, 0, 1, NULL) == 0 && rm_pauli_apply_sqrt_zz_dag(&t, 0, 1, NULL) == 0);
+    CHECK(rm_pauli_apply_cy(&t, 0, 0, NULL) != 0);
+    { size_t bound = 99; CHECK(rm_pauli_pauli_to_z_bound(2, &bound, NULL) == 0 && bound == 6); }
 }
 int main(void) {
     layouts_and_sizes(); strings(); tableaux(); details(); more();
