@@ -468,7 +468,10 @@ pub unsafe extern "C" fn rm_pauli_apply_circuit(t: *mut RmPauliTableau, gates: *
 /// A C function that gives independent uniform 64-bit words; it must not unwind.
 pub type RmPauliRng = Option<unsafe extern "C" fn(ctx: *mut c_void) -> u64>;
 // The gate buffer of `rm_pauli_synthesize` holds core gates first, then descriptors, in the same slots.
-const _: () = assert!(size_of::<Gate>() <= size_of::<RmPauliGate>() && align_of::<Gate>() <= align_of::<RmPauliGate>());
+const _: () = assert!(
+    size_of::<Gate>() <= size_of::<RmPauliGate>()
+        && align_of::<Gate>() <= align_of::<RmPauliGate>()
+);
 type Span = (*const u64, usize);
 #[rustfmt::skip]
 fn tr(d: (RmPauliTableau, usize, usize)) -> [Span; 2] { [(d.0.bits.cast_const(), d.1), (d.0.signs.cast_const(), d.2)] }
@@ -573,12 +576,24 @@ pub unsafe extern "C" fn rm_pauli_parse_pauli(s: *const c_char, s_len: usize, ou
     // SAFETY: A validated writable descriptor remains live; only its n field is written.
     store(unsafe { &raw mut (*out).n }, n); phase(out, v); Ok(()) }) }, detail) }
 struct Count(usize);
-impl core::fmt::Write for Count { fn write_str(&mut self, s: &str) -> core::fmt::Result {
-    self.0 = self.0.checked_add(s.len()).ok_or(core::fmt::Error)?; Ok(()) } }
+impl core::fmt::Write for Count {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        self.0 = self.0.checked_add(s.len()).ok_or(core::fmt::Error)?;
+        Ok(())
+    }
+}
 struct Sink<'a>(&'a mut [u8], usize);
-impl core::fmt::Write for Sink<'_> { fn write_str(&mut self, s: &str) -> core::fmt::Result {
-    let end = self.1.checked_add(s.len()).ok_or(core::fmt::Error)?;
-    self.0.get_mut(self.1..end).ok_or(core::fmt::Error)?.copy_from_slice(s.as_bytes()); self.1 = end; Ok(()) } }
+impl core::fmt::Write for Sink<'_> {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        let end = self.1.checked_add(s.len()).ok_or(core::fmt::Error)?;
+        self.0
+            .get_mut(self.1..end)
+            .ok_or(core::fmt::Error)?
+            .copy_from_slice(s.as_bytes());
+        self.1 = end;
+        Ok(())
+    }
+}
 // Two passes: count the length L, then write the text and a 0 byte; Ok(false) means the core writer failed.
 #[rustfmt::skip]
 fn text_out(buf: *mut c_char, buf_len: usize, len: *mut usize, f: impl Fn(&mut dyn core::fmt::Write) -> core::fmt::Result) -> Result<bool, Error> {
@@ -960,7 +975,7 @@ mod tests {
         for mut st in [parsed("+Z,+X")?, parsed("+Y,+Z")?, rnd(3, 7)?] {
             let t = raw(&mut st);
             for text in if st.2 == 1 { ["+X", "+Y"] } else { ["-XYZ", "+ZZY"] } {
-                let (_px, _pz, p) = string(text)?; let (ox, oz, mut out) = string(text)?; let (mut ex, mut ez) = (vec![0; 2], vec![0; 2]);
+                let (_px, _pz, p) = string(text)?; let (ox, oz, mut out) = string(text)?; let (mut ex, mut ez) = (vec![0; p.n.div_ceil(64)], vec![0; p.n.div_ceil(64)]);
                 assert_eq!(invoke!(rm_pauli_conjugate(&raw const t, &raw const p, &raw mut out)), 0);
                 let mut e = Pauli::identity(p.n, ex.as_mut_slice(), ez.as_mut_slice())?; ricemath_pauli::conjugate(&tab(&st)?, &pauli_in(&raw const p, "p")?, &mut e)?;
                 let ph = u32::from(e.phase().exponent());
@@ -998,7 +1013,7 @@ mod tests {
             for (g, c) in gates.iter().zip(&list).take(m) { assert_eq!(*g, export_gate(*c)?); }
             let mut id = ident(n)?; let mut it = raw(&mut id);
             assert_eq!(invoke!(rm_pauli_apply_circuit(&raw mut it, gates.as_ptr(), m)), 0); assert_eq!(id, st);
-            assert_eq!(invoke!(rm_pauli_synthesize(&raw const t, &raw mut wt, gates.as_mut_ptr(), bound.saturating_sub(1), &raw mut count)), if bound > m { 0 } else { 5 });
+            assert_eq!(invoke!(rm_pauli_synthesize(&raw const t, &raw mut wt, gates.as_mut_ptr(), bound.saturating_sub(1), &raw mut count)), 5);
             let mut other = ident(n + 1)?; let mut ot = raw(&mut other);
             assert_eq!(invoke!(rm_pauli_synthesize(&raw const t, &raw mut ot, gates.as_mut_ptr(), bound, &raw mut count)), 514);
         }
@@ -1037,7 +1052,8 @@ mod tests {
         let (_x3, _z3, mut p3) = string("+XY")?; let (mut o, mut b2) = (a, b);
         assert_eq!(invoke!(rm_pauli_conjugate(&raw const a, &raw const p2, &raw mut p3)), 514);
         assert_eq!(invoke!(rm_pauli_conjugate(&raw const a, &raw const p1, &raw mut p2)), 770);
-        assert_eq!(invoke!(rm_pauli_compose(&raw const a, &raw const b, &raw mut o)), 514);
+        let mut fresh = ident(1)?; let mut f = raw(&mut fresh);
+        assert_eq!(invoke!(rm_pauli_compose(&raw const a, &raw const b, &raw mut f)), 514);
         assert_eq!(invoke!(rm_pauli_compose(&raw const a, &raw const a, &raw mut o)), 769);
         assert_eq!(invoke!(rm_pauli_inverse(&raw const a, &raw mut b2)), 514);
         assert_eq!(invoke!(rm_pauli_random_clifford(&raw mut o, None, core::ptr::null_mut())), 518);
