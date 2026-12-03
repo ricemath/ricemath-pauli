@@ -11,7 +11,7 @@ NAMES = {"RmPauliString": "rm_pauli_string", "RmPauliTableau": "rm_pauli_tableau
          "RmPauliGate": "rm_pauli_gate", "RmPauliErrorDetail": "rm_pauli_error_detail"}
 TYPES = {"usize": "size_t", "u64": "uint64_t", "u32": "uint32_t", "i32": "int32_t",
          "u8": "uint8_t", "f64": "double", "c_char": "char", "c_void": "void",
-         "RmPauliRng": "rm_pauli_rng", **NAMES}
+         "RmPauliRng": "rm_pauli_rng"} | NAMES
 FIXED = {"rm_pauli_error_kind", "rm_pauli_error_kind_name", "rm_pauli_version"}
 ITEM = re.compile(
     r"RM_PAULI_\w+\s*(?::\s*\w+)?\s*=\s*[^;]+;|"
@@ -73,7 +73,7 @@ def function(name: str, args: str, result: str) -> str:
         raise ValueError(msg)
     group = GROUPS.get(name.removeprefix("rm_pauli_"))
     comment = f"/* {group} */\n" if group else ""
-    return comment + f"{ctype(result)}" + ("" if ctype(result).endswith("*") else " ") + (
+    return comment + ctype(result) + ("" if ctype(result).endswith("*") else " ") + (
         f"{name}({', '.join(field(p) for p in params) or 'void'});"
     )
 
