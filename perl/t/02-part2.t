@@ -26,11 +26,6 @@ for my $row ( @{ decode_json($cases) } ) {
     $seen{$name}++;
 }
 
-sub clone_zero {
-    my ($h) = @_;
-    return { map { $_ => ref $h->{$_} ? [ (0) x scalar @{ $h->{$_} } ] : $h->{$_} } keys %{$h} };
-}
-
 # These six expected results were emitted by one run of the Rust core.
 my $reference
     = q{random_clifford|1|1,0,0,1|3;random_pauli|1|1,1|2;random_pauli_nonidentity|1|1,1|2;random_clifford|2|3,2,1,3,3,0,0,3|2;random_pauli|2|1,1|2;random_pauli_nonidentity|2|1,1|2};
@@ -40,8 +35,9 @@ for my $row ( split /;/x, $reference ) {
     my @words = split /,/x, $bits;
     if ( $name eq 'random_clifford' ) { @want{qw(bits signs)} = ( \@words, [$signs] ); }
     else { @want{qw(x z phase)} = ( [ $words[0] ], [ $words[1] ], $signs ); }
-    my $want  = \%want;
-    my $out   = clone_zero($want);
+    my $want = \%want;
+    my $out  = {%want};
+    $out->{$_} = [ (0) x scalar @{ $out->{$_} } ] for grep { ref $out->{$_} } keys %{$out};
     my $state = 123;
     my $rng   = $name eq 'random_clifford'
         ? sub {

@@ -107,15 +107,14 @@ sub sync_records {
 }
 
 sub invoke {
+    my ( $row, @args ) = @_;
     initialize();
-    my ( $row,  @args ) = @_;
-    my ( $name, $c_name, $names,   $types, $result ) = @{$row};
-    my ( @c,    @ct,     @buffers, @records );
+    my ( $name, $c_name, $names, $types, $result ) = @{$row};
+    my ( @c, @ct, @buffers, @records );
     my $failure = {};
     my ( $out, $value, $count ) = ( undef, 0, 0 );
     my $writer = $args[1];
     my ($return_hash) = grep { ref $_ eq 'HASH' } reverse @args;
-    $return_hash = $args[0] if $name =~ /\A(?:apply_|random_)/x;
 
     if ( $name eq 'parse_tableau' ) {
         my ( $s, $bits, $signs ) = @args;
@@ -161,11 +160,8 @@ sub invoke {
     return [ unpack( $size == 8 ? 'Q*' : 'L*', substr( $out, 0, $count * $size ) ) ]
         if $result eq 'support';
     return $out if $result eq 'parse';
-    if ( $name eq 'write_tableau' ) {
-        my $text = substr( $out, 0, $value );
-        ${$writer} = $text if defined $writer;
-        return $text;
-    }
+    $value = substr( $out, 0, $value ) if $name eq 'write_tableau';
+    ${$writer} = $value if $name eq 'write_tableau' && defined $writer;
     return $return_hash if $result eq 'mutate';
     return $value;
 }
