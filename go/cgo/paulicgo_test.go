@@ -75,7 +75,8 @@ func fixtureRows(t testing.TB, file string, keep func(row) bool) []row {
 	}
 	var out []row
 	for _, c := range table.Rows {
-		if r := (row{table, c}); keep(r) {
+		r := row{table, c}
+		if keep(r) {
 			out = append(out, r)
 		}
 	}
@@ -100,10 +101,15 @@ func parsePauli(text string) pstring {
 	return must(pauli.NewPauli(len(letters), pauli.PhaseFromExponent(uint32(exp)), x, z))
 }
 
+func bit(words []uint64, q int) uint64 {
+	shifted := words[q/64] >> (q % 64)
+	return shifted & 1
+}
+
 func pauliText(p pstring) string {
 	out := []byte([]string{"+", "+i", "-", "-i"}[p.Phase().Exponent()])
 	for q := 0; q < p.N(); q++ {
-		out = append(out, "IXZY"[(p.X()[q/64]>>(q%64))&1+2*((p.Z()[q/64]>>(q%64))&1)])
+		out = append(out, "IXZY"[bit(p.X(), q)+2*bit(p.Z(), q)])
 	}
 	return string(out)
 }
