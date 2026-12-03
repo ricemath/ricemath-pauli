@@ -28,19 +28,26 @@ use Math::RiceMath::Pauli::Error;
         qw(sint32 code uint32 set uint64 expected uint64 found uint64 index double expected_value double found_value string(32) field string(128) reason)
     );
 }
-my $root    = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
-my $default = File::Spec->catfile( $root, 'target', 'release',
-    'libricemath_pauli_capi' . ( $^O eq 'darwin' ? '.dylib' : '.so' ) );
-my $path = $ENV{RICEMATH_PAULI_LIB} // $default;
--f $path
-    or Math::RiceMath::Pauli::Error::LibraryNotFound->throw(
-    message => "C library not found: RICEMATH_PAULI_LIB ($path); repository default ($default)" );
-my $ffi = FFI::Platypus->new( api => 2, lib => $path );
-$ffi->type( 'record(Math::RiceMath::Pauli::FFI::String)*'  => 'P' );
-$ffi->type( 'record(Math::RiceMath::Pauli::FFI::Tableau)*' => 'T' );
-$ffi->type( 'record(Math::RiceMath::Pauli::FFI::Detail)*'  => 'D' );
+my ( $ffi, $kind_name );
 my %functions;
-my $kind_name = $ffi->function( 'rm_pauli_error_kind_name', ['sint32'], 'string' );
+my $root = dirname(
+    dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
+
+sub initialize {
+    return if $ffi;
+    my $default = File::Spec->catfile( $root, 'target', 'release',
+        'libricemath_pauli_capi' . ( $^O eq 'darwin' ? '.dylib' : '.so' ) );
+    my $path = $ENV{RICEMATH_PAULI_LIB} // $default;
+    -f $path
+        or Math::RiceMath::Pauli::Error::LibraryNotFound->throw( message =>
+            "C library not found: RICEMATH_PAULI_LIB ($path); repository default ($default)" );
+    $ffi = FFI::Platypus->new( api => 2, lib => $path );
+    $ffi->type( 'record(Math::RiceMath::Pauli::FFI::String)*'  => 'P' );
+    $ffi->type( 'record(Math::RiceMath::Pauli::FFI::Tableau)*' => 'T' );
+    $ffi->type( 'record(Math::RiceMath::Pauli::FFI::Detail)*'  => 'D' );
+    $kind_name = $ffi->function( 'rm_pauli_error_kind_name', ['sint32'], 'string' );
+    return;
+}
 
 sub buffer {
     my ( $a, $format, $buffers ) = @_;
@@ -100,6 +107,7 @@ sub sync_records {
 }
 
 sub invoke {
+    initialize();
     my ( $row,  @args ) = @_;
     my ( $name, $c_name, $names,   $types, $result ) = @{$row};
     my ( @c,    @ct,     @buffers, @records );
