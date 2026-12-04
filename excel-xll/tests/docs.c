@@ -68,7 +68,7 @@ static int docs_names(const char *id) {
 }
 
 /* Compare the example block after the marker; print the first differing line. */
-static int docs_compare(char lines[][DOCS_LINE], size_t count) {
+static int docs_compare(const char lines[][DOCS_LINE], size_t count) {
     const char *p = strstr(doc_text, DOCS_MARKER);
     if (p != NULL) { p = strchr(p, '\n'); }
     if (p != NULL) { p = strchr(p + 1, '\n'); }
