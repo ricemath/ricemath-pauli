@@ -174,11 +174,17 @@ if (process.argv[2] === "--check-workflows") {
     assert.match(source, /permissions:\n  contents: read/);
     assert.match(source, /runs-on: ubuntu-24\.04/);
     assert.equal((source.match(/^  \w+:$/gm) ?? []).length, 1);
-    assert.match(source, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+    assert.match(
+      source,
+      /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/,
+    );
     assert.doesNotMatch(source, /dtolnay\/rust-toolchain/);
     assert.match(source, /node-version: 22/);
     assert.match(source, /go-version: '1\.26\.11'\n\s+cache: false/);
-    assert.match(source, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+    assert.match(
+      source,
+      /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/,
+    );
     checkWorkflowPins(".github/workflows");
   });
 
@@ -186,7 +192,7 @@ if (process.argv[2] === "--check-workflows") {
     const source = readFileSync(gate, "utf8");
     const marker = 'step "release files: CITATION.cff and .zenodo.json"';
     assert.ok(source.includes(marker), "release file gate step is present");
-    const section = source.split(marker)[1].split('\nstep ')[0];
+    const section = source.split(marker)[1].split("\nstep ")[0];
     assert.match(section, /python3 -I/);
     const folder = mkdtempSync(join(tmpdir(), "gate-release-files-"));
     try {
@@ -211,7 +217,10 @@ if (process.argv[2] === "--check-workflows") {
     test(`Given CITATION.cff with filled ${field}, when the release gate step runs, then it fails`, () => {
       const result = releaseFilesCheck((folder) => {
         const path = join(folder, "CITATION.cff");
-        writeFileSync(path, readFileSync(path, "utf8") + `\n${field}: "filled"\n`);
+        writeFileSync(
+          path,
+          readFileSync(path, "utf8") + `\n${field}: "filled"\n`,
+        );
       });
       assert.equal(result.status, 1, result.stderr);
       assert.match(result.stderr, new RegExp(field));
@@ -221,7 +230,8 @@ if (process.argv[2] === "--check-workflows") {
       const result = releaseFilesCheck((folder) => {
         const path = join(folder, ".zenodo.json");
         const data = JSON.parse(readFileSync(path, "utf8"));
-        if (field === "orcid") data.creators.push({ name: "Rice, Kevin J.", orcid: "filled" });
+        if (field === "orcid")
+          data.creators.push({ name: "Rice, Kevin J.", orcid: "filled" });
         else data[field] = "filled";
         writeFileSync(path, JSON.stringify(data));
       });
