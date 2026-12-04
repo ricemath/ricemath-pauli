@@ -9,3 +9,4 @@ All eleven manual test-helper mutations failed their new tests and were restored
 Clippy now passes. The full gate is running alongside the bounded production mutation sweep; no production change or equivalent mutant has been identified.
 The diff against the supplied base contains only new tests and reports; production code is unchanged. Adjusted the private text test to use c_char so it also compiles where C char is unsigned.
 The bounded mutation sweep and full gate are still running; no additional survivor has appeared in the command output. The gate is building the workspace test targets.
+Validation remains active: the full gate is compiling workspace tests and the mutation sweep has reported only the documented copy_text timeout so far.
