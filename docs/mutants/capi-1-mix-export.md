@@ -14,7 +14,7 @@ No production code changed. All new tests finish in under one second.
 | `text_out:604` | `\|\|` to `&&` | `mutant_second_text_pass_fails` requires a writer failure on the second pass to return false without storing the output length. |
 | `gate_list:779` | return empty list | `inverse_exports_s_and_cz_and_reads_the_input` requires two populated inverse descriptors matching core. |
 | `packed_gates:785` | return empty slice | `packed_output_matches_core_and_replays` requires a nonempty reduction circuit matching the core result. |
-| `unpack_gates:790` | return `Ok(())` | `packed_output_matches_core_and_replays` compares every descriptor with core and replays the exported circuit. |
+| `unpack_gates:790` | return `Ok(())` | `packed_output_matches_core_and_replays` compares every descriptor with core, requires zero b for single-qubit gates, and replays the exported circuit. |
 | `tests::dirty:883` | delete minus | `mutant_helpers_are_observable` requires the dirty detail sentinel to have code -1. |
 | `tests::four:1078` | return empty vector | `mutant_helpers_are_observable` requires four cases with qubit counts 1, 1, 2 and 65. |
 | `tests::mix:1160` | first `^` to `&` | `mutant_mix_round_trip` reverses the mixer to recover the advanced state, which the AND substitution cannot preserve. |

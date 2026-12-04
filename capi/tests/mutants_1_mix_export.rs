@@ -99,6 +99,9 @@ fn packed_output_matches_core_and_replays() -> Result<(), Box<dyn core::error::E
     assert_eq!((count, qubit), (length, target));
     for (got, want) in output.iter().take(count).zip(expected.iter()) {
         assert_eq!(gate(*got)?, *want);
+        if got.kind < 6 {
+            assert_eq!(got.b, 0);
+        }
     }
     let (mut ex, mut ez) = (x, z);
     let mut want = Pauli::new(2, Phase::ONE, ex.as_mut_slice(), ez.as_mut_slice())?;
