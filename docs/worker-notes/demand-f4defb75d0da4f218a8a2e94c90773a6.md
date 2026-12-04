@@ -14,3 +14,4 @@ Validation report matched; no_std tests are running. All intended files are writ
 Final strict MinGW object builds passed for both files. Waiting for the required full gate; no further scope changes planned.
 No_std tests, rustdoc and microcontroller build passed. Gate now runs Go and the remaining binding checks.
 Required gate still running through existing binding checks; XLL linked execution remains unavailable because windows-gnu Rust libraries are absent.
+Gate stopped at staticcheck: home cache is read-only. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no source or existing gate step changes.
