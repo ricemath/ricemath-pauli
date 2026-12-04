@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
-
 export type Cell = number | string;
 export function fields(path: string): string[][] {
   return readFileSync(path, "utf8")
