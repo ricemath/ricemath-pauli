@@ -83,8 +83,7 @@ static mxArray *evaluate(const binding *entry, const mxArray *input)
     return result;
 }
 
-static void checked(int32_t code, const rm_pauli_error_detail *detail)
-{
+static void checked(int32_t code, const rm_pauli_error_detail *detail) {
     if (code != 0) {
         char identifier[80];
         (void)snprintf(identifier, sizeof(identifier), "ricemath:pauli:%s",
@@ -92,9 +91,7 @@ static void checked(int32_t code, const rm_pauli_error_detail *detail)
         mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
     }
 }
-
-static double integer(const mxArray *value, double maximum)
-{
+static double integer(const mxArray *value, double maximum) {
     if (value == NULL || !mxIsNumeric(value) || mxIsComplex(value) || mxIsSparse(value) ||
         mxGetNumberOfElements(value) != 1) { invalid("expected a real integer scalar"); }
     const double number = mxGetScalar(value);
@@ -103,16 +100,12 @@ static double integer(const mxArray *value, double maximum)
     }
     return number;
 }
-
-static size_t qubits(const mxArray *value)
-{
+static size_t qubits(const mxArray *value) {
     const size_t n = (size_t)integer(value, RM_PAULI_MAX_QUBITS);
     if (n == 0) { invalid("n must be positive"); }
     return n;
 }
-
-static size_t vector_len(const mxArray *value)
-{
+static size_t vector_len(const mxArray *value) {
     if (value == NULL || !mxIsNumeric(value) || mxIsComplex(value) || mxIsSparse(value) ||
         mxGetNumberOfDimensions(value) != 2 ||
         (mxGetNumberOfElements(value) != 0 && mxGetM(value) != 1 && mxGetN(value) != 1)) {
@@ -120,9 +113,7 @@ static size_t vector_len(const mxArray *value)
     }
     return mxGetNumberOfElements(value);
 }
-
-static mxArray *words(const mxArray *input, size_t count)
-{
+static mxArray *words(const mxArray *input, size_t count) {
     if (input != NULL && vector_len(input) != count) {
         mexErrMsgIdAndTxt("ricemath:pauli:size_mismatch", "incorrect word vector length");
     }
@@ -142,16 +133,12 @@ static mxArray *words(const mxArray *input, size_t count)
     }
     return out;
 }
-
-static const mxArray *field(const mxArray *input, const char *name)
-{
+static const mxArray *field(const mxArray *input, const char *name) {
     if (!mxIsStruct(input) || mxGetNumberOfElements(input) != 1 ||
         mxGetField(input, 0, name) == NULL) { invalid("missing scalar struct field"); }
     return mxGetField(input, 0, name);
 }
-
-static mxArray *storage(const mxArray *input, size_t n, int tableau)
-{
+static mxArray *storage(const mxArray *input, size_t n, int tableau) {
     const char *names[] = {"n", tableau ? "bits" : "x", tableau ? "signs" : "z", "phase"};
     mxArray *out = mxCreateStructMatrix(1, 1, tableau ? 3 : 4, names);
     const size_t w = (n + 63) / 64;
@@ -167,23 +154,17 @@ static mxArray *storage(const mxArray *input, size_t n, int tableau)
     }
     return out;
 }
-
-static rm_pauli_tableau tableau_view(const mxArray *value)
-{
+static rm_pauli_tableau tableau_view(const mxArray *value) {
     const rm_pauli_tableau t = {qubits(field(value, "n")),
         mxGetData(field(value, "bits")), mxGetData(field(value, "signs"))};
     return t;
 }
-
-static rm_pauli_string pauli_view(const mxArray *value)
-{
+static rm_pauli_string pauli_view(const mxArray *value) {
     const rm_pauli_string p = {qubits(field(value, "n")), mxGetData(field(value, "x")),
         mxGetData(field(value, "z")), (uint32_t)integer(field(value, "phase"), 3)};
     return p;
 }
-
-static rm_pauli_gate *gates_in(const mxArray *input, size_t *count)
-{
+static rm_pauli_gate *gates_in(const mxArray *input, size_t *count) {
     const size_t len = vector_len(input);
     if (!mxIsDouble(input) || len % 3 != 0) { invalid("gates require double (kind,a,b) triples"); }
     *count = len / 3;
@@ -199,9 +180,7 @@ static rm_pauli_gate *gates_in(const mxArray *input, size_t *count)
     }
     return gates;
 }
-
-static mxArray *gates_out(const rm_pauli_gate *gates, size_t count)
-{
+static mxArray *gates_out(const rm_pauli_gate *gates, size_t count) {
     mxArray *out = mxCreateDoubleMatrix((mwSize)(3 * count), 1, mxREAL);
     for (size_t i = 0; i < count; ++i) {
         mxGetPr(out)[3 * i] = (double)gates[i].kind;
@@ -210,10 +189,8 @@ static mxArray *gates_out(const rm_pauli_gate *gates, size_t count)
     }
     return out;
 }
-
 typedef struct { mxArray *handle; int failed; } random_context;
-static uint64_t random_word(void *opaque)
-{
+static uint64_t random_word(void *opaque) {
     random_context *ctx = opaque;
     if (ctx->failed) { return 0; }
     mxArray *out = NULL;
@@ -227,9 +204,7 @@ static uint64_t random_word(void *opaque)
     if (out != NULL) { mxDestroyArray(out); }
     return word;
 }
-
-static mxArray *random_form(const char *name, const mxArray *n_arg, const mxArray *rng)
-{
+static mxArray *random_form(const char *name, const mxArray *n_arg, const mxArray *rng) {
     const int is_tableau = strcmp(name, "random_clifford") == 0;
     mxArray *out = storage(NULL, qubits(n_arg), is_tableau);
     random_context ctx = {mxDuplicateArray(rng), 0};
@@ -250,9 +225,7 @@ static mxArray *random_form(const char *name, const mxArray *n_arg, const mxArra
     checked(code, &detail);
     return out;
 }
-
-static mxArray *circuit_form(const char *name, const mxArray *first, const mxArray *second)
-{
+static mxArray *circuit_form(const char *name, const mxArray *first, const mxArray *second) {
     size_t count = 0;
     const int propagate = strncmp(name, "propagate_", 10) == 0;
     rm_pauli_gate *gates = gates_in(propagate ? first : second, &count);
@@ -289,9 +262,7 @@ static mxArray *circuit_form(const char *name, const mxArray *first, const mxArr
     checked(code, &detail);
     return out;
 }
-
-static mxArray *buffer_form(const char *name, const mxArray *input)
-{
+static mxArray *buffer_form(const char *name, const mxArray *input) {
     const int synthesis = strcmp(name, "synthesize") == 0;
     const size_t n = qubits(field(input, "n"));
     mxArray *source = storage(input, n, synthesis);
@@ -326,9 +297,7 @@ static mxArray *buffer_form(const char *name, const mxArray *input)
     }
     return out;
 }
-
-static mxArray *form(const char *name, int nrhs, const mxArray *args[])
-{
+static mxArray *form(const char *name, int nrhs, const mxArray *args[]) {
     const int unary = strcmp(name, "synthesize") == 0 || strcmp(name, "pauli_to_z_circuit") == 0;
     if (nrhs != (unary ? 2 : 3)) { invalid("wrong number of arguments"); }
     if (unary) { return buffer_form(name, args[1]); }
