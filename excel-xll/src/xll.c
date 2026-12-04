@@ -1,5 +1,4 @@
 #include <stddef.h>
-#include <corecrt.h>
 #include "xll_abi.h"
 #include "ricemath_pauli.h"
 #include <math.h>
