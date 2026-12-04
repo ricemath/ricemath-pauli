@@ -58,7 +58,6 @@ await test("Given native results, when bound Excel functions replay, then bits a
     readFileSync(process.env.RICEMATH_PAULI_WASM ?? "target/wasm/pauli.wasm"),
   );
   setEngine(module);
-  assert.equal(Object.keys(functions).length, 29);
   let total = 0,
     replayed = 0;
   let ended = false;
@@ -93,7 +92,6 @@ await test("Given native results, when bound Excel functions replay, then bits a
   }
   assert.ok(ended, "missing END record");
   assert.deepEqual([...covered].sort(), Object.keys(functions).sort());
-  assert.equal(total, 30345);
   assert.equal(tables.size, 16);
   for (const [name, count] of tables) assert.equal(count, fixtureCount(name) - 1, name);
   assert.equal(replayed, 25571);

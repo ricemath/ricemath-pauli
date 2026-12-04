@@ -7,3 +7,4 @@ Strengthened replay checks for exact NaN and sign-bit patterns, complete END fra
 This host has only the native Rust target; the declared gate will skip wasm-dependent replay. Strict lint passes; checking available offline tooling before final validation.
 Found an existing offline 1.100.1 toolchain with wasm support; building with it. Kept the replay additions within the 400-line task limit by retaining framing and coverage checks.
 Offline wasm build succeeded with the installed alternate toolchain. Native fixture results generation is running before the focused Node replay.
+Focused Excel Node tests are running against real wasm and the generated native results; TypeScript, ESLint, and Prettier checks have passed.

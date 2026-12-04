@@ -1,5 +1,4 @@
-import { PauliError, STATUS } from "../../wasm/js/pauli.js";
-import type { Pauli, Tableau } from "../../wasm/js/pauli.js";
+import { PauliError, STATUS, type Pauli, type Tableau } from "../../wasm/js/pauli.js";
 import { call, engine } from "./engine.ts";
 
 type Cell = number | string;
@@ -108,7 +107,6 @@ export function product(a: Range, b: Range, out: Range): Range {
     return row(engine().f64.product(left, pauli(b, "b")));
   });
 }
-
 function buffers(x: Range, z: Range): number {
   return Math.min(capacity(x, "x"), capacity(z, "z"));
 }
