@@ -17,12 +17,12 @@ end
 
 %!test
 %! % Given the document, when the example runs, then source and output match by line.
-%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! root = canonicalize_file_name(fileparts(fileparts(fileparts(mfilename('fullpath')))));
 %! document = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! example = fullfile(root, 'matlab', 'examples', 'example.m');
-%! source = regexp(document, '```matlab\n([^`]+)```', 'tokens');
-%! assert(~isempty(source), 'Missing MATLAB example block');
-%! check_lines(fileread(example), source{end}{1}, 'Example source');
+%! snippets = regexp(document, '```matlab\n([^`]+)```', 'tokens');
+%! assert(~isempty(snippets), 'Missing MATLAB example block');
+%! check_lines(fileread(example), snippets{end}{1}, 'Example source');
 %! block = regexp(document, ...
 %!     '<!-- expected output of matlab/examples/example.m -->\s*```text\n([^`]+)```', ...
 %!     'tokens', 'once');
@@ -40,7 +40,7 @@ end
 
 %!test
 %! % Given the export list, when documentation is checked, then every binding has a row.
-%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! root = canonicalize_file_name(fileparts(fileparts(fileparts(mfilename('fullpath')))));
 %! document = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! command = sprintf('python3 -I "%s" --list', ...
 %!                   fullfile(root, 'tools', 'matlab', 'gen_mex.py'));

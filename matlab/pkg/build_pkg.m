@@ -35,8 +35,8 @@ function archive = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(package, 'COPYING'));
     copyfile(fullfile(root, 'LICENSE-MIT'), package);
     copyfile(fullfile(root, 'LICENSE-APACHE'), package);
-    command = sprintf('python3 -I %s --list', shell_quote( ...
-                      fullfile(root, 'tools', 'matlab', 'gen_mex.py')));
+    generator = fullfile(root, 'tools', 'matlab', 'gen_mex.py');
+    command = sprintf('python3 -I %s --list', shell_quote(generator));
     [status, names] = system(command);
     assert(status == 0, 'Cannot list MATLAB bindings.');
     file = fopen(fullfile(package, 'INDEX'), 'w');
