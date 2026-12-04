@@ -64,4 +64,19 @@ The low eight kind bits remain unchanged. Production code and fixtures are uncha
 The earlier gate failures are historical validation results.
 The prior run stopped at Perl replay before this translation was retained; a
 subsequent run stopped during Rust doctests when the temporary filesystem filled.
-The current continuation is rerunning the complete gate against the retained fix.
+The current continuation passed the complete gate: exit 0, final line `GATE GREEN`.
+The Perl suite passed all 583 assertions in six files, including `10-replay.t`.
+All ten focused mutation regression tests also passed (0.00 seconds per binary).
+The first gate attempt stopped because Staticcheck's external cache was read-only;
+the successful invocation used writable checkout-local caches:
+
+```sh
+XDG_CACHE_HOME="$PWD/target/cache" GOCACHE="$PWD/target/cache/go-build" GOLANGCI_LINT_CACHE="$PWD/target/cache/golangci-lint" TMPDIR="$PWD/target/tmp" nice -n 10 tools/gate.sh
+```
+
+The gate skipped microcontroller and WebAssembly builds because their Rust targets
+were not installed. Host no_std tests, workspace tests, Go race tests and cross
+builds, C smoke tests and examples, Perl tests, and MATLAB/Octave checks passed.
+The prior mutation sweep results above are retained; this continuation changed
+only this validation report and the required worker notes, so it did not repeat
+the mutation sweep.

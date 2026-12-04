@@ -16,3 +16,5 @@ Cache-local retry continues through the full gate; Rust checks remain green. No 
 Retry passed workspace, no_std and documentation checks again and reached Go with writable caches. Awaiting remaining language gates.
 Go formatters and static analysis passed (0 issues), confirming the cache-only retry resolved the environment failure; race tests are running.
 Go race tests and one-iteration benchmarks passed; cross builds are in progress before the remaining C, WebAssembly, Perl and MATLAB checks.
+Go cross builds continue with the fresh writable cache and no reported error; preserving the running gate rather than changing its checks.
+Complete: cache-local tools/gate.sh exited 0 and ended GATE GREEN; Perl passed 583 assertions including replay, with exactly 2 translated reference rows. Updated the report with final evidence and target skips; production code, fixtures and retained mutation tests unchanged.
