@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const documentPath = new URL("../../docs/excel.md", import.meta.url);
+const examplePath = new URL("../examples/example.ts", import.meta.url);
+const marker = "<!-- expected output of excel/examples/example.ts -->";
+
+function block(document: string, language: string, after = ""): string {
+  const start = document.indexOf(after);
+  assert.notEqual(start, -1, `Missing marker: ${after}`);
+  const match = new RegExp("```" + language + "\\n([\\s\\S]*?)```").exec(document.slice(start));
+  assert.ok(match?.[1], `Missing ${language} block`);
+  return match[1];
+}
+
+function equalLines(actual: string, expected: string): void {
+  const a = actual.split("\n");
+  const b = expected.split("\n");
+  for (let i = 0; i < Math.max(a.length, b.length); i++)
+    assert.equal(a[i], b[i], `Example output line ${String(i + 1)}`);
+}
+
+await test(
+  "Given the guide, when the Node example runs, then its output and source match",
+  { timeout: 10000 },
+  (): void => {
+    const document = readFileSync(documentPath, "utf8");
+    const modulePath = process.env.RICEMATH_PAULI_WASM;
+    assert.ok(modulePath, "RICEMATH_PAULI_WASM must name the built module");
+    const result = spawnSync(
+      process.execPath,
+      ["--experimental-strip-types", fileURLToPath(examplePath), modulePath],
+      {
+        encoding: "utf8",
+        timeout: 10000,
+      },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    equalLines(result.stdout, block(document, "text", marker));
+    assert.equal(block(document, "ts"), readFileSync(examplePath, "utf8"));
+  },
+);
+
+await test(
+  "Given one changed output line, when compared, then the failure names that line",
+  { timeout: 10000 },
+  (): void => {
+    const document = readFileSync(documentPath, "utf8");
+    const expected = block(document, "text", marker);
+    const changed = expected.split("\n");
+    changed[2] = "changed output";
+    const alteredDocument = document.replace(expected, changed.join("\n"));
+    assert.throws((): void => {
+      equalLines(expected, block(alteredDocument, "text", marker));
+    }, /Example output line 3/);
+  },
+);
+
+await test(
+  "Given the guide, when checked, then every id and required section is documented",
+  { timeout: 10000 },
+  (): void => {
+    const document = readFileSync(documentPath, "utf8");
+    const metadata = JSON.parse(
+      readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+    ) as {
+      functions: { id: string }[];
+    };
+    for (const entry of metadata.functions)
+      assert.ok(document.includes(`\`PAULI.${entry.id}\``), `Missing Excel id ${entry.id}`);
+    for (const heading of [
+      "Status",
+      "Functions",
+      "Errors",
+      "How it works",
+      "Build and sideload",
+      "Lint and tests",
+      "Example",
+    ])
+      assert.ok(document.includes(`## ${heading}\n`), `Missing section ${heading}`);
+    assert.match(document, /Owner steps/);
+    assert.doesNotMatch(document, /TODO/);
+  },
+);
