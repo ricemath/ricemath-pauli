@@ -11,11 +11,46 @@
 #include <errhandlingapi.h>
 #include <string.h>
 
-static unsigned seen[4], failures;
+#define UDF(name, id, shape, help) + 1
+enum { udf_count = 0
+#include "udf_list.h"
+};
+#undef UDF
+static unsigned seen[udf_count], failures;
 static XCHAR host_name[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
-static const char *const names[] = {"xll_words", "xll_weight", "xll_support", "xll_product"};
-static const char *const ids[] = {"PAULI.WORDS", "PAULI.WEIGHT", "PAULI.SUPPORT", "PAULI.PRODUCT"};
-static const char *const types[] = {"QB$", "QQ$", "QQ$", "QQQQ$"};
+static const char *const names[] = {
+#define UDF(name, id, shape, help) "xll_" #name,
+#include "udf_list.h"
+#undef UDF
+};
+static const char *const ids[] = {
+#define UDF(name, id, shape, help) "PAULI." #id,
+#include "udf_list.h"
+#undef UDF
+};
+#define type_size "QB$"
+#define type_unary "QQ$"
+#define type_ternary "QQQQ$"
+#define type_pair "QQQ$"
+#define type_single "QQB$"
+#define type_two "QQBB$"
+#define type_symplectic "QBQ$"
+#define type_parse "QQB$"
+#define type_sparse "QQBB$"
+#define type_parse_table "QQBB$"
+#define type_write "QQB$"
+#define type_inverse "QQQ$"
+#define type_conjugate_inverse "QQQQQ$"
+#define type_circuit "QQQ$"
+#define type_invert "QBQQ$"
+#define type_cancel "QBQ$"
+#define type_synth "QQQB$"
+#define type_to_z "QQB$"
+static const char *const types[] = {
+#define UDF(name, id, shape, help) type_##shape,
+#include "udf_list.h"
+#undef UDF
+};
 static void check(int ok) { if (!ok) { ++failures; } }
 static int same(const XLOPER12 *v, const char *s) {
     const size_t n = strlen(s);
@@ -30,9 +65,9 @@ int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     else if (fn == xlCoerce && count == 2) { *out = *args[0]; }
     else if (fn == xlfRegister && count == 10) {
         unsigned i = 0;
-        while (i < 4 && !same(args[1], names[i])) { ++i; }
-        check(i < 4);
-        if (i < 4) { ++seen[i]; check(same(args[2], types[i]) && same(args[3], ids[i])); }
+        while (i < udf_count && !same(args[1], names[i])) { ++i; }
+        check(i < udf_count);
+        if (i < udf_count) { ++seen[i]; check(same(args[2], types[i]) && same(args[3], ids[i])); }
         check(same(args[6], "ricemath pauli"));
         *out = (XLOPER12){.val.num = 1, .xltype = xltypeNum};
     } else { return 1; }
@@ -66,8 +101,9 @@ static void edges(unary_fn weight, unary_fn support, product_fn product) {
     v[1].val.num = 4;
     r = weight(&identity); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
 }
+#include "replay.c"
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);
@@ -88,7 +124,7 @@ int main(int argc, char **argv) {
     _Static_assert(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002, "special callback numbers");
     check(open() == 1);
     edges(weight, support, product);
-    for (unsigned i = 0; i < 4; ++i) { check(seen[i] == 1); }
+    for (unsigned i = 0; i < udf_count; ++i) { check(seen[i] == 1); }
     size_t expected = 0; size_t indices[2] = {0}; size_t count = 0;
     uint64_t x = 1; uint64_t z = 2; uint64_t ox = 0; uint64_t oz = 0;
     rm_pauli_string p = {2, &x, &z, 0}; rm_pauli_string out = {2, &ox, &oz, 0};
@@ -117,7 +153,8 @@ int main(int argc, char **argv) {
     r = weight(&range); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
     r = support(&range); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
     check(product(&range, &range, &range)->val.err == xlerrNum);
-    (void)printf("XLL registration and four UDFs: %u failures\n", failures);
+    check(replay(dll, argv[2]) == 0);
+    (void)printf("XLL registration and UDFs: %u failures\n", failures);
     (void)FreeLibrary(dll);
     return failures == 0 ? 0 : 1;
 }
