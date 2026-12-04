@@ -85,7 +85,7 @@ await test("Given native results, when bound Excel functions replay, then bits a
     assert.equal(tag, "R");
     total++;
     if (type !== "probe") {
-      const table = id!.split(":").flat();
+      const table = String(id).split(":")[0] ?? "";
       tables.set(table, (tables.get(table) ?? 0) + 1);
     }
     const name = module.functionNames[Number(index)] ?? "";
