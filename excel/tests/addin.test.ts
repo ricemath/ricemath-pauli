@@ -56,9 +56,11 @@ await test("Given a manifest, when its namespace or resource is wrong, then vali
     ['DefaultValue="PAULI"', 'DefaultValue="WRONG"'],
     ["functions.html", "missing.html"],
     ["</Hosts>", "</Host>"],
+    ["Exact Pauli", "Exact & Pauli"],
+    [' id="Functions.Script.Url"', ' id="Missing.Url"'],
   ]) {
     writeFileSync(path, original.replaceAll(from ?? "", to ?? ""));
-    assert.notEqual(run(root, "check-manifest").status, 0);
+    assert.notEqual(run(root, "check-manifest").status, 0, from);
   }
 });
 await test("Given Office readiness, when the module loads, then every id is associated", async (): Promise<void> => {
