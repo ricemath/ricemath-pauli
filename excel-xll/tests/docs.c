@@ -3,7 +3,7 @@
 #define DOCS_MAX 262144U
 #define DOCS_LINE 96U
 typedef XLOPER12 *(WINAPI *docs_unary)(XLOPER12 *);
-typedef XLOPER12 *(WINAPI *docs_pair)(XLOPER12 *, XLOPER12 *);
+typedef XLOPER12 *(WINAPI *docs_single)(XLOPER12 *, double);
 typedef XLOPER12 *(WINAPI *docs_size)(double);
 static char doc_text[DOCS_MAX];
 
@@ -34,24 +34,25 @@ static void docs_format(const XLOPER12 *v, char *out, size_t cap) {
 
 /* Build the example lines through the exported UDFs. */
 static size_t docs_lines(HMODULE dll, char lines[][DOCS_LINE]) {
-    docs_size words; docs_unary weight; docs_pair commutes;
+    docs_size words; docs_unary weight; docs_single apply_h;
     FARPROC raw = GetProcAddress(dll, "xll_words"); memcpy((void *)&words, (const void *)&raw, sizeof(words));
     raw = GetProcAddress(dll, "xll_weight"); memcpy((void *)&weight, (const void *)&raw, sizeof(weight));
-    raw = GetProcAddress(dll, "xll_commutes"); memcpy((void *)&commutes, (const void *)&raw, sizeof(commutes));
-    if (words == NULL || weight == NULL || commutes == NULL) { return 0; }
+    raw = GetProcAddress(dll, "xll_apply_h"); memcpy((void *)&apply_h, (const void *)&raw, sizeof(apply_h));
+    if (words == NULL || weight == NULL || apply_h == NULL) { return 0; }
     XLOPER12 a[4] = {{.val.num = 2, .xltype = xltypeNum}, {.xltype = xltypeNum},
                      {.val.num = 1, .xltype = xltypeNum}, {.val.num = 2, .xltype = xltypeNum}};
-    XLOPER12 b[4] = {{.val.num = 2, .xltype = xltypeNum}, {.xltype = xltypeNum},
-                     {.xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum}};
+    XLOPER12 identity[6] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 1, .xltype = xltypeNum},
+                           {.xltype = xltypeNum}, {.xltype = xltypeNum},
+                           {.val.num = 1, .xltype = xltypeNum}, {.xltype = xltypeNum}};
     XLOPER12 pa = {.val.array = {a, 2, 2}, .xltype = xltypeMulti};
-    XLOPER12 pb = {.val.array = {b, 2, 2}, .xltype = xltypeMulti};
+    XLOPER12 tableau = {.val.array = {identity, 1, 6}, .xltype = xltypeMulti};
     char res[64];
     docs_format(words(65), res, sizeof(res));
     (void)snprintf(lines[0], DOCS_LINE, "PAULI.WORDS(65) = %s", res);
     docs_format(weight(&pa), res, sizeof(res));
     (void)snprintf(lines[1], DOCS_LINE, "PAULI.WEIGHT({2,0;1,2}) = %s", res);
-    docs_format(commutes(&pa, &pb), res, sizeof(res));
-    (void)snprintf(lines[2], DOCS_LINE, "PAULI.COMMUTES({2,0;1,2},{2,0;0,1}) = %s", res);
+    docs_format(apply_h(&tableau, 0), res, sizeof(res));
+    (void)snprintf(lines[2], DOCS_LINE, "PAULI.APPLY_H({1,1,0,0,1,0},0) = %s", res);
     docs_format(words(-1), res, sizeof(res));
     (void)snprintf(lines[3], DOCS_LINE, "PAULI.WORDS(-1) = %s", res);
     return 4;
