@@ -9,12 +9,9 @@ function test_replay()
     lines = textscan(file, '%s', 'Delimiter', '\n', 'Whitespace', '');
     lines = lines{1};
     names = function_names();
-    disp('before functions');
     bound = ricemath_pauli_mex('functions');
-    disp('after functions');
     assert(sort(setdiff(bound, names)), {'error_kind', 'error_kind_name', 'version'});
     [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
-    disp('after system');
     assert(status, 0);
     assert(sort(setdiff(names, bound)), sort(strsplit(strtrim(skipped))));
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
@@ -24,9 +21,8 @@ function test_replay()
     rows = 0;
     replayed = 0;
     differences = 0;
-    disp('before loop');
     for line = 1:numel(lines) - 1
-        cells = strsplit(lines{line}, '\t', 'collapsedelimiters', false);
+        cells = regexp(lines{line}, '\t', 'split');
         assert(numel(cells), 8);
         assert(cells{1}, 'R');
         rows = rows + 1;
@@ -34,7 +30,6 @@ function test_replay()
         if ~any(strcmp(bound, name))
             continue
         end
-        if mod(line, 1000) == 0, fprintf('progress %d %s\n', line, name); end
         seen{end + 1} = name;
         args = decode(cells{5});
         stream = uint64([]);
@@ -77,11 +72,10 @@ function values = decode(text)
         values = [];
         return
     end
-    words = strsplit(text, ',');
-    assert(all(cellfun(@(s) numel(s) == 16 && all(isstrprop(s, 'xdigit')), words)));
-    chars = char(words);
-    bits = bitor(bitshift(uint64(hex2dec(chars(:, 1:8))), 32), uint64(hex2dec(chars(:, 9:16))));
-    values = typecast(bits(:), 'double')';
+    assert(mod(numel(text) + 1, 17), 0);
+    halves = sscanf(strrep(text, ',', ' '), '%8x%8x', [2, Inf]);
+    bits = bitor(bitshift(uint64(halves(1, :)), 32), uint64(halves(2, :)));
+    values = typecast(bits, 'double');
 end
 
 function text = encode(values)
@@ -89,8 +83,8 @@ function text = encode(values)
         text = '';
         return
     end
-    bits = typecast(values(:), 'uint64');
-    text = lower(strjoin(cellstr(dec2hex(bits, 16)), ','));
+    chars = [num2hex(values(:)), repmat(',', numel(values), 1)]';
+    text = chars(1:end - 1);
 end
 
 function [value, rest] = storage(args, tableau)
