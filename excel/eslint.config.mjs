@@ -15,7 +15,10 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 const options = typescript.readConfigFile(resolve(root, "tsconfig.json"), typescript.sys.readFile);
 const parsed = typescript.parseJsonConfigFileContent(options.config, typescript.sys, root);
 const program = typescript.createProgram({
-  rootNames: [...parsed.fileNames, ...typescript.sys.readDirectory(resolve(root, "tests"), [".ts"])],
+  rootNames: [
+    ...parsed.fileNames,
+    ...typescript.sys.readDirectory(resolve(root, "tests"), [".ts"]),
+  ],
   options: {
     ...parsed.options,
     types: ["node"],
