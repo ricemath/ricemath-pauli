@@ -44,13 +44,13 @@ static mxArray *evaluate(const binding *entry, const mxArray *input)
     if (!mxIsDouble(input) || mxIsComplex(input) || mxIsSparse(input)) {
         invalid("input must be a full real double array");
     }
-    const mwSize count = mxGetNumberOfElements(input);
+    const size_t count = mxGetNumberOfElements(input);
     const int text = entry->kind == B_NAME;
     mxArray *result = text ? mxCreateCellArray(mxGetNumberOfDimensions(input),
                                               mxGetDimensions(input)) :
         mxCreateNumericArray(mxGetNumberOfDimensions(input), mxGetDimensions(input),
                              mxDOUBLE_CLASS, mxREAL);
-    for (mwSize i = 0; i < count; ++i) {
+    for (size_t i = 0; i < count; ++i) {
         const double value = mxGetPr(input)[i];
         const double minimum = entry->kind == B_SIZE ? 0.0 : (double)INT32_MIN;
         const double maximum = entry->kind == B_SIZE ? 16384.0 : (double)INT32_MAX;
@@ -69,7 +69,7 @@ static mxArray *evaluate(const binding *entry, const mxArray *input)
             }
             mxGetPr(result)[i] = (double)out;
         } else if (text) {
-            mxSetCell(result, i, mxCreateString(rm_pauli_error_kind_name((int32_t)value)));
+            mxSetCell(result, (mwIndex)i, mxCreateString(rm_pauli_error_kind_name((int32_t)value)));
         } else {
             mxGetPr(result)[i] = (double)rm_pauli_error_kind((int32_t)value);
         }
@@ -82,7 +82,6 @@ static mxArray *evaluate(const binding *entry, const mxArray *input)
     return result;
 }
 
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) {
@@ -98,6 +97,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         return;
     }
     const binding *entry = lookup(name);
+    if (entry == NULL) { return; }
     if (nrhs != (entry->kind == B_VERSION ? 1 : 2)) {
         invalid("wrong number of arguments");
     }
