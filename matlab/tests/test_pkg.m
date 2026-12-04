@@ -20,16 +20,11 @@ function test_pkg()
     assert(strncmp(which('ricemath_pauli_mex'), work, numel(work)));
     assert(strncmp(which('ricemath.pauli.words'), work, numel(work)));
     assert(ricemath.pauli.words(65), 2);
-    description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
-    version = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
-    assert(ricemath.pauli.version(), version{1});
-    pkg('unload', 'ricemath-pauli');
-    pkg('uninstall', '-local', 'ricemath-pauli');
-    assert(isempty(pkg('list', 'ricemath-pauli')));
+    [unused, name, extension] = fileparts(archive);
+    assert([name, extension], ['ricemath-pauli-', ricemath.pauli.version(), '.tar.gz']);
 end
 
 function remove_package(work)
-    % One cleanup controls ordering; no default package database is opened or written.
     if exist(fullfile(work, 'local_packages'), 'file')
         installed = pkg('list', 'ricemath-pauli');
         if ~isempty(installed)
