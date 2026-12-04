@@ -53,7 +53,5 @@ all twenty listed survivors were explicitly reported caught. The other caught
 mutation returns a one-element vector from `four`; the two unviable mutations
 require `Default` for gate types. The gate uses writable caches under `target/`.
 
-Gate outcome: checks through WebAssembly passed; `perl/t/10-replay.t:36` fails for
-`sparse_text:63` and `sparse_text:64` (`parse_pauli_sparse`: status 769 versus 513).
-Perl, WebAssembly and production C API code are unchanged from the supplied base;
-resolving this existing replay disagreement requires changes outside this row.
+Gate outcome: checks through WebAssembly passed; `perl/t/10-replay.t:36` fails for `sparse_text:63` and `sparse_text:64` (`parse_pauli_sparse`: status 769 versus 513).
+Perl, WebAssembly and production C API code are unchanged from the supplied base; resolving this existing replay disagreement requires changes outside this row.
