@@ -54,4 +54,12 @@ mutation returns a one-element vector from `four`; the two unviable mutations
 require `Default` for gate types. The gate uses writable caches under `target/`.
 
 Gate outcome: checks through WebAssembly passed; `perl/t/10-replay.t:36` fails for `sparse_text:63` and `sparse_text:64` (`parse_pauli_sparse`: status 769 versus 513).
-Perl, WebAssembly and production C API code are unchanged from the supplied base; resolving this existing replay disagreement requires changes outside this row.
+The two cases supply `n = 0` and `n = 16385`. Both APIs reject them as
+`invalid_input` with field `n`. In `rm_pauli_parse_pauli_sparse`, `n` follows
+`s` and `s_len`, so the documented C code is `1 + 256 * 3 = 769`.
+WebAssembly omits `s_len`, so its second-argument code is `1 + 256 * 2 = 513`.
+`perl/t/lib/Replay.pm::compare_call` compares these codes without translating
+argument positions. The exported C result follows `docs/c-api.md`; changing it
+would break the documented ABI. Resolving the replay disagreement requires a
+change to the protected Perl replay helper or its result producer, outside this
+row's test-only file set. No production defect was found in the C API.
