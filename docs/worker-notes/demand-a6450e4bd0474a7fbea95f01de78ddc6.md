@@ -7,3 +7,4 @@ Generated the missing native replay records and release C library; focused Perl 
 Focused Perl replay passed 62 assertions over 30,345 rows with zero differences; exactly 2 rows translated. Updated the stale mutation report; full gate and focused mutation tests are running.
 All 10 focused mutation regression tests passed in 0.00 seconds per binary. The full gate has passed formatting, clippy and lint checks and is building workspace tests; disk space is sufficient.
 Gate workspace tests continue without failures, including replay guards and synthesis. Kept the retained implementation unchanged and corrected only historical validation text in the report.
+The full gate passed all C API unit tests, all five export mutation tests, and the C fixture replay; continuing remaining workspace and cross-language checks.
