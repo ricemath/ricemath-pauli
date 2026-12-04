@@ -6,3 +6,4 @@ Harness first: confirmed failure on missing ABI header. Added own ABI declaratio
 Cross-compilation with strict warnings now passes; running XLL clang-tidy/cppcheck before the full gate. Windows Rust target remains unavailable offline.
 Full gate started. Fixed lint findings (direct includes, isolated declarations and explicit pointer-storage copies); coercion accepts Excel ownership flags and releases the coerced value.
 The gate caught the repository-wide suppression baseline rule. Removed both suppressions by shortening buffer scope; baseline unchanged. Rechecking linters and gate.
+Added harness edge checks for 2^63 decimal words, numeric precision overflow, shortened ranges, invalid phase, empty support and mismatched qubit counts. Strict MinGW compilation passes.

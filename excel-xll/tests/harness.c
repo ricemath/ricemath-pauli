@@ -40,6 +40,32 @@ int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
 }
 typedef XLOPER12 * (WINAPI *unary_fn)(XLOPER12 *);
 typedef XLOPER12 * (WINAPI *product_fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *);
+/* Given exact wide words and malformed ranges, each shape preserves bits or returns an Excel error. */
+static void edges(unary_fn weight, unary_fn support, product_fn product) {
+    XLOPER12 v[4] = {{.val.num = 64, .xltype = xltypeNum}, {.xltype = xltypeNum},
+                    {.xltype = xltypeNum}, {.xltype = xltypeNum}};
+    XLOPER12 identity = {.val.array = {v, 1, 4}, .xltype = xltypeMulti};
+    const XLOPER12 *r = support(&identity); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
+    XLOPER12 wide[4]; memcpy(wide, v, sizeof(wide));
+    char decimal[24]; XCHAR text[24];
+    (void)snprintf(decimal, sizeof(decimal), "%llu", (unsigned long long)(UINT64_C(1) << 63));
+    text[0] = (XCHAR)strlen(decimal);
+    for (size_t i = 0; i < text[0]; ++i) { text[i + 1] = (unsigned char)decimal[i]; }
+    wide[2] = (XLOPER12){.val.str = text, .xltype = xltypeStr};
+    XLOPER12 input = {.val.array = {wide, 2, 2}, .xltype = xltypeMulti};
+    r = product(&input, &identity, &identity);
+    check(r->xltype == xltypeMulti);
+    if (r->xltype == xltypeMulti) { check(same(&r->val.array.lparray[2], decimal)); }
+    wide[2] = (XLOPER12){.val.num = 9007199254740992.0, .xltype = xltypeNum};
+    r = weight(&input); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
+    input.val.array.columns = 1;
+    r = weight(&input); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
+    v[0].val.num = 1;
+    wide[0].val.num = 2; wide[2].val.num = 0; input.val.array.columns = 2;
+    r = product(&input, &identity, &identity); check(r->xltype == xltypeErr && r->val.err == xlerrValue);
+    v[1].val.num = 4;
+    r = weight(&identity); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     WCHAR path[1024];
@@ -59,7 +85,9 @@ int main(int argc, char **argv) {
     product_fn product; FARPROC raw_product = GetProcAddress(dll, "xll_product");
     memcpy((void *)&product, (const void *)&raw_product, sizeof(product));
     if (open == NULL || words == NULL || weight == NULL || support == NULL || product == NULL) { return 1; }
+    check(xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002);
     check(open() == 1);
+    edges(weight, support, product);
     for (unsigned i = 0; i < 4; ++i) { check(seen[i] == 1); }
     size_t expected = 0; size_t indices[2] = {0}; size_t count = 0;
     uint64_t x = 1; uint64_t z = 2; uint64_t ox = 0; uint64_t oz = 0;
