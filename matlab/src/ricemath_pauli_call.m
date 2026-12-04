@@ -16,7 +16,7 @@ function result = ricemath_pauli_call(name, varargin)
     end
     for index = 1:numel(varargin)
         if isnumeric(varargin{index}) || islogical(varargin{index})
-            if ~isa(varargin{index}, 'uint64')
+            if ~strcmp(name, 'is_symplectic') || index ~= 2
                 varargin{index} = double(varargin{index});
             end
         elseif ~isstruct(varargin{index})
