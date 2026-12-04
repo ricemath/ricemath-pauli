@@ -5,3 +5,5 @@ The prior implementation contains all UDFs and replay; added the explicitly auth
 The lint baseline check passes with the authorized entry. The full gate is running; started its exact XLL section separately to obtain focused cross-build, lint, and wine feedback early.
 The focused command initially failed because the text-display wrapper shortened the extracted shell source; reran with Python passing exact file bytes. Windows cross-build now succeeds and the full Rust workspace tests passed.
 Focused XLL clang-tidy failed on unused corecrt.h includes in xll.c and harness.c. Removed those redundant includes; rerunning the focused gate section.
+The redundant includes are removed, the Windows compiler still passes, and focused static analysis is rerunning. Full gate continues through no_std checks.
+Full gate passed workspace and no_std tests, rustdoc, and the microcontroller build; Go checks are in progress. Focused XLL analysis reached harness.c with no new diagnostics so far.
