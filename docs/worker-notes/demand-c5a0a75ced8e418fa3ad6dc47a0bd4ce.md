@@ -10,3 +10,4 @@ All standard Rust tests and doctests passed; the generated validation report mat
 The no_std test suite and documentation build passed. The gate continues into cross-target and binding builds; no retained failure has recurred.
 Cross-target Rust checks passed. The gate is checking Go formatting and static analysis before the other bindings and final XLL steps.
 The focused documentation requirements check passed for all 53 registered ids, unsigned install/unblock warnings, and declaration statements. Go race tests passed; cross builds are running.
+Go cross builds are still running without an error. The merged source already contains the authorized header removal, so no speculative source edits have been made.
