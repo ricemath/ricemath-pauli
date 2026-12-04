@@ -20,3 +20,4 @@ The Wine harness passes, but putting the entire gate inside bwrap blocks cargo m
 - 2026-12-04T15:54:47Z launcher: no commit for 60 s; 608 s elapsed. Files changed so far: docs/worker-notes/demand-f9c34cfdc1fb41ad8f2bd134f108905e.md, excel-xll/src/xll.c, excel-xll/tests/harness.c.
 The full gate now runs normally with only Wine wrapped. Focused replay already proves all 30,287 registered rows with zero differences; source changes remain the two direct includes.
 The final gate retry passed Rust, Go, C, WebAssembly, and Perl checks and reached MATLAB tests. git diff --check exits 0.
+- 2026-12-04T15:57:19Z launcher: no commit for 60 s; 760 s elapsed. Files changed so far: docs/worker-notes/demand-f9c34cfdc1fb41ad8f2bd134f108905e.md, excel-xll/src/xll.c, excel-xll/tests/harness.c.
