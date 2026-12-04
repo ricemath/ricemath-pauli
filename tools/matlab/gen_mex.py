@@ -33,7 +33,7 @@ def wrapper(name: str, kind: str) -> str:
     argument = "" if kind == "VERSION" else "value"
     unit = "qubit counts" if kind == "SIZE" else "encoded C status codes"
     output = "text" if kind in {"VERSION", "NAME"} else "exact integer counts or codes"
-    conversion = "" if not argument else ", double(value)"
+    conversion = "" if not argument else ", value"
     return (
         f"function result = {name}({argument})\n"
         f"% {name.upper()} Call the C library {name} function.\n"

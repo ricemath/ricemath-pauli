@@ -5,5 +5,5 @@ function result = error_kind_name(value)
 % Outputs: text; input array shape is preserved.
 % Errors: ricemath:pauli:<kind name>, with C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_pauli_call('error_kind_name', double(value));
+result = ricemath_pauli_call('error_kind_name', value);
 end

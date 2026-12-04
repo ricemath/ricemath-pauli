@@ -5,5 +5,5 @@ function result = tableau_bits_len(value)
 % Outputs: exact integer counts or codes; input array shape is preserved.
 % Errors: ricemath:pauli:<kind name>, with C error detail text.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_pauli_call('tableau_bits_len', double(value));
+result = ricemath_pauli_call('tableau_bits_len', value);
 end
