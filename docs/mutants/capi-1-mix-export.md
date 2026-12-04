@@ -61,7 +61,7 @@ are translated (`sparse_text:63` and `sparse_text:64`, `parse_pauli_sparse`): th
 reference omits `s_len`, so its status 513 becomes the documented C status 769.
 The low eight kind bits remain unchanged. Production code and fixtures are unchanged.
 
-The earlier gate failures described below are historical validation results.
+The earlier gate failures are historical validation results.
 The prior run stopped at Perl replay before this translation was retained; a
 subsequent run stopped during Rust doctests when the temporary filesystem filled.
 The current continuation is rerunning the complete gate against the retained fix.
