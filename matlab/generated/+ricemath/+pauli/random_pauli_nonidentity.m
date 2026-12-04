@@ -1,4 +1,4 @@
-function result = random_pauli_nonidentity(n, rng)
+function varargout = random_pauli_nonidentity(n, rng)
 % RANDOM_PAULI_NONIDENTITY Call the C library random_pauli_nonidentity function.
 % Inputs: n counts qubits; tableau fields n,bits,signs; pauli fields n,x,z,phase.
 % Words are uint64 real vectors; gates are flat real (kind,a,b) triples, zero based.
@@ -7,5 +7,5 @@ function result = random_pauli_nonidentity(n, rng)
 % pauli_to_z_circuit returns fields gates,target (zero based).
 % Errors: ricemath:pauli:<kind>; callback exceptions are rethrown unchanged.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_pauli_call('random_pauli_nonidentity', n, rng);
+[varargout{1:nargout}] = ricemath_pauli_call('random_pauli_nonidentity', n, rng);
 end

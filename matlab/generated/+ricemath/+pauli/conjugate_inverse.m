@@ -1,4 +1,4 @@
-function result = conjugate_inverse(tableau, pauli)
+function varargout = conjugate_inverse(tableau, pauli)
 % CONJUGATE_INVERSE Call the C library conjugate_inverse function.
 % Inputs: n counts qubits; tableau fields n,bits,signs; pauli fields n,x,z,phase.
 % Words are uint64 real vectors; gates are flat real (kind,a,b) triples, zero based.
@@ -7,5 +7,5 @@ function result = conjugate_inverse(tableau, pauli)
 % pauli_to_z_circuit returns fields gates,target (zero based).
 % Errors: ricemath:pauli:<kind>; callback exceptions are rethrown unchanged.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_pauli_call('conjugate_inverse', tableau, pauli);
+[varargout{1:nargout}] = ricemath_pauli_call('conjugate_inverse', tableau, pauli);
 end
