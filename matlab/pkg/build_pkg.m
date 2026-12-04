@@ -1,6 +1,5 @@
 function archive = build_pkg(out_dir, mex_file)
     % BUILD_PKG Stage a binary Octave package outside the repository.
-    % The supplied MEX must be built for the Octave and platform that will load it.
     % Copyright (c) 2026 Kevin J. Rice
     location = make_absolute_filename(mfilename('fullpath'));
     root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
@@ -45,7 +44,7 @@ function archive = build_pkg(out_dir, mex_file)
     file = fopen(fullfile(package, 'INDEX'), 'w');
     assert(file >= 0, 'Cannot write package INDEX.');
     close_index = onCleanup(@() fclose(file));
-    fprintf(file, 'ricemath-pauli >> Exact Pauli strings and Clifford tableaux\nC library bindings\n');
+    fprintf(file, 'ricemath-pauli >> Pauli strings and Clifford tableaux\nC library bindings\n');
     for entry = strsplit(strtrim(names))
         fprintf(file, '  ricemath.pauli.%s\n', entry{1});
     end
