@@ -5,3 +5,4 @@ Review says `tools/gate.sh` exits 1: required Rust target `x86_64-pc-windows-gnu
 Plan: read AGENTS.md, PLAN.md, and `tools/gate.sh`; check installed Rust targets and the clang-tidy step; fix only gate/workflow files unless the C include is the real failure and in scope.
 
 Next: inspect the gate script and the local toolchain.
+- 2026-12-04T17:43:03Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md.
