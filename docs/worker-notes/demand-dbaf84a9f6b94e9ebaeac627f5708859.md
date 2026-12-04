@@ -18,3 +18,4 @@ Full mutation sweep: 295 tested, 168 caught, 125 unviable, unpack_gates missed o
 - 2026-12-04T04:03:42Z launcher: no commit for 60 s; 759 s elapsed. Files changed so far: capi/src/lib.rs, capi/tests/mutants_1_mix_export.rs, docs/mutants/capi-1-mix-export.md, docs/worker-notes/demand-dbaf84a9f6b94e9ebaeac627f5708859.md.
 The final mutation pass catches the pointer checks, span replacement, S/CZ exports, gate buffers, dirty sentinel and four-case helper; all listed mutations seen so far are caught. The gate rerun uses writable caches and has passed formatting and clippy again.
 Final targeted mutation result: 23 tested, 21 caught, 2 unviable; every one of the twenty supplied survivors is explicitly caught. Updated the report with exact sweep and rerun counts; only the full gate remains.
+All final mutation checks are complete with zero survivors among the supplied twenty; the gate has reached Go checks with writable caches. Tests and the report are finished.
