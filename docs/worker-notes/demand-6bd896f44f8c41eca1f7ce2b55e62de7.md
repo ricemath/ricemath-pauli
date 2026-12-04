@@ -21,3 +21,4 @@ Go race tests and benchmarks passed. Gate is cross-compiling Go bindings; focuse
 C smoke test passed all 139 checks and the C documentation example passed; gate is building WebAssembly. No protected files have been changed.
 WebAssembly replay passed 30281 rows; Perl passed 583 tests. MATLAB style/lint/metrics passed; the gate is approaching Excel and XLL checks.
 Octave package tests are running. The eventual owner question will offer either authorization for the one-line protected-source cleanup or a separate prerequisite row for that cleanup.
+MATLAB replay reported zero differences; all 16 Excel Node tests passed. Awaiting final XLL lint stage to record the complete gate failure.
