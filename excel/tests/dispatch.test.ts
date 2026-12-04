@@ -44,7 +44,10 @@ await test("Pauli errors map to Excel codes and retain the input name", (): void
     assert.match(message, /n/);
     return mapped;
   });
-  assert.throws((): unknown => words(-1), (error: unknown): boolean => error === mapped);
+  assert.throws(
+    (): unknown => words(-1),
+    (error: unknown): boolean => error === mapped,
+  );
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
   assert.equal(
     call((): number => 7),
