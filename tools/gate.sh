@@ -12,7 +12,6 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
-
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
 require_target() {
@@ -223,9 +222,11 @@ else
 fi
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
-  [ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is not installed"
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required JavaScript package @types/node is not installed"
 tsc --noEmit --strict --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
+require_tool eslint
+require_tool prettier
 python3 -I - <<'PYTHON'
 import pathlib
 import re
@@ -251,7 +252,7 @@ step "Excel: custom functions under Node over the wasm module"
 RICEMATH_PAULI_WASM="$PWD/target/wasm/pauli.wasm" RICEMATH_PAULI_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
-  if have node && have tsc; then node excel/tools/addin.mjs build target/excel/dist; fi
+  node excel/tools/addin.mjs build target/excel/dist
 else
   echo "SKIPPED: excel/tools/addin.mjs is not present; add-in build"
 fi
