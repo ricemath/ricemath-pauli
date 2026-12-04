@@ -10,3 +10,4 @@ Offline wasm build succeeded with the installed alternate toolchain. Native fixt
 Focused Excel Node tests are running against real wasm and the generated native results; TypeScript, ESLint, and Prettier checks have passed.
 All six focused Excel tests passed: 25,571 of 30,345 R lines replayed through bound custom functions, exact bits or mapped errors, in 48 seconds. Running the full gate with the wasm-capable installed toolchain.
 First gate reached Go lint and failed because staticcheck tried to write its read-only home cache. Will rerun with cache paths in target/; no repository configuration change is needed.
+Replayed line count: 25571/30345. Excel additions total 400 lines against the task base; inherited and required worker notes are outside the code delta. Full gate restarted with writable XDG and golangci-lint caches.
