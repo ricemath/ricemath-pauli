@@ -21,3 +21,5 @@ Writable-cache gate reached Go staticcheck again; waiting for completion of the 
 Go staticcheck/golangci-lint reports zero issues; gate proceeds through race tests and cross builds.
 Go race tests and benchmarks passed. Existing cross builds are still running against the fresh writable cache.
 Gate reached Perl tests after Go cross builds, C and WebAssembly stages. Awaiting final binding and XLL stages.
+MATLAB replay passed with zero differences; Office.js checks and the final XLL lint/skip stages are running.
+Final: tools/gate.sh exited 0 and ended GATE GREEN with writable tool caches. Strict MinGW object compilation, XLL clang-tidy and cppcheck passed. Windows linking and fresh/kept Wine timings were unavailable because x86_64-pc-windows-gnu is not installed; all requested implementation files are complete.
