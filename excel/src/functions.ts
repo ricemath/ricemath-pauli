@@ -125,9 +125,9 @@ function tableau(range: Range, name: string): Tableau {
 function tableauRow(t: Tableau): Range {
   return [[t.n, ...t.bits.map(cell), ...t.signs.map(cell)]];
 }
-function same(n: number, out: Pauli | Tableau): void {
+function same(n: number, out: Pauli | Tableau, name = "out"): void {
   if (n !== out.n)
-    throw new PauliError(STATUS.SIZE_MISMATCH, "size_mismatch", "out", "qubit counts differ");
+    throw new PauliError(STATUS.SIZE_MISMATCH, "size_mismatch", name, "qubit counts differ");
 }
 function capacity(values: Range, name: string): number {
   return wordRange(values, name).length;
@@ -595,7 +595,7 @@ export function pauli_to_z_bound(n: number): number {
 export function synthesize(t: Range, work: Range, gates: Range): number[][] {
   return call(() => {
     const input = tableau(t, "t");
-    same(input.n, tableau(work, "work"));
+    same(input.n, tableau(work, "work"), "work");
     room(gateInput(gates).length, engine().f64.synthesisBound(input.n), "gates");
     const result = engine().f64.synthesize(input);
     return [[result.count, ...gateRows(result.gates).flat()]];
