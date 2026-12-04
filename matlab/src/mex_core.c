@@ -157,7 +157,8 @@ static mxArray *storage(const mxArray *input, size_t n, int tableau)
     const size_t w = (n + 63) / 64;
     mxSetField(out, 0, "n", mxCreateDoubleScalar((double)n));
     for (int i = 1; i <= 2; ++i) {
-        const size_t count = tableau ? (i == 1 ? 4 * n * w : (2 * n + 63) / 64) : w;
+        const size_t table_count = i == 1 ? 4 * n * w : (2 * n + 63) / 64;
+        const size_t count = tableau ? table_count : w;
         mxSetField(out, 0, names[i], words(input == NULL ? NULL : field(input, names[i]), count));
     }
     if (!tableau) {
@@ -294,7 +295,9 @@ static mxArray *buffer_form(const char *name, const mxArray *input)
     const int synthesis = strcmp(name, "synthesize") == 0;
     const size_t n = qubits(field(input, "n"));
     mxArray *source = storage(input, n, synthesis);
-    size_t bound = 0, count = 0, target = 0;
+    size_t bound = 0;
+    size_t count = 0;
+    size_t target = 0;
     rm_pauli_error_detail detail = {0};
     checked(synthesis ? rm_pauli_synthesis_bound(n, &bound, &detail) :
             rm_pauli_pauli_to_z_bound(n, &bound, &detail), &detail);
@@ -331,7 +334,8 @@ static mxArray *form(const char *name, int nrhs, const mxArray *args[])
     if (unary) { return buffer_form(name, args[1]); }
     if (strncmp(name, "random_", 7) == 0) { return random_form(name, args[1], args[2]); }
     if (strcmp(name, "is_symplectic") == 0) {
-        const size_t n = qubits(args[1]), len = vector_len(args[2]);
+        const size_t n = qubits(args[1]);
+        const size_t len = vector_len(args[2]);
         mxArray *bits = words(args[2], len);
         int32_t result = 0;
         rm_pauli_error_detail detail = {0};
@@ -345,7 +349,8 @@ static mxArray *form(const char *name, int nrhs, const mxArray *args[])
         mxArray *p_data = storage(args[2], qubits(field(args[2], "n")), 0);
         mxArray *out = storage(NULL, qubits(field(args[1], "n")), 0);
         rm_pauli_tableau t = tableau_view(t_data);
-        rm_pauli_string p = pauli_view(p_data), result = pauli_view(out);
+        rm_pauli_string p = pauli_view(p_data);
+        rm_pauli_string result = pauli_view(out);
         const size_t len = 2 * ((t.n + 63) / 64);
         uint64_t *work = mxCalloc(len, sizeof(*work));
         rm_pauli_error_detail detail = {0};
