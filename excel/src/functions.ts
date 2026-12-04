@@ -517,8 +517,8 @@ export function write_pauli_reversed(p: Range, w: string): string {
 export function apply_gate(t: Range, gate: Range): Range {
   return call(() => {
     const list = gateInput(gate, "gate");
-    if (list.length !== 1) invalid("gate");
-    return tableauRow(engine().f64.applyGate(tableau(t, "t"), list[0]!));
+    if (list.length !== 1 || !list[0]) invalid("gate");
+    return tableauRow(engine().f64.applyGate(tableau(t, "t"), list[0]));
   });
 }
 /** Apply gates in time order.
