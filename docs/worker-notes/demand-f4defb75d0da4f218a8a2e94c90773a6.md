@@ -18,3 +18,4 @@ Gate stopped at staticcheck: home cache is read-only. Rerun with XDG_CACHE_HOME 
 Gate rerun is progressing with writable caches; implementation and focused strict C checks are complete.
 Gate rerun continues through validation and no_std checks with writable caches; no implementation changes.
 Writable-cache gate reached Go staticcheck again; waiting for completion of the existing language stages.
+Go staticcheck/golangci-lint reports zero issues; gate proceeds through race tests and cross builds.
