@@ -41,7 +41,6 @@ end
 %! r = ricemath.pauli.random_clifford(1, ricemath_pauli_test_stream());
 %! assert(r.bits, t.bits); assert(r.signs, uint64(1));
 
-
 %!test
 %! % Given empty circuits, when forwarded, then Rust permits the empty slice.
 %! p = struct('n', 64, 'x', bitshift(uint64(1), 63), 'z', uint64(0), 'phase', 0);
