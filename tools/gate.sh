@@ -330,9 +330,7 @@ if xll_ready "cross build"; then
 fi
 step "XLL: clang-tidy and cppcheck"
 if command -v "$XLL_CC" >/dev/null 2>&1; then
-  XLL_INC=$($XLL_CC -print-file-name=include)
-  XLL_SYS=$(dirname "$(dirname "$XLL_INC")")/../../x86_64-w64-mingw32/include
-  XLL_SYS=$(realpath "$XLL_SYS")
+  XLL_SYS=$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include
   if have clang-tidy; then clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 $XLL_FLAGS -isystem "$XLL_SYS"; fi
   if have cppcheck; then cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c; fi
 else

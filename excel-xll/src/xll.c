@@ -75,6 +75,7 @@ static XLOPER12 *unary_call(XLOPER12 *input, int support) {
     return array(out, 1);
 }
 static XLOPER12 *ternary_call(XLOPER12 *a, XLOPER12 *b, XLOPER12 *out) {
+    // cppcheck-suppress variableScope ; Pauli views retain these buffers through the core call.
     uint64_t sa[512], sb[512], so[512]; rm_pauli_string pa = {0}, pb = {0}, po = {0};
     int32_t code = pauli(a, &pa, sa);
     if (code == 0) { code = pauli(b, &pb, sb); }
@@ -99,7 +100,7 @@ static XLOPER12 text(const char *s, XCHAR *buf) {
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 int WINAPI xlAutoOpen(void) {
     FARPROC callback = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     memcpy(&excel, &callback, sizeof(excel));
@@ -122,7 +123,7 @@ int WINAPI xlAutoOpen(void) {
     return ok;
 }
 int WINAPI xlAutoClose(void) { return 1; }
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR title[32];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error(RM_PAULI_PARSE); }
     result = text("ricemath pauli", title); return &result;

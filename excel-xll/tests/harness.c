@@ -65,7 +65,7 @@ int main(int argc, char **argv) {
     check(rm_pauli_weight(&p, &expected, NULL) == 0);
     check(weight(&range)->val.num == (double)expected);
     check(rm_pauli_support(&p, indices, 2, &count, NULL) == 0);
-    XLOPER12 *r = support(&range);
+    const XLOPER12 *r = support(&range);
     check(r->xltype == xltypeMulti && r->val.array.rows == (int)count);
     if (r->xltype == xltypeMulti && r->val.array.rows == (int)count) {
         for (size_t i = 0; i < count; ++i) { check(r->val.array.lparray[i].val.num == (double)indices[i]); }
@@ -78,7 +78,8 @@ int main(int argc, char **argv) {
         check(r->val.array.lparray[2].val.num == (double)ox && r->val.array.lparray[3].val.num == (double)oz);
     }
     cells[0].val.num = 0;
-    check(weight(&range)->val.err == xlerrNum && support(&range)->val.err == xlerrNum);
+    r = weight(&range); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
+    r = support(&range); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
     check(product(&range, &range, &range)->val.err == xlerrNum);
     (void)printf("XLL registration and four UDFs: %u failures\n", failures);
     (void)FreeLibrary(dll);
