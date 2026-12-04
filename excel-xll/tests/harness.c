@@ -1,6 +1,7 @@
 #include "xll_abi.h"
 #include "ricemath_pauli.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <minwindef.h>
