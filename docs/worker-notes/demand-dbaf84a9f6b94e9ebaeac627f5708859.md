@@ -23,3 +23,4 @@ All final mutation checks are complete with zero survivors among the supplied tw
 Go lint and race tests passed; the gate is running cross builds before the remaining C, WebAssembly and Perl checks. No further code changes are needed.
 The gate reached Perl but its existing replay test reported two R-line mismatches; all other checks passed. Investigating the mismatch and source comparison before deciding whether the protected binding code requires separate work.
 The source diff confirms 69 added test lines and no production edits; the separate prefix comparison was invalid because git-show output was truncated by the runner. Running verbose Perl replay to identify its two mismatches.
+Finished: all twenty listed mutants are caught, production code is unchanged, and the report records the unbounded copy_text mutant. The gate is blocked by existing Perl sparse_text:63/:64 status 769/513 mismatches at perl/t/10-replay.t:36; protected binding files were not changed.
