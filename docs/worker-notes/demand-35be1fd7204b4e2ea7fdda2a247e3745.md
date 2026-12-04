@@ -19,3 +19,4 @@ XLL clang-tidy exits 0 after dropping corecrt.h. `cargo +1.99.1-x86_64-unknown-l
 - 2026-12-04T17:55:12Z launcher: no commit for 60 s; 820 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md, excel-xll/src/xll.c, excel-xll/tests/harness.c, tools/gate.sh.
 - 2026-12-04T17:56:14Z launcher: no commit for 60 s; 882 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md, excel-xll/src/xll.c, excel-xll/tests/harness.c, tools/gate.sh.
 - 2026-12-04T17:57:15Z launcher: no commit for 61 s; 944 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md, excel-xll/src/xll.c, excel-xll/tests/harness.c, tools/gate.sh.
+- 2026-12-04T17:58:16Z launcher: no commit for 60 s; 1004 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md, excel-xll/src/xll.c, excel-xll/tests/harness.c, tools/gate.sh.
