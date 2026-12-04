@@ -10,6 +10,8 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Bravyi, S. and Maslov, D. (2021), Hadamard-free circuits expose the structure of the Clifford group | as published | not code | text | named by the plan for the uniform random Clifford; not read (`read: none`); its method is not used |
 | Koenig, R. and Smolin, J. A. (2014), How to efficiently select an arbitrary Clifford group element | as published | not code | text | a related method; not read (`read: none`) |
 
+| Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. | public reference | interoperability facts only, owner-approved | no network or SDK reads | own declarations |
+
 The Rust code is written new from the mathematical definitions (the Pauli group, its symplectic
 representation, conjugation by Clifford operations). The elimination method of the synthesis (PLAN.md design
 point D9) and the symplectic Gram-Schmidt method of the random Clifford (D10) were written for this plan from
