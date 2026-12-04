@@ -10,3 +10,4 @@ Clippy now passes. The full gate is running alongside the bounded production mut
 The diff against the supplied base contains only new tests and reports; production code is unchanged. Adjusted the private text test to use c_char so it also compiles where C char is unsigned.
 The bounded mutation sweep and full gate are still running; no additional survivor has appeared in the command output. The gate is building the workspace test targets.
 Validation remains active: the full gate is compiling workspace tests and the mutation sweep has reported only the documented copy_text timeout so far.
+The full gate passed the new unit and integration tests (0.61 seconds for all C API unit tests, 0.05 seconds for the new integration suite) and the existing C fixture replay (14.86 seconds).
