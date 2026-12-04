@@ -151,14 +151,12 @@ static mxArray *storage(const mxArray *input, size_t n, int tableau) {
     return out;
 }
 static rm_pauli_tableau tableau_view(const mxArray *value) {
-    const rm_pauli_tableau t = {qubits(field(value, "n")),
+    return (rm_pauli_tableau){qubits(field(value, "n")),
         mxGetData(field(value, "bits")), mxGetData(field(value, "signs"))};
-    return t;
 }
 static rm_pauli_string pauli_view(const mxArray *value) {
-    const rm_pauli_string p = {qubits(field(value, "n")), mxGetData(field(value, "x")),
+    return (rm_pauli_string){qubits(field(value, "n")), mxGetData(field(value, "x")),
         mxGetData(field(value, "z")), (uint32_t)integer(field(value, "phase"), 3)};
-    return p;
 }
 static rm_pauli_gate *gates_in(const mxArray *input, size_t *count) {
     const size_t len = vector_len(input);
@@ -218,8 +216,7 @@ static mxArray *random_form(const char *name, const mxArray *n_arg, const mxArra
     }
     mxDestroyArray(ctx.handle);
     if (ctx.failed) { mexErrMsgIdAndTxt("ricemath:pauli:callback", "rng failed"); }
-    checked(code, &detail);
-    return out;
+    checked(code, &detail); return out;
 }
 static mxArray *circuit_form(const char *name, const mxArray *first, const mxArray *second) {
     size_t count = 0;
@@ -255,8 +252,7 @@ static mxArray *circuit_form(const char *name, const mxArray *first, const mxArr
         }
     }
     mxFree(gates);
-    checked(code, &detail);
-    return out;
+    checked(code, &detail); return out;
 }
 static mxArray *buffer_form(const char *name, const mxArray *input) {
     const int synthesis = strcmp(name, "synthesize") == 0;
@@ -281,8 +277,7 @@ static mxArray *buffer_form(const char *name, const mxArray *input) {
         code = rm_pauli_pauli_to_z_circuit(&p, gates, bound, &count, &target, &detail);
     }
     mxArray *out = gates_out(gates, count);
-    mxFree(gates);
-    mxDestroyArray(source);
+    mxFree(gates); mxDestroyArray(source);
     checked(code, &detail);
     if (!synthesis) {
         const char *names[] = {"gates", "target"};
@@ -306,8 +301,7 @@ static mxArray *form(const char *name, int nrhs, const mxArray *args[]) {
         rm_pauli_error_detail detail = {0};
         const int32_t code = rm_pauli_is_symplectic(n, mxGetData(bits), len, &result, &detail);
         mxDestroyArray(bits);
-        checked(code, &detail);
-        return mxCreateDoubleScalar((double)result);
+        checked(code, &detail); return mxCreateDoubleScalar((double)result);
     }
     if (strcmp(name, "conjugate_inverse") == 0) {
         mxArray *t_data = storage(args[1], qubits(field(args[1], "n")), 1);
@@ -321,8 +315,7 @@ static mxArray *form(const char *name, int nrhs, const mxArray *args[]) {
         rm_pauli_error_detail detail = {0};
         const int32_t code = rm_pauli_conjugate_inverse(&t, &p, &result, work, len, &detail);
         mxFree(work);
-        mxDestroyArray(t_data);
-        mxDestroyArray(p_data);
+        mxDestroyArray(t_data); mxDestroyArray(p_data);
         checked(code, &detail);
         *mxGetPr(mxGetField(out, 0, "phase")) = (double)result.phase;
         return out;

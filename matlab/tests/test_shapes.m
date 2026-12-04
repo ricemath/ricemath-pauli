@@ -2,16 +2,10 @@ function test_shapes()
     % TEST_SHAPES Slice, buffer, exact word and guarded callback contracts.
     % Copyright (c) 2026 Kevin J. Rice
 end
-
-%!function rng = ricemath_pauli_test_stream()
-%! value = uint64(0);
-%! function word = next()
-%!     value = bitxor(value, uint64(1));
-%!     word = value;
-%! end
-%! rng = @next;
+%!function word = ricemath_pauli_test_stream()
+%! persistent index = 0; index = mod(index + 1, 5);
+%! word = uint64(index == 1 || index == 4 || index == 0);
 %!endfunction
-
 %!test
 %! % Given Rust inputs, when bound, then bits match one native Rust run (H, X, identity).
 %! t = struct('n', 1, 'bits', uint64([1; 0; 0; 1]), 'signs', uint64(0));
@@ -35,10 +29,9 @@ end
 %!     q = feval(['ricemath.pauli.', name{1}], 1, @() uint64(1));
 %!     assert(q.x, uint64(1)); assert(q.z, uint64(1)); assert(q.phase, 2);
 %! end
-%! % A periodic 1,0 stream draws X then Z, with negative X sign.
-%! r = ricemath.pauli.random_clifford(1, ricemath_pauli_test_stream());
+%! % The stream 1,0,0,1,1 draws X then Z, with negative X sign.
+%! r = ricemath.pauli.random_clifford(1, @ricemath_pauli_test_stream);
 %! assert(r.bits, t.bits); assert(r.signs, uint64(1));
-
 %!test
 %! % Given empty circuits, when forwarded, then Rust permits the empty slice.
 %! p = struct('n', 64, 'x', bitshift(uint64(1), 63), 'z', uint64(0), 'phase', 0);
@@ -51,7 +44,6 @@ end
 %! catch problem
 %!     assert(problem.identifier, 'ricemath:pauli:size_mismatch');
 %! end
-
 %!test
 %! % Given a failing user callback, when C returns, then its identifier survives.
 %! for name = {'random_clifford', 'random_pauli', 'random_pauli_nonidentity'}
@@ -59,8 +51,7 @@ end
 %!         feval(['ricemath.pauli.', name{1}], 1, @() error('test:original', 'kept'));
 %!         error('test:missing', 'Expected callback failure');
 %!     catch problem
-%!         assert(problem.identifier, 'test:original');
-%!         assert(problem.message, 'kept');
+%!         assert(problem.identifier, 'test:original'); assert(problem.message, 'kept');
 %!     end
 %! end
 %! for rng = {@() [1, 2], @() 1i, @() NaN}
@@ -71,11 +62,9 @@ end
 %!         assert(problem.identifier, 'ricemath:pauli:callback');
 %!     end
 %! end
-
 %!test
 %! % Given the scoped export set, when listed, then unrelated exports stay skipped.
-%! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
-%! assert(status, 0);
+%! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list-skipped'); assert(status, 0);
 %! expected = {'identity', 'letter', 'set_letter', 'weight', 'support', 'product', ...
 %! 'symplectic_inner_product', 'commutes', 'apply_h', 'apply_s', 'apply_s_dag', 'apply_x', ...
 %! 'apply_y', 'apply_z', 'apply_cx', 'apply_cz', 'apply_swap', 'tableau_identity', ...
