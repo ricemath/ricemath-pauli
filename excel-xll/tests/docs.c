@@ -68,7 +68,7 @@ static int docs_names(const char *id) {
 }
 
 /* Compare the example block after the marker; print the first differing line. */
-static int docs_compare(const char lines[][DOCS_LINE], size_t count) {
+static int docs_compare(const char *lines, size_t count) {
     const char *p = strstr(doc_text, DOCS_MARKER);
     if (p != NULL) { p = strchr(p, '\n'); }
     if (p != NULL) { p = strchr(p + 1, '\n'); }
@@ -77,8 +77,8 @@ static int docs_compare(const char lines[][DOCS_LINE], size_t count) {
     for (size_t i = 0; i < count; ++i) {
         const char *end = strchr(p, '\n');
         const size_t len = end == NULL ? strlen(p) : (size_t)(end - p);
-        if (len != strlen(lines[i]) || strncmp(p, lines[i], len) != 0) {
-            (void)fprintf(stderr, "docs: line %zu differs\n  expected: %s\n  document: %.*s\n", i + 1, lines[i], (int)len, p);
+        if (len != strlen(&lines[i * DOCS_LINE]) || strncmp(p, &lines[i * DOCS_LINE], len) != 0) {
+            (void)fprintf(stderr, "docs: line %zu differs\n  expected: %s\n  document: %.*s\n", i + 1, &lines[i * DOCS_LINE], (int)len, p);
             return 1;
         }
         if (end == NULL) { return i + 1 == count ? 0 : 1; }
@@ -103,5 +103,5 @@ static int docs_check(HMODULE dll) {
     const size_t count = docs_lines(dll, lines);
     if (count == 0) { return 1; }
     for (size_t i = 0; i < count; ++i) { (void)printf("%s\n", lines[i]); }
-    return docs_compare(lines, count) != 0 || bad != 0;
+    return docs_compare(&lines[0][0], count) != 0 || bad != 0;
 }
