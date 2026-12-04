@@ -19,18 +19,33 @@ const synthesis = (s: { count: number; gates: readonly Gate[] }): number[][] => 
   [s.count, ...gRow(s.gates).flat()],
 ];
 await test("Given two inputs per function, when part 3 calls f64, then every bit agrees", (): void => {
-  for (const [text, a, b] of [["-XY", 0, 1], ["+ZX", 1, 0]] as const) {
-    const n = 2, buffer = [[0]], p = m.f64.parsePauliReversed(text, 1), pr = pRow(p);
+  for (const [text, a, b] of [
+    ["-XY", 0, 1],
+    ["+ZX", 1, 0],
+  ] as const) {
+    const n = 2,
+      buffer = [[0]],
+      p = m.f64.parsePauliReversed(text, 1),
+      pr = pRow(p);
     assert.deepEqual(f.parse_pauli_reversed(text, buffer, buffer), pr);
     assert.equal(f.write_pauli_reversed(pr, "prefix:"), "prefix:" + m.f64.writePauliReversed(p));
-    const t = m.f64.parseTableau("+XI,+IX,+ZI,+IZ", 8, 1), tr = tRow(t);
+    const t = m.f64.parseTableau("+XI,+IX,+ZI,+IZ", 8, 1),
+      tr = tRow(t);
     for (const [excel, wrapper] of [
-      [f.apply_cx, m.f64.applyCx], [f.apply_cz, m.f64.applyCz], [f.apply_swap, m.f64.applySwap],
-      [f.apply_cy, m.f64.applyCy], [f.apply_iswap, m.f64.applyIswap], [f.apply_iswap_dag, m.f64.applyIswapDag],
-      [f.apply_sqrt_xx, m.f64.applySqrtXx], [f.apply_sqrt_xx_dag, m.f64.applySqrtXxDag],
-      [f.apply_sqrt_yy, m.f64.applySqrtYy], [f.apply_sqrt_yy_dag, m.f64.applySqrtYyDag],
-      [f.apply_sqrt_zz, m.f64.applySqrtZz], [f.apply_sqrt_zz_dag, m.f64.applySqrtZzDag],
-    ] as const) assert.deepEqual(excel(tr, a, b), tRow(wrapper(t, a, b)));
+      [f.apply_cx, m.f64.applyCx],
+      [f.apply_cz, m.f64.applyCz],
+      [f.apply_swap, m.f64.applySwap],
+      [f.apply_cy, m.f64.applyCy],
+      [f.apply_iswap, m.f64.applyIswap],
+      [f.apply_iswap_dag, m.f64.applyIswapDag],
+      [f.apply_sqrt_xx, m.f64.applySqrtXx],
+      [f.apply_sqrt_xx_dag, m.f64.applySqrtXxDag],
+      [f.apply_sqrt_yy, m.f64.applySqrtYy],
+      [f.apply_sqrt_yy_dag, m.f64.applySqrtYyDag],
+      [f.apply_sqrt_zz, m.f64.applySqrtZz],
+      [f.apply_sqrt_zz_dag, m.f64.applySqrtZzDag],
+    ] as const)
+      assert.deepEqual(excel(tr, a, b), tRow(wrapper(t, a, b)));
     const gates = [
         { kind: 0, a, b: 0 },
         { kind: 6, a, b },
