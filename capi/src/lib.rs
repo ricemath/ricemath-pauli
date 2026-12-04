@@ -1299,4 +1299,74 @@ mod tests {
         assert_eq!(st, before);
         Ok(())
     }
+    #[test]
+    fn mutant_helpers_are_observable() -> Result<(), Error> {
+        assert_eq!(dirty().code, -1);
+        let stores = four()?;
+        assert_eq!(stores.len(), 4);
+        assert_eq!(stores.iter().map(|s| s.2).collect::<Vec<_>>(), [1, 1, 2, 65]);
+        Ok(())
+    }
+    #[test]
+    fn mutant_mix_round_trip() {
+        // Undo each xor shift bit by bit, independently of the forward expression.
+        fn undo(value: u64, shift: u32) -> u64 {
+            let mut out = 0u64;
+            for bit in (0..64).rev() {
+                let upper = if bit + shift < 64 { (out >> (bit + shift)) & 1 } else { 0 };
+                out |= (((value >> bit) & 1) ^ upper) << bit;
+            }
+            out
+        }
+        fn inverse(odd: u64) -> u64 {
+            let mut x = 1u64;
+            for _ in 0..6 { x = x.wrapping_mul(2u64.wrapping_sub(odd.wrapping_mul(x))); }
+            assert_eq!(odd.wrapping_mul(x), 1);
+            x
+        }
+        for seed in [0, 1, u64::MAX, 0x1234_5678_9abc_def0] {
+            let mut state = seed;
+            for _ in 0..8 {
+                let value = mix(&mut state);
+                let a = undo(value, 31).wrapping_mul(inverse(0x94D0_49BB_1331_11EB));
+                let b = undo(a, 27).wrapping_mul(inverse(0xBF58_476D_1CE4_E5B9));
+                assert_eq!(undo(b, 30), state);
+            }
+        }
+    }
+    #[test]
+    fn mutant_null_tableau_and_spans() -> Result<(), Error> {
+        let mut bits = [0; 4]; let mut signs = [0];
+        for (b, s) in [(core::ptr::null_mut(), signs.as_mut_ptr()), (bits.as_mut_ptr(), core::ptr::null_mut())] {
+            let t = RmPauliTableau { n: 1, bits: b, signs: s };
+            assert!(matches!(tdesc(&raw const t, "t"), Err(Error::InvalidInput { reason: "null pointer", .. })));
+        }
+        let mut x = [0; 2]; let mut z = [0; 2];
+        let p = RmPauliString { n: 65, x: x.as_mut_ptr(), z: z.as_mut_ptr(), phase: 0 };
+        assert_eq!(pr(p), [(x.as_ptr(), ricemath_pauli::words(65)), (z.as_ptr(), ricemath_pauli::words(65))]);
+        Ok(())
+    }
+    #[test]
+    fn mutant_second_text_pass_fails() -> Result<(), Error> {
+        let calls = core::cell::Cell::new(0);
+        let mut buf = [65i8; 2]; let mut len = 99;
+        let result = text_out(buf.as_mut_ptr(), buf.len(), &raw mut len, |w| {
+            calls.set(calls.get() + 1);
+            if calls.get() == 2 { Err(core::fmt::Error) } else { w.write_str("X") }
+        })?;
+        assert!(!result);
+        assert_eq!(len, 99);
+        Ok(())
+    }
+    #[test]
+    fn mutant_copy_text_boundaries() {
+        let mut dst = [65; 4];
+        copy_text(&mut dst, "aéz");
+        assert_eq!(dst.map(|c| c.to_ne_bytes()[0]), [b'a', 0xc3, 0xa9, 0]);
+        let mut short = [65; 3];
+        copy_text(&mut short, "aéz");
+        assert_eq!(short, [97, 0, 0]);
+        copy_text(&mut [], "é");
+    }
+
 }
