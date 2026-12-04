@@ -44,3 +44,11 @@ Validation uses cargo-mutants 27.1.0, two jobs as required by AGENTS.md, and a
 10-second mutation timeout. The first all-tests baseline exceeded that timeout in
 the existing fixture replay. The subsequent mutation run selects `--lib` and
 `--test=mutants_1_mix_export`; the full workspace tests and replay run in the gate.
+
+The full sweep tested 295 mutations: 168 caught, 125 unviable, one timeout, and
+one survivor (`unpack_gates`). Requiring the exported single-qubit `b` field to be
+zero killed that survivor. A final run filtered to the table's source locations
+tested 23 mutations: 21 caught and two unviable, with no survivors or timeouts;
+all twenty listed survivors were explicitly reported caught. The other caught
+mutation returns a one-element vector from `four`; the two unviable mutations
+require `Default` for gate types. The gate uses writable caches under `target/`.
