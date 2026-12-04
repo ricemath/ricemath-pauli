@@ -22,10 +22,7 @@
             <Page><SourceLocation resid="Functions.Page.Url" /></Page>
             <Metadata><SourceLocation resid="Functions.Metadata.Url" /></Metadata>
             <Namespace resid="Functions.Namespace" />
-          </ExtensionPoint>
-        </AllFormFactors>
-      </Host>
-    </Hosts>
+          </ExtensionPoint></AllFormFactors></Host></Hosts>
     <Resources xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0">
       <bt:Urls>
         <bt:Url id="Functions.Script.Url" DefaultValue="https://localhost:3000/excel/src/register.js" />
@@ -33,6 +30,4 @@
         <bt:Url id="Functions.Metadata.Url" DefaultValue="https://localhost:3000/excel/generated/functions.json" />
       </bt:Urls>
       <bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="PAULI" /></bt:ShortStrings>
-    </Resources>
-  </VersionOverrides>
-</OfficeApp>
+    </Resources></VersionOverrides></OfficeApp>
