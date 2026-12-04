@@ -115,11 +115,14 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0}; XLOPER12 registered = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
+#define args_size "n"
+#define args_unary "p"
+#define args_ternary "a,b,out"
 #define type_size "QB$"
 #define type_unary "QQ$"
 #define type_ternary "QQQQ$"
 #define UDF(name, id, shape, help) { \
-    const char *strings[] = {"xll_" #name, type_##shape, "PAULI." #id, #name, "ricemath pauli", "", "", help}; \
+    const char *strings[] = {"xll_" #name, type_##shape, "PAULI." #id, args_##shape, "ricemath pauli", "", "", help}; \
     XCHAR buffers[8][256]; XLOPER12 values[8]; XLOPER12 macro = {.val.num = 1, .xltype = xltypeNum}; \
     for (size_t i = 0; i < 8; ++i) { values[i] = text(strings[i], buffers[i]); } \
     XLOPER12 *args[] = {&module, &values[0], &values[1], &values[2], &values[3], &macro, &values[4], &values[5], &values[6], &values[7]}; \
