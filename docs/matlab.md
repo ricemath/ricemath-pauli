@@ -176,3 +176,9 @@ fprintf('error %.12g %s field %s\n', err.status, err.kind_name, err.field);
 <!-- expected output of matlab/examples/example.m -->
 
 ```text
+words 2
+tableau bits 0 1 1 0
+pauli x 0 z 1 phase 0
+synthesis 1 gates
+error 257 invalid_input field n
+```
