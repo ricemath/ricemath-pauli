@@ -19,3 +19,4 @@ Gate rerun is progressing with writable caches; implementation and focused stric
 Gate rerun continues through validation and no_std checks with writable caches; no implementation changes.
 Writable-cache gate reached Go staticcheck again; waiting for completion of the existing language stages.
 Go staticcheck/golangci-lint reports zero issues; gate proceeds through race tests and cross builds.
+Go race tests and benchmarks passed. Existing cross builds are still running against the fresh writable cache.
