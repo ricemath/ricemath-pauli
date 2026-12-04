@@ -11,7 +11,7 @@ function test_replay()
     frewind(file);
     columns = textscan(file, '%s%s%s%s%s%s%s%s', numel(lines) - 1, ...
                        'Delimiter', '\t', 'Whitespace', '');
-    clear cleanup
+    clear cleanup;
     names = function_names();
     bound = ricemath_pauli_mex('functions');
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));

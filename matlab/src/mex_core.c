@@ -355,11 +355,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     rm_pauli_error_detail fault = {0};
     if (entry->kind == B_FORM) { plhs[0] = form(name, nrhs, prhs, &fault); }
     else {
-    if (nrhs != (entry->kind == B_VERSION ? 1 : 2)) {
-        invalid("wrong number of arguments");
-    }
-    plhs[0] = entry->kind == B_VERSION ? mxCreateString(rm_pauli_version()) :
-        evaluate(entry, prhs[1], &fault);
+        if (nrhs != (entry->kind == B_VERSION ? 1 : 2)) {
+            invalid("wrong number of arguments");
+        }
+        plhs[0] = entry->kind == B_VERSION ? mxCreateString(rm_pauli_version()) :
+            evaluate(entry, prhs[1], &fault);
     }
     if (nlhs > 1) { plhs[1] = error_detail(&fault); }
     if (fault.code != 0) {
