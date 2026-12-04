@@ -273,9 +273,9 @@ sub result_words {
 # Reference codes name logical arguments. C codes count length parameters and
 # omit core storage names contained inside descriptors (x, z, bits, signs, w).
 sub c_status {
-    my ($row) = @_;
+    my ($row)  = @_;
     my $status = $row->{status};
-    my $slot = $status >> 8;
+    my $slot   = $status >> 8;
     return $status if !$slot;
     my %positions = (
         parse_pauli          => [ 1, 0, 0 ],
@@ -291,7 +291,7 @@ sub c_status {
         propagate_pauli_back => [ 1, 3 ],
     );
     my $positions = $positions{ $row->{name} };
-    return $status if !$positions;
+    return $status                              if !$positions;
     croak 'unknown reference argument position' if $slot > @{$positions};
     return ( $status & 255 ) + 256 * $positions->[ $slot - 1 ];
 }

@@ -20,15 +20,15 @@ use Replay;
 }
 
 # Given Rust records, when replayed, then status, result bits and detail field agree.
-my ( $rows, $end ) = Replay::read_rows();
-my ( %seen, %cases, %types );
+my ( $rows,        $end ) = Replay::read_rows();
+my ( %seen,        %cases, %types );
 my ( $differences, $translated ) = ( 0, 0 );
 for my $row ( @{$rows} ) {
     $seen{ $row->{name} }++;
     $types{ $row->{type} }++;
     my $key = join q{:}, @{$row}{qw(type id name)};
     croak "duplicate replay row: $key" if $cases{$key}++;
-    $translated++ if Replay::c_status($row) != $row->{status};
+    $translated++                      if Replay::c_status($row) != $row->{status};
     my $message = Replay::compare_call($row);
     note($message) if defined $message && ++$differences <= 10;
 }
@@ -50,6 +50,7 @@ for my $changed (qw(status field expected)) {
     $mutant{$changed} = $changed eq 'status' ? $sample->{status} + 1 : 'changed';
     ok( defined Replay::compare_call( \%mutant ), "detect changed $changed" );
 }
+
 # Given logical positions, when translated, then only the position bits change.
 for my $case (
     [ 'parse_pauli_sparse', 2, 3 ],
@@ -58,11 +59,14 @@ for my $case (
     [ 'write_pauli',        2, 0 ],
     [ 'parse_tableau',      3, 0 ],
     [ 'apply_h',            2, 2 ],
-) {
+    )
+{
     my ( $name, $logical, $c ) = @{$case};
     for my $kind ( 1 .. 8 ) {
         is( Replay::c_status( { name => $name, status => 256 * $logical + $kind } ),
-            256 * $c + $kind, "$name preserves kind $kind" );
+            256 * $c + $kind,
+            "$name preserves kind $kind"
+        );
     }
 }
 for my $status ( 0, 1, 3, 4, 5, 100 ) {
