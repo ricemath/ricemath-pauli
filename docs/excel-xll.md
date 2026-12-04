@@ -162,7 +162,7 @@ digits. A range is written `{n,phase;x,z}`, with rows split by `;`.
 
 <!-- expected output of the XLL harness example -->
 ```text
-PAULI.WORDS(65) = 2
+PAULI.TABLEAU_BITS_LEN(2) = 8
 PAULI.WEIGHT({2,0;1,2}) = 2
 PAULI.APPLY_H({1,1,0,0,1,0},0) = 1,0,1,1,0,0
 PAULI.WORDS(-1) = #NUM!
