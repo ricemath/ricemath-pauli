@@ -44,40 +44,37 @@ function argumentsFor(name: string, values: Float64Array): unknown[] {
     const buffer = [Array(number()).fill(0)];
     return [text, ...n, buffer, buffer];
   }
-  const p = record(!/^(apply_|inverse$|compose$|conjugate|write_tableau$|synthesize$)/.test(name));
-  if (name === "apply_gate") return [p, [[number(), number(), number()]]];
-  if (name === "apply_circuit") return [p, gateList()];
-  if (name.startsWith("apply_"))
-    return [p, ...Array.from({ length: values.length - offset }, number)];
-  if (name === "synthesize" || name === "pauli_to_z_circuit") {
-    const n = Number(p[0]?.[0]);
-    const count =
-      name === "synthesize" ? functions.synthesis_bound(n) : functions.pauli_to_z_bound(n);
-    const gates = Array.from({ length: count }, (): number[] => [0, 0, 0]);
-    return name === "synthesize" ? [p, p, gates] : [p, gates];
-  }
-  if (name === "compose") return [p, record(false), p];
-  if (name === "inverse") return [p, p];
-  if (name.startsWith("write_")) return [p, ""];
-  if (["weight", "support"].includes(name)) return [p];
-  const q = record(true);
-  if (name === "conjugate_inverse")
-    return [p, q, q, [Array(2 * Math.ceil(Number(q.flat()[0]) / 64)).fill(0)]];
-  return [p, q, ...(["product", "conjugate"].includes(name) ? [q] : [])];
+  const recordArguments = (): unknown[] => {
+    const p = record(
+      !/^(apply_|inverse$|compose$|conjugate|write_tableau$|synthesize$)/.test(name),
+    );
+    if (name === "apply_gate") return [p, [[number(), number(), number()]]];
+    if (name === "apply_circuit") return [p, gateList()];
+    if (name.startsWith("apply_"))
+      return [p, ...Array.from({ length: values.length - offset }, number)];
+    if (name === "synthesize" || name === "pauli_to_z_circuit") {
+      const n = Number(p[0]?.[0]);
+      const count =
+        name === "synthesize" ? functions.synthesis_bound(n) : functions.pauli_to_z_bound(n);
+      const gates = Array.from({ length: count }, (): number[] => [0, 0, 0]);
+      return name === "synthesize" ? [p, p, gates] : [p, gates];
+    }
+    if (name === "compose") return [p, record(false), p];
+    if (name === "inverse") return [p, p];
+    if (name.startsWith("write_")) return [p, ""];
+    if (["weight", "support"].includes(name)) return [p];
+    const q = record(true);
+    if (name === "conjugate_inverse")
+      return [p, q, q, [Array(2 * Math.ceil(Number(q.flat()[0]) / 64)).fill(0)]];
+    return [p, q, ...(["product", "conjugate"].includes(name) ? [q] : [])];
+  };
+  return recordArguments();
 }
 function resultBits(name: string, result: Value): string {
   if (typeof result === "string") return bits([...new TextEncoder().encode(result)], Infinity);
   if (typeof result === "number" || typeof result === "boolean")
     return bits([Number(result)], Infinity);
-  if (
-    [
-      "synthesize",
-      "pauli_to_z_circuit",
-      "invert_circuit",
-      "cancel_inverse_pairs",
-      "support",
-    ].includes(name)
-  )
+  if (/^(synthesize|pauli_to_z_circuit|invert_circuit|cancel_inverse_pairs|support)$/.test(name))
     return bits(result.flat(), Infinity);
   const pauli =
     /^(product|conjugate|conjugate_inverse|parse_pauli|parse_pauli_sparse|parse_pauli_reversed|propagate_pauli|propagate_pauli_back)$/.test(
