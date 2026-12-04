@@ -63,3 +63,10 @@ argument positions. The exported C result follows `docs/c-api.md`; changing it
 would break the documented ABI. Resolving the replay disagreement requires a
 change to the protected Perl replay helper or its result producer, outside this
 row's test-only file set. No production defect was found in the C API.
+
+On continuation, all ten mutation regression tests passed (five helper tests and
+five export tests, each test binary reporting 0.00 seconds). The gate passed
+workspace unit and integration tests, then stopped during Rust doctests because
+the temporary filesystem was full. A retry using a checkout-local `TMPDIR`
+could not start because sandbox setup also required space on that filesystem.
+This run did not reach Perl replay or produce `GATE GREEN`.
