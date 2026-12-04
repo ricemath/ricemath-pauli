@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_pauli.h"
 #include <math.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #include <string.h>
 
 static excel_callback excel;
@@ -25,14 +28,14 @@ static int word(const XLOPER12 *v, uint64_t *out) {
     *out = value; return 1;
 }
 static int32_t pauli(XLOPER12 *input, rm_pauli_string *p, uint64_t *storage) {
-    XLOPER12 multi = {0}, kind = {.val.w = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 multi = {0}; XLOPER12 kind = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &kind};
     if (input == NULL || excel == NULL || excel(xlCoerce, &multi, 2, args) != xlretSuccess) { return RM_PAULI_INVALID_INPUT; }
     int32_t code = RM_PAULI_INVALID_INPUT;
-    if (multi.xltype == xltypeMulti && multi.val.array.lparray != NULL && multi.val.array.rows > 0 && multi.val.array.columns > 0) {
+    if ((multi.xltype & 0x0FFFU) == xltypeMulti && multi.val.array.lparray != NULL && multi.val.array.rows > 0 && multi.val.array.columns > 0) {
         const size_t len = (size_t)multi.val.array.rows * (size_t)multi.val.array.columns;
         const XLOPER12 *v = multi.val.array.lparray;
-        uint64_t n = 0, phase = 0;
+        uint64_t n = 0; uint64_t phase = 0;
         if (len >= 2 && word(&v[0], &n) && n > 0 && n <= RM_PAULI_MAX_QUBITS && word(&v[1], &phase) && phase < 4) {
             const size_t w = ((size_t)n + 63) / 64;
             if (len == 2 + 2 * w) {
@@ -66,7 +69,7 @@ static XLOPER12 *size_call(double n) {
     return code == 0 ? number(out) : error(code);
 }
 static XLOPER12 *unary_call(XLOPER12 *input, int support) {
-    uint64_t storage[512]; rm_pauli_string p = {0}; size_t out = 0, indices[RM_PAULI_MAX_QUBITS];
+    uint64_t storage[512]; rm_pauli_string p = {0}; size_t out = 0; size_t indices[RM_PAULI_MAX_QUBITS];
     int32_t code = pauli(input, &p, storage);
     if (code == 0) { code = support != 0 ? rm_pauli_support(&p, indices, RM_PAULI_MAX_QUBITS, &out, NULL) : rm_pauli_weight(&p, &out, NULL); }
     if (code != 0) { return error(code); }
@@ -75,8 +78,11 @@ static XLOPER12 *unary_call(XLOPER12 *input, int support) {
     return array(out, 1);
 }
 static XLOPER12 *ternary_call(XLOPER12 *a, XLOPER12 *b, XLOPER12 *out) {
-    // cppcheck-suppress variableScope ; Pauli views retain these buffers through the core call.
-    uint64_t sa[512], sb[512], so[512]; rm_pauli_string pa = {0}, pb = {0}, po = {0};
+    uint64_t sa[512];
+    // cppcheck-suppress variableScope ; The view retains sb until the core call.
+    uint64_t sb[512];
+    // cppcheck-suppress variableScope ; The output view retains so until serialization.
+    uint64_t so[512]; rm_pauli_string pa = {0}; rm_pauli_string pb = {0}; rm_pauli_string po = {0};
     int32_t code = pauli(a, &pa, sa);
     if (code == 0) { code = pauli(b, &pb, sb); }
     if (code == 0) { code = pauli(out, &po, so); }
@@ -103,9 +109,9 @@ __declspec(dllexport) int WINAPI xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 int WINAPI xlAutoOpen(void) {
     FARPROC callback = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    memcpy(&excel, &callback, sizeof(excel));
+    memcpy((void *)&excel, (const void *)&callback, sizeof(excel));
     if (excel == NULL) { return 0; }
-    XLOPER12 module = {0}, registered = {0};
+    XLOPER12 module = {0}; XLOPER12 registered = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
 #define type_size "QB$"
@@ -113,7 +119,7 @@ int WINAPI xlAutoOpen(void) {
 #define type_ternary "QQQQ$"
 #define UDF(name, id, shape, help) { \
     const char *strings[] = {"xll_" #name, type_##shape, "PAULI." #id, #name, "ricemath pauli", "", "", help}; \
-    XCHAR buffers[8][256]; XLOPER12 values[8], macro = {.val.num = 1, .xltype = xltypeNum}; \
+    XCHAR buffers[8][256]; XLOPER12 values[8]; XLOPER12 macro = {.val.num = 1, .xltype = xltypeNum}; \
     for (size_t i = 0; i < 8; ++i) { values[i] = text(strings[i], buffers[i]); } \
     XLOPER12 *args[] = {&module, &values[0], &values[1], &values[2], &values[3], &macro, &values[4], &values[5], &values[6], &values[7]}; \
     if (excel(xlfRegister, &registered, 10, args) != xlretSuccess || registered.xltype == xltypeErr) { ok = 0; } }

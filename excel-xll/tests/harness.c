@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_pauli.h"
 #include <stdio.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #include <string.h>
 
 static unsigned seen[4], failures;
@@ -41,21 +44,21 @@ int main(int argc, char **argv) {
     typedef int (WINAPI *open_fn)(void);
     typedef XLOPER12 * (WINAPI *words_fn)(double);
     open_fn open; FARPROC raw_open = GetProcAddress(dll, "xlAutoOpen");
-    memcpy(&open, &raw_open, sizeof(open));
+    memcpy((void *)&open, (const void *)&raw_open, sizeof(open));
     words_fn words; FARPROC raw_words = GetProcAddress(dll, "xll_words");
-    memcpy(&words, &raw_words, sizeof(words));
+    memcpy((void *)&words, (const void *)&raw_words, sizeof(words));
     unary_fn weight; FARPROC raw_weight = GetProcAddress(dll, "xll_weight");
-    memcpy(&weight, &raw_weight, sizeof(weight));
+    memcpy((void *)&weight, (const void *)&raw_weight, sizeof(weight));
     unary_fn support; FARPROC raw_support = GetProcAddress(dll, "xll_support");
-    memcpy(&support, &raw_support, sizeof(support));
+    memcpy((void *)&support, (const void *)&raw_support, sizeof(support));
     product_fn product; FARPROC raw_product = GetProcAddress(dll, "xll_product");
-    memcpy(&product, &raw_product, sizeof(product));
+    memcpy((void *)&product, (const void *)&raw_product, sizeof(product));
     if (open == NULL || words == NULL || weight == NULL || support == NULL || product == NULL) { return 1; }
     check(open() == 1);
     for (unsigned i = 0; i < 4; ++i) { check(seen[i] == 1); }
-    size_t expected = 0, indices[2] = {0}, count = 0;
-    uint64_t x = 1, z = 2, ox = 0, oz = 0;
-    rm_pauli_string p = {2, &x, &z, 0}, out = {2, &ox, &oz, 0};
+    size_t expected = 0; size_t indices[2] = {0}; size_t count = 0;
+    uint64_t x = 1; uint64_t z = 2; uint64_t ox = 0; uint64_t oz = 0;
+    rm_pauli_string p = {2, &x, &z, 0}; rm_pauli_string out = {2, &ox, &oz, 0};
     XLOPER12 cells[4] = {{.val.num = 2, .xltype = xltypeNum}, {.xltype = xltypeNum},
                         {.val.num = 1, .xltype = xltypeNum}, {.val.num = 2, .xltype = xltypeNum}};
     XLOPER12 range = {.val.array = {cells, 2, 2}, .xltype = xltypeMulti};
