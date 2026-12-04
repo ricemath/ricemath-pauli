@@ -3,7 +3,8 @@
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <string.h>
 
 static excel_callback excel;
@@ -78,14 +79,14 @@ static XLOPER12 *unary_call(XLOPER12 *input, int support) {
     return array(out, 1);
 }
 static XLOPER12 *ternary_call(XLOPER12 *a, XLOPER12 *b, XLOPER12 *out) {
-    uint64_t sa[512];
-    // cppcheck-suppress variableScope ; The view retains sb until the core call.
-    uint64_t sb[512];
-    // cppcheck-suppress variableScope ; The output view retains so until serialization.
-    uint64_t so[512]; rm_pauli_string pa = {0}; rm_pauli_string pb = {0}; rm_pauli_string po = {0};
+    uint64_t sa[512]; rm_pauli_string pa = {0};
     int32_t code = pauli(a, &pa, sa);
-    if (code == 0) { code = pauli(b, &pb, sb); }
-    if (code == 0) { code = pauli(out, &po, so); }
+    if (code != 0) { return error(code); }
+    uint64_t sb[512]; rm_pauli_string pb = {0};
+    code = pauli(b, &pb, sb);
+    if (code != 0) { return error(code); }
+    uint64_t so[512]; rm_pauli_string po = {0};
+    code = pauli(out, &po, so);
     if (code == 0) { code = rm_pauli_product(&pa, &pb, &po, NULL); }
     if (code != 0) { return error(code); }
     const size_t w = (po.n + 63) / 64;
