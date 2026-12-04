@@ -163,6 +163,95 @@ static XLOPER12 *two_call(XLOPER12 *input, double a, double b, int32_t (*fn)(rm_
     if (!integer(a, 16777216) || !integer(b, 16777216)) { return error(RM_PAULI_INVALID_INPUT); } rm_pauli_tableau t = {0};
     int32_t code = table(input, 0, &t); if (code == 0) { code = fn(&t, (size_t)a, (size_t)b, NULL); } return code != 0 ? error(code) : put_table(&t);
 }
+static _Thread_local char text_buffer[600000];
+static int32_t input_text(const XLOPER12 *v, size_t *len) {
+    if (v == NULL || v->xltype != xltypeStr || v->val.str == NULL) { return RM_PAULI_INVALID_INPUT; }
+    *len = v->val.str[0]; for (size_t i = 0; i < *len; ++i) { if (v->val.str[i + 1] > 127) { return RM_PAULI_PARSE; } text_buffer[i] = (char)v->val.str[i + 1]; } return 0;
+}
+static XLOPER12 *parse_call(XLOPER12 *v, double n, double capacity, double signs, int mode) {
+    if (!integer(capacity, 16777216) || !integer(signs, 512) || !integer(n, RM_PAULI_MAX_QUBITS)) { return error(RM_PAULI_INVALID_INPUT); }
+    size_t len = 0; int32_t code = input_text(v, &len); if (code != 0) { return error(code); }
+    uint64_t *x = calloc((size_t)capacity + 1, sizeof(*x)), *z = calloc((size_t)signs + (size_t)capacity + 1, sizeof(*z));
+    if (x == NULL || z == NULL) { free(x); free(z); return error(RM_PAULI_INVALID_INPUT); }
+    rm_pauli_string p = {0, x, z, 0}; rm_pauli_tableau t = {0, x, z};
+    switch (mode) {
+    case 0: code = rm_pauli_parse_pauli(text_buffer, len, &p, (size_t)capacity, NULL); break;
+    case 1: code = rm_pauli_parse_pauli_reversed(text_buffer, len, &p, (size_t)capacity, NULL); break;
+    case 2: code = rm_pauli_parse_pauli_sparse(text_buffer, len, (size_t)n, &p, (size_t)capacity, NULL); break;
+    default: code = rm_pauli_parse_tableau(text_buffer, len, &t, (size_t)capacity, (size_t)signs, NULL); break;
+    }
+    XLOPER12 *r = code != 0 ? error(code) : mode == 3 ? put_table(&t) : put_pauli(&p); free(x); free(z); return r;
+}
+static XLOPER12 *write_call(XLOPER12 *v, double capacity, int mode) {
+    if (!integer(capacity, sizeof(text_buffer))) { return error(RM_PAULI_INVALID_INPUT); }
+    uint64_t sp[512]; rm_pauli_string p = {0}; rm_pauli_tableau t = {0}; size_t len = 0;
+    int32_t code = mode == 3 ? table(v, 0, &t) : pauli(v, &p, sp);
+    if (code != 0) { return error(code); }
+    switch (mode) {
+    case 0: code = rm_pauli_write_pauli(&p, text_buffer, (size_t)capacity, &len, NULL); break;
+    case 1: code = rm_pauli_write_pauli_reversed(&p, text_buffer, (size_t)capacity, &len, NULL); break;
+    case 2: code = rm_pauli_write_pauli_sparse(&p, text_buffer, (size_t)capacity, &len, NULL); break;
+    default: code = rm_pauli_write_tableau(&t, text_buffer, (size_t)capacity, &len, NULL); break;
+    }
+    static _Thread_local XCHAR output[32768]; if (code != 0) { return error(code); } if (len > 32767) { return error(RM_PAULI_INVALID_INPUT); }
+    output[0] = (XCHAR)len; for (size_t i = 0; i < len; ++i) { output[i + 1] = (unsigned char)text_buffer[i]; }
+    result = (XLOPER12){.val.str = output, .xltype = xltypeStr}; return &result;
+}
+static _Thread_local rm_pauli_gate gate_storage[2][RM_PAULI_MAX_QUBITS];
+static int32_t gate_range(XLOPER12 *v, unsigned slot, size_t *count) {
+    int32_t code = range(v, slot); if (code != 0) { return code; } if (lengths[slot] % 3 != 0) { return RM_PAULI_SIZE_MISMATCH; }
+    *count = lengths[slot] / 3; if (*count > RM_PAULI_MAX_QUBITS) { return RM_PAULI_INVALID_INPUT; }
+    for (size_t i = 0; i < *count; ++i) { const uint64_t *g = slots[slot] + 3 * i; if (g[0] > INT32_MAX || g[1] > 16777216 || g[2] > 16777216) { return RM_PAULI_INVALID_INPUT; } gate_storage[slot][i] = (rm_pauli_gate){(int32_t)g[0], (size_t)g[1], (size_t)g[2]}; } return 0;
+}
+static XLOPER12 *put_gates(const rm_pauli_gate *g, size_t count, unsigned prefix, size_t target) {
+    if (3 * count + prefix > RM_PAULI_MAX_QUBITS) { return error(RM_PAULI_INVALID_INPUT); } if (prefix != 0) { output_word(0, count); } if (prefix == 2) { output_word(1, target); }
+    for (size_t i = 0; i < count; ++i) { output_word(prefix + 3 * i, (uint64_t)g[i].kind); output_word(prefix + 3 * i + 1, g[i].a); output_word(prefix + 3 * i + 2, g[i].b); } return array(1, 3 * count + prefix);
+}
+static XLOPER12 *circuit_call(XLOPER12 *a, XLOPER12 *b, int mode) {
+    size_t count = 0; int32_t code = gate_range(mode < 2 ? b : a, 1, &count); rm_pauli_tableau t = {0}; uint64_t sp[512]; rm_pauli_string p = {0};
+    if (code == 0) { code = mode < 2 ? table(a, 0, &t) : pauli(b, &p, sp); }
+    if (code != 0) { return error(code); }
+    switch (mode) {
+    case 0: code = count == 1 ? rm_pauli_apply_gate(&t, gate_storage[1], NULL) : RM_PAULI_INVALID_INPUT; break;
+    case 1: code = rm_pauli_apply_circuit(&t, gate_storage[1], count, NULL); break;
+    case 2: code = rm_pauli_propagate_pauli(gate_storage[1], count, &p, NULL); break;
+    default: code = rm_pauli_propagate_pauli_back(gate_storage[1], count, &p, NULL); break;
+    } return code != 0 ? error(code) : mode < 2 ? put_table(&t) : put_pauli(&p);
+}
+static XLOPER12 *circuit_edit(double n, XLOPER12 *v, XLOPER12 *out, int invert) {
+    if (!integer(n, RM_PAULI_MAX_QUBITS)) { return error(RM_PAULI_INVALID_INPUT); } size_t count = 0, capacity = 0;
+    int32_t code = gate_range(v, 0, &count); if (code == 0 && invert != 0) { code = gate_range(out, 1, &capacity); }
+    if (code == 0) { code = invert != 0 ? rm_pauli_invert_circuit((size_t)n, gate_storage[0], count, gate_storage[1], capacity, NULL) : rm_pauli_cancel_inverse_pairs((size_t)n, gate_storage[0], count, &count, NULL); }
+    return code != 0 ? error(code) : put_gates(gate_storage[invert != 0 ? 1 : 0], count, invert != 0 ? 0U : 1U, 0);
+}
+static XLOPER12 *synth_call(XLOPER12 *v, XLOPER12 *work, double capacity, int to_z) {
+    if (!integer(capacity, RM_PAULI_MAX_QUBITS)) { return error(RM_PAULI_INVALID_INPUT); } size_t count = 0, target = 0; int32_t code;
+    if (to_z != 0) { uint64_t sp[512]; rm_pauli_string p = {0}; code = pauli(v, &p, sp); if (code == 0) { code = rm_pauli_pauli_to_z_circuit(&p, gate_storage[0], (size_t)capacity, &count, &target, NULL); } }
+    else { rm_pauli_tableau t = {0}, w = {0}; code = table(v, 0, &t); if (code == 0) { code = table(work, 1, &w); } if (code == 0) { code = rm_pauli_synthesize(&t, &w, gate_storage[0], (size_t)capacity, &count, NULL); } }
+    return code != 0 ? error(code) : put_gates(gate_storage[0], count, to_z != 0 ? 2U : 1U, target);
+}
+#define EXPORT(name, signature, call) __declspec(dllexport) XLOPER12 *WINAPI xll_##name signature; XLOPER12 *WINAPI xll_##name signature { return call; }
+#define size(name) EXPORT(name, (double n), size_call(n, rm_pauli_##name))
+#define unary(name) EXPORT(name, (XLOPER12 *p), unary_call(p, strcmp(#name, "support") == 0))
+#define ternary(name) EXPORT(name, (XLOPER12 *a, XLOPER12 *b, XLOPER12 *out), strcmp(#name, "product") == 0 ? ternary_call(a,b,out) : transform(a,b,out,NULL,strcmp(#name,"compose") == 0 ? 1 : 0))
+#define pair(name) EXPORT(name, (XLOPER12 *a, XLOPER12 *b), pair_call(a,b,strcmp(#name,"commutes") == 0))
+#define single(name) EXPORT(name, (XLOPER12 *t, double q), single_call(t,q,rm_pauli_##name))
+#define two(name) EXPORT(name, (XLOPER12 *t, double a, double b), two_call(t,a,b,rm_pauli_##name))
+#define symplectic(name) EXPORT(name, (double n, XLOPER12 *bits), symplectic_call(n,bits))
+#define inverse(name) EXPORT(name, (XLOPER12 *t, XLOPER12 *out), transform(t,NULL,out,NULL,2))
+#define conjugate_inverse(name) EXPORT(name, (XLOPER12 *t, XLOPER12 *p, XLOPER12 *out, XLOPER12 *work), transform(t,p,out,work,3))
+#define parse(name) EXPORT(name, (XLOPER12 *v, double w), parse_call(v,0,w,0,strcmp(#name,"parse_pauli") == 0 ? 0 : 1))
+#define sparse(name) EXPORT(name, (XLOPER12 *v, double n, double w), parse_call(v,n,w,0,2))
+#define parse_table(name) EXPORT(name, (XLOPER12 *v, double bits, double signs), parse_call(v,0,bits,signs,3))
+#define write(name) EXPORT(name, (XLOPER12 *v, double w), write_call(v,w,strcmp(#name,"write_tableau") == 0 ? 3 : strcmp(#name,"write_pauli_sparse") == 0 ? 2 : strcmp(#name,"write_pauli_reversed") == 0 ? 1 : 0))
+#define circuit(name) EXPORT(name, (XLOPER12 *a, XLOPER12 *b), circuit_call(a,b,strcmp(#name,"apply_gate") == 0 ? 0 : strcmp(#name,"apply_circuit") == 0 ? 1 : strcmp(#name,"propagate_pauli") == 0 ? 2 : 3))
+#define invert(name) EXPORT(name, (double n, XLOPER12 *g, XLOPER12 *out), circuit_edit(n,g,out,1))
+#define cancel(name) EXPORT(name, (double n, XLOPER12 *g), circuit_edit(n,g,NULL,0))
+#define synth(name) EXPORT(name, (XLOPER12 *t, XLOPER12 *work, double capacity), synth_call(t,work,capacity,0))
+#define to_z(name) EXPORT(name, (XLOPER12 *p, double capacity), synth_call(p,NULL,capacity,1))
+#define UDF(name, id, shape, help) shape(name)
+#include "udf_list.h"
+#undef UDF
 static XLOPER12 text(const char *s, XCHAR *buf) {
     const size_t n = strlen(s); buf[0] = (XCHAR)n;
     for (size_t i = 0; i < n; ++i) { buf[i + 1] = (unsigned char)s[i]; }
@@ -178,12 +267,42 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0}; XLOPER12 registered = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
+#define args_pair "a,b"
+#define args_single "t,q"
+#define args_two "t,a,b"
+#define args_symplectic "n,bits"
+#define args_parse "s,words"
+#define args_sparse "s,n,words"
+#define args_parse_table "s,bits,signs"
+#define args_write "p,bytes"
+#define args_inverse "t,out"
+#define args_conjugate_inverse "t,p,out,work"
+#define args_circuit "a,b"
+#define args_invert "n,gates,out"
+#define args_cancel "n,gates"
+#define args_synth "t,work,gates"
+#define args_to_z "p,gates"
 #define args_size "n"
 #define args_unary "p"
 #define args_ternary "a,b,out"
 #define type_size "QB$"
 #define type_unary "QQ$"
 #define type_ternary "QQQQ$"
+#define type_pair "QQQ$"
+#define type_single "QQB$"
+#define type_two "QQBB$"
+#define type_symplectic "QBQ$"
+#define type_parse "QQB$"
+#define type_sparse "QQBB$"
+#define type_parse_table "QQBB$"
+#define type_write "QQB$"
+#define type_inverse "QQQ$"
+#define type_conjugate_inverse "QQQQQ$"
+#define type_circuit "QQQ$"
+#define type_invert "QBQQ$"
+#define type_cancel "QBQ$"
+#define type_synth "QQQB$"
+#define type_to_z "QQB$"
 #define UDF(name, id, shape, help) { \
     const char *strings[] = {"xll_" #name, type_##shape, "PAULI." #id, args_##shape, "ricemath pauli", "", "", help}; \
     XCHAR buffers[8][256]; XLOPER12 values[8]; XLOPER12 macro = {.val.num = 1, .xltype = xltypeNum}; \
