@@ -1348,7 +1348,7 @@ mod tests {
     #[test]
     fn mutant_second_text_pass_fails() -> Result<(), Error> {
         let calls = core::cell::Cell::new(0);
-        let mut buf = [65i8; 2]; let mut len = 99;
+        let mut buf: [c_char; 2] = [65; 2]; let mut len = 99;
         let result = text_out(buf.as_mut_ptr(), buf.len(), &raw mut len, |w| {
             calls.set(calls.get() + 1);
             if calls.get() == 2 { Err(core::fmt::Error) } else { w.write_str("X") }
