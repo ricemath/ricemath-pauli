@@ -17,7 +17,7 @@ end
 
 %!test
 %! % Given the document, when the example runs, then source and output match by line.
-%! location = which('test_docs');
+%! location = make_absolute_filename(which('test_docs'));
 %! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
 %! document = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! example = fullfile(root, 'matlab', 'examples', 'example.m');
@@ -28,7 +28,7 @@ end
 %!     '<!-- expected output of matlab/examples/example.m -->\s*```text\n([^`]+)```', ...
 %!     'tokens', 'once');
 %! assert(~isempty(block), 'Missing expected output block');
-%! actual = evalc('run(example)');
+%! actual = evalc(fileread(example));
 %! check_lines(actual, block{1}, 'Example output');
 %! changed = regexprep(block{1}, '[^\n]', '?', 'once');
 %! caught = false;
@@ -41,7 +41,7 @@ end
 
 %!test
 %! % Given the export list, when documentation is checked, then every binding has a row.
-%! location = which('test_docs');
+%! location = make_absolute_filename(which('test_docs'));
 %! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
 %! document = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! command = sprintf('python3 -I "%s" --list', ...
