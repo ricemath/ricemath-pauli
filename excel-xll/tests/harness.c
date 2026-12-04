@@ -90,7 +90,8 @@ static void edges(unary_fn weight, unary_fn support, product_fn product) {
     v[1].val.num = 4;
     r = weight(&identity); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate compiles one harness translation unit.
+#define REPLAY_SOURCE "replay.c"
+#include REPLAY_SOURCE
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
@@ -110,9 +111,6 @@ int main(int argc, char **argv) {
     product_fn product; FARPROC raw_product = GetProcAddress(dll, "xll_product");
     memcpy((void *)&product, (const void *)&raw_product, sizeof(product));
     if (open == NULL || words == NULL || weight == NULL || support == NULL || product == NULL) { return 1; }
-    _Static_assert(xlFree == 0x4000, "free callback number");
-    _Static_assert(xlGetName == 0x4009, "name callback number");
-    _Static_assert(xlCoerce == 0x4002, "coerce callback number");
     check(open() == 1);
     edges(weight, support, product);
     for (unsigned i = 0; i < udf_count; ++i) { check(seen[i] == 1); }

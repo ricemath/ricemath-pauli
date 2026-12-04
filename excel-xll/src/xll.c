@@ -112,9 +112,9 @@ static XLOPER12 *put_table(const rm_pauli_tableau *t) { const size_t bl = 4 * t-
     for (size_t i = 0; i < sl; ++i) { output_word(1 + bl + i, t->signs[i]); } return array(1, 1 + bl + sl); }
 static XLOPER12 *put_pauli(const rm_pauli_string *p) { const size_t w = (p->n + 63) / 64; output_word(0, p->n); output_word(1, p->phase);
     for (size_t i = 0; i < w; ++i) { output_word(2 + i, p->x[i]); output_word(2 + w + i, p->z[i]); } return array(1, 2 + 2 * w); }
-static XLOPER12 *pair_call(XLOPER12 *a, XLOPER12 *b, int commutes) { uint64_t sa[512]; rm_pauli_string pa = {0};
+static XLOPER12 *pair_call(XLOPER12 *a, XLOPER12 *b, int commutes) { uint64_t storage[2][512]; rm_pauli_string pa = {0};
     rm_pauli_string pb = {0}; int32_t out = 0; uint8_t bit = 0;
-    int32_t code = pauli(a, &pa, sa); uint64_t sb[512]; if (code == 0) { code = pauli(b, &pb, sb); }
+    int32_t code = pauli(a, &pa, storage[0]); if (code == 0) { code = pauli(b, &pb, storage[1]); }
     if (code == 0) { code = commutes != 0 ? rm_pauli_commutes(&pa, &pb, &out, NULL) : rm_pauli_symplectic_inner_product(&pa, &pb, &bit, NULL); }
     return code != 0 ? error(code) : number(commutes != 0 ? (size_t)out : bit); }
 static XLOPER12 *symplectic_call(double n, XLOPER12 *bits) { if (!integer(n, RM_PAULI_MAX_QUBITS)) { return error(RM_PAULI_INVALID_INPUT); }
@@ -123,7 +123,7 @@ static XLOPER12 *symplectic_call(double n, XLOPER12 *bits) { if (!integer(n, RM_
     return code != 0 ? error(code) : number((size_t)out); }
 static XLOPER12 *transform(XLOPER12 *a, XLOPER12 *b, XLOPER12 *o, XLOPER12 *work, int mode) { rm_pauli_tableau t = {0};
     rm_pauli_tableau second = {0};
-    rm_pauli_tableau out = {0}; uint64_t sp[512]; rm_pauli_string p = {0};
+    rm_pauli_tableau out = {0}; uint64_t storage[2][512]; rm_pauli_string p = {0};
     rm_pauli_string po = {0};
     int32_t code = table(a, 0, &t); if (code != 0) { return error(code); }
     if (mode == 1 || mode == 2) {
@@ -131,7 +131,7 @@ static XLOPER12 *transform(XLOPER12 *a, XLOPER12 *b, XLOPER12 *o, XLOPER12 *work
         if (code == 0) { code = mode == 1 ? rm_pauli_compose(&t, &second, &out, NULL) : rm_pauli_inverse(&t, &out, NULL); }
         return code != 0 ? error(code) : put_table(&out);
     }
-    uint64_t so[512]; code = pauli(b, &p, sp); if (code == 0) { code = pauli(o, &po, so); }
+    code = pauli(b, &p, storage[0]); if (code == 0) { code = pauli(o, &po, storage[1]); }
     if (code == 0 && mode == 3) { code = range(work, 3); }
     if (code == 0) { code = mode == 3 ? rm_pauli_conjugate_inverse(&t, &p, &po, slots[3], lengths[3], NULL) : rm_pauli_conjugate(&t, &p, &po, NULL); }
     return code != 0 ? error(code) : put_pauli(&po); }
@@ -174,7 +174,7 @@ static int32_t gate_range(XLOPER12 *v, unsigned slot, size_t *count) { int32_t c
     for (size_t i = 0; i < *count; ++i) { const uint64_t *g = slots[slot] + 3 * i; if (g[0] > INT32_MAX || g[1] > 16777216 || g[2] > 16777216) { return RM_PAULI_INVALID_INPUT; } gate_storage[slot][i] = (rm_pauli_gate){(int32_t)g[0], (size_t)g[1], (size_t)g[2]}; } return 0; }
 static XLOPER12 *put_gates(const rm_pauli_gate *g, size_t count, unsigned prefix, size_t target) { if (3 * count + prefix > RM_PAULI_MAX_QUBITS) { return error(RM_PAULI_INVALID_INPUT); } if (prefix != 0) { output_word(0, count); } if (prefix == 2) { output_word(1, target); }
     for (size_t i = 0; i < count; ++i) { output_word(prefix + 3 * i, (uint64_t)g[i].kind); output_word(prefix + 3 * i + 1, g[i].a); output_word(prefix + 3 * i + 2, g[i].b); } return array(1, 3 * count + prefix); }
-static XLOPER12 *circuit_call(XLOPER12 *a, XLOPER12 *b, int mode) { size_t count = 0; int32_t code = gate_range(mode < 2 ? b : a, 1, &count); rm_pauli_tableau t = {0}; rm_pauli_string p = {0}; uint64_t sp[512];
+static XLOPER12 *circuit_call(XLOPER12 *a, XLOPER12 *b, int mode) { size_t count = 0; int32_t code = gate_range(mode < 2 ? b : a, 1, &count); rm_pauli_tableau t = {0}; rm_pauli_string p = {0}; static _Thread_local uint64_t sp[512];
     if (code == 0) { code = mode < 2 ? table(a, 0, &t) : pauli(b, &p, sp); }
     if (code != 0) { return error(code); }
     switch (mode) {
@@ -194,9 +194,9 @@ static XLOPER12 *synth_call(XLOPER12 *v, XLOPER12 *work, double capacity, int to
     else { rm_pauli_tableau t = {0};
     rm_pauli_tableau w = {0}; code = table(v, 0, &t); if (code == 0) { code = table(work, 1, &w); } if (code == 0) { code = rm_pauli_synthesize(&t, &w, gate_storage[0], (size_t)capacity, &count, NULL); } }
     return code != 0 ? error(code) : put_gates(gate_storage[0], count, to_z != 0 ? 2U : 1U, target); }
-static XLOPER12 *parse_storage(XLOPER12 *v, double n, XLOPER12 *x, XLOPER12 *z, int mode) { int32_t code = range(x,2); if (code == 0) { code = range(z,3); } if (code != 0) { return error(code); }
+static XLOPER12 *parse_storage(const XLOPER12 *v, double n, XLOPER12 *x, XLOPER12 *z, int mode) { int32_t code = range(x,2); if (code == 0) { code = range(z,3); } if (code != 0) { return error(code); }
     if (mode != 3 && lengths[2] != lengths[3]) { return error(RM_PAULI_SIZE_MISMATCH); } return parse_call(v,n,(double)lengths[2],mode == 3 ? (double)lengths[3] : 0,mode); }
-static XLOPER12 *synth_storage(XLOPER12 *v, XLOPER12 *work, XLOPER12 *gates, int to_z) { int32_t code = range(gates,2); if (code != 0) { return error(code); } if (lengths[2] % 3 != 0) { return error(RM_PAULI_SIZE_MISMATCH); } return synth_call(v,work,(double)(lengths[2]/3),to_z); }
+static XLOPER12 *synth_storage(XLOPER12 *v, XLOPER12 *work, XLOPER12 *gates, int to_z) { int32_t code = range(gates,2); if (code != 0) { return error(code); } if (lengths[2] % 3 != 0) { return error(RM_PAULI_SIZE_MISMATCH); } return synth_call(v,work,(double)lengths[2] / 3.0,to_z); }
 #define EXPORT(name, signature, call) __declspec(dllexport) XLOPER12 *WINAPI xll_##name signature; XLOPER12 *WINAPI xll_##name signature { return call; }
 #define size(name) EXPORT(name, (double n), size_call(n, rm_pauli_##name))
 #define unary(name) EXPORT(name, (XLOPER12 *p), unary_call(p, strcmp(#name, "support") == 0))
