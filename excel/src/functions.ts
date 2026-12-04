@@ -6,7 +6,12 @@ type Cell = number | string;
 type Range = Cell[][];
 
 function invalid(name: string): never {
-  throw new PauliError(STATUS.INVALID_INPUT, "invalid_input", name, "invalid integer or Pauli range");
+  throw new PauliError(
+    STATUS.INVALID_INPUT,
+    "invalid_input",
+    name,
+    "invalid integer or Pauli range",
+  );
 }
 
 function integer(value: Cell | undefined, name: string, max: number): number {
@@ -90,7 +95,12 @@ export function product(a: Range, b: Range, out: Range): Range {
   return call(() => {
     const left = pauli(a, "a");
     if (pauli(out, "out").n !== left.n) {
-      throw new PauliError(STATUS.SIZE_MISMATCH, "size_mismatch", "out", "qubit count differs from a");
+      throw new PauliError(
+        STATUS.SIZE_MISMATCH,
+        "size_mismatch",
+        "out",
+        "qubit count differs from a",
+      );
     }
     return row(engine().f64.product(left, pauli(b, "b")));
   });
