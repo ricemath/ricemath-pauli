@@ -25,7 +25,7 @@ fn inverse_exports_s_and_cz_and_reads_the_input() -> Result<(), Box<dyn core::er
     let input = [c::RmPauliGate { kind: 2, a: 1, b: 0 }, c::RmPauliGate { kind: 7, a: 0, b: 1 }];
     let mut output = [c::RmPauliGate { kind: -1, a: 99, b: 99 }; 2];
     let mut expected = [Gate::H(0); 2];
-    core_api::invert_circuit(2, &[Gate::SDag(1), Gate::Cz(0, 1)], &mut expected)?;
+    core_api::circuit::invert_circuit(2, &[Gate::SDag(1), Gate::Cz(0, 1)], &mut expected)?;
     assert_eq!(invoke!(rm_pauli_invert_circuit(2, input.as_ptr(), input.len(), output.as_mut_ptr(), output.len())), 0);
     for (got, want) in output.into_iter().zip(expected) {
         assert_eq!(gate(got)?, want);
@@ -40,7 +40,7 @@ fn packed_output_matches_core_and_replays() -> Result<(), Box<dyn core::error::E
     let (mut x, mut z) = ([3u64], [2u64]);
     let p = Pauli::new(2, Phase::ONE, x.as_slice(), z.as_slice())?;
     let mut expected = [Gate::H(0); 16];
-    let (length, target) = core_api::pauli_to_z_circuit(&p, &mut expected)?;
+    let (length, target) = core_api::synthesis::pauli_to_z_circuit(&p, &mut expected)?;
     assert!(length > 0);
     let raw = c::RmPauliString { n: 2, x: x.as_mut_ptr(), z: z.as_mut_ptr(), phase: 0 };
     let mut output = [c::RmPauliGate { kind: -1, a: 99, b: 99 }; 16];
@@ -50,10 +50,11 @@ fn packed_output_matches_core_and_replays() -> Result<(), Box<dyn core::error::E
     for (got, want) in output.iter().take(count).zip(expected.iter()) { assert_eq!(gate(*got)?, *want); }
     let (mut ex, mut ez) = (x, z);
     let mut want = Pauli::new(2, Phase::ONE, ex.as_mut_slice(), ez.as_mut_slice())?;
-    core_api::propagate_pauli(expected.get(..length).ok_or("length")?, &mut want)?;
+    core_api::circuit::propagate_pauli(expected.get(..length).ok_or("length")?, &mut want)?;
     let mut raw = raw;
     assert_eq!(invoke!(rm_pauli_propagate_pauli(output.as_ptr(), count, &raw mut raw)), 0);
-    assert_eq!((x, z, raw.phase), (ex, ez, u32::from(want.phase().exponent())));
+    let want_phase = u32::from(want.phase().exponent());
+    assert_eq!((x, z, raw.phase), (ex, ez, want_phase));
     Ok(())
 }
 
@@ -86,7 +87,7 @@ fn text_exact_capacity_and_short_buffers() -> Result<(), Error> {
     core_api::write_pauli(&p, &mut expected).map_err(|_| Error::NotSymplectic)?;
     let raw = c::RmPauliString { n: 1, x: x.as_mut_ptr(), z: z.as_mut_ptr(), phase: 0 };
     for capacity in 0..=expected.len() + 1 {
-        let mut buf = [65 as c_char; 8]; let mut len = 99;
+        let mut buf: [c_char; 8] = [65; 8]; let mut len = 99;
         let mut detail = c::fault_of(&Error::NotSymplectic, &[]).detail();
         // SAFETY: Buffer has at least capacity writable bytes; outputs are disjoint.
         let code = unsafe { c::rm_pauli_write_pauli(&raw, buf.as_mut_ptr(), capacity, &raw mut len, &raw mut detail) };
