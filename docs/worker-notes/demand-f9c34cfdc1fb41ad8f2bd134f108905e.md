@@ -5,3 +5,4 @@ The retained include findings appear stale: both source files already include st
 The gate passed fixture, spec, rustdoc, format, clippy, and lint-baseline checks. Direct stddef.h includes and the authorized replay include exception are already present.
 Focused XLL clang-tidy reproduced both retained size_t findings despite stddef.h. I will correct the MinGW provider includes and rerun the focused lint.
 Added direct corecrt.h includes to xll.c and harness.c: MinGW defines size_t there. Focused XLL clang-tidy now exits 0; the full gate is still running.
+Confirmed with the MinGW preprocessor that corecrt.h declares size_t. Standard Rust tests and validation replay pass; no behavioral code change or lint suppression is needed.
