@@ -13,3 +13,4 @@ Validation remains active: the full gate is compiling workspace tests and the mu
 The full gate passed the new unit and integration tests (0.61 seconds for all C API unit tests, 0.05 seconds for the new integration suite) and the existing C fixture replay (14.86 seconds).
 - 2026-12-04T04:00:40Z launcher: no commit for 60 s; 577 s elapsed. Files changed so far: capi/src/lib.rs, capi/tests/mutants_1_mix_export.rs, docs/mutants/capi-1-mix-export.md, docs/worker-notes/demand-dbaf84a9f6b94e9ebaeac627f5708859.md.
 The sweep found unpack_gates still survived because converting descriptors to Gate discarded the single-qubit b field; added its required zero assertion. The tool listing confirms it also mutates test helpers, correcting my earlier assumption.
+The focused unpack_gates mutation rerun now reports 1 caught, 0 missed. The full gate has passed workspace, no_std host, documentation and microcontroller checks and is running Go checks.
