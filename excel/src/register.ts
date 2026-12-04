@@ -70,7 +70,11 @@ Office.onReady(async (): Promise<void> => {
   if (!response.ok) throw new Error(`Pauli module fetch failed: ${response.status}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = CustomFunctions.ErrorCode;
-  const errors = { "#NUM!": codes.invalidNumber, "#N/A": codes.notAvailable, "#VALUE!": codes.invalidValue };
+  const errors = {
+    "#NUM!": codes.invalidNumber,
+    "#N/A": codes.notAvailable,
+    "#VALUE!": codes.invalidValue,
+  };
   setErrorFactory((code, message): Error => new CustomFunctions.Error(errors[code], message));
   for (const [id, fn] of Object.entries(registrations)) CustomFunctions.associate(id, fn);
 });
