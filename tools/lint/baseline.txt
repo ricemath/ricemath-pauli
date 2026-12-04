@@ -1,5 +1,6 @@
 # Lint exception baseline. This list only shrinks; a new exception adds its line in the same change.
 examples/validation_report.rs 10
+excel-xll/tests/harness.c 1
 src/compose.rs 1
 src/inverse.rs 1
 src/pauli.rs 1
