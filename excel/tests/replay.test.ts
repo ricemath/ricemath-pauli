@@ -12,27 +12,20 @@ type Binding = (...args: never[]) => Value;
 function argumentsFor(name: string, values: Float64Array): unknown[] {
   let offset = 0;
   const number = (): number => Number(values[offset++]);
-  const words = (count: number): Cell[][] => {
+  const words = (count: number): Cell[] => {
     const view = new DataView(values.buffer, values.byteOffset, values.byteLength);
-    return [
-      Array.from({ length: count }, (): string => String(view.getBigUint64(offset++ * 8, true))),
-    ];
+    return Array.from({ length: count }, (): string =>
+      String(view.getBigUint64(offset++ * 8, true)),
+    );
   };
   const record = (pauli: boolean): Cell[][] => {
-    const n = number(),
-      phase = pauli ? [number()] : [];
-    return [
-      [
-        n,
-        ...phase,
-        ...words(
-          pauli ? 2 * Math.ceil(n / 64) : 4 * n * Math.ceil(n / 64) + Math.ceil((2 * n) / 64),
-        ).flat(),
-      ],
-    ];
+    const n = number();
+    const phase = pauli ? [number()] : [];
+    const w = Math.ceil(n / 64);
+    return [[n, ...phase, ...words(pauli ? 2 * w : 4 * n * w + Math.ceil(n / 32))]];
   };
   if (["words", "tableau_bits_len", "tableau_signs_len"].includes(name)) return [number()];
-  if (name === "is_symplectic") return [number(), words(values.length - offset)];
+  if (name === "is_symplectic") return [number(), [words(values.length - offset)]];
   if (name.startsWith("parse_")) {
     const length = number();
     const text = new TextDecoder().decode(
@@ -62,15 +55,9 @@ function resultBits(name: string, result: Value): string {
   if (typeof result === "string") return bits([...new TextEncoder().encode(result)], Infinity);
   if (typeof result === "number" || typeof result === "boolean")
     return bits([Number(result)], Infinity);
-  const prefix =
-    name === "support"
-      ? Infinity
-      : ["product", "conjugate", "conjugate_inverse", "parse_pauli", "parse_pauli_sparse"].includes(
-            name,
-          )
-        ? 2
-        : 1;
-  return bits(result.flat(), prefix);
+  if (name === "support") return bits(result.flat(), Infinity);
+  const pauli = /^(product|conjugate|conjugate_inverse|parse_pauli|parse_pauli_sparse)$/.test(name);
+  return bits(result.flat(), pauli ? 2 : 1);
 }
 await test("Given native results, when bound Excel functions replay, then bits and mapped errors agree", async (): Promise<void> => {
   const path = process.env.RICEMATH_PAULI_RESULTS;
@@ -113,6 +100,7 @@ await test("Given native results, when bound Excel functions replay, then bits a
     else assert.equal(resultBits(name, invoke()), expected === "-" ? "" : expected, id);
     replayed++;
   }
+  assert.equal(total, 30345);
   assert.equal(tables.size, 16);
   for (const [name, count] of tables) assert.equal(count, fixtureCount(name) - 1, name);
   assert.ok(replayed > 0);
