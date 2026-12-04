@@ -9,3 +9,4 @@ The redundant includes are removed, the Windows compiler still passes, and focus
 Full gate passed workspace and no_std tests, rustdoc, and the microcontroller build; Go checks are in progress. Focused XLL analysis reached harness.c with no new diagnostics so far.
 XLL -Werror, clang-tidy, and cppcheck passed. Wine startup failed on read-only /run/user/1000/wine; retrying with XDG_RUNTIME_DIR under target/xll, without modifying the gate.
 The full gate stopped at staticcheck because its default cache is outside writable roots. Restarted with XDG_CACHE_HOME under target/cache. Wine still selects read-only /run/user/1000 even with runtime and temporary directory overrides.
+Private mount namespaces are disabled, so the Wine runtime-directory restriction cannot be isolated with bwrap. Trying the installed Wine binary directly; no service or host-directory changes were made.
