@@ -9,3 +9,4 @@ Removed the unused harness include, completed all 57 function entries, and repla
 Cross-compiler syntax check and all 57 documented-id checks passed. The example now covers tableau, pauli and single modules; the full gate is still progressing.
 Correction: the first focused check failed on MinGW fprintf %zu support and duplicate function-table rows. Changed the diagnostic to bounded unsigned formatting and removed duplicates; rerunning the compiler.
 Final coverage count is 53 registered UDFs (the four rows were already present). Removed the duplicate additions and restored the correct documented count.
+MinGW syntax check now exits 0 with every gate warning flag. README retains both merge intents, and the document has exactly 53 unique registered ids. Awaiting the full gate result before filing the protected-path decision.
