@@ -3,7 +3,12 @@
 #include <stdio.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <errhandlingapi.h>
 #include <string.h>
 
 static unsigned seen[4], failures;
