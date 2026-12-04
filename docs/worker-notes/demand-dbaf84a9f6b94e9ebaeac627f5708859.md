@@ -20,3 +20,4 @@ The final mutation pass catches the pointer checks, span replacement, S/CZ expor
 Final targeted mutation result: 23 tested, 21 caught, 2 unviable; every one of the twenty supplied survivors is explicitly caught. Updated the report with exact sweep and rerun counts; only the full gate remains.
 All final mutation checks are complete with zero survivors among the supplied twenty; the gate has reached Go checks with writable caches. Tests and the report are finished.
 - 2026-12-04T04:06:44Z launcher: no commit for 60 s; 941 s elapsed. Files changed so far: capi/src/lib.rs, capi/tests/mutants_1_mix_export.rs, docs/mutants/capi-1-mix-export.md, docs/worker-notes/demand-dbaf84a9f6b94e9ebaeac627f5708859.md.
+Go lint and race tests passed; the gate is running cross builds before the remaining C, WebAssembly and Perl checks. No further code changes are needed.
