@@ -13,3 +13,4 @@ MinGW syntax check now exits 0 with every gate warning flag. README retains both
 Harness clang-tidy now exits 0. Rust workspace tests, no_std tests, doctests and documentation checks have passed in the gate; it is now checking the language bindings.
 Full gate exited 1 because staticcheck tried to write its cache outside the writable checkout. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no project configuration changes.
 All safe row changes are on disk: resolved README links, completed the checked example, clarified range units, removed the unused harness include, and made mismatch diagnostics portable. XLL execution still needs the missing Windows Rust target.
+The cache-adjusted gate rerun has passed Rust lint and workspace tests again. Waiting for the remaining binding checks; no further code changes are planned within the allowed paths.
