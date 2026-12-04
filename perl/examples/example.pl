@@ -2,16 +2,16 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp                  qw(croak);
 use Math::RiceMath::Pauli qw(parse_pauli product write_pauli weight
     parse_tableau apply_h write_tableau);
 
-my $x = parse_pauli( '+X', [0], [0] );
-my $z = parse_pauli( '+Z', [0], [0] );
+my $x   = parse_pauli( '+X', [0], [0] );
+my $z   = parse_pauli( '+Z', [0], [0] );
 my $out = parse_pauli( '+I', [0], [0] );
 product( $x, $z, $out );
 print 'product ', write_pauli($out), "\n";
-print 'weight ', weight($out), "\n";
+print 'weight ',  weight($out),      "\n";
 
 my $tableau = parse_tableau( '+X,+Z', [ 0, 0, 0, 0 ], [0] );
 apply_h( $tableau, 0 );
