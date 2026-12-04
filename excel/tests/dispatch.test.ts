@@ -38,6 +38,13 @@ await test("Pauli errors map to Excel codes and retain the input name", (): void
       }),
     (error: unknown): boolean => error === original,
   );
+  const mapped = new Error("Excel error instance");
+  setErrorFactory((code: string, message: string): Error => {
+    assert.equal(code, "#NUM!");
+    assert.match(message, /n/);
+    return mapped;
+  });
+  assert.throws((): unknown => words(-1), (error: unknown): boolean => error === mapped);
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
   assert.equal(
     call((): number => 7),
