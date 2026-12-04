@@ -252,7 +252,7 @@ export function apply_sqrt_y(t: Range, q: number): Range {
 export function apply_sqrt_y_dag(t: Range, q: number): Range {
   return call(() => tableauRow(engine().f64.applySqrtYDag(tableau(t, "t"), integer(q, "q"))));
 }
-/** Conjugate P by C P C dagger.
+/** Compute C P C dagger.
  * @customfunction CONJUGATE
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param p Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.
@@ -265,7 +265,7 @@ export function conjugate(t: Range, p: Range, out: Range): Range {
     return row(engine().f64.conjugate(t0, pauli(p, "p")));
   });
 }
-/** Conjugate P by C dagger P C.
+/** Compute C dagger P C.
  * @customfunction CONJUGATE_INVERSE
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param p Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.
