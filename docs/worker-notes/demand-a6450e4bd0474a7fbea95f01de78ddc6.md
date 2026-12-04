@@ -5,3 +5,4 @@ Run focused replay tests and the declared project gate, recording results and an
 The retained head already contains the mutation tests and logical-to-C status translation; reproducing the replay mismatch before changing that helper.
 Generated the missing native replay records and release C library; focused Perl replay is running against the retained translator to identify the remaining mismatch.
 Focused Perl replay passed 62 assertions over 30,345 rows with zero differences; exactly 2 rows translated. Updated the stale mutation report; full gate and focused mutation tests are running.
+All 10 focused mutation regression tests passed in 0.00 seconds per binary. The full gate has passed formatting, clippy and lint checks and is building workspace tests; disk space is sufficient.
