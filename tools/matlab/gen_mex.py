@@ -1,4 +1,4 @@
-"""Generate scalar MATLAB bindings from the C header; defer storage and callbacks."""
+"""Generate MATLAB scalar, slice, buffer and guarded callback bindings."""
 
 import argparse
 import difflib
@@ -7,6 +7,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "matlab/generated"
+FORMS = {
+    "is_symplectic": "n, bits", "conjugate_inverse": "tableau, pauli",
+    "apply_circuit": "tableau, gates", "invert_circuit": "n, gates",
+    "cancel_inverse_pairs": "n, gates", "propagate_pauli": "gates, pauli",
+    "propagate_pauli_back": "gates, pauli", "synthesize": "tableau",
+    "pauli_to_z_circuit": "pauli", "random_clifford": "n, rng",
+    "random_pauli": "n, rng", "random_pauli_nonidentity": "n, rng",
+}
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
@@ -23,6 +31,8 @@ def bindings() -> tuple[list[tuple[str, str]], list[str]]:
             bound.append((name, "KIND" if result == "int32_t" else "NAME"))
         elif name == "version" and args == "void":
             bound.append((name, "VERSION"))
+        elif name in FORMS:
+            bound.append((name, "FORM"))
         else:
             skipped.append(name)
     return bound, skipped
@@ -30,6 +40,18 @@ def bindings() -> tuple[list[tuple[str, str]], list[str]]:
 
 def wrapper(name: str, kind: str) -> str:
     """Render a wrapper with units, outputs, and error documentation."""
+    if kind == "FORM":
+        return (
+            f"function result = {name}({FORMS[name]})\n"
+            f"% {name.upper()} Call the C library {name} function.\n"
+            "% Inputs: n counts qubits; tableau fields n,bits,signs; pauli fields n,x,z,phase.\n"
+            "% Words are uint64 real vectors; gates are flat real (kind,a,b) triples, zero based.\n"
+            "% rng is a zero-argument handle returning a uint64 scalar random word.\n"
+            "% Outputs: structs with uint64 columns; gates are columns; is_symplectic is 0 or 1.\n"
+            "% pauli_to_z_circuit returns fields gates,target (zero based).\n"
+            "% Errors: ricemath:pauli:<kind>; callback exceptions are rethrown unchanged.\n"
+            + COPYRIGHT + f"result = ricemath_pauli_call('{name}', {FORMS[name]});\nend\n"
+        )
     argument = "" if kind == "VERSION" else "value"
     unit = "qubit counts" if kind == "SIZE" else "encoded C status codes"
     output = "text" if kind in {"VERSION", "NAME"} else "exact integer counts or codes"
