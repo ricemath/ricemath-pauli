@@ -20,7 +20,7 @@ end
 %! assert(ricemath.pauli.words([0, 16385]), [0, 257]);
 
 %!test
-%! for input = {-1, 1.5, NaN, Inf, 1i, sparse(1), 2^64}
+%! for input = {-1, 1.5, NaN, Inf, 1i, sparse(1), 2^64, 'a'}
 %!     caught = false;
 %!     try
 %!         ricemath.pauli.words(input{1});
@@ -57,3 +57,16 @@ end
 %!     assert(~isempty(strfind(problem.message, 'n: the number of qubits')));
 %! end
 %! assert(caught);
+
+%!test
+%! assert(ricemath.pauli.error_kind_name([0; 257]), {'ok'; 'invalid_input'});
+%! assert(size(ricemath.pauli.words(ones(2, 1, 3))), [2, 1, 3]);
+%! for command = {'missing', 'functions'}
+%!     caught = false;
+%!     try
+%!         ricemath_pauli_mex(command{1}, 1);
+%!     catch problem
+%!         caught = strcmp(problem.identifier, 'ricemath:pauli:invalid_input');
+%!     end
+%!     assert(caught);
+%! end
