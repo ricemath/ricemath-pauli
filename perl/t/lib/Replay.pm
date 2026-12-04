@@ -270,6 +270,32 @@ sub result_words {
     return number_bits($value);
 }
 
+# Reference codes name logical arguments. C codes count length parameters and
+# omit core storage names contained inside descriptors (x, z, bits, signs, w).
+sub c_status {
+    my ($row) = @_;
+    my $status = $row->{status};
+    my $slot = $status >> 8;
+    return $status if !$slot;
+    my %positions = (
+        parse_pauli          => [ 1, 0, 0 ],
+        parse_pauli_reversed => [ 1, 0, 0 ],
+        parse_pauli_sparse   => [ 1, 3, 0, 0 ],
+        parse_tableau        => [ 1, 0, 0 ],
+        write_pauli          => [ 1, 0 ],
+        write_pauli_sparse   => [ 1, 0 ],
+        write_pauli_reversed => [ 1, 0 ],
+        write_tableau        => [ 1, 0 ],
+        invert_circuit       => [ 1, 2, 4 ],
+        propagate_pauli      => [ 1, 3 ],
+        propagate_pauli_back => [ 1, 3 ],
+    );
+    my $positions = $positions{ $row->{name} };
+    return $status if !$positions;
+    croak 'unknown reference argument position' if $slot > @{$positions};
+    return ( $status & 255 ) + 256 * $positions->[ $slot - 1 ];
+}
+
 sub compare_call {
     my ($row) = @_;
     my ( $actual, $status, $field ) = ( q{}, 0, '-' );
@@ -295,9 +321,10 @@ sub compare_call {
         elsif ( "$error" =~ /\ABadCall\b/x ) { $status = 100; }
         else                                 { return "$row->{id} $row->{name}: $error"; }
     }
-    return if $status == $row->{status} && $field eq $row->{field} && $actual eq $row->{expected};
+    my $expected_status = c_status($row);
+    return if $status == $expected_status && $field eq $row->{field} && $actual eq $row->{expected};
     return
-        "$row->{id} $row->{name}: status $status/$row->{status}, field $field/$row->{field}, equal bits "
+        "$row->{id} $row->{name}: status $status/$expected_status, field $field/$row->{field}, equal bits "
         . ( $actual eq $row->{expected} ? 'yes' : 'no' );
 }
 1;
