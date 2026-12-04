@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use autodie;
 use File::Spec;
-use FindBin qw($RealBin);
+use FindBin               qw($RealBin);
 use Math::RiceMath::Pauli ();
 require Test2::V0;
 Test2::V0->import();
@@ -17,9 +17,10 @@ sub read_text {
     return $text;
 }
 
-my $root = File::Spec->catdir( $RealBin, '..', '..' );
+my $root     = File::Spec->catdir( $RealBin, '..', '..' );
 my $doc_path = File::Spec->catfile( $root, 'docs', 'perl.md' );
-my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
+my $script   = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
+
 # Given the document, when checked, then it exists and contains the checked example.
 if ( !ok( -f $doc_path, 'Perl document exists' ) ) {
     done_testing();
@@ -28,7 +29,9 @@ if ( !ok( -f $doc_path, 'Perl document exists' ) ) {
 my $doc = read_text($doc_path);
 my ($source) = $doc =~ /```perl\n(.*?)```/sx;
 is( $source, read_text($script), 'document Perl block equals the example script' );
-my ($expected) = $doc =~ /<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example[.]pl[ ]-->\s*```text\n(.*?)```/sx;
+my ($expected)
+    = $doc
+    =~ /<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example[.]pl[ ]-->\s*```text\n(.*?)```/sx;
 ok( defined $expected && length $expected, 'expected output block exists' );
 
 # Given the example, when run, then each output line equals the named document line.

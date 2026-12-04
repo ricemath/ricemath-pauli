@@ -3,12 +3,12 @@ use 5.020;
 use strict;
 use warnings;
 use autodie;
-use Carp qw(croak);
+use Carp       qw(croak);
 use File::Copy qw(copy);
 use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
-use FindBin qw($RealBin);
+use FindBin    qw($RealBin);
 require Test2::V0;
 Test2::V0->import();
 
@@ -22,6 +22,7 @@ open my $manifest, '<', File::Spec->catfile( $dist, 'MANIFEST' );
 my @files = <$manifest>;
 close $manifest;
 chomp @files;
+
 # Given the manifest, when packaging, then the example and both new tests are included.
 for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
     ok( scalar( grep { $_ eq $required } @files ), "MANIFEST includes $required" );
@@ -38,7 +39,7 @@ local $SIG{ALRM} = sub { croak 'distribution check exceeded 50 seconds'; };
 alarm 50;
 for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist' ] ) {
     open my $child, '-|', @{$command};
-    my @output = <$child>;
+    my @output  = <$child>;
     my $success = close $child;
     ok( $success, join q{ }, @{$command} );
     diag(@output) if !$success;
