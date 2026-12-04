@@ -12,3 +12,5 @@ Both XLL translation units compile with -Werror; cppcheck is silent. Gate contin
 Workspace tests passed; validation report and remaining language gates are in progress. Registration now supplies n, p and a,b,out argument names. Wine timings for fresh/kept prefixes cannot be measured without the missing Rust Windows target.
 Validation report matched; no_std tests are running. All intended files are written, with no protected core, fixture, SDK or Cargo changes.
 Final strict MinGW object builds passed for both files. Waiting for the required full gate; no further scope changes planned.
+No_std tests, rustdoc and microcontroller build passed. Gate now runs Go and the remaining binding checks.
+Required gate still running through existing binding checks; XLL linked execution remains unavailable because windows-gnu Rust libraries are absent.
