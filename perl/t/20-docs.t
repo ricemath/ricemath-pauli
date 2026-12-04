@@ -29,9 +29,8 @@ if ( !ok( -f $doc_path, 'Perl document exists' ) ) {
 my $doc = read_text($doc_path);
 my ($source) = $doc =~ /```perl\n(.*?)```/sx;
 is( $source, read_text($script), 'document Perl block equals the example script' );
-my ($expected)
-    = $doc
-    =~ /<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example[.]pl[ ]-->\s*```text\n(.*?)```/sx;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $doc =~ /\Q$marker\E\s*```text\n(.*?)```/sx;
 ok( defined $expected && length $expected, 'expected output block exists' );
 
 # Given the example, when run, then each output line equals the named document line.
