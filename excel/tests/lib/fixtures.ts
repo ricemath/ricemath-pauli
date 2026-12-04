@@ -2,11 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 export type Cell = number | string;
 export function fields(path: string): string[][] {
-  return readFileSync(path, "utf8")
-    .trimEnd()
-    .split("\n")
-    .filter((s): boolean => !s.startsWith("#"))
-    .map((s): string[] => s.split("\t"));
+  const lines = readFileSync(path, "utf8").trimEnd().split("\n");
+  return lines.filter((s): boolean => !s.startsWith("#")).map((s): string[] => s.split("\t"));
 }
 export function decode(s: string): Float64Array {
   const words = s && s !== "-" ? s.split(",") : [];
@@ -23,14 +20,12 @@ export function bits(values: readonly Cell[], prefix: number): string {
     if (i < prefix) view.setFloat64(i * 8, Number(v), true);
     else view.setBigUint64(i * 8, BigInt(v), true);
   });
-  return values
-    .map((_, i): string =>
-      view
-        .getBigUint64(i * 8, true)
-        .toString(16)
-        .padStart(16, "0"),
-    )
-    .join(",");
+  const hex = (i: number): string =>
+    view
+      .getBigUint64(i * 8, true)
+      .toString(16)
+      .padStart(16, "0");
+  return values.map((_, i): string => hex(i)).join(",");
 }
 export function fixtureCount(name: string): number {
   const path = `tests/fixtures/${name}.tsv`;

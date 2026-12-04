@@ -91,14 +91,7 @@ await test("Given native results, when bound Excel functions replay, then bits a
   for (const [name, count] of tables) assert.equal(count, fixtureCount(name) - 1, name);
   assert.equal(replayed, 25571);
   assert.equal(decode("-").length, 0);
-  const t = functions.parse_tableau(
-    "+X,+Z",
-    [
-      [0, 0],
-      [0, 0],
-    ],
-    [[0]],
-  );
+  const t = functions.parse_tableau("+X,+Z", [Array(4).fill(0)], [[0]]);
   const p = functions.parse_pauli("+X", [[0]], [[0]]);
   assert.throws((): unknown => functions.apply_h(t, 0.5), /#NUM!.*q/);
   assert.throws(
