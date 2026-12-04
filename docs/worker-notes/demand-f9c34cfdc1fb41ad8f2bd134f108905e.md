@@ -6,3 +6,4 @@ The gate passed fixture, spec, rustdoc, format, clippy, and lint-baseline checks
 Focused XLL clang-tidy reproduced both retained size_t findings despite stddef.h. I will correct the MinGW provider includes and rerun the focused lint.
 Added direct corecrt.h includes to xll.c and harness.c: MinGW defines size_t there. Focused XLL clang-tidy now exits 0; the full gate is still running.
 Confirmed with the MinGW preprocessor that corecrt.h declares size_t. Standard Rust tests and validation replay pass; no behavioral code change or lint suppression is needed.
+The first full gate passed Rust checks but stopped at staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME inside target/; no project configuration changes.
