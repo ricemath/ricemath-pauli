@@ -10,16 +10,6 @@ end
 %! assert(isempty(err));
 
 %!test
-%! % Given a C error, when two outputs are requested, then details replace a throw.
-%! [result, err] = ricemath.pauli.tableau_bits_len(0);
-%! assert(isempty(result));
-%! assert(err.status, 257);
-%! assert(err.kind_name, 'invalid_input');
-%! assert(err.field, 'n');
-%! assert(err.reason, 'the number of qubits must be 1 to MAX_QUBITS');
-%! assert(err.message, 'invalid input n: the number of qubits must be 1 to MAX_QUBITS');
-
-%!test
 %! % Given core error kinds supported by bindings, both output forms agree.
 %! cases = {@() ricemath.pauli.tableau_bits_len(0), ...
 %!          @() ricemath.pauli.is_symplectic(1, uint64([])), ...
@@ -29,7 +19,11 @@ end
 %! for index = 1:numel(cases)
 %!     [result, err] = cases{index}();
 %!     assert(isempty(result)); assert(err.kind_name, kinds{index});
-%!     if index == 2
+%!     if index == 1
+%!         assert(err.status, 257); assert(err.field, 'n');
+%!         assert(err.reason, 'the number of qubits must be 1 to MAX_QUBITS');
+%!         assert(err.message, ['invalid input n: ', err.reason]);
+%!     elseif index == 2
 %!         assert(err.expected, 4); assert(err.found, 0); assert(err.field, 'bits');
 %!     end
 %!     try
