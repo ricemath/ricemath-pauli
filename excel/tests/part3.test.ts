@@ -6,13 +6,11 @@ import * as f from "../src/functions.ts";
 import { setEngine } from "../src/engine.ts";
 const m = await load(readFileSync(process.env.RICEMATH_PAULI_WASM ?? "target/wasm/pauli.wasm"));
 setEngine(m);
-const cell = (w: bigint): number | string =>
-  w > BigInt(Number.MAX_SAFE_INTEGER) ? String(w) : Number(w);
 const pRow = (p: Pauli): (number | string)[][] => [
-  [p.n, p.phase, ...p.x.map(cell), ...p.z.map(cell)],
+  [p.n, p.phase, ...p.x.map(Number), ...p.z.map(Number)],
 ];
 const tRow = (t: Tableau): (number | string)[][] => [
-  [t.n, ...t.bits.map(cell), ...t.signs.map(cell)],
+  [t.n, ...t.bits.map(Number), ...t.signs.map(Number)],
 ];
 const gRow = (gates: readonly Gate[]): number[][] => gates.map((g): number[] => [g.kind, g.a, g.b]);
 const synthesis = (s: { count: number; gates: readonly Gate[] }): number[][] => [
@@ -23,10 +21,9 @@ await test("Given two inputs per function, when part 3 calls f64, then every bit
     const n = text.length - 1,
       a = text.startsWith("-") ? 0 : 1,
       b = 1 - a,
-      buffer = [[0]],
       p = m.f64.parsePauliReversed(text, 1),
       pr = pRow(p);
-    assert.deepEqual(f.parse_pauli_reversed(text, buffer, buffer), pr);
+    assert.deepEqual(f.parse_pauli_reversed(text, [[0]], [[0]]), pr);
     assert.equal(f.write_pauli_reversed(pr, "prefix:"), "prefix:" + m.f64.writePauliReversed(p));
     const t = m.f64.parseTableau("+XI,+IX,+ZI,+IZ", 8, 1),
       tr = tRow(t);
