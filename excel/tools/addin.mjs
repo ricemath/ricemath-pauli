@@ -106,6 +106,9 @@ function checkManifest(out) {
     fail("Missing namespace reference");
   if (!xml.includes(`<Version>${JSON.parse(read("package.json")).version}.0</Version>`))
     fail("Invalid manifest Version");
+  const resources = new Set([...xml.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+  for (const m of xml.matchAll(/\bresid="([^"]+)"/g))
+    if (!resources.has(m[1])) fail(`Missing manifest resource: ${m[1]}`);
   const urls = elements.flatMap((e) =>
     [...e.matchAll(/(?:DefaultValue|SourceLocation)="(https:[^"]+)"/g)].map((m) => m[1]),
   );
