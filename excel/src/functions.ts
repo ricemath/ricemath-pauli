@@ -124,11 +124,8 @@ function tableau(range: Range, name: string): Tableau {
   if (n === 0) invalid(name);
   const count = 4 * n * Math.ceil(n / 64);
   if (values.length !== 1 + count + Math.ceil((2 * n) / 64)) invalid(name);
-  return {
-    n,
-    bits: values.slice(1, 1 + count).map((v): bigint => word(v, name)),
-    signs: values.slice(1 + count).map((v): bigint => word(v, name)),
-  };
+  const data = wordRange([values.slice(1)], name);
+  return { n, bits: data.slice(0, count), signs: data.slice(count) };
 }
 function tableauRow(t: Tableau): Range {
   return [[t.n, ...t.bits.map(cell), ...t.signs.map(cell)]];
@@ -266,10 +263,9 @@ export function apply_sqrt_y_dag(t: Range, q: number): Range {
  * @returns One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text. */
 export function conjugate(t: Range, p: Range, out: Range): Range {
   return call(() => {
-    const t0 = tableau(t, "t"),
-      p0 = pauli(p, "p");
+    const t0 = tableau(t, "t");
     same(t0.n, pauli(out, "out"));
-    return row(engine().f64.conjugate(t0, p0));
+    return row(engine().f64.conjugate(t0, pauli(p, "p")));
   });
 }
 /** Conjugate P by C dagger P C.
@@ -281,8 +277,7 @@ export function conjugate(t: Range, p: Range, out: Range): Range {
  * @returns One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text. */
 export function conjugate_inverse(t: Range, p: Range, out: Range, work: Range): Range {
   return call(() => {
-    const t0 = tableau(t, "t"),
-      p0 = pauli(p, "p");
+    const t0 = tableau(t, "t");
     same(t0.n, pauli(out, "out"));
     const needed = 2 * Math.ceil(t0.n / 64);
     if (capacity(work, "work") < needed)
@@ -292,7 +287,7 @@ export function conjugate_inverse(t: Range, p: Range, out: Range, work: Range): 
         "work",
         "scratch storage too short",
       );
-    return row(engine().f64.conjugateInverse(t0, p0));
+    return row(engine().f64.conjugateInverse(t0, pauli(p, "p")));
   });
 }
 /** Compose tableaux in time order: first, then second.
