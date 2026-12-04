@@ -129,6 +129,11 @@ step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+# Tool caches live under target/ so a read-only home cache does not fail the gate.
+export GOCACHE="$PWD/target/go-build-cache"
+export STATICCHECK_CACHE="$PWD/target/staticcheck-cache"
+export GOLANGCI_LINT_CACHE="$PWD/target/golangci-lint-cache"
+mkdir -p "$GOCACHE" "$STATICCHECK_CACHE" "$GOLANGCI_LINT_CACHE"
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
