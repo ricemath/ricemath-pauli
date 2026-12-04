@@ -12,8 +12,7 @@ end
 %! t = struct('n', 1, 'bits', uint64([1; 0; 0; 1]), 'signs', uint64(0));
 %! p = struct('n', 1, 'x', uint64(1), 'z', uint64(0), 'phase', 0);
 %! h = [0; 0; 0];
-%! assert(ricemath.pauli.is_symplectic(1, t.bits), 1);
-%! a = ricemath.pauli.apply_circuit(t, h);
+%! assert(ricemath.pauli.is_symplectic(1, t.bits), 1); a = ricemath.pauli.apply_circuit(t, h);
 %! assert(a.bits, uint64([0; 1; 1; 0])); assert(a.signs, uint64(0));
 %! q = ricemath.pauli.conjugate_inverse(a, p);
 %! assert([q.x; q.z; uint64(q.phase)], uint64([0; 1; 0]));
@@ -24,8 +23,7 @@ end
 %! q = ricemath.pauli.propagate_pauli_back(h, p);
 %! assert([q.x; q.z; uint64(q.phase)], uint64([0; 1; 0]));
 %! assert(ricemath.pauli.synthesize(a), h);
-%! z = ricemath.pauli.pauli_to_z_circuit(p);
-%! assert(z.gates, h); assert(z.target, 0);
+%! z = ricemath.pauli.pauli_to_z_circuit(p); assert(z.gates, h); assert(z.target, 0);
 %! for name = {'random_pauli', 'random_pauli_nonidentity'}
 %!     q = feval(['ricemath.pauli.', name{1}], 1, @() uint64(1));
 %!     assert(q.x, uint64(1)); assert(q.z, uint64(1)); assert(q.phase, 2);
