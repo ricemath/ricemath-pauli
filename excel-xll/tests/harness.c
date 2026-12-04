@@ -40,11 +40,16 @@ int main(int argc, char **argv) {
     if (dll == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *open_fn)(void);
     typedef XLOPER12 * (WINAPI *words_fn)(double);
-    open_fn open = (open_fn)(void *)GetProcAddress(dll, "xlAutoOpen");
-    words_fn words = (words_fn)(void *)GetProcAddress(dll, "xll_words");
-    unary_fn weight = (unary_fn)(void *)GetProcAddress(dll, "xll_weight");
-    unary_fn support = (unary_fn)(void *)GetProcAddress(dll, "xll_support");
-    product_fn product = (product_fn)(void *)GetProcAddress(dll, "xll_product");
+    open_fn open; FARPROC raw_open = GetProcAddress(dll, "xlAutoOpen");
+    memcpy(&open, &raw_open, sizeof(open));
+    words_fn words; FARPROC raw_words = GetProcAddress(dll, "xll_words");
+    memcpy(&words, &raw_words, sizeof(words));
+    unary_fn weight; FARPROC raw_weight = GetProcAddress(dll, "xll_weight");
+    memcpy(&weight, &raw_weight, sizeof(weight));
+    unary_fn support; FARPROC raw_support = GetProcAddress(dll, "xll_support");
+    memcpy(&support, &raw_support, sizeof(support));
+    product_fn product; FARPROC raw_product = GetProcAddress(dll, "xll_product");
+    memcpy(&product, &raw_product, sizeof(product));
     if (open == NULL || words == NULL || weight == NULL || support == NULL || product == NULL) { return 1; }
     check(open() == 1);
     for (unsigned i = 0; i < 4; ++i) { check(seen[i] == 1); }
