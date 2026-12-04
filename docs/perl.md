@@ -121,7 +121,7 @@ and `target` are zero-based qubit indices. A word is an unsigned 64-bit integer.
 | `synthesis_bound` | `n` | Integer |
 | `synthesize` | `t, work, gates` | Number of gates written; leaves identity in `work` |
 | `pauli_to_z_bound` | `n` | Integer |
-| `pauli_to_z_circuit` | `p, gates` | `[count, target]`; identity uses target `n` |
+| `pauli_to_z_circuit` | `p, gates` | `[count, target]`; rejects identity and imaginary phases |
 
 ## Errors
 

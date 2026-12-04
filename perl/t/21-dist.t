@@ -30,7 +30,8 @@ for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
 for my $file (@files) {
     my ( $volume, $directory ) = File::Spec->splitpath( File::Spec->catfile( $temp, $file ) );
     make_path( File::Spec->catpath( $volume, $directory, q{} ) );
-    copy( File::Spec->catfile( $dist, $file ), File::Spec->catfile( $temp, $file ) );
+    copy( File::Spec->catfile( $dist, $file ), File::Spec->catfile( $temp, $file ) )
+        or croak "cannot copy $file: $!";
 }
 
 # Given a copy outside the tree, when MakeMaker runs, then distcheck and dist succeed.
