@@ -3,6 +3,15 @@ function test_shapes()
     % Copyright (c) 2026 Kevin J. Rice
 end
 
+%!function rng = ricemath_pauli_test_stream()
+%! value = uint64(0);
+%! function word = next()
+%!     value = bitxor(value, uint64(1));
+%!     word = value;
+%! end
+%! rng = @next;
+%!endfunction
+
 %!test
 %! % Given one-qubit Rust inputs, when each wrapper runs, then its bits agree.
 %! % Expected words/gates checked by one native Rust run (H, X, and identity).
@@ -32,14 +41,6 @@ end
 %! r = ricemath.pauli.random_clifford(1, ricemath_pauli_test_stream());
 %! assert(r.bits, t.bits); assert(r.signs, uint64(1));
 
-%!function rng = ricemath_pauli_test_stream()
-%! value = uint64(0);
-%! function word = next()
-%!     value = bitxor(value, uint64(1));
-%!     word = value;
-%! end
-%! rng = @next;
-%!endfunction
 
 %!test
 %! % Given empty circuits, when forwarded, then Rust permits the empty slice.
