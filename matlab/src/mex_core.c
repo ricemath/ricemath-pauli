@@ -365,11 +365,6 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (fault.code != 0) {
         mxDestroyArray(plhs[0]);
         plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
-        if (nlhs < 2) {
-            char identifier[80];
-            (void)snprintf(identifier, sizeof(identifier), "ricemath:pauli:%s",
-                           rm_pauli_error_kind_name(fault.code));
-            mexErrMsgIdAndTxt(identifier, "%s: %s", fault.field, fault.reason);
-        }
+
     }
 }
