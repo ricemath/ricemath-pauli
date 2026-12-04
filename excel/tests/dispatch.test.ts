@@ -97,3 +97,14 @@ await test("invalid integers and record shapes name their inputs", (): void => {
   assert.deepEqual(support([[1, 0, 0, 0]]), []);
   assert.deepEqual(product([[1, 0, 1, 0]], [[1, 0, 0, 1]], [[1, 0, 0, 0]]), [[1, 3, 1, 1]]);
 });
+
+await test("Given wide words in a range, product preserves their exact digit text", (): void => {
+  const p = engine().f64.parsePauli(`+${"Y".repeat(64)}`, 1);
+  const identity = engine().f64.identity(p.n);
+  const a = [[p.n, p.phase], p.x.map(String), p.z.map(String)];
+  const b = [[identity.n, identity.phase, ...identity.x.map(String), ...identity.z.map(String)]];
+  const result = engine().f64.product(p, identity);
+  assert.deepEqual(product(a, b, b), [[result.n, result.phase, ...result.x.map(String), ...result.z.map(String)]]);
+  assert.equal(weight(a), engine().f64.weight(p));
+  assert.deepEqual(support(a), engine().f64.support(p).map((q: number): number[] => [q]));
+});
