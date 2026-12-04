@@ -50,7 +50,8 @@ def wrapper(name: str, kind: str) -> str:
             "% Outputs: structs with uint64 columns; gates are columns; is_symplectic is 0 or 1.\n"
             "% pauli_to_z_circuit returns fields gates,target (zero based).\n"
             "% Errors: ricemath:pauli:<kind>; callback exceptions are rethrown unchanged.\n"
-            + COPYRIGHT + f"[varargout{{1:nargout}}] = ricemath_pauli_call('{name}', {FORMS[name]});\nend\n"
+            + COPYRIGHT
+            + f"[varargout{{1:nargout}}] = ricemath_pauli_call('{name}', {FORMS[name]});\nend\n"
         )
     argument = "" if kind == "VERSION" else "value"
     unit = "qubit counts" if kind == "SIZE" else "encoded C status codes"
