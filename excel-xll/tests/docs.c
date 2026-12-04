@@ -1,7 +1,7 @@
 /* Document check: the example of docs/excel-xll.md and the Excel ids it names must equal the XLL. */
 #define DOCS_MARKER "<!-- expected output of the XLL harness example -->"
 #define DOCS_MAX 262144U
-#define DOCS_LINE 96U
+#define DOCS_LINE 128U
 typedef XLOPER12 *(WINAPI *docs_unary)(XLOPER12 *);
 typedef XLOPER12 *(WINAPI *docs_single)(XLOPER12 *, double);
 typedef XLOPER12 *(WINAPI *docs_size)(double);
