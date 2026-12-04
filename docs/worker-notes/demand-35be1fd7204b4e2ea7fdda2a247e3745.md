@@ -21,3 +21,4 @@ Full gate reached Go staticcheck and exited 1: ~/.cache/staticcheck is not writa
 - 2026-12-04T17:56:14Z launcher: no commit for 60 s; 882 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md, excel-xll/src/xll.c, excel-xll/tests/harness.c, tools/gate.sh.
 - 2026-12-04T17:57:15Z launcher: no commit for 61 s; 944 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md, excel-xll/src/xll.c, excel-xll/tests/harness.c, tools/gate.sh.
 - 2026-12-04T17:58:16Z launcher: no commit for 60 s; 1004 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md, excel-xll/src/xll.c, excel-xll/tests/harness.c, tools/gate.sh.
+- 2026-12-04T17:59:51Z launcher: no commit for 60 s; 1099 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md, excel-xll/src/xll.c, excel-xll/tests/harness.c, tools/gate.sh.
