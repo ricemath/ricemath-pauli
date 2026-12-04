@@ -2,8 +2,8 @@ function archive = build_pkg(out_dir, mex_file)
     % BUILD_PKG Stage a binary Octave package outside the repository.
     % The supplied MEX must be built for the Octave and platform that will load it.
     % Copyright (c) 2026 Kevin J. Rice
-    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    root = canonicalize_file_name(root);
+    location = make_absolute_filename(mfilename('fullpath'));
+    root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
     out_dir = resolved_path(out_dir);
     if strcmp(out_dir, root) || strncmp(out_dir, [root, filesep()], numel(root) + 1)
         error('ricemath:pauli:package', 'out_dir must be outside the repository.');

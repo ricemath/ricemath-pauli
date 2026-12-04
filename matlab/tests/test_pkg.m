@@ -1,7 +1,8 @@
 function test_pkg()
     % TEST_PKG Exercise package state in an isolated Octave process.
     % Copyright (c) 2026 Kevin J. Rice
-    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    location = make_absolute_filename(mfilename('fullpath'));
+    root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
     addpath(fullfile(root, 'matlab', 'pkg'));
     mex_file = fullfile(root, 'target', 'matlab', ['ricemath_pauli_mex.', mexext()]);
     work = tempname();
@@ -40,7 +41,8 @@ end
 
 %!test
 %! % Given a MEX build, when installed without repo paths, then the package works.
-%! root = canonicalize_file_name(fileparts(fileparts(fileparts(mfilename('fullpath')))));
+%! location = make_absolute_filename(mfilename('fullpath'));
+%! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
 %! code = sprintf('addpath(''%s''); test_pkg();', ...
 %!                strrep(fullfile(root, 'matlab', 'tests'), '''', ''''''));
 %! quoted = ['''', strrep(code, '''', '''"''"'''), ''''];
@@ -50,7 +52,8 @@ end
 
 %!test
 %! % Given checkout destinations, when staging is requested, then it fails before writing.
-%! root = canonicalize_file_name(fileparts(fileparts(fileparts(mfilename('fullpath')))));
+%! location = make_absolute_filename(mfilename('fullpath'));
+%! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
 %! original_path = path();
 %! cleanup = onCleanup(@() path(original_path));
 %! addpath(fullfile(root, 'matlab', 'pkg'));

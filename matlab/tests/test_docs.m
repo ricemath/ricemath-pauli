@@ -17,7 +17,8 @@ end
 
 %!test
 %! % Given the document, when the example runs, then source and output match by line.
-%! root = canonicalize_file_name(fileparts(fileparts(fileparts(mfilename('fullpath')))));
+%! location = make_absolute_filename(mfilename('fullpath'));
+%! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
 %! document = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! example = fullfile(root, 'matlab', 'examples', 'example.m');
 %! snippets = regexp(document, '```matlab\n([^`]+)```', 'tokens');
@@ -40,7 +41,8 @@ end
 
 %!test
 %! % Given the export list, when documentation is checked, then every binding has a row.
-%! root = canonicalize_file_name(fileparts(fileparts(fileparts(mfilename('fullpath')))));
+%! location = make_absolute_filename(mfilename('fullpath'));
+%! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
 %! document = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! command = sprintf('python3 -I "%s" --list', ...
 %!                   fullfile(root, 'tools', 'matlab', 'gen_mex.py'));
