@@ -11,6 +11,7 @@ Prerequisite tests 39/39 passed. The gate now gets past the target check by usin
 XLL clang-tidy exits 0 after dropping corecrt.h. `cargo +1.99.1-x86_64-unknown-linux-gnu` release build for x86_64-pc-windows-gnu exits 0. Starting the full gate.
 Full gate reached Go staticcheck and exited 1: ~/.cache/staticcheck is not writable. Pointed Go, staticcheck, and golangci-lint caches at target/ and re-running the gate.
 The 15-minute run was killed during Go cross builds after staticcheck reported 0 issues and the race tests passed. Caches are warm. Re-running the full gate; about five minutes of session budget may remain after this attempt.
+The warm full run exited 1 at the wasm example diff: FORCE_COLOR made Node color numbers. Unset FORCE_COLOR and set NO_COLOR=1 at the top of the gate. Running the steps from that example through the XLL wine harness.
 - 2026-12-04T17:43:03Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md.
 - 2026-12-04T17:44:03Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md.
 - 2026-12-04T17:45:04Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md.
