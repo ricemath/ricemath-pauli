@@ -14,3 +14,4 @@ Replayed line count: 25571/30345. Excel additions total 400 lines against the ta
 - 2026-12-04T13:06:07Z launcher: no commit for 60 s; 394 s elapsed. Files changed so far: docs/worker-notes/demand-753f9def05f84c0eadcdeb269ac9a5cb.md, excel/src/functions.ts, excel/tests/replay.test.ts.
 Full gate continues through Rust checks; focused replay and strict Excel checks are green. No fixture, generator, gate, or package configuration edits were needed.
 Cache-adjusted gate passed Rust workspace tests and is finishing no_std tests; earlier unadjusted run confirmed the cache permission failure. Source and tests remain finalized.
+Writable-cache gate passed Go staticcheck, golangci-lint, and race tests; now checking cross builds and remaining bindings. Excel replay count remains 25571/30345.
