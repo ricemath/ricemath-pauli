@@ -8,3 +8,4 @@ The ten regression tests pass. Clippy found raw-pointer spelling and safety-comm
 All eleven manual test-helper mutations failed their new tests and were restored. Added the twenty-entry report and the copy_text unbounded-loop analysis; waiting for the full production-mutation sweep.
 Clippy now passes. The full gate is running alongside the bounded production mutation sweep; no production change or equivalent mutant has been identified.
 The diff against the supplied base contains only new tests and reports; production code is unchanged. Adjusted the private text test to use c_char so it also compiles where C char is unsigned.
+The bounded mutation sweep and full gate are still running; no additional survivor has appeared in the command output. The gate is building the workspace test targets.
