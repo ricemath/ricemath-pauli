@@ -8,3 +8,4 @@ Full gate started. Fixed lint findings (direct includes, isolated declarations a
 The gate caught the repository-wide suppression baseline rule. Removed both suppressions by shortening buffer scope; baseline unchanged. Rechecking linters and gate.
 Added harness edge checks for 2^63 decimal words, numeric precision overflow, shortened ranges, invalid phase, empty support and mismatched qubit counts. Strict MinGW compilation passes.
 XLL source now passes clang-tidy with all configured checks; gate is progressing through existing language checks. No SDK source was accessed.
+Both XLL translation units compile with -Werror; cppcheck is silent. Gate continues through existing Rust tests. Excel C API facts: public Microsoft reference, own declarations (owner decision 2026-12-04).
