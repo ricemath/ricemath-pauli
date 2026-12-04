@@ -115,7 +115,8 @@ static int result_equal(const XLOPER12 *r, size_t count, size_t word_start) {
     if (r->xltype == xltypeMulti) { if ((size_t)r->val.array.rows * (size_t)r->val.array.columns != count) { return 0; } v = r->val.array.lparray; }
     else if (count != 1) { return 0; }
     for (size_t i = 0; i < count; ++i) {
-        uint64_t want = 0, got = 0; memcpy(&want, &expected_bits[i], sizeof(want));
+        uint64_t want = 0;
+        uint64_t got = 0; memcpy(&want, &expected_bits[i], sizeof(want));
         if (i < word_start) { if (v[i].xltype != xltypeNum) { return 0; } memcpy(&got, &v[i].val.num, sizeof(got)); }
         else if (v[i].xltype == xltypeNum) { got = (uint64_t)v[i].val.num; }
         else if (v[i].xltype == xltypeStr) { char decimal[24]; size_t n = v[i].val.str[0]; if (n > 20) { return 0; } for (size_t j = 0; j < n; ++j) { decimal[j] = (char)v[i].val.str[j + 1]; } decimal[n] = '\0'; got = strtoull(decimal, NULL, 10); }
@@ -128,7 +129,12 @@ static size_t word_offset(unsigned f) {
 }
 static int replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path, "rb"); if (file == NULL) { (void)fprintf(stderr,"Missing results file: %s\n",path); return 1; }
-    static char line[4000000]; unsigned rows = 0, replayed = 0, skipped = 0, differences = 0, end_count = 0, successes[udf_count] = {0}; int ended = 0;
+    static char line[4000000]; unsigned rows = 0;
+    unsigned replayed = 0;
+    unsigned skipped = 0;
+    unsigned differences = 0;
+    unsigned end_count = 0;
+    unsigned successes[udf_count] = {0}; int ended = 0;
     while (fgets(line, sizeof(line), file) != NULL) {
         if (ended != 0) { ++differences; break; }
         if (strncmp(line,"END ",4) == 0) { end_count = (unsigned)strtoul(line + 4,NULL,10); ended = 1; continue; }

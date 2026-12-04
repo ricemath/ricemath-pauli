@@ -1,5 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_pauli.h"
+#include <corecrt.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
@@ -12,7 +13,7 @@
 #include <errhandlingapi.h>
 #include <string.h>
 
-#define UDF(name, id, shape, help) + 1
+#define UDF(name, id, shape, help) (+ 1)
 enum { udf_count = 0
 #include "udf_list.h"
 };
