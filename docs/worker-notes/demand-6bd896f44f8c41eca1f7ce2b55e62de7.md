@@ -20,3 +20,4 @@ Go lint passed with zero issues using writable caches. The gate is running the G
 Go race tests and benchmarks passed. Gate is cross-compiling Go bindings; focused source lint still identifies the protected corecrt.h include as the known code blocker.
 C smoke test passed all 139 checks and the C documentation example passed; gate is building WebAssembly. No protected files have been changed.
 WebAssembly replay passed 30281 rows; Perl passed 583 tests. MATLAB style/lint/metrics passed; the gate is approaching Excel and XLL checks.
+Octave package tests are running. The eventual owner question will offer either authorization for the one-line protected-source cleanup or a separate prerequisite row for that cleanup.
