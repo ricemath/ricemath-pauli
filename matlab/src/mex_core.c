@@ -47,7 +47,6 @@ static void checked(int32_t code, const rm_pauli_error_detail *detail) {
         mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
     }
 }
-
 static mxArray *evaluate(const binding *entry, const mxArray *input)
 {
     if (!mxIsDouble(input) || mxIsComplex(input) || mxIsSparse(input)) {
@@ -316,8 +315,7 @@ static mxArray *form(const char *name, int nrhs, const mxArray *args[]) {
         const int32_t code = rm_pauli_conjugate_inverse(&t, &p, &result, work, len, &detail);
         mxFree(work); mxDestroyArray(t_data); mxDestroyArray(p_data);
         checked(code, &detail);
-        *mxGetPr(mxGetField(out, 0, "phase")) = (double)result.phase;
-        return out;
+        *mxGetPr(mxGetField(out, 0, "phase")) = (double)result.phase; return out;
     }
     return circuit_form(name, args[1], args[2]);
 }
