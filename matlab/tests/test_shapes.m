@@ -46,16 +46,14 @@ end
 %! % Given a failing user callback, when C returns, then its identifier survives.
 %! for name = {'random_clifford', 'random_pauli', 'random_pauli_nonidentity'}
 %!     try
-%!         feval(['ricemath.pauli.', name{1}], 1, @() error('test:original', 'kept'));
-%!         error('test:missing', 'Expected callback failure');
+%!         feval(['ricemath.pauli.', name{1}], 1, @() error('test:original', 'kept')); assert(false);
 %!     catch problem
 %!         assert(problem.identifier, 'test:original'); assert(problem.message, 'kept');
 %!     end
 %! end
 %! for rng = {@() [1, 2], @() 1i, @() NaN, @() -1, @() 0.5, @() sparse(1)}
 %!     try
-%!         ricemath.pauli.random_pauli(1, rng{1});
-%!         error('test:missing', 'Expected callback shape failure');
+%!         ricemath.pauli.random_pauli(1, rng{1}); assert(false);
 %!     catch problem
 %!         assert(problem.identifier, 'ricemath:pauli:callback');
 %!     end
