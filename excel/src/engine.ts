@@ -24,9 +24,10 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error: unknown) {
     if (!(error instanceof PauliError)) throw error;
-    const code = (error.status & 255) === STATUS.INVALID_INPUT || error.code === "no_value"
-      ? "#NUM!"
-      : "#VALUE!";
+    const code =
+      (error.status & 255) === STATUS.INVALID_INPUT || error.code === "no_value"
+        ? "#NUM!"
+        : "#VALUE!";
     throw errorFactory(code, error.message);
   }
 }

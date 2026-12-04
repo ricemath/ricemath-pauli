@@ -20,12 +20,25 @@ await test("Pauli errors map to Excel codes and retain the input name", (): void
     [STATUS.SIZE_MISMATCH, "size_mismatch", "#VALUE!"],
   ] as const) {
     assert.throws(
-      (): unknown => call((): never => { throw new PauliError(status, kind, "n", "bad input"); }),
-      (error: unknown): boolean => error instanceof Error && error.message.includes(expected) && error.message.includes("n"),
+      (): unknown =>
+        call((): never => {
+          throw new PauliError(status, kind, "n", "bad input");
+        }),
+      (error: unknown): boolean =>
+        error instanceof Error && error.message.includes(expected) && error.message.includes("n"),
     );
   }
   const original = new Error("unrelated");
-  assert.throws((): unknown => call((): never => { throw original; }), (error: unknown): boolean => error === original);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
   setErrorFactory((code: string, message: string): Error => new Error(`${code}: ${message}`));
-  assert.equal(call((): number => 7), 7);
+  assert.equal(
+    call((): number => 7),
+    7,
+  );
 });
