@@ -17,3 +17,4 @@ Cache-adjusted gate passed Rust workspace tests and is finishing no_std tests; e
 Writable-cache gate passed Go staticcheck, golangci-lint, and race tests; now checking cross builds and remaining bindings. Excel replay count remains 25571/30345.
 Gate remains in Go cross builds with no reported failure; no further code changes are planned while final validation completes.
 Gate passed cross builds, C smoke/no_std checks, and wasm types plus 30281 equal-bit fixture rows; Perl checks are running before MATLAB and Excel.
+Perl and MATLAB gate steps passed. Final Excel type/lint checks and the real-wasm Node replay are now running.
