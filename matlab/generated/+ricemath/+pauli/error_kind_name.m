@@ -3,7 +3,7 @@ function varargout = error_kind_name(value)
 % Usage: result = ricemath.pauli.error_kind_name(value)
 % Inputs: real arrays of encoded C status codes.
 % Outputs: text; input array shape is preserved.
-% Errors: ricemath:pauli:<kind name>, with C error detail text.
+% Two outputs return C errors in err; one output throws ricemath:pauli:<kind>.
 % Copyright (c) 2026 Kevin J. Rice
 [varargout{1:nargout}] = ricemath_pauli_call('error_kind_name', value);
 end
