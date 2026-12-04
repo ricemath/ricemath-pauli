@@ -18,3 +18,4 @@ Writable-cache gate passed Go staticcheck, golangci-lint, and race tests; now ch
 Gate remains in Go cross builds with no reported failure; no further code changes are planned while final validation completes.
 Gate passed cross builds, C smoke/no_std checks, and wasm types plus 30281 equal-bit fixture rows; Perl checks are running before MATLAB and Excel.
 Perl and MATLAB gate steps passed. Final Excel type/lint checks and the real-wasm Node replay are now running.
+COMPLETE: cache-adjusted tools/gate.sh exited 0 with final line GATE GREEN; all six Excel tests passed, replaying 25571/30345 R lines in 27 seconds. Finalized 25 added functions, exact-bit replay, END framing and bound-function coverage; no push or publish.
