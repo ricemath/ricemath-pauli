@@ -16,3 +16,5 @@ WebAssembly fixture replay and all 583 Perl checks passed. MATLAB lint passed an
 MATLAB replay passed with zero differences. The gate has reached Excel add-in validation, followed by the final XLL build, lint and Wine harness.
 All Excel add-in tests passed. The gate is now building and linting the XLL, directly testing the retained review failure.
 The gate reproduced a new GCC format-truncation failure in docs.c: the APPLY_H line can require 97 bytes but DOCS_LINE was 96. Increased DOCS_LINE to 128; next run the focused XLL gate steps and then the full gate.
+The enlarged buffer passes GCC -Werror. The focused XLL run now uses the gate's alternate-toolchain selection (the default toolchain lacks the Windows target) and is running clang-tidy/cppcheck.
+Focused XLL lint is still running; GCC cross compilation remains green after the one-line DOCS_LINE capacity fix.
