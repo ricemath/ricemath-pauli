@@ -6,3 +6,4 @@ Confirmed the inherited 29-function API and replay implementation. Added validat
 Strengthened replay checks for exact NaN and sign-bit patterns, complete END framing, and coverage of every bound export; formatting and strict lint now being checked.
 This host has only the native Rust target; the declared gate will skip wasm-dependent replay. Strict lint passes; checking available offline tooling before final validation.
 Found an existing offline 1.100.1 toolchain with wasm support; building with it. Kept the replay additions within the 400-line task limit by retaining framing and coverage checks.
+Offline wasm build succeeded with the installed alternate toolchain. Native fixture results generation is running before the focused Node replay.
