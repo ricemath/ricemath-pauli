@@ -39,15 +39,30 @@ static mxArray *functions(void)
     return result;
 }
 
-static void checked(int32_t code, const rm_pauli_error_detail *detail) {
-    if (code != 0) {
-        char identifier[80];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:pauli:%s",
-                       rm_pauli_error_kind_name(code));
-        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
-    }
+static void checked(int32_t code, const rm_pauli_error_detail *detail,
+                    rm_pauli_error_detail *fault) {
+    if (code != 0 && fault->code == 0) { *fault = *detail; }
 }
-static mxArray *evaluate(const binding *entry, const mxArray *input)
+static mxArray *error_detail(const rm_pauli_error_detail *fault) {
+    if (fault->code == 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    const char *names[] = {"status", "kind_name", "field", "reason", "expected", "found",
+                           "index", "expected_value", "found_value"};
+    mxArray *out = mxCreateStructMatrix(1, 1, 4, names);
+    mxSetField(out, 0, "status", mxCreateDoubleScalar((double)fault->code));
+    mxSetField(out, 0, "kind_name", mxCreateString(rm_pauli_error_kind_name(fault->code)));
+    mxSetField(out, 0, "field", mxCreateString(fault->field));
+    mxSetField(out, 0, "reason", mxCreateString(fault->reason));
+    const double values[] = {(double)fault->expected, (double)fault->found,
+        (double)fault->index, fault->expected_value, fault->found_value};
+    for (unsigned i = 0; i < 5; ++i) {
+        if ((fault->set & (1u << i)) != 0) {
+            mxAddField(out, names[i + 4]);
+            mxSetField(out, 0, names[i + 4], mxCreateDoubleScalar(values[i]));
+        }
+    }
+    return out;
+}
+static mxArray *evaluate(const binding *entry, const mxArray *input, rm_pauli_error_detail *fault)
 {
     if (!mxIsDouble(input) || mxIsComplex(input) || mxIsSparse(input)) {
         invalid("input must be a full real double array");
@@ -70,7 +85,8 @@ static mxArray *evaluate(const binding *entry, const mxArray *input)
             size_t out = 0;
             rm_pauli_error_detail detail = {0};
             const int32_t code = entry->call((size_t)value, &out, &detail);
-            checked(code, &detail);
+            checked(code, &detail, fault);
+            if (code != 0) { break; }
             mxGetPr(result)[i] = (double)out;
         } else if (text) {
             mxSetCell(result, (mwIndex)i, mxCreateString(rm_pauli_error_kind_name((int32_t)value)));
@@ -197,7 +213,7 @@ static uint64_t random_word(void *opaque) {
     if (out != NULL) { mxDestroyArray(out); }
     return word;
 }
-static mxArray *random_form(const char *name, const mxArray *n_arg, const mxArray *rng) {
+static mxArray *random_form(const char *name, const mxArray *n_arg, const mxArray *rng, rm_pauli_error_detail *fault) {
     const int is_tableau = strcmp(name, "random_clifford") == 0;
     mxArray *out = storage(NULL, qubits(n_arg), is_tableau);
     random_context ctx = {mxDuplicateArray(rng), 0};
@@ -215,9 +231,9 @@ static mxArray *random_form(const char *name, const mxArray *n_arg, const mxArra
     }
     mxDestroyArray(ctx.handle);
     if (ctx.failed) { mexErrMsgIdAndTxt("ricemath:pauli:callback", "rng failed"); }
-    checked(code, &detail); return out;
+    checked(code, &detail, fault); return out;
 }
-static mxArray *circuit_form(const char *name, const mxArray *first, const mxArray *second) {
+static mxArray *circuit_form(const char *name, const mxArray *first, const mxArray *second, rm_pauli_error_detail *fault) {
     size_t count = 0;
     const int propagate = strncmp(name, "propagate_", 10) == 0;
     rm_pauli_gate *gates = gates_in(propagate ? first : second, &count);
@@ -251,9 +267,9 @@ static mxArray *circuit_form(const char *name, const mxArray *first, const mxArr
         }
     }
     mxFree(gates);
-    checked(code, &detail); return out;
+    checked(code, &detail, fault); return out;
 }
-static mxArray *buffer_form(const char *name, const mxArray *input) {
+static mxArray *buffer_form(const char *name, const mxArray *input, rm_pauli_error_detail *fault) {
     const int synthesis = strcmp(name, "synthesize") == 0;
     const size_t n = qubits(field(input, "n"));
     mxArray *source = storage(input, n, synthesis);
@@ -262,7 +278,7 @@ static mxArray *buffer_form(const char *name, const mxArray *input) {
     size_t target = 0;
     rm_pauli_error_detail detail = {0};
     checked(synthesis ? rm_pauli_synthesis_bound(n, &bound, &detail) :
-            rm_pauli_pauli_to_z_bound(n, &bound, &detail), &detail);
+            rm_pauli_pauli_to_z_bound(n, &bound, &detail), &detail, fault);
     rm_pauli_gate *gates = mxCalloc(bound + 1, sizeof(*gates));
     int32_t code;
     if (synthesis) {
@@ -277,7 +293,7 @@ static mxArray *buffer_form(const char *name, const mxArray *input) {
     }
     mxArray *out = gates_out(gates, count);
     mxFree(gates); mxDestroyArray(source);
-    checked(code, &detail);
+    checked(code, &detail, fault);
     if (!synthesis) {
         const char *names[] = {"gates", "target"};
         mxArray *result = mxCreateStructMatrix(1, 1, 2, names);
@@ -287,11 +303,11 @@ static mxArray *buffer_form(const char *name, const mxArray *input) {
     }
     return out;
 }
-static mxArray *form(const char *name, int nrhs, const mxArray *args[]) {
+static mxArray *form(const char *name, int nrhs, const mxArray *args[], rm_pauli_error_detail *fault) {
     const int unary = strcmp(name, "synthesize") == 0 || strcmp(name, "pauli_to_z_circuit") == 0;
     if (nrhs != (unary ? 2 : 3)) { invalid("wrong number of arguments"); }
-    if (unary) { return buffer_form(name, args[1]); }
-    if (strncmp(name, "random_", 7) == 0) { return random_form(name, args[1], args[2]); }
+    if (unary) { return buffer_form(name, args[1], fault); }
+    if (strncmp(name, "random_", 7) == 0) { return random_form(name, args[1], args[2], fault); }
     if (strcmp(name, "is_symplectic") == 0) {
         const size_t n = qubits(args[1]);
         const size_t len = vector_len(args[2]);
@@ -300,7 +316,7 @@ static mxArray *form(const char *name, int nrhs, const mxArray *args[]) {
         rm_pauli_error_detail detail = {0};
         const int32_t code = rm_pauli_is_symplectic(n, mxGetData(bits), len, &result, &detail);
         mxDestroyArray(bits);
-        checked(code, &detail); return mxCreateDoubleScalar((double)result);
+        checked(code, &detail, fault); return mxCreateDoubleScalar((double)result);
     }
     if (strcmp(name, "conjugate_inverse") == 0) {
         mxArray *t_data = storage(args[1], qubits(field(args[1], "n")), 1);
@@ -314,16 +330,16 @@ static mxArray *form(const char *name, int nrhs, const mxArray *args[]) {
         rm_pauli_error_detail detail = {0};
         const int32_t code = rm_pauli_conjugate_inverse(&t, &p, &result, work, len, &detail);
         mxFree(work); mxDestroyArray(t_data); mxDestroyArray(p_data);
-        checked(code, &detail);
+        checked(code, &detail, fault);
         *mxGetPr(mxGetField(out, 0, "phase")) = (double)result.phase; return out;
     }
-    return circuit_form(name, args[1], args[2]);
+    return circuit_form(name, args[1], args[2], fault);
 }
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
-    if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) {
-        invalid("supply a function name and at most one output");
+    if (nrhs < 1 || nlhs > 2 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) {
+        invalid("supply a function name and at most two outputs");
     }
     char name[80];
     if (mxGetString(prhs[0], name, sizeof(name)) != 0) {
@@ -336,10 +352,19 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     const binding *entry = lookup(name);
     if (entry == NULL) { return; }
-    if (entry->kind == B_FORM) { plhs[0] = form(name, nrhs, prhs); return; }
-    if (nrhs != (entry->kind == B_VERSION ? 1 : 2)) {
-        invalid("wrong number of arguments");
+    rm_pauli_error_detail fault = {0};
+    if (entry->kind == B_FORM) { plhs[0] = form(name, nrhs, prhs, &fault); }
+    else {
+        if (nrhs != (entry->kind == B_VERSION ? 1 : 2)) {
+            invalid("wrong number of arguments");
+        }
+        plhs[0] = entry->kind == B_VERSION ? mxCreateString(rm_pauli_version()) :
+            evaluate(entry, prhs[1], &fault);
     }
-    plhs[0] = entry->kind == B_VERSION ? mxCreateString(rm_pauli_version()) :
-        evaluate(entry, prhs[1]);
+    if (nlhs > 1) { plhs[1] = error_detail(&fault); }
+    if (fault.code != 0) {
+        mxDestroyArray(plhs[0]);
+        plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+
+    }
 }

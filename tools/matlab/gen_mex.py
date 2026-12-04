@@ -42,7 +42,7 @@ def wrapper(name: str, kind: str) -> str:
     """Render a wrapper with units, outputs, and error documentation."""
     if kind == "FORM":
         return (
-            f"function result = {name}({FORMS[name]})\n"
+            f"function varargout = {name}({FORMS[name]}) % One output throws; two return err.\n"
             f"% {name.upper()} Call the C library {name} function.\n"
             "% Inputs: n counts qubits; tableau fields n,bits,signs; pauli fields n,x,z,phase.\n"
             "% Words are uint64 real vectors; gates are flat real (kind,a,b) triples, zero based.\n"
@@ -50,21 +50,22 @@ def wrapper(name: str, kind: str) -> str:
             "% Outputs: structs with uint64 columns; gates are columns; is_symplectic is 0 or 1.\n"
             "% pauli_to_z_circuit returns fields gates,target (zero based).\n"
             "% Errors: ricemath:pauli:<kind>; callback exceptions are rethrown unchanged.\n"
-            + COPYRIGHT + f"result = ricemath_pauli_call('{name}', {FORMS[name]});\nend\n"
+            + COPYRIGHT
+            + f"[varargout{{1:nargout}}] = ricemath_pauli_call('{name}', {FORMS[name]});\nend\n"
         )
     argument = "" if kind == "VERSION" else "value"
     unit = "qubit counts" if kind == "SIZE" else "encoded C status codes"
     output = "text" if kind in {"VERSION", "NAME"} else "exact integer counts or codes"
     conversion = "" if not argument else ", value"
     return (
-        f"function result = {name}({argument})\n"
+        f"function varargout = {name}({argument}) % One output throws; two return err.\n"
         f"% {name.upper()} Call the C library {name} function.\n"
         f"% Usage: result = ricemath.pauli.{name}({argument})\n"
         f"% Inputs: {'none' if not argument else 'real arrays of ' + unit}.\n"
         f"% Outputs: {output}; input array shape is preserved.\n"
         "% Errors: ricemath:pauli:<kind name>, with C error detail text.\n"
         + COPYRIGHT
-        + f"result = ricemath_pauli_call('{name}'{conversion});\nend\n"
+        + f"[varargout{{1:nargout}}] = ricemath_pauli_call('{name}'{conversion});\nend\n"
     )
 
 
