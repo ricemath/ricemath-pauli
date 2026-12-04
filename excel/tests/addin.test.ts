@@ -57,7 +57,44 @@ await test("Given a manifest, when its namespace or resource is wrong, then vali
     ["functions.html", "missing.html"],
     ["</Hosts>", "</Host>"],
   ]) {
-    writeFileSync(path, original.replace(from ?? "", to ?? ""));
+    writeFileSync(path, original.replaceAll(from ?? "", to ?? ""));
     assert.notEqual(run(root, "check-manifest").status, 0);
+  }
+});
+await test("Given Office readiness, when the module loads, then every id is associated", async (): Promise<void> => {
+  const ids: string[] = [];
+  let ready: (() => Promise<void>) | undefined;
+  const original = globalThis.fetch;
+  globalThis.fetch = (): Promise<Response> =>
+    Promise.resolve(
+      new Response(readFileSync(process.env.RICEMATH_PAULI_WASM ?? "target/wasm/pauli.wasm")),
+    );
+  Object.assign(globalThis, {
+    Office: {
+      onReady: (callback: () => Promise<void>): void => {
+        ready = callback;
+      },
+    },
+    CustomFunctions: {
+      associate: (id: string): void => {
+        ids.push(id);
+      },
+      Error,
+      ErrorCode: {
+        invalidNumber: "invalidNumber",
+        notAvailable: "notAvailable",
+        invalidValue: "invalidValue",
+      },
+    },
+  });
+  try {
+    const { registrations } = await import("../src/register.ts");
+    assert.ok(ready);
+    assert.equal(ids.length, 0);
+    await ready();
+    assert.deepEqual(ids.sort(), Object.keys(registrations).sort());
+    assert.throws((): unknown => registrations.WORDS(-1), /invalidNumber/);
+  } finally {
+    globalThis.fetch = original;
   }
 });

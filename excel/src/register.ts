@@ -67,7 +67,7 @@ export const registrations = {
 
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./pauli.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`Pauli module fetch failed: ${response.status}`);
+  if (!response.ok) throw new Error(`Pauli module fetch failed: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = CustomFunctions.ErrorCode;
   const errors = {
