@@ -3,3 +3,5 @@ I will reproduce the retained lint finding and make only changes authorized by t
 I will check the documentation harness, including its failure case, and run tools/gate.sh.
 The launcher owns git writes; changes will remain in the working tree.
 Resolved README by retaining both language-binding links. Reproducing XLL clang-tidy diagnostics before deciding whether the protected source path blocks a fix.
+Focused clang-tidy is running; the existing document has @EXAMPLE@ and misses four registered two-qubit functions. Full gate started to validate the merged tree and build the wine harness.
+Confirmed clang-tidy exits 1 for unused corecrt.h in both xll.c and harness.c. The former is explicitly protected; I will finish safe documentation checks and report the required scope decision.
