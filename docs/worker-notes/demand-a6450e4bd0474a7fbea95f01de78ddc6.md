@@ -8,3 +8,6 @@ Focused Perl replay passed 62 assertions over 30,345 rows with zero differences;
 All 10 focused mutation regression tests passed in 0.00 seconds per binary. The full gate has passed formatting, clippy and lint checks and is building workspace tests; disk space is sufficient.
 Gate workspace tests continue without failures, including replay guards and synthesis. Kept the retained implementation unchanged and corrected only historical validation text in the report.
 The full gate passed all C API unit tests, all five export mutation tests, and the C fixture replay; continuing remaining workspace and cross-language checks.
+Workspace tests and all 82 doctests passed; validation report matched. The gate is progressing through no_std and cross-language checks, with no failure so far.
+Host no_std tests and documentation passed; microcontroller target was skipped as unavailable. Gate is checking Go and remaining bindings next.
+Gate stopped at Staticcheck because its external cache is read-only. Restarted the unchanged gate with XDG, Go, lint and temporary caches under writable target/; no source or configuration change.
