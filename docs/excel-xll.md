@@ -21,21 +21,23 @@ Load only one of them. With both loaded, the names collide.
 
 ## Functions
 
-The XLL registers 53 UDFs. Each Excel name is `PAULI.<ID>`. The C function is the `rm_pauli_` function of
+The XLL registers 57 UDFs. Each Excel name is `PAULI.<ID>`. The C function is the `rm_pauli_` function of
 the table, in `capi/include/ricemath_pauli.h`.
 
 Argument rules:
 
-- `n`, `q`, `a` and `b` of a gate, and every index, count in qubits (zero-based for an index). `bytes` counts
+- `n` counts qubits (bits for `WORDS`); `q`, `a` and `b` of a gate are zero-based qubit indices. `bytes` counts
   characters. `words` counts 64-bit words.
 - A Pauli string is a range with `n` and the phase (modulo 4) in the first row, then the x words and the z words.
-  A tableau is a range in the same style. A word above 2^53 is written as an unsigned decimal text, because an
+  A tableau is a range of `n`, then `4*n*ceil(n/64)` bit words, then `ceil(2*n/64)` sign words. A word above 2^53 is written as an unsigned decimal text, because an
   Excel number holds 53 bits exactly.
 - Letter numbers: `I` 0, `X` 1, `Y` 2, `Z` 3. Gate numbers: `H` 0, `S` 1, `S_DAG` 2, `X` 3, `Y` 4, `Z` 5,
-  `CX` 6, `CZ` 7, `SWAP` 8. The maximum is 16384 qubits.
+  `CX` 6, `CZ` 7, `SWAP` 8 (the other gates have dedicated functions). The maximum is 16384 qubits.
 - The argument names are the names of the registration: `p` Pauli string, `t` tableau, `a`, `b` operands,
   `out` and `work` storage ranges, `s` text, `x` and `z` word ranges, `gates` a range of gate triples
-  (number, a, b).
+  (number, a, b). Storage ranges supply capacity; results spill into new cells. `bytes` includes the terminating
+  zero byte; writer results contain at most 32767 characters. Gate outputs flatten triples; synthesis prefixes
+  the count, and `PAULI_TO_Z_CIRCUIT` prefixes count and target qubit.
 
 | Excel name | Arguments | C function |
 | --- | --- | --- |
@@ -74,6 +76,10 @@ Argument rules:
 | `PAULI.APPLY_SQRT_XX_DAG` | t, a, b | `rm_pauli_apply_sqrt_xx_dag` |
 | `PAULI.APPLY_SQRT_YY` | t, a, b | `rm_pauli_apply_sqrt_yy` |
 | `PAULI.APPLY_SQRT_YY_DAG` | t, a, b | `rm_pauli_apply_sqrt_yy_dag` |
+| `PAULI.APPLY_SQRT_ZZ` | t, a, b | `rm_pauli_apply_sqrt_zz` |
+| `PAULI.APPLY_SQRT_ZZ_DAG` | t, a, b | `rm_pauli_apply_sqrt_zz_dag` |
+| `PAULI.APPLY_SQRT_XX` | t, a, b | `rm_pauli_apply_sqrt_xx` |
+| `PAULI.APPLY_SQRT_XX_DAG` | t, a, b | `rm_pauli_apply_sqrt_xx_dag` |
 | `PAULI.APPLY_SQRT_ZZ` | t, a, b | `rm_pauli_apply_sqrt_zz` |
 | `PAULI.APPLY_SQRT_ZZ_DAG` | t, a, b | `rm_pauli_apply_sqrt_zz_dag` |
 | `PAULI.PARSE_PAULI` | s, x, z | `rm_pauli_parse_pauli` |
@@ -156,5 +162,8 @@ digits. A range is written `{n,phase;x,z}`, with rows split by `;`.
 
 <!-- expected output of the XLL harness example -->
 ```text
-@EXAMPLE@
+PAULI.WORDS(65) = 2
+PAULI.WEIGHT({2,0;1,2}) = 2
+PAULI.APPLY_H({1,1,0,0,1,0},0) = 1,0,1,1,0,0
+PAULI.WORDS(-1) = #NUM!
 ```
