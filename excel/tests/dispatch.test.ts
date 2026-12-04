@@ -16,7 +16,8 @@ await test("engine requires initialization, then loads the real wasm module", as
 await test("Pauli errors map to Excel codes and retain the input name", (): void => {
   for (const [status, kind, expected] of [
     [STATUS.INVALID_INPUT, "invalid_input", "#NUM!"],
-    [STATUS.INVALID_INPUT, "no_value", "#NUM!"],
+    [STATUS.UNKNOWN_ERROR, "no_value", "#NUM!"],
+    [STATUS.INVALID_INPUT | 256, "invalid_input", "#NUM!"],
     [STATUS.SIZE_MISMATCH, "size_mismatch", "#VALUE!"],
   ] as const) {
     assert.throws(
