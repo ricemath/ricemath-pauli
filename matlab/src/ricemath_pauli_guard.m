@@ -5,9 +5,10 @@ function [guard, finish] = ricemath_pauli_guard(rng)
         error('ricemath:pauli:invalid_input', 'rng must be a function handle.');
     end
     saved = [];
-    guard = @draw;
-    finish = @check;
-    function word = draw()
+    guard = @guard_draw;
+    finish = @guard_check;
+
+    function word = guard_draw()
         word = NaN;
         if ~isempty(saved)
             return
@@ -16,7 +17,7 @@ function [guard, finish] = ricemath_pauli_guard(rng)
             word = rng();
             if ~isnumeric(word) || ~isreal(word) || ~isscalar(word) || issparse(word) || ...
                     (~isa(word, 'uint64') && (~isfinite(word) || word < 0 || ...
-                     double(word) > flintmax || fix(word) ~= word))
+                                              double(word) > flintmax || fix(word) ~= word))
                 error('ricemath:pauli:callback', 'rng must return one real unsigned integer word.');
             end
             word = uint64(word);
@@ -25,9 +26,11 @@ function [guard, finish] = ricemath_pauli_guard(rng)
             word = NaN;
         end
     end
-    function check()
+
+    function guard_check()
         if ~isempty(saved)
             rethrow(saved);
         end
     end
+
 end
