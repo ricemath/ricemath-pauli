@@ -2,6 +2,7 @@ function test_shapes()
     % TEST_SHAPES Slice, buffer, exact word and guarded callback contracts.
     % Copyright (c) 2026 Kevin J. Rice
 end
+
 %!function word = ricemath_pauli_test_stream()
 %! persistent index = 0; index = mod(index + 1, 5);
 %! word = uint64(index == 1 || index == 4 || index == 0);
@@ -46,7 +47,8 @@ end
 %! % Given a failing user callback, when C returns, then its identifier survives.
 %! for name = {'random_clifford', 'random_pauli', 'random_pauli_nonidentity'}
 %!     try
-%!         feval(['ricemath.pauli.', name{1}], 1, @() error('test:original', 'kept')); assert(false);
+%!         feval(['ricemath.pauli.', name{1}], 1, @() error('test:original', 'kept'));
+%!         assert(false);
 %!     catch problem
 %!         assert(problem.identifier, 'test:original'); assert(problem.message, 'kept');
 %!     end

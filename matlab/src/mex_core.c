@@ -314,8 +314,7 @@ static mxArray *form(const char *name, int nrhs, const mxArray *args[]) {
         uint64_t *work = mxCalloc(len, sizeof(*work));
         rm_pauli_error_detail detail = {0};
         const int32_t code = rm_pauli_conjugate_inverse(&t, &p, &result, work, len, &detail);
-        mxFree(work);
-        mxDestroyArray(t_data); mxDestroyArray(p_data);
+        mxFree(work); mxDestroyArray(t_data); mxDestroyArray(p_data);
         checked(code, &detail);
         *mxGetPr(mxGetField(out, 0, "phase")) = (double)result.phase;
         return out;
