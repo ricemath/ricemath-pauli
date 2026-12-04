@@ -3,7 +3,11 @@ function test_replay()
     % Copyright (c) 2026 Kevin J. Rice
     path = getenv('RICEMATH_PAULI_RESULTS');
     assert(~isempty(path), 'RICEMATH_PAULI_RESULTS must name the native results file');
-    lines = strsplit(strtrim(fileread(path)), '\n');
+    file = fopen(path, 'r');
+    assert(file >= 0, 'Cannot open RICEMATH_PAULI_RESULTS');
+    cleanup = onCleanup(@() fclose(file));
+    lines = textscan(file, '%s', 'Delimiter', '\n', 'Whitespace', '');
+    lines = lines{1};
     names = function_names();
     bound = ricemath_pauli_mex('functions');
     assert(sort(setdiff(bound, names)), {'error_kind', 'error_kind_name', 'version'});
@@ -26,6 +30,7 @@ function test_replay()
         if ~any(strcmp(bound, name))
             continue
         end
+        if mod(line, 1000) == 0, fprintf('progress %d %s\n', line, name); end
         seen{end + 1} = name;
         args = decode(cells{5});
         stream = uint64([]);
