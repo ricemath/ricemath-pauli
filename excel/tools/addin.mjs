@@ -52,7 +52,8 @@ function functionsJson(check) {
     if (actual !== wanted) {
       const a = actual.split("\n"),
         b = wanted.split("\n");
-      const index = b.findIndex((line, i) => line !== a[i]);
+      let index = 0;
+      while (a[index] === b[index] && index < Math.max(a.length, b.length)) index++;
       const id = wanted
         .slice(0, b.slice(0, index + 1).join("\n").length)
         .match(/"id": "[^"]+"/g)
@@ -76,12 +77,16 @@ function xmlElements(xml) {
     roots = 0;
   for (const m of xml.matchAll(token)) {
     const part = m[0];
-    end = token.lastIndex = m.index + part.length;
+    end = m.index + part.length;
     if (part.startsWith("<!--") || part.startsWith("<?")) continue;
+    if (/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(part))
+      fail("Malformed XML: entity");
     if (part.startsWith("</")) {
       if (stack.pop() !== part.slice(2, -1).trim()) fail("Malformed XML: mismatched element");
     } else if (part.startsWith("<")) {
       const name = /^<([\w:.-]+)/.exec(part)[1];
+      const attrs = [...part.matchAll(/\s([\w:.-]+)\s*=/g)].map((a) => a[1]);
+      if (new Set(attrs).size !== attrs.length) fail("Malformed XML: duplicate attribute");
       if (!stack.length) roots++;
       elements.push(part);
       if (!part.endsWith("/>")) stack.push(name);
