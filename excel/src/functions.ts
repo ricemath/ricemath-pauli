@@ -14,7 +14,7 @@ function invalid(name: string): never {
   );
 }
 
-function integer(value: Cell | undefined, name: string, max: number): number {
+function integer(value: Cell | undefined, name: string, max = Number.MAX_SAFE_INTEGER): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0 || value > max)
     invalid(name);
   return value;
@@ -112,9 +112,6 @@ export function product(a: Range, b: Range, out: Range): Range {
 function buffers(x: Range, z: Range): number {
   return Math.min(capacity(x, "x"), capacity(z, "z"));
 }
-function qubit(q: number): number {
-  return integer(q, "q", Number.MAX_SAFE_INTEGER);
-}
 function wordRange(values: Range, name: string): bigint[] {
   return values.flat().map((v): bigint => word(v, name));
 }
@@ -181,7 +178,7 @@ export function is_symplectic(n: number, bits: Range): boolean {
  * @param q Zero-based qubit index, integer 0 to n-1.
  * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_h(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applyH(tableau(t, "t"), qubit(q))));
+  return call(() => tableauRow(engine().f64.applyH(tableau(t, "t"), integer(q, "q"))));
 }
 /** Apply S after the tableau operation.
  * @customfunction APPLY_S
@@ -189,7 +186,7 @@ export function apply_h(t: Range, q: number): Range {
  * @param q Zero-based qubit index, integer 0 to n-1.
  * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_s(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applyS(tableau(t, "t"), qubit(q))));
+  return call(() => tableauRow(engine().f64.applyS(tableau(t, "t"), integer(q, "q"))));
 }
 /** Apply S_DAG after the tableau operation.
  * @customfunction APPLY_S_DAG
@@ -197,7 +194,7 @@ export function apply_s(t: Range, q: number): Range {
  * @param q Zero-based qubit index, integer 0 to n-1.
  * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_s_dag(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applySDag(tableau(t, "t"), qubit(q))));
+  return call(() => tableauRow(engine().f64.applySDag(tableau(t, "t"), integer(q, "q"))));
 }
 /** Apply X after the tableau operation.
  * @customfunction APPLY_X
@@ -205,7 +202,7 @@ export function apply_s_dag(t: Range, q: number): Range {
  * @param q Zero-based qubit index, integer 0 to n-1.
  * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_x(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applyX(tableau(t, "t"), qubit(q))));
+  return call(() => tableauRow(engine().f64.applyX(tableau(t, "t"), integer(q, "q"))));
 }
 /** Apply Y after the tableau operation.
  * @customfunction APPLY_Y
@@ -213,7 +210,7 @@ export function apply_x(t: Range, q: number): Range {
  * @param q Zero-based qubit index, integer 0 to n-1.
  * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_y(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applyY(tableau(t, "t"), qubit(q))));
+  return call(() => tableauRow(engine().f64.applyY(tableau(t, "t"), integer(q, "q"))));
 }
 /** Apply Z after the tableau operation.
  * @customfunction APPLY_Z
@@ -221,7 +218,7 @@ export function apply_y(t: Range, q: number): Range {
  * @param q Zero-based qubit index, integer 0 to n-1.
  * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_z(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applyZ(tableau(t, "t"), qubit(q))));
+  return call(() => tableauRow(engine().f64.applyZ(tableau(t, "t"), integer(q, "q"))));
 }
 /** Apply SQRT_X after the tableau operation.
  * @customfunction APPLY_SQRT_X
@@ -229,7 +226,7 @@ export function apply_z(t: Range, q: number): Range {
  * @param q Zero-based qubit index, integer 0 to n-1.
  * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_x(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applySqrtX(tableau(t, "t"), qubit(q))));
+  return call(() => tableauRow(engine().f64.applySqrtX(tableau(t, "t"), integer(q, "q"))));
 }
 /** Apply SQRT_X_DAG after the tableau operation.
  * @customfunction APPLY_SQRT_X_DAG
@@ -237,7 +234,7 @@ export function apply_sqrt_x(t: Range, q: number): Range {
  * @param q Zero-based qubit index, integer 0 to n-1.
  * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_x_dag(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applySqrtXDag(tableau(t, "t"), qubit(q))));
+  return call(() => tableauRow(engine().f64.applySqrtXDag(tableau(t, "t"), integer(q, "q"))));
 }
 /** Apply SQRT_Y after the tableau operation.
  * @customfunction APPLY_SQRT_Y
@@ -245,7 +242,7 @@ export function apply_sqrt_x_dag(t: Range, q: number): Range {
  * @param q Zero-based qubit index, integer 0 to n-1.
  * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_y(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applySqrtY(tableau(t, "t"), qubit(q))));
+  return call(() => tableauRow(engine().f64.applySqrtY(tableau(t, "t"), integer(q, "q"))));
 }
 /** Apply SQRT_Y_DAG after the tableau operation.
  * @customfunction APPLY_SQRT_Y_DAG
@@ -253,7 +250,7 @@ export function apply_sqrt_y(t: Range, q: number): Range {
  * @param q Zero-based qubit index, integer 0 to n-1.
  * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_y_dag(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applySqrtYDag(tableau(t, "t"), qubit(q))));
+  return call(() => tableauRow(engine().f64.applySqrtYDag(tableau(t, "t"), integer(q, "q"))));
 }
 /** Conjugate P by C P C dagger.
  * @customfunction CONJUGATE
@@ -281,12 +278,7 @@ export function conjugate_inverse(t: Range, p: Range, out: Range, work: Range): 
     same(t0.n, pauli(out, "out"));
     const needed = 2 * Math.ceil(t0.n / 64);
     if (capacity(work, "work") < needed)
-      throw new PauliError(
-        STATUS.BUFFER_TOO_SMALL,
-        "buffer_too_small",
-        "work",
-        "scratch storage too short",
-      );
+      throw new PauliError(STATUS.BUFFER_TOO_SMALL, "buffer_too_small", "work");
     return row(engine().f64.conjugateInverse(t0, pauli(p, "p")));
   });
 }
@@ -337,7 +329,7 @@ export function parse_pauli(s: string, x: Range, z: Range): Range {
 }
 /** Parse a sparse Pauli string.
  * @customfunction PARSE_PAULI_SPARSE
- * @param s Signed sparse indexed letters, for example +X0 Z2.
+ * @param s Signed sparse indexed letters, for example +X0*Z2.
  * @param n Qubit count, integer 1 to 16384.
  * @param x X-storage range of at least ceil(n/64) unsigned 64-bit words.
  * @param z Z-storage range of at least ceil(n/64) unsigned 64-bit words.
