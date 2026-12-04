@@ -9,9 +9,12 @@ function test_replay()
     lines = textscan(file, '%s', 'Delimiter', '\n', 'Whitespace', '');
     lines = lines{1};
     names = function_names();
+    disp('before functions');
     bound = ricemath_pauli_mex('functions');
+    disp('after functions');
     assert(sort(setdiff(bound, names)), {'error_kind', 'error_kind_name', 'version'});
     [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+    disp('after system');
     assert(status, 0);
     assert(sort(setdiff(names, bound)), sort(strsplit(strtrim(skipped))));
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
@@ -21,6 +24,7 @@ function test_replay()
     rows = 0;
     replayed = 0;
     differences = 0;
+    disp('before loop');
     for line = 1:numel(lines) - 1
         cells = strsplit(lines{line}, '\t', 'collapsedelimiters', false);
         assert(numel(cells), 8);
