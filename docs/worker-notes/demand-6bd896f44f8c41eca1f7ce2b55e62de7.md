@@ -16,3 +16,4 @@ All safe row changes are on disk: resolved README links, completed the checked e
 The cache-adjusted gate rerun has passed Rust lint and workspace tests again. Waiting for the remaining binding checks; no further code changes are planned within the allowed paths.
 The cache-adjusted gate continues through no_std tests after the workspace and C replay tests passed. The protected-source include warning remains independently reproduced; no network or installation was used.
 Waiting for Go lint with writable caches; focused XLL harness gcc, clang-tidy and cppcheck checks have all passed. Remaining owner decision is whether this row may remove the unused include in protected excel-xll/src/xll.c.
+Go lint passed with zero issues using writable caches. The gate is running the Go race tests and benchmarks before the later binding and XLL stages.
