@@ -11,3 +11,4 @@ XLL source now passes clang-tidy with all configured checks; gate is progressing
 Both XLL translation units compile with -Werror; cppcheck is silent. Gate continues through existing Rust tests. Excel C API facts: public Microsoft reference, own declarations (owner decision 2026-12-04).
 Workspace tests passed; validation report and remaining language gates are in progress. Registration now supplies n, p and a,b,out argument names. Wine timings for fresh/kept prefixes cannot be measured without the missing Rust Windows target.
 Validation report matched; no_std tests are running. All intended files are written, with no protected core, fixture, SDK or Cargo changes.
+Final strict MinGW object builds passed for both files. Waiting for the required full gate; no further scope changes planned.
