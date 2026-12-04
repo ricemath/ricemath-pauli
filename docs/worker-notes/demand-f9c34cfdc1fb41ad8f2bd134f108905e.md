@@ -11,3 +11,4 @@ The cache-adjusted gate passed Rust tests, no_std checks, docs, and validation r
 Writable cache resolved the environment failure: Go lint reports zero issues and Go race tests pass. The gate is proceeding through cross builds and language bindings.
 Go cross builds and C smoke checks pass. WebAssembly replays 30,281 fixture rows with equal bits; the full gate has reached Perl checks.
 Perl tests pass (583 tests). MATLAB lint passes; the full gate is running Octave package tests before Excel and XLL checks.
+MATLAB replay has zero differences and all 13 Excel tests pass. The XLL cross-build passes with -Werror; the gate is now checking XLL lint and Wine replay.
