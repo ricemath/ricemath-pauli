@@ -45,7 +45,7 @@ await test("Given a manifest, when its namespace or resource is wrong, then vali
   assert.equal(run(".", "check-manifest").status, 0);
   const root = sandbox(), path = join(root, "excel/manifest.xml");
   const original = readFileSync(path, "utf8");
-  for (const [from, to] of [[">PAULI<", ">WRONG<"], ["functions.html", "missing.html"], ["</Hosts>", "</Host>"]]) {
+  for (const [from, to] of [['DefaultValue="PAULI"', 'DefaultValue="WRONG"'], ["functions.html", "missing.html"], ["</Hosts>", "</Host>"]]) {
     writeFileSync(path, original.replace(from ?? "", to ?? ""));
     assert.notEqual(run(root, "check-manifest").status, 0);
   }
