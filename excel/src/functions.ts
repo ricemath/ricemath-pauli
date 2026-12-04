@@ -360,6 +360,14 @@ export function write_pauli_sparse(p: Range, w: string): string {
   return call(() => w + engine().f64.writePauliSparse(pauli(p, "p")));
 }
 
+function two(
+  t: Range,
+  a: number,
+  b: number,
+  f: (t: Tableau, a: number, b: number) => Tableau,
+): Range {
+  return tableauRow(f(tableau(t, "t"), integer(a, "a"), integer(b, "b")));
+}
 function gateInput(values: Range, name = "gates"): Gate[] {
   const flat = values.flat();
   if (flat.length % 3 !== 0) invalid(name);
@@ -383,11 +391,7 @@ function room(found: number, needed: number, name: string): void {
  * @param target Qubit index, integer 0 to n-1, different from control.
  * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
 export function apply_cx(t: Range, control: number, target: number): Range {
-  return call(() =>
-    tableauRow(
-      engine().f64.applyCx(tableau(t, "t"), integer(control, "control"), integer(target, "target")),
-    ),
-  );
+  return call(() => two(t, control, target, engine().f64.applyCx));
 }
 /** Apply CZ after the tableau operation.
  * @customfunction APPLY_CZ
@@ -396,9 +400,7 @@ export function apply_cx(t: Range, control: number, target: number): Range {
  * @param b Qubit index, integer 0 to n-1, different from a.
  * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
 export function apply_cz(t: Range, a: number, b: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applyCz(tableau(t, "t"), integer(a, "a"), integer(b, "b"))),
-  );
+  return call(() => two(t, a, b, engine().f64.applyCz));
 }
 /** Apply SWAP after the tableau operation.
  * @customfunction APPLY_SWAP
@@ -407,9 +409,7 @@ export function apply_cz(t: Range, a: number, b: number): Range {
  * @param b Qubit index, integer 0 to n-1, different from a.
  * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
 export function apply_swap(t: Range, a: number, b: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applySwap(tableau(t, "t"), integer(a, "a"), integer(b, "b"))),
-  );
+  return call(() => two(t, a, b, engine().f64.applySwap));
 }
 /** Apply CY after the tableau operation.
  * @customfunction APPLY_CY
@@ -418,11 +418,7 @@ export function apply_swap(t: Range, a: number, b: number): Range {
  * @param target Qubit index, integer 0 to n-1, different from control.
  * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
 export function apply_cy(t: Range, control: number, target: number): Range {
-  return call(() =>
-    tableauRow(
-      engine().f64.applyCy(tableau(t, "t"), integer(control, "control"), integer(target, "target")),
-    ),
-  );
+  return call(() => two(t, control, target, engine().f64.applyCy));
 }
 /** Apply ISWAP after the tableau operation.
  * @customfunction APPLY_ISWAP
@@ -431,9 +427,7 @@ export function apply_cy(t: Range, control: number, target: number): Range {
  * @param b Qubit index, integer 0 to n-1, different from a.
  * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
 export function apply_iswap(t: Range, a: number, b: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applyIswap(tableau(t, "t"), integer(a, "a"), integer(b, "b"))),
-  );
+  return call(() => two(t, a, b, engine().f64.applyIswap));
 }
 /** Apply ISWAP_DAG after the tableau operation.
  * @customfunction APPLY_ISWAP_DAG
@@ -442,9 +436,7 @@ export function apply_iswap(t: Range, a: number, b: number): Range {
  * @param b Qubit index, integer 0 to n-1, different from a.
  * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
 export function apply_iswap_dag(t: Range, a: number, b: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applyIswapDag(tableau(t, "t"), integer(a, "a"), integer(b, "b"))),
-  );
+  return call(() => two(t, a, b, engine().f64.applyIswapDag));
 }
 /** Apply SQRT_XX after the tableau operation.
  * @customfunction APPLY_SQRT_XX
@@ -453,9 +445,7 @@ export function apply_iswap_dag(t: Range, a: number, b: number): Range {
  * @param b Qubit index, integer 0 to n-1, different from a.
  * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_xx(t: Range, a: number, b: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applySqrtXx(tableau(t, "t"), integer(a, "a"), integer(b, "b"))),
-  );
+  return call(() => two(t, a, b, engine().f64.applySqrtXx));
 }
 /** Apply SQRT_XX_DAG after the tableau operation.
  * @customfunction APPLY_SQRT_XX_DAG
@@ -464,9 +454,7 @@ export function apply_sqrt_xx(t: Range, a: number, b: number): Range {
  * @param b Qubit index, integer 0 to n-1, different from a.
  * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_xx_dag(t: Range, a: number, b: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applySqrtXxDag(tableau(t, "t"), integer(a, "a"), integer(b, "b"))),
-  );
+  return call(() => two(t, a, b, engine().f64.applySqrtXxDag));
 }
 /** Apply SQRT_YY after the tableau operation.
  * @customfunction APPLY_SQRT_YY
@@ -475,9 +463,7 @@ export function apply_sqrt_xx_dag(t: Range, a: number, b: number): Range {
  * @param b Qubit index, integer 0 to n-1, different from a.
  * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_yy(t: Range, a: number, b: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applySqrtYy(tableau(t, "t"), integer(a, "a"), integer(b, "b"))),
-  );
+  return call(() => two(t, a, b, engine().f64.applySqrtYy));
 }
 /** Apply SQRT_YY_DAG after the tableau operation.
  * @customfunction APPLY_SQRT_YY_DAG
@@ -486,9 +472,7 @@ export function apply_sqrt_yy(t: Range, a: number, b: number): Range {
  * @param b Qubit index, integer 0 to n-1, different from a.
  * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_yy_dag(t: Range, a: number, b: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applySqrtYyDag(tableau(t, "t"), integer(a, "a"), integer(b, "b"))),
-  );
+  return call(() => two(t, a, b, engine().f64.applySqrtYyDag));
 }
 /** Apply SQRT_ZZ after the tableau operation.
  * @customfunction APPLY_SQRT_ZZ
@@ -497,9 +481,7 @@ export function apply_sqrt_yy_dag(t: Range, a: number, b: number): Range {
  * @param b Qubit index, integer 0 to n-1, different from a.
  * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_zz(t: Range, a: number, b: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applySqrtZz(tableau(t, "t"), integer(a, "a"), integer(b, "b"))),
-  );
+  return call(() => two(t, a, b, engine().f64.applySqrtZz));
 }
 /** Apply SQRT_ZZ_DAG after the tableau operation.
  * @customfunction APPLY_SQRT_ZZ_DAG
@@ -508,9 +490,7 @@ export function apply_sqrt_zz(t: Range, a: number, b: number): Range {
  * @param b Qubit index, integer 0 to n-1, different from a.
  * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_zz_dag(t: Range, a: number, b: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applySqrtZzDag(tableau(t, "t"), integer(a, "a"), integer(b, "b"))),
-  );
+  return call(() => two(t, a, b, engine().f64.applySqrtZzDag));
 }
 /** Parse signed letters with qubit zero last.
  * @customfunction PARSE_PAULI_REVERSED
@@ -633,4 +613,45 @@ export function pauli_to_z_circuit(p: Range, gates: Range): number[][] {
     room(gateInput(gates).length, 3 * engine().f64.weight(input), "gates");
     return [[result.count, result.target, ...gateRows(result.gates).flat()]];
   });
+}
+/** Reserved ABI member; reports an Excel error until supported.
+ * @customfunction IDENTITY
+ * @param n Qubit count, integer 1 to 16384.
+ * @returns One row in record field order, wide words as digit text. */
+export function identity(n: number): Range {
+  return call(() => row(engine().f64.identity(integer(n, "n", 16384))));
+}
+/** Reserved ABI member; reports an Excel error until supported.
+ * @customfunction LETTER
+ * @param p Pauli range: n qubits, phase modulo 4, x words, z words.
+ * @param q Qubit index, integer 0 to n-1.
+ * @returns Letter number, 0 I, 1 X, 2 Y, 3 Z. */
+export function letter(p: Range, q: number): number {
+  return call(() => engine().f64.letter(pauli(p, "p"), integer(q, "q")));
+}
+/** Reserved ABI member; reports an Excel error until supported.
+ * @customfunction SET_LETTER
+ * @param p Pauli range: n qubits, phase modulo 4, x words, z words.
+ * @param q Qubit index, integer 0 to n-1.
+ * @param letter Letter number: 0 I, 1 X, 2 Y, 3 Z.
+ * @returns One row in record field order, wide words as digit text. */
+export function set_letter(p: Range, q: number, letter: number): Range {
+  return call(() =>
+    row(engine().f64.setLetter(pauli(p, "p"), integer(q, "q"), integer(letter, "letter", 3))),
+  );
+}
+/** Reserved ABI member; reports an Excel error until supported.
+ * @customfunction TABLEAU_IDENTITY
+ * @param n Qubit count, integer 1 to 16384.
+ * @returns One row in record field order, wide words as digit text. */
+export function tableau_identity(n: number): Range {
+  return call(() => tableauRow(engine().f64.tableauIdentity(integer(n, "n", 16384))));
+}
+/** Reserved ABI member; reports an Excel error until supported.
+ * @customfunction TABLEAU_ROW
+ * @param t Tableau range: n qubits, bit words, sign words.
+ * @param index Generator row index, integer 0 to 2*n-1.
+ * @returns One row in record field order, wide words as digit text. */
+export function tableau_row(t: Range, index: number): Range {
+  return call(() => row(engine().f64.tableauRow(tableau(t, "t"), integer(index, "row"))));
 }
