@@ -1,14 +1,12 @@
 import { load } from "../../wasm/js/pauli.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as f from "./functions.ts";
-
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
-
 export const registrations = {
   WORDS: f.words,
   WEIGHT: f.weight,
@@ -64,7 +62,6 @@ export const registrations = {
   SYNTHESIZE: f.synthesize,
   PAULI_TO_Z_CIRCUIT: f.pauli_to_z_circuit,
 };
-
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./pauli.wasm", import.meta.url));
   if (!response.ok) throw new Error(`Pauli module fetch failed: ${String(response.status)}`);

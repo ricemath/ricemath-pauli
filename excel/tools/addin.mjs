@@ -2,7 +2,6 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-
 const excel = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(excel, "..");
 const read = (path) => readFileSync(resolve(excel, path), "utf8");
