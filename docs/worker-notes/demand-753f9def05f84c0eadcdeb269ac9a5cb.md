@@ -5,3 +5,4 @@ Found the earlier implementation already in the checkout; reviewing it and runni
 Confirmed the inherited 29-function API and replay implementation. Added validation work first; the gate is building locally and the missing-results failure is checked independently.
 Strengthened replay checks for exact NaN and sign-bit patterns, complete END framing, and coverage of every bound export; formatting and strict lint now being checked.
 This host has only the native Rust target; the declared gate will skip wasm-dependent replay. Strict lint passes; checking available offline tooling before final validation.
+Found an existing offline 1.100.1 toolchain with wasm support; building with it. Kept the replay additions within the 400-line task limit by retaining framing and coverage checks.
