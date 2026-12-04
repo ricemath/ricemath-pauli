@@ -11,3 +11,4 @@ Correction: the first focused check failed on MinGW fprintf %zu support and dupl
 Final coverage count is 53 registered UDFs (the four rows were already present). Removed the duplicate additions and restored the correct documented count.
 MinGW syntax check now exits 0 with every gate warning flag. README retains both merge intents, and the document has exactly 53 unique registered ids. Awaiting the full gate result before filing the protected-path decision.
 Harness clang-tidy now exits 0. Rust workspace tests, no_std tests, doctests and documentation checks have passed in the gate; it is now checking the language bindings.
+Full gate exited 1 because staticcheck tried to write its cache outside the writable checkout. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no project configuration changes.
