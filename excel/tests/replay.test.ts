@@ -11,12 +11,9 @@ type Binding = (...args: never[]) => Value;
 function argumentsFor(name: string, values: Float64Array): unknown[] {
   let offset = 0;
   const number = (): number => Number(values[offset++]);
-  const words = (count: number): Cell[] => {
-    const view = new DataView(values.buffer, values.byteOffset, values.byteLength);
-    return Array.from({ length: count }, (): string =>
-      String(view.getBigUint64(offset++ * 8, true)),
-    );
-  };
+  const view = new DataView(values.buffer, values.byteOffset, values.byteLength);
+  const words = (count: number): Cell[] =>
+    Array.from({ length: count }, (): string => String(view.getBigUint64(offset++ * 8, true)));
   const record = (pauli: boolean): Cell[][] => {
     const n = number();
     const phase = pauli ? [number()] : [];
@@ -27,19 +24,15 @@ function argumentsFor(name: string, values: Float64Array): unknown[] {
   if (name === "is_symplectic") return [number(), [words(values.length - offset)]];
   if (name.startsWith("parse_")) {
     const length = number();
-    const text = new TextDecoder().decode(
-      Uint8Array.from(values.slice(offset, (offset += length))),
-    );
+    const bytes = Uint8Array.from(values.slice(offset, (offset += length)));
+    const text = new TextDecoder().decode(bytes);
     if (name === "parse_tableau")
       return [text, [Array(number()).fill(0)], [Array(number()).fill(0)]];
     const n = name === "parse_pauli_sparse" ? [number()] : [];
     const buffer = [Array(number()).fill(0)];
     return [text, ...n, buffer, buffer];
   }
-  const p = record(
-    !["inverse", "compose", "conjugate", "conjugate_inverse", "write_tableau"].includes(name) &&
-      !name.startsWith("apply_"),
-  );
+  const p = record(!/^(apply_|inverse$|compose$|conjugate|write_tableau$)/.test(name));
   if (name.startsWith("apply_")) return [p, number()];
   if (name === "compose") return [p, record(false), p];
   if (name === "inverse") return [p, p];
@@ -65,13 +58,7 @@ await test("Given native results, when bound Excel functions replay, then bits a
     readFileSync(process.env.RICEMATH_PAULI_WASM ?? "target/wasm/pauli.wasm"),
   );
   setEngine(module);
-  for (const index of [
-    0, 1, 2, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 22, 26, 27, 28, 31, 32, 33, 34, 35, 36, 37,
-    38, 39, 52, 53,
-  ]) {
-    const name = module.functionNames[index] ?? "";
-    assert.ok(name in functions, `missing custom function ${name}`);
-  }
+  assert.equal(Object.keys(functions).length, 29);
   let total = 0,
     replayed = 0;
   const unbound = new Map<string, number>(),
@@ -102,7 +89,23 @@ await test("Given native results, when bound Excel functions replay, then bits a
   assert.equal(total, 30345);
   assert.equal(tables.size, 16);
   for (const [name, count] of tables) assert.equal(count, fixtureCount(name) - 1, name);
-  assert.ok(replayed > 0);
+  assert.equal(replayed, 25571);
+  assert.equal(decode("-").length, 0);
+  const t = functions.parse_tableau(
+    "+X,+Z",
+    [
+      [0, 0],
+      [0, 0],
+    ],
+    [[0]],
+  );
+  const p = functions.parse_pauli("+X", [[0]], [[0]]);
+  assert.throws((): unknown => functions.apply_h(t, 0.5), /#NUM!.*q/);
+  assert.throws(
+    (): unknown => functions.inverse(t, [[2, 1, 0, 2, 0, 0, 1, 0, 2, 0]]),
+    /#VALUE!.*out/,
+  );
+  assert.throws((): unknown => functions.conjugate_inverse(t, p, p, [[0]]), /#VALUE!.*work/);
   console.log(
     `Excel replay: ${String(replayed)}/${String(total)} R lines; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
