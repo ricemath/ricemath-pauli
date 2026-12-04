@@ -30,6 +30,7 @@ function remove_package(work)
         if ~isempty(installed)
             pkg('unload', 'ricemath-pauli');
             pkg('uninstall', '-local', 'ricemath-pauli');
+            assert(isempty(pkg('list', 'ricemath-pauli')));
         end
     end
     rmdir(work, 's');
