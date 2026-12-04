@@ -1,4 +1,4 @@
-function result = apply_circuit(tableau, gates)
+function varargout = apply_circuit(tableau, gates) % One output throws; two return err.
 % APPLY_CIRCUIT Call the C library apply_circuit function.
 % Inputs: n counts qubits; tableau fields n,bits,signs; pauli fields n,x,z,phase.
 % Words are uint64 real vectors; gates are flat real (kind,a,b) triples, zero based.
@@ -7,5 +7,5 @@ function result = apply_circuit(tableau, gates)
 % pauli_to_z_circuit returns fields gates,target (zero based).
 % Errors: ricemath:pauli:<kind>; callback exceptions are rethrown unchanged.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_pauli_call('apply_circuit', tableau, gates);
+[varargout{1:nargout}] = ricemath_pauli_call('apply_circuit', tableau, gates);
 end

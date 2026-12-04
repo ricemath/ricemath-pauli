@@ -1,4 +1,4 @@
-function result = synthesize(tableau)
+function varargout = synthesize(tableau) % One output throws; two return err.
 % SYNTHESIZE Call the C library synthesize function.
 % Inputs: n counts qubits; tableau fields n,bits,signs; pauli fields n,x,z,phase.
 % Words are uint64 real vectors; gates are flat real (kind,a,b) triples, zero based.
@@ -7,5 +7,5 @@ function result = synthesize(tableau)
 % pauli_to_z_circuit returns fields gates,target (zero based).
 % Errors: ricemath:pauli:<kind>; callback exceptions are rethrown unchanged.
 % Copyright (c) 2026 Kevin J. Rice
-result = ricemath_pauli_call('synthesize', tableau);
+[varargout{1:nargout}] = ricemath_pauli_call('synthesize', tableau);
 end
