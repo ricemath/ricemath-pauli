@@ -1335,7 +1335,7 @@ mod tests {
         }
     }
     #[test]
-    fn mutant_null_tableau_and_spans() -> Result<(), Error> {
+    fn mutant_null_tableau_and_spans() {
         let mut bits = [0; 4]; let mut signs = [0];
         for (b, s) in [(core::ptr::null_mut(), signs.as_mut_ptr()), (bits.as_mut_ptr(), core::ptr::null_mut())] {
             let t = RmPauliTableau { n: 1, bits: b, signs: s };
@@ -1344,7 +1344,6 @@ mod tests {
         let mut x = [0; 2]; let mut z = [0; 2];
         let p = RmPauliString { n: 65, x: x.as_mut_ptr(), z: z.as_mut_ptr(), phase: 0 };
         assert_eq!(pr(p), [(x.as_ptr(), ricemath_pauli::words(65)), (z.as_ptr(), ricemath_pauli::words(65))]);
-        Ok(())
     }
     #[test]
     fn mutant_second_text_pass_fails() -> Result<(), Error> {
