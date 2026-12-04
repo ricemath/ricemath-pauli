@@ -88,7 +88,7 @@ fn packed_output_matches_core_and_replays() -> Result<(), Box<dyn core::error::E
     let (mut count, mut qubit) = (99, 99);
     assert_eq!(
         invoke!(rm_pauli_pauli_to_z_circuit(
-            &raw,
+            &raw const raw,
             output.as_mut_ptr(),
             output.len(),
             &raw mut count,
@@ -178,7 +178,7 @@ fn text_exact_capacity_and_short_buffers() -> Result<(), Error> {
         // SAFETY: Buffer has at least capacity writable bytes; outputs are disjoint.
         let code = unsafe {
             c::rm_pauli_write_pauli(
-                &raw,
+                &raw const raw,
                 buf.as_mut_ptr(),
                 capacity,
                 &raw mut len,
@@ -204,6 +204,7 @@ fn text_exact_capacity_and_short_buffers() -> Result<(), Error> {
             );
             // SAFETY: Successful write guarantees a NUL within buf.
             assert_eq!(
+                // SAFETY: Successful write placed a NUL in this live buffer.
                 unsafe { CStr::from_ptr(buf.as_ptr()) }.to_bytes(),
                 expected.as_bytes()
             );
@@ -234,6 +235,7 @@ fn every_kind_name_uses_only_low_eight_bits() {
             assert_eq!(c::rm_pauli_error_kind(code), kind);
             // SAFETY: The exported name is a static NUL-terminated string.
             assert_eq!(
+                // SAFETY: The function returns a static NUL-terminated string.
                 unsafe { CStr::from_ptr(c::rm_pauli_error_kind_name(code)) },
                 name
             );
