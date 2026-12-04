@@ -21,7 +21,7 @@ Load only one of them. With both loaded, the names collide.
 
 ## Functions
 
-The XLL registers 57 UDFs. Each Excel name is `PAULI.<ID>`. The C function is the `rm_pauli_` function of
+The XLL registers 53 UDFs. Each Excel name is `PAULI.<ID>`. The C function is the `rm_pauli_` function of
 the table, in `capi/include/ricemath_pauli.h`.
 
 Argument rules:
@@ -76,10 +76,6 @@ Argument rules:
 | `PAULI.APPLY_SQRT_XX_DAG` | t, a, b | `rm_pauli_apply_sqrt_xx_dag` |
 | `PAULI.APPLY_SQRT_YY` | t, a, b | `rm_pauli_apply_sqrt_yy` |
 | `PAULI.APPLY_SQRT_YY_DAG` | t, a, b | `rm_pauli_apply_sqrt_yy_dag` |
-| `PAULI.APPLY_SQRT_ZZ` | t, a, b | `rm_pauli_apply_sqrt_zz` |
-| `PAULI.APPLY_SQRT_ZZ_DAG` | t, a, b | `rm_pauli_apply_sqrt_zz_dag` |
-| `PAULI.APPLY_SQRT_XX` | t, a, b | `rm_pauli_apply_sqrt_xx` |
-| `PAULI.APPLY_SQRT_XX_DAG` | t, a, b | `rm_pauli_apply_sqrt_xx_dag` |
 | `PAULI.APPLY_SQRT_ZZ` | t, a, b | `rm_pauli_apply_sqrt_zz` |
 | `PAULI.APPLY_SQRT_ZZ_DAG` | t, a, b | `rm_pauli_apply_sqrt_zz_dag` |
 | `PAULI.PARSE_PAULI` | s, x, z | `rm_pauli_parse_pauli` |

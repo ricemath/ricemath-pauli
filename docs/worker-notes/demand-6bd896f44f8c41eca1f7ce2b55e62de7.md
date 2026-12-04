@@ -7,3 +7,5 @@ Focused clang-tidy is running; the existing document has @EXAMPLE@ and misses fo
 Confirmed clang-tidy exits 1 for unused corecrt.h in both xll.c and harness.c. The former is explicitly protected; I will finish safe documentation checks and report the required scope decision.
 Removed the unused harness include, completed all 57 function entries, and replaced the example placeholder with WORDS, WEIGHT, APPLY_H and the numeric error case. Windows execution remains unavailable on this host.
 Cross-compiler syntax check and all 57 documented-id checks passed. The example now covers tableau, pauli and single modules; the full gate is still progressing.
+Correction: the first focused check failed on MinGW fprintf %zu support and duplicate function-table rows. Changed the diagnostic to bounded unsigned formatting and removed duplicates; rerunning the compiler.
+Final coverage count is 53 registered UDFs (the four rows were already present). Removed the duplicate additions and restored the correct documented count.

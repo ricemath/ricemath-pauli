@@ -80,7 +80,7 @@ static int docs_compare(const char *lines, size_t count) {
         const char *end = strchr(p, '\n');
         const size_t len = end == NULL ? strlen(p) : (size_t)(end - p);
         if (len != strlen(&lines[i * DOCS_LINE]) || strncmp(p, &lines[i * DOCS_LINE], len) != 0) {
-            (void)fprintf(stderr, "docs: line %zu differs\n  expected: %s\n  document: %.*s\n", i + 1, &lines[i * DOCS_LINE], (int)len, p);
+            (void)fprintf(stderr, "docs: line %u differs\n  expected: %s\n  document: %.*s\n", (unsigned)(i + 1), &lines[i * DOCS_LINE], (int)len, p);
             return 1;
         }
         if (end == NULL) { return i + 1 == count ? 0 : 1; }
