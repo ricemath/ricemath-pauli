@@ -38,12 +38,7 @@ end
 %!     caught = ~isempty(strfind(problem.message, 'Example output line 1:'));
 %! end
 %! assert(caught, 'An altered output line must be diagnosed');
-
-%!test
 %! % Given the export list, when documentation is checked, then every binding has a row.
-%! location = make_absolute_filename(which('test_docs'));
-%! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
-%! document = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! command = sprintf('python3 -I "%s" --list', ...
 %!                   fullfile(root, 'tools', 'matlab', 'gen_mex.py'));
 %! [status, names] = system(command);
