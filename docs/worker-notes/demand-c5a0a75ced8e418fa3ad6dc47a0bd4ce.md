@@ -13,3 +13,4 @@ The focused documentation requirements check passed for all 53 registered ids, u
 Go cross builds are still running without an error. The merged source already contains the authorized header removal, so no speculative source edits have been made.
 Go cross builds, C smoke checks, C documentation examples, and WebAssembly build/type checks passed. Remaining binding tests and XLL validation are next.
 WebAssembly fixture replay and all 583 Perl checks passed. MATLAB lint passed and Octave tests are running; after XLL build I will verify the missing-document and changed-example failure paths using isolated test artifacts.
+MATLAB replay passed with zero differences. The gate has reached Excel add-in validation, followed by the final XLL build, lint and Wine harness.
