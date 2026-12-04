@@ -26,10 +26,14 @@ await test("Given the guide, when the Node example runs, then its output and sou
   const document = readFileSync(documentPath, "utf8");
   const modulePath = process.env.RICEMATH_PAULI_WASM;
   assert.ok(modulePath, "RICEMATH_PAULI_WASM must name the built module");
-  const result = spawnSync(process.execPath, ["--experimental-strip-types", examplePath.pathname, modulePath], {
-    encoding: "utf8",
-    timeout: 10000,
-  });
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", examplePath.pathname, modulePath],
+    {
+      encoding: "utf8",
+      timeout: 10000,
+    },
+  );
   assert.equal(result.status, 0, result.stderr);
   equalLines(result.stdout, block(document, "text", marker));
   assert.equal(block(document, "ts"), readFileSync(examplePath, "utf8"));
@@ -44,12 +48,22 @@ await test("Given one changed output line, when compared, then the failure names
 
 await test("Given the guide, when checked, then every id and required section is documented", (): void => {
   const document = readFileSync(documentPath, "utf8");
-  const metadata = JSON.parse(readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8")) as {
+  const metadata = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   for (const entry of metadata.functions)
     assert.ok(document.includes(`\`PAULI.${entry.id}\``), `Missing Excel id ${entry.id}`);
-  for (const heading of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"])
+  for (const heading of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ])
     assert.ok(document.includes(`## ${heading}\n`), `Missing section ${heading}`);
   assert.match(document, /Owner steps/);
   assert.doesNotMatch(document, /TODO/);
