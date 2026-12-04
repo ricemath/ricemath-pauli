@@ -45,7 +45,7 @@ and `target` are zero-based qubit indices. A word is an unsigned 64-bit integer.
   `tableau_bits_len(n)` and `tableau_signs_len(n)` words respectively. Rows are X
   generator images first, then Z generator images, with x words before z words.
 - `p`, `a`, `b` and `out` denote Pauli values where used in Pauli operations;
-  `t`, `first`, `second` and tableau `out` denote tableaux. `work` for `inverse`
+  `t`, `first`, `second` and tableau `out` denote tableaux. `work` for
   synthesis is a separate tableau; `work` for `conjugate_inverse` is an array of
   at least `2 * words(n)` words. Do not share output arrays with inputs.
 - `x`, `z`, `bits`, `signs` and `work` word arrays are array references, not sizes.
