@@ -108,5 +108,10 @@ await test("Given wide words in a range, product preserves their exact digit tex
     [result.n, result.phase, ...result.x.map(String), ...result.z.map(String)],
   ]);
   assert.equal(weight(a), engine().f64.weight(p));
-  assert.deepEqual(support(a), engine().f64.support(p).map((q: number): number[] => [q]));
+  assert.deepEqual(
+    support(a),
+    engine()
+      .f64.support(p)
+      .map((q: number): number[] => [q]),
+  );
 });
