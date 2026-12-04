@@ -5,3 +5,4 @@ The mutation tool is available; the baseline has 295 mutants and runs with two j
 Added exported inverse/reduction/replay, null-array, text-capacity and kind-name tests, plus helper assertions and a reversible check of the test mixer. Focused tests are compiling now.
 Focused tests pass in 0.00 seconds each. The initial baseline exceeded ten seconds in the existing replay test; the rerun selects library and new export tests while the gate will run all tests.
 The ten regression tests pass. Clippy found raw-pointer spelling and safety-comment placement issues; those are corrected. Manual test-helper mutations are being checked because cargo-mutants excludes cfg(test) helpers.
+All eleven manual test-helper mutations failed their new tests and were restored. Added the twenty-entry report and the copy_text unbounded-loop analysis; waiting for the full production-mutation sweep.
