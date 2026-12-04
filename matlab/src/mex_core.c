@@ -53,7 +53,8 @@ static mxArray *evaluate(const binding *entry, const mxArray *input)
     for (size_t i = 0; i < count; ++i) {
         const double value = mxGetPr(input)[i];
         const double minimum = entry->kind == B_SIZE ? 0.0 : (double)INT32_MIN;
-        const double maximum = entry->kind == B_SIZE ? 16384.0 : (double)INT32_MAX;
+        const double maximum = entry->kind == B_SIZE ? fmin(9007199254740991.0, (double)SIZE_MAX) :
+            (double)INT32_MAX;
         if (!isfinite(value) || value < minimum || value > maximum || floor(value) != value) {
             invalid("input must be an integer in the supported range");
         }
