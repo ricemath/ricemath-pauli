@@ -18,3 +18,4 @@ Private runtime mounting allows Wine to start. XLL loading still fails with erro
 Focused Wine harness passes: 30,345 rows, 30,287 registered rows replayed, 58 unregistered, zero differences, zero UDF failures. Copying the installed MinGW libgcc runtime into target/xll resolved loading. I will rerun the unchanged full gate with the private runtime mount and writable cache.
 The Wine harness passes, but putting the entire gate inside bwrap blocks cargo metadata. I will keep the gate outside bwrap and wrap only the Wine test command through an exported shell function.
 - 2026-12-04T15:54:47Z launcher: no commit for 60 s; 608 s elapsed. Files changed so far: docs/worker-notes/demand-f9c34cfdc1fb41ad8f2bd134f108905e.md, excel-xll/src/xll.c, excel-xll/tests/harness.c.
+The full gate now runs normally with only Wine wrapped. Focused replay already proves all 30,287 registered rows with zero differences; source changes remain the two direct includes.
