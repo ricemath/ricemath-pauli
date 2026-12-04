@@ -1,36 +1,67 @@
 function test_pkg()
-    % TEST_PKG Build, install and load the package without repository paths.
+    % TEST_PKG Exercise package state in an isolated Octave process.
     % Copyright (c) 2026 Kevin J. Rice
+    root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    addpath(fullfile(root, 'matlab', 'pkg'));
+    mex_file = fullfile(root, 'target', 'matlab', ['ricemath_pauli_mex.', mexext()]);
+    work = tempname();
+    mkdir(work);
+    cleanup = onCleanup(@() remove_package(work));
+    archive = build_pkg(work, mex_file);
+    assert(exist(archive, 'file'), 2);
+    assert(numel(dir(work)), 3, 'Only the archive remains after staging.');
+    pkg('prefix', fullfile(work, 'installed'), fullfile(work, 'arch'));
+    pkg('local_list', fullfile(work, 'local_packages'));
+    pkg('global_list', fullfile(work, 'global_packages'));
+    pkg('install', '-local', archive);
+    pkg('load', 'ricemath-pauli');
+    assert(strncmp(which('ricemath_pauli_mex'), work, numel(work)));
+    assert(strncmp(which('ricemath.pauli.words'), work, numel(work)));
+    assert(ricemath.pauli.words(65), 2);
+    description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
+    version = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
+    assert(ricemath.pauli.version(), version{1});
+    pkg('unload', 'ricemath-pauli');
+    pkg('uninstall', '-local', 'ricemath-pauli');
+    assert(isempty(pkg('list', 'ricemath-pauli')));
+end
+
+function remove_package(work)
+    % One cleanup controls ordering; no default package database is opened or written.
+    if exist(fullfile(work, 'local_packages'), 'file')
+        installed = pkg('list', 'ricemath-pauli');
+        if ~isempty(installed)
+            pkg('unload', 'ricemath-pauli');
+            pkg('uninstall', '-local', 'ricemath-pauli');
+        end
+    end
+    rmdir(work, 's');
 end
 
 %!test
-%! % Given a MEX build, when packaged locally, then only installed functions are used.
-%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! % Given a MEX build, when installed without repo paths, then the package works.
+%! root = canonicalize_file_name(fileparts(fileparts(fileparts(mfilename('fullpath')))));
+%! code = sprintf('addpath(''%s''); test_pkg();', ...
+%!                strrep(fullfile(root, 'matlab', 'tests'), '''', ''''''));
+%! quoted = ['''', strrep(code, '''', '''"''"'''), ''''];
+%! command = ['octave --no-gui --no-window-system --norc --quiet --eval ', quoted];
+%! [status, output] = system(command);
+%! assert(status == 0, output);
+
+%!test
+%! % Given checkout destinations, when staging is requested, then it fails before writing.
+%! root = canonicalize_file_name(fileparts(fileparts(fileparts(mfilename('fullpath')))));
 %! original_path = path();
-%! restore_path = onCleanup(@() path(original_path));
+%! cleanup = onCleanup(@() path(original_path));
 %! addpath(fullfile(root, 'matlab', 'pkg'));
-%! mex_file = which('ricemath_pauli_mex');
-%! work = tempname();
-%! mkdir(work);
-%! remove_work = onCleanup(@() rmdir(work, 's'));
-%! archive = build_pkg(work, mex_file);
-%! assert(exist(archive, 'file'), 2);
-%! [prefix, archprefix] = pkg('prefix');
-%! local_list = pkg('local_list');
-%! global_list = pkg('global_list');
-%! restore_prefix = onCleanup(@() pkg('prefix', prefix, archprefix));
-%! restore_local = onCleanup(@() pkg('local_list', local_list));
-%! restore_global = onCleanup(@() pkg('global_list', global_list));
-%! pkg('prefix', fullfile(work, 'installed'), fullfile(work, 'arch'));
-%! pkg('local_list', fullfile(work, 'local_packages'));
-%! pkg('global_list', fullfile(work, 'global_packages'));
-%! pkg('install', '-local', archive);
-%! uninstall = onCleanup(@() pkg('uninstall', '-local', 'ricemath-pauli'));
-%! rmpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
-%!         fileparts(mex_file));
-%! pkg('load', 'ricemath-pauli');
-%! unload = onCleanup(@() pkg('unload', 'ricemath-pauli'));
-%! assert(strncmp(which('ricemath_pauli_mex'), work, numel(work)));
-%! assert(strncmp(which('ricemath.pauli.words'), work, numel(work)));
-%! assert(ricemath.pauli.words(65), 2);
-%! assert(ricemath.pauli.version(), '0.1.0');
+%! for destination = {root, fullfile(root, 'matlab', 'must-not-create')}
+%!     caught = false;
+%!     try
+%!         build_pkg(destination{1}, which('ricemath_pauli_mex'));
+%!     catch problem
+%!         caught = strcmp(problem.identifier, 'ricemath:pauli:package');
+%!         assert(~isempty(strfind(problem.message, 'outside the repository')));
+%!     end
+%!     assert(caught);
+%! end
+%! assert(~exist(fullfile(root, 'matlab', 'must-not-create'), 'dir'));
