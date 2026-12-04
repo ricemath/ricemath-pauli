@@ -93,10 +93,7 @@ await test("Given native results, when bound Excel functions replay, then bits a
   for (const member of Object.keys(module.f64).filter(
     (m): boolean => m !== "call" && !m.startsWith("random"),
   )) {
-    const name = member
-      .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2")
-      .replace(/([a-z])([A-Z])/g, "$1_$2")
-      .toLowerCase();
+    const name = member.replace(/[A-Z]/g, (c): string => "_" + c.toLowerCase());
     assert.equal(
       typeof (functions as Record<string, Binding>)[name],
       "function",
@@ -145,7 +142,5 @@ await test("Given native results, when bound Excel functions replay, then bits a
     /#VALUE!.*out/,
   );
   assert.throws((): unknown => functions.conjugate_inverse(t, p, p, [[0]]), /#VALUE!.*work/);
-  console.log(
-    `Excel replay: ${String(replayed)}/${String(total)} R lines; callback R lines excluded: ${String(total - replayed)}`,
-  );
+  console.log("Excel replay R lines:", replayed, "/", total, "callbacks:", callbacks);
 });

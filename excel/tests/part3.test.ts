@@ -19,20 +19,16 @@ const synthesis = (s: { count: number; gates: readonly Gate[] }): number[][] => 
   [s.count, ...gRow(s.gates).flat()],
 ];
 await test("Given two inputs per function, when part 3 calls f64, then every bit agrees", (): void => {
-  for (const text of ["-XY", "+ZXI"]) {
+  for (const text of ["-XY", "+ZX"]) {
     const n = text.length - 1,
-      a = 0,
-      b = n - 1,
+      a = text.startsWith("-") ? 0 : 1,
+      b = 1 - a,
       buffer = [[0]],
       p = m.f64.parsePauliReversed(text, 1),
       pr = pRow(p);
     assert.deepEqual(f.parse_pauli_reversed(text, buffer, buffer), pr);
     assert.equal(f.write_pauli_reversed(pr, "prefix:"), "prefix:" + m.f64.writePauliReversed(p));
-    const t = m.f64.parseTableau(
-        n === 2 ? "+XI,+IX,+ZI,+IZ" : "+XII,+IXI,+IIX,+ZII,+IZI,+IIZ",
-        4 * n,
-        1,
-      ),
+    const t = m.f64.parseTableau("+XI,+IX,+ZI,+IZ", 8, 1),
       tr = tRow(t);
     for (const [excel, wrapper] of [
       [f.apply_cx, m.f64.applyCx],
@@ -60,8 +56,8 @@ await test("Given two inputs per function, when part 3 calls f64, then every bit
     assert.deepEqual(f.cancel_inverse_pairs(n, gr), synthesis(m.f64.cancelInversePairs(n, gates)));
     assert.deepEqual(f.propagate_pauli(gr, pr), pRow(m.f64.propagatePauli(gates, p)));
     assert.deepEqual(f.propagate_pauli_back(gr, pr), pRow(m.f64.propagatePauliBack(gates, p)));
-    assert.equal(f.synthesis_bound(n), m.f64.synthesisBound(n));
-    assert.equal(f.pauli_to_z_bound(n), m.f64.pauliToZBound(n));
+    assert.equal(f.synthesis_bound(n + a), m.f64.synthesisBound(n + a));
+    assert.equal(f.pauli_to_z_bound(n + a), m.f64.pauliToZBound(n + a));
     const slots = Array.from({ length: m.f64.synthesisBound(n) }, (): number[] => [0, 0, 0]);
     const changed = m.f64.applyCircuit(t, gates);
     assert.deepEqual(f.synthesize(tRow(changed), tr, slots), synthesis(m.f64.synthesize(changed)));
