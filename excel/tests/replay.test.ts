@@ -25,8 +25,7 @@ function argumentsFor(name: string, values: Float64Array): unknown[] {
   if (["letter", "set_letter"].includes(name))
     return [[[1, 0, 0, 0]], 0, ...(name === "set_letter" ? [0] : [])];
   if (name === "tableau_row") return [[[1, 1, 0, 0, 1, 0]], 0];
-  if (name.endsWith("_bound") || ["words", "tableau_bits_len", "tableau_signs_len"].includes(name))
-    return [number()];
+  if (/(_bound|_len)$/.test(name) || name === "words") return [number()];
   if (["invert_circuit", "cancel_inverse_pairs"].includes(name)) {
     const n = number(),
       gates = gateList();
@@ -45,9 +44,7 @@ function argumentsFor(name: string, values: Float64Array): unknown[] {
     return [text, ...n, buffer, buffer];
   }
   const recordArguments = (): unknown[] => {
-    const p = record(
-      !/^(apply_|inverse$|compose$|conjugate|write_tableau$|synthesize$)/.test(name),
-    );
+    const p = record(!/^(apply_|inverse|compose|conjugate|write_tableau|synthesize)/.test(name));
     if (name === "apply_gate") return [p, [[number(), number(), number()]]];
     if (name === "apply_circuit") return [p, gateList()];
     if (name.startsWith("apply_"))
@@ -76,10 +73,7 @@ function resultBits(name: string, result: Value): string {
     return bits([Number(result)], Infinity);
   if (/^(synthesize|pauli_to_z_circuit|invert_circuit|cancel_inverse_pairs|support)$/.test(name))
     return bits(result.flat(), Infinity);
-  const pauli =
-    /^(product|conjugate|conjugate_inverse|parse_pauli|parse_pauli_sparse|parse_pauli_reversed|propagate_pauli|propagate_pauli_back)$/.test(
-      name,
-    );
+  const pauli = /^(product|conjugate|parse_pauli|propagate_pauli)/.test(name);
   return bits(result.flat(), pauli ? 2 : 1);
 }
 await test("Given native results, when bound Excel functions replay, then bits and mapped errors agree", async (): Promise<void> => {
