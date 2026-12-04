@@ -17,7 +17,7 @@ end
 
 %!test
 %! % Given the document, when the example runs, then source and output match by line.
-%! location = make_absolute_filename(mfilename('fullpath'));
+%! location = which('test_docs');
 %! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
 %! document = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! example = fullfile(root, 'matlab', 'examples', 'example.m');
@@ -41,7 +41,7 @@ end
 
 %!test
 %! % Given the export list, when documentation is checked, then every binding has a row.
-%! location = make_absolute_filename(mfilename('fullpath'));
+%! location = which('test_docs');
 %! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
 %! document = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! command = sprintf('python3 -I "%s" --list', ...
