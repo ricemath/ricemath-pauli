@@ -19,3 +19,4 @@ The gate reproduced a new GCC format-truncation failure in docs.c: the APPLY_H l
 The enlarged buffer passes GCC -Werror. The focused XLL run now uses the gate's alternate-toolchain selection (the default toolchain lacks the Windows target) and is running clang-tidy/cppcheck.
 Focused XLL lint is still running; GCC cross compilation remains green after the one-line DOCS_LINE capacity fix.
 XLL GCC, clang-tidy and cppcheck passed, confirming the retained corecrt finding is resolved. Wine cannot create its server socket under read-only /run/user/1000; testing a writable runtime environment without changing project configuration.
+Wine still selects /run/user/1000/wine despite writable runtime/TMPDIR settings and unsetting XDG_RUNTIME_DIR; that path is outside the writable sandbox. I will rerun the full gate after the buffer fix and report the Wine execution limitation if it persists.
