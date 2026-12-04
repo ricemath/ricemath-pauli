@@ -98,20 +98,16 @@ static XLOPER12 *ternary_call(XLOPER12 *a, XLOPER12 *b, XLOPER12 *out) {
 /* Coercions are copied before xlFree; each slot belongs to the calling thread. */
 static _Thread_local uint64_t *slots[4];
 static _Thread_local size_t capacities[4], lengths[4];
+static int32_t copy_range(const XLOPER12 *multi, unsigned slot) {
+    if ((multi->xltype & 0x0FFFU) != xltypeMulti || multi->val.array.lparray == NULL || multi->val.array.rows <= 0 || multi->val.array.columns < 0) { return RM_PAULI_INVALID_INPUT; }
+    size_t n = (size_t)multi->val.array.rows * (size_t)multi->val.array.columns; if (n > 16778242) { return RM_PAULI_INVALID_INPUT; }
+    if (capacities[slot] < n) { uint64_t *v = realloc(slots[slot], n * sizeof(*v)); if (v == NULL) { return RM_PAULI_INVALID_INPUT; } slots[slot] = v; capacities[slot] = n; }
+    lengths[slot] = n; for (size_t i = 0; i < n; ++i) { if (!word(&multi->val.array.lparray[i], &slots[slot][i])) { return RM_PAULI_INVALID_INPUT; } } return 0;
+}
 static int32_t range(XLOPER12 *input, unsigned slot) {
-    XLOPER12 multi = {0}, kind = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &kind};
+    XLOPER12 multi = {0}; XLOPER12 kind = {.val.w = xltypeMulti, .xltype = xltypeInt}; XLOPER12 *args[] = {input, &kind};
     if (input == NULL || excel == NULL || excel(xlCoerce, &multi, 2, args) != xlretSuccess) { return RM_PAULI_INVALID_INPUT; }
-    int32_t code = RM_PAULI_INVALID_INPUT; lengths[slot] = 0;
-    if ((multi.xltype & 0x0FFFU) == xltypeMulti && multi.val.array.lparray != NULL && multi.val.array.rows > 0 && multi.val.array.columns > 0) {
-        size_t n = (size_t)multi.val.array.rows * (size_t)multi.val.array.columns;
-        if (n <= 16778242) {
-            if (capacities[slot] < n) { uint64_t *v = realloc(slots[slot], n * sizeof(*v)); if (v != NULL) { slots[slot] = v; capacities[slot] = n; } }
-            if (capacities[slot] >= n) { code = 0; lengths[slot] = n;
-                for (size_t i = 0; i < n; ++i) { if (!word(&multi.val.array.lparray[i], &slots[slot][i])) { code = RM_PAULI_INVALID_INPUT; break; } }
-            }
-        }
-    }
-    XLOPER12 *release[] = {&multi}; (void)excel(xlFree, NULL, 1, release); return code;
+    int32_t code = copy_range(&multi, slot); XLOPER12 *release[] = {&multi}; (void)excel(xlFree, NULL, 1, release); return code;
 }
 static int32_t table(XLOPER12 *input, unsigned slot, rm_pauli_tableau *t) {
     int32_t code = range(input, slot); if (code != 0) { return code; }
@@ -180,7 +176,7 @@ static XLOPER12 *parse_call(XLOPER12 *v, double n, double capacity, double signs
     case 2: code = rm_pauli_parse_pauli_sparse(text_buffer, len, (size_t)n, &p, (size_t)capacity, NULL); break;
     default: code = rm_pauli_parse_tableau(text_buffer, len, &t, (size_t)capacity, (size_t)signs, NULL); break;
     }
-    XLOPER12 *r = code != 0 ? error(code) : mode == 3 ? put_table(&t) : put_pauli(&p); free(x); free(z); return r;
+    XLOPER12 *r = error(code); if (code == 0) { r = mode == 3 ? put_table(&t) : put_pauli(&p); } free(x); free(z); return r;
 }
 static XLOPER12 *write_call(XLOPER12 *v, double capacity, int mode) {
     if (!integer(capacity, sizeof(text_buffer))) { return error(RM_PAULI_INVALID_INPUT); }
@@ -216,7 +212,7 @@ static XLOPER12 *circuit_call(XLOPER12 *a, XLOPER12 *b, int mode) {
     case 1: code = rm_pauli_apply_circuit(&t, gate_storage[1], count, NULL); break;
     case 2: code = rm_pauli_propagate_pauli(gate_storage[1], count, &p, NULL); break;
     default: code = rm_pauli_propagate_pauli_back(gate_storage[1], count, &p, NULL); break;
-    } return code != 0 ? error(code) : mode < 2 ? put_table(&t) : put_pauli(&p);
+    } if (code != 0) { return error(code); } return mode < 2 ? put_table(&t) : put_pauli(&p);
 }
 static XLOPER12 *circuit_edit(double n, XLOPER12 *v, XLOPER12 *out, int invert) {
     if (!integer(n, RM_PAULI_MAX_QUBITS)) { return error(RM_PAULI_INVALID_INPUT); } size_t count = 0, capacity = 0;
@@ -260,11 +256,17 @@ static XLOPER12 text(const char *s, XCHAR *buf) {
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+static int register_one(XLOPER12 *module, const char *const *strings) {
+    XCHAR buffers[8][256]; XLOPER12 values[8]; XLOPER12 macro = {.val.num = 1, .xltype = xltypeNum}; XLOPER12 registered = {0};
+    for (size_t i = 0; i < 8; ++i) { values[i] = text(strings[i], buffers[i]); }
+    XLOPER12 *args[] = {module, &values[0], &values[1], &values[2], &values[3], &macro, &values[4], &values[5], &values[6], &values[7]};
+    return excel(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype != xltypeErr;
+}
 int WINAPI xlAutoOpen(void) {
     FARPROC callback = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     memcpy((void *)&excel, (const void *)&callback, sizeof(excel));
     if (excel == NULL) { return 0; }
-    XLOPER12 module = {0}; XLOPER12 registered = {0};
+    XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
 #define args_pair "a,b"
@@ -303,12 +305,7 @@ int WINAPI xlAutoOpen(void) {
 #define type_cancel "QBQ$"
 #define type_synth "QQQB$"
 #define type_to_z "QQB$"
-#define UDF(name, id, shape, help) { \
-    const char *strings[] = {"xll_" #name, type_##shape, "PAULI." #id, args_##shape, "ricemath pauli", "", "", help}; \
-    XCHAR buffers[8][256]; XLOPER12 values[8]; XLOPER12 macro = {.val.num = 1, .xltype = xltypeNum}; \
-    for (size_t i = 0; i < 8; ++i) { values[i] = text(strings[i], buffers[i]); } \
-    XLOPER12 *args[] = {&module, &values[0], &values[1], &values[2], &values[3], &macro, &values[4], &values[5], &values[6], &values[7]}; \
-    if (excel(xlfRegister, &registered, 10, args) != xlretSuccess || registered.xltype == xltypeErr) { ok = 0; } }
+#define UDF(name, id, shape, help) { const char *strings[] = {"xll_" #name, type_##shape, "PAULI." #id, args_##shape, "ricemath pauli", "", "", help}; ok &= register_one(&module,strings); }
 #include "udf_list.h"
 #undef UDF
     XLOPER12 *release[] = {&module}; (void)excel(xlFree, NULL, 1, release);
