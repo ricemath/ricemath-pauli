@@ -13,14 +13,11 @@ function test_replay()
                        'Delimiter', '\t', 'Whitespace', '');
     names = function_names();
     bound = ricemath_pauli_mex('functions');
-    assert(sort(setdiff(bound, names)), {'error_kind', 'error_kind_name', 'version'});
-    [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
-    assert(status, 0);
-    assert(sort(setdiff(names, bound)), sort(strsplit(strtrim(skipped))));
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     random = strsplit(strtrim(fileread(fullfile(root, 'tests/data/random_pauli.tsv'))), '\n');
     random = random(~cellfun(@(s) isempty(s) || s(1) == '#', random));
     seen = {};
+    oversized = {};
     rows = 0;
     replayed = 0;
     differences = 0;
@@ -28,6 +25,11 @@ function test_replay()
         cells = cellfun(@(column) column{line}, columns, 'UniformOutput', false);
         rows = rows + 1;
         name = names{str2double(cells{3}) + 1};
+        if strcmp(cells{2}, 'oversized-index')
+            assert(cells{7}, '100'); % WASM input limit, not a C status.
+            oversized{end + 1} = name;
+            continue
+        end
         if ~any(strcmp(bound, name))
             continue
         end
@@ -61,9 +63,12 @@ function test_replay()
             end
         end
     end
+    assert(numel(oversized), 17);
+    assert(sort(intersect(oversized, bound)), ...
+           {'cancel_inverse_pairs', 'propagate_pauli', 'propagate_pauli_back'});
     assert(lines{end}, sprintf('END %d', rows));
     assert(sort(unique(seen)), sort(intersect(names, bound)));
-    fprintf('MATLAB replay: %d lines, %d replayed, %d without bindings, %d differences\n', ...
+    fprintf('MATLAB replay: %d lines, %d replayed, %d excluded (17 WASM index-limit rows), %d differences\n', ...
             rows, replayed, rows - replayed, differences);
     assert(differences, 0);
 end
@@ -217,4 +222,9 @@ function names = function_names()
              'write_pauli_sparse', 'parse_pauli_reversed', 'write_pauli_reversed', ...
              'apply_sqrt_xx_dag', 'apply_sqrt_yy', 'apply_sqrt_yy_dag', 'apply_sqrt_zz', ...
              'apply_sqrt_zz_dag'};
+    bound = ricemath_pauli_mex('functions');
+    assert(sort(setdiff(bound, names)), {'error_kind', 'error_kind_name', 'version'});
+    [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+    assert(status, 0);
+    assert(sort(setdiff(names, bound)), sort(strsplit(strtrim(skipped))));
 end
