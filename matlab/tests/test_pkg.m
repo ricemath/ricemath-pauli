@@ -41,7 +41,7 @@ end
 
 %!test
 %! % Given a MEX build, when installed without repo paths, then the package works.
-%! location = make_absolute_filename(mfilename('fullpath'));
+%! location = which('test_pkg');
 %! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
 %! code = sprintf('addpath(''%s''); test_pkg();', ...
 %!                strrep(fullfile(root, 'matlab', 'tests'), '''', ''''''));
@@ -52,7 +52,7 @@ end
 
 %!test
 %! % Given checkout destinations, when staging is requested, then it fails before writing.
-%! location = make_absolute_filename(mfilename('fullpath'));
+%! location = which('test_pkg');
 %! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
 %! original_path = path();
 %! cleanup = onCleanup(@() path(original_path));
