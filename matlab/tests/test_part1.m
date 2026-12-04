@@ -7,7 +7,8 @@ end
 %! % Expected double bits from one native Rust run of words(65),
 %! % tableau_bits_len(65), and synthesis_bound(65), converted to f64.
 %! assert(typecast(ricemath.pauli.words(65), 'uint64'), bitshift(uint64(1073741824), 32));
-%! assert(typecast(ricemath.pauli.tableau_bits_len(65), 'uint64'), bitshift(uint64(1082146816), 32));
+%! assert(typecast(ricemath.pauli.tableau_bits_len(65), 'uint64'), ...
+%!        bitshift(uint64(1082146816), 32));
 %! assert(typecast(ricemath.pauli.synthesis_bound(65), 'uint64'), ...
 %!        bitshift(uint64(1086657280), 32));
 
