@@ -340,7 +340,13 @@ step "XLL: UDF harness under wine"
 if xll_ready "UDF harness"; then
   if have wine; then
     cargo run --offline --locked $J --quiet -p ricemath-pauli-wasm --example fixture_results > target/xll/fixture_results.tsv
-    WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_pauli.xll target/xll/fixture_results.tsv tests/fixtures
+    # LoadLibrary error 126: the shared XLL imports libgcc_s / winpthread, and wine
+    # does not search the MinGW library directories. The harness directory is the
+    # application directory, so the runtime DLLs must sit beside harness.exe.
+    XLL_GCC_DIR=$(dirname "$($XLL_CC -print-file-name=libgcc_s_seh-1.dll)")
+    XLL_MINGW_LIB=$(dirname "$($XLL_CC -print-file-name=libwinpthread-1.dll)")
+    cp "$XLL_GCC_DIR/libgcc_s_seh-1.dll" "$XLL_MINGW_LIB/libwinpthread-1.dll" target/xll/
+    WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" WINEPATH="$XLL_GCC_DIR;$XLL_MINGW_LIB" wine target/xll/harness.exe target/xll/ricemath_pauli.xll target/xll/fixture_results.tsv tests/fixtures
   fi
 fi
 printf '\nGATE GREEN\n'
