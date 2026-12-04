@@ -1,0 +1,1325 @@
+{
+  "functions": [
+    {
+      "id": "WORDS",
+      "name": "WORDS",
+      "description": "Count the 64-bit words holding n bits.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Bit count, integer 0 to 16777216 (wrapper limit); zero is accepted.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEIGHT",
+      "name": "WEIGHT",
+      "description": "Count nonidentity letters, ignoring global phase.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pauli range: n (1 to 16384 qubits), phase (0 to 3), x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SUPPORT",
+      "name": "SUPPORT",
+      "description": "List nonidentity qubit indices in rising order.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pauli range: n (1 to 16384 qubits), phase (0 to 3), x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRODUCT",
+      "name": "PRODUCT",
+      "description": "Multiply equal-length Pauli strings, including their phase.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Pauli range: n (1 to 16384 qubits), phase (0 to 3), x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Pauli range with the same qubit count as a.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Pauli range with the same qubit count as a; previous contents are replaced in the result.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SYMPLECTIC_INNER_PRODUCT",
+      "name": "SYMPLECTIC_INNER_PRODUCT",
+      "description": "Compute commutation parity, ignoring phase.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Pauli range with the same qubit count as a.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMMUTES",
+      "name": "COMMUTES",
+      "description": "Test commutation of equal-length Pauli strings.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "Pauli range with the same qubit count as a.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TABLEAU_BITS_LEN",
+      "name": "TABLEAU_BITS_LEN",
+      "description": "Count tableau bit-storage words.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TABLEAU_SIGNS_LEN",
+      "name": "TABLEAU_SIGNS_LEN",
+      "description": "Count tableau sign-storage words.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "IS_SYMPLECTIC",
+      "name": "IS_SYMPLECTIC",
+      "description": "Test whether raw tableau rows preserve the symplectic form.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bits",
+          "description": "Exactly 4*n*ceil(n/64) unsigned 64-bit words, row by row.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "APPLY_H",
+      "name": "APPLY_H",
+      "description": "Apply H after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Zero-based qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_S",
+      "name": "APPLY_S",
+      "description": "Apply S after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Zero-based qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_S_DAG",
+      "name": "APPLY_S_DAG",
+      "description": "Apply S_DAG after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Zero-based qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_X",
+      "name": "APPLY_X",
+      "description": "Apply X after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Zero-based qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_Y",
+      "name": "APPLY_Y",
+      "description": "Apply Y after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Zero-based qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_Z",
+      "name": "APPLY_Z",
+      "description": "Apply Z after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Zero-based qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_SQRT_X",
+      "name": "APPLY_SQRT_X",
+      "description": "Apply SQRT_X after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Zero-based qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_SQRT_X_DAG",
+      "name": "APPLY_SQRT_X_DAG",
+      "description": "Apply SQRT_X_DAG after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Zero-based qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_SQRT_Y",
+      "name": "APPLY_SQRT_Y",
+      "description": "Apply SQRT_Y after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Zero-based qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_SQRT_Y_DAG",
+      "name": "APPLY_SQRT_Y_DAG",
+      "description": "Apply SQRT_Y_DAG after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Zero-based qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONJUGATE",
+      "name": "CONJUGATE",
+      "description": "Compute C P C dagger.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Pauli range with the same qubit count as t; replaced in the result.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONJUGATE_INVERSE",
+      "name": "CONJUGATE_INVERSE",
+      "description": "Compute C dagger P C.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Pauli range with the same qubit count as t; replaced in the result.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Scratch range of at least 2*ceil(n/64) unsigned 64-bit words.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMPOSE",
+      "name": "COMPOSE",
+      "description": "Compose tableaux in time order: first, then second.",
+      "parameters": [
+        {
+          "name": "first",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "second",
+          "description": "Tableau range with the same qubit count as first.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Tableau range with the same qubit count as first; replaced in the result.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INVERSE",
+      "name": "INVERSE",
+      "description": "Invert a Clifford tableau.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Tableau range with the same qubit count as t; replaced in the result.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARSE_TABLEAU",
+      "name": "PARSE_TABLEAU",
+      "description": "Parse signed Hermitian rows separated by commas.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Text with 2*n rows of n letters I, X, Y, Z; n in 1 to 16384 qubits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bits",
+          "description": "Bit-storage range of at least 4*n*ceil(n/64) unsigned 64-bit words.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "signs",
+          "description": "Sign-storage range of at least ceil(2*n/64) unsigned 64-bit words.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARSE_PAULI",
+      "name": "PARSE_PAULI",
+      "description": "Parse a Pauli string.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Signed letters I, X, Y, Z, qubit 0 first; 1 to 16384 qubits.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "X-storage range of at least ceil(n/64) unsigned 64-bit words.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Z-storage range of at least ceil(n/64) unsigned 64-bit words.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARSE_PAULI_SPARSE",
+      "name": "PARSE_PAULI_SPARSE",
+      "description": "Parse a sparse Pauli string.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Signed sparse indexed letters, for example +X0*Z2.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "X-storage range of at least ceil(n/64) unsigned 64-bit words.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Z-storage range of at least ceil(n/64) unsigned 64-bit words.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WRITE_TABLEAU",
+      "name": "WRITE_TABLEAU",
+      "description": "Write the tableau text form.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "w",
+          "description": "Initial text of the writer; empty text starts a new result.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRITE_PAULI",
+      "name": "WRITE_PAULI",
+      "description": "Write the Pauli text form.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "w",
+          "description": "Initial text of the writer; empty text starts a new result.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WRITE_PAULI_SPARSE",
+      "name": "WRITE_PAULI_SPARSE",
+      "description": "Write the Pauli text form.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "w",
+          "description": "Initial text of the writer; empty text starts a new result.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "APPLY_CX",
+      "name": "APPLY_CX",
+      "description": "Apply CX after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "control",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "target",
+          "description": "Qubit index, integer 0 to n-1, different from control.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_CZ",
+      "name": "APPLY_CZ",
+      "description": "Apply CZ after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Qubit index, integer 0 to n-1, different from a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_SWAP",
+      "name": "APPLY_SWAP",
+      "description": "Apply SWAP after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Qubit index, integer 0 to n-1, different from a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_CY",
+      "name": "APPLY_CY",
+      "description": "Apply CY after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "control",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "target",
+          "description": "Qubit index, integer 0 to n-1, different from control.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_ISWAP",
+      "name": "APPLY_ISWAP",
+      "description": "Apply ISWAP after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Qubit index, integer 0 to n-1, different from a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_ISWAP_DAG",
+      "name": "APPLY_ISWAP_DAG",
+      "description": "Apply ISWAP_DAG after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Qubit index, integer 0 to n-1, different from a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_SQRT_XX",
+      "name": "APPLY_SQRT_XX",
+      "description": "Apply SQRT_XX after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Qubit index, integer 0 to n-1, different from a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_SQRT_XX_DAG",
+      "name": "APPLY_SQRT_XX_DAG",
+      "description": "Apply SQRT_XX_DAG after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Qubit index, integer 0 to n-1, different from a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_SQRT_YY",
+      "name": "APPLY_SQRT_YY",
+      "description": "Apply SQRT_YY after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Qubit index, integer 0 to n-1, different from a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_SQRT_YY_DAG",
+      "name": "APPLY_SQRT_YY_DAG",
+      "description": "Apply SQRT_YY_DAG after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Qubit index, integer 0 to n-1, different from a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_SQRT_ZZ",
+      "name": "APPLY_SQRT_ZZ",
+      "description": "Apply SQRT_ZZ after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Qubit index, integer 0 to n-1, different from a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_SQRT_ZZ_DAG",
+      "name": "APPLY_SQRT_ZZ_DAG",
+      "description": "Apply SQRT_ZZ_DAG after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Qubit index, integer 0 to n-1, different from a.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARSE_PAULI_REVERSED",
+      "name": "PARSE_PAULI_REVERSED",
+      "description": "Parse signed letters with qubit zero last.",
+      "parameters": [
+        {
+          "name": "s",
+          "description": "Signed IXYZ letters for 1 to 16384 qubits, qubit zero last.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "X-storage range, at least ceil(n/64) unsigned 64-bit words.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Z-storage range, at least ceil(n/64) unsigned 64-bit words.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WRITE_PAULI_REVERSED",
+      "name": "WRITE_PAULI_REVERSED",
+      "description": "Write signed letters with qubit zero last.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pauli range: n (1 to 16384 qubits), phase (0 to 3), x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "w",
+          "description": "Initial writer text, empty to start a new result.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "APPLY_GATE",
+      "name": "APPLY_GATE",
+      "description": "Apply one gate after the tableau operation.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gate",
+          "description": "Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates. Exactly one triple.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "APPLY_CIRCUIT",
+      "name": "APPLY_CIRCUIT",
+      "description": "Apply gates in time order.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gates",
+          "description": "Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INVERT_CIRCUIT",
+      "name": "INVERT_CIRCUIT",
+      "description": "Invert a circuit.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gates",
+          "description": "Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "out",
+          "description": "Output gate triples, exactly as many as gates.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CANCEL_INVERSE_PAIRS",
+      "name": "CANCEL_INVERSE_PAIRS",
+      "description": "Cancel inverse pairs across disjoint gates.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gates",
+          "description": "Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROPAGATE_PAULI",
+      "name": "PROPAGATE_PAULI",
+      "description": "Conjugate a Pauli by the circuit.",
+      "parameters": [
+        {
+          "name": "gates",
+          "description": "Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pauli range: n (1 to 16384 qubits), phase (0 to 3), x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROPAGATE_PAULI_BACK",
+      "name": "PROPAGATE_PAULI_BACK",
+      "description": "Conjugate a Pauli by the inverse circuit.",
+      "parameters": [
+        {
+          "name": "gates",
+          "description": "Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pauli range: n (1 to 16384 qubits), phase (0 to 3), x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SYNTHESIS_BOUND",
+      "name": "SYNTHESIS_BOUND",
+      "description": "Bound the required gate storage.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PAULI_TO_Z_BOUND",
+      "name": "PAULI_TO_Z_BOUND",
+      "description": "Bound the required gate storage.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SYNTHESIZE",
+      "name": "SYNTHESIZE",
+      "description": "Synthesize a tableau into a circuit.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Tableau range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "work",
+          "description": "Scratch tableau range with the same qubit count as t.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gates",
+          "description": "Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates. Storage for at least synthesis_bound(n) triples.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PAULI_TO_Z_CIRCUIT",
+      "name": "PAULI_TO_Z_CIRCUIT",
+      "description": "Map a nonidentity Hermitian Pauli to positive Z.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Pauli range: n (1 to 16384 qubits), phase (0 to 3), x words, z words; wide words as digit text. Phase must be 0 or 2, weight positive.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gates",
+          "description": "Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates. Storage for at least 3*weight(p) triples.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
