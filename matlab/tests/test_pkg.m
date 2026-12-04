@@ -8,9 +8,10 @@ function test_pkg()
     work = tempname();
     mkdir(work);
     cleanup = onCleanup(@() remove_package(work));
-    archive = build_pkg(work, mex_file);
+    destination = fullfile(work, 'package output');
+    archive = build_pkg(destination, mex_file);
     assert(exist(archive, 'file'), 2);
-    assert(numel(dir(work)), 3, 'Only the archive remains after staging.');
+    assert(numel(dir(destination)), 3, 'Only the archive remains after staging.');
     pkg('prefix', fullfile(work, 'installed'), fullfile(work, 'arch'));
     pkg('local_list', fullfile(work, 'local_packages'));
     pkg('global_list', fullfile(work, 'global_packages'));

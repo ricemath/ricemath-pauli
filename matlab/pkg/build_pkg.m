@@ -4,6 +4,9 @@ function archive = build_pkg(out_dir, mex_file)
     % Copyright (c) 2026 Kevin J. Rice
     location = make_absolute_filename(mfilename('fullpath'));
     root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
+    if ~ischar(out_dir) || isempty(out_dir) || size(out_dir, 1) ~= 1
+        error('ricemath:pauli:package', 'out_dir must be a nonempty directory path.');
+    end
     out_dir = resolved_path(out_dir);
     if strcmp(out_dir, root) || strncmp(out_dir, [root, filesep()], numel(root) + 1)
         error('ricemath:pauli:package', 'out_dir must be outside the repository.');
