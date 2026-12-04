@@ -51,6 +51,18 @@ function resultBits(name: string, result: Value): string {
   const pauli = /^(product|conjugate|conjugate_inverse|parse_pauli|parse_pauli_sparse)$/.test(name);
   return bits(result.flat(), pauli ? 2 : 1);
 }
+await test("Given absent fields or word patterns, when decoded, then none stays empty and bits stay exact", (): void => {
+  assert.equal(decode("-").length, 0);
+  assert.equal(decode("").length, 0);
+  const patterns = "0000000000000000,8000000000000000,7ff8000000000001,ffffffffffffffff";
+  const values = decode(patterns);
+  const view = new DataView(values.buffer);
+  const words = Array.from({ length: values.length }, (_, i): string =>
+    String(view.getBigUint64(i * 8, true)),
+  );
+  assert.equal(bits(words, 0), patterns);
+  assert.throws((): unknown => decode("xyz"), /AssertionError/);
+});
 await test("Given native results, when bound Excel functions replay, then bits and mapped errors agree", async (): Promise<void> => {
   const path = process.env.RICEMATH_PAULI_RESULTS;
   assert.ok(path, "RICEMATH_PAULI_RESULTS must name the native results file");
@@ -61,11 +73,15 @@ await test("Given native results, when bound Excel functions replay, then bits a
   assert.equal(Object.keys(functions).length, 29);
   let total = 0,
     replayed = 0;
+  let ended = false;
+  const covered = new Set<string>();
   const unbound = new Map<string, number>(),
     tables = new Map<string, number>();
   for (const [tag, type, index, id, args, expected, status] of fields(path)) {
+    assert.equal(ended, false, "data after END");
     if (tag?.startsWith("END ")) {
       assert.equal(total, Number(tag.slice(4)));
+      ended = true;
       continue;
     }
     assert.equal(tag, "R");
@@ -85,7 +101,10 @@ await test("Given native results, when bound Excel functions replay, then bits a
       assert.throws(invoke, new RegExp(Number(status) % 256 === 1 ? "#NUM!" : "#VALUE!"), id);
     else assert.equal(resultBits(name, invoke()), expected === "-" ? "" : expected, id);
     replayed++;
+    covered.add(name);
   }
+  assert.ok(ended, "missing END record");
+  assert.deepEqual([...covered].sort(), Object.keys(functions).sort());
   assert.equal(total, 30345);
   assert.equal(tables.size, 16);
   for (const [name, count] of tables) assert.equal(count, fixtureCount(name) - 1, name);
