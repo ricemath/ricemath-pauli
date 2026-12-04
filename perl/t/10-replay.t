@@ -1,0 +1,52 @@
+package main;
+use 5.020;
+use strict;
+use warnings;
+use Carp    qw(croak);
+use FindBin qw($Bin);
+use lib "$Bin/lib";
+require Test2::V0;
+Test2::V0->import();
+use Replay;
+
+# Given no results variable, when reading, then the failure names the variable.
+{
+    local $ENV{RICEMATH_PAULI_RESULTS} = undef;
+    like(
+        dies( sub { Replay::read_rows() } ),
+        qr/RICEMATH_PAULI_RESULTS/x,
+        'results environment is required'
+    );
+}
+
+# Given Rust records, when replayed, then status, result bits and detail field agree.
+my ( $rows, $end ) = Replay::read_rows();
+my ( %seen, %cases, %types );
+my $differences = 0;
+for my $row ( @{$rows} ) {
+    $seen{ $row->{name} }++;
+    $types{ $row->{type} }++;
+    my $key = join q{:}, @{$row}{qw(type id name)};
+    croak "duplicate replay row: $key" if $cases{$key}++;
+    my $message = Replay::compare_call($row);
+    note($message) if defined $message && ++$differences <= 10;
+}
+note( scalar @{$rows} . " replay lines; $differences differences; " . join q{, },
+    map {"$_=$types{$_}"} sort keys %types );
+is( $differences, 0, 'every R line has equal status, bits and detail field' );
+
+# Given the file, when counted, then END agrees and every function has a line.
+is( scalar @{$rows},     $end,                        'R count equals END' );
+is( [ sort keys %seen ], [ sort( Replay::names() ) ], 'every ABI function has a line' );
+is( [ sort grep { !$seen{$_} } @Math::RiceMath::Pauli::EXPORT_OK ],
+    [], 'every public sub has a replay line' );
+
+# Given a valid replay row, when one expected field changes, then comparison fails.
+my ($sample) = grep { $_->{name} eq 'words' && !$_->{status} } @{$rows};
+for my $changed (qw(status field expected)) {
+    my %mutant = %{$sample};
+    $mutant{$changed} = $changed eq 'status' ? $sample->{status} + 1 : 'changed';
+    ok( defined Replay::compare_call( \%mutant ), "detect changed $changed" );
+}
+done_testing();
+1;
