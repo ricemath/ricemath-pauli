@@ -20,3 +20,4 @@ The enlarged buffer passes GCC -Werror. The focused XLL run now uses the gate's 
 Focused XLL lint is still running; GCC cross compilation remains green after the one-line DOCS_LINE capacity fix.
 XLL GCC, clang-tidy and cppcheck passed, confirming the retained corecrt finding is resolved. Wine cannot create its server socket under read-only /run/user/1000; testing a writable runtime environment without changing project configuration.
 Wine still selects /run/user/1000/wine despite writable runtime/TMPDIR settings and unsetting XDG_RUNTIME_DIR; that path is outside the writable sandbox. I will rerun the full gate after the buffer fix and report the Wine execution limitation if it persists.
+Full post-fix gate rerun is in progress. The remaining known obstacle is Wine's read-only server socket directory; repository source and lint checks are resolved.
