@@ -124,9 +124,8 @@ Z generators: each row has x words followed by z words, flattened in row order. 
 
 Gates are a flat vector of `(kind, a, b)` triples in execution order; results are double columns.
 Use `[kind; a; b]`, concatenate vertically, and use `[]` for an empty circuit. Gate kinds are
-H 0, S 1, S adjoint 2, X 3, Y 4, Z 5, CX 6, CZ 7, SWAP 8, square-root X 9, its adjoint 10,
-square-root Y 11, its adjoint 12, CY 13, iSWAP 14, its adjoint 15, square-root XX 16,
-its adjoint 17, square-root YY 18, its adjoint 19, square-root ZZ 20, its adjoint 21.
+H 0, S 1, S adjoint 2, X 3, Y 4, Z 5, CX 6, CZ 7 and SWAP 8.
+For single-qubit gates, set the unused b index to zero.
 The callback `rng` returns one unsigned random word per call, preferably a `uint64` scalar;
 sampling requires independent uniform words. It must not be a floating-point random fraction.
 
@@ -148,7 +147,8 @@ callbacks, documentation and package installation. The replay compares exact bit
 fields with the native fixture results; excluded exports and WASM index-limit rows are explicit.
 `test_docs.m` compares source and output line by line and checks the complete `--list` API.
 `test_pkg.m` builds and installs into a temporary prefix and package list, removes repository paths,
-loads the installed package, calls it, and uses `onCleanup` to restore settings and remove files.
+loads the installed package and calls it in a separate Octave process. `onCleanup` uninstalls
+and removes temporary files; the parent process retains its package settings.
 
 ## Example
 
