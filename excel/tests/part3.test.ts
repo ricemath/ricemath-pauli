@@ -19,17 +19,20 @@ const synthesis = (s: { count: number; gates: readonly Gate[] }): number[][] => 
   [s.count, ...gRow(s.gates).flat()],
 ];
 await test("Given two inputs per function, when part 3 calls f64, then every bit agrees", (): void => {
-  for (const [text, a, b] of [
-    ["-XY", 0, 1],
-    ["+ZX", 1, 0],
-  ] as const) {
-    const n = 2,
+  for (const text of ["-XY", "+ZXI"]) {
+    const n = text.length - 1,
+      a = 0,
+      b = n - 1,
       buffer = [[0]],
       p = m.f64.parsePauliReversed(text, 1),
       pr = pRow(p);
     assert.deepEqual(f.parse_pauli_reversed(text, buffer, buffer), pr);
     assert.equal(f.write_pauli_reversed(pr, "prefix:"), "prefix:" + m.f64.writePauliReversed(p));
-    const t = m.f64.parseTableau("+XI,+IX,+ZI,+IZ", 8, 1),
+    const t = m.f64.parseTableau(
+        n === 2 ? "+XI,+IX,+ZI,+IZ" : "+XII,+IXI,+IIX,+ZII,+IZI,+IIZ",
+        4 * n,
+        1,
+      ),
       tr = tRow(t);
     for (const [excel, wrapper] of [
       [f.apply_cx, m.f64.applyCx],

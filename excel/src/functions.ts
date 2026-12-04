@@ -616,25 +616,19 @@ export function pauli_to_z_circuit(p: Range, gates: Range): number[][] {
 }
 /** Reserved ABI member; reports an Excel error until supported.
  * @customfunction IDENTITY
- * @param n Qubit count, integer 1 to 16384.
- * @returns One row in record field order, wide words as digit text. */
+ */
 export function identity(n: number): Range {
   return call(() => row(engine().f64.identity(integer(n, "n", 16384))));
 }
 /** Reserved ABI member; reports an Excel error until supported.
  * @customfunction LETTER
- * @param p Pauli range: n qubits, phase modulo 4, x words, z words.
- * @param q Qubit index, integer 0 to n-1.
- * @returns Letter number, 0 I, 1 X, 2 Y, 3 Z. */
+ */
 export function letter(p: Range, q: number): number {
   return call(() => engine().f64.letter(pauli(p, "p"), integer(q, "q")));
 }
 /** Reserved ABI member; reports an Excel error until supported.
  * @customfunction SET_LETTER
- * @param p Pauli range: n qubits, phase modulo 4, x words, z words.
- * @param q Qubit index, integer 0 to n-1.
- * @param letter Letter number: 0 I, 1 X, 2 Y, 3 Z.
- * @returns One row in record field order, wide words as digit text. */
+ */
 export function set_letter(p: Range, q: number, letter: number): Range {
   return call(() =>
     row(engine().f64.setLetter(pauli(p, "p"), integer(q, "q"), integer(letter, "letter", 3))),
@@ -642,16 +636,13 @@ export function set_letter(p: Range, q: number, letter: number): Range {
 }
 /** Reserved ABI member; reports an Excel error until supported.
  * @customfunction TABLEAU_IDENTITY
- * @param n Qubit count, integer 1 to 16384.
- * @returns One row in record field order, wide words as digit text. */
+ */
 export function tableau_identity(n: number): Range {
   return call(() => tableauRow(engine().f64.tableauIdentity(integer(n, "n", 16384))));
 }
 /** Reserved ABI member; reports an Excel error until supported.
  * @customfunction TABLEAU_ROW
- * @param t Tableau range: n qubits, bit words, sign words.
- * @param index Generator row index, integer 0 to 2*n-1.
- * @returns One row in record field order, wide words as digit text. */
+ */
 export function tableau_row(t: Range, index: number): Range {
   return call(() => row(engine().f64.tableauRow(tableau(t, "t"), integer(index, "row"))));
 }
