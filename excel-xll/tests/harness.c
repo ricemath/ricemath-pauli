@@ -31,29 +31,15 @@ static const char *const ids[] = {
 #include "udf_list.h"
 #undef UDF
 };
-#define type_size "QB$"
-#define type_unary "QQ$"
-#define type_ternary "QQQQ$"
-#define type_pair "QQQ$"
-#define type_single "QQB$"
-#define type_two "QQBB$"
-#define type_symplectic "QBQ$"
-#define type_parse "QQB$"
-#define type_sparse "QQBB$"
-#define type_parse_table "QQBB$"
-#define type_write "QQB$"
-#define type_inverse "QQQ$"
-#define type_conjugate_inverse "QQQQQ$"
-#define type_circuit "QQQ$"
-#define type_invert "QBQQ$"
-#define type_cancel "QBQ$"
-#define type_synth "QQQB$"
-#define type_to_z "QQB$"
 static const char *const types[] = {
-#define UDF(name, id, shape, help) type_##shape,
+#define UDF(name, id, shape, help) #shape,
 #include "udf_list.h"
 #undef UDF
 };
+static const char *expected_type(const char *shape) {
+    static const char *const pairs[][2] = {{"size","QB$"},{"unary","QQ$"},{"ternary","QQQQ$"},{"pair","QQQ$"},{"single","QQB$"},{"two","QQBB$"},{"symplectic","QBQ$"},{"parse","QQQQ$"},{"sparse","QQBQQ$"},{"parse_table","QQQQ$"},{"write","QQB$"},{"inverse","QQQ$"},{"conjugate_inverse","QQQQQ$"},{"circuit","QQQ$"},{"invert","QBQQ$"},{"cancel","QBQ$"},{"synth","QQQQ$"},{"to_z","QQQ$"}};
+    for (size_t i = 0; i < sizeof(pairs)/sizeof(pairs[0]); ++i) { if (strcmp(shape,pairs[i][0]) == 0) { return pairs[i][1]; } } return "";
+}
 static void check(int ok) { if (!ok) { ++failures; } }
 static int same(const XLOPER12 *v, const char *s) {
     const size_t n = strlen(s);
@@ -70,7 +56,7 @@ int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
         unsigned i = 0;
         while (i < udf_count && !same(args[1], names[i])) { ++i; }
         check(i < udf_count);
-        if (i < udf_count) { ++seen[i]; check(same(args[2], types[i]) && same(args[3], ids[i])); }
+        if (i < udf_count) { ++seen[i]; check(same(args[2], expected_type(types[i])) && same(args[3], ids[i])); }
         check(same(args[6], "ricemath pauli"));
         *out = (XLOPER12){.val.num = 1, .xltype = xltypeNum};
     } else { return 1; }
