@@ -90,8 +90,7 @@ static void edges(unary_fn weight, unary_fn support, product_fn product) {
     v[1].val.num = 4;
     r = weight(&identity); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
 }
-#define REPLAY_SOURCE "replay.c"
-#include REPLAY_SOURCE
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate compiles one harness translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
