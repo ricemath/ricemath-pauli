@@ -10,7 +10,7 @@ static XLOPER12 *error(int32_t code) {
     result = (XLOPER12){.val.err = rm_pauli_error_kind(code) == RM_PAULI_INVALID_INPUT ? xlerrNum : xlerrValue, .xltype = xltypeErr};
     return &result;
 }
-static int integer(double v, double max) { return isfinite(v) && v >= 0 && v <= max && floor(v) == v; }
+static int integer(double v, double max) { return v >= 0 && v <= max && floor(v) == v; }
 static int word(const XLOPER12 *v, uint64_t *out) {
     if (v->xltype == xltypeNum && integer(v->val.num, 9007199254740991.0)) { *out = (uint64_t)v->val.num; return 1; }
     if (v->xltype != xltypeStr || v->val.str == NULL) { return 0; }
@@ -101,7 +101,8 @@ __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
 int WINAPI xlAutoOpen(void) {
-    excel = (excel_callback)(void *)GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    FARPROC callback = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
+    memcpy(&excel, &callback, sizeof(excel));
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0}, registered = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
