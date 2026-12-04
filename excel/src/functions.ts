@@ -109,6 +109,12 @@ export function product(a: Range, b: Range, out: Range): Range {
   });
 }
 
+function buffers(x: Range, z: Range): number {
+  return Math.min(capacity(x, "x"), capacity(z, "z"));
+}
+function qubit(q: number): number {
+  return integer(q, "q", 16777216);
+}
 function wordRange(values: Range, name: string): bigint[] {
   return values.flat().map((v): bigint => word(v, name));
 }
@@ -138,170 +144,130 @@ function same(n: number, out: Pauli | Tableau): void {
 function capacity(values: Range, name: string): number {
   return wordRange(values, name).length;
 }
-
 /** Compute commutation parity, ignoring phase.
  * @customfunction SYMPLECTIC_INNER_PRODUCT
  * @param a Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.
  * @param b Pauli range with the same qubit count as a.
- * @returns Binary parity, 0 or 1.
- */
+ * @returns Binary parity, 0 or 1. */
 export function symplectic_inner_product(a: Range, b: Range): number {
   return call(() => engine().f64.symplecticInnerProduct(pauli(a, "a"), pauli(b, "b")));
 }
-
 /** Test commutation of equal-length Pauli strings.
  * @customfunction COMMUTES
  * @param a Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.
  * @param b Pauli range with the same qubit count as a.
- * @returns TRUE when the strings commute.
- */
+ * @returns TRUE when the strings commute. */
 export function commutes(a: Range, b: Range): boolean {
   return call(() => engine().f64.commutes(pauli(a, "a"), pauli(b, "b")));
 }
-
 /** Count tableau bit-storage words.
  * @customfunction TABLEAU_BITS_LEN
  * @param n Qubit count, integer 1 to 16384.
- * @returns Storage length in 64-bit words.
- */
+ * @returns Storage length in 64-bit words. */
 export function tableau_bits_len(n: number): number {
   return call(() => engine().f64.tableauBitsLen(integer(n, "n", 16384)));
 }
-
 /** Count tableau sign-storage words.
  * @customfunction TABLEAU_SIGNS_LEN
  * @param n Qubit count, integer 1 to 16384.
- * @returns Storage length in 64-bit words.
- */
+ * @returns Storage length in 64-bit words. */
 export function tableau_signs_len(n: number): number {
   return call(() => engine().f64.tableauSignsLen(integer(n, "n", 16384)));
 }
-
 /** Test whether raw tableau rows preserve the symplectic form.
  * @customfunction IS_SYMPLECTIC
  * @param n Qubit count, integer 1 to 16384.
  * @param bits Exactly 4*n*ceil(n/64) unsigned 64-bit words, row by row.
- * @returns TRUE for symplectic rows, FALSE otherwise.
- */
+ * @returns TRUE for symplectic rows, FALSE otherwise. */
 export function is_symplectic(n: number, bits: Range): boolean {
   return call(() => engine().f64.isSymplectic(integer(n, "n", 16384), wordRange(bits, "bits")));
 }
-
 /** Apply H after the tableau operation.
  * @customfunction APPLY_H
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param q Zero-based qubit index, integer 0 to n-1.
- * @returns One row: n in qubits, bit words, sign words; wide words as digit text.
- */
+ * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_h(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applyH(tableau(t, "t"), integer(q, "q", 16777216))));
+  return call(() => tableauRow(engine().f64.applyH(tableau(t, "t"), qubit(q))));
 }
-
 /** Apply S after the tableau operation.
  * @customfunction APPLY_S
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param q Zero-based qubit index, integer 0 to n-1.
- * @returns One row: n in qubits, bit words, sign words; wide words as digit text.
- */
+ * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_s(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applyS(tableau(t, "t"), integer(q, "q", 16777216))));
+  return call(() => tableauRow(engine().f64.applyS(tableau(t, "t"), qubit(q))));
 }
-
 /** Apply S_DAG after the tableau operation.
  * @customfunction APPLY_S_DAG
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param q Zero-based qubit index, integer 0 to n-1.
- * @returns One row: n in qubits, bit words, sign words; wide words as digit text.
- */
+ * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_s_dag(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applySDag(tableau(t, "t"), integer(q, "q", 16777216))));
+  return call(() => tableauRow(engine().f64.applySDag(tableau(t, "t"), qubit(q))));
 }
-
 /** Apply X after the tableau operation.
  * @customfunction APPLY_X
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param q Zero-based qubit index, integer 0 to n-1.
- * @returns One row: n in qubits, bit words, sign words; wide words as digit text.
- */
+ * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_x(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applyX(tableau(t, "t"), integer(q, "q", 16777216))));
+  return call(() => tableauRow(engine().f64.applyX(tableau(t, "t"), qubit(q))));
 }
-
 /** Apply Y after the tableau operation.
  * @customfunction APPLY_Y
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param q Zero-based qubit index, integer 0 to n-1.
- * @returns One row: n in qubits, bit words, sign words; wide words as digit text.
- */
+ * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_y(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applyY(tableau(t, "t"), integer(q, "q", 16777216))));
+  return call(() => tableauRow(engine().f64.applyY(tableau(t, "t"), qubit(q))));
 }
-
 /** Apply Z after the tableau operation.
  * @customfunction APPLY_Z
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param q Zero-based qubit index, integer 0 to n-1.
- * @returns One row: n in qubits, bit words, sign words; wide words as digit text.
- */
+ * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_z(t: Range, q: number): Range {
-  return call(() => tableauRow(engine().f64.applyZ(tableau(t, "t"), integer(q, "q", 16777216))));
+  return call(() => tableauRow(engine().f64.applyZ(tableau(t, "t"), qubit(q))));
 }
-
 /** Apply SQRT_X after the tableau operation.
  * @customfunction APPLY_SQRT_X
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param q Zero-based qubit index, integer 0 to n-1.
- * @returns One row: n in qubits, bit words, sign words; wide words as digit text.
- */
+ * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_x(t: Range, q: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applySqrtX(tableau(t, "t"), integer(q, "q", 16777216))),
-  );
+  return call(() => tableauRow(engine().f64.applySqrtX(tableau(t, "t"), qubit(q))));
 }
-
 /** Apply SQRT_X_DAG after the tableau operation.
  * @customfunction APPLY_SQRT_X_DAG
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param q Zero-based qubit index, integer 0 to n-1.
- * @returns One row: n in qubits, bit words, sign words; wide words as digit text.
- */
+ * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_x_dag(t: Range, q: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applySqrtXDag(tableau(t, "t"), integer(q, "q", 16777216))),
-  );
+  return call(() => tableauRow(engine().f64.applySqrtXDag(tableau(t, "t"), qubit(q))));
 }
-
 /** Apply SQRT_Y after the tableau operation.
  * @customfunction APPLY_SQRT_Y
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param q Zero-based qubit index, integer 0 to n-1.
- * @returns One row: n in qubits, bit words, sign words; wide words as digit text.
- */
+ * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_y(t: Range, q: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applySqrtY(tableau(t, "t"), integer(q, "q", 16777216))),
-  );
+  return call(() => tableauRow(engine().f64.applySqrtY(tableau(t, "t"), qubit(q))));
 }
-
 /** Apply SQRT_Y_DAG after the tableau operation.
  * @customfunction APPLY_SQRT_Y_DAG
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param q Zero-based qubit index, integer 0 to n-1.
- * @returns One row: n in qubits, bit words, sign words; wide words as digit text.
- */
+ * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function apply_sqrt_y_dag(t: Range, q: number): Range {
-  return call(() =>
-    tableauRow(engine().f64.applySqrtYDag(tableau(t, "t"), integer(q, "q", 16777216))),
-  );
+  return call(() => tableauRow(engine().f64.applySqrtYDag(tableau(t, "t"), qubit(q))));
 }
-
 /** Conjugate P by C P C dagger.
  * @customfunction CONJUGATE
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param p Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.
  * @param out Pauli range with the same qubit count as t; replaced in the result.
- * @returns One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text.
- */
+ * @returns One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text. */
 export function conjugate(t: Range, p: Range, out: Range): Range {
   return call(() => {
     const t0 = tableau(t, "t"),
@@ -310,15 +276,13 @@ export function conjugate(t: Range, p: Range, out: Range): Range {
     return row(engine().f64.conjugate(t0, p0));
   });
 }
-
 /** Conjugate P by C dagger P C.
  * @customfunction CONJUGATE_INVERSE
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param p Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.
  * @param out Pauli range with the same qubit count as t; replaced in the result.
  * @param work Scratch range of at least 2*ceil(n/64) unsigned 64-bit words.
- * @returns One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text.
- */
+ * @returns One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text. */
 export function conjugate_inverse(t: Range, p: Range, out: Range, work: Range): Range {
   return call(() => {
     const t0 = tableau(t, "t"),
@@ -335,14 +299,12 @@ export function conjugate_inverse(t: Range, p: Range, out: Range, work: Range): 
     return row(engine().f64.conjugateInverse(t0, p0));
   });
 }
-
 /** Compose tableaux in time order: first, then second.
  * @customfunction COMPOSE
  * @param first Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param second Tableau range with the same qubit count as first.
  * @param out Tableau range with the same qubit count as first; replaced in the result.
- * @returns One row: n in qubits, bit words, sign words; wide words as digit text.
- */
+ * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function compose(first: Range, second: Range, out: Range): Range {
   return call(() => {
     const t = tableau(first, "first");
@@ -350,13 +312,11 @@ export function compose(first: Range, second: Range, out: Range): Range {
     return tableauRow(engine().f64.compose(t, tableau(second, "second")));
   });
 }
-
 /** Invert a Clifford tableau.
  * @customfunction INVERSE
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param out Tableau range with the same qubit count as t; replaced in the result.
- * @returns One row: n in qubits, bit words, sign words; wide words as digit text.
- */
+ * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function inverse(t: Range, out: Range): Range {
   return call(() => {
     const t0 = tableau(t, "t");
@@ -364,77 +324,57 @@ export function inverse(t: Range, out: Range): Range {
     return tableauRow(engine().f64.inverse(t0));
   });
 }
-
 /** Parse signed Hermitian rows separated by commas.
  * @customfunction PARSE_TABLEAU
  * @param s Text with 2*n rows of n letters I, X, Y, Z; n in 1 to 16384 qubits.
  * @param bits Bit-storage range of at least 4*n*ceil(n/64) unsigned 64-bit words.
  * @param signs Sign-storage range of at least ceil(2*n/64) unsigned 64-bit words.
- * @returns One row: n in qubits, bit words, sign words; wide words as digit text.
- */
+ * @returns One row: n in qubits, bit words, sign words; wide words as digit text. */
 export function parse_tableau(s: string, bits: Range, signs: Range): Range {
   return call(() =>
     tableauRow(engine().f64.parseTableau(s, capacity(bits, "bits"), capacity(signs, "signs"))),
   );
 }
-
 /** Parse a Pauli string.
  * @customfunction PARSE_PAULI
  * @param s Signed letters I, X, Y, Z, qubit 0 first; 1 to 16384 qubits.
  * @param x X-storage range of at least ceil(n/64) unsigned 64-bit words.
  * @param z Z-storage range of at least ceil(n/64) unsigned 64-bit words.
- * @returns One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text.
- */
+ * @returns One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text. */
 export function parse_pauli(s: string, x: Range, z: Range): Range {
-  return call(() => row(engine().f64.parsePauli(s, Math.min(capacity(x, "x"), capacity(z, "z")))));
+  return call(() => row(engine().f64.parsePauli(s, buffers(x, z))));
 }
-
 /** Parse a sparse Pauli string.
  * @customfunction PARSE_PAULI_SPARSE
  * @param s Signed sparse indexed letters, for example +X0 Z2.
  * @param n Qubit count, integer 1 to 16384.
  * @param x X-storage range of at least ceil(n/64) unsigned 64-bit words.
  * @param z Z-storage range of at least ceil(n/64) unsigned 64-bit words.
- * @returns One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text.
- */
+ * @returns One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text. */
 export function parse_pauli_sparse(s: string, n: number, x: Range, z: Range): Range {
-  return call(() =>
-    row(
-      engine().f64.parsePauliSparse(
-        s,
-        integer(n, "n", 16384),
-        Math.min(capacity(x, "x"), capacity(z, "z")),
-      ),
-    ),
-  );
+  return call(() => row(engine().f64.parsePauliSparse(s, integer(n, "n", 16384), buffers(x, z))));
 }
-
 /** Write the tableau text form.
  * @customfunction WRITE_TABLEAU
  * @param t Tableau range: n in 1 to 16384 qubits, bits (4*n*ceil(n/64) words), signs (ceil(2*n/64) words); wide words as digit text.
  * @param w Initial text of the writer; empty text starts a new result.
- * @returns Text appended to w, in characters.
- */
+ * @returns Text appended to w, in characters. */
 export function write_tableau(t: Range, w: string): string {
   return call(() => w + engine().f64.writeTableau(tableau(t, "t")));
 }
-
 /** Write the Pauli text form.
  * @customfunction WRITE_PAULI
  * @param p Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.
  * @param w Initial text of the writer; empty text starts a new result.
- * @returns Text appended to w, in characters.
- */
+ * @returns Text appended to w, in characters. */
 export function write_pauli(p: Range, w: string): string {
   return call(() => w + engine().f64.writePauli(pauli(p, "p")));
 }
-
 /** Write the Pauli text form.
  * @customfunction WRITE_PAULI_SPARSE
  * @param p Pauli range: n in 1 to 16384 qubits, phase 0 to 3, x words, z words; wide words as digit text.
  * @param w Initial text of the writer; empty text starts a new result.
- * @returns Text appended to w, in characters.
- */
+ * @returns Text appended to w, in characters. */
 export function write_pauli_sparse(p: Range, w: string): string {
   return call(() => w + engine().f64.writePauliSparse(pauli(p, "p")));
 }
