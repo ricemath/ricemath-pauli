@@ -138,6 +138,7 @@ The package `python/ricemath_pauli/` calls the C library through `ctypes` and us
 The Perl binding `perl/` calls the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
 - The MATLAB/Octave functions `ricemath.pauli` call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
 - [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
 
 ## Citations and licence
 
