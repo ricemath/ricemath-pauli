@@ -1,6 +1,152 @@
-/* Given the native result stream, every registered export must replay exactly. */
+/* Given native f64 rows, replay registered UDFs through their exported pointers. */
+static const char *const functions[] = {"words","tableau_bits_len","tableau_signs_len","synthesis_bound","identity","letter","set_letter","weight","support","product","symplectic_inner_product","commutes","apply_h","apply_s","apply_s_dag","apply_x","apply_y","apply_z","apply_cx","apply_cz","apply_swap","tableau_identity","is_symplectic","tableau_row","apply_gate","apply_circuit","conjugate","compose","inverse","random_clifford","synthesize","parse_pauli","write_pauli","parse_tableau","write_tableau","apply_sqrt_x","apply_sqrt_x_dag","apply_sqrt_y","apply_sqrt_y_dag","conjugate_inverse","random_pauli","random_pauli_nonidentity","apply_cy","apply_iswap","apply_iswap_dag","apply_sqrt_xx","invert_circuit","cancel_inverse_pairs","propagate_pauli","propagate_pauli_back","pauli_to_z_bound","pauli_to_z_circuit","parse_pauli_sparse","write_pauli_sparse","parse_pauli_reversed","write_pauli_reversed","apply_sqrt_xx_dag","apply_sqrt_yy","apply_sqrt_yy_dag","apply_sqrt_zz","apply_sqrt_zz_dag"};
+static double inputs[100000], expected_bits[100000];
+static XLOPER12 replay_cells[100000], ranges[8];
+static XCHAR replay_digits[100000][21], replay_text[65536];
+static size_t cursor, used, range_count, input_count;
+static double next_number(void) { if (cursor >= input_count) { ++failures; return 0; } return inputs[cursor++]; }
+static XLOPER12 *slice(size_t count, size_t numeric) {
+    XLOPER12 *v = &ranges[range_count++]; size_t start = used;
+    if (count > input_count - cursor || count > 100000 - used) { ++failures; count = 0; }
+    for (size_t i = 0; i < count; ++i) {
+        XLOPER12 *cell = &replay_cells[used]; double value = next_number();
+        *cell = (XLOPER12){.val.num = value, .xltype = xltypeNum};
+        if (i >= numeric) {
+            uint64_t bits = 0; memcpy(&bits, &value, sizeof(bits)); char decimal[24];
+            (void)snprintf(decimal, sizeof(decimal), "%llu", (unsigned long long)bits); size_t n = strlen(decimal);
+            replay_digits[used][0] = (XCHAR)n; for (size_t j = 0; j < n; ++j) { replay_digits[used][j + 1] = (unsigned char)decimal[j]; }
+            *cell = (XLOPER12){.val.str = replay_digits[used], .xltype = xltypeStr};
+        } ++used;
+    }
+    *v = (XLOPER12){.val.array = {replay_cells + start, 1, (int32_t)count}, .xltype = xltypeMulti}; return v;
+}
+static XLOPER12 *replay_pauli(void) {
+    size_t n = cursor < input_count ? (size_t)inputs[cursor] : 0; return slice(2 + 2 * ((n + 63) / 64), 2);
+}
+static XLOPER12 *replay_table(void) {
+    size_t n = cursor < input_count ? (size_t)inputs[cursor] : 0; return slice(1 + 4 * n * ((n + 63) / 64) + (2 * n + 63) / 64, 1);
+}
+static XLOPER12 *replay_gates(int counted) {
+    size_t count = counted != 0 ? (size_t)next_number() : 1; return slice(3 * count, 3 * count);
+}
+static XLOPER12 *replay_string(void) {
+    size_t len = (size_t)next_number(); if (len > 65535 || len > input_count - cursor) { ++failures; len = 0; }
+    replay_text[0] = (XCHAR)len; for (size_t i = 0; i < len; ++i) { replay_text[i + 1] = (XCHAR)next_number(); }
+    XLOPER12 *v = &ranges[range_count++]; *v = (XLOPER12){.val.str = replay_text, .xltype = xltypeStr}; return v;
+}
+static XLOPER12 *blank_words(size_t count) {
+    size_t start = used; if (count > 100000 - used) { ++failures; count = 0; }
+    for (size_t i = 0; i < count; ++i) { replay_cells[used++] = (XLOPER12){.xltype = xltypeNum}; }
+    XLOPER12 *v = &ranges[range_count++]; *v = (XLOPER12){.val.array = {replay_cells + start, 1, (int32_t)count}, .xltype = xltypeMulti}; return v;
+}
+static XLOPER12 *invoke(HMODULE dll, const char *name) {
+    cursor = 0; used = 0; range_count = 0;
+    if (strcmp(name, "words") == 0) { typedef XLOPER12 *(WINAPI *fn)(double); fn call; FARPROC raw = GetProcAddress(dll,"xll_words"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } double n = next_number(); return call(n); }
+    if (strcmp(name, "weight") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_weight"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *p = replay_pauli(); return call(p); }
+    if (strcmp(name, "support") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_support"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *p = replay_pauli(); return call(p); }
+    if (strcmp(name, "product") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_product"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *a = replay_pauli(); XLOPER12 *b = replay_pauli(); return call(a,b,b); }
+    if (strcmp(name, "tableau_bits_len") == 0) { typedef XLOPER12 *(WINAPI *fn)(double); fn call; FARPROC raw = GetProcAddress(dll,"xll_tableau_bits_len"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } double n = next_number(); return call(n); }
+    if (strcmp(name, "tableau_signs_len") == 0) { typedef XLOPER12 *(WINAPI *fn)(double); fn call; FARPROC raw = GetProcAddress(dll,"xll_tableau_signs_len"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } double n = next_number(); return call(n); }
+    if (strcmp(name, "synthesis_bound") == 0) { typedef XLOPER12 *(WINAPI *fn)(double); fn call; FARPROC raw = GetProcAddress(dll,"xll_synthesis_bound"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } double n = next_number(); return call(n); }
+    if (strcmp(name, "pauli_to_z_bound") == 0) { typedef XLOPER12 *(WINAPI *fn)(double); fn call; FARPROC raw = GetProcAddress(dll,"xll_pauli_to_z_bound"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } double n = next_number(); return call(n); }
+    if (strcmp(name, "symplectic_inner_product") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_symplectic_inner_product"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *a = replay_pauli(); XLOPER12 *b = replay_pauli(); return call(a,b); }
+    if (strcmp(name, "commutes") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_commutes"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *a = replay_pauli(); XLOPER12 *b = replay_pauli(); return call(a,b); }
+    if (strcmp(name, "is_symplectic") == 0) { typedef XLOPER12 *(WINAPI *fn)(double, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_is_symplectic"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } double n = next_number(); XLOPER12 *b = slice(input_count - cursor, 0); return call(n,b); }
+    if (strcmp(name, "conjugate") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_conjugate"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *a = replay_table(); XLOPER12 *b = replay_pauli(); return call(a,b,b); }
+    if (strcmp(name, "compose") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_compose"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *a = replay_table(); XLOPER12 *b = replay_table(); return call(a,b,a); }
+    if (strcmp(name, "inverse") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_inverse"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); return call(t,t); }
+    if (strcmp(name, "conjugate_inverse") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, XLOPER12 *, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_conjugate_inverse"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); XLOPER12 *p = replay_pauli(); XLOPER12 *w = blank_words(2 * (((size_t)inputs[0] + 63) / 64)); return call(t,p,p,w); }
+    if (strcmp(name, "apply_h") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_h"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double q = next_number(); return call(t,q); }
+    if (strcmp(name, "apply_s") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_s"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double q = next_number(); return call(t,q); }
+    if (strcmp(name, "apply_s_dag") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_s_dag"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double q = next_number(); return call(t,q); }
+    if (strcmp(name, "apply_x") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_x"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double q = next_number(); return call(t,q); }
+    if (strcmp(name, "apply_y") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_y"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double q = next_number(); return call(t,q); }
+    if (strcmp(name, "apply_z") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_z"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double q = next_number(); return call(t,q); }
+    if (strcmp(name, "apply_sqrt_x") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_sqrt_x"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double q = next_number(); return call(t,q); }
+    if (strcmp(name, "apply_sqrt_x_dag") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_sqrt_x_dag"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double q = next_number(); return call(t,q); }
+    if (strcmp(name, "apply_sqrt_y") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_sqrt_y"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double q = next_number(); return call(t,q); }
+    if (strcmp(name, "apply_sqrt_y_dag") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_sqrt_y_dag"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double q = next_number(); return call(t,q); }
+    if (strcmp(name, "apply_cx") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_cx"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double a = next_number(); double b = next_number(); return call(t,a,b); }
+    if (strcmp(name, "apply_cz") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_cz"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double a = next_number(); double b = next_number(); return call(t,a,b); }
+    if (strcmp(name, "apply_swap") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_swap"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double a = next_number(); double b = next_number(); return call(t,a,b); }
+    if (strcmp(name, "apply_cy") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_cy"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double a = next_number(); double b = next_number(); return call(t,a,b); }
+    if (strcmp(name, "apply_iswap") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_iswap"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double a = next_number(); double b = next_number(); return call(t,a,b); }
+    if (strcmp(name, "apply_iswap_dag") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_iswap_dag"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double a = next_number(); double b = next_number(); return call(t,a,b); }
+    if (strcmp(name, "apply_sqrt_xx") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_sqrt_xx"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double a = next_number(); double b = next_number(); return call(t,a,b); }
+    if (strcmp(name, "apply_sqrt_xx_dag") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_sqrt_xx_dag"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double a = next_number(); double b = next_number(); return call(t,a,b); }
+    if (strcmp(name, "apply_sqrt_yy") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_sqrt_yy"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double a = next_number(); double b = next_number(); return call(t,a,b); }
+    if (strcmp(name, "apply_sqrt_yy_dag") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_sqrt_yy_dag"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double a = next_number(); double b = next_number(); return call(t,a,b); }
+    if (strcmp(name, "apply_sqrt_zz") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_sqrt_zz"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double a = next_number(); double b = next_number(); return call(t,a,b); }
+    if (strcmp(name, "apply_sqrt_zz_dag") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_sqrt_zz_dag"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); double a = next_number(); double b = next_number(); return call(t,a,b); }
+    if (strcmp(name, "parse_pauli") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_parse_pauli"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *v = replay_string(); double w = next_number(); return call(v,w); }
+    if (strcmp(name, "parse_pauli_reversed") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_parse_pauli_reversed"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *v = replay_string(); double w = next_number(); return call(v,w); }
+    if (strcmp(name, "parse_pauli_sparse") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_parse_pauli_sparse"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *v = replay_string(); double n = next_number(); double w = next_number(); return call(v,n,w); }
+    if (strcmp(name, "parse_tableau") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_parse_tableau"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *v = replay_string(); double b = next_number(); double z = next_number(); return call(v,b,z); }
+    if (strcmp(name, "write_pauli") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_write_pauli"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *v = replay_pauli(); return call(v,600000); }
+    if (strcmp(name, "write_pauli_sparse") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_write_pauli_sparse"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *v = replay_pauli(); return call(v,600000); }
+    if (strcmp(name, "write_pauli_reversed") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_write_pauli_reversed"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *v = replay_pauli(); return call(v,600000); }
+    if (strcmp(name, "write_tableau") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_write_tableau"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *v = replay_table(); return call(v,600000); }
+    if (strcmp(name, "apply_gate") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_gate"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *a = replay_table(); XLOPER12 *b = replay_gates(0); return call(a,b); }
+    if (strcmp(name, "apply_circuit") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_apply_circuit"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *a = replay_table(); XLOPER12 *b = replay_gates(1); return call(a,b); }
+    if (strcmp(name, "propagate_pauli") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_propagate_pauli"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *a = replay_gates(1); XLOPER12 *b = replay_pauli(); return call(a,b); }
+    if (strcmp(name, "propagate_pauli_back") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_propagate_pauli_back"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *a = replay_gates(1); XLOPER12 *b = replay_pauli(); return call(a,b); }
+    if (strcmp(name, "invert_circuit") == 0) { typedef XLOPER12 *(WINAPI *fn)(double, XLOPER12 *, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_invert_circuit"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } double n = next_number(); XLOPER12 *g = replay_gates(1); return call(n,g,g); }
+    if (strcmp(name, "cancel_inverse_pairs") == 0) { typedef XLOPER12 *(WINAPI *fn)(double, XLOPER12 *); fn call; FARPROC raw = GetProcAddress(dll,"xll_cancel_inverse_pairs"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } double n = next_number(); XLOPER12 *g = replay_gates(1); return call(n,g); }
+    if (strcmp(name, "synthesize") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_synthesize"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *t = replay_table(); size_t bound = 0; (void)rm_pauli_synthesis_bound((size_t)inputs[0], &bound, NULL); return call(t,t,(double)bound); }
+    if (strcmp(name, "pauli_to_z_circuit") == 0) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_pauli_to_z_circuit"); memcpy(&call,&raw,sizeof(call)); if (call == NULL) { return NULL; } XLOPER12 *p = replay_pauli(); size_t bound = 0; (void)rm_pauli_pauli_to_z_bound((size_t)inputs[0], &bound, NULL); return call(p,(double)bound); }
+    return NULL;
+}
+static size_t decode(char *field, double *values) {
+    size_t count = 0; if (*field == '-' && field[1] == '\0') { return 0; }
+    while (*field != '\0' && count < 100000) {
+        char *end = NULL; uint64_t word_bits = strtoull(field, &end, 16);
+        if (end - field != 16 || (*end != ',' && *end != '\0')) { ++failures; return 0; }
+        memcpy(&values[count++], &word_bits, sizeof(word_bits)); field = *end == ',' ? end + 1 : end;
+    } return count;
+}
+static int result_equal(const XLOPER12 *r, size_t count, size_t word_start) {
+    if (r == NULL) { return 0; }
+    if (r->xltype == xltypeStr) { if (r->val.str[0] != count) { return 0; } for (size_t i = 0; i < count; ++i) { if ((double)r->val.str[i + 1] != expected_bits[i]) { return 0; } } return 1; }
+    if (count == 0) { return r->xltype == xltypeErr && r->val.err == xlerrNum; }
+    const XLOPER12 *v = r;
+    if (r->xltype == xltypeMulti) { if ((size_t)r->val.array.rows * (size_t)r->val.array.columns != count) { return 0; } v = r->val.array.lparray; }
+    else if (count != 1) { return 0; }
+    for (size_t i = 0; i < count; ++i) {
+        uint64_t want = 0, got = 0; memcpy(&want, &expected_bits[i], sizeof(want));
+        if (i < word_start) { if (v[i].xltype != xltypeNum) { return 0; } memcpy(&got, &v[i].val.num, sizeof(got)); }
+        else if (v[i].xltype == xltypeNum) { got = (uint64_t)v[i].val.num; }
+        else if (v[i].xltype == xltypeStr) { char decimal[24]; size_t n = v[i].val.str[0]; if (n > 20) { return 0; } for (size_t j = 0; j < n; ++j) { decimal[j] = (char)v[i].val.str[j + 1]; } decimal[n] = '\0'; got = strtoull(decimal, NULL, 10); }
+        else { return 0; } if (want != got) { return 0; }
+    } return 1;
+}
+static size_t word_offset(unsigned f) {
+    if (f == 9 || f == 26 || f == 31 || f == 39 || f == 48 || f == 49 || f == 52 || f == 54) { return 2; }
+    if ((f >= 12 && f <= 20) || f == 24 || f == 25 || f == 27 || f == 28 || f == 33 || (f >= 35 && f <= 38) || (f >= 42 && f <= 45) || f >= 56) { return 1; } return SIZE_MAX;
+}
 static int replay(HMODULE dll, const char *path) {
-    (void)dll; (void)path;
-    (void)fprintf(stderr, "Replay and 49 additional UDFs are not implemented yet.\n");
-    return 1;
+    FILE *file = fopen(path, "rb"); if (file == NULL) { (void)fprintf(stderr,"Missing results file: %s\n",path); return 1; }
+    static char line[4000000]; unsigned rows = 0, replayed = 0, skipped = 0, differences = 0, end_count = 0, successes[udf_count] = {0}; int ended = 0;
+    while (fgets(line, sizeof(line), file) != NULL) {
+        if (ended != 0) { ++differences; break; }
+        if (strncmp(line,"END ",4) == 0) { end_count = (unsigned)strtoul(line + 4,NULL,10); ended = 1; continue; }
+        char *fields[8]; fields[0] = line; unsigned columns = 1;
+        for (char *v = line; *v != '\0'; ++v) { if (*v == '\t' && columns < 8) { *v = '\0'; fields[columns++] = v + 1; } }
+        if (columns != 8 || strcmp(fields[0],"R") != 0) { ++differences; continue; }
+        ++rows; unsigned f = (unsigned)strtoul(fields[2],NULL,10); if (f >= sizeof(functions)/sizeof(functions[0])) { ++differences; continue; }
+        unsigned index = 0; while (index < udf_count && strcmp(names[index] + 4,functions[f]) != 0) { ++index; }
+        if (index == udf_count) { ++skipped; continue; }
+        input_count = decode(fields[4],inputs); size_t count = decode(fields[5],expected_bits); int status = (int)strtol(fields[6],NULL,10);
+        const XLOPER12 *r = invoke(dll,functions[f]); int ok;
+        if (status == 0) { ok = result_equal(r,count,word_offset(f)); if (ok != 0) { ++successes[index]; } }
+        else { int kind = status & 255; int mapped = kind == RM_PAULI_INVALID_INPUT || status == 100 ? xlerrNum : xlerrValue; ok = r != NULL && r->xltype == xltypeErr && r->val.err == mapped; }
+        ++replayed; if (ok == 0 && ++differences <= 10) { (void)fprintf(stderr,"Replay difference %s: %s, status %d, type %u\n",fields[3],functions[f],status,r == NULL ? 0U : r->xltype); }
+    }
+    if (ferror(file) != 0) { ++differences; } (void)fclose(file);
+    for (unsigned f = 0; f < sizeof(functions)/sizeof(functions[0]); ++f) {
+        if (f == 4 || f == 5 || f == 6 || f == 21 || f == 23 || f == 29 || f == 40 || f == 41) { continue; }
+        unsigned i = 0; while (i < udf_count && strcmp(names[i] + 4,functions[f]) != 0) { ++i; }
+        if (i == udf_count || successes[i] == 0) { ++differences; (void)fprintf(stderr,"Missing UDF or valid replay: rm_pauli_%s\n",functions[f]); }
+    }
+    (void)printf("XLL replay: %u lines, %u replayed, %u unregistered, %u differences\n",rows,replayed,skipped,differences);
+    return differences != 0 || ended == 0 || rows != end_count ? 1 : 0;
 }
