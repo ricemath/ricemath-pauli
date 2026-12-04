@@ -15,3 +15,4 @@ Full gate exited 1 because staticcheck tried to write its cache outside the writ
 All safe row changes are on disk: resolved README links, completed the checked example, clarified range units, removed the unused harness include, and made mismatch diagnostics portable. XLL execution still needs the missing Windows Rust target.
 The cache-adjusted gate rerun has passed Rust lint and workspace tests again. Waiting for the remaining binding checks; no further code changes are planned within the allowed paths.
 The cache-adjusted gate continues through no_std tests after the workspace and C replay tests passed. The protected-source include warning remains independently reproduced; no network or installation was used.
+Waiting for Go lint with writable caches; focused XLL harness gcc, clang-tidy and cppcheck checks have all passed. Remaining owner decision is whether this row may remove the unused include in protected excel-xll/src/xll.c.
