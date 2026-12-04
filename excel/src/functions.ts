@@ -113,7 +113,9 @@ function buffers(x: Range, z: Range): number {
   return Math.min(capacity(x, "x"), capacity(z, "z"));
 }
 function qubit(q: number): number {
-  return integer(q, "q", 16777216);
+  integer(q, "q", Number.MAX_SAFE_INTEGER);
+  if (q > 16777216) throw new PauliError(STATUS.BAD_CALL, "bad_call", "q");
+  return q;
 }
 function wordRange(values: Range, name: string): bigint[] {
   return values.flat().map((v): bigint => word(v, name));
