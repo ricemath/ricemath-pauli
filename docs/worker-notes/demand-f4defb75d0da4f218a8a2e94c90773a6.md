@@ -17,3 +17,4 @@ Required gate still running through existing binding checks; XLL linked executio
 Gate stopped at staticcheck: home cache is read-only. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no source or existing gate step changes.
 Gate rerun is progressing with writable caches; implementation and focused strict C checks are complete.
 Gate rerun continues through validation and no_std checks with writable caches; no implementation changes.
+Writable-cache gate reached Go staticcheck again; waiting for completion of the existing language stages.
