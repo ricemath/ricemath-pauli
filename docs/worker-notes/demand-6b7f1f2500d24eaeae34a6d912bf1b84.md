@@ -13,3 +13,4 @@ Private mount namespaces are disabled, so the Wine runtime-directory restriction
 Direct Wine execution has the same read-only runtime failure. XLL cross-build and static checks pass; factory Wine replay is required. Cache-adjusted full gate remains running; diff whitespace check passes.
 Cache-adjusted gate is repeating workspace validation successfully. No further source changes are needed after removing the unused includes and adding the authorized lint baseline entry.
 The cache-adjusted full gate again passed Rust, no_std, rustdoc, and the embedded target. Waiting for remaining language checks; Wine validation remains blocked by the host runtime filesystem.
+Go static analysis reports zero issues and race-detector tests pass with writable cache. Continuing the full gate to capture any remaining environment restrictions.
