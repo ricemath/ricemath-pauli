@@ -13,26 +13,26 @@ function [result, err] = ricemath_pauli_call(name, varargin)
         end
         finish();
     else
-    for index = 1:numel(varargin)
-        if isnumeric(varargin{index}) || islogical(varargin{index})
-            if ~isa(varargin{index}, 'uint64') || ~strcmp(name, 'is_symplectic') || index ~= 2
-                varargin{index} = double(varargin{index});
+        for index = 1:numel(varargin)
+            if isnumeric(varargin{index}) || islogical(varargin{index})
+                if ~isa(varargin{index}, 'uint64') || ~strcmp(name, 'is_symplectic') || index ~= 2
+                    varargin{index} = double(varargin{index});
+                end
+            elseif ~isstruct(varargin{index})
+                error('ricemath:pauli:invalid_input', 'Inputs must be numeric arrays or structs.');
             end
-        elseif ~isstruct(varargin{index})
-            error('ricemath:pauli:invalid_input', 'Inputs must be numeric arrays or structs.');
         end
-    end
-    [result, err] = ricemath_pauli_mex(name, varargin{:});
+        [result, err] = ricemath_pauli_mex(name, varargin{:});
     end
     if ~isempty(err)
-        err.message = Message(err);
+        err.message = message(err);
         if nargout < 2
             error(['ricemath:pauli:', err.kind_name], '%s', err.message);
         end
     end
 end
 
-function text = Message(err)
+function text = message(err)
     switch err.kind_name
         case 'invalid_input'
             text = sprintf('invalid input %s: %s', err.field, err.reason);

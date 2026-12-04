@@ -13,7 +13,7 @@ end
 %! % Given a C error, when two outputs are requested, then details replace a throw.
 %! [result, err] = ricemath.pauli.tableau_bits_len(0);
 %! assert(isempty(result));
-%! assert(err.status, 1);
+%! assert(err.status, 257);
 %! assert(err.kind_name, 'invalid_input');
 %! assert(err.field, 'n');
 %! assert(err.reason, 'the number of qubits must be 1 to MAX_QUBITS');
