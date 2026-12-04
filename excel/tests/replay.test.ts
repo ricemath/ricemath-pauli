@@ -96,8 +96,13 @@ await test("Given native results, when bound Excel functions replay, then bits a
   const covered = new Set<string>();
   const tables = new Map<string, number>();
   const source = readFileSync("excel/src/functions.ts", "utf8");
-  for (const member of Object.keys(module.f64).filter((m): boolean => m !== "call" && !m.startsWith("random"))) {
-    const name = member.replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2").replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase();
+  for (const member of Object.keys(module.f64).filter(
+    (m): boolean => m !== "call" && !m.startsWith("random"),
+  )) {
+    const name = member
+      .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2")
+      .replace(/([a-z])([A-Z])/g, "$1_$2")
+      .toLowerCase();
     assert.equal(
       typeof (functions as Record<string, Binding>)[name],
       "function",
