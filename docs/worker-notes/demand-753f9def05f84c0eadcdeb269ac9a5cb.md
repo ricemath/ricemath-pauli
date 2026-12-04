@@ -8,3 +8,5 @@ This host has only the native Rust target; the declared gate will skip wasm-depe
 Found an existing offline 1.100.1 toolchain with wasm support; building with it. Kept the replay additions within the 400-line task limit by retaining framing and coverage checks.
 Offline wasm build succeeded with the installed alternate toolchain. Native fixture results generation is running before the focused Node replay.
 Focused Excel Node tests are running against real wasm and the generated native results; TypeScript, ESLint, and Prettier checks have passed.
+All six focused Excel tests passed: 25,571 of 30,345 R lines replayed through bound custom functions, exact bits or mapped errors, in 48 seconds. Running the full gate with the wasm-capable installed toolchain.
+First gate reached Go lint and failed because staticcheck tried to write its read-only home cache. Will rerun with cache paths in target/; no repository configuration change is needed.
