@@ -19,3 +19,4 @@ Waiting for Go lint with writable caches; focused XLL harness gcc, clang-tidy an
 Go lint passed with zero issues using writable caches. The gate is running the Go race tests and benchmarks before the later binding and XLL stages.
 Go race tests and benchmarks passed. Gate is cross-compiling Go bindings; focused source lint still identifies the protected corecrt.h include as the known code blocker.
 C smoke test passed all 139 checks and the C documentation example passed; gate is building WebAssembly. No protected files have been changed.
+WebAssembly replay passed 30281 rows; Perl passed 583 tests. MATLAB style/lint/metrics passed; the gate is approaching Excel and XLL checks.
