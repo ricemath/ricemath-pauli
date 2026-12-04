@@ -23,3 +23,4 @@ Wine still selects /run/user/1000/wine despite writable runtime/TMPDIR settings 
 Full post-fix gate rerun is in progress. The remaining known obstacle is Wine's read-only server socket directory; repository source and lint checks are resolved.
 The full post-fix gate has again passed standard Rust/C tests and fixture replay. Continuing to its final result; no additional implementation changes are needed.
 The post-fix full gate passed Rust tests, no_std tests, fixture replay and doctests again. Waiting for the remaining binding checks and final Wine result.
+Post-fix Go, C, WebAssembly and Perl checks passed again; git diff --check is clean. The launcher has snapshotted the DOCS_LINE change, and the full gate is finishing the remaining stages.
