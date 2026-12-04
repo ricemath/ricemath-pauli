@@ -4,3 +4,4 @@ Write the harness first, then the four UDF shapes and all future XLL gate stages
 Validate with focused compilation/harness checks and the complete project gate; record unavailable tools.
 Harness first: confirmed failure on missing ABI header. Added own ABI declarations, four UDF shapes, registration, provenance and quality rule; next cross-compile and lint.
 Cross-compilation with strict warnings now passes; running XLL clang-tidy/cppcheck before the full gate. Windows Rust target remains unavailable offline.
+Full gate started. Fixed lint findings (direct includes, isolated declarations and explicit pointer-storage copies); coercion accepts Excel ownership flags and releases the coerced value.
