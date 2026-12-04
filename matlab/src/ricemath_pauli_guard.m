@@ -5,10 +5,10 @@ function [guard, finish] = ricemath_pauli_guard(rng)
         error('ricemath:pauli:invalid_input', 'rng must be a function handle.');
     end
     saved = [];
-    guard = @n_draw;
-    finish = @n_check;
+    guard = @Draw;
+    finish = @Check;
 
-    function word = n_draw()
+    function word = Draw()
         word = NaN;
         if ~isempty(saved)
             return
@@ -27,7 +27,7 @@ function [guard, finish] = ricemath_pauli_guard(rng)
         end
     end
 
-    function n_check()
+    function Check()
         if ~isempty(saved)
             rethrow(saved);
         end

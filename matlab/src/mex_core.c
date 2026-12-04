@@ -39,6 +39,15 @@ static mxArray *functions(void)
     return result;
 }
 
+static void checked(int32_t code, const rm_pauli_error_detail *detail) {
+    if (code != 0) {
+        char identifier[80];
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:pauli:%s",
+                       rm_pauli_error_kind_name(code));
+        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
+    }
+}
+
 static mxArray *evaluate(const binding *entry, const mxArray *input)
 {
     if (!mxIsDouble(input) || mxIsComplex(input) || mxIsSparse(input)) {
@@ -62,12 +71,7 @@ static mxArray *evaluate(const binding *entry, const mxArray *input)
             size_t out = 0;
             rm_pauli_error_detail detail = {0};
             const int32_t code = entry->call((size_t)value, &out, &detail);
-            if (code != 0) {
-                char identifier[80];
-                (void)snprintf(identifier, sizeof(identifier), "ricemath:pauli:%s",
-                               rm_pauli_error_kind_name(code));
-                mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
-            }
+            checked(code, &detail);
             mxGetPr(result)[i] = (double)out;
         } else if (text) {
             mxSetCell(result, (mwIndex)i, mxCreateString(rm_pauli_error_kind_name((int32_t)value)));
@@ -83,14 +87,6 @@ static mxArray *evaluate(const binding *entry, const mxArray *input)
     return result;
 }
 
-static void checked(int32_t code, const rm_pauli_error_detail *detail) {
-    if (code != 0) {
-        char identifier[80];
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:pauli:%s",
-                       rm_pauli_error_kind_name(code));
-        mexErrMsgIdAndTxt(identifier, "%s: %s", detail->field, detail->reason);
-    }
-}
 static double integer(const mxArray *value, double maximum) {
     if (value == NULL || !mxIsNumeric(value) || mxIsComplex(value) || mxIsSparse(value) ||
         mxGetNumberOfElements(value) != 1) { invalid("expected a real integer scalar"); }
