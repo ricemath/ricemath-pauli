@@ -99,7 +99,7 @@ static XLOPER12 *invoke(HMODULE dll, unsigned index) {
 #undef UDF
     }; cursor = 0; used = 0; range_count = 0; return calls[index](dll);
 }
-static size_t decode(char *field, double *values) {
+static size_t decode(const char *field, double *values) {
     size_t count = 0; if (*field == '-' && field[1] == '\0') { return 0; }
     while (*field != '\0' && count < 100000) {
         char *end = NULL; uint64_t word_bits = strtoull(field, &end, 16);

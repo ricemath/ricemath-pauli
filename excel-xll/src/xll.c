@@ -54,7 +54,7 @@ static int32_t pauli(XLOPER12 *input, rm_pauli_string *p, uint64_t *storage) {
 }
 static XLOPER12 *number(size_t value) { result = (XLOPER12){.val.num = (double)value, .xltype = xltypeNum}; return &result; }
 static XLOPER12 *array(size_t rows, size_t columns) {
-    if (rows == 0) { return error(RM_PAULI_INVALID_INPUT); }
+    if (rows == 0 || columns == 0) { return error(RM_PAULI_INVALID_INPUT); }
     result = (XLOPER12){.val.array = {cells, (int32_t)rows, (int32_t)columns}, .xltype = xltypeMulti}; return &result;
 }
 static void output_word(size_t i, uint64_t value) {
@@ -131,10 +131,9 @@ static XLOPER12 *put_pauli(const rm_pauli_string *p) {
     for (size_t i = 0; i < w; ++i) { output_word(2 + i, p->x[i]); output_word(2 + w + i, p->z[i]); } return array(1, 2 + 2 * w);
 }
 static XLOPER12 *pair_call(XLOPER12 *a, XLOPER12 *b, int commutes) {
-    uint64_t sa[512];
-    uint64_t sb[512]; rm_pauli_string pa = {0};
+    uint64_t sa[512]; rm_pauli_string pa = {0};
     rm_pauli_string pb = {0}; int32_t out = 0; uint8_t bit = 0;
-    int32_t code = pauli(a, &pa, sa); if (code == 0) { code = pauli(b, &pb, sb); }
+    int32_t code = pauli(a, &pa, sa); uint64_t sb[512]; if (code == 0) { code = pauli(b, &pb, sb); }
     if (code == 0) { code = commutes != 0 ? rm_pauli_commutes(&pa, &pb, &out, NULL) : rm_pauli_symplectic_inner_product(&pa, &pb, &bit, NULL); }
     return code != 0 ? error(code) : number(commutes != 0 ? (size_t)out : bit);
 }
@@ -147,8 +146,7 @@ static XLOPER12 *symplectic_call(double n, XLOPER12 *bits) {
 static XLOPER12 *transform(XLOPER12 *a, XLOPER12 *b, XLOPER12 *o, XLOPER12 *work, int mode) {
     rm_pauli_tableau t = {0};
     rm_pauli_tableau second = {0};
-    rm_pauli_tableau out = {0}; uint64_t sp[512];
-    uint64_t so[512]; rm_pauli_string p = {0};
+    rm_pauli_tableau out = {0}; uint64_t sp[512]; rm_pauli_string p = {0};
     rm_pauli_string po = {0};
     int32_t code = table(a, 0, &t); if (code != 0) { return error(code); }
     if (mode == 1 || mode == 2) {
@@ -156,7 +154,7 @@ static XLOPER12 *transform(XLOPER12 *a, XLOPER12 *b, XLOPER12 *o, XLOPER12 *work
         if (code == 0) { code = mode == 1 ? rm_pauli_compose(&t, &second, &out, NULL) : rm_pauli_inverse(&t, &out, NULL); }
         return code != 0 ? error(code) : put_table(&out);
     }
-    code = pauli(b, &p, sp); if (code == 0) { code = pauli(o, &po, so); }
+    uint64_t so[512]; code = pauli(b, &p, sp); if (code == 0) { code = pauli(o, &po, so); }
     if (code == 0 && mode == 3) { code = range(work, 3); }
     if (code == 0) { code = mode == 3 ? rm_pauli_conjugate_inverse(&t, &p, &po, slots[3], lengths[3], NULL) : rm_pauli_conjugate(&t, &p, &po, NULL); }
     return code != 0 ? error(code) : put_pauli(&po);
@@ -174,7 +172,7 @@ static int32_t input_text(const XLOPER12 *v, size_t *len) {
     if (v == NULL || v->xltype != xltypeStr || v->val.str == NULL) { return RM_PAULI_INVALID_INPUT; }
     *len = v->val.str[0]; for (size_t i = 0; i < *len; ++i) { if (v->val.str[i + 1] > 127) { return RM_PAULI_PARSE; } text_buffer[i] = (char)v->val.str[i + 1]; } return 0;
 }
-static XLOPER12 *parse_call(XLOPER12 *v, double n, double capacity, double signs, int mode) {
+static XLOPER12 *parse_call(const XLOPER12 *v, double n, double capacity, double signs, int mode) {
     if (!integer(capacity, 16777216) || !integer(signs, 512) || !integer(n, RM_PAULI_MAX_QUBITS)) { return error(RM_PAULI_INVALID_INPUT); }
     size_t len = 0; int32_t code = input_text(v, &len); if (code != 0) { return error(code); }
     uint64_t *x = calloc((size_t)capacity + 1, sizeof(*x));
@@ -215,7 +213,7 @@ static XLOPER12 *put_gates(const rm_pauli_gate *g, size_t count, unsigned prefix
     for (size_t i = 0; i < count; ++i) { output_word(prefix + 3 * i, (uint64_t)g[i].kind); output_word(prefix + 3 * i + 1, g[i].a); output_word(prefix + 3 * i + 2, g[i].b); } return array(1, 3 * count + prefix);
 }
 static XLOPER12 *circuit_call(XLOPER12 *a, XLOPER12 *b, int mode) {
-    size_t count = 0; int32_t code = gate_range(mode < 2 ? b : a, 1, &count); rm_pauli_tableau t = {0}; uint64_t sp[512]; rm_pauli_string p = {0};
+    size_t count = 0; int32_t code = gate_range(mode < 2 ? b : a, 1, &count); rm_pauli_tableau t = {0}; rm_pauli_string p = {0}; uint64_t sp[512];
     if (code == 0) { code = mode < 2 ? table(a, 0, &t) : pauli(b, &p, sp); }
     if (code != 0) { return error(code); }
     switch (mode) {
