@@ -3,3 +3,4 @@ Read the plan, provenance, wrapper docs and existing Excel tests; write replay t
 Validate fixture bits and Excel error mappings, then run the declared gate.
 Found the earlier implementation already in the checkout; reviewing it and running the gate to identify remaining failures.
 Confirmed the inherited 29-function API and replay implementation. Added validation work first; the gate is building locally and the missing-results failure is checked independently.
+Strengthened replay checks for exact NaN and sign-bit patterns, complete END framing, and coverage of every bound export; formatting and strict lint now being checked.
