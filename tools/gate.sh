@@ -14,13 +14,42 @@ step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+# rust-toolchain.toml selects one channel. A required std may be installed on
+# another toolchain. Remember that toolchain; the cross build uses it.
 require_target() {
-  local installed
+  local installed tools line name found var
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
   case $'\n'"$installed"$'\n' in
-    *$'\n'"$1"$'\n'*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
+    *$'\n'"$1"$'\n'*) return 0 ;;
   esac
+  tools=$(rustup toolchain list 2>/dev/null || true)
+  found=
+  while IFS= read -r line; do
+    name=${line%% *}
+    [ -n "$name" ] || continue
+    installed=$(rustup target list --installed --toolchain "$name" 2>/dev/null || true)
+    case $'\n'"$installed"$'\n' in
+      *$'\n'"$1"$'\n'*) found=$name; break ;;
+    esac
+  done <<EOF
+$tools
+EOF
+  if [ -n "$found" ]; then
+    var=TC_${1//-/_}
+    printf -v "$var" '%s' "$found"
+    return 0
+  fi
+  fail "required Rust target $1 is not installed (rustup target add $1)"
+}
+cargo_target() {
+  local target=$1
+  shift
+  local var=TC_${target//-/_}
+  if [ -n "${!var+x}" ]; then
+    cargo "+${!var}" "$@"
+  else
+    cargo "$@"
+  fi
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
@@ -260,10 +289,10 @@ XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"
-cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-pauli-capi
+cargo_target "$XLL_TARGET" build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-pauli-capi
 step "XLL: cross build with -Werror"
 mkdir -p target/xll
-NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-pauli-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
+NATIVE=$(cargo_target "$XLL_TARGET" rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-pauli-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_pauli_capi.a"
 $XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_pauli.xll
