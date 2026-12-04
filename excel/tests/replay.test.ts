@@ -19,7 +19,19 @@ function argumentsFor(name: string, values: Float64Array): unknown[] {
     const w = Math.ceil(n / 64);
     return [[n, ...phase, ...words(pauli ? 2 * w : 4 * n * w + Math.ceil(n / 32))]];
   };
-  if (["words", "tableau_bits_len", "tableau_signs_len"].includes(name)) return [number()];
+  const gateList = (): number[][] =>
+    Array.from({ length: number() }, (): number[] => [number(), number(), number()]);
+  if (["identity", "tableau_identity"].includes(name)) return [1];
+  if (["letter", "set_letter"].includes(name))
+    return [[[1, 0, 0, 0]], 0, ...(name === "set_letter" ? [0] : [])];
+  if (name === "tableau_row") return [[[1, 1, 0, 0, 1, 0]], 0];
+  if (/(_bound|_len)$/.test(name) || name === "words") return [number()];
+  if (["invert_circuit", "cancel_inverse_pairs"].includes(name)) {
+    const n = number(),
+      gates = gateList();
+    return [n, gates, ...(name === "invert_circuit" ? [gates] : [])];
+  }
+  if (name.startsWith("propagate_")) return [gateList(), record(true)];
   if (name === "is_symplectic") return [number(), [words(values.length - offset)]];
   if (name.startsWith("parse_")) {
     const length = number();
@@ -31,23 +43,37 @@ function argumentsFor(name: string, values: Float64Array): unknown[] {
     const buffer = [Array(number()).fill(0)];
     return [text, ...n, buffer, buffer];
   }
-  const p = record(!/^(apply_|inverse$|compose$|conjugate|write_tableau$)/.test(name));
-  if (name.startsWith("apply_")) return [p, number()];
-  if (name === "compose") return [p, record(false), p];
-  if (name === "inverse") return [p, p];
-  if (name.startsWith("write_")) return [p, ""];
-  if (["weight", "support"].includes(name)) return [p];
-  const q = record(true);
-  if (name === "conjugate_inverse")
-    return [p, q, q, [Array(2 * Math.ceil(Number(q.flat()[0]) / 64)).fill(0)]];
-  return [p, q, ...(["product", "conjugate"].includes(name) ? [q] : [])];
+  const recordArguments = (): unknown[] => {
+    const p = record(!/^(apply_|inverse|compose|conjugate|write_tableau|synthesize)/.test(name));
+    if (name === "apply_gate") return [p, [[number(), number(), number()]]];
+    if (name === "apply_circuit") return [p, gateList()];
+    if (name.startsWith("apply_"))
+      return [p, ...Array.from({ length: values.length - offset }, number)];
+    if (name === "synthesize" || name === "pauli_to_z_circuit") {
+      const n = Number(p[0]?.[0]);
+      const count =
+        name === "synthesize" ? functions.synthesis_bound(n) : functions.pauli_to_z_bound(n);
+      const gates = Array.from({ length: count }, (): number[] => [0, 0, 0]);
+      return name === "synthesize" ? [p, p, gates] : [p, gates];
+    }
+    if (name === "compose") return [p, record(false), p];
+    if (name === "inverse") return [p, p];
+    if (name.startsWith("write_")) return [p, ""];
+    if (["weight", "support"].includes(name)) return [p];
+    const q = record(true);
+    if (name === "conjugate_inverse")
+      return [p, q, q, [Array(2 * Math.ceil(Number(q.flat()[0]) / 64)).fill(0)]];
+    return [p, q, ...(["product", "conjugate"].includes(name) ? [q] : [])];
+  };
+  return recordArguments();
 }
 function resultBits(name: string, result: Value): string {
   if (typeof result === "string") return bits([...new TextEncoder().encode(result)], Infinity);
   if (typeof result === "number" || typeof result === "boolean")
     return bits([Number(result)], Infinity);
-  if (name === "support") return bits(result.flat(), Infinity);
-  const pauli = /^(product|conjugate|conjugate_inverse|parse_pauli|parse_pauli_sparse)$/.test(name);
+  if (/^(synthesize|pauli_to_z_circuit|invert_circuit|cancel_inverse_pairs|support)$/.test(name))
+    return bits(result.flat(), Infinity);
+  const pauli = /^(product|conjugate|parse_pauli|propagate_pauli)/.test(name);
   return bits(result.flat(), pauli ? 2 : 1);
 }
 await test("Given native results, when bound Excel functions replay, then bits and mapped errors agree", async (): Promise<void> => {
@@ -58,11 +84,23 @@ await test("Given native results, when bound Excel functions replay, then bits a
   );
   setEngine(module);
   let total = 0,
-    replayed = 0;
+    replayed = 0,
+    callbacks = 0;
   let ended = false;
   const covered = new Set<string>();
-  const unbound = new Map<string, number>(),
-    tables = new Map<string, number>();
+  const tables = new Map<string, number>();
+  const source = readFileSync("excel/src/functions.ts", "utf8");
+  for (const member of Object.keys(module.f64).filter(
+    (m): boolean => m !== "call" && !m.startsWith("random"),
+  )) {
+    const name = member.replace(/[A-Z]/g, (c): string => "_" + c.toLowerCase());
+    assert.equal(
+      typeof (functions as Record<string, Binding>)[name],
+      "function",
+      `missing custom function: ${name}`,
+    );
+    assert.equal(source.split(`@customfunction ${name.toUpperCase()}\n`).length - 1, 1, name);
+  }
   for (const [tag, type, index, id, args, expected, status] of fields(path)) {
     assert.equal(ended, false, "data after END");
     if (tag?.startsWith("END ")) {
@@ -78,10 +116,11 @@ await test("Given native results, when bound Excel functions replay, then bits a
     }
     const name = module.functionNames[Number(index)] ?? "";
     const fn = (functions as Record<string, Binding>)[name];
-    if (!fn) {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
+    if (name.startsWith("random_")) {
+      callbacks++;
       continue;
     }
+    assert.ok(fn, `missing custom function: ${name}`);
     const invoke = (): Value => fn(...(argumentsFor(name, decode(args ?? "-")) as never[]));
     if (status !== "0")
       assert.throws(invoke, new RegExp(Number(status) % 256 === 1 ? "#NUM!" : "#VALUE!"), id);
@@ -93,7 +132,7 @@ await test("Given native results, when bound Excel functions replay, then bits a
   assert.deepEqual([...covered].sort(), Object.keys(functions).sort());
   assert.equal(tables.size, 16);
   for (const [name, count] of tables) assert.equal(count, fixtureCount(name) - 1, name);
-  assert.equal(replayed, 25571);
+  assert.equal(replayed, total - callbacks);
   assert.equal(decode("-").length, 0);
   const t = functions.parse_tableau("+X,+Z", [Array<number>(4).fill(0)], [[0]]);
   const p = functions.parse_pauli("+X", [[0]], [[0]]);
@@ -103,7 +142,5 @@ await test("Given native results, when bound Excel functions replay, then bits a
     /#VALUE!.*out/,
   );
   assert.throws((): unknown => functions.conjugate_inverse(t, p, p, [[0]]), /#VALUE!.*work/);
-  console.log(
-    `Excel replay: ${String(replayed)}/${String(total)} R lines; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
-  );
+  console.log("Excel replay R lines:", replayed, "/", total, "callbacks:", callbacks);
 });
