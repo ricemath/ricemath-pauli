@@ -52,7 +52,10 @@ function archive = build_pkg(out_dir, mex_file)
     end
     clear close_index;
     archive = fullfile(out_dir, [name, '.tar.gz']);
-    tar(archive, {name}, staging);
+    command = sprintf('tar -czf %s -C %s %s', shell_quote(archive), ...
+                      shell_quote(staging), shell_quote(name));
+    [status, output] = system(command);
+    assert(status == 0, output);
 end
 
 function path = resolved_path(path)

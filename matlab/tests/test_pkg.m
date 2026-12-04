@@ -44,7 +44,8 @@ end
 %! % Given a MEX build, when installed without repo paths, then the package works.
 %! location = make_absolute_filename(which('test_pkg'));
 %! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
-%! code = sprintf('addpath(''%s''); test_pkg();', ...
+%! code = sprintf(['addpath(''%s''); try; test_pkg(); catch problem; ' ...
+%!                 'disp(problem.message); exit(1); end; exit(0);'], ...
 %!                strrep(fullfile(root, 'matlab', 'tests'), '''', ''''''));
 %! quoted = ['''', strrep(code, '''', '''"''"'''), ''''];
 %! command = ['octave --no-gui --no-window-system --norc --quiet --eval ', quoted];
