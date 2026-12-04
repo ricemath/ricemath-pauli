@@ -10,3 +10,4 @@ Checked rustup: thumbv7em and wasm32 are installed; x86_64-pc-windows-gnu is not
 - 2026-12-04T17:44:03Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md.
 - 2026-12-04T17:45:04Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md.
 - 2026-12-04T17:46:04Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md.
+- 2026-12-04T17:48:36Z launcher: no commit for 60 s; 425 s elapsed. Files changed so far: docs/worker-notes/demand-35be1fd7204b4e2ea7fdda2a247e3745.md, excel-xll/src/xll.c, excel-xll/tests/harness.c.
