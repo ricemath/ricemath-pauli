@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="TaskPaneApp">
   <Id>9b2fbc46-9c02-4e7c-b8bf-b5d971c0ed36</Id>
-  <Version>0.1.0.0</Version>
-  <ProviderName>ricemath</ProviderName>
-  <DefaultLocale>en-US</DefaultLocale>
+  <Version>0.1.0.0</Version><ProviderName>ricemath</ProviderName><DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="PAULI" />
   <Description DefaultValue="Exact Pauli strings and Clifford tableaux." />
   <Hosts><Host Name="Workbook" /></Hosts>
@@ -13,21 +11,17 @@
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Requirements><bt:Sets xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" DefaultMinVersion="1.1"><bt:Set Name="CustomFunctionsRuntime" /><bt:Set Name="SharedRuntime" /></bt:Sets></Requirements>
-    <Hosts>
-      <Host xsi:type="Workbook">
+    <Hosts><Host xsi:type="Workbook">
         <Runtimes><Runtime resid="Functions.Page.Url" lifetime="long" /></Runtimes>
-        <AllFormFactors>
-          <ExtensionPoint xsi:type="CustomFunctions">
+        <AllFormFactors><ExtensionPoint xsi:type="CustomFunctions">
             <Script><SourceLocation resid="Functions.Script.Url" /></Script>
             <Page><SourceLocation resid="Functions.Page.Url" /></Page>
             <Metadata><SourceLocation resid="Functions.Metadata.Url" /></Metadata>
             <Namespace resid="Functions.Namespace" />
           </ExtensionPoint></AllFormFactors></Host></Hosts>
-    <Resources xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0">
-      <bt:Urls>
+    <Resources xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"><bt:Urls>
         <bt:Url id="Functions.Script.Url" DefaultValue="https://localhost:3000/excel/src/register.js" />
         <bt:Url id="Functions.Page.Url" DefaultValue="https://localhost:3000/excel/src/functions.html" />
         <bt:Url id="Functions.Metadata.Url" DefaultValue="https://localhost:3000/excel/generated/functions.json" />
-      </bt:Urls>
-      <bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="PAULI" /></bt:ShortStrings>
+      </bt:Urls><bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="PAULI" /></bt:ShortStrings>
     </Resources></VersionOverrides></OfficeApp>
