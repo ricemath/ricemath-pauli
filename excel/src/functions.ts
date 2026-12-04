@@ -113,14 +113,11 @@ function buffers(x: Range, z: Range): number {
   return Math.min(capacity(x, "x"), capacity(z, "z"));
 }
 function qubit(q: number): number {
-  integer(q, "q", Number.MAX_SAFE_INTEGER);
-  if (q > 16777216) throw new PauliError(STATUS.BAD_CALL, "bad_call", "q");
-  return q;
+  return integer(q, "q", Number.MAX_SAFE_INTEGER);
 }
 function wordRange(values: Range, name: string): bigint[] {
   return values.flat().map((v): bigint => word(v, name));
 }
-
 function tableau(range: Range, name: string): Tableau {
   const values = range.flat();
   const n = integer(values[0], name, 16384);
@@ -133,16 +130,13 @@ function tableau(range: Range, name: string): Tableau {
     signs: values.slice(1 + count).map((v): bigint => word(v, name)),
   };
 }
-
 function tableauRow(t: Tableau): Range {
   return [[t.n, ...t.bits.map(cell), ...t.signs.map(cell)]];
 }
-
 function same(n: number, out: Pauli | Tableau): void {
   if (n !== out.n)
     throw new PauliError(STATUS.SIZE_MISMATCH, "size_mismatch", "out", "qubit counts differ");
 }
-
 function capacity(values: Range, name: string): number {
   return wordRange(values, name).length;
 }
