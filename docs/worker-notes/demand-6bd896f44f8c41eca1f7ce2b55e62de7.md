@@ -18,3 +18,4 @@ The cache-adjusted gate continues through no_std tests after the workspace and C
 Waiting for Go lint with writable caches; focused XLL harness gcc, clang-tidy and cppcheck checks have all passed. Remaining owner decision is whether this row may remove the unused include in protected excel-xll/src/xll.c.
 Go lint passed with zero issues using writable caches. The gate is running the Go race tests and benchmarks before the later binding and XLL stages.
 Go race tests and benchmarks passed. Gate is cross-compiling Go bindings; focused source lint still identifies the protected corecrt.h include as the known code blocker.
+C smoke test passed all 139 checks and the C documentation example passed; gate is building WebAssembly. No protected files have been changed.
