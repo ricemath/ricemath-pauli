@@ -49,7 +49,7 @@ def wrapper(name: str, kind: str) -> str:
             "% rng is a zero-argument handle returning a uint64 scalar random word.\n"
             "% Outputs: structs with uint64 columns; gates are columns; is_symplectic is 0 or 1.\n"
             "% pauli_to_z_circuit returns fields gates,target (zero based).\n"
-            "% Errors: ricemath:pauli:<kind>; callback exceptions are rethrown unchanged.\n"
+            "% Two outputs return C errors in err; one output throws ricemath:pauli:<kind>.\n"
             + COPYRIGHT
             + f"[varargout{{1:nargout}}] = ricemath_pauli_call('{name}', {FORMS[name]});\nend\n"
         )
@@ -63,7 +63,7 @@ def wrapper(name: str, kind: str) -> str:
         f"% Usage: result = ricemath.pauli.{name}({argument})\n"
         f"% Inputs: {'none' if not argument else 'real arrays of ' + unit}.\n"
         f"% Outputs: {output}; input array shape is preserved.\n"
-        "% Errors: ricemath:pauli:<kind name>, with C error detail text.\n"
+        "% Two outputs return C errors in err; one output throws ricemath:pauli:<kind>.\n"
         + COPYRIGHT
         + f"[varargout{{1:nargout}}] = ricemath_pauli_call('{name}'{conversion});\nend\n"
     )
