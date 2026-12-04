@@ -136,6 +136,8 @@ The workspace member `wasm/` builds the functions as a WebAssembly module with a
 
 The package `python/ricemath_pauli/` calls the C library through `ctypes` and uses only the Python standard library. It returns the words of the Rust result and raises `PauliError` classes for error codes. It is not published and has no wheel. See [docs/python.md](docs/python.md).
 
+The Perl binding `perl/` calls the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
+
 ## Citations and licence
 
 [PROVENANCE.md](PROVENANCE.md) and [the specs](spec/) record the sources and read states.
