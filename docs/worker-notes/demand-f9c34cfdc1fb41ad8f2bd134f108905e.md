@@ -21,3 +21,5 @@ The Wine harness passes, but putting the entire gate inside bwrap blocks cargo m
 The full gate now runs normally with only Wine wrapped. Focused replay already proves all 30,287 registered rows with zero differences; source changes remain the two direct includes.
 The final gate retry passed Rust, Go, C, WebAssembly, and Perl checks and reached MATLAB tests. git diff --check exits 0.
 - 2026-12-04T15:57:19Z launcher: no commit for 60 s; 760 s elapsed. Files changed so far: docs/worker-notes/demand-f9c34cfdc1fb41ad8f2bd134f108905e.md, excel-xll/src/xll.c, excel-xll/tests/harness.c.
+The final retry passed MATLAB replay and all 13 Excel tests. XLL -Werror build passes; final lint and Wine replay are running.
+Complete: tools/gate.sh exits 0 and ends GATE GREEN with writable cache and a private Wine runtime mount. Wine replays 30,287 registered rows with zero differences and zero UDF failures. The source fix adds corecrt.h directly in xll.c and harness.c.
