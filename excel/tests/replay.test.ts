@@ -4,8 +4,7 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/pauli.js";
 import * as functions from "../src/functions.ts";
 import { setEngine } from "../src/engine.ts";
-import { bits, decode, fields, fixtureCount } from "./lib/fixtures.ts";
-import type { Cell } from "./lib/fixtures.ts";
+import { bits, decode, fields, fixtureCount, type Cell } from "./lib/fixtures.ts";
 type Value = number | boolean | string | Cell[][];
 type Binding = (...args: never[]) => Value;
 function argumentsFor(name: string, values: Float64Array): unknown[] {
