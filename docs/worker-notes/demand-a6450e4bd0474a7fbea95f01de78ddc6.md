@@ -11,3 +11,4 @@ The full gate passed all C API unit tests, all five export mutation tests, and t
 Workspace tests and all 82 doctests passed; validation report matched. The gate is progressing through no_std and cross-language checks, with no failure so far.
 Host no_std tests and documentation passed; microcontroller target was skipped as unavailable. Gate is checking Go and remaining bindings next.
 Gate stopped at Staticcheck because its external cache is read-only. Restarted the unchanged gate with XDG, Go, lint and temporary caches under writable target/; no source or configuration change.
+Cache-local gate retry is running; previous focused replay and mutation checks remain green. Waiting for complete gate evidence before finalizing the report.
