@@ -167,6 +167,67 @@ if (process.argv[2] === "--check-workflows") {
     assert.doesNotMatch(source, /gate\.log|tee |tail -n/);
     checkWorkflowPins(".github/workflows");
   });
+  test("Given push and pull request CI, when read, then the pinned gate job provisions and checks the project", () => {
+    const source = readFileSync(".github/workflows/ci.yml", "utf8");
+    assert.match(source, /^name: gate$/m);
+    assert.match(source, /^on: \[push, pull_request\]$/m);
+    assert.match(source, /permissions:\n  contents: read/);
+    assert.match(source, /runs-on: ubuntu-24\.04/);
+    assert.equal((source.match(/^  \w+:$/gm) ?? []).length, 1);
+    assert.match(source, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+    assert.doesNotMatch(source, /dtolnay\/rust-toolchain/);
+    assert.match(source, /node-version: 22/);
+    assert.match(source, /go-version: '1\.26\.11'\n\s+cache: false/);
+    assert.match(source, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+    checkWorkflowPins(".github/workflows");
+  });
+
+  function releaseFilesCheck(change = () => {}) {
+    const source = readFileSync(gate, "utf8");
+    const marker = 'step "release files: CITATION.cff and .zenodo.json"';
+    assert.ok(source.includes(marker), "release file gate step is present");
+    const section = source.split(marker)[1].split('\nstep ')[0];
+    assert.match(section, /python3 -I/);
+    const folder = mkdtempSync(join(tmpdir(), "gate-release-files-"));
+    try {
+      for (const name of ["CITATION.cff", ".zenodo.json"])
+        writeFileSync(join(folder, name), readFileSync(name));
+      change(folder);
+      return spawnSync("/bin/bash", ["-c", section], {
+        cwd: folder,
+        encoding: "utf8",
+        timeout: 2000,
+      });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  }
+
+  test("Given real release files, when the release gate step runs, then blank owner fields pass", () => {
+    const result = releaseFilesCheck();
+    assert.equal(result.status, 0, result.stderr);
+  });
+  for (const field of ["orcid", "doi", "date-released"])
+    test(`Given CITATION.cff with filled ${field}, when the release gate step runs, then it fails`, () => {
+      const result = releaseFilesCheck((folder) => {
+        const path = join(folder, "CITATION.cff");
+        writeFileSync(path, readFileSync(path, "utf8") + `\n${field}: "filled"\n`);
+      });
+      assert.equal(result.status, 1, result.stderr);
+      assert.match(result.stderr, new RegExp(field));
+    });
+  for (const field of ["doi", "publication_date", "orcid", "title", "license"])
+    test(`Given .zenodo.json with incorrect ${field}, when the release gate step runs, then it fails`, () => {
+      const result = releaseFilesCheck((folder) => {
+        const path = join(folder, ".zenodo.json");
+        const data = JSON.parse(readFileSync(path, "utf8"));
+        if (field === "orcid") data.creators.push({ name: "Rice, Kevin J.", orcid: "filled" });
+        else data[field] = "filled";
+        writeFileSync(path, JSON.stringify(data));
+      });
+      assert.equal(result.status, 1, result.stderr);
+      assert.match(result.stderr, new RegExp(field));
+    });
   test("Given workflow actions, when checked, then only full hashes with tags pass", () => {
     const folder = mkdtempSync(join(tmpdir(), "gate-workflows-"));
     try {
