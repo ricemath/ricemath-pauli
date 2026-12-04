@@ -22,3 +22,4 @@ C smoke test passed all 139 checks and the C documentation example passed; gate 
 WebAssembly replay passed 30281 rows; Perl passed 583 tests. MATLAB style/lint/metrics passed; the gate is approaching Excel and XLL checks.
 Octave package tests are running. The eventual owner question will offer either authorization for the one-line protected-source cleanup or a separate prerequisite row for that cleanup.
 MATLAB replay reported zero differences; all 16 Excel Node tests passed. Awaiting final XLL lint stage to record the complete gate failure.
+Stopped after the cache-adjusted full gate exited 1 solely at the protected xll.c unused corecrt.h include. All preceding stages passed; harness gcc/clang-tidy/cppcheck passed. NEEDS_OWNER.json records prerequisite options. Wine execution remains unrun because the Windows Rust target is absent.
