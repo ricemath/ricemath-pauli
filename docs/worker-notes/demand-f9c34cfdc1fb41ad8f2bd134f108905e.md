@@ -14,3 +14,6 @@ Perl tests pass (583 tests). MATLAB lint passes; the full gate is running Octave
 MATLAB replay has zero differences and all 13 Excel tests pass. The XLL cross-build passes with -Werror; the gate is now checking XLL lint and Wine replay.
 XLL -Werror build, clang-tidy, and cppcheck pass. Wine cannot create its server directory under the read-only runtime path; I will use a private target/runtime directory for tests.
 Wine 9 ignores XDG_RUNTIME_DIR for its server path. A private bwrap mount redirects that path to target/runtime without changing host files; the focused harness is now running.
+Private runtime mounting allows Wine to start. XLL loading still fails with error 126; checking runtime dependencies using process output, without reading any log files.
+Focused Wine harness passes: 30,345 rows, 30,287 registered rows replayed, 58 unregistered, zero differences, zero UDF failures. Copying the installed MinGW libgcc runtime into target/xll resolved loading. I will rerun the unchanged full gate with the private runtime mount and writable cache.
+The Wine harness passes, but putting the entire gate inside bwrap blocks cargo metadata. I will keep the gate outside bwrap and wrap only the Wine test command through an exported shell function.
