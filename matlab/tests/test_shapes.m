@@ -29,11 +29,9 @@ end
 %!     q = feval(['ricemath.pauli.', name{1}], 1, @() uint64(1));
 %!     assert(q.x, uint64(1)); assert(q.z, uint64(1)); assert(q.phase, 2);
 %! end
-%! % The stream 1,0,0,1,1 draws X then Z, with negative X sign.
 %! r = ricemath.pauli.random_clifford(1, @ricemath_pauli_test_stream);
 %! assert(r.bits, t.bits); assert(r.signs, uint64(1));
 %!test
-%! % Given empty circuits, when forwarded, then Rust permits the empty slice.
 %! p = struct('n', 64, 'x', bitshift(uint64(1), 63), 'z', uint64(0), 'phase', 0);
 %! assert(ricemath.pauli.propagate_pauli([], p), p);
 %! assert(ricemath.pauli.invert_circuit(64, []), zeros(0, 1));
@@ -54,7 +52,7 @@ end
 %!         assert(problem.identifier, 'test:original'); assert(problem.message, 'kept');
 %!     end
 %! end
-%! for rng = {@() [1, 2], @() 1i, @() NaN}
+%! for rng = {@() [1, 2], @() 1i, @() NaN, @() -1, @() 0.5, @() sparse(1)}
 %!     try
 %!         ricemath.pauli.random_pauli(1, rng{1});
 %!         error('test:missing', 'Expected callback shape failure');
