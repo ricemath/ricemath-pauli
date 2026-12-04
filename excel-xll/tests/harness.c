@@ -93,7 +93,7 @@ static void edges(unary_fn weight, unary_fn support, product_fn product) {
 #include "replay.c" // NOLINT(bugprone-suspicious-include): The gate compiles one harness translation unit.
 /* docs.c is part of the same translation unit. The lint baseline allows one include marker in this file, so the
  * clang-tidy parse (which defines __clang__) reads a stub and gcc and cppcheck read the real check. */
-#ifdef __clang__
+#if defined(__clang__) && !defined(__CPPCHECK__)
 static int docs_check(HMODULE dll) { (void)dll; return 0; }
 #else
 #include "docs.c"
