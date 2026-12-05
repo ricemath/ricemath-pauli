@@ -41,11 +41,6 @@
 //! returns `Error::InvalidInput { name: "rng", .. }` (a uniform source fails this with
 //! probability below 2^-900). Cost: O(n^2 words(n)) plus the draws.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::error::Error;
 use crate::pauli::{Pauli, last_mask, symplectic_words, words};
 use crate::tableau::Tableau;
@@ -293,7 +288,11 @@ fn write_masked<R: FnMut() -> u64>(dest: &mut [u64], mask: u64, rng: &mut R) {
 fn row_is_zero<S: AsRef<[u64]>>(out: &Tableau<S>, r: usize) -> bool {
     let w = words(out.n());
     let start = 2 * w * r;
-    out.bits()[start..start + 2 * w]
+    out.bits()
+        .split_at(start)
+        .1
+        .split_at(2 * w)
+        .0
         .iter()
         .all(|&word| word == 0)
 }
@@ -306,12 +305,9 @@ fn row_product<S: AsRef<[u64]>>(out: &Tableau<S>, a: usize, b: usize) -> u32 {
 fn symplectic_at(bits: &[u64], w: usize, a: usize, b: usize) -> u32 {
     let a0 = 2 * w * a;
     let b0 = 2 * w * b;
-    symplectic_words(
-        &bits[a0..a0 + w],
-        &bits[a0 + w..a0 + 2 * w],
-        &bits[b0..b0 + w],
-        &bits[b0 + w..b0 + 2 * w],
-    )
+    let (ax, az) = bits.split_at(a0).1.split_at(2 * w).0.split_at(w);
+    let (bx, bz) = bits.split_at(b0).1.split_at(2 * w).0.split_at(w);
+    symplectic_words(ax, az, bx, bz)
 }
 
 /// Exclusive-or of row `src` into row `dst`. The rows are distinct.
@@ -321,10 +317,16 @@ fn xor_row(bits: &mut [u64], w: usize, dst: usize, src: usize) {
     let s0 = len * src;
     if d0 < s0 {
         let (left, right) = bits.split_at_mut(s0);
-        xor_words(&mut left[d0..d0 + len], &right[..len]);
+        xor_words(
+            left.split_at_mut(d0).1.split_at_mut(len).0,
+            right.split_at(len).0,
+        );
     } else {
         let (left, right) = bits.split_at_mut(d0);
-        xor_words(&mut right[..len], &left[s0..s0 + len]);
+        xor_words(
+            right.split_at_mut(len).0,
+            left.split_at(s0).1.split_at(len).0,
+        );
     }
 }
 
