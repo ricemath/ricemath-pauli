@@ -49,11 +49,6 @@
 //! ISWAP_DAG: as ISWAP with s ^= p & ((xa & !za) ^ (xb & !zb))
 //! ```
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::{Error, Gate, Tableau};
 
 fn bit(words: &[u64], q: usize) -> u64 {

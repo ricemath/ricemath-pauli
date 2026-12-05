@@ -34,11 +34,6 @@
 //! `Tableau::new(n, &mut bits[..len], &mut signs[..slen])`. Do not call `crate::text` (another
 //! row writes it): write the letter loop in this module.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use core::fmt;
 
 use crate::error::Error;
