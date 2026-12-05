@@ -528,7 +528,7 @@ pub fn support<S: AsRef<[u64]>>(p: &Pauli<S>) -> Support<'_> {
         x: p.x(),
         z: p.z(),
         word: 0,
-        bits: p.x().first().map_or(0, |x| x | p.z()[0]),
+        bits: p.x().first().zip(p.z().first()).map_or(0, |(x, z)| x | z),
     }
 }
 
@@ -551,7 +551,7 @@ impl Iterator for Support<'_> {
                 self.word = self.x.len();
                 return None;
             }
-            self.bits = self.x[self.word] | self.z[self.word];
+            self.bits = self.x.get(self.word)? | self.z.get(self.word)?;
         }
         let b = self.bits.trailing_zeros() as usize;
         self.bits &= self.bits - 1;
