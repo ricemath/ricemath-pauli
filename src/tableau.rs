@@ -15,11 +15,6 @@
 //! A [`Tableau`] value is always symplectic: [`Tableau::new`] checks it, and every function
 //! of the crate that changes a tableau keeps it so.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::error::{Error, check_qubit, check_qubits, check_size};
 use crate::pauli::{Pauli, padding_clear, symplectic_words, words};
 use crate::phase::Phase;

@@ -43,11 +43,6 @@
 //! The generator ran this method on every valid tableau of the fixtures; the largest counts are
 //! in the header of `tests/fixtures/tableaux.tsv`.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::error::{check_qubits, check_size};
 use crate::pauli::{Letter, words};
 use crate::{Error, Gate, Pauli, Phase, Tableau};
