@@ -31,11 +31,6 @@
 //! another `n` than `t` or `first`. `out` must not be `first` or `second` (the borrow rules
 //! make this so).
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::error::{Error, check_size};
 use crate::pauli::{Pauli, mul_words_assign, words};
 use crate::phase::Phase;
@@ -161,9 +156,13 @@ fn conjugate_words<A: AsRef<[u64]>, B: AsRef<[u64]>>(
     let w = words(t.n());
     for q in 0..t.n() {
         for (bits, r) in [(p.x(), q), (p.z(), t.n() + q)] {
-            if (bits[q / 64] >> (q % 64)) & 1 != 0 {
-                let row = &t.bits()[2 * w * r..2 * w * (r + 1)];
-                phase = phase.add(mul_words_assign(x, z, &row[..w], &row[w..]));
+            if bits
+                .get(q / 64)
+                .is_some_and(|word| (word >> (q % 64)) & 1 != 0)
+            {
+                let row = t.bits().split_at(2 * w * r).1.split_at(2 * w).0;
+                let (rx, rz) = row.split_at(w);
+                phase = phase.add(mul_words_assign(x, z, rx, rz));
                 if t.sign(r) {
                     phase = phase.add(2);
                 }

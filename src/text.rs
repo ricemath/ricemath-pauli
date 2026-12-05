@@ -8,11 +8,6 @@
 //! The checks run in this order: [`Error::Parse`] (the whole text), then the number of
 //! qubits, then [`Error::BufferTooSmall`]. A failure writes no word.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::error::{Error, check_qubits};
 use crate::pauli::{Letter, Pauli, words};
 use crate::phase::Phase;
@@ -104,17 +99,23 @@ pub fn parse_pauli<'a>(
         return Err(Error::BufferTooSmall { needed: w, found });
     }
     // Pass 2. The slices are long enough, and only these words change.
-    x[..w].fill(0);
-    z[..w].fill(0);
-    for (q, &b) in bytes[start..].iter().enumerate() {
+    let x = x.split_at_mut(w).0;
+    let z = z.split_at_mut(w).0;
+    x.fill(0);
+    z.fill(0);
+    for (q, &b) in bytes.iter().skip(start).enumerate() {
         let Some((xb, zb)) = letter_bits(b) else {
             continue;
         };
         let bit = q % 64;
-        x[q / 64] |= xb << bit;
-        z[q / 64] |= zb << bit;
+        if let Some(word) = x.get_mut(q / 64) {
+            *word |= xb << bit;
+        }
+        if let Some(word) = z.get_mut(q / 64) {
+            *word |= zb << bit;
+        }
     }
-    Pauli::new(n, phase, &mut x[..w], &mut z[..w])
+    Pauli::new(n, phase, x, z)
 }
 
 /// Writes the text form of a Pauli string.
@@ -245,15 +246,21 @@ pub fn parse_pauli_sparse<'a>(
     if found < w {
         return Err(Error::BufferTooSmall { needed: w, found });
     }
-    x[..w].fill(0);
-    z[..w].fill(0);
+    let x = x.split_at_mut(w).0;
+    let z = z.split_at_mut(w).0;
+    x.fill(0);
+    z.fill(0);
     sparse_factors(bytes, start, n, |letter, q| {
         if let Some((xb, zb)) = letter_bits(letter) {
-            x[q / 64] |= xb << (q % 64);
-            z[q / 64] |= zb << (q % 64);
+            if let Some(word) = x.get_mut(q / 64) {
+                *word |= xb << (q % 64);
+            }
+            if let Some(word) = z.get_mut(q / 64) {
+                *word |= zb << (q % 64);
+            }
         }
     })?;
-    Pauli::new(n, phase, &mut x[..w], &mut z[..w])
+    Pauli::new(n, phase, x, z)
 }
 
 // Validate before invoking the visitor; the second pass visits the same immutable bytes.
@@ -273,7 +280,11 @@ fn sparse_factors(
             .ok_or_else(|| bad(at + 1));
     }
     let mut previous = None;
-    for factor in bytes[at..].split(|&b| b == b'*') {
+    for factor in bytes
+        .get(at..)
+        .ok_or_else(|| bad(at))?
+        .split(|&b| b == b'*')
+    {
         let (&letter, index) = factor.split_first().ok_or_else(|| bad(at))?;
         if !matches!(letter, b'X' | b'Y' | b'Z') {
             return Err(bad(at));
@@ -325,7 +336,12 @@ pub fn write_pauli_sparse<S: AsRef<[u64]>, W: core::fmt::Write>(
     p: &Pauli<S>,
     w: &mut W,
 ) -> core::fmt::Result {
-    w.write_str(["+", "+i", "-", "-i"][usize::from(p.phase().exponent())])?;
+    w.write_str(match p.phase().exponent() {
+        0 => "+",
+        1 => "+i",
+        2 => "-",
+        _ => "-i",
+    })?;
     let mut separator = "";
     for q in crate::pauli::support(p) {
         let letter = p.letter(q).map_err(|_| core::fmt::Error)?;
@@ -383,7 +399,7 @@ pub fn parse_pauli_reversed<'a>(
             reason: "a Pauli string starts with a sign or a letter I, X, Y or Z",
         });
     };
-    let letters = &bytes[start..];
+    let letters = bytes.split_at(start).1;
     for (i, &b) in letters.iter().enumerate() {
         if letter_bits(b).is_none() {
             return Err(Error::Parse {
@@ -404,15 +420,21 @@ pub fn parse_pauli_reversed<'a>(
     if found < w {
         return Err(Error::BufferTooSmall { needed: w, found });
     }
-    x[..w].fill(0);
-    z[..w].fill(0);
+    let x = x.split_at_mut(w).0;
+    let z = z.split_at_mut(w).0;
+    x.fill(0);
+    z.fill(0);
     for (q, &b) in letters.iter().rev().enumerate() {
         if let Some((xb, zb)) = letter_bits(b) {
-            x[q / 64] |= xb << (q % 64);
-            z[q / 64] |= zb << (q % 64);
+            if let Some(word) = x.get_mut(q / 64) {
+                *word |= xb << (q % 64);
+            }
+            if let Some(word) = z.get_mut(q / 64) {
+                *word |= zb << (q % 64);
+            }
         }
     }
-    Pauli::new(letters.len(), phase, &mut x[..w], &mut z[..w])
+    Pauli::new(letters.len(), phase, x, z)
 }
 
 /// Writes a Pauli label with qubit zero as the last letter.

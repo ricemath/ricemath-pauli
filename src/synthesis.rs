@@ -43,11 +43,6 @@
 //! The generator ran this method on every valid tableau of the fixtures; the largest counts are
 //! in the header of `tests/fixtures/tableaux.tsv`.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use crate::error::{check_qubits, check_size};
 use crate::pauli::{Letter, words};
 use crate::{Error, Gate, Pauli, Phase, Tableau};
@@ -63,7 +58,11 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
     /// Applies `gate` to `work` and records it. The caller stays inside the bound.
     fn push(&mut self, gate: Gate) -> Result<(), Error> {
         crate::circuit::apply_gate(self.work, gate)?;
-        self.gates[self.m] = gate;
+        let found = self.gates.len();
+        *self.gates.get_mut(self.m).ok_or(Error::BufferTooSmall {
+            needed: self.m + 1,
+            found,
+        })? = gate;
         self.m += 1;
         Ok(())
     }
@@ -75,8 +74,10 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
         let base = 2 * w * row;
         let (word, bit) = (q / 64, q % 64);
         Letter::from_bits(
-            (bits[base + word] >> bit) & 1 == 1,
-            (bits[base + w + word] >> bit) & 1 == 1,
+            bits.get(base + word)
+                .is_some_and(|word| (word >> bit) & 1 == 1),
+            bits.get(base + w + word)
+                .is_some_and(|word| (word >> bit) & 1 == 1),
         )
     }
 
@@ -149,8 +150,9 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
     /// `gates[i] = e_(m - i).inverse()`, in place. Returns `m`.
     fn write_time_order(&mut self) -> usize {
         let m = self.m;
-        self.gates[..m].reverse();
-        for gate in &mut self.gates[..m] {
+        let gates = self.gates.split_at_mut(m).0;
+        gates.reverse();
+        for gate in gates {
             *gate = gate.inverse();
         }
         m
@@ -335,27 +337,39 @@ pub fn pauli_to_z_circuit<S: AsRef<[u64]>>(
             found: gates.len(),
         });
     }
+    let found = gates.len();
+    let mut slots = gates.iter_mut();
     let mut m = 0;
     for q in crate::support(p) {
         match p.letter(q)? {
             Letter::Y => {
-                gates[m] = Gate::SDag(q);
-                gates[m + 1] = Gate::H(q);
+                *slots
+                    .next()
+                    .ok_or(Error::BufferTooSmall { needed, found })? = Gate::SDag(q);
+                *slots
+                    .next()
+                    .ok_or(Error::BufferTooSmall { needed, found })? = Gate::H(q);
                 m += 2;
             }
             Letter::X => {
-                gates[m] = Gate::H(q);
+                *slots
+                    .next()
+                    .ok_or(Error::BufferTooSmall { needed, found })? = Gate::H(q);
                 m += 1;
             }
             Letter::I | Letter::Z => {}
         }
     }
     for q in crate::support(p).skip(1) {
-        gates[m] = Gate::Cx(q, target);
+        *slots
+            .next()
+            .ok_or(Error::BufferTooSmall { needed, found })? = Gate::Cx(q, target);
         m += 1;
     }
     if p.phase() == Phase::MINUS_ONE {
-        gates[m] = Gate::X(target);
+        *slots
+            .next()
+            .ok_or(Error::BufferTooSmall { needed, found })? = Gate::X(target);
         m += 1;
     }
     Ok((m, target))

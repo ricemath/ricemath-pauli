@@ -9,11 +9,6 @@
 //! and `z`. Each slice has exactly [`words`]`(n)` words, and the bits at or above `n` in the
 //! last word are 0.
 
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 use core::iter::FusedIterator;
 
 use crate::error::{Error, check_qubit, check_qubits, check_size};
@@ -319,8 +314,18 @@ impl<S: AsRef<[u64]>> Pauli<S> {
         check_qubit("q", q, self.n)?;
         let (w, b) = (q / 64, q % 64);
         Ok(Letter::from_bits(
-            (self.x()[w] >> b) & 1 == 1,
-            (self.z()[w] >> b) & 1 == 1,
+            (self.x().get(w).ok_or(Error::InvalidInput {
+                name: "q",
+                reason: "missing x word",
+            })? >> b)
+                & 1
+                == 1,
+            (self.z().get(w).ok_or(Error::InvalidInput {
+                name: "q",
+                reason: "missing z word",
+            })? >> b)
+                & 1
+                == 1,
         ))
     }
 
@@ -449,8 +454,16 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Pauli<S> {
         let (w, b) = (q / 64, q % 64);
         let (xb, zb) = letter.bits();
         let (x, z) = self.words_mut();
-        x[w] = (x[w] & !(1 << b)) | (u64::from(xb) << b);
-        z[w] = (z[w] & !(1 << b)) | (u64::from(zb) << b);
+        let x = x.get_mut(w).ok_or(Error::InvalidInput {
+            name: "q",
+            reason: "missing x word",
+        })?;
+        let z = z.get_mut(w).ok_or(Error::InvalidInput {
+            name: "q",
+            reason: "missing z word",
+        })?;
+        *x = (*x & !(1 << b)) | (u64::from(xb) << b);
+        *z = (*z & !(1 << b)) | (u64::from(zb) << b);
         Ok(())
     }
 
@@ -515,7 +528,7 @@ pub fn support<S: AsRef<[u64]>>(p: &Pauli<S>) -> Support<'_> {
         x: p.x(),
         z: p.z(),
         word: 0,
-        bits: p.x().first().map_or(0, |x| x | p.z()[0]),
+        bits: p.x().first().zip(p.z().first()).map_or(0, |(x, z)| x | z),
     }
 }
 
@@ -538,7 +551,7 @@ impl Iterator for Support<'_> {
                 self.word = self.x.len();
                 return None;
             }
-            self.bits = self.x[self.word] | self.z[self.word];
+            self.bits = self.x.get(self.word)? | self.z.get(self.word)?;
         }
         let b = self.bits.trailing_zeros() as usize;
         self.bits &= self.bits - 1;
