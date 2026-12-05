@@ -337,27 +337,39 @@ pub fn pauli_to_z_circuit<S: AsRef<[u64]>>(
             found: gates.len(),
         });
     }
+    let found = gates.len();
+    let mut slots = gates.iter_mut();
     let mut m = 0;
     for q in crate::support(p) {
         match p.letter(q)? {
             Letter::Y => {
-                gates[m] = Gate::SDag(q);
-                gates[m + 1] = Gate::H(q);
+                *slots
+                    .next()
+                    .ok_or(Error::BufferTooSmall { needed, found })? = Gate::SDag(q);
+                *slots
+                    .next()
+                    .ok_or(Error::BufferTooSmall { needed, found })? = Gate::H(q);
                 m += 2;
             }
             Letter::X => {
-                gates[m] = Gate::H(q);
+                *slots
+                    .next()
+                    .ok_or(Error::BufferTooSmall { needed, found })? = Gate::H(q);
                 m += 1;
             }
             Letter::I | Letter::Z => {}
         }
     }
     for q in crate::support(p).skip(1) {
-        gates[m] = Gate::Cx(q, target);
+        *slots
+            .next()
+            .ok_or(Error::BufferTooSmall { needed, found })? = Gate::Cx(q, target);
         m += 1;
     }
     if p.phase() == Phase::MINUS_ONE {
-        gates[m] = Gate::X(target);
+        *slots
+            .next()
+            .ok_or(Error::BufferTooSmall { needed, found })? = Gate::X(target);
         m += 1;
     }
     Ok((m, target))

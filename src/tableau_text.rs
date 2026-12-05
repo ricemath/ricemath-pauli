@@ -134,32 +134,7 @@ pub fn parse_tableau<'a>(
     }
     let bits = bits.split_at_mut(len).0;
     let signs = signs.split_at_mut(slen).0;
-    bits.fill(0);
-    signs.fill(0);
-    let w = words(n);
-    for (r, row) in s.split(',').enumerate() {
-        let bytes = row.as_bytes();
-        if bytes.first() == Some(&b'-') {
-            if let Some(word) = signs.get_mut(r / 64) {
-                *word |= 1 << (r % 64);
-            }
-        }
-        let start = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
-        for (q, byte) in bytes.iter().skip(start).enumerate() {
-            let index = 2 * w * r + q / 64;
-            let mask = 1 << (q % 64);
-            if matches!(byte, b'X' | b'Y') {
-                if let Some(word) = bits.get_mut(index) {
-                    *word |= mask;
-                }
-            }
-            if matches!(byte, b'Z' | b'Y') {
-                if let Some(word) = bits.get_mut(index + w) {
-                    *word |= mask;
-                }
-            }
-        }
-    }
+    write_rows(s, n, bits, signs);
     Tableau::new(n, bits, signs)
 }
 
@@ -218,5 +193,35 @@ pub fn write_tableau<S: AsRef<[u64]>, W: fmt::Write>(t: &Tableau<S>, w: &mut W) 
 impl<S: AsRef<[u64]>> fmt::Display for Tableau<S> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write_tableau(self, f)
+    }
+}
+
+// The first pass validated every row, and both buffers have their exact required sizes.
+fn write_rows(s: &str, n: usize, bits: &mut [u64], signs: &mut [u64]) {
+    bits.fill(0);
+    signs.fill(0);
+    let w = words(n);
+    for (r, row) in s.split(',').enumerate() {
+        let bytes = row.as_bytes();
+        if bytes.first() == Some(&b'-') {
+            if let Some(word) = signs.get_mut(r / 64) {
+                *word |= 1 << (r % 64);
+            }
+        }
+        let start = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
+        for (q, byte) in bytes.iter().skip(start).enumerate() {
+            let index = 2 * w * r + q / 64;
+            let mask = 1 << (q % 64);
+            if matches!(byte, b'X' | b'Y') {
+                if let Some(word) = bits.get_mut(index) {
+                    *word |= mask;
+                }
+            }
+            if matches!(byte, b'Z' | b'Y') {
+                if let Some(word) = bits.get_mut(index + w) {
+                    *word |= mask;
+                }
+            }
+        }
     }
 }
