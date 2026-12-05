@@ -288,7 +288,11 @@ fn write_masked<R: FnMut() -> u64>(dest: &mut [u64], mask: u64, rng: &mut R) {
 fn row_is_zero<S: AsRef<[u64]>>(out: &Tableau<S>, r: usize) -> bool {
     let w = words(out.n());
     let start = 2 * w * r;
-    out.bits().split_at(start).1.split_at(2 * w).0
+    out.bits()
+        .split_at(start)
+        .1
+        .split_at(2 * w)
+        .0
         .iter()
         .all(|&word| word == 0)
 }
@@ -313,10 +317,16 @@ fn xor_row(bits: &mut [u64], w: usize, dst: usize, src: usize) {
     let s0 = len * src;
     if d0 < s0 {
         let (left, right) = bits.split_at_mut(s0);
-        xor_words(left.split_at_mut(d0).1.split_at_mut(len).0, right.split_at(len).0);
+        xor_words(
+            left.split_at_mut(d0).1.split_at_mut(len).0,
+            right.split_at(len).0,
+        );
     } else {
         let (left, right) = bits.split_at_mut(d0);
-        xor_words(right.split_at_mut(len).0, left.split_at(s0).1.split_at(len).0);
+        xor_words(
+            right.split_at_mut(len).0,
+            left.split_at(s0).1.split_at(len).0,
+        );
     }
 }
 

@@ -314,8 +314,18 @@ impl<S: AsRef<[u64]>> Pauli<S> {
         check_qubit("q", q, self.n)?;
         let (w, b) = (q / 64, q % 64);
         Ok(Letter::from_bits(
-            (self.x().get(w).ok_or(Error::InvalidInput { name: "q", reason: "missing x word" })? >> b) & 1 == 1,
-            (self.z().get(w).ok_or(Error::InvalidInput { name: "q", reason: "missing z word" })? >> b) & 1 == 1,
+            (self.x().get(w).ok_or(Error::InvalidInput {
+                name: "q",
+                reason: "missing x word",
+            })? >> b)
+                & 1
+                == 1,
+            (self.z().get(w).ok_or(Error::InvalidInput {
+                name: "q",
+                reason: "missing z word",
+            })? >> b)
+                & 1
+                == 1,
         ))
     }
 
@@ -444,8 +454,14 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Pauli<S> {
         let (w, b) = (q / 64, q % 64);
         let (xb, zb) = letter.bits();
         let (x, z) = self.words_mut();
-        let x = x.get_mut(w).ok_or(Error::InvalidInput { name: "q", reason: "missing x word" })?;
-        let z = z.get_mut(w).ok_or(Error::InvalidInput { name: "q", reason: "missing z word" })?;
+        let x = x.get_mut(w).ok_or(Error::InvalidInput {
+            name: "q",
+            reason: "missing x word",
+        })?;
+        let z = z.get_mut(w).ok_or(Error::InvalidInput {
+            name: "q",
+            reason: "missing z word",
+        })?;
         *x = (*x & !(1 << b)) | (u64::from(xb) << b);
         *z = (*z & !(1 << b)) | (u64::from(zb) << b);
         Ok(())

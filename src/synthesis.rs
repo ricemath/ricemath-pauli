@@ -59,7 +59,10 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
     fn push(&mut self, gate: Gate) -> Result<(), Error> {
         crate::circuit::apply_gate(self.work, gate)?;
         let found = self.gates.len();
-        *self.gates.get_mut(self.m).ok_or(Error::BufferTooSmall { needed: self.m + 1, found })? = gate;
+        *self.gates.get_mut(self.m).ok_or(Error::BufferTooSmall {
+            needed: self.m + 1,
+            found,
+        })? = gate;
         self.m += 1;
         Ok(())
     }
@@ -71,8 +74,10 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
         let base = 2 * w * row;
         let (word, bit) = (q / 64, q % 64);
         Letter::from_bits(
-            bits.get(base + word).is_some_and(|word| (word >> bit) & 1 == 1),
-            bits.get(base + w + word).is_some_and(|word| (word >> bit) & 1 == 1),
+            bits.get(base + word)
+                .is_some_and(|word| (word >> bit) & 1 == 1),
+            bits.get(base + w + word)
+                .is_some_and(|word| (word >> bit) & 1 == 1),
         )
     }
 

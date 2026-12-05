@@ -86,7 +86,7 @@ pub fn parse_tableau<'a>(
     for row in s.split(',') {
         let bytes = row.as_bytes();
         let start = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
-        let letters = &bytes[start..];
+        let letters = bytes.split_at(start).1;
         if letters.is_empty() {
             return Err(Error::Parse {
                 position: offset + start,
@@ -132,25 +132,31 @@ pub fn parse_tableau<'a>(
             found: signs.len(),
         });
     }
-    let bits = &mut bits[..len];
-    let signs = &mut signs[..slen];
+    let bits = bits.split_at_mut(len).0;
+    let signs = signs.split_at_mut(slen).0;
     bits.fill(0);
     signs.fill(0);
     let w = words(n);
     for (r, row) in s.split(',').enumerate() {
         let bytes = row.as_bytes();
-        if bytes[0] == b'-' {
-            signs[r / 64] |= 1 << (r % 64);
+        if bytes.first() == Some(&b'-') {
+            if let Some(word) = signs.get_mut(r / 64) {
+                *word |= 1 << (r % 64);
+            }
         }
-        let start = usize::from(matches!(bytes[0], b'+' | b'-'));
-        for (q, byte) in bytes[start..].iter().enumerate() {
+        let start = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
+        for (q, byte) in bytes.iter().skip(start).enumerate() {
             let index = 2 * w * r + q / 64;
             let mask = 1 << (q % 64);
             if matches!(byte, b'X' | b'Y') {
-                bits[index] |= mask;
+                if let Some(word) = bits.get_mut(index) {
+                    *word |= mask;
+                }
             }
             if matches!(byte, b'Z' | b'Y') {
-                bits[index + w] |= mask;
+                if let Some(word) = bits.get_mut(index + w) {
+                    *word |= mask;
+                }
             }
         }
     }
@@ -195,9 +201,13 @@ pub fn write_tableau<S: AsRef<[u64]>, W: fmt::Write>(t: &Tableau<S>, w: &mut W) 
         let row = t.row(r).map_err(|_| fmt::Error)?;
         w.write_char(if t.sign(r) { '-' } else { '+' })?;
         for q in 0..t.n() {
-            let x = (row.x()[q / 64] >> (q % 64)) & 1;
-            let z = (row.z()[q / 64] >> (q % 64)) & 1;
-            w.write_char(['I', 'X', 'Z', 'Y'][usize::from(x != 0) + 2 * usize::from(z != 0)])?;
+            let letter = row.letter(q).map_err(|_| fmt::Error)?;
+            w.write_char(match letter {
+                crate::pauli::Letter::I => 'I',
+                crate::pauli::Letter::X => 'X',
+                crate::pauli::Letter::Y => 'Y',
+                crate::pauli::Letter::Z => 'Z',
+            })?;
         }
     }
     Ok(())
