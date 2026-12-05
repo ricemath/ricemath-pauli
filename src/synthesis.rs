@@ -58,7 +58,8 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
     /// Applies `gate` to `work` and records it. The caller stays inside the bound.
     fn push(&mut self, gate: Gate) -> Result<(), Error> {
         crate::circuit::apply_gate(self.work, gate)?;
-        self.gates[self.m] = gate;
+        let found = self.gates.len();
+        *self.gates.get_mut(self.m).ok_or(Error::BufferTooSmall { needed: self.m + 1, found })? = gate;
         self.m += 1;
         Ok(())
     }
@@ -70,8 +71,8 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
         let base = 2 * w * row;
         let (word, bit) = (q / 64, q % 64);
         Letter::from_bits(
-            (bits[base + word] >> bit) & 1 == 1,
-            (bits[base + w + word] >> bit) & 1 == 1,
+            bits.get(base + word).is_some_and(|word| (word >> bit) & 1 == 1),
+            bits.get(base + w + word).is_some_and(|word| (word >> bit) & 1 == 1),
         )
     }
 
@@ -144,8 +145,9 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
     /// `gates[i] = e_(m - i).inverse()`, in place. Returns `m`.
     fn write_time_order(&mut self) -> usize {
         let m = self.m;
-        self.gates[..m].reverse();
-        for gate in &mut self.gates[..m] {
+        let gates = self.gates.split_at_mut(m).0;
+        gates.reverse();
+        for gate in gates {
             *gate = gate.inverse();
         }
         m

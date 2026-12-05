@@ -49,7 +49,7 @@ fn bit_of_v<A: AsRef<[u64]>>(t: &Tableau<A>, r: usize, q: usize, x_half: bool) -
     let w = words(n);
     // Row `r < n` reads a z word; row `r >= n` reads an x word.
     let base = 2 * w * row + if r < n { w } else { 0 };
-    (t.bits()[base + i / 64] >> (i % 64)) & 1 == 1
+    t.bits().get(base + i / 64).is_some_and(|word| (word >> (i % 64)) & 1 == 1)
 }
 
 /// Multiplies accumulator row `acc` on the right by row `src` of `t` and adds the phase to `k`.
@@ -62,13 +62,14 @@ where
     let w = words(t.n());
     let start = 2 * w * src;
     let bits = t.bits();
+    let (rx, rz) = bits.split_at(start).1.split_at(2 * w).0.split_at(w);
     let inc = {
         let (ox, oz) = out.row_mut(acc);
         crate::pauli::mul_words_assign(
             ox,
             oz,
-            &bits[start..start + w],
-            &bits[start + w..start + 2 * w],
+            rx,
+            rz,
         )
     };
     *k = k.wrapping_add(inc);
@@ -89,10 +90,14 @@ where
     z.fill(0);
     for q in 0..n {
         if bit_of_v(t, r, q, true) {
-            x[q / 64] |= 1 << (q % 64);
+            if let Some(word) = x.get_mut(q / 64) {
+                *word |= 1 << (q % 64);
+            }
         }
         if bit_of_v(t, r, q, false) {
-            z[q / 64] |= 1 << (q % 64);
+            if let Some(word) = z.get_mut(q / 64) {
+                *word |= 1 << (q % 64);
+            }
         }
     }
 }
@@ -225,8 +230,8 @@ where
         let zr = t.row(t.n() + j)?;
         let xb = crate::pauli::symplectic_inner_product(p, &zr)?;
         let zb = crate::pauli::symplectic_inner_product(p, &xr)?;
-        x[j / 64] |= u64::from(xb) << (j % 64);
-        z[j / 64] |= u64::from(zb) << (j % 64);
+        *x.get_mut(j / 64).ok_or(Error::InvalidInput { name: "out", reason: "missing x word" })? |= u64::from(xb) << (j % 64);
+        *z.get_mut(j / 64).ok_or(Error::InvalidInput { name: "out", reason: "missing z word" })? |= u64::from(zb) << (j % 64);
     }
     out.set_phase(Phase::ONE);
     let (rx, rz) = work.split_at_mut(w);
@@ -255,10 +260,11 @@ fn conjugate_words<A: AsRef<[u64]>, B: AsRef<[u64]>>(
     let w = words(t.n());
     for q in 0..t.n() {
         for (bits, row_index) in [(p.x(), q), (p.z(), t.n() + q)] {
-            if (bits[q / 64] >> (q % 64)) & 1 != 0 {
+            if bits.get(q / 64).is_some_and(|word| (word >> (q % 64)) & 1 != 0) {
                 let start = 2 * w * row_index;
-                let row = &t.bits()[start..start + 2 * w];
-                phase = phase.add(mul_words_assign(x, z, &row[..w], &row[w..]));
+                let row = t.bits().split_at(start).1.split_at(2 * w).0;
+                let (rx, rz) = row.split_at(w);
+                phase = phase.add(mul_words_assign(x, z, rx, rz));
                 if t.sign(row_index) {
                     phase = phase.add(2);
                 }
