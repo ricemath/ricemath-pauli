@@ -52,12 +52,18 @@
 use crate::{Error, Gate, Tableau};
 
 fn bit(words: &[u64], q: usize) -> u64 {
-    (words[q / 64] >> (q % 64)) & 1
+    u64::from(
+        words
+            .get(q / 64)
+            .is_some_and(|word| (word >> (q % 64)) & 1 != 0),
+    )
 }
 
 fn set_bit(words: &mut [u64], q: usize, value: u64) {
     let mask = 1u64 << (q % 64);
-    words[q / 64] = (words[q / 64] & !mask) | (value << (q % 64));
+    if let Some(word) = words.get_mut(q / 64) {
+        *word = (*word & !mask) | (value << (q % 64));
+    }
 }
 
 /// Conjugates every row by CX: `X_c -> X_c X_t`, `Z_t -> Z_c Z_t`;

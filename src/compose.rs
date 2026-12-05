@@ -156,7 +156,10 @@ fn conjugate_words<A: AsRef<[u64]>, B: AsRef<[u64]>>(
     let w = words(t.n());
     for q in 0..t.n() {
         for (bits, r) in [(p.x(), q), (p.z(), t.n() + q)] {
-            if bits.get(q / 64).is_some_and(|word| (word >> (q % 64)) & 1 != 0) {
+            if bits
+                .get(q / 64)
+                .is_some_and(|word| (word >> (q % 64)) & 1 != 0)
+            {
                 let row = t.bits().split_at(2 * w * r).1.split_at(2 * w).0;
                 let (rx, rz) = row.split_at(w);
                 phase = phase.add(mul_words_assign(x, z, rx, rz));

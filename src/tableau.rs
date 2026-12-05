@@ -149,7 +149,9 @@ pub fn is_symplectic(n: usize, bits: &[u64]) -> Result<bool, Error> {
     for (r, a) in rows.clone().enumerate() {
         for (s, b) in rows.clone().enumerate().skip(r + 1) {
             let want = u32::from(r < n && s == r + n);
-            if symplectic_words(&a[..w], &a[w..], &b[..w], &b[w..]) != want {
+            let (ax, az) = a.split_at(w);
+            let (bx, bz) = b.split_at(w);
+            if symplectic_words(ax, az, bx, bz) != want {
                 return Ok(false);
             }
         }
@@ -324,13 +326,14 @@ impl<S: AsRef<[u64]>> Tableau<S> {
     pub fn row(&self, r: usize) -> Result<Pauli<&[u64]>, Error> {
         check_qubit("r", r, 2 * self.n)?;
         let w = words(self.n);
-        let row = &self.bits()[2 * w * r..2 * w * (r + 1)];
+        let row = self.bits().split_at(2 * w * r).1.split_at(2 * w).0;
+        let (x, z) = row.split_at(w);
         let phase = if self.sign(r) {
             Phase::MINUS_ONE
         } else {
             Phase::ONE
         };
-        Pauli::new(self.n, phase, &row[..w], &row[w..])
+        Pauli::new(self.n, phase, x, z)
     }
 
     /// The same tableau on borrowed storage.
@@ -364,7 +367,9 @@ impl<S: AsRef<[u64]>> Tableau<S> {
 
     /// The sign bit of row `r < 2n` (crate-internal; true is `-1`).
     pub(crate) fn sign(&self, r: usize) -> bool {
-        (self.signs()[r / 64] >> (r % 64)) & 1 == 1
+        self.signs()
+            .get(r / 64)
+            .is_some_and(|word| (word >> (r % 64)) & 1 == 1)
     }
 }
 
@@ -417,8 +422,12 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Tableau<S> {
         bits.fill(0);
         signs.fill(0);
         for j in 0..n {
-            self.row_mut(j).0[j / 64] = 1 << (j % 64);
-            self.row_mut(n + j).1[j / 64] = 1 << (j % 64);
+            if let Some(word) = self.row_mut(j).0.get_mut(j / 64) {
+                *word = 1 << (j % 64);
+            }
+            if let Some(word) = self.row_mut(n + j).1.get_mut(j / 64) {
+                *word = 1 << (j % 64);
+            }
         }
     }
 
@@ -426,7 +435,13 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Tableau<S> {
     /// tableau symplectic and the bits at or above `n` at 0).
     pub(crate) fn row_mut(&mut self, r: usize) -> (&mut [u64], &mut [u64]) {
         let w = words(self.n);
-        self.bits.as_mut()[2 * w * r..2 * w * (r + 1)].split_at_mut(w)
+        self.bits
+            .as_mut()
+            .split_at_mut(2 * w * r)
+            .1
+            .split_at_mut(2 * w)
+            .0
+            .split_at_mut(w)
     }
 
     /// All rows for a change, and the signs (crate-internal; same rule as `row_mut`).
@@ -436,8 +451,9 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Tableau<S> {
 
     /// Sets the sign bit of row `r < 2n` (crate-internal; true is `-1`).
     pub(crate) fn set_sign(&mut self, r: usize, minus: bool) {
-        let s = &mut self.signs.as_mut()[r / 64];
-        *s = (*s & !(1 << (r % 64))) | (u64::from(minus) << (r % 64));
+        if let Some(s) = self.signs.as_mut().get_mut(r / 64) {
+            *s = (*s & !(1 << (r % 64))) | (u64::from(minus) << (r % 64));
+        }
     }
 }
 

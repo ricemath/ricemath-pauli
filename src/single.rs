@@ -61,8 +61,14 @@ fn update<S: AsRef<[u64]> + AsMut<[u64]>>(
     let mask = 1u64 << (q % 64);
     for r in 0..2 * t.n() {
         let (x, z) = t.row_mut(r);
-        let x = x.get_mut(word).ok_or(Error::InvalidInput { name: "q", reason: "missing x word" })?;
-        let z = z.get_mut(word).ok_or(Error::InvalidInput { name: "q", reason: "missing z word" })?;
+        let x = x.get_mut(word).ok_or(Error::InvalidInput {
+            name: "q",
+            reason: "missing x word",
+        })?;
+        let z = z.get_mut(word).ok_or(Error::InvalidInput {
+            name: "q",
+            reason: "missing z word",
+        })?;
         let (a, b, flip) = rule(*x & mask != 0, *z & mask != 0);
         *x = (*x & !mask) | (u64::from(a) * mask);
         *z = (*z & !mask) | (u64::from(b) * mask);
