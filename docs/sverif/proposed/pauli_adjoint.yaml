@@ -1,0 +1,40 @@
+# Draft only; future fixture and test artifacts do not exist yet.
+name: pauli_adjoint
+module: pauli_adjoint
+status: proposed
+row: POST01-PAULI-ADJOINT
+functions: [pauli_adjoint]
+signatures: |
+  pub fn pauli_adjoint<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(p: &Pauli<A>, out: &mut Pauli<S>) -> Result<(), Error>
+summary: "Write the adjoint, also the multiplicative inverse, of an exact Pauli operator into caller storage."
+fixture: "proposed: pauli_adjoint.tsv, generated in a separately authorized oracle row"
+formula: |
+  D2 stores i^k times Hermitian letters, including Y, so copy x and z and set phase to -k mod 4.
+  Do not include popcount(x & z) in this phase change; it belongs to the X/Z representation only.
+  Check p.n() equals out.n() before writing. Linear in words(n), constant extra storage; no allocation.
+range_note: |
+  Constructed inputs have n in 1..=MAX_QUBITS and clean padding. SizeMismatch { name: out,
+  expected: p.n(), found: out.n() } is the only error. It leaves all output words and phase unchanged.
+  Success writes every output word and phase; padding stays clear. Safe Rust borrows prohibit aliasing.
+citations:
+  - source: "PLAN.md, repository mathematical definition"
+    locator: "D2 and D4"
+    read: direct
+  - source: "numpy 2.3.5 and sympy 1.14.0; both BSD-3-Clause, per PROVENANCE.md"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Future independent numpy oracle takes the conjugate transpose of each dense matrix for n <= 4; compare exact decoded text."
+    test: tests/pauli_adjoint.rs
+  - route: S
+    what: "Future sympy oracle covers all letters/phases for n <= 2 using exact matrix adjoints, independently of Rust and route O."
+    test: tests/pauli_adjoint.rs
+  - route: P
+    what: |
+      Given generated Paulis, when adjointed twice, then recover the input; product with the adjoint is identity both ways.
+      Given n = 1, 63, 64, 65, 127, 128, 129, 1000, MAX_QUBITS, when called, then preserve letters and clean padding.
+      Cover every phase, identity letters, all-Y strings; a wrong-sized output remains bytewise unchanged.
+      Future test names: adjoint_oracles, adjoint_laws_and_edges, adjoint_size_atomicity; each under one minute.
+    test: tests/pauli_adjoint.rs
+types: [qubits]
