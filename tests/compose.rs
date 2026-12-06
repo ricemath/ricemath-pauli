@@ -1,5 +1,5 @@
 //! Replay and group-law tests for conjugation and composition (routes O, S, M and P).
-pub mod common;
+mod common;
 
 use common::{OwnedPauli, OwnedTableau, Table, function, pauli_text, replay, tableau_text};
 use ricemath_pauli::compose::{compose, conjugate};

@@ -1,5 +1,5 @@
 //! Replay and property tests for tableau text parsing and writing.
-pub mod common;
+mod common;
 
 use common::{Table, function, replay};
 use ricemath_pauli::tableau_text::{parse_tableau, write_tableau};

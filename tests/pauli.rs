@@ -1,7 +1,7 @@
 //! Tests of the module `pauli` (seed): the replay of `paulis.tsv` and `sizes.tsv` (routes O, S
 //! and M of the generator) and the properties of route P.
 
-pub mod common;
+mod common;
 
 use common::{OwnedPauli, Table, function, pauli_text, replay};
 use ricemath_pauli::pauli::{commutes, product, support, symplectic_inner_product, weight, words};

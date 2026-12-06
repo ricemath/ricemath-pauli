@@ -1,6 +1,6 @@
 //! Tests of the text form of a Pauli string: `parse_pauli`, `write_pauli` and `Display`.
 
-pub mod common;
+mod common;
 
 use ricemath_pauli::text::{parse_pauli, write_pauli};
 use ricemath_pauli::{Error, MAX_QUBITS};

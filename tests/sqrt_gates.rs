@@ -1,6 +1,6 @@
 //! Replay and identity tests for the square-root gates (`SQRT_X`, `SQRT_Y` and their adjoints).
 
-pub mod common;
+mod common;
 
 use common::{OwnedTableau, Table, tableau_text};
 use ricemath_pauli::single::{
