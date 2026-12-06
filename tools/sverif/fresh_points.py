@@ -27,7 +27,7 @@ def fixture_inputs() -> set:
         for line in f.read_text().splitlines():
             if line and not line.startswith("#"):
                 c = line.split("\t")
-                seen.add((c[0],) + tuple(c[1:4]))
+                seen.add((c[0], *c[1:4]))
     return seen
 
 
