@@ -82,8 +82,10 @@ def main() -> None:
         route = "route O imported"
     except ImportError as e:
         route = "route O SKIPPED: " + str(e)
-    head = ("# generator: tools/sverif/fresh_points.py %s mpmath none (no float in the API) upstream none; %s\n"
-            % (date.today().isoformat() if len(sys.argv) < 2 else "2026-12-06", route))
+    head = (
+        f"# generator: tools/sverif/fresh_points.py {GENERATED} "
+        f"mpmath none (no float in the API) upstream none; {route}\n"
+    )
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     with out.open("w") as f:
         f.write(head + "function\tn\ta\tb\to\tupstream\n")
