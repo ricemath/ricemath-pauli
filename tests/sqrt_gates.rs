@@ -1,12 +1,6 @@
 //! Replay and identity tests for the square-root gates (`SQRT_X`, `SQRT_Y` and their adjoints).
 
-#[expect(
-    dead_code,
-    elided_lifetimes_in_paths,
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
 use common::{OwnedTableau, Table, tableau_text};
 use ricemath_pauli::single::{

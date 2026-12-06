@@ -1,13 +1,7 @@
 //! Checks of the fixture files themselves: every function of the plan has rows, every gate of
 //! the gate set has rows, the hard cases are there, and each row names its routes.
 
-#[expect(
-    dead_code,
-    elided_lifetimes_in_paths,
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
 use common::Table;
 

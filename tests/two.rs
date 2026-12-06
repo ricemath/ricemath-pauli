@@ -1,11 +1,5 @@
 //! Replay of two-qubit gates (routes O and M), exact route S, and route P group laws.
-#[expect(
-    dead_code,
-    elided_lifetimes_in_paths,
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
 use common::{OwnedTableau, Table, tableau_text};
 use ricemath_pauli::two::{apply_cx, apply_cz, apply_swap};

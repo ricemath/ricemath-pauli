@@ -1,13 +1,7 @@
 //! Tests of the module `tableau` (seed): the replay of `tableaux.tsv` and `sizes.tsv`, and the
 //! properties of route P.
 
-#[expect(
-    dead_code,
-    elided_lifetimes_in_paths,
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
 use common::{OwnedTableau, Table, all, function, replay, tableau_text};
 use ricemath_pauli::tableau::{is_symplectic, tableau_bits_len, tableau_signs_len};

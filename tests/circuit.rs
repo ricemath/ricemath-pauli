@@ -1,12 +1,6 @@
 //! Replay and route P tests for one gate and a gate list on a tableau.
 
-#[expect(
-    dead_code,
-    elided_lifetimes_in_paths,
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
 use common::{OwnedTableau, tableau_text};
 use ricemath_pauli::circuit::{apply_circuit, apply_gate};
