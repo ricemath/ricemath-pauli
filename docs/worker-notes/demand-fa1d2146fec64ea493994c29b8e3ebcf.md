@@ -15,3 +15,4 @@ Gate is still running the configured cross-platform checks; no failure has been 
 Cross builds, 139 C smoke checks, and 30281 JavaScript/WASM fixture rows passed. Perl and remaining binding checks are running; no fixture bytes or API files changed.
 All 583 Perl tests passed. MATLAB generated-file, style, lint, and metric checks passed; Octave runtime checks are in progress before Excel and XLL checks.
 MATLAB fixture replay passed with zero differences. Gate reached Excel type and test checks; XLL compilation and runtime verification are next.
+All 16 Excel Node tests and Excel replay passed. Gate reached the Windows XLL build and runtime checks; standalone analyzer and cppcheck results remain clean.
