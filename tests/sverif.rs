@@ -1,4 +1,4 @@
-//! SVERIF checks: fresh oracle points (tests/sverif/generated/fresh_points.tsv) and edge tests
+//! SVERIF checks: fresh oracle points (`tests/sverif/generated/fresh_points.tsv`) and edge tests
 //! for statements of docs/sverif/dod.md. Values are exact text forms: equality, no tolerance
 //! (the crate has no float, so no f32 or f64 twin).
 mod common;
@@ -26,7 +26,7 @@ fn points(function: &str) -> Vec<Vec<String>> {
         .map(|l| l.split('\t').map(str::to_string).collect::<Vec<_>>())
         .filter(|f| f[0] == function)
         .collect();
-    assert!(!rows.is_empty());
+    assert_ne!(rows.len(), 0);
     rows
 }
 
@@ -96,6 +96,7 @@ fn fresh_conjugate_compose_inverse() {
 }
 
 #[test]
+#[allow(clippy::manual_midpoint)] // the formula of the spec, not the code under test
 fn qubit_range_ends() {
     let words = |n: usize| n.div_ceil(64);
     assert_eq!(MAX_QUBITS, 16384);
@@ -132,7 +133,7 @@ fn pauli_bits_above_n_and_slice_sizes() {
         let r = Pauli::new(3, Phase::default(), vec![0u64; len], vec![0u64; 1]);
         assert!(matches!(
             r,
-            Err(Error::SizeMismatch { .. }) | Err(Error::InvalidInput { .. })
+            Err(Error::SizeMismatch { .. } | Error::InvalidInput { .. })
         ));
     }
 }
