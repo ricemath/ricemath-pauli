@@ -15,5 +15,9 @@ fn checker_exempts_capi_and_wasm_only() {
 #[test]
 fn baseline_has_no_wasm_exceptions() {
     let text = fs::read_to_string("tools/lint/baseline.txt").expect("baseline is readable");
-    assert!(!text.lines().any(|line| line.starts_with("wasm/src/lib.rs ")));
+    assert!(
+        !text
+            .lines()
+            .any(|line| line.starts_with("wasm/src/lib.rs "))
+    );
 }
