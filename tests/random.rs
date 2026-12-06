@@ -1,12 +1,6 @@
 //! Uniformity and properties of `random_clifford` (routes O, S and P).
 
-#[expect(
-    dead_code,
-    elided_lifetimes_in_paths,
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
 use std::collections::HashMap;
 

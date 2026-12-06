@@ -1,23 +1,7 @@
 //! Replays the validation fixtures and writes deterministic JSON to the first argument.
-#![expect(
-    clippy::indexing_slicing,
-    clippy::unwrap_used,
-    clippy::too_many_lines,
-    clippy::manual_let_else,
-    clippy::unreachable,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 #[path = "../tests/common/mod.rs"]
-#[expect(
-    elided_lifetimes_in_paths,
-    clippy::cast_possible_truncation,
-    clippy::panic,
-    clippy::expect_used,
-    clippy::print_stderr,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-mod common;
+pub mod common;
 
 use common::{
     OwnedPauli, OwnedTableau, Report, Row, Table, all, function, pauli_text, replay, tableau_text,
