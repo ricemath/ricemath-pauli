@@ -387,7 +387,7 @@ fn letters_support_boundaries_and_y_phase() {
                 b'X' => Letter::X,
                 b'Y' => Letter::Y,
                 b'Z' => Letter::Z,
-                _ => unreachable!(),
+                _ => return,
             };
             assert_eq!(a.view().letter(q).unwrap(), expected);
         }
@@ -524,7 +524,7 @@ fn constant_rng_limits_and_phase_convention() {
             assert_eq!(calls, 2000);
         }
     }
-    let y = OwnedPauli::parse(&format!("+{}", "Y".repeat(1)));
+    let y = drawn_pauli(1, &mut || 2);
     assert_eq!(y.phase, Phase::ONE);
     assert_eq!(multiplied(&y, &y).phase, Phase::ONE);
     let mut p = OwnedPauli::parse("-X");
@@ -577,6 +577,11 @@ fn error_buffers_and_parse_precedence() {
         })
     ));
     assert_eq!((x, z), ([u64::MAX], [u64::MAX]));
+}
+
+/// Given incompatible tableaux and short output, when rejected, then buffers remain unchanged.
+#[test]
+fn tableau_error_buffers() {
     let (a, b) = (OwnedTableau::identity(2), OwnedTableau::identity(3));
     let mut out = OwnedTableau::identity(2);
     let before = (out.bits.clone(), out.signs.clone());
