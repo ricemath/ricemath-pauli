@@ -1,11 +1,5 @@
 //! Tests of the text form of a Pauli string: `parse_pauli`, `write_pauli` and `Display`.
 
-#[expect(
-    dead_code,
-    elided_lifetimes_in_paths,
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 mod common;
 
 use ricemath_pauli::text::{parse_pauli, write_pauli};
@@ -63,10 +57,6 @@ fn write_pauli_matches_product_rows() {
 }
 
 #[test]
-#[expect(
-    clippy::cognitive_complexity,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn parse_pauli_errors() {
     let mut x = [7u64; 3];
     let mut z = [7u64; 3];
@@ -91,7 +81,12 @@ fn parse_pauli_errors() {
         })
     );
     assert_eq!(one, [0]);
+}
 
+#[test]
+fn parse_pauli_writes_only_required_words() {
+    let mut x = [7u64; 3];
+    let mut z = [7u64; 3];
     // Z on qubit 0 sets z bit 0 (value 1). Words past words(1) stay 7.
     {
         let p = parse_pauli("-Z", &mut x, &mut z).unwrap();
@@ -114,7 +109,10 @@ fn parse_pauli_errors() {
     }
     assert_eq!(words, [0, 1, 7, 7]);
     assert_eq!(words_z, [1, 0, 7, 7]);
+}
 
+#[test]
+fn parse_pauli_rejects_short_and_oversized_inputs() {
     let mut short: [u64; 0] = [];
     let mut dirty = [7u64];
     assert_eq!(
