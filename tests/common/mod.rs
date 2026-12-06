@@ -17,9 +17,9 @@
 use std::fs;
 use std::io::Write;
 
-fn fail(message: String) -> ! {
+fn fail(message: &str) -> ! {
     #[cfg(test)]
-    std::panic::panic_any(message);
+    std::panic::panic_any(message.to_owned());
     #[cfg(not(test))]
     {
         let _ = writeln!(std::io::stderr(), "{message}");
@@ -47,11 +47,11 @@ impl Table {
             .iter()
             .collect();
         let text =
-            fs::read_to_string(&path).unwrap_or_else(|e| fail(format!("{}: {e}", path.display())));
+            fs::read_to_string(&path).unwrap_or_else(|e| fail(&format!("{}: {e}", path.display())));
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<String> = lines
             .next()
-            .unwrap_or_else(|| fail(format!("{name}: no column line")))
+            .unwrap_or_else(|| fail(&format!("{name}: no column line")))
             .split('\t')
             .map(str::to_string)
             .collect();
@@ -74,7 +74,7 @@ impl Table {
         self.columns
             .iter()
             .position(|c| c == column)
-            .unwrap_or_else(|| fail(format!("{}: no column {column}", self.name)))
+            .unwrap_or_else(|| fail(&format!("{}: no column {column}", self.name)))
     }
 
     /// The rows as [`Row`] values.
@@ -94,14 +94,14 @@ impl<'a> Row<'a> {
     pub(crate) fn get(&self, column: &str) -> &'a str {
         self.cells
             .get(self.table.col(column))
-            .unwrap_or_else(|| fail(format!("{}: missing cell for {column}", self.table.name)))
+            .unwrap_or_else(|| fail(&format!("{}: missing cell for {column}", self.table.name)))
     }
 
     /// A column as an unsigned integer.
     pub(crate) fn usize(&self, column: &str) -> usize {
         let v = self.get(column);
         v.parse().unwrap_or_else(|_| {
-            fail(format!(
+            fail(&format!(
                 "{}: {column} = {v:?} is not a number",
                 self.table.name
             ))
@@ -146,7 +146,7 @@ fn phase_of(sign: &str) -> Phase {
         "+i" => Phase::I,
         "-" => Phase::MINUS_ONE,
         "-i" => Phase::MINUS_I,
-        _ => fail(format!("bad sign {sign:?}")),
+        _ => fail(&format!("bad sign {sign:?}")),
     }
 }
 
@@ -174,7 +174,7 @@ impl OwnedPauli {
     pub(crate) fn parse(text: &str) -> Self {
         let cut = text
             .find(|c: char| "IXYZ".contains(c))
-            .unwrap_or_else(|| fail(format!("no letter in {text:?}")));
+            .unwrap_or_else(|| fail(&format!("no letter in {text:?}")));
         let (sign, letters) = text.split_at(cut);
         let n = letters.len();
         let mut p = Self::identity(n);
@@ -185,12 +185,12 @@ impl OwnedPauli {
                 'X' => (1, 0),
                 'Y' => (1, 1),
                 'Z' => (0, 1),
-                _ => fail(format!("bad letter in {text:?}")),
+                _ => fail(&format!("bad letter in {text:?}")),
             };
             *p.x.get_mut(q / 64)
-                .unwrap_or_else(|| fail("missing x word".into())) |= x << (q % 64);
+                .unwrap_or_else(|| fail("missing x word")) |= x << (q % 64);
             *p.z.get_mut(q / 64)
-                .unwrap_or_else(|| fail("missing z word".into())) |= z << (q % 64);
+                .unwrap_or_else(|| fail("missing z word")) |= z << (q % 64);
         }
         p
     }
@@ -209,13 +209,13 @@ impl OwnedPauli {
     /// A view for a function of the crate.
     pub(crate) fn view(&self) -> Pauli<&[u64]> {
         Pauli::new(self.n, self.phase, &self.x[..], &self.z[..])
-            .unwrap_or_else(|e| fail(format!("valid test Pauli: {e}")))
+            .unwrap_or_else(|e| fail(&format!("valid test Pauli: {e}")))
     }
 
     /// A view to write to.
     pub(crate) fn view_mut(&mut self) -> Pauli<&mut [u64]> {
         Pauli::new(self.n, self.phase, &mut self.x[..], &mut self.z[..])
-            .unwrap_or_else(|e| fail(format!("valid test Pauli: {e}")))
+            .unwrap_or_else(|e| fail(&format!("valid test Pauli: {e}")))
     }
 }
 
@@ -223,22 +223,12 @@ impl OwnedPauli {
 pub(crate) fn pauli_text<S: AsRef<[u64]>>(p: &Pauli<S>) -> String {
     let mut s = String::from(sign_of(p.phase()));
     for q in 0..p.n() {
-        let x = (p
-            .x()
-            .get(q / 64)
-            .unwrap_or_else(|| fail("missing x word".into()))
-            >> (q % 64))
-            & 1;
-        let z = (p
-            .z()
-            .get(q / 64)
-            .unwrap_or_else(|| fail("missing z word".into()))
-            >> (q % 64))
-            & 1;
+        let x = (p.x().get(q / 64).unwrap_or_else(|| fail("missing x word")) >> (q % 64)) & 1;
+        let z = (p.z().get(q / 64).unwrap_or_else(|| fail("missing z word")) >> (q % 64)) & 1;
         let letter = usize::try_from(x + 2 * z)
             .ok()
             .and_then(|i| ['I', 'X', 'Z', 'Y'].get(i).copied())
-            .unwrap_or_else(|| fail("invalid letter bits".into()));
+            .unwrap_or_else(|| fail("invalid letter bits"));
         s.push(letter);
     }
     s
@@ -256,10 +246,7 @@ impl OwnedTableau {
     /// From the fixture text: `2n` rows separated by `,`, each a sign `+` or `-` and `n` letters.
     pub(crate) fn parse(text: &str) -> Self {
         let rows: Vec<OwnedPauli> = text.split(',').map(OwnedPauli::parse).collect();
-        let n = rows
-            .first()
-            .unwrap_or_else(|| fail("empty tableau".into()))
-            .n;
+        let n = rows.first().unwrap_or_else(|| fail("empty tableau")).n;
         assert_eq!(rows.len(), 2 * n, "{text:?}: not 2n rows");
         let w = n.div_ceil(64);
         let mut t = Self {
@@ -271,20 +258,20 @@ impl OwnedTableau {
             assert_eq!(p.n, n, "{text:?}: rows of different lengths");
             t.bits
                 .get_mut(2 * w * r..2 * w * r + w)
-                .unwrap_or_else(|| fail("missing tableau x words".into()))
+                .unwrap_or_else(|| fail("missing tableau x words"))
                 .copy_from_slice(&p.x);
             t.bits
                 .get_mut(2 * w * r + w..2 * w * (r + 1))
-                .unwrap_or_else(|| fail("missing tableau z words".into()))
+                .unwrap_or_else(|| fail("missing tableau z words"))
                 .copy_from_slice(&p.z);
             let minus = match p.phase.exponent() {
                 0 => 0,
                 2 => 1,
-                _ => fail(format!("{text:?}: a row with phase +-i")),
+                _ => fail(&format!("{text:?}: a row with phase +-i")),
             };
             *t.signs
                 .get_mut(r / 64)
-                .unwrap_or_else(|| fail("missing sign word".into())) |= minus << (r % 64);
+                .unwrap_or_else(|| fail("missing sign word")) |= minus << (r % 64);
         }
         t
     }
@@ -316,7 +303,12 @@ impl OwnedTableau {
 /// The fixture text of a tableau (written here from its rows).
 pub(crate) fn tableau_text<S: AsRef<[u64]>>(t: &Tableau<S>) -> String {
     let rows: Vec<String> = (0..2 * t.n())
-        .map(|r| pauli_text(&t.row(r).unwrap_or_else(|e| fail(format!("row index: {e}")))))
+        .map(|r| {
+            pauli_text(
+                &t.row(r)
+                    .unwrap_or_else(|e| fail(&format!("row index: {e}"))),
+            )
+        })
         .collect();
     rows.join(",")
 }
@@ -328,7 +320,7 @@ pub(crate) fn parse_gate(text: &str) -> Gate {
     let q = |i: usize| -> usize {
         f.get(i)
             .and_then(|v| v.parse().ok())
-            .unwrap_or_else(|| fail(format!("bad gate {text:?}")))
+            .unwrap_or_else(|| fail(&format!("bad gate {text:?}")))
     };
     match f.first().copied().unwrap_or("") {
         "H" => Gate::H(q(1)),
@@ -340,7 +332,7 @@ pub(crate) fn parse_gate(text: &str) -> Gate {
         "CX" => Gate::Cx(q(1), q(2)),
         "CZ" => Gate::Cz(q(1), q(2)),
         "SWAP" => Gate::Swap(q(1), q(2)),
-        _ => fail(format!("bad gate {text:?}")),
+        _ => fail(&format!("bad gate {text:?}")),
     }
 }
 
@@ -416,7 +408,7 @@ where
     if !failed.is_empty() {
         let n = failed.len();
         failed.truncate(20);
-        fail(format!(
+        fail(&format!(
             "{file}: failed rows: {n} of {}\n{}",
             report.rows,
             failed.join("\n")
