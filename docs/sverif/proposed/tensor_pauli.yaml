@@ -1,0 +1,43 @@
+# Draft only; future fixture and test artifacts do not exist yet.
+name: tensor_pauli
+module: tensor_pauli
+status: proposed
+row: POST01-TENSOR-PAULI
+functions: [tensor_pauli]
+signatures: |
+  pub fn tensor_pauli<A: AsRef<[u64]>, B: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(a: &Pauli<A>, b: &Pauli<B>, out: &mut Pauli<S>) -> Result<(), Error>
+summary: "Concatenate two disjoint registers with a's letters first in qubit-zero-first text order."
+fixture: "proposed: tensor_pauli.tsv, generated in a separately authorized oracle row"
+formula: |
+  N = a.n() + b.n(); phase = (a.phase() + b.phase()) mod 4.
+  Output letter q is a[q] for q < a.n(), otherwise b[q-a.n()]. No multiplication cross-phase.
+  Check N <= MAX_QUBITS, then out.n() == N before writes; clear output words, pack letters, set phase.
+  A simple letter loop is O(N) with constant extra storage and no allocation; word-shift optimization is optional.
+range_note: |
+  Each input n is at least 1, hence N >= 2. Their sum fits 32-bit usize because each n <= 16384.
+  Excess N returns InvalidInput { name: n, reason: qubit count out of range } before size checking.
+  Otherwise SizeMismatch { name: out, expected: N, found: out.n() } on wrong output size.
+  Both errors leave output words and phase unchanged. Success writes all words, clearing tail padding.
+citations:
+  - source: "PLAN.md, repository mathematical definition"
+    locator: "D2 and D3"
+    read: direct
+  - source: "numpy 2.3.5 and sympy 1.14.0; both BSD-3-Clause, per PROVENANCE.md"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Future numpy oracle forms Kronecker products for total n <= 4 with explicit qubit-order mapping; compare decoded letters and phase."
+    test: tests/tensor_pauli.rs
+  - route: S
+    what: "Future sympy oracle forms exact Kronecker products of every one-qubit letter/phase pair without sharing Rust packing code."
+    test: tests/tensor_pauli.rs
+  - route: P
+    what: |
+      Given three registers within the size limit, when concatenated in either grouping, then outputs agree exactly.
+      Given unequal registers, when joined, then each input's letters survive at its specified offset and weights add.
+      Cover offsets/totals at 63, 64, 65, 127, 128, 129; total MAX_QUBITS; all phases, Y letters and identity factors.
+      Given excess total or wrong output n, when called, then report the ordered error and leave output unchanged.
+      Future test names: tensor_oracles, tensor_order_and_edges, tensor_error_atomicity; each under one minute.
+    test: tests/tensor_pauli.rs
+types: [qubits]

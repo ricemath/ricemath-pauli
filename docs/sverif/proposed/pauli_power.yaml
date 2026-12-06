@@ -1,0 +1,41 @@
+# Draft only; future fixture and test artifacts do not exist yet.
+name: pauli_power
+module: pauli_power
+status: proposed
+row: POST01-PAULI-POWER
+functions: [pauli_power]
+signatures: |
+  pub fn pauli_power<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(p: &Pauli<A>, exponent: i32, out: &mut Pauli<S>) -> Result<(), Error>
+summary: "Write any signed integer power of a Pauli without repeated multiplication."
+fixture: "proposed: pauli_power.tsv, generated in a separately authorized oracle row"
+formula: |
+  Write P = i^k L with L a tensor of Hermitian letters, so L^2 = I.
+  Let r = exponent.rem_euclid(4); phase = k*r mod 4. Copy letters for odd r, otherwise clear x and z.
+  Reduce before multiplying; never negate exponent, including i32::MIN. P^0 is identity even for scalar phases.
+  Check output n first. Linear in words(n), constant extra storage, independent of exponent magnitude.
+range_note: |
+  n in 1..=MAX_QUBITS via constructed Pauli values; exponent is any i32 including MIN and MAX.
+  SizeMismatch { name: out, expected: p.n(), found: out.n() } leaves output words and phase unchanged.
+  Success overwrites all words and phase with clean padding; no allocation or new error variant.
+citations:
+  - source: "PLAN.md, repository mathematical definition"
+    locator: "D2 and D4"
+    read: direct
+  - source: "numpy 2.3.5 and sympy 1.14.0; both BSD-3-Clause, per PROVENANCE.md"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Future numpy oracle uses independent dense integer matrix powers, including negative powers, for n <= 4."
+    test: tests/pauli_power.rs
+  - route: S
+    what: "Future sympy exact matrix powers cover all one-qubit letters/phases, exponent residues and i32 endpoints."
+    test: tests/pauli_power.rs
+  - route: P
+    what: |
+      Given generated P and small signed a,b, when powers are multiplied, then P^a P^b equals P^(a+b).
+      Given exponents 0, 1, -1, 2, 3, 4, MIN, MAX, when evaluated, then period four and inverse laws hold.
+      Cover all phases and all-Y/identity letters at n = 1, 63, 64, 65, 129, MAX_QUBITS and wrong-sized output atomicity.
+      Future test names: power_oracles, power_laws_and_edges, power_size_atomicity; each under one minute.
+    test: tests/pauli_power.rs
+types: [qubits]
