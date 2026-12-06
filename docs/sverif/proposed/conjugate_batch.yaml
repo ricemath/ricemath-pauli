@@ -1,0 +1,44 @@
+# Draft only; future fixture and test artifacts do not exist yet.
+name: conjugate_batch
+module: conjugate_batch
+status: proposed
+row: POST01-CONJUGATE-BATCH
+functions: [conjugate_batch]
+signatures: |
+  pub fn conjugate_batch<A: AsRef<[u64]>, B: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(t: &Tableau<A>, inputs: &[Pauli<B>], outputs: &mut [Pauli<S>]) -> Result<(), Error>
+summary: "Conjugate a collection of Pauli observables with whole-batch validation and caller-owned output storage."
+fixture: "proposed: conjugate_batch.tsv, generated in a separately authorized oracle row"
+formula: |
+  Output j represents C inputs[j] C^dagger, using spec/compose.yaml's convention for t's Clifford C.
+  Preflight equal slice counts, then for each j in order check input n and output n against t.n().
+  After the complete preflight, call existing conjugate for each pair; its size errors are then impossible.
+  No matrix construction, allocation or additional scratch. Cost is batch length times conjugate's cost.
+range_note: |
+  Empty slices succeed without writes. Counts must match exactly, even if output capacity is greater.
+  Count error: SizeMismatch { name: outputs, expected: inputs.len(), found: outputs.len() }.
+  Per-element errors: SizeMismatch named input then output, expected t.n(), found element.n().
+  First error in that order wins. All outputs, including phases, remain unchanged on any error.
+  All elements must have t.n() in 1..=MAX_QUBITS; no aliasing beyond safe Rust's borrow rules.
+citations:
+  - source: "spec/compose.yaml, repository mathematical definition"
+    locator: "formula and signatures"
+    read: direct
+  - source: "numpy 2.3.5 and sympy 1.14.0; both BSD-3-Clause, per PROVENANCE.md"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Future independent numpy oracle evaluates U P_j U^dagger for each matrix at n <= 4; no crate or scalar conjugate call generates expectations."
+    test: tests/conjugate_batch.rs
+  - route: S
+    what: "Future sympy exact matrices cover all one-qubit Clifford actions and small batches with all phases and letters."
+    test: tests/conjugate_batch.rs
+  - route: P
+    what: |
+      Given a batch, when conjugated then inverse-conjugated, then recover each input, preserving commutation and products.
+      Given an empty or singleton batch, when called, then succeed; compare singleton to scalar conjugate as a supplementary property only.
+      Given a mismatched count or first/middle/last element n, when called, then all outputs remain bytewise unchanged.
+      Cover n = 1, 63, 64, 65, 129 with bounded batch counts, all phases, identities and repeated inputs.
+      Future test names: batch_oracles, batch_laws_and_edges, batch_error_atomicity; each under one minute.
+    test: tests/conjugate_batch.rs
+types: [qubits]
