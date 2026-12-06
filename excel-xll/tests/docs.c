@@ -1,4 +1,8 @@
 /* Document check: the example of docs/excel-xll.md and the Excel ids it names must equal the XLL. */
+#include "xll_abi.h"
+#include <stdio.h>
+#include <string.h>
+
 #define DOCS_MARKER "<!-- expected output of the XLL harness example -->"
 #define DOCS_MAX 262144U
 #define DOCS_LINE 128U
@@ -92,14 +96,19 @@ static int docs_compare(const char *lines, size_t count) {
 
 /* Given the gate's working folder, check the document against the XLL; 0 when equal. */
 static int docs_check(HMODULE dll) {
+    static const char *const docs_ids[] = {
+#define UDF(name, id, shape, help) "PAULI." #id,
+#include "udf_list.h"
+#undef UDF
+    };
     FILE *f = fopen("docs/excel-xll.md", "rb");
     if (f == NULL) { (void)fprintf(stderr, "docs: docs/excel-xll.md cannot be read\n"); return 1; }
     const size_t got = fread(doc_text, 1, DOCS_MAX - 1U, f);
     (void)fclose(f);
     doc_text[got] = '\0';
     int bad = 0;
-    for (unsigned i = 0; i < udf_count; ++i) {
-        if (!docs_names(ids[i])) { (void)fprintf(stderr, "docs: id %s is not named\n", ids[i]); bad = 1; }
+    for (size_t i = 0; i < sizeof(docs_ids) / sizeof(docs_ids[0]); ++i) {
+        if (!docs_names(docs_ids[i])) { (void)fprintf(stderr, "docs: id %s is not named\n", docs_ids[i]); bad = 1; }
     }
     char lines[4][DOCS_LINE];
     const size_t count = docs_lines(dll, lines);
@@ -107,3 +116,15 @@ static int docs_check(HMODULE dll) {
     for (size_t i = 0; i < count; ++i) { (void)printf("%s\n", lines[i]); }
     return docs_compare(&lines[0][0], count) != 0 || bad != 0;
 }
+
+/* Given an XLL path, when built separately, run the same document check as the harness. */
+#if __INCLUDE_LEVEL__ == 0
+int main(int argc, char **argv) {
+    if (argc != 2) { (void)fprintf(stderr, "usage: docs.exe XLL\n"); return 1; }
+    HMODULE dll = LoadLibraryA(argv[1]);
+    if (dll == NULL) { (void)fprintf(stderr, "docs: XLL cannot be loaded\n"); return 1; }
+    const int bad = docs_check(dll);
+    (void)FreeLibrary(dll);
+    return bad;
+}
+#endif
