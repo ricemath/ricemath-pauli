@@ -39,8 +39,10 @@ Tab = list[Any]
 def header(date: str, what: str, lines: list[str]) -> list[str]:
     """Return the header lines of a fixture file."""
     head = [
-        f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; "
-        f"numpy {np.__version__}; sympy {sympy.__version__}; date {date}",
+        (
+            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; "
+            f"numpy {np.__version__}; sympy {sympy.__version__}; date {date}"
+        ),
         f"# file: {what}",
     ]
     return head + [f"# {t}" for t in lines]
@@ -300,8 +302,9 @@ def text_rows(rng: random.Random, valid: list[str]) -> list[tuple[Any, ...]]:
 
 
 def enumerate_cliffords(n: int) -> list[Any]:
-    """Every tableau of n qubits (n = 1 or 2) by breadth-first search over H, S and CX, with the
-    shortest circuit (first found) and its unitary.
+    """Enumerate tableaux of n qubits (n = 1 or 2) by breadth-first search over H, S and CX.
+
+    Return each tableau with the shortest circuit (first found) and its unitary.
     """
     gens = [("H", q) for q in range(n)] + [("S", q) for q in range(n)]
     if n == 2:
@@ -556,8 +559,9 @@ def op_rows(rng: random.Random, valid: list[Any]) -> list[tuple[Any, ...]]:
 
 
 def synthesis_check(valid: list[Any]) -> dict[int, int]:
-    """The elimination method of design point D9 rebuilds every valid tableau within the bound.
-    Returns the largest gate count for each n.
+    """Check that the elimination method of D9 rebuilds each valid tableau within the bound.
+
+    Return the largest gate count for each n.
     """
     worst = {}
     for n, t, _ in valid:
@@ -575,15 +579,17 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     date = ap.parse_args().date
-    rng = random.Random(20261130)
+    rng = random.Random(20261130)  # noqa: S311 - fixed seed for reproducible, non-secret fixtures
     FIX.mkdir(parents=True, exist_ok=True)
     written = []
     rules = [
         "values are exact: compare the text form; ERROR: the function must return an Err",
         "Pauli text: a sign (+, -, +i, -i) and one letter I, X, Y, Z for each qubit; qubit 0 is the first letter",
         "tableau text: 2n Pauli texts with sign + or -, separated by ','; row j is the image of X_j, row n + j the image of Z_j",
-        "route: O dense numpy matrices (n <= 4), S exact sympy (matrices for n <= 2; the 1-qubit product table for "
-        "Pauli products of any n), M the GF(2) model of tools/oracle/model.py; every route of a row agrees",
+        (
+            "route: O dense numpy matrices (n <= 4), S exact sympy (matrices for n <= 2; the 1-qubit product table for "
+            "Pauli products of any n), M the GF(2) model of tools/oracle/model.py; every route of a row agrees"
+        ),
     ]
     rows = pauli_rows(rng)
     written.append(
@@ -592,10 +598,12 @@ def main() -> None:
             header(
                 date,
                 f"Pauli string functions; {len(rows)} rows",
-                rules
-                + [
-                    "n: the number of qubits (a/b: two different lengths, an error); b '-': a function of one "
-                    "Pauli string; support: the qubits in rising order, '-' when empty"
+                [
+                    *rules,
+                    (
+                        "n: the number of qubits (a/b: two different lengths, an error); b '-': a function of one "
+                        "Pauli string; support: the qubits in rising order, '-' when empty"
+                    ),
                 ],
             ),
             ["function", "n", "a", "b", "o", "route"],
@@ -610,8 +618,10 @@ def main() -> None:
                 date,
                 f"storage sizes and the synthesis bound; {len(rows)} rows",
                 [
-                    "words(n) = ceil(n / 64); tableau_bits_len(n) = 4 n words(n); tableau_signs_len(n) = "
-                    "words(2 n); synthesis_bound(n) = (5 n^2 + 7 n) / 2; ERROR: n outside 1 to 16384"
+                    (
+                        "words(n) = ceil(n / 64); tableau_bits_len(n) = 4 n words(n); tableau_signs_len(n) = "
+                        "words(2 n); synthesis_bound(n) = (5 n^2 + 7 n) / 2; ERROR: n outside 1 to 16384"
+                    )
                 ],
             ),
             ["function", "n", "o"],
@@ -626,13 +636,17 @@ def main() -> None:
             header(
                 date,
                 f"Clifford tableaux; {len(t_rows)} rows",
-                rules
-                + [
-                    "ids c1-*: all 24 tableaux of 1 qubit; c2-*: all 11520 of 2 qubits (breadth-first search over H, S, CX "
-                    "from the identity; circuit: the first circuit found); c<n>-*: random circuits; m<n>-*: bit changes of a "
-                    "valid tableau (symplectic: the GF(2) check, and exact sympy for n <= 2)",
-                    "circuit: gates in time order separated by ';' ('-': empty, or no circuit for an m row); gate text: "
-                    "H, S, SDG, X, Y, Z with one qubit; CX (control, target), CZ, SWAP with two",
+                [
+                    *rules,
+                    (
+                        "ids c1-*: all 24 tableaux of 1 qubit; c2-*: all 11520 of 2 qubits (breadth-first search over H, S, CX "
+                        "from the identity; circuit: the first circuit found); c<n>-*: random circuits; m<n>-*: bit changes of a "
+                        "valid tableau (symplectic: the GF(2) check, and exact sympy for n <= 2)"
+                    ),
+                    (
+                        "circuit: gates in time order separated by ';' ('-': empty, or no circuit for an m row); gate text: "
+                        "H, S, SDG, X, Y, Z with one qubit; CX (control, target), CZ, SWAP with two"
+                    ),
                     "synthesis (design point D9, model.py synthesize) rebuilds each valid row within synthesis_bound(n); "
                     "largest gate count by n: "
                     + ", ".join(
@@ -655,8 +669,10 @@ def main() -> None:
             header(
                 date,
                 f"text forms; {len(rows)} rows",
-                rules
-                + ["input: the text given to the parse function; o: its canonical form, or ERROR"],
+                [
+                    *rules,
+                    "input: the text given to the parse function; o: its canonical form, or ERROR",
+                ],
             ),
             ["function", "input", "o"],
             rows,
@@ -669,7 +685,7 @@ def main() -> None:
             header(
                 date,
                 f"one gate after a tableau; {len(rows)} rows",
-                rules + ["o: the tableau of G C for the gate G and the tableau C"],
+                [*rules, "o: the tableau of G C for the gate G and the tableau C"],
             ),
             ["gate", "tableau", "o", "route"],
             rows,
@@ -682,10 +698,12 @@ def main() -> None:
             header(
                 date,
                 f"conjugation, composition, inverse; {len(rows)} rows",
-                rules
-                + [
-                    "compose: a runs first, then b (o is the tableau of b a); conjugate: a is the tableau of C, "
-                    "b the Pauli string P, o = C P C^dagger; inverse: o is the tableau of the inverse of a"
+                [
+                    *rules,
+                    (
+                        "compose: a runs first, then b (o is the tableau of b a); conjugate: a is the tableau of C, "
+                        "b the Pauli string P, o = C P C^dagger; inverse: o is the tableau of the inverse of a"
+                    ),
                 ],
             ),
             ["function", "a", "b", "o", "route"],
@@ -693,8 +711,10 @@ def main() -> None:
         )
     )
     lines = [
-        "# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). "
-        "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."
+        (
+            "# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). "
+            "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."
+        )
     ]
     for name, count in written:
         digest = hashlib.sha256((FIX / name).read_bytes()).hexdigest()
