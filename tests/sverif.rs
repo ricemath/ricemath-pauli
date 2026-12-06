@@ -726,8 +726,5 @@ fn spec_and_binding_inventory() {
     );
     let wasm = include_str!("../wasm/js/pauli.js");
     assert!(wasm.contains("['applySqrtXx', 'apply_sqrt_xx'"));
-    assert!(
-        !wasm.contains("'apply_sqrt_xx_dag'"),
-        "D5.10 gap changed: re-audit the binding inventory"
-    );
+    assert!(wasm.contains("'apply_sqrt_xx_dag'"));
 }
