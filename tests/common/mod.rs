@@ -18,7 +18,13 @@ use std::fs;
 use std::io::Write;
 
 fn fail(message: String) -> ! {
-    std::panic::panic_any(message)
+    #[cfg(test)]
+    std::panic::panic_any(message);
+    #[cfg(not(test))]
+    {
+        let _ = writeln!(std::io::stderr(), "{message}");
+        std::process::exit(1);
+    }
 }
 use std::path::PathBuf;
 
@@ -85,7 +91,7 @@ pub(crate) struct Row<'a> {
 impl<'a> Row<'a> {
     /// The text of a column.
     pub(crate) fn get(&self, column: &str) -> &'a str {
-        &self.cells[self.table.col(column)]
+        self.cells.get(self.table.col(column)).unwrap_or_else(|| fail(format!("{}: missing cell for {column}", self.table.name)))
     }
 
     /// A column as an unsigned integer.
@@ -139,7 +145,7 @@ fn phase_of(sign: &str) -> Phase {
 
 /// The sign text of a phase.
 fn sign_of(p: Phase) -> &'static str {
-    ["+", "+i", "-", "-i"][p.exponent() as usize]
+    match p.exponent() { 0 => "+", 1 => "+i", 2 => "-", _ => "-i" }
 }
 
 /// A Pauli string on vectors.
@@ -169,8 +175,8 @@ impl OwnedPauli {
                 'Z' => (0, 1),
                 _ => fail(format!("bad letter in {text:?}")),
             };
-            p.x[q / 64] |= x << (q % 64);
-            p.z[q / 64] |= z << (q % 64);
+            *p.x.get_mut(q / 64).unwrap_or_else(|| fail("missing x word".into())) |= x << (q % 64);
+            *p.z.get_mut(q / 64).unwrap_or_else(|| fail("missing z word".into())) |= z << (q % 64);
         }
         p
     }
@@ -201,14 +207,13 @@ impl OwnedPauli {
 pub(crate) fn pauli_text<S: AsRef<[u64]>>(p: &Pauli<S>) -> String {
     let mut s = String::from(sign_of(p.phase()));
     for q in 0..p.n() {
-        let x = (p.x()[q / 64] >> (q % 64)) & 1;
-        let z = (p.z()[q / 64] >> (q % 64)) & 1;
-        s.push(match (x, z) {
-            (0, 0) => 'I',
-            (1, 0) => 'X',
-            (0, 1) => 'Z',
-            _ => 'Y',
-        });
+        let x = (p.x().get(q / 64).unwrap_or_else(|| fail("missing x word".into())) >> (q % 64)) & 1;
+        let z = (p.z().get(q / 64).unwrap_or_else(|| fail("missing z word".into())) >> (q % 64)) & 1;
+        let letter = usize::try_from(x + 2 * z)
+            .ok()
+            .and_then(|i| ['I', 'X', 'Z', 'Y'].get(i).copied())
+            .unwrap_or_else(|| fail("invalid letter bits".into()));
+        s.push(letter);
     }
     s
 }
@@ -225,7 +230,7 @@ impl OwnedTableau {
     /// From the fixture text: `2n` rows separated by `,`, each a sign `+` or `-` and `n` letters.
     pub(crate) fn parse(text: &str) -> Self {
         let rows: Vec<OwnedPauli> = text.split(',').map(OwnedPauli::parse).collect();
-        let n = rows[0].n;
+        let n = rows.first().unwrap_or_else(|| fail("empty tableau".into())).n;
         assert_eq!(rows.len(), 2 * n, "{text:?}: not 2n rows");
         let w = n.div_ceil(64);
         let mut t = Self {
@@ -235,14 +240,14 @@ impl OwnedTableau {
         };
         for (r, p) in rows.iter().enumerate() {
             assert_eq!(p.n, n, "{text:?}: rows of different lengths");
-            t.bits[2 * w * r..2 * w * r + w].copy_from_slice(&p.x);
-            t.bits[2 * w * r + w..2 * w * (r + 1)].copy_from_slice(&p.z);
+            t.bits.get_mut(2 * w * r..2 * w * r + w).unwrap_or_else(|| fail("missing tableau x words".into())).copy_from_slice(&p.x);
+            t.bits.get_mut(2 * w * r + w..2 * w * (r + 1)).unwrap_or_else(|| fail("missing tableau z words".into())).copy_from_slice(&p.z);
             let minus = match p.phase.exponent() {
                 0 => 0,
                 2 => 1,
                 _ => fail(format!("{text:?}: a row with phase +-i")),
             };
-            t.signs[r / 64] |= minus << (r % 64);
+            *t.signs.get_mut(r / 64).unwrap_or_else(|| fail("missing sign word".into())) |= minus << (r % 64);
         }
         t
     }
@@ -288,7 +293,7 @@ pub(crate) fn parse_gate(text: &str) -> Gate {
             .and_then(|v| v.parse().ok())
             .unwrap_or_else(|| fail(format!("bad gate {text:?}")))
     };
-    match f[0] {
+    match f.first().copied().unwrap_or("") {
         "H" => Gate::H(q(1)),
         "S" => Gate::S(q(1)),
         "SDG" => Gate::SDag(q(1)),
@@ -380,4 +385,35 @@ where
         ));
     }
     report
+}
+
+
+#[test]
+fn fixture_helpers_round_trip_and_select_rows() {
+    let p = OwnedPauli::parse("-iXYZI");
+    assert_eq!(pauli_text(&p.view()), "-iXYZI");
+    let mut copy = p.clone();
+    assert_eq!(pauli_text(&copy.view_mut()), "-iXYZI");
+    let mut t = OwnedTableau::identity(1);
+    assert_eq!(tableau_text(&t.view().unwrap()), "+X,+Z");
+    assert_eq!(tableau_text(&t.view_mut().unwrap()), "+X,+Z");
+    let gates = Table::read("gates.tsv");
+    let row = gates.each().find(gate_named(&["H"])).unwrap();
+    assert!(all(&row));
+    assert!(matches!(row.gate("gate"), Gate::H(_)));
+    assert!(row.usize("n") > 0);
+    let _ = row.tableau("tableau");
+    assert!(!row.line().is_empty());
+    let circuits = Table::read("tableaux.tsv");
+    let row = circuits.each().find(|r| r.get("id").starts_with('c')).unwrap();
+    let _ = row.circuit("circuit");
+    let paulis = Table::read("paulis.tsv");
+    let row = paulis.each().find(function("product")).unwrap();
+    let _ = row.pauli("a");
+    let report = replay("sizes.tsv", function("words"), "o", |r| {
+        Ok(r.usize("n").div_ceil(64).to_string())
+    });
+    assert!(report.rows > 0);
+    assert_eq!(report.error_rows, 0);
+    assert!(parse_circuit("-").is_empty());
 }
