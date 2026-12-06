@@ -386,8 +386,10 @@ fn letters_support_boundaries_and_y_phase() {
                 b'I' => Letter::I,
                 b'X' => Letter::X,
                 b'Y' => Letter::Y,
-                b'Z' => Letter::Z,
-                _ => return,
+                _ => {
+                    assert_eq!(b, b'Z');
+                    Letter::Z
+                }
             };
             assert_eq!(a.view().letter(q).unwrap(), expected);
         }
@@ -470,7 +472,12 @@ fn clifford_group_synthesis_and_locality() {
         assert_eq!(text(&reversed), text(&inverted(a)));
         let p = drawn_pauli(n, &mut rng);
         let mut out = OwnedPauli::identity(n);
-        conjugate(&a.view().unwrap(), &p.view(), &mut out.view_mut()).unwrap();
+        let mut output = out.view_mut();
+        conjugate(&a.view().unwrap(), &p.view(), &mut output).unwrap();
+        let mut propagated = p.clone();
+        let mut propagated_view = propagated.view_mut();
+        propagate_pauli(&gates[..count], &mut propagated_view).unwrap();
+        assert_eq!(pauli_text(&output), pauli_text(&propagated_view));
         let mut local = drawn_pauli(n, &mut rng);
         let before = local.clone();
         propagate_pauli(&[Gate::H(n - 1)], &mut local.view_mut()).unwrap();

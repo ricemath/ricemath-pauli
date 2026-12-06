@@ -19,7 +19,7 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D1.11 | yes | grep -rnE 'todo!|unimplemented!|panic!' src/ found no stub |
 | D1.12 | yes | All 22 specs are implemented; tests/sverif.rs spec_and_binding_inventory asserts the status, count and module definitions. |
 | D1.13 | yes | tests/sverif.rs qubit_range_ends: tableau_bits_len, tableau_signs_len, synthesis_bound formulas |
-| D1.14 | yes | Cargo.toml package, publish, license and empty dependencies; .cargo/config.toml supplies forbid unsafe_code for core (binding boundaries are exceptions). |
+| D1.14 | yes | Cargo.toml package, publish, license and empty dependencies; src/lib.rs supplies forbid unsafe_code for core (binding boundaries are exceptions). |
 | D1.15 | yes | Cargo.toml default std; gate executes host no-default-features tests and thumb no-default-features build. |
 | D2.1 | yes | src/pauli.rs letter bit extraction; letters_support_boundaries_and_y_phase checks all fresh product inputs and Y at word boundaries. |
 | D2.2 | yes | tests/sverif.rs fresh_product, 36 new points, text equal |
@@ -72,7 +72,7 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D3.20 | yes | parse_error_positions_and_bad_texts and tests/text.rs parse_pauli_errors replay malformed text; tests/tableau_text.rs errors_and_check_order covers missing rows. |
 | D3.21 | yes | tableau_error_buffers checks both a short and a long final tableau row return Parse; tests/tableau_text.rs errors_and_check_order. |
 | D3.22 | yes | tests/synthesis.rs work_of_another_n_is_size_mismatch and identity_overwrites_used_scratch_without_writing_gates; tableau_error_buffers verifies short gate output preservation. |
-| D3.23 | yes | clifford_group_synthesis_and_locality exercises compose, inverse and synthesis through n=129; fresh_conjugate_compose_inverse covers independent model points. synthesis_bounds_for_entire_range proves storage and bound fit u32 for all supported n. |
+| D3.23 | yes | clifford_group_synthesis_and_locality exercises compose, inverse, conjugate/propagate agreement and synthesis through n=129; fresh_conjugate_compose_inverse covers independent model points. synthesis_bounds_for_entire_range proves storage and bound fit u32 for all supported n. |
 | D3.24 | SKIPPED | missing tool: i686-unknown-linux-gnu Rust target/runtime is absent (rustup target list --installed); host bad_gate_changes_nothing checks 2^40 without truncation. A usize cannot represent 2^40 on i686; callers must check conversions before construction. |
 | D3.25 | yes | bad_gate_changes_nothing: apply_circuit with an empty list |
 | D3.26 | yes | Core signatures in src/ accept no floating point inputs; float special values are inapplicable. |
