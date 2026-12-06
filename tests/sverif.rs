@@ -163,6 +163,6 @@ fn parse_error_positions_and_bad_texts() {
 
 #[test]
 fn tableau_new_rejects_non_symplectic() {
-    let r = Tableau::new(1, vec![0u64; 2], vec![0u64; 1]);
+    let r = Tableau::new(1, vec![0u64; tableau_bits_len(1).unwrap()], vec![0u64; 1]);
     assert!(matches!(r, Err(Error::NotSymplectic)));
 }
