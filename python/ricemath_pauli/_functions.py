@@ -388,7 +388,7 @@ FUNCTIONS = (
     ("apply_circuit", ("t", "gates")),
     ("synthesis_bound", ("n",)),
     ("synthesize", ("t", "gates")),
-    ("parse_pauli", ("s", "pparse")),
+    ("parse_pauli", ("s", "x", "z")),
     ("write_pauli", ("p", "w")),
 )
 
