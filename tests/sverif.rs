@@ -96,7 +96,10 @@ fn fresh_conjugate_compose_inverse() {
 }
 
 #[test]
-#[expect(clippy::manual_midpoint, reason = "the formula of the spec, not the code under test")]
+#[expect(
+    clippy::manual_midpoint,
+    reason = "the formula of the spec, not the code under test"
+)]
 fn qubit_range_ends() {
     let words = |n: usize| n.div_ceil(64);
     assert_eq!(MAX_QUBITS, 16384);
