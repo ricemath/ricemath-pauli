@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Tests for the nine root functions that the Python surface added (SVERIF F1)."""
 
