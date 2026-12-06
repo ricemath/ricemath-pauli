@@ -142,7 +142,7 @@ def _spec(
     if missing:
         errors.append(f"{where}: missing keys {missing}")
         return
-    name, mod, status = top["name"], top["module"], top["status"]
+    name, mod = top["name"], top["module"]
     if spec.stem != name:
         errors.append(f"{where}: file name differs from name {name}")
     if mod not in MODULES:
