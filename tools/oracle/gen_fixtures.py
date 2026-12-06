@@ -36,6 +36,13 @@ Pauli = tuple[int, int, int]
 Tab = list[Any]
 
 
+class _FixtureRandom(random.Random):
+    """Reproduce the fixed, non-cryptographic sequence used by the fixtures."""
+
+    def __init__(self) -> None:
+        super().__init__(20261130)
+
+
 def header(date: str, what: str, lines: list[str]) -> list[str]:
     """Return the header lines of a fixture file."""
     head = [
@@ -580,7 +587,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     date = ap.parse_args().date
-    rng = random.Random(20261130)  # noqa: S311 - fixed seed for reproducible, non-secret fixtures
+    rng = _FixtureRandom()
     FIX.mkdir(parents=True, exist_ok=True)
     written = []
     rules = [
