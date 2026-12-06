@@ -48,6 +48,15 @@ PROTOTYPES: dict[str, tuple[str, ...]] = {
     "conjugate_inverse": ("tin", "pin", "pout", "work"),
     "random_pauli": ("pout", "rng"),
     "random_pauli_nonidentity": ("pout", "rng"),
+    "apply_cx": ("tmut", "q", "q"),
+    "apply_cz": ("tmut", "q", "q"),
+    "apply_swap": ("tmut", "q", "q"),
+    "apply_gate": ("tmut", "gate"),
+    "apply_circuit": ("tmut", "gin"),
+    "synthesis_bound": ("n", "sz"),
+    "synthesize": ("tin", "swork", "gcount"),
+    "parse_pauli": ("s", "pparse"),
+    "write_pauli": ("pin", "buf"),
 }
 FIXED = ("error_kind", "error_kind_name", "version")
 

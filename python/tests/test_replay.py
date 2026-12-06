@@ -46,7 +46,7 @@ FUNCTIONS = {
     "compose": ("tt", (2,)),
     "inverse": ("t", (1,)),
     "random_clifford": ("nn", (0,)),
-    "synthesize": ("t", (1, 2, 3)),
+    "synthesize": ("t", (1,)),
     "parse_pauli": ("sn", (1, 2)),
     "write_pauli": ("p", (1,)),
     "parse_tableau": ("snn", (1, 2)),
@@ -227,7 +227,7 @@ def arguments(row: Row) -> list[object]:
     if name == "pauli_to_z_circuit":
         args.append(3 * n)
     if name == "synthesize":
-        args.extend((n, n, (5 * n * n + 7 * n) // 2))
+        args.append((5 * n * n + 7 * n) // 2)
     assert all(isinstance(args[i], int) for i in integers), name
     return args
 
