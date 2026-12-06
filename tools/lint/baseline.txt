@@ -16,4 +16,3 @@ tests/tableau.rs 3
 tests/tableau_text.rs 3
 tests/text.rs 4
 tests/two.rs 3
-wasm/src/lib.rs 2

@@ -33,9 +33,15 @@ pub enum Fault { /** Refused by the module. */ BadCall(&'static str), /** Error 
 const BAD_COUNT: Fault = Fault::BadCall("wrong number of values");
 type Names = &'static [&'static str];
 
-#[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "the value is a whole number in range")]
 fn count_of(v: f64) -> Result<usize, Fault> {
-    if (0.0..=16_777_216.0).contains(&v) && v.fract() <= 0.0 { Ok(v as usize) } else { Err(BAD_COUNT) }
+    if !((0.0..=16_777_216.0).contains(&v) && v.fract() <= 0.0) { return Err(BAD_COUNT); }
+    if v == 0.0 { return Ok(0); }
+    // A positive whole number here is normal: v = significand * 2^(exponent - 1075).
+    // The biased exponent is 1023..=1047, so the right shift is 28..=52.
+    let bits = v.to_bits();
+    let exponent = bits >> 52;
+    let significand = (bits & ((1_u64 << 52) - 1)) | (1_u64 << 52);
+    usize::try_from(significand >> (1075 - exponent)).map_err(|_| BAD_COUNT)
 }
 fn float(v: usize) -> f64 { f64::from(u32::try_from(v).unwrap_or(u32::MAX)) }
 fn flag(v: bool) -> f64 { f64::from(u8::from(v)) }
@@ -433,6 +439,28 @@ mod tests {
     }
     fn tlist(t: &Tableau<Vec<u64>>) -> Vec<f64> { let mut v = Vec::new(); put_tableau(&mut v, t); v }
     fn join(a: &[f64], b: &[f64]) -> Vec<f64> { [a, b].concat() }
+
+    #[test]
+    fn counts_preserve_whole_numbers_and_reject_invalid_values() {
+        // Given whole counts, when decoded, then signed zero and every exponent boundary are exact.
+        for (value, expected) in [(0.0, 0), (-0.0, 0), (16_777_216.0, LIMIT)] {
+            assert_eq!(count_of(value).unwrap(), expected);
+        }
+        for exponent in 0..24 {
+            let boundary = 1_u32 << exponent;
+            for expected in [boundary - 1, boundary, boundary + 1] {
+                assert_eq!(count_of(f64::from(expected)).unwrap(), usize::try_from(expected).unwrap());
+            }
+        }
+        // Given invalid counts, when decoded, then the original bad-count error is preserved.
+        for value in [
+            -1.0, -0.5, 0.5, 1.5, 16_777_215.5, 16_777_216.5, 16_777_217.0,
+            f64::MIN_POSITIVE, f64::from_bits(1), -f64::from_bits(1),
+            f64::INFINITY, f64::NEG_INFINITY, f64::NAN, -f64::NAN,
+        ] {
+            assert!(matches!(count_of(value), Err(Fault::BadCall("wrong number of values"))), "{value}");
+        }
+    }
 
     #[test]
     fn pauli_and_tableau_calls_give_core_bits() {
