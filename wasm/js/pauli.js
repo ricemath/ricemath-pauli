@@ -92,7 +92,8 @@ function encode(value) {
     return [bytes.length, ...bytes];
   }
   if (typeof value === 'number') return [value];
-  if (Array.isArray(value) || ArrayBuffer.isView(value)) return Array.from(value);
+  // Typed arrays supply slots; Array.from keeps its existing empty result for DataView.
+  if (Array.isArray(value) || ArrayBuffer.isView(value)) return Array.from(/** @type {ArrayLike<Slot>} */ (value));
   if ('x' in value) return [value.n, value.phase, ...value.x, ...value.z];
   if ('bits' in value) return [value.n, ...value.bits, ...value.signs];
   return [value.kind, value.a, value.b];
@@ -103,7 +104,8 @@ function encode(value) {
  */
 export async function load(source) {
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
-    source instanceof ArrayBuffer ? source : new Uint8Array(source.buffer, source.byteOffset, source.byteLength));
+    // WebAssembly.compile requires non-shared storage and validates it at runtime.
+    source instanceof ArrayBuffer ? source : new Uint8Array(/** @type {ArrayBuffer} */ (source.buffer), source.byteOffset, source.byteLength));
   const instance = await WebAssembly.instantiate(module, { env: {
     rm_pauli_host_call: () => {
       const bytes = crypto.getRandomValues(new Uint8Array(8));
