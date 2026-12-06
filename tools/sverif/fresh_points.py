@@ -6,6 +6,7 @@ The crate has no floating point: the mpmath version is `none (no float in the AP
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]   (PATH: not used, none held)
 """
 import importlib
+import random
 import sys
 from pathlib import Path
 
@@ -15,7 +16,6 @@ m = importlib.import_module("model")
 
 GENERATED = "2026-12-06"
 # Test points need a reproducible stream, not a secret one: the stdlib Mersenne generator.
-random = importlib.import_module("random")
 
 SIZES = (1, 2, 3, 5, 63, 64, 65, 127, 129)
 
