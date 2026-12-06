@@ -1,6 +1,6 @@
 //! Replay and property tests for Clifford synthesis (routes O, S and P).
 
-pub mod common;
+mod common;
 
 use common::OwnedTableau;
 use ricemath_pauli::circuit::apply_circuit;

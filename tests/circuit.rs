@@ -1,6 +1,6 @@
 //! Replay and route P tests for one gate and a gate list on a tableau.
 
-pub mod common;
+mod common;
 
 use common::{OwnedTableau, tableau_text};
 use ricemath_pauli::circuit::{apply_circuit, apply_gate};

@@ -1,6 +1,6 @@
 //! Tests of `inverse`: the replay of the `inverse` rows of `ops.tsv` and the properties of route P.
 
-pub mod common;
+mod common;
 
 use common::{OwnedTableau, Table, tableau_text};
 use ricemath_pauli::Error;

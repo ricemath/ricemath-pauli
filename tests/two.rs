@@ -1,5 +1,5 @@
 //! Replay of two-qubit gates (routes O and M), exact route S, and route P group laws.
-pub mod common;
+mod common;
 
 use common::{OwnedTableau, Table, tableau_text};
 use ricemath_pauli::two::{apply_cx, apply_cz, apply_swap};

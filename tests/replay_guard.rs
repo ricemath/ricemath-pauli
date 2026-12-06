@@ -3,7 +3,7 @@
 //! accept tests feed the helper the fixture values themselves (no function of the crate), so
 //! they prove that every fixture file can be replayed, for every function of the plan.
 
-pub mod common;
+mod common;
 
 use common::{OwnedPauli, OwnedTableau, Table, all, function, pauli_text, replay, tableau_text};
 use ricemath_pauli::pauli::{commutes, product};

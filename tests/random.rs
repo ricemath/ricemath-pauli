@@ -1,6 +1,6 @@
 //! Uniformity and properties of `random_clifford` (routes O, S and P).
 
-pub mod common;
+mod common;
 
 use std::collections::HashMap;
 

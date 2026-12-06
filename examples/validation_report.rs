@@ -1,7 +1,7 @@
 //! Replays the validation fixtures and writes deterministic JSON to the first argument.
 
 #[path = "../tests/common/mod.rs"]
-pub mod common;
+mod common;
 
 use common::{
     OwnedPauli, OwnedTableau, Report, Row, Table, all, function, pauli_text, replay, tableau_text,

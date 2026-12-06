@@ -1,6 +1,6 @@
 //! Replay and algebraic tests for the six single-qubit tableau gates.
 
-pub mod common;
+mod common;
 
 use common::{OwnedTableau, Table, tableau_text};
 use ricemath_pauli::single::{apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z};
