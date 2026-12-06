@@ -81,7 +81,6 @@ fn parse_pauli_errors() {
         })
     );
     assert_eq!(one, [0]);
-
 }
 
 #[test]
@@ -110,7 +109,6 @@ fn parse_pauli_writes_only_required_words() {
     }
     assert_eq!(words, [0, 1, 7, 7]);
     assert_eq!(words_z, [1, 0, 7, 7]);
-
 }
 
 #[test]
