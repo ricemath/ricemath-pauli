@@ -101,15 +101,16 @@ def _validation(text: str, where: pathlib.Path, errors: list[str]) -> list[str]:
 
 
 def _status(
-    mod: str,
-    status: str,
-    listed: list[str],
+    top: dict[str, str],
     fns: dict[str, str],
     tests: list[str],
+    *,
     where: pathlib.Path,
-    errors: list[str],
-) -> None:
+) -> list[str]:
     """Check implementation status and the test paths for implemented functions."""
+    errors: list[str] = []
+    mod, status = top["module"], top["status"]
+    listed = [f.strip() for f in top["functions"].strip("[]").split(",") if f.strip()]
     exist = [fns.get(f) == mod for f in listed]
     if status not in ("planned", "implemented"):
         errors.append(f"{where}: status must be planned or implemented")
@@ -123,6 +124,8 @@ def _status(
         errors += [
             f"{where}: test file {t} missing" for t in set(tests) if not (ROOT / t).is_file()
         ]
+
+    return errors
 
 
 def _spec(
@@ -155,7 +158,7 @@ def _spec(
             errors.append(f"{where}: signatures do not name pub fn {f}")
     _fixture(top, where, errors)
     tests = _validation(text, where, errors)
-    _status(mod, status, listed, fns, tests, where, errors)
+    errors.extend(_status(top, fns, tests, where=where))
 
 
 def main() -> None:
@@ -174,7 +177,8 @@ def main() -> None:
     if errors:
         sys.exit(1)
     print(
-        f"check_specs: {len(specs)} specs, {len(owner)} functions, {len(fns)} implemented, all consistent"
+        f"check_specs: {len(specs)} specs, {len(owner)} functions, "
+        f"{len(fns)} implemented, all consistent"
     )
 
 

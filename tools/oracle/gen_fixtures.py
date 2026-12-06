@@ -40,7 +40,8 @@ def header(date: str, what: str, lines: list[str]) -> list[str]:
     """Return the header lines of a fixture file."""
     head = [
         (
-            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; python {platform.python_version()}; "
+            f"# generator: tools/oracle/gen_fixtures.py {VERSION}; "
+            f"python {platform.python_version()}; "
             f"numpy {np.__version__}; sympy {sympy.__version__}; date {date}"
         ),
         f"# file: {what}",
@@ -584,11 +585,23 @@ def main() -> None:
     written = []
     rules = [
         "values are exact: compare the text form; ERROR: the function must return an Err",
-        "Pauli text: a sign (+, -, +i, -i) and one letter I, X, Y, Z for each qubit; qubit 0 is the first letter",
-        "tableau text: 2n Pauli texts with sign + or -, separated by ','; row j is the image of X_j, row n + j the image of Z_j",
         (
-            "route: O dense numpy matrices (n <= 4), S exact sympy (matrices for n <= 2; the 1-qubit product table for "
-            "Pauli products of any n), M the GF(2) model of tools/oracle/model.py; every route of a row agrees"
+            'Pauli text: a sign (+, -, +i, -i) and one letter I, X, Y, Z for each qubit; qubit 0 '
+            'is the first letter'
+        ),
+        (
+            "tableau text: 2n Pauli texts with sign + or -, separated by ','; row j is the image "
+            'of X_j, row n + j the image of Z_j'
+        ),
+        (
+            (
+                'route: O dense numpy matrices (n <= 4), S exact sympy (matrices for n <= 2; the '
+                '1-qubit product table for '
+            )
+            (
+                'Pauli products of any n), M the GF(2) model of tools/oracle/model.py; every route '
+                'of a row agrees'
+            )
         ),
     ]
     rows = pauli_rows(rng)
@@ -601,7 +614,10 @@ def main() -> None:
                 [
                     *rules,
                     (
-                        "n: the number of qubits (a/b: two different lengths, an error); b '-': a function of one "
+                        (
+                            'n: the number of qubits (a/b: two different lengths, an error); b '
+                            "'-': a function of one "
+                        )
                         "Pauli string; support: the qubits in rising order, '-' when empty"
                     ),
                 ],
@@ -619,8 +635,14 @@ def main() -> None:
                 f"storage sizes and the synthesis bound; {len(rows)} rows",
                 [
                     (
-                        "words(n) = ceil(n / 64); tableau_bits_len(n) = 4 n words(n); tableau_signs_len(n) = "
-                        "words(2 n); synthesis_bound(n) = (5 n^2 + 7 n) / 2; ERROR: n outside 1 to 16384"
+                        (
+                            'words(n) = ceil(n / 64); tableau_bits_len(n) = 4 n words(n); '
+                            'tableau_signs_len(n) = '
+                        )
+                        (
+                            'words(2 n); synthesis_bound(n) = (5 n^2 + 7 n) / 2; ERROR: n outside '
+                            '1 to 16384'
+                        )
                     )
                 ],
             ),
@@ -639,15 +661,27 @@ def main() -> None:
                 [
                     *rules,
                     (
-                        "ids c1-*: all 24 tableaux of 1 qubit; c2-*: all 11520 of 2 qubits (breadth-first search over H, S, CX "
-                        "from the identity; circuit: the first circuit found); c<n>-*: random circuits; m<n>-*: bit changes of a "
+                        (
+                            'ids c1-*: all 24 tableaux of 1 qubit; c2-*: all 11520 of 2 qubits '
+                            '(breadth-first search over H, S, CX '
+                        )
+                        (
+                            'from the identity; circuit: the first circuit found); c<n>-*: random '
+                            'circuits; m<n>-*: bit changes of a '
+                        )
                         "valid tableau (symplectic: the GF(2) check, and exact sympy for n <= 2)"
                     ),
                     (
-                        "circuit: gates in time order separated by ';' ('-': empty, or no circuit for an m row); gate text: "
+                        (
+                            "circuit: gates in time order separated by ';' ('-': empty, or no "
+                            'circuit for an m row); gate text: '
+                        )
                         "H, S, SDG, X, Y, Z with one qubit; CX (control, target), CZ, SWAP with two"
                     ),
-                    "synthesis (design point D9, model.py synthesize) rebuilds each valid row within synthesis_bound(n); "
+                    (
+                        'synthesis (design point D9, model.py synthesize) rebuilds each valid row '
+                        'within synthesis_bound(n); '
+                    )
                     "largest gate count by n: "
                     + ", ".join(
                         f"n={n}: {w} (bound {model.synthesis_bound(n)})"
@@ -701,8 +735,14 @@ def main() -> None:
                 [
                     *rules,
                     (
-                        "compose: a runs first, then b (o is the tableau of b a); conjugate: a is the tableau of C, "
-                        "b the Pauli string P, o = C P C^dagger; inverse: o is the tableau of the inverse of a"
+                        (
+                            'compose: a runs first, then b (o is the tableau of b a); conjugate: a '
+                            'is the tableau of C, '
+                        )
+                        (
+                            'b the Pauli string P, o = C P C^dagger; inverse: o is the tableau of '
+                            'the inverse of a'
+                        )
                     ),
                 ],
             ),
@@ -712,7 +752,10 @@ def main() -> None:
     )
     lines = [
         (
-            "# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a source file). "
+            (
+                '# sha256 of each fixture file and of the generator sources; rows = data rows (0 '
+                'for a source file). '
+            )
             "Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py."
         )
     ]
