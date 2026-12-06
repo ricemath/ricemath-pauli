@@ -6,6 +6,7 @@ a cross check up to 3 qubits when numpy and sympy import; otherwise the header s
 The crate has no floating point: the mpmath version is `none (no float in the API)`.
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]   (PATH: not used, none held)
 """
+import importlib
 import random
 import sys
 from datetime import date
@@ -13,12 +14,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-import model as m  # noqa: E402
+import model as m
 
 SIZES = (1, 2, 3, 5, 63, 64, 65, 127, 129)
 
 
-def fixture_inputs():
+def fixture_inputs() -> set:
+    """Return the input keys of every fixture row."""
     seen = set()
     for f in (ROOT / "tests" / "fixtures").glob("*.tsv"):
         for line in f.read_text().splitlines():
@@ -28,11 +30,13 @@ def fixture_inputs():
     return seen
 
 
-def rand_pauli(rng, n):
+def rand_pauli(rng: random.Random, n: int) -> tuple:
+    """Draw a random Pauli of n qubits."""
     return (rng.randrange(4), rng.getrandbits(n), rng.getrandbits(n))
 
 
-def rand_tableau(rng, n):
+def rand_tableau(rng: random.Random, n: int) -> object:
+    """Draw a random Clifford tableau of n qubits."""
     gates = []
     for _ in range(4 * n + 6):
         if n > 1 and rng.random() < 0.4:
@@ -43,12 +47,14 @@ def rand_tableau(rng, n):
     return m.run_circuit(n, gates)
 
 
-def main():
+def main() -> None:
+    """Write the fresh points file."""
     rng = random.Random(20261206)
     seen = fixture_inputs()
     rows = []
 
-    def add(fn, n, a, b, o):
+    def add(fn: str, n: int, a: str, b: str, o: str) -> None:
+        """Keep a row unless a fixture holds the same input."""
         if (fn, a, b) in seen:
             return
         rows.append((fn, n, a, b, o))
@@ -71,7 +77,7 @@ def main():
             add("compose", n, tt, ut, m.tableau_text(n, m.compose(n, t, u)))
             add("inverse", n, tt, "-", m.tableau_text(n, m.inverse(n, t)))
     try:
-        import dense  # noqa: F401
+        importlib.import_module("dense")
         route = "route O imported"
     except ImportError as e:
         route = "route O SKIPPED: " + str(e)
