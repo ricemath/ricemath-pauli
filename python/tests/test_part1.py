@@ -236,9 +236,9 @@ def test_version_is_the_cargo_version() -> None:
 def test_missing_library_makes_the_import_fail() -> None:
     """A path that is no file gives `LibraryNotFoundError` at import."""
     env = {**os.environ, "RICEMATH_PAULI_LIB": str(ROOT / "target" / "no-such-library.so")}
-    # Run only this fixed import with the current Python interpreter.
+    # The fixed argv[0] is a label; executable selects the current Python interpreter.
     run = subprocess.run(
-        ["python", "-c", "import ricemath_pauli"],
+        ["/python", "-c", "import ricemath_pauli"],
         executable=sys.executable,
         env=env,
         capture_output=True,
