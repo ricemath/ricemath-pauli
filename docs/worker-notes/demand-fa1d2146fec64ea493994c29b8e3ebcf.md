@@ -9,3 +9,4 @@ Standalone cppcheck passed. Full workspace tests, C-API replay, thread tests, wa
 The validation report matches committed output; no_std fixture tests are passing. Waiting for the gate to reach the Windows XLL build so the standalone document executable can run against the same library.
 no_std host tests, documentation checks, and microcontroller build passed. Gate is checking Go formatting and lints; focused C checks remain clean.
 - 2026-12-06T20:48:15Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/worker-notes/demand-fa1d2146fec64ea493994c29b8e3ebcf.md, excel-xll/tests/docs.c.
+Go formatting, vet, staticcheck, and golangci-lint passed with zero issues. Gate is running Go race tests and benchmarks; no further source edits are needed.
