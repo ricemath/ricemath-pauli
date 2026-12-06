@@ -18,6 +18,15 @@ from ._functions import PUBLIC, Gate, Letter, PauliString, Tableau, version
 from ._native import LibraryNotFoundError
 
 globals().update(PUBLIC)
+apply_circuit = PUBLIC["apply_circuit"]
+apply_cx = PUBLIC["apply_cx"]
+apply_cz = PUBLIC["apply_cz"]
+apply_gate = PUBLIC["apply_gate"]
+apply_swap = PUBLIC["apply_swap"]
+parse_pauli = PUBLIC["parse_pauli"]
+synthesis_bound = PUBLIC["synthesis_bound"]
+synthesize = PUBLIC["synthesize"]
+write_pauli = PUBLIC["write_pauli"]
 __version__ = version()
 __all__ = [
     "BufferTooSmallError",

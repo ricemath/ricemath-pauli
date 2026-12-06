@@ -218,6 +218,8 @@ class _Call:
             "gout": self.k_gout,
             "gcount": self.k_gcount,
             "gmut": self.k_gmut,
+            "gate": self.k_gate,
+            "swork": self.k_swork,
         }
         handlers.get(kind, getattr(self, f"k_{kind}"))(*values)
 
