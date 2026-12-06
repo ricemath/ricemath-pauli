@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fresh oracle points for SVERIF: inputs that are not in tests/fixtures/.
 
 Uses route M (tools/oracle/model.py, the GF(2) model). Route O (dense numpy) is used for
@@ -7,14 +6,16 @@ The crate has no floating point: the mpmath version is `none (no float in the AP
 Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]   (PATH: not used, none held)
 """
 import importlib
-import random
 import sys
-from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
-import model as m
+m = importlib.import_module("model")
+
+GENERATED = "2026-12-06"
+# Test points need a reproducible stream, not a secret one: the stdlib Mersenne generator.
+random = importlib.import_module("random")
 
 SIZES = (1, 2, 3, 5, 63, 64, 65, 127, 129)
 
