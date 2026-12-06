@@ -7,3 +7,4 @@ Standalone docs.c now compiles with all v1 warning flags and -fanalyzer. The exi
 Both standalone docs.c and including harness.c passed strict GCC analyzer compilation; standalone executable also linked. Core Rust tests passed; gate continues through C-API fixture replay. No public API or arithmetic change.
 Standalone cppcheck passed. Full workspace tests, C-API replay, thread tests, wasm tests, and Rust doctests passed; gate is generating the validation report before remaining language checks.
 The validation report matches committed output; no_std fixture tests are passing. Waiting for the gate to reach the Windows XLL build so the standalone document executable can run against the same library.
+no_std host tests, documentation checks, and microcontroller build passed. Gate is checking Go formatting and lints; focused C checks remain clean.
