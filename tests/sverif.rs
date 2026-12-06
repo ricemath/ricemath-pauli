@@ -13,7 +13,10 @@ use ricemath_pauli::{
 };
 
 fn points(function: &str) -> Vec<Vec<String>> {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     let rows: Vec<Vec<String>> = text
@@ -46,7 +49,11 @@ fn fresh_product() {
 fn fresh_commutes_symplectic_weight() {
     for f in points("commutes") {
         let (a, b) = pair(&f);
-        assert_eq!(commutes(&a.view(), &b.view()).unwrap().to_string(), f[4], "{f:?}");
+        assert_eq!(
+            commutes(&a.view(), &b.view()).unwrap().to_string(),
+            f[4],
+            "{f:?}"
+        );
     }
     for f in points("symplectic_inner_product") {
         let (a, b) = pair(&f);
@@ -54,7 +61,11 @@ fn fresh_commutes_symplectic_weight() {
         assert_eq!(s.to_string(), f[4], "{f:?}");
     }
     for f in points("weight") {
-        assert_eq!(weight(&OwnedPauli::parse(&f[2]).view()).to_string(), f[4], "{f:?}");
+        assert_eq!(
+            weight(&OwnedPauli::parse(&f[2]).view()).to_string(),
+            f[4],
+            "{f:?}"
+        );
     }
 }
 
@@ -91,10 +102,21 @@ fn qubit_range_ends() {
     for n in [0, MAX_QUBITS + 1] {
         let r = Pauli::new(n, Phase::default(), vec![0u64; 1], vec![0u64; 1]);
         assert!(matches!(r, Err(Error::InvalidInput { .. })), "n={n}");
-        assert!(matches!(synthesis_bound(n), Err(Error::InvalidInput { .. })));
+        assert!(matches!(
+            synthesis_bound(n),
+            Err(Error::InvalidInput { .. })
+        ));
     }
     let n = MAX_QUBITS;
-    assert!(Pauli::new(n, Phase::default(), vec![0u64; words(n)], vec![0u64; words(n)]).is_ok());
+    assert!(
+        Pauli::new(
+            n,
+            Phase::default(),
+            vec![0u64; words(n)],
+            vec![0u64; words(n)]
+        )
+        .is_ok()
+    );
     assert_eq!(tableau_bits_len(3).unwrap(), 2 * 3 * 2 * words(3));
     assert_eq!(tableau_signs_len(3).unwrap(), words(6));
     for n in [1usize, 2, 7, 64, 65, 1000] {
@@ -108,14 +130,20 @@ fn pauli_bits_above_n_and_slice_sizes() {
     assert!(matches!(r, Err(Error::InvalidInput { .. })));
     for len in [0usize, 2] {
         let r = Pauli::new(3, Phase::default(), vec![0u64; len], vec![0u64; 1]);
-        assert!(matches!(r, Err(Error::SizeMismatch { .. }) | Err(Error::InvalidInput { .. })));
+        assert!(matches!(
+            r,
+            Err(Error::SizeMismatch { .. }) | Err(Error::InvalidInput { .. })
+        ));
     }
 }
 
 #[test]
 fn different_n_is_size_mismatch() {
     let (a, b) = (OwnedPauli::parse("+XY"), OwnedPauli::parse("+XYZ"));
-    assert!(matches!(commutes(&a.view(), &b.view()), Err(Error::SizeMismatch { .. })));
+    assert!(matches!(
+        commutes(&a.view(), &b.view()),
+        Err(Error::SizeMismatch { .. })
+    ));
     assert!(matches!(
         symplectic_inner_product(&a.view(), &b.view()),
         Err(Error::SizeMismatch { .. })
@@ -129,8 +157,17 @@ fn bad_gate_changes_nothing() {
     let mut t = OwnedTableau::identity(3);
     let before = tableau_text(&t.view_mut().unwrap());
     let mut v = t.view_mut().unwrap();
-    for g in [Gate::H(3), Gate::X(1 << 40), Gate::Cx(1, 1), Gate::Swap(0, 3), Gate::Cz(2, 2)] {
-        assert!(matches!(apply_gate(&mut v, g), Err(Error::InvalidInput { .. })), "{g:?}");
+    for g in [
+        Gate::H(3),
+        Gate::X(1 << 40),
+        Gate::Cx(1, 1),
+        Gate::Swap(0, 3),
+        Gate::Cz(2, 2),
+    ] {
+        assert!(
+            matches!(apply_gate(&mut v, g), Err(Error::InvalidInput { .. })),
+            "{g:?}"
+        );
     }
     let r = apply_circuit(&mut v, &[Gate::H(0), Gate::S(1), Gate::H(9), Gate::X(2)]);
     assert!(matches!(r, Err(Error::InvalidInput { .. })));
@@ -165,4 +202,54 @@ fn parse_error_positions_and_bad_texts() {
 fn tableau_new_rejects_non_symplectic() {
     let r = Tableau::new(1, vec![0u64; tableau_bits_len(1).unwrap()], vec![0u64; 1]);
     assert!(matches!(r, Err(Error::NotSymplectic)));
+}
+
+/// The names of the 30 root functions that the Python surface must expose (D5.18).
+const ROOT_FUNCTIONS: [&str; 30] = [
+    "apply_circuit",
+    "apply_gate",
+    "compose",
+    "conjugate",
+    "inverse",
+    "commutes",
+    "product",
+    "support",
+    "symplectic_inner_product",
+    "weight",
+    "words",
+    "random_clifford",
+    "apply_h",
+    "apply_s",
+    "apply_s_dag",
+    "apply_x",
+    "apply_y",
+    "apply_z",
+    "synthesis_bound",
+    "synthesize",
+    "is_symplectic",
+    "tableau_bits_len",
+    "tableau_signs_len",
+    "parse_tableau",
+    "write_tableau",
+    "parse_pauli",
+    "write_pauli",
+    "apply_cx",
+    "apply_cz",
+    "apply_swap",
+];
+
+#[test]
+#[ignore = "SVERIF F1: python/ricemath_pauli lacks 7 root functions (apply_circuit, apply_gate, synthesis_bound, synthesize, apply_cx, apply_cz, apply_swap)"]
+fn python_surface_has_every_root_function() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/python/ricemath_pauli/_functions.py"
+    );
+    let text = std::fs::read_to_string(path).unwrap();
+    let missing: Vec<&str> = ROOT_FUNCTIONS
+        .iter()
+        .copied()
+        .filter(|f| !text.contains(&format!("\"{f}\"")))
+        .collect();
+    assert!(missing.is_empty(), "missing in python: {missing:?}");
 }
