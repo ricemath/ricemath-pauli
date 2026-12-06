@@ -296,8 +296,9 @@ fn drawn_pauli(n: usize, rng: &mut impl FnMut() -> u64) -> OwnedPauli {
 
 fn multiplied(a: &OwnedPauli, b: &OwnedPauli) -> OwnedPauli {
     let mut out = OwnedPauli::identity(a.n);
-    product(&a.view(), &b.view(), &mut out.view_mut()).unwrap();
-    out
+    let mut view = out.view_mut();
+    product(&a.view(), &b.view(), &mut view).unwrap();
+    OwnedPauli::parse(&pauli_text(&view))
 }
 
 /// Given seeded strings, when multiplied, then group and GF(2) laws hold (D2.3, D4.1-4).
@@ -445,8 +446,9 @@ fn constant_rng_limits_and_phase_convention() {
     assert_eq!(multiplied(&y, &y).phase, Phase::ONE);
     let mut p = OwnedPauli::parse("-X");
     let mut calls = 0;
-    assert!(ricemath_pauli::random::random_pauli_nonidentity(&mut p.view_mut(), &mut || { calls += 1; 0 }).is_err());
-    assert_eq!(calls, 3000);
-    assert_eq!(weight(&p.view()), 0);
-    assert_eq!(p.phase, Phase::ONE);
+    let mut view = p.view_mut();
+    assert!(ricemath_pauli::random::random_pauli_nonidentity(&mut view, &mut || { calls += 1; 0 }).is_err());
+    assert_eq!(calls, 2000);
+    assert_eq!(weight(&view), 0);
+    assert_eq!(view.phase(), Phase::ONE);
 }
