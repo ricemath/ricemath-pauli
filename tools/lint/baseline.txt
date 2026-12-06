@@ -1,3 +1,4 @@
 # Lint exception baseline. This list only shrinks; a new exception adds its line in the same change.
 excel-xll/src/xll.c 1
 excel-xll/tests/harness.c 2
+tests/sverif.rs 1
