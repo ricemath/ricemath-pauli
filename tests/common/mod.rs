@@ -11,12 +11,16 @@
 //!   list. `tests/replay_guard.rs` proves that it rejects wrong results.
 //!
 //! The values of the fixtures are exact: the comparison is the equality of the text forms.
-//! Items here are used by some test files and not by others. Each test file that includes this
-//! module tests exercise the shared helpers even when the including test uses only a subset.
+//! Items here are used by some test files and not by others. The module test exercises the
+//! shared helpers even when the including test uses only a subset.
 
 use std::fs;
 use std::io::Write;
+use std::path::PathBuf;
 
+use ricemath_pauli::{Error, Gate, Pauli, Phase, Tableau};
+
+// Test failures stay catchable by replay_guard; the report executable reports errors and exits.
 fn fail(message: &str) -> ! {
     #[cfg(test)]
     std::panic::panic_any(message.to_owned());
@@ -26,18 +30,15 @@ fn fail(message: &str) -> ! {
         std::process::exit(1);
     }
 }
-use std::path::PathBuf;
-
-use ricemath_pauli::{Error, Gate, Pauli, Phase, Tableau};
 
 /// The marker of a row whose function must return an error.
 pub(crate) const ERROR: &str = "ERROR";
 
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
 pub(crate) struct Table {
-    pub(crate) name: String,
-    pub(crate) columns: Vec<String>,
-    pub(crate) rows: Vec<Vec<String>>,
+    pub name: String,
+    pub columns: Vec<String>,
+    pub rows: Vec<Vec<String>>,
 }
 
 impl Table {
@@ -163,10 +164,10 @@ fn sign_of(p: Phase) -> &'static str {
 /// A Pauli string on vectors.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct OwnedPauli {
-    pub(crate) n: usize,
-    pub(crate) phase: Phase,
-    pub(crate) x: Vec<u64>,
-    pub(crate) z: Vec<u64>,
+    pub n: usize,
+    pub phase: Phase,
+    pub x: Vec<u64>,
+    pub z: Vec<u64>,
 }
 
 impl OwnedPauli {
@@ -237,9 +238,9 @@ pub(crate) fn pauli_text<S: AsRef<[u64]>>(p: &Pauli<S>) -> String {
 /// A tableau on vectors (the storage layout of `src/tableau.rs`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct OwnedTableau {
-    pub(crate) n: usize,
-    pub(crate) bits: Vec<u64>,
-    pub(crate) signs: Vec<u64>,
+    pub n: usize,
+    pub bits: Vec<u64>,
+    pub signs: Vec<u64>,
 }
 
 impl OwnedTableau {
@@ -363,8 +364,8 @@ pub(crate) fn all(_: &Row<'_>) -> bool {
 /// The counts of a replay: the selected rows and the rows that expect an error.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Report {
-    pub(crate) rows: usize,
-    pub(crate) error_rows: usize,
+    pub rows: usize,
+    pub error_rows: usize,
 }
 
 /// Runs `f` on each row of `tests/fixtures/<file>` that `keep` selects and compares its result
@@ -430,7 +431,6 @@ fn fixture_helpers_round_trip_and_select_rows() {
     let row = gates.each().find(gate_named(&["H"])).unwrap();
     assert!(all(&row));
     assert!(matches!(row.gate("gate"), Gate::H(_)));
-    assert!(row.usize("n") > 0);
     let _ = row.tableau("tableau");
     assert_ne!(row.line(), "");
     let circuits = Table::read("tableaux.tsv");
@@ -438,6 +438,7 @@ fn fixture_helpers_round_trip_and_select_rows() {
         .each()
         .find(|r| r.get("id").starts_with('c'))
         .unwrap();
+    assert!(row.usize("n") > 0);
     let _ = row.circuit("circuit");
     let paulis = Table::read("paulis.tsv");
     let row = paulis.each().find(function("product")).unwrap();
