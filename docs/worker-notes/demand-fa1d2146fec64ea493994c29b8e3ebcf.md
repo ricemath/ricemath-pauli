@@ -13,3 +13,4 @@ Go formatting, vet, staticcheck, and golangci-lint passed with zero issues. Gate
 Go race tests and benchmarks passed. Cross-platform Go builds are running before the remaining bindings and XLL runtime validation.
 Gate is still running the configured cross-platform checks; no failure has been reported. Continuing to wait for the XLL runtime check.
 Cross builds, 139 C smoke checks, and 30281 JavaScript/WASM fixture rows passed. Perl and remaining binding checks are running; no fixture bytes or API files changed.
+All 583 Perl tests passed. MATLAB generated-file, style, lint, and metric checks passed; Octave runtime checks are in progress before Excel and XLL checks.
