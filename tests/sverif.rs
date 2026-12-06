@@ -257,3 +257,23 @@ fn python_surface_has_every_root_function() {
         .collect();
     assert!(missing.is_empty(), "missing in python: {missing:?}");
 }
+
+/// Given the report, when its statement table is read, then every row has a verdict and evidence.
+#[test]
+fn report_has_evidence_for_every_statement() {
+    let report = include_str!("../docs/sverif/report.md");
+    let dod = include_str!("../docs/sverif/dod.md");
+    for line in dod.lines().filter(|line| line.starts_with("| D")) {
+        let id = line.split('|').nth(1).unwrap().trim();
+        let prefix = format!("| {id} |");
+        let rows: Vec<_> = report.lines().filter(|row| row.starts_with(&prefix)).collect();
+        assert_eq!(rows.len(), 1, "{id}: exactly one report row required");
+        let fields: Vec<_> = rows[0].split('|').map(str::trim).collect();
+        assert!(!fields[3].is_empty(), "{id}: evidence required");
+        assert!(
+            matches!(fields[2], "yes" | "no")
+                || (fields[2] == "SKIPPED" && fields[3].contains("missing tool:")),
+            "{id}: unchecked statement: {}", rows[0]
+        );
+    }
+}
