@@ -3,3 +3,4 @@ Read repository plan and provenance before inspecting the C documentation test.
 Fix warnings without changing public APIs or arithmetic behavior.
 Run the focused C checks and declared project gate, then record outcomes.
 Reproduced standalone MinGW compilation errors before editing; missing declarations come from harness-only context. Added explicit headers, local UDF ids, and a standalone entry point while retaining harness behavior.
+Standalone docs.c now compiles with all v1 warning flags and -fanalyzer. The existing baseline has no docs.c entry to lower; no baseline or other task file was edited. Full gate has passed clippy and lint checks and is running fixture replays.
