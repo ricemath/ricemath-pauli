@@ -102,6 +102,7 @@ def _validation(text: str, where: pathlib.Path, errors: list[str]) -> list[str]:
 
 def _status(
     top: dict[str, str],
+    listed: list[str],
     fns: dict[str, str],
     tests: list[str],
     *,
@@ -110,7 +111,6 @@ def _status(
     """Check implementation status and the test paths for implemented functions."""
     errors: list[str] = []
     mod, status = top["module"], top["status"]
-    listed = [f.strip() for f in top["functions"].strip("[]").split(",") if f.strip()]
     exist = [fns.get(f) == mod for f in listed]
     if status not in ("planned", "implemented"):
         errors.append(f"{where}: status must be planned or implemented")
@@ -158,7 +158,7 @@ def _spec(
             errors.append(f"{where}: signatures do not name pub fn {f}")
     _fixture(top, where, errors)
     tests = _validation(text, where, errors)
-    errors.extend(_status(top, fns, tests, where=where))
+    errors.extend(_status(top, listed, fns, tests, where=where))
 
 
 def main() -> None:
