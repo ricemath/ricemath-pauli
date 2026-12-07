@@ -1,1 +1,2 @@
 Plan: fix E501 in tools/sverif/surface_matrix.py (ruff baseline), rerun gate; golangci parallel error is environmental.
+- 2026-12-07T04:21:30Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, docs/c-api.md, docs/go.md, docs/python.md, docs/sverif/report.md, docs/wasm.md, docs/worker-notes/demand-5a3a46bff1154ceaaec22bc7eb31bbe9.md, src/circuit.rs, src/pauli.rs, src/two.rs, tests/sverif.rs.
