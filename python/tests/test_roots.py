@@ -10,7 +10,7 @@ import ricemath_pauli as rp
 
 def clifford(n: int) -> rp.Tableau:
     """A tableau of `n` qubits from a fixed seeded word stream (not cryptographic)."""
-    source = random.Random(n)  # noqa: S311 - a fixed test stream, not a secret
+    source = random.Random(n)
     return rp.random_clifford(n, lambda: source.getrandbits(64))
 
 
