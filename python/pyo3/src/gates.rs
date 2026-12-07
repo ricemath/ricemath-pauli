@@ -14,7 +14,12 @@ type Gate1 = fn(&mut Tableau<&mut [u64]>, usize) -> Result<(), Error>;
 type Gate2 = fn(&mut Tableau<&mut [u64]>, usize, usize) -> Result<(), Error>;
 
 /// Apply `f` to a copy of `t` at qubit `q`, without the GIL.
-fn one(py: Python<'_>, t: &Bound<'_, PyAny>, q: &Bound<'_, PyAny>, f: Gate1) -> PyResult<Py<PyAny>> {
+fn one(
+    py: Python<'_>,
+    t: &Bound<'_, PyAny>,
+    q: &Bound<'_, PyAny>,
+    f: Gate1,
+) -> PyResult<Py<PyAny>> {
     let inputs = ["t", "q"];
     let mut tab = tableau_arg(t, "t", &inputs)?;
     let q = int_usize(q)?;
@@ -56,21 +61,36 @@ gate1!(apply_sqrt_x, apply_sqrt_x_dag, apply_sqrt_y, apply_sqrt_y_dag);
 /// Return `t` after CX with `control` and `target`.
 #[pyfunction]
 #[pyo3(signature = (t, control, target))]
-fn apply_cx(py: Python<'_>, t: &Bound<'_, PyAny>, control: &Bound<'_, PyAny>, target: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+fn apply_cx(
+    py: Python<'_>,
+    t: &Bound<'_, PyAny>,
+    control: &Bound<'_, PyAny>,
+    target: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
     two(py, t, (control, target), ["t", "control", "target"], ricemath_pauli::apply_cx)
 }
 
 /// Return `t` after CZ on qubits `a` and `b`.
 #[pyfunction]
 #[pyo3(signature = (t, a, b))]
-fn apply_cz(py: Python<'_>, t: &Bound<'_, PyAny>, a: &Bound<'_, PyAny>, b: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+fn apply_cz(
+    py: Python<'_>,
+    t: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
     two(py, t, (a, b), ["t", "a", "b"], ricemath_pauli::apply_cz)
 }
 
 /// Return `t` after SWAP of qubits `a` and `b`.
 #[pyfunction]
 #[pyo3(signature = (t, a, b))]
-fn apply_swap(py: Python<'_>, t: &Bound<'_, PyAny>, a: &Bound<'_, PyAny>, b: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+fn apply_swap(
+    py: Python<'_>,
+    t: &Bound<'_, PyAny>,
+    a: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
     two(py, t, (a, b), ["t", "a", "b"], ricemath_pauli::apply_swap)
 }
 

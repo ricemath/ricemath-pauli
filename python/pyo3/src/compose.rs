@@ -4,13 +4,20 @@
 use pyo3::prelude::*;
 use ricemath_pauli::{Pauli, Tableau};
 
-use crate::convert::{int_usize, pauli_arg, pauli_out, pauli_value, tableau_arg, tableau_out, tableau_value};
+use crate::convert::{
+    int_usize, pauli_arg, pauli_out, pauli_value, tableau_arg, tableau_out, tableau_value,
+};
 use crate::core_error;
 
 /// Conjugate `p` by `t`, into a string of `out` qubits.
 #[pyfunction]
 #[pyo3(signature = (t, p, out))]
-fn conjugate(py: Python<'_>, t: &Bound<'_, PyAny>, p: &Bound<'_, PyAny>, out: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+fn conjugate(
+    py: Python<'_>,
+    t: &Bound<'_, PyAny>,
+    p: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
     let inputs = ["t", "p", "out"];
     let tab = tableau_arg(t, "t", &inputs)?;
     let pin = pauli_arg(p, "p", &inputs)?;

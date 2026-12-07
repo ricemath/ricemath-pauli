@@ -38,7 +38,12 @@ fn support<'py>(py: Python<'py>, p: &Bound<'py, PyAny>) -> PyResult<Bound<'py, P
 /// Product `a * b` with the exact phase, in a string of `out` qubits.
 #[pyfunction]
 #[pyo3(signature = (a, b, out))]
-fn product(py: Python<'_>, a: &Bound<'_, PyAny>, b: &Bound<'_, PyAny>, out: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
+fn product(
+    py: Python<'_>,
+    a: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+    out: &Bound<'_, PyAny>,
+) -> PyResult<Py<PyAny>> {
     let inputs = ["a", "b", "out"];
     let n = int_usize(out)?;
     let mut o = pauli_out(n, "out").map_err(|e| core_error(py, &e, &inputs))?;
@@ -56,7 +61,11 @@ fn product(py: Python<'_>, a: &Bound<'_, PyAny>, b: &Bound<'_, PyAny>, out: &Bou
 /// Symplectic inner product of `a` and `b`, 0 or 1.
 #[pyfunction]
 #[pyo3(signature = (a, b))]
-fn symplectic_inner_product(py: Python<'_>, a: &Bound<'_, PyAny>, b: &Bound<'_, PyAny>) -> PyResult<u8> {
+fn symplectic_inner_product(
+    py: Python<'_>,
+    a: &Bound<'_, PyAny>,
+    b: &Bound<'_, PyAny>,
+) -> PyResult<u8> {
     let inputs = ["a", "b", "out"];
     let (a, b) = (pauli_arg(a, "a", &inputs)?, pauli_arg(b, "b", &inputs)?);
     let r = py.detach(|| ricemath_pauli::symplectic_inner_product(&a.view()?, &b.view()?));

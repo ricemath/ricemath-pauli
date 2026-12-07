@@ -8,7 +8,9 @@
 use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
 use pyo3::types::{PyInt, PyTuple};
-use ricemath_pauli::{Error, MAX_QUBITS, Pauli, Phase, Tableau, tableau_bits_len, tableau_signs_len, words};
+use ricemath_pauli::{
+    Error, MAX_QUBITS, Pauli, Phase, Tableau, tableau_bits_len, tableau_signs_len, words,
+};
 
 use crate::core_error;
 use pyo3::buffer::PyBuffer;
@@ -62,8 +64,16 @@ impl OwnedTableau {
     /// The mutable core view of the tableau; the words after the C lengths stay as given.
     pub(crate) fn view_mut(&mut self) -> Result<Tableau<&mut [u64]>, Error> {
         let (bl, sl) = (tableau_bits_len(self.n)?, tableau_signs_len(self.n)?);
-        let bits = self.bits.get_mut(..bl).ok_or(Error::SizeMismatch { name: "t", expected: bl, found: 0 })?;
-        let signs = self.signs.get_mut(..sl).ok_or(Error::SizeMismatch { name: "t", expected: sl, found: 0 })?;
+        let bits = self.bits.get_mut(..bl).ok_or(Error::SizeMismatch {
+            name: "t",
+            expected: bl,
+            found: 0,
+        })?;
+        let signs = self.signs.get_mut(..sl).ok_or(Error::SizeMismatch {
+            name: "t",
+            expected: sl,
+            found: 0,
+        })?;
         Tableau::new(self.n, bits, signs)
     }
 }
@@ -101,7 +111,10 @@ fn check_n(n: usize, arg: &'static str) -> Result<(), Error> {
     if (1..=MAX_QUBITS).contains(&n) {
         Ok(())
     } else {
-        Err(Error::InvalidInput { name: arg, reason: "the number of qubits must be 1 to MAX_QUBITS" })
+        Err(Error::InvalidInput {
+            name: arg,
+            reason: "the number of qubits must be 1 to MAX_QUBITS",
+        })
     }
 }
 
@@ -114,10 +127,15 @@ fn enough(v: &[u64], need: usize, arg: &'static str) -> Result<(), Error> {
 }
 
 /// Read the string argument `arg`; `inputs` are the C input names, for the error status.
-pub(crate) fn pauli_arg(obj: &Bound<'_, PyAny>, arg: &'static str, inputs: &[&str]) -> PyResult<OwnedPauli> {
+pub(crate) fn pauli_arg(
+    obj: &Bound<'_, PyAny>,
+    arg: &'static str,
+    inputs: &[&str],
+) -> PyResult<OwnedPauli> {
     let py = obj.py();
     let n = int_usize(&obj.getattr("n")?)?;
-    let phase = u32::try_from(int_u64(&obj.getattr("phase")?)? & u64::from(u32::MAX)).unwrap_or(u32::MAX);
+    let phase =
+        u32::try_from(int_u64(&obj.getattr("phase")?)? & u64::from(u32::MAX)).unwrap_or(u32::MAX);
     let x = word_list(&obj.getattr("x")?)?;
     let z = word_list(&obj.getattr("z")?)?;
     let checked = check_n(n, arg).and_then(|()| {
@@ -132,7 +150,11 @@ pub(crate) fn pauli_arg(obj: &Bound<'_, PyAny>, arg: &'static str, inputs: &[&st
 }
 
 /// Read the tableau argument `arg`; `inputs` are the C input names, for the error status.
-pub(crate) fn tableau_arg(obj: &Bound<'_, PyAny>, arg: &'static str, inputs: &[&str]) -> PyResult<OwnedTableau> {
+pub(crate) fn tableau_arg(
+    obj: &Bound<'_, PyAny>,
+    arg: &'static str,
+    inputs: &[&str],
+) -> PyResult<OwnedTableau> {
     let py = obj.py();
     let n = int_usize(&obj.getattr("n")?)?;
     let bits = word_list(&obj.getattr("bits")?)?;
@@ -155,7 +177,11 @@ pub(crate) fn pauli_out(n: usize, arg: &'static str) -> Result<OwnedPauli, Error
 /// Identity storage for an output tableau of `n` qubits (named `arg`).
 pub(crate) fn tableau_out(n: usize, arg: &'static str) -> Result<OwnedTableau, Error> {
     check_n(n, arg)?;
-    let mut t = OwnedTableau { n, bits: vec![0; tableau_bits_len(n)?], signs: vec![0; tableau_signs_len(n)?] };
+    let mut t = OwnedTableau {
+        n,
+        bits: vec![0; tableau_bits_len(n)?],
+        signs: vec![0; tableau_signs_len(n)?],
+    };
     Tableau::identity(n, t.bits.as_mut_slice(), t.signs.as_mut_slice())?;
     Ok(t)
 }
