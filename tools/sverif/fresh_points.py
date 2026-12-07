@@ -93,7 +93,6 @@ def rand_tableau(rng: Gen, n: int) -> object:
     return result
 
 
-
 def crosscheck_product(n: int, a: str, b: str, expected: str) -> None:
     """Compare small products with matrix routes when checking is requested."""
     if dense is not None and n <= 3:
