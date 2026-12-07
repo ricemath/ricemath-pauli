@@ -79,6 +79,21 @@ FUNCTIONS = {
     "apply_sqrt_zz_dag": ("tnn", (1, 2)),
 }
 NAMES = tuple(FUNCTIONS)
+# The extension gaps that docs/python.md declares: the C ABI has them, the package does not.
+GAPS = frozenset(
+    {
+        "apply_cy",
+        "apply_iswap",
+        "apply_iswap_dag",
+        "apply_sqrt_xx",
+        "apply_sqrt_xx_dag",
+        "apply_sqrt_yy",
+        "apply_sqrt_yy_dag",
+        "apply_sqrt_zz",
+        "apply_sqrt_zz_dag",
+        "pauli_to_z_bound",
+    }
+)
 ROOT = Path(__file__).resolve().parents[2]
 LIMIT = 16_777_216
 MASK = (1 << 64) - 1
@@ -249,6 +264,10 @@ def result_bits(result: object) -> tuple[int, ...]:
 def compare_call(row: Row) -> str | None:
     """Call the package once; return a diagnostic only when a field differs."""
     status, field, bits = 0, "-", ()
+    if row.function in GAPS:
+        if hasattr(rp, row.function):
+            return f"{row.case} {row.function}: wrapped now; remove it from GAPS and docs"
+        return None
     try:
         args = arguments(row)
         result = getattr(rp, row.function)(*args)
