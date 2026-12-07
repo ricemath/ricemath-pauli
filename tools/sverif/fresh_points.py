@@ -94,16 +94,20 @@ def rand_tableau(rng: Gen, n: int) -> object:
 
 
 
+def crosscheck_product(n: int, a: str, b: str, expected: str) -> None:
+    """Compare small products with matrix routes when checking is requested."""
+    if dense is not None and n <= 3:
+        assert dense.decompose(dense.pauli_matrix(a) @ dense.pauli_matrix(b), n) == expected
+        if n <= 2:
+            assert dense.s_decompose(dense.s_pauli(a) * dense.s_pauli(b), n) == expected
+
+
 def checked_pauli(fn: str, n: int, a: str, b: str, expected: str) -> str:
     """Recompute a committed Pauli result without calling the crate."""
     pa = m.parse_pauli(a)[1:]
     pb = m.parse_pauli(b)[1:] if b != "-" else None
     if fn == "product":
-        if n <= 3:
-            matrix = dense.pauli_matrix(a) @ dense.pauli_matrix(b)
-            assert dense.decompose(matrix, n) == expected
-        if n <= 2:
-            assert dense.s_decompose(dense.s_pauli(a) * dense.s_pauli(b), n) == expected
+        crosscheck_product(n, a, b, expected)
         return m.pauli_text(n, *m.product(pa, pb))
     if fn == "commutes":
         return "true" if m.symplectic(pa, pb) == 0 else "false"
@@ -160,12 +164,7 @@ def main() -> None:
             add("commutes", n, at, bt, "true" if m.symplectic(a, b) == 0 else "false")
             add("symplectic_inner_product", n, at, bt, str(m.symplectic(a, b)))
             add("weight", n, at, "-", str((a[1] | a[2]).bit_count()))
-            if dense is not None and n <= 3:
-                am, bm = dense.pauli_matrix(at), dense.pauli_matrix(bt)
-                expected = m.pauli_text(n, *m.product(a, b))
-                assert dense.decompose(am @ bm, n) == expected
-                if n <= 2:
-                    assert dense.s_decompose(dense.s_pauli(at) * dense.s_pauli(bt), n) == expected
+            crosscheck_product(n, at, bt, m.pauli_text(n, *m.product(a, b)))
     for n in (1, 2, 3, 4, 5, 8, 33, 65):
         for _ in range(4):
             t = rand_tableau(rng, n)
