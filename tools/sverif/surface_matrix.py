@@ -4,6 +4,7 @@ Uses route M (tools/oracle/model.py) for every expected value; the crate is not 
 Output: tools/sverif/generated/surface_matrix.tsv (function, n, a, b, o).
 Usage: python3 -I tools/sverif/surface_matrix.py [--check]
 """
+
 import importlib
 import sys
 from pathlib import Path
@@ -26,15 +27,29 @@ def rows() -> list:
         a, b = fp.rand_pauli(rng, n), fp.rand_pauli(rng, n)
         at, bt = m.pauli_text(n, *a), m.pauli_text(n, *b)
         out.append(("product", n, at, bt, m.pauli_text(n, *m.product(a, b))))
-        out.append(("commutes", n, at, bt, "true" if m.symplectic(a, b) == 0 else "false"))
+        out.append(
+            ("commutes", n, at, bt, "true" if m.symplectic(a, b) == 0 else "false")
+        )
         out.append(("symplectic_inner_product", n, at, bt, str(m.symplectic(a, b))))
         out.append(("weight", n, at, "-", str((a[1] | a[2]).bit_count())))
         out.append(("parse_pauli", n, at, "-", m.pauli_text(n, *m.parse_pauli(at)[1:])))
     for i in range(COUNT):
         n = TABLEAU_SIZES[i % len(TABLEAU_SIZES)]
-        t, u, p = fp.rand_tableau(rng, n), fp.rand_tableau(rng, n), fp.rand_pauli(rng, n)
+        t, u, p = (
+            fp.rand_tableau(rng, n),
+            fp.rand_tableau(rng, n),
+            fp.rand_pauli(rng, n),
+        )
         tt, ut = m.tableau_text(n, t), m.tableau_text(n, u)
-        out.append(("conjugate", n, tt, m.pauli_text(n, *p), m.pauli_text(n, *m.conjugate(n, t, p))))
+        out.append(
+            (
+                "conjugate",
+                n,
+                tt,
+                m.pauli_text(n, *p),
+                m.pauli_text(n, *m.conjugate(n, t, p)),
+            )
+        )
         out.append(("compose", n, tt, ut, m.tableau_text(n, m.compose(n, t, u))))
         out.append(("inverse", n, tt, "-", m.tableau_text(n, m.inverse(n, t))))
         gates = []
@@ -44,8 +59,15 @@ def rows() -> list:
                 gates.append((rng.choice(m.TWO_QUBIT), c, d))
             else:
                 gates.append((rng.choice(m.ONE_QUBIT), rng.randrange(n)))
-        out.append(("apply_circuit", n, m.circuit_text(gates), "-",
-                    m.tableau_text(n, m.run_circuit(n, gates))))
+        out.append(
+            (
+                "apply_circuit",
+                n,
+                m.circuit_text(gates),
+                "-",
+                m.tableau_text(n, m.run_circuit(n, gates)),
+            )
+        )
         k = 1 + (i * 37) % 1000
         out.append(("synthesis_bound", k, "-", "-", str(m.synthesis_bound(k))))
     return out
@@ -53,7 +75,9 @@ def rows() -> list:
 
 def main() -> None:
     """Write or check the matrix file."""
-    body = "function\tn\ta\tb\to\n" + "".join("\t".join(map(str, r)) + "\n" for r in rows())
+    body = "function\tn\ta\tb\to\n" + "".join(
+        "\t".join(map(str, r)) + "\n" for r in rows()
+    )
     head = "# generator: tools/sverif/surface_matrix.py route M; 50 inputs per operation, 10 operations\n"
     out = HERE / "generated" / "surface_matrix.tsv"
     if "--check" in sys.argv[1:]:
