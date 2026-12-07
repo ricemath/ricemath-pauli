@@ -325,6 +325,7 @@ func loadGates(a *arena, gates []pauli.Gate) *C.rm_pauli_gate {
 	}
 	return p
 }
+
 func storeGates(p *C.rm_pauli_gate, gates []pauli.Gate) {
 	for i, g := range unsafe.Slice(p, len(gates)) {
 		gates[i] = pauli.Gate{Kind: pauli.GateKind(g.kind), A: int(g.a), B: int(g.b)}
@@ -397,6 +398,7 @@ func sameWords(x, z []uint64) error {
 	}
 	return nil
 }
+
 func parseString(s string, n int, x, z []uint64, f func(*C.char, C.size_t, *str, C.size_t, *detail) status) (pauli.Pauli[[]uint64], error) {
 	if err := sameWords(x, z); err != nil {
 		return pauli.Pauli[[]uint64]{}, err
@@ -635,6 +637,7 @@ func RandomClifford[T ~[]uint64](out *pauli.Tableau[T], rng func() uint64) error
 	defer h.Delete()
 	return onTableau(out, func(c *tab, d *detail) status { return C.random_tableau(c, C.uintptr_t(h), d) })
 }
+
 func randomPauli[T ~[]uint64](out *pauli.Pauli[T], rng func() uint64, nonidentity C.int) error {
 	if rng == nil {
 		return &pauli.InvalidInputError{Name: "rng", Reason: "null pointer"}
