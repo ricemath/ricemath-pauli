@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Pure-Python ctypes bindings over the ricemath-pauli C library."""
+"""Bindings over ricemath-pauli: the compiled pyo3 module when it is present, else ctypes."""
 
 from __future__ import annotations
 
@@ -16,6 +16,18 @@ from ._errors import (
 )
 from ._functions import PUBLIC, Gate, Letter, PauliString, Tableau, version
 from ._native import LibraryNotFoundError
+
+try:
+    from . import _native_pyo3
+except ImportError:
+    _native_pyo3 = None
+
+BACKEND = "ctypes"
+if _native_pyo3 is not None:
+    from ._pyo3 import adopt
+
+    PUBLIC = adopt(PUBLIC, _native_pyo3)
+    BACKEND = "pyo3"
 
 globals().update(PUBLIC)
 apply_circuit = PUBLIC["apply_circuit"]
