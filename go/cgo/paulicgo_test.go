@@ -549,6 +549,14 @@ func TestAddedCircuitFixtures(t *testing.T) {
 					t.Fatal(file, r.c, err)
 				}
 			case "pauli_to_z":
+				if expected == "pauli_to_z_bound" {
+					var bound int
+					bound, err = ToZBound(n)
+					if err == nil && strconv.Itoa(bound) != r.get("o") {
+						t.Fatal(r.c, bound)
+					}
+					break
+				}
 				p := parsePauli(r.get("pauli"))
 				gates := make([]pauli.Gate, must(ToZBound(n)))
 				var count, target int
@@ -574,7 +582,8 @@ func TestAddedCircuitFixtures(t *testing.T) {
 			}
 			if r.get(col) == "ERROR" {
 				var bad *pauli.InvalidInputError
-				if !errors.As(err, &bad) {
+				var size *pauli.SizeMismatchError
+				if !errors.As(err, &bad) && !errors.As(err, &size) {
 					t.Fatal(file, err)
 				}
 			} else if err != nil {
