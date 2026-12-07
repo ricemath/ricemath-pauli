@@ -1,3 +1,5 @@
+export declare function errorKind(code: number): number;
+export declare function errorKindName(code: number): string;
 export declare const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; SIZE_MISMATCH: 2;
   NOT_SYMPLECTIC: 3; PARSE: 4; BUFFER_TOO_SMALL: 5; NULL_POINTER: 6;
   PANIC: 7; UNKNOWN_ERROR: 8; BAD_CALL: 100 }>;
