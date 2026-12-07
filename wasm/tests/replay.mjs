@@ -56,7 +56,7 @@ for (const line of readFileSync(process.argv[3] ?? 'target/wasm/fixture_results.
     if (++differences <= 20) console.error(`${id} function ${f}: status ${code}/${status}, field ${input}/${field}, equal bits ${actual === expected}`);
   }
 }
-assert.equal(rows, end, 'END count'); assert.equal(fixtures, 30331, 'fixture count');
+assert.equal(rows, end, 'END count'); assert.equal(fixtures, 41551, 'fixture count');
 assert.deepEqual(tables, { gates: 21476, ops: 3629, paulis: 3464, sizes: 43, tableaux: 12256, text: 109,
   circuit_ops: 60, conjugate_inverse: 45, pauli_to_z: 69, propagate: 62, random_pauli: 50,
   reversed_text: 43, sparse_text: 65, sqrt_gates: 60, sqrt_pp: 66, two_more: 54 });
