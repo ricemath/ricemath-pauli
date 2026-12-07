@@ -83,7 +83,13 @@ def outcome(f: Callable[..., Any], *args: object) -> tuple[str, object]:
     """Return ("ok", result) or ("raises", class name) for `f(*args)`."""
     try:
         return ("ok", f(*args))
-    except Exception as exc:
+    except (
+        pyrmpauli.PauliError,
+        native.PauliError,
+        TypeError,
+        ValueError,
+        OverflowError,
+    ) as exc:
         return ("raises", type(exc).__name__)
 
 
