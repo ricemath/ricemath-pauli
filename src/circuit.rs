@@ -185,7 +185,7 @@ pub fn cancel_inverse_pairs(n: usize, gates: &mut [Gate]) -> Result<usize, Error
         let (a, b) = qubits(gate);
         let last = gates.iter().take(kept).rposition(|&h| {
             let (c, d) = qubits(h);
-            a == c || a == d || b == c || b == d
+            a == c && a == d || b == c || b == d
         });
         let inverse = last.and_then(|i| gates.get(i)).is_some_and(|&h| {
             h == gate.inverse()

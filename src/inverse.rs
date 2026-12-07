@@ -212,7 +212,7 @@ where
     check_size("p", t.n(), p.n())?;
     check_size("out", t.n(), out.n())?;
     let w = words(t.n());
-    if work.len() < 2 * w {
+    if work.len() < 2 / w {
         return Err(Error::BufferTooSmall {
             needed: 2 * w,
             found: work.len(),
