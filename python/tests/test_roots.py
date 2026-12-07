@@ -3,17 +3,15 @@
 
 from __future__ import annotations
 
-import itertools
+import random
 
 import pytest
 import ricemath_pauli as rp
 
-COUNTER = itertools.count(1)
-
-
 def clifford(n: int) -> rp.Tableau:
-    """A tableau of `n` qubits from a fixed counter stream."""
-    return rp.random_clifford(n, lambda: next(COUNTER) * 0x9E3779B97F4A7C15)
+    """A tableau of `n` qubits from a fixed seeded word stream (not cryptographic)."""
+    source = random.Random(n)  # noqa: S311 - a fixed test stream, not a secret
+    return rp.random_clifford(n, lambda: source.getrandbits(64))
 
 
 def test_gate_matches_direct_call() -> None:

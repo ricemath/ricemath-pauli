@@ -803,8 +803,8 @@ def _smoke_tableaux(add: Adder) -> None:
 def _smoke_random(add: Adder) -> None:
     """Add the random function rows.
 
-    The stream words are inputs; x takes words(n) words, then z takes words(n) words, each
-    masked to n bits; the phase is 0.
+    The stream words are inputs; x takes words(n) words, then z takes words(n) words, the last
+    word of each masked to n bits; then one word gives the sign: bit 0 set is phase -1 (2).
     """
     src = _StreamRandom()
     stream = [src.getrandbits(64) for _ in range(40)]
@@ -814,8 +814,9 @@ def _smoke_random(add: Adder) -> None:
         x = sum(stream[i] << (64 * i) for i in range(c)) & ((1 << n) - 1)
         z = sum(stream[c + i] << (64 * i) for i in range(c)) & ((1 << n) - 1)
         check(x | z != 0, "smoke random identity")
+        phase = 2 * (stream[2 * c] & 1)
         for name in ("random_pauli", "random_pauli_nonidentity"):
-            add(name, [n, s_field], _enc_p(n, (0, x, z)))
+            add(name, [n, s_field], _enc_p(n, (phase, x, z)))
 
 
 def _smoke_part2(add: Adder) -> None:
