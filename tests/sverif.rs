@@ -709,3 +709,18 @@ fn every_fixture_table_has_a_route_column() {
         );
     }
 }
+
+/// Given the D6.11 search pattern, when files are scanned, then the pattern text does not match itself and an injected path is found.
+#[test]
+fn machine_paths_search_excludes_itself_and_finds_injected() {
+    let forbidden = [concat!("/ho", "me/"), concat!("/Us", "ers/")];
+    let dod = include_str!("../docs/sverif/dod.md");
+    assert!(dod.contains("/hom[e]/"), "D6.11 uses the bracketed pattern");
+    for text in [dod, include_str!("../docs/sverif/report.md")] {
+        for f in forbidden {
+            assert!(!text.contains(f), "machine path {f} in docs");
+        }
+    }
+    let injected = format!("see {}x/file", forbidden[0]);
+    assert!(forbidden.iter().any(|f| injected.contains(f)));
+}
