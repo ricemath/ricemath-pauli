@@ -8,17 +8,12 @@ use ricemath_pauli::{Error, Tableau};
 use crate::convert::{int_usize, tableau_arg, tableau_value};
 use crate::core_error;
 
-/// A core one-qubit gate function.
-type Gate1 = fn(&mut Tableau<&mut [u64]>, usize) -> Result<(), Error>;
-/// A core two-qubit gate function.
-type Gate2 = fn(&mut Tableau<&mut [u64]>, usize, usize) -> Result<(), Error>;
-
 /// Apply `f` to a copy of `t` at qubit `q`, without the GIL.
 fn one(
     py: Python<'_>,
     t: &Bound<'_, PyAny>,
     q: &Bound<'_, PyAny>,
-    f: Gate1,
+    f: impl FnOnce(&mut Tableau<&mut [u64]>, usize) -> Result<(), Error> + Send,
 ) -> PyResult<Py<PyAny>> {
     let inputs = ["t", "q"];
     let mut tab = tableau_arg(t, "t", &inputs)?;
@@ -34,7 +29,7 @@ fn two(
     t: &Bound<'_, PyAny>,
     ab: (&Bound<'_, PyAny>, &Bound<'_, PyAny>),
     names: [&str; 3],
-    f: Gate2,
+    f: impl FnOnce(&mut Tableau<&mut [u64]>, usize, usize) -> Result<(), Error> + Send,
 ) -> PyResult<Py<PyAny>> {
     let mut tab = tableau_arg(t, "t", &names)?;
     let (a, b) = (int_usize(ab.0)?, int_usize(ab.1)?);
@@ -50,7 +45,7 @@ macro_rules! gate1 {
         #[pyfunction]
         #[pyo3(signature = (t, q))]
         fn $name(py: Python<'_>, t: &Bound<'_, PyAny>, q: &Bound<'_, PyAny>) -> PyResult<Py<PyAny>> {
-            one(py, t, q, ricemath_pauli::single::$name)
+            one(py, t, q, |t, q| ricemath_pauli::single::$name(t, q))
         }
     )+};
 }
@@ -67,7 +62,9 @@ fn apply_cx(
     control: &Bound<'_, PyAny>,
     target: &Bound<'_, PyAny>,
 ) -> PyResult<Py<PyAny>> {
-    two(py, t, (control, target), ["t", "control", "target"], ricemath_pauli::apply_cx)
+    two(py, t, (control, target), ["t", "control", "target"], |t, a, b| {
+        ricemath_pauli::apply_cx(t, a, b)
+    })
 }
 
 /// Return `t` after CZ on qubits `a` and `b`.
