@@ -174,7 +174,7 @@ The three new probes above were explicitly run with `--ignored`: 0 passed, 3 fai
 
 ### F4 (grade B): open — fresh-point input stream is not reproducible
 
-`python3 -I tools/sverif/fresh_points.py --check` checks the committed 240 rows against route M and matrix products against O (n<=3) and S (n<=2), without writing generated data. New random circuits also agree with O (24 tableaux) and S (16 tableaux). The final regeneration comparison fails: both tables contain 240 rows, but the first committed product input is `+Y`, `-Y` whereas the generator now draws different inputs. This predates this recheck's checking-mode changes. The expected values are not shown wrong; the stored generator/input provenance is not reproducible. Generated data remains untouched; a follow-up must reconcile it through the generator.
+`python3 -I tools/sverif/fresh_points.py --check` checks the committed 240 rows against route M and matrix products against O (n<=3) and S (n<=2), without writing generated data. New random circuits also agree with O (24 tableaux) and S (16 tableaux). The final regeneration comparison fails: both tables contain 240 rows, but the first committed product input is `+Y`, `-Y` whereas the generator now draws different inputs. An in-memory run of the generator read from the base commit also prints 240 rows and fails the same input comparison, confirming that this predates the checking-mode changes. The expected values are not shown wrong; the stored generator/input provenance is not reproducible. Generated data remains untouched; a follow-up must reconcile it through the generator.
 
 ## Verification
 
@@ -182,7 +182,7 @@ Focused command: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`.
 Oracle command: `nice -n 10 python3 -I tools/sverif/fresh_points.py --check`.
 Oracle tools: Python isolated imports succeed for numpy 2.3.5, sympy 1.14.0 and mpmath 1.3.0. mpmath digits are inapplicable to the integer-only API. Route O/S availability has been retried successfully; the original generated header records the historical missing-SymPy run and is not rewritten. The check validates committed values before reporting F4's regeneration mismatch.
 Full command: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh` after creating both directories.
-Final focused and gate results are recorded below when execution completes.
+Focused result: 21 passed, 0 failed, 3 explicitly reasoned F3 probes ignored, in 1.52 seconds (1.93 seconds in the workspace gate run). The gate result is recorded after execution completes. Protected implementation, oracle, fixture and generated-data paths have an empty diff against the base commit.
 
 ## Grade
 
