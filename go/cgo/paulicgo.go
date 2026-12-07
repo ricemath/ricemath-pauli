@@ -378,9 +378,13 @@ func Letter[T ~[]uint64](p *pauli.Pauli[T], q int) (pauli.Letter, error) {
 
 // SetLetter updates one letter; errors preserve p.
 func SetLetter[T ~[]uint64](p *pauli.Pauli[T], q int, letter pauli.Letter) error {
+	code := C.int32_t(letter)
+	if pauli.Letter(code) != letter {
+		code = -1
+	}
 	return call(func(a *arena, d *detail) (status, func()) {
 		cp := loadPauli(a, p)
-		return C.rm_pauli_set_letter(cp, C.size_t(q), C.int32_t(letter), d), func() { storePauli(cp, p) }
+		return C.rm_pauli_set_letter(cp, C.size_t(q), code, d), func() { storePauli(cp, p) }
 	})
 }
 
