@@ -618,7 +618,7 @@ func TestAddedRandom(t *testing.T) {
 		}
 		err := RandomClifford(&v, stream())
 		checkAdded(t, !(err != nil), err)
-		err := pauli.RandomClifford(&w, stream())
+		err = pauli.RandomClifford(&w, stream())
 		checkAdded(t, !(err != nil || tableauText(v) != tableauText(w)), err)
 		before := tableauText(v)
 		var bad *pauli.InvalidInputError
