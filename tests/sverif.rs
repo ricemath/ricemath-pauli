@@ -697,9 +697,15 @@ fn every_public_function_has_a_runnable_example() {
 
 /// Given fixture headers, when read, then each table names its independent route (F3).
 #[test]
-#[ignore = "F3 open: text.tsv and sizes.tsv omit route columns (D7.2)"]
 fn every_fixture_table_has_a_route_column() {
-    for name in ["text.tsv", "sizes.tsv"] {
+    for name in [
+        "paulis.tsv",
+        "tableaux.tsv",
+        "gates.tsv",
+        "ops.tsv",
+        "text.tsv",
+        "sizes.tsv",
+    ] {
         assert!(
             common::Table::read(name)
                 .columns

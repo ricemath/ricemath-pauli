@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_fixtures.py 1.0; python 3.14.4; numpy 2.3.5; sympy 1.14.0; date 2026-11-30
+# generator: tools/oracle/gen_fixtures.py 1.0; python 3.14.4; numpy 2.3.5; sympy 1.14.0; date 2026-12-07
 # file: conjugation, composition, inverse; 3629 rows
 # values are exact: compare the text form; ERROR: the function must return an Err
 # Pauli text: a sign (+, -, +i, -i) and one letter I, X, Y, Z for each qubit; qubit 0 is the first letter
