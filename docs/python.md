@@ -3,8 +3,15 @@
 ## Status
 
 The package `python/pyrmpauli/` calls the C library of [docs/c-api.md](c-api.md). Its PyPI name is `pyrmpauli`.
-A wheel is a platform wheel (`py3-none-<platform>`) that holds the C library in `pyrmpauli/_lib/`.
-`.github/workflows/wheels.yml` builds the wheels; no workflow uploads them.
+A wheel is an abi3 wheel (`cp311-abi3-<platform>`, CPython 3.11 or later) built by maturin. It holds the
+compiled pyo3 module `pyrmpauli._native_pyo3` (crate `python/pyo3`), the ctypes layer, and the C library in
+`pyrmpauli/_lib/`. The installed wheel uses the compiled module: `import pyrmpauli` imports
+`pyrmpauli._native_pyo3` when it is present, and `pyrmpauli.BACKEND` is then `"pyo3"`. A public function that the
+pyo3 module does not have yet keeps its ctypes function. When the module cannot be imported (a source checkout
+on `PYTHONPATH=python`), the package uses the ctypes layer and `pyrmpauli.BACKEND` is `"ctypes"`. The public
+names, parameters, defaults and error classes are the same for the two layers: an error of the pyo3 module is
+raised as the class of `pyrmpauli/_errors.py`, with the same attributes.
+`.github/workflows/wheels.yml` builds the wheels with maturin-action; no workflow uploads them.
 
 ## Install
 
@@ -16,15 +23,26 @@ pip install pyrmpauli
 import pyrmpauli
 ```
 
-To build a wheel from this repository (cargo is necessary): `python3 -m pip wheel --no-deps -w target/wheels ./python`.
-`python/setup.py` runs `cargo build --release --locked -p ricemath-pauli-capi` and copies the library into the
-wheel. Set `CARGO_BUILD_TARGET` to build for another Rust target.
+To build a wheel from this repository (cargo and maturin are necessary), copy the C library into the package and
+run maturin from `python/`, as the wheel step of `tools/gate.sh` does:
 
-## Why ctypes
+```sh
+cargo build --release --locked -p ricemath-pauli-capi
+mkdir -p python/pyrmpauli/_lib && cp target/release/libricemath_pauli_capi.so python/pyrmpauli/_lib/
+(cd python && maturin build --release --locked --out ../target/wheels)
+```
 
-The package uses only the Python standard library. `ctypes` loads the C library and calls its functions on
+## Why ctypes, and why pyo3
+
+The ctypes layer uses only the Python standard library. `ctypes` loads the C library and calls its functions on
 storage that the package makes for each call, so there is no compiler step in Python and no extra dependency.
 The words of every result are the words of the Rust result.
+
+Call overhead: a ctypes call makes ctypes storage for each argument and result and converts it, so a short
+call (for example `weight` or `commutes` on a few words) spends most of its time in Python. The pyo3 module
+converts the arguments in Rust and calls the Rust crate directly, so the same short call is several times faster.
+For a long input (many qubits or a large tableau) the work in Rust is the larger part and the two layers come
+near each other. The results are the same words for both layers (fixture replay of `python/tests/test_replay.py`).
 
 ## Setup
 
