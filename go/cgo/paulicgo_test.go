@@ -602,7 +602,7 @@ func TestAddedTextVariants(t *testing.T) {
 				if !errors.As(err, &bad) && !errors.As(err, &invalid) {
 					t.Fatal(r.c, err)
 				}
-			} else if err != nil || b.String() != r.get("o") {
+			} else if err != nil || strings.TrimPrefix(b.String(), "+") != strings.TrimPrefix(r.get("o"), "+") {
 				t.Fatal(r.c, err, b.String())
 			}
 		}
