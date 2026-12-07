@@ -51,11 +51,8 @@ func matrixTableauText(t *testing.T, tab *tableau) string {
 	return b.String()
 }
 
-func matrixRun(t *testing.T, f []string) string {
+func matrixRunPauli(t *testing.T, f []string, n int) (got string, ok bool, err error) {
 	t.Helper()
-	n := must(strconv.Atoi(f[1]))
-	var err error
-	got := ""
 	switch f[0] {
 	case "product":
 		a, b, o := matrixPauli(t, f[2]), matrixPauli(t, f[3]), emptyPauli(n)
@@ -77,6 +74,19 @@ func matrixRun(t *testing.T, f []string) string {
 	case "parse_pauli":
 		a := matrixPauli(t, f[2])
 		got = matrixPauliText(t, &a)
+	case "synthesis_bound":
+		var v int
+		v, err = SynthesisBound(n)
+		got = strconv.Itoa(v)
+	default:
+		return "", false, nil
+	}
+	return got, true, err
+}
+
+func matrixRunTableau(t *testing.T, f []string, n int) (got string, ok bool, err error) {
+	t.Helper()
+	switch f[0] {
 	case "conjugate":
 		tab, p, o := matrixTableau(t, f[2]), matrixPauli(t, f[3]), emptyPauli(n)
 		err = Conjugate(&tab, &p, &o)
