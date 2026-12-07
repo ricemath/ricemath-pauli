@@ -53,7 +53,7 @@ func TestGateFixtureReplay(t *testing.T) {
 			t.Fatalf("row %d: inverse changed indices", i)
 		}
 	}
-	if len(table.Rows) != 10256 || errorsSeen == 0 {
+	if len(table.Rows) != 21476 || errorsSeen == 0 {
 		t.Fatal("incomplete replay")
 	}
 	t.Logf("replay gates.tsv: %d rows, %d error rows, 0 failed", len(table.Rows), errorsSeen)

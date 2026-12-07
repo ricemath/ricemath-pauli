@@ -14,7 +14,7 @@ fn apply_gate_replays_every_gate_row() {
         apply_gate(&mut v, r.gate("gate"))?;
         Ok(tableau_text(&v))
     });
-    assert_eq!((r.rows, r.error_rows), (10256, 8));
+    assert_eq!((r.rows, r.error_rows), (21476, 8));
 }
 
 #[test]

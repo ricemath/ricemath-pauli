@@ -40,7 +40,7 @@ fn single_qubit_gates_replay() {
             Ok(tableau_text(&v))
         },
     );
-    assert_eq!((r.rows, r.error_rows), (5908, 4));
+    assert_eq!((r.rows, r.error_rows), (13390, 4));
 }
 
 /// Route P: the inverse and conjugation identities hold on valid fixture tableaux.
