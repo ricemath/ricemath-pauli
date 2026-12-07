@@ -543,12 +543,15 @@ func WriteTableau[T ~[]uint64](t *pauli.Tableau[T], w io.Writer) error {
 func ApplySqrtX[T ~[]uint64](t *pauli.Tableau[T], q int) error {
 	return onQubit(t, q, func(c *tab, q C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_x(c, q, d) })
 }
+
 func ApplySqrtXDag[T ~[]uint64](t *pauli.Tableau[T], q int) error {
 	return onQubit(t, q, func(c *tab, q C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_x_dag(c, q, d) })
 }
+
 func ApplySqrtY[T ~[]uint64](t *pauli.Tableau[T], q int) error {
 	return onQubit(t, q, func(c *tab, q C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_y(c, q, d) })
 }
+
 func ApplySqrtYDag[T ~[]uint64](t *pauli.Tableau[T], q int) error {
 	return onQubit(t, q, func(c *tab, q C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_y_dag(c, q, d) })
 }
@@ -556,27 +559,35 @@ func ApplySqrtYDag[T ~[]uint64](t *pauli.Tableau[T], q int) error {
 func ApplyCy[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_cy(c, a, b, d) })
 }
+
 func ApplyIswap[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_iswap(c, a, b, d) })
 }
+
 func ApplyIswapDag[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_iswap_dag(c, a, b, d) })
 }
+
 func ApplySqrtXx[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_xx(c, a, b, d) })
 }
+
 func ApplySqrtXxDag[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_xx_dag(c, a, b, d) })
 }
+
 func ApplySqrtYy[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_yy(c, a, b, d) })
 }
+
 func ApplySqrtYyDag[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_yy_dag(c, a, b, d) })
 }
+
 func ApplySqrtZz[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_zz(c, a, b, d) })
 }
+
 func ApplySqrtZzDag[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_zz_dag(c, a, b, d) })
 }
