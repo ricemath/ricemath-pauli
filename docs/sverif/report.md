@@ -109,7 +109,7 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D5.15 | yes | Go replay tests across go/*_test.go read shared fixtures and compare exact results; gate runs go test -race ./... (there is no literal go/replay_test.go). |
 | D5.16 | no | go/cgo/paulicgo.go has only 22 exports; missing SynthesisBound, Synthesize, Support, text, random and module-extension functions. Existing mapError maps the five core errors. |
 | D5.17 | yes | go/cgo/paulicgo_test.go TestSizesAgree, TestGatesAgree, TestOpsAgree, TestPaulisAgree and TestIsSymplecticAgrees compare both implementations over shared fixture rows; gate runs these with cgo enabled. |
-| D5.18 | yes | F1 closed: python_surface_has_every_root_function passes without ignore; _functions.py and __init__.pyi now include all nine previously missing names. Runtime binding checks run in the gate. This closes the reported root-function gap, not a new exhaustive C-helper claim. |
+| D5.18 | yes | F1 closed: python_surface_has_every_root_function passes without ignore; _functions.py and __init__.pyi now include all nine previously missing names. The static surface regression now passes. This closes the reported root-function gap, not a new exhaustive C-helper claim. |
 | D5.19 | yes | python/ricemath_pauli/_errors.py KINDS maps codes 1..8 to exception classes; PauliError copies flagged fields. python/tests/test_part1.py test_error_has_status_name_and_position and test_part2.py test_error_detail cover real failures; synthetic panic triggering is not a public API promise. |
 | D5.20 | yes | python/tests/test_replay.py test_fixture_rows_replay and test_part1.py test_version_is_the_cargo_version are run by the gate with the C library and native expected results. |
 | D5.21 | no | F3 open: Go cgo still lacks synthesis/text/random wrappers (D5.16); no 50-input, ten-function matrix through all five surfaces is present. Python root omissions are closed (D5.18). Shared fixture replay is a narrower check. |
@@ -137,14 +137,14 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D7.9 | yes | Every tests/data TSV has a corresponding tools/oracle/gen_*.py, including random_pauli, sparse_text, reversed_text and sqrt_pp; generator names are present in their headers. |
 | D7.10 | no | docs/mutants/capi-1-mix-export.md records 20 supplied C API survivors killed, equivalent 0; no complete core mutation-score report or global bar evidence is present. Its limited survivor scope is explicit. |
 | D7.11 | yes | Seeded property tests use integer streams (tests/random.rs splitmix, tests/sverif.rs seeded); no wall-clock seed in tests. Properties are executable tests, not just report prose. |
-| D7.12 | no | Both full gate attempts passed all stages through XLL cross build and lint, then Wine failed creating its server directory under read-only /run/user/1000. The XDG_RUNTIME_DIR override did not change the failing path. GATE GREEN was not reached; this is an execution-environment limit, not a passed gate. |
+| D7.12 | no | F3 open: the required local TMPDIR/cache gate run exits 1 in MATLAB test_pkg.m (1/2 tests pass): out_dir must be outside the repository. All other Octave files pass, with 12587 fixture rows replayed and zero differences. Excel/XLL are not reached; GATE GREEN is not observed. |
 | D7.13 | yes | Gate regenerates target/validation-report.json with examples/validation_report.rs and cmp compares docs/validation-report.json byte-for-byte; committed report contains route counts. |
 
 ## Findings
 
 ### F1 (grade C): closed
 
-Statement D5.18 previously reported nine missing Python root functions. The merged fix supplies all nine. `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes `python_surface_has_every_root_function` without an ignore; the baseline run passed all 20 tests in 2.10 seconds. The stale missing-name list and ignored status have been removed. Binding runtime checks are included in the gate.
+Statement D5.18 previously reported nine missing Python root functions. The merged fix supplies all nine. `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes `python_surface_has_every_root_function` without an ignore; the baseline run passed all 20 tests in 2.10 seconds. The stale missing-name list and ignored status have been removed. This regression checks the registered surface names; it does not claim exhaustive runtime binding coverage.
 
 ### F2 (grade B): closed
 
@@ -170,7 +170,7 @@ All previously negative statements were rechecked after the fix rows. These gaps
 - D7.7: python/tests/test_part1.py still labels embedded expected values as one Rust core run; test_part2.py likewise labels CASES as direct Rust expected words. These are not independent generated oracle values.
 - D7.10: docs/mutants/capi-1-mix-export.md reports the supplied 20 survivors killed and a 23-mutation filtered run, not a global core mutation score.
 
-The three new probes above were explicitly run with `--ignored`: 0 passed, 3 failed, each in under one second. They stay ignored with F3 reasons until the corresponding follow-ups fix their gaps. D7.12 is updated from the final gate result below.
+The three new probes above were explicitly run with `--ignored`: 0 passed, 3 failed, each in under one second. They stay ignored with F3 reasons until the corresponding follow-ups fix their gaps. D7.12 remains open: the mandated local temporary directory conflicts with the MATLAB package-install test, as detailed below. This replaces the historical Wine failure evidence; Wine was not reached in this run.
 
 ### F4 (grade B): open — fresh-point input stream is not reproducible
 
@@ -182,7 +182,7 @@ Focused command: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`.
 Oracle command: `nice -n 10 python3 -I tools/sverif/fresh_points.py --check`.
 Oracle tools: Python isolated imports succeed for numpy 2.3.5, sympy 1.14.0 and mpmath 1.3.0. mpmath digits are inapplicable to the integer-only API. Route O/S availability has been retried successfully; the original generated header records the historical missing-SymPy run and is not rewritten. The check validates committed values before reporting F4's regeneration mismatch.
 Full command: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh` after creating both directories.
-Focused result: 21 passed, 0 failed, 3 explicitly reasoned F3 probes ignored, in 1.52 seconds (1.93 seconds in the workspace gate run). The gate result is recorded after execution completes. Protected implementation, oracle, fixture and generated-data paths have an empty diff against the base commit.
+Focused result: 21 passed, 0 failed, 3 explicitly reasoned F3 probes ignored, in 1.52 seconds (1.93 seconds in the workspace gate run). Full gate result: exit 1 at the Octave tests, without GATE GREEN. The required local TMPDIR puts the package-install test output inside the repository, which its safety check rejects. A diagnostic rerun gives test_docs 1/1, test_errors 2/2, test_part1 6/6, test_pkg 1/2, test_replay 2/2 and test_shapes 4/4; the failing assertion is `out_dir must be outside the repository.` The diagnostic command used the same environment and called Octave test(file, quiet), then test(file, verbose) for the failed file; it exited 0 as a diagnostic loop, not as a successful gate. All completed stages through C, WebAssembly, Go and Perl passed. Excel and XLL were not reached. No check was bypassed, and neither the MATLAB test nor the mandated temporary-directory configuration was changed. Protected implementation, oracle, fixture and generated-data paths have an empty diff against the base commit.
 
 ## Grade
 

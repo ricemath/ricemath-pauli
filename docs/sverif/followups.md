@@ -14,14 +14,15 @@ KEY_TAIL: SVERIF-FIX-R2-2-CROSS-SURFACE-PROOF
 TITLE: Add bounded cross-surface and platform verification
 SIZE: m
 DEPENDS_ON: none
-TEXT: F3, D5.21/D7.10 and SKIPPED D3.24/D4.15: compare 50 generated inputs for ten operations through all five surfaces, establish a scoped core mutation score with survivor reasons, and retry i686 execution. Missing bindings must remain explicit prerequisites; do not claim a pass without them. No existing ignored test is enabled by this row.
-Files it may change: tests/sverif.rs, tools/sverif/, docs/sverif/report.md, docs/mutants/.
+TEXT: F3, D5.21/D7.10/D7.12 and SKIPPED D3.24/D4.15: compare 50 generated inputs for ten operations through all five surfaces, establish a scoped core mutation score with survivor reasons, and retry i686 execution. Resolve the MATLAB package-test conflict with repository-local TMPDIR without weakening its outside-repository install check. Missing bindings must remain explicit prerequisites; do not claim a pass without them. No existing ignored test is enabled by this row.
+Files it may change: tests/sverif.rs, tools/sverif/, matlab/tests/test_pkg.m, docs/sverif/report.md, docs/mutants/.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
 1. Given fresh oracle-generated inputs and all five surfaces, When the cross-surface check runs, Then tests/sverif.rs checks 50 inputs for each of ten named operations with exact equality and a runtime below one minute.
 2. Given a documented core mutation scope, When its targeted tests run, Then docs/mutants/ records the score, bar and every survivor reason with commands that reproduce them; tests/sverif.rs validates the report fields.
 3. Given an available i686 runner, When large-index conversion and fixed-word random cases run, Then tests/sverif.rs proves rejection without truncation and host agreement; otherwise both statements remain SKIPPED with the missing tool named.
+4. Given repository-local TMPDIR and cache directories, When matlab/tests/test_pkg.m runs in tools/gate.sh, Then package installation still targets an outside-repository directory, both package tests pass, and the full gate reaches GATE GREEN without bypasses.
 
 KEY_TAIL: SVERIF-FIX-R2-3-DOC-COVERAGE
 TITLE: Complete function and binding documentation evidence
