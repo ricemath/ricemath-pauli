@@ -394,7 +394,13 @@ pub fn apply_sqrt_xx<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// # Errors
 /// Returns [`Error::InvalidInput`] for equal or out-of-range indices, leaving `t` unchanged.
 /// # Examples
-/// Use the storage setup in [`apply_sqrt_xx`], then call `apply_sqrt_xx_dag(&mut t, 0, 1)?`.
+/// ```
+/// use ricemath_pauli::{Tableau, two::apply_sqrt_xx_dag};
+/// let (mut bits, mut signs) = ([0; 8], [0; 1]);
+/// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
+/// apply_sqrt_xx_dag(&mut t, 0, 1).unwrap();
+/// assert!(apply_sqrt_xx_dag(&mut t, 0, 0).is_err());
+/// ```
 /// # See also
 /// [`apply_sqrt_xx`]: the inverse operation.
 pub fn apply_sqrt_xx_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
@@ -412,7 +418,13 @@ pub fn apply_sqrt_xx_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// # Errors
 /// Returns [`Error::InvalidInput`] for equal or out-of-range indices, leaving `t` unchanged.
 /// # Examples
-/// Use the storage setup in [`apply_sqrt_xx`], then call `apply_sqrt_yy(&mut t, 0, 1)?`.
+/// ```
+/// use ricemath_pauli::{Tableau, two::apply_sqrt_yy};
+/// let (mut bits, mut signs) = ([0; 8], [0; 1]);
+/// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
+/// apply_sqrt_yy(&mut t, 0, 1).unwrap();
+/// assert!(apply_sqrt_yy(&mut t, 0, 0).is_err());
+/// ```
 /// # See also
 /// [`apply_sqrt_yy_dag`]: the inverse operation.
 pub fn apply_sqrt_yy<S: AsRef<[u64]> + AsMut<[u64]>>(
@@ -434,7 +446,13 @@ pub fn apply_sqrt_yy<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// # Errors
 /// Returns [`Error::InvalidInput`] for equal or out-of-range indices, leaving `t` unchanged.
 /// # Examples
-/// Use the storage setup in [`apply_sqrt_xx`], then call `apply_sqrt_yy_dag(&mut t, 0, 1)?`.
+/// ```
+/// use ricemath_pauli::{Tableau, two::apply_sqrt_yy_dag};
+/// let (mut bits, mut signs) = ([0; 8], [0; 1]);
+/// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
+/// apply_sqrt_yy_dag(&mut t, 0, 1).unwrap();
+/// assert!(apply_sqrt_yy_dag(&mut t, 0, 0).is_err());
+/// ```
 /// # See also
 /// [`apply_sqrt_yy`]: the inverse operation.
 pub fn apply_sqrt_yy_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
@@ -452,7 +470,13 @@ pub fn apply_sqrt_yy_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// # Errors
 /// Returns [`Error::InvalidInput`] for equal or out-of-range indices, leaving `t` unchanged.
 /// # Examples
-/// Use the storage setup in [`apply_sqrt_xx`], then call `apply_sqrt_zz(&mut t, 0, 1)?`.
+/// ```
+/// use ricemath_pauli::{Tableau, two::apply_sqrt_zz};
+/// let (mut bits, mut signs) = ([0; 8], [0; 1]);
+/// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
+/// apply_sqrt_zz(&mut t, 0, 1).unwrap();
+/// assert!(apply_sqrt_zz(&mut t, 0, 0).is_err());
+/// ```
 /// # See also
 /// [`apply_sqrt_zz_dag`]: the inverse operation.
 pub fn apply_sqrt_zz<S: AsRef<[u64]> + AsMut<[u64]>>(
@@ -474,7 +498,13 @@ pub fn apply_sqrt_zz<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// # Errors
 /// Returns [`Error::InvalidInput`] for equal or out-of-range indices, leaving `t` unchanged.
 /// # Examples
-/// Use the storage setup in [`apply_sqrt_xx`], then call `apply_sqrt_zz_dag(&mut t, 0, 1)?`.
+/// ```
+/// use ricemath_pauli::{Tableau, two::apply_sqrt_zz_dag};
+/// let (mut bits, mut signs) = ([0; 8], [0; 1]);
+/// let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..]).unwrap();
+/// apply_sqrt_zz_dag(&mut t, 0, 1).unwrap();
+/// assert!(apply_sqrt_zz_dag(&mut t, 0, 0).is_err());
+/// ```
 /// # See also
 /// [`apply_sqrt_zz`]: the inverse operation.
 pub fn apply_sqrt_zz_dag<S: AsRef<[u64]> + AsMut<[u64]>>(

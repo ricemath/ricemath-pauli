@@ -12,7 +12,7 @@
 | 6 | Conjugation, composition, inverse, random sampling | Done |
 | 7 | Circuits and synthesis; complete function coverage | Done |
 | 8 | This document and checked examples | Done |
-| 9 | cgo package | Done |
+| 9 | cgo package (22 functions; omissions below) | Done |
 
 ## Use
 
@@ -186,6 +186,21 @@ reason: the number of qubits must be 1 to MAX_QUBITS
 ```
 
 ## cgo package
+
+The 22 exported cgo functions are `Words`, `TableauBitsLen`, `TableauSignsLen`,
+`IsSymplectic`, `ApplyH`, `ApplyS`, `ApplySDag`, `ApplyX`, `ApplyY`, `ApplyZ`,
+`ApplyCx`, `ApplyCz`, `ApplySwap`, `ApplyGate`, `ApplyCircuit`, `Conjugate`,
+`Compose`, `Inverse`, `Product`, `Commutes`, `SymplecticInnerProduct` and `Weight`.
+The pure Go API table above describes the separate pure Go implementation.
+
+The root operations `Support`, `RandomClifford`, `SynthesisBound`, `Synthesize`,
+`ParsePauli`, `WritePauli`, `ParseTableau` and `WriteTableau` have no cgo wrapper.
+The extension operations (square-root gates, CY/iSWAP, conjugate-inverse, random
+Pauli, circuit inverse/cancellation/propagation, Pauli-to-Z and sparse/reversed
+text) also have no cgo wrapper. Use the pure Go package for these operations.
+The cgo layer uses the same five concrete error types and sentinels listed above;
+C-only null-pointer, panic and unknown errors are returned as formatted Go errors.
+
 
 The optional package `paulicgo` (import path `github.com/ricemath/ricemath-pauli-rust/go/cgo`) calls the Rust code itself through the C library, so a Go user who needs the exact Rust results can have them. It uses the types and error types of `pauli`, and has the same names and signatures for the functions listed in its package comment. The other functions stay in the pure Go package only.
 
