@@ -166,7 +166,7 @@ Every formerly skipped row now has a yes/no verdict with repository evidence, ex
 ## Verification
 
 Focused command: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`.
-Full command: `nice -n 10 bash tools/gate.sh`.
+Full command: `XDG_RUNTIME_DIR="$PWD/target/xll/runtime" nice -n 10 bash tools/gate.sh` (runtime directory created with mode 0700). The first run reached the Wine harness and failed because the default runtime directory was read-only.
 The existing ignored F1 test remains a known failing surface-completeness probe, not a passed check.
 Fresh oracle points remain the original route M data, not newly generated O/S matrices. Sympy is missing; numpy is available, but the combined dense oracle imports sympy. No download or oracle regeneration was attempted. The core API has no floating point; mpmath and cargo public-api are not needed for these checks.
 
