@@ -97,7 +97,7 @@ fn random(seed: u64) -> TestResult<Outcome> { let mut state = seed; let mut t = 
 #[rustfmt::skip]
 fn threads() -> TestResult {
     let mut rows = rows(include_str!("../../tests/fixtures/gates.tsv")); rows.extend(self::rows(include_str!("../../tests/fixtures/ops.tsv")));
-    assert_eq!(rows.len(),10256+3629); let baseline = rows.iter().map(run).collect::<TestResult<Vec<_>>>()?;
+    assert_eq!(rows.len(),21476+3629); let baseline = rows.iter().map(run).collect::<TestResult<Vec<_>>>()?;
     assert_eq!(baseline.iter().filter(|o| o.code != 0).count(),10);
     let random_baseline = (0..12).map(random).collect::<TestResult<Vec<_>>>()?;
     std::thread::scope(|scope| { let mut handles = Vec::new();

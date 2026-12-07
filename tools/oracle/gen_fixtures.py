@@ -425,7 +425,8 @@ def gate_rows(rng: random.Random, valid: list[Any]) -> list[tuple[Any, ...]]:
     """Return the rows of the gates fixture."""
     rows = []
     picks = [v for v in valid if v[0] == 1]
-    picks += rng.sample([v for v in valid if v[0] == 2], 300)
+    sampled = rng.sample([v for v in valid if v[0] == 2], 300)
+    picks += sampled
     picks += rng.sample([v for v in valid if v[0] == 3], 80)
     picks += rng.sample([v for v in valid if v[0] == 4], 30)
     picks += [v for v in valid if v[0] in (64, 65)][:2]
@@ -442,6 +443,15 @@ def gate_rows(rng: random.Random, valid: list[Any]) -> list[tuple[Any, ...]]:
             rows.append(
                 (model.gate_text(g), model.tableau_text(n, t), model.tableau_text(n, o), route)
             )
+    # every two-qubit tableau is a gate input at least once (D7.4): one gate each, rotating
+    seen = {id(v) for v in sampled}
+    two = all_gates(2)
+    for k, (n, t, c) in enumerate(v for v in valid if v[0] == 2 and id(v) not in seen):
+        g = two[k % len(two)]
+        o = model.apply_gate(t, g)
+        got = dense.tableau_of_unitary(n, dense.gate_matrix(n, g) @ dense.circuit_unitary(n, c))
+        check(got == model.tableau_text(n, o), f"gate O {g} {c}")
+        rows.append((model.gate_text(g), model.tableau_text(n, t), model.tableau_text(n, o), "OM"))
     for n, g in (
         (1, ("H", 1)),
         (1, ("CX", 0, 0)),
@@ -582,6 +592,48 @@ def synthesis_check(valid: list[Any]) -> dict[int, int]:
     return worst
 
 
+def python_rows(rng: random.Random) -> list[tuple[Any, ...]]:
+    """Return propagation rows for the Python binding tests (D7.7).
+
+    Phases +, +i, -, -i and the word boundary (qubits 63, 64 of 65) are covered; the dense
+    route O checks every row of at most 4 qubits.
+    """
+    cases: list[tuple[int, list[Any], Pauli]] = []
+    for k in range(4):
+        cases.extend(((2, [("H", 0), ("S", 1), ("CX", 1, 0)], (k, 2, 3)), (2, [], (k, 1, 1))))
+    cases.extend(
+        (
+            (65, [("H", 63), ("CX", 63, 64), ("S", 64)], (1, 1 << 63, 1 << 64)),
+            (65, [("SWAP", 0, 64), ("CZ", 64, 63)], (3, (1 << 64) | 1, 1 << 63)),
+        )
+    )
+    cases.append((64, [("CX", 63, 0), ("H", 63)], (2, 1 << 63, 1)))
+    for n in (1, 2, 3, 4, 65):
+        for _ in range(8):
+            gates = random_circuit(rng, n, rng.randrange(0, 9))
+            cases.append((n, gates, random_pauli(rng, n, hermitian=True)))
+    rows = []
+    for n, gates, p in cases:
+        t = model.run_circuit(n, gates)
+        forward = model.conjugate(n, t, p)
+        back = model.conjugate(n, model.inverse(n, t), p)
+        route = "M"
+        if n <= 4:
+            u = dense.circuit_unitary(n, gates)
+            for want, mat in ((forward, u), (back, u.conj().T)):
+                got = dense.decompose(mat @ dense.pauli_matrix(text(n, p)) @ mat.conj().T, n)
+                check(got == text(n, want), f"propagate O {gates} {p}")
+            route = "OM"
+        circuit = model.circuit_text(gates)
+        rows.extend(
+            (
+                ("propagate_pauli", n, circuit, text(n, p), text(n, forward), route),
+                ("propagate_pauli_back", n, circuit, text(n, p), text(n, back), route),
+            )
+        )
+    return rows
+
+
 def main() -> None:
     """Write every fixture and the MANIFEST."""
     ap = argparse.ArgumentParser()
@@ -643,8 +695,8 @@ def main() -> None:
                     )
                 ],
             ),
-            ["function", "n", "o"],
-            rows,
+            ["function", "n", "o", "route"],
+            [(*r, "M") for r in rows],
         )
     )
     t_rows, valid = tableau_rows(rng)
@@ -701,8 +753,8 @@ def main() -> None:
                     ),
                 ],
             ),
-            ["function", "input", "o"],
-            rows,
+            ["function", "input", "o", "route"],
+            [(*r, "M") for r in rows],
         )
     )
     rows = gate_rows(rng, valid)
@@ -736,6 +788,26 @@ def main() -> None:
                 ],
             ),
             ["function", "a", "b", "o", "route"],
+            rows,
+        )
+    )
+    rows = python_rows(rng)
+    written.append(
+        write(
+            "python.tsv",
+            header(
+                date,
+                f"Pauli propagation for the Python binding tests; {len(rows)} rows",
+                [
+                    *rules,
+                    (
+                        "propagate_pauli: o = C P C^dagger; propagate_pauli_back: o = "
+                        "C^dagger P C; circuit: gates in time order, '-' when empty; "
+                        "the circuit is on n qubits; the input P is Hermitian"
+                    ),
+                ],
+            ),
+            ["function", "n", "circuit", "pauli", "o", "route"],
             rows,
         )
     )

@@ -121,7 +121,7 @@ fn helper_accepts_the_oracle() {
     assert_eq!(total, (TOTAL_ROWS, TOTAL_ERROR_ROWS));
 }
 
-const TOTAL_ROWS: usize = 29757;
+const TOTAL_ROWS: usize = 40977;
 const TOTAL_ERROR_ROWS: usize = 56;
 
 /// The parser and the writer of `tests/common/` agree on every Pauli string and every tableau

@@ -17,7 +17,8 @@ import ricemath_pauli as rp
 ROOT = Path(__file__).resolve().parents[2]
 STUB = Path(rp.__file__).with_suffix(".pyi")
 
-# Expected values: one run of the Rust core functions on the same inputs, written as hex words.
+# Encoding smoke cases (not the oracle): one run of the Rust core, written as hex words. The
+# independent expectations are the tests below that read tests/fixtures (made by tools/oracle).
 # Fields are separated by ";": P<n>:<phase>:<x words>:<z words>, T<n>:<bits>:<signs>,
 # L<hex words or numbers>, B0/B1, a decimal number or text. Inputs are in front of "=".
 # A line that starts with a blank continues the line before it. This run has no floating point,
@@ -94,6 +95,71 @@ LINES = re.sub(r"\n +", "", RUST.strip()).splitlines()
 STREAM = [int(w, 16) for line in LINES if line.startswith("STREAM;") for w in line[7:].split(",")]
 CASES = [line for line in LINES if not line.startswith(("STREAM;", "random_"))]
 RANDOM = [line for line in LINES if line.startswith("random_")]
+
+
+FIXTURES = ROOT / "tests" / "fixtures"
+SIGN_POWER = {"+": 0, "+i": 1, "-": 2, "-i": 3}
+
+
+def fixture_rows(name: str) -> list[dict[str, str]]:
+    """Read a generated fixture table (made by tools/oracle; never edited by hand)."""
+    lines = [
+        line
+        for line in (FIXTURES / name).read_text(encoding="utf-8").splitlines()
+        if not line.startswith("#")
+    ]
+    head = lines[0].split("\t")
+    return [dict(zip(head, line.split("\t"), strict=True)) for line in lines[1:]]
+
+
+def pauli_of_text(text: str) -> rp.PauliString:
+    """Build a Pauli string from the fixture text form: a sign, then one letter per qubit."""
+    sign = "".join(c for c in text if c in "+-i")
+    letters = text[len(sign) :]
+    n = len(letters)
+    x_bits = sum(1 << q for q, c in enumerate(letters) if c in "XY")
+    z_bits = sum(1 << q for q, c in enumerate(letters) if c in "ZY")
+    count = (n + 63) // 64
+    mask = (1 << 64) - 1
+    return rp.PauliString(
+        n,
+        tuple((x_bits >> (64 * w)) & mask for w in range(count)),
+        tuple((z_bits >> (64 * w)) & mask for w in range(count)),
+        SIGN_POWER[sign],
+    )
+
+
+def text_of_pauli(p: rp.PauliString) -> str:
+    """Write a Pauli string in the fixture text form."""
+    x_bits = sum(w << (64 * i) for i, w in enumerate(p.x))
+    z_bits = sum(w << (64 * i) for i, w in enumerate(p.z))
+    sign = ("+", "+i", "-", "-i")[p.phase]
+    return sign + "".join("IXZY"[(x_bits >> q & 1) + 2 * (z_bits >> q & 1)] for q in range(p.n))
+
+
+PAULI_ROWS = [
+    r
+    for r in fixture_rows("paulis.tsv")
+    if r["function"] in {"product", "commutes", "symplectic_inner_product", "weight"}
+    and r["o"] != "ERROR"
+    and r["a"][-1:] in "IXYZ"
+]
+
+
+@pytest.mark.parametrize("row", PAULI_ROWS[::7], ids=lambda r: f"{r['function']}-{r['n']}")
+def test_pauli_functions_match_generated_oracle(row: dict[str, str]) -> None:
+    """Given oracle rows with all phases and long strings, when run, then each output matches."""
+    a = pauli_of_text(row["a"])
+    name = row["function"]
+    if name == "weight":
+        expect(ok=rp.weight(a) == int(row["o"]), what=row)
+    elif name == "product":
+        expect(ok=text_of_pauli(rp.product(a, pauli_of_text(row["b"]), a.n)) == row["o"], what=row)
+    elif name == "commutes":
+        expect(ok=rp.commutes(a, pauli_of_text(row["b"])) == (row["o"] == "true"), what=row)
+    else:
+        got = rp.symplectic_inner_product(a, pauli_of_text(row["b"]))
+        expect(ok=got == int(row["o"]), what=row)
 
 
 def expect(*, ok: bool, what: object = "") -> None:

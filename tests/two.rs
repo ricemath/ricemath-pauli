@@ -27,7 +27,7 @@ fn gates_replay() {
             Ok(tableau_text(&v))
         },
     );
-    assert_eq!((report.rows, report.error_rows), (4348, 4));
+    assert_eq!((report.rows, report.error_rows), (8086, 4));
 }
 
 fn after(t: &OwnedTableau, gates: &[Gate]) -> String {
