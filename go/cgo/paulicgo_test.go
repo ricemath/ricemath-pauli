@@ -5,6 +5,7 @@ package paulicgo
 import (
 	"errors"
 	"fmt"
+	"io"
 	"slices"
 	"strconv"
 	"strings"
@@ -735,3 +736,33 @@ func checkToZ(t *testing.T, r row, n int) error {
 	}
 	return err
 }
+
+// Given invalid text and failing writers, when C-backed text calls fail, then errors and caller buffers are retained.
+func TestAddedTextFailureEdges(t *testing.T) {
+	bits, signs := []uint64{7, 8, 9, 10}, []uint64{11}
+	_, err := ParseTableau("+X,?Z", bits, signs)
+	var parse *pauli.ParseError
+	if !errors.As(err, &parse) || !slices.Equal(bits, []uint64{7, 8, 9, 10}) || signs[0] != 11 {
+		t.Fatal(err, bits, signs)
+	}
+	p := parsePauli("-XYZ")
+	before := pauliText(p)
+	var invalid *pauli.InvalidInputError
+	for _, letter := range []pauli.Letter{-1, 4, pauli.Letter(uint64(1) << 32)} {
+		if err := SetLetter(&p, 0, letter); !errors.As(err, &invalid) || pauliText(p) != before {
+			t.Fatal(err)
+		}
+	}
+	for _, f := range []func(*pstring, io.Writer) error{WritePauli[[]uint64], WritePauliSparse[[]uint64], WritePauliReversed[[]uint64]} {
+		if err := f(&p, shortWriter{}); !errors.Is(err, io.ErrShortWrite) {
+			t.Fatal(err)
+		}
+	}
+	if err := RandomPauli(&p, nil); !errors.As(err, &invalid) || pauliText(p) != before {
+		t.Fatal(err)
+	}
+}
+
+type shortWriter struct{}
+
+func (shortWriter) Write([]byte) (int, error) { return 0, nil }
