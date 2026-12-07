@@ -5,7 +5,7 @@ function test_pkg()
     root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
     addpath(fullfile(root, 'matlab', 'pkg'));
     mex_file = fullfile(root, 'target', 'matlab', ['ricemath_pauli_mex.', mexext()]);
-    work = tempname();
+    work = outside_work_dir(root);
     mkdir(work);
     cleanup = onCleanup(@() remove_package(work));
     destination = fullfile(work, 'package output');
@@ -22,6 +22,27 @@ function test_pkg()
     assert(ricemath.pauli.words(65), 2);
     [unused, name, extension] = fileparts(archive);
     assert([name, extension], ['ricemath-pauli-', ricemath.pauli.version(), '.tar.gz']);
+end
+
+function work = outside_work_dir(root)
+    % Pick a scratch directory outside the repository, even when TMPDIR is inside it.
+    work = tempname();
+    if strncmp(work, [root, filesep()], numel(root) + 1)
+        candidates = {'/tmp', '/var/tmp', getenv('HOME')};
+        for index = 1:numel(candidates)
+            base = candidates{index};
+            if isempty(base) || ~exist(base, 'dir')
+                continue
+            end
+            base = canonicalize_file_name(base);
+            if ~strncmp(base, root, numel(root))
+                [unused, leaf] = fileparts(work);
+                work = fullfile(base, ['pkg_', leaf]);
+                return
+            end
+        end
+        error('test_pkg:scratch', 'No scratch directory outside the repository.');
+    end
 end
 
 function remove_package(work)
