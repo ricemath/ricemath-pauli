@@ -9,6 +9,19 @@ readme = "README.md"
 keywords = ["quantum", "pauli", "clifford", "stabilizer", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-pauli-rust"
+# The crates.io package: the crate, its tests and release files. The paths after
+# "/Cargo.toml" are files that a test under tests/ reads (tools/gate.sh checks the list).
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/PLAN.md", "/capi/include/ricemath_pauli.h", "/docs/c-api.md", "/docs/go.md",
+    "/docs/python.md", "/docs/wasm.md", "/docs/guide/**", "/docs/mutants/core-phase.md",
+    "/docs/sverif/report.md", "/docs/sverif/dod.md", "/docs/sverif/followups.md",
+    "/go/cgo/paulicgo.go", "/python/ricemath_pauli/_functions.py",
+    "/tools/sverif/generated/surface_matrix.tsv", "/tools/lint/check_fn_docs.py",
+    "/tools/lint/check_lints.py", "/tools/lint/baseline.txt",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 

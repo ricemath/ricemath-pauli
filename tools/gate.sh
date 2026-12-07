@@ -115,6 +115,66 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
 PY_RELEASE_FILES
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY_CRATE_PACKAGE'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+LIMIT = 5000000  # bytes; the crates.io limit is 10 MB
+ROOT = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Files outside the folders above that a test under tests/ reads (Cargo.toml include).
+EXTRA = (
+    "PLAN.md", "capi/include/ricemath_pauli.h", "docs/c-api.md", "docs/go.md", "docs/python.md",
+    "docs/wasm.md", "docs/mutants/core-phase.md", "docs/sverif/report.md", "docs/sverif/dod.md",
+    "docs/sverif/followups.md", "go/cgo/paulicgo.go", "python/ricemath_pauli/_functions.py",
+    "tools/sverif/generated/surface_matrix.tsv", "tools/lint/check_fn_docs.py",
+    "tools/lint/check_lints.py", "tools/lint/baseline.txt", "docs/guide/",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+
+
+def die(message):
+    sys.exit(f"crates.io package: {message}")
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    die(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    # An EXTRA entry that ends with "/" is a folder: it allows each path under it.
+    prefixes = FOLDERS + tuple(extra for extra in EXTRA if extra.endswith("/"))
+    allowed = path in ROOT or path in EXTRA or path.startswith(prefixes)
+    if not allowed:
+        die(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        die(f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    die(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY_CRATE_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
