@@ -133,7 +133,7 @@ FOLDERS = ("src/", "tests/", "examples/")
 EXTRA = (
     "PLAN.md", "capi/include/ricemath_pauli.h", "docs/c-api.md", "docs/go.md", "docs/python.md",
     "docs/wasm.md", "docs/mutants/core-phase.md", "docs/sverif/report.md", "docs/sverif/dod.md",
-    "docs/sverif/followups.md", "go/cgo/paulicgo.go", "python/ricemath_pauli/_functions.py",
+    "docs/sverif/followups.md", "go/cgo/paulicgo.go", "python/pyrmpauli/_functions.py",
     "tools/sverif/generated/surface_matrix.tsv", "tools/lint/check_fn_docs.py",
     "tools/lint/check_lints.py", "tools/lint/baseline.txt", "docs/guide/",
 )

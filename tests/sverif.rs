@@ -246,7 +246,7 @@ const ROOT_FUNCTIONS: [&str; 30] = [
 fn python_surface_has_every_root_function() {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/python/ricemath_pauli/_functions.py"
+        "/python/pyrmpauli/_functions.py"
     );
     let text = std::fs::read_to_string(path).unwrap();
     let missing: Vec<&str> = ROOT_FUNCTIONS
@@ -652,7 +652,7 @@ fn binding_guides_declare_error_mappings_and_gaps() {
     }
 }
 
-/// Given scope documents, when compared, then Python is a local unpublished binding.
+/// Given scope documents, when compared, then each names the Python package folder.
 #[test]
 fn python_scope_descriptions_agree() {
     let plan = include_str!("../PLAN.md");
@@ -662,7 +662,7 @@ fn python_scope_descriptions_agree() {
         include_str!("../README.md"),
         include_str!("../CHANGELOG.md"),
     ] {
-        assert!(doc.contains("python/ricemath_pauli/"));
+        assert!(doc.contains("python/pyrmpauli/"));
     }
 }
 

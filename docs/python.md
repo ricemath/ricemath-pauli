@@ -2,8 +2,23 @@
 
 ## Status
 
-The package `python/ricemath_pauli/` is not published: there is no wheel, no PyPI upload and no release. It is
-used from this repository, and it calls the C library of [docs/c-api.md](c-api.md).
+The package `python/pyrmpauli/` calls the C library of [docs/c-api.md](c-api.md). Its PyPI name is `pyrmpauli`.
+A wheel is a platform wheel (`py3-none-<platform>`) that holds the C library in `pyrmpauli/_lib/`.
+`.github/workflows/wheels.yml` builds the wheels; no workflow uploads them.
+
+## Install
+
+```sh
+pip install pyrmpauli
+```
+
+```python
+import pyrmpauli
+```
+
+To build a wheel from this repository (cargo is necessary): `python3 -m pip wheel --no-deps -w target/wheels ./python`.
+`python/setup.py` runs `cargo build --release --locked -p ricemath-pauli-capi` and copies the library into the
+wheel. Set `CARGO_BUILD_TARGET` to build for another Rust target.
 
 ## Why ctypes
 
@@ -15,10 +30,10 @@ The words of every result are the words of the Rust result.
 
 1. Build the C library: `cargo build --release -p ricemath-pauli-capi`. This makes
    `target/release/libricemath_pauli_capi.so` (`.dylib` or `.dll` on other systems).
-2. Put the package on the path: `PYTHONPATH=python`.
-3. To use another library file, set `RICEMATH_PAULI_LIB` to its path. Without the variable, the package loads the
-   release build in `target/release/`. If no library is found, `import ricemath_pauli` raises
-   `LibraryNotFoundError`.
+2. Put the package on the path: `PYTHONPATH=python` (not necessary for an installed wheel).
+3. To use another library file, set `RICEMATH_PAULI_LIB` to its path. Without the variable, the package loads
+   `_lib/` next to `_native.py` (installed wheel), then the release build in `target/release/`. If no library is
+   found, `import pyrmpauli` raises `LibraryNotFoundError`, and the message names the three places.
 
 ## API
 
