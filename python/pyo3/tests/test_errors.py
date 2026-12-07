@@ -20,10 +20,10 @@ CLASS_NAMES = ["PauliError"] + [cls.__name__ for cls in _errors.KINDS.values()]
 STATUSES = [kind + 256 * pos for kind in range(1, 10) for pos in (0, 1, 3)]
 
 
-def bases(cls: type) -> list[tuple[str, str]]:
+def bases(cls: type) -> list[tuple[str, object]]:
     """Return the names of the classes in the MRO, and whether each is local."""
     local = (_errors.__name__, native.__name__)
-    return [(c.__name__, "local" if c.__module__ in local else c.__module__) for c in cls.__mro__]
+    return [(c.__name__, c.__module__ in local or c.__module__) for c in cls.__mro__]
 
 
 def fields(err: BaseException) -> dict[str, object]:
@@ -32,10 +32,12 @@ def fields(err: BaseException) -> dict[str, object]:
     return head | {f: getattr(err, f) for f in FIELDS}
 
 
-def ctypes_error(status: int, field: str, reason: str, numbers: dict[str, int]) -> BaseException:
-    """Return the exception that `_errors.check` raises for a detail with `numbers` set."""
-    set_bits = sum(bit for bit, name in _errors.SET_FIELDS if name in numbers)
-    d = Detail(field=field.encode(), reason=reason.encode(), set=set_bits, **numbers)
+def ctypes_error(
+    status: int, field: str, reason: str, nums: dict[str, int]
+) -> Exception:
+    """Return the exception that `_errors.check` raises for a detail with `nums` set."""
+    set_bits = sum(bit for bit, name in _errors.SET_FIELDS if name in nums)
+    d = Detail(field=field.encode(), reason=reason.encode(), set=set_bits, **nums)
     with pytest.raises(_errors.PauliError) as info:
         _errors.check(status, d)
     return info.value
@@ -51,7 +53,7 @@ def test_the_pyo3_module_imports() -> None:
 def test_error_classes_match_the_ctypes_layer(name: str) -> None:
     """Name, bases, kind and docstring are equal."""
     ours, theirs = getattr(native, name), getattr(_errors, name)
-    assert (ours.__name__, ours.__module__) == (theirs.__name__, "pyrmpauli._native_pyo3")
+    assert (ours.__name__, ours.__module__) == (theirs.__name__, native.__name__)
     assert bases(ours) == bases(theirs)
     assert (ours.kind, ours.__doc__) == (theirs.kind, theirs.__doc__)
 
@@ -80,7 +82,7 @@ def test_status_maps_to_the_same_class(status: int) -> None:
 @pytest.mark.parametrize(
     ("name", "inputs"), [("q", ["n", "q"]), ("x", ["x"]), ("z", ["n"]), ("gate", [])]
 )
-def test_core_error_maps_to_the_c_status(kind: int, name: str, inputs: list[str]) -> None:
+def test_core_error_maps_to_c_status(kind: int, name: str, inputs: list[str]) -> None:
     """A core error gets the C status (kind plus 256 times the input position) and its class."""
     named = kind in (1, 2)
     status = kind + (256 * (inputs.index(name) + 1) if named and name in inputs else 0)
