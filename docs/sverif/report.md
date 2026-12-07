@@ -1,6 +1,6 @@
 # SVERIF report: check of release 0.1 against docs/sverif/dod.md
 
-Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up: every formerly skipped statement was checked against repository code and tests. A yes verdict uses the evidence stated in its row; it does not imply every suggested FRESH sample was rerun.
+Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706. This audit reruns the merged fixes and retains each unresolved literal statement with evidence. A yes verdict establishes only the claim supported by its evidence.
 
 ## Statements
 
@@ -109,11 +109,11 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D5.15 | yes | Go replay tests across go/*_test.go read shared fixtures and compare exact results; gate runs go test -race ./... (there is no literal go/replay_test.go). |
 | D5.16 | no | go/cgo/paulicgo.go has only 22 exports; missing SynthesisBound, Synthesize, Support, text, random and module-extension functions. Existing mapError maps the five core errors. |
 | D5.17 | yes | go/cgo/paulicgo_test.go TestSizesAgree, TestGatesAgree, TestOpsAgree, TestPaulisAgree and TestIsSymplecticAgrees compare both implementations over shared fixture rows; gate runs these with cgo enabled. |
-| D5.18 | no | F1: python/ricemath_pauli/_functions.py has no entry for apply_circuit, apply_gate, synthesis_bound, synthesize, parse_pauli, write_pauli, apply_cx, apply_cz, apply_swap (ignored test python_surface_has_every_root_function) |
+| D5.18 | yes | F1 closed: python_surface_has_every_root_function passes without ignore; _functions.py and __init__.pyi now include all nine previously missing names. Runtime binding checks run in the gate. This closes the reported root-function gap, not a new exhaustive C-helper claim. |
 | D5.19 | yes | python/ricemath_pauli/_errors.py KINDS maps codes 1..8 to exception classes; PauliError copies flagged fields. python/tests/test_part1.py test_error_has_status_name_and_position and test_part2.py test_error_detail cover real failures; synthetic panic triggering is not a public API promise. |
 | D5.20 | yes | python/tests/test_replay.py test_fixture_rows_replay and test_part1.py test_version_is_the_cargo_version are run by the gate with the C library and native expected results. |
-| D5.21 | no | There is no test feeding 50 fresh inputs for each of 10 functions through all five surfaces; Go cgo and Python lack functions (D5.16/D5.18). Existing gate replay checks shared generated inputs for implemented surfaces only, not the full proposed matrix. |
-| D5.22 | yes | Root re-exports stop at original 30 (src/lib.rs). Module-only extras: 4 single sqrt gates, CY/iSWAP pair/6 sqrt-PP, circuit inverse/cancel/propagate pair, conjugate_inverse, random Pauli pair, Pauli-to-Z pair, sparse/reversed parse/write. C, wasm and pure Go cover them; Go cgo covers none of these extras; Python has only a subset (see D5.18 and F3). |
+| D5.21 | no | F3 open: Go cgo still lacks synthesis/text/random wrappers (D5.16); no 50-input, ten-function matrix through all five surfaces is present. Python root omissions are closed (D5.18). Shared fixture replay is a narrower check. |
+| D5.22 | yes | Root exports retain the original 30 functions. Module extras cover sqrt gates, CY/iSWAP/sqrt-PP, circuit inverse/cancel/propagation, conjugate_inverse, random Pauli, Pauli-to-Z and sparse/reversed text. C, wasm and pure Go cover these; Go cgo omits them. Python now has all root functions, with module extras still a subset. |
 | D6.1 | yes | python3 -I tools/lint/check_fn_docs.py: public function sections complete in 15 Rust files (docs only, not each item read) |
 | D6.2 | yes | Read sample: product, commutes, weight, support, apply_h, apply_cx, conjugate, inverse, random_clifford, synthesize. Their Usage/Errors describe accepted stored n, indices or storage and failure types; tools/lint/check_fn_docs.py enforces section presence, not semantic completeness. |
 | D6.3 | no | src/circuit.rs propagate_pauli_back and src/two.rs apply_sqrt_xx_dag have prose Examples without executable fences. runnable_example_coverage_matches_report audits public-function doc fences. Gate passes 82 existing core doctests, which does not establish one runnable example per function. |
@@ -121,7 +121,7 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D6.5 | no | Sample product/commutes/weight docs omit a dimensionless-units and no-float statement. PLAN.md and crate docs state integer arithmetic, but not each sampled function doc. |
 | D6.6 | yes | src/single.rs and src/two.rs module docs state the nine bit and sign update rules; tests/single.rs and tests/two.rs replay matrix values. |
 | D6.7 | yes | Read src/inverse.rs sign derivation, src/random.rs x/z/row/sign draw order and uniformity count, src/synthesis.rs elimination steps and bound proof. |
-| D6.8 | no | docs/c-api.md, wasm.md, go.md and python.md describe their error mapping, but Python/Go cgo have function omissions and their API tables cannot list every C function. wasm.md delegates core error mapping to c-api.md rather than listing all five variants itself. |
+| D6.8 | no | F3 open: binding guides describe error mapping, but Go cgo still lacks functions. docs/wasm.md delegates core error mapping to c-api.md instead of listing all five variants itself. The closed Python root gap is no longer evidence for this verdict. |
 | D6.9 | no | PLAN.md Later paragraph still defers Python while the Rows table and docs/python.md describe a completed ctypes package. Scope documents need a separate documentation change. |
 | D6.10 | yes | tests/doc_examples.rs guide_rust_blocks_match_runnable_examples and executable guide tests validate guide names; readme_and_guide_links_resolve checks local links. |
 | D6.11 | no | Literal absolute-path search matches the search-pattern example in docs/sverif/dod.md D6.11 itself. No machine-specific path was found in source or user guides; the stated zero-match check is self-matching. |
@@ -131,7 +131,7 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D7.3 | yes | tools/oracle uses only Python model/dense computations; dense.py imports numpy/sympy, no crate execution. Generator check compares independent results; no cargo/subprocess crate invocation in oracle code. |
 | D7.4 | no | gates.tsv has 10256 total rows and only 301 distinct two-qubit input tableaux; it cannot cover all 11520 tableaux. tableaux.tsv does enumerate all 11520, which is a different claim. fixture_coverage_matches_report compares the two sets; existing gate replay checks every supplied row. |
 | D7.5 | yes | text.tsv counts 51 Pauli rows/18 errors and 58 tableau rows/13 errors; tableaux.tsv has 144 changed rows (132 false/12 true). tests/text.rs, tableau_text.rs and tableau.rs replay and assert these counts. |
-| D7.6 | yes | Exact core outputs use text equality; reasoned ignore on python_surface_has_every_root_function is explicit. f64 chi-squared limits test distributions, not approximate Pauli/tableau values (see D2.28). |
+| D7.6 | yes | All three ignored probes in tests/sverif.rs have explicit F3 reasons and fail when run with --ignored. F1 is enabled and passes. Statistical f64 thresholds are separate from exact text comparisons (D2.28). |
 | D7.7 | no | Literal rule is not universal: python/tests/test_part1.py and test_part2.py contain CASES strings described as expected words from direct Rust runs. They are not generated oracle fixtures. This row adds only property-computed inputs and reuses generated values. |
 | D7.8 | yes | All 22 specs declare routes O/S/P and generated fixture/data paths; tools/check_specs.py validates implemented status and public function coverage in the gate. |
 | D7.9 | yes | Every tests/data TSV has a corresponding tools/oracle/gen_*.py, including random_pauli, sparse_text, reversed_text and sqrt_pp; generator names are present in their headers. |
@@ -142,39 +142,50 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 
 ## Findings
 
-### F1 (grade C), statement D5.18: the Python surface lacks 9 root functions
-Proof: `grep -c '"apply_circuit"' python/ricemath_pauli/_functions.py` prints 0, as for apply_gate, synthesis_bound, synthesize, parse_pauli, write_pauli, apply_cx, apply_cz, apply_swap. The C header declares them (rm_pauli_<name>).
-Ignored test: `python_surface_has_every_root_function` in tests/sverif.rs. Output of `cargo test --offline --test sverif -- --ignored`:
-```
-missing in python: ["apply_circuit", "apply_gate", "synthesis_bound", "synthesize", "parse_pauli", "write_pauli", "apply_cx", "apply_cz", "apply_swap"]
-test result: FAILED. 0 passed; 1 failed; 0 ignored
-```
-No open binding row was looked up in the task service; the Python ctypes surface is present on the base, so the gap is a finding.
+### F1 (grade C): closed
 
-### F2 (grade B), unchecked statements: resolved
+Statement D5.18 previously reported nine missing Python root functions. The merged fix supplies all nine. `nice -n 10 cargo test --offline --locked -j 2 --test sverif` passes `python_surface_has_every_root_function` without an ignore; the baseline run passed all 20 tests in 2.10 seconds. The stale missing-name list and ignored status have been removed. Binding runtime checks are included in the gate.
 
-Every formerly skipped row now has a yes/no verdict with repository evidence, except D3.24 and D4.15: their executable i686 target/runtime is missing. `report_has_evidence_for_every_statement` enforces one evidenced verdict per definition and permits skips only with an explicit missing-tool reason. Added tests exercise seeded algebra, boundary support, inverse-circuit laws, full-range bounds, RNG limits and parse precedence; existing text, synthesis, output-preservation and spec checks supply the remaining evidence. These are property checks; no fixture value was added or edited.
+### F2 (grade B): closed
 
-### F3 (grade C), additional gaps and inaccurate statements
+The merged statement audit gives every definition one evidenced yes/no verdict, except D3.24 and D4.15, which still require missing i686 execution tools. `report_has_evidence_for_every_statement` passes. Rechecked `rustup target list --installed`: aarch64, riscv64gc, s390x and x86_64 Linux, thumbv7em, wasm32 and x86_64 Windows are installed; i686 is absent. Missing tools remain SKIPPED, not yes. No upstream source was fetched or read; D1.9 remains no under the repository provenance restrictions.
 
-- D5.16: Go cgo has 22 functions and lacks text, synthesis, random and extension operations. D5.21 has no complete five-surface fresh-input matrix. D5.10's literal C-helper wrapper claim differs from wasm's status-helper API.
-- D6.3/D6.4/D6.5/D6.8/D6.9: runnable examples, per-function citations and units, exhaustive binding docs and the PLAN Python scope wording do not meet the stated requirements.
-- D7.2/D7.4/D7.7/D7.10: not every fixture has a route column, gate fixtures do not cover every two-qubit tableau, some binding tests embed direct Rust expected words, and the mutation report covers one supplied survivor set only.
-- D2.28/D3.10/D3.11/D3.18/D3.19/D4.2/D6.11: literal statements need correction for statistical thresholds, RNG reset exceptions and word-call counts, fmt writer errors, reversed parser ordering, Hermiticity and a self-matching path search. Tests document current behavior; production changes are outside this test-only task.
-- D7.12: the final Wine harness cannot execute with this environment's read-only runtime directory.
-- D1.9: no upstream source was read, so upstream API completeness is not established. D1.8/D1.10/D5.22 record scope and root/module distinctions.
+### F3 (grade C): open
+
+All previously negative statements were rechecked after the fix rows. These gaps remain:
+
+- D1.9: no source text or independent stabilizer package is available to substantiate exhaustive upstream API classification. PLAN.md and PROVENANCE.md still record sources as unread.
+- D2.28: `tests/random.rs` still defines `chi_squared` with f64 thresholds; specs do not each declare a literal tolerance field. Exact output equality does not establish the broader no-tolerance statement.
+- D3.10/D3.11: `constant_rng_limits_and_phase_convention` passes and counts 2000 word calls for the zero RNG. `src/random.rs` retains 1000 candidate draws and identity resets for both random Clifford and nonidentity Pauli failures.
+- D3.18/D3.19: `error_buffers_and_parse_precedence` passes. `src/text.rs` writers return fmt::Result; reversed parsing checks grammar before derived n, while sparse parsing checks n first. `tests/tableau_text.rs` checks sink errors.
+- D4.2: PLAN.md D2 represents global phase separately from Y letters. Passing Hermitian-square properties include odd-Y strings, contradicting the definition's parenthetical Y-count condition.
+- D5.10: wasm numerical operations remain covered, but the literal one-wrapper-per-C-function claim includes error_kind/error_kind_name, which have no corresponding wrapper names in pauli.js/pauli.d.ts.
+- D5.16: `go/cgo/paulicgo.go` still has 22 exported free functions, with no synthesis, support, text, random or extension wrappers. Ignored probe `cgo_surface_has_synthesis_and_text` fails with `missing SynthesisBound`.
+- D5.21: no complete fresh-input five-surface matrix exists; the missing Go cgo functions already prevent the proposed complete comparison. F1 closure does not close this gap.
+- D6.3: `runnable_example_coverage_matches_report` passes its negative-verdict audit. Ignored probe `every_public_function_has_a_runnable_example` fails with `missing runnable example: propagate_pauli_back`; apply_sqrt_xx_dag also lacks an executable fence.
+- D6.4/D6.5: sampled product/commutes/weight docs still omit per-function citation/read declarations and units/no-float statements. Spec citations remain read:none; no unsupported locator is supplied.
+- D6.8/D6.9: Go cgo API omissions and wasm error-guide delegation remain; PLAN.md still defers Python in its Later paragraph while its Rows table and docs/python.md describe the package.
+- D6.11: the literal path-search example in dod.md still matches itself. No new machine paths are introduced by this row; a self-matching check needs a precise exclusion.
+- D7.2/D7.4: `fixture_coverage_matches_report` passes the negative-verdict audit. Ignored probe `every_fixture_table_has_a_route_column` fails on text.tsv; sizes.tsv also lacks route. Gate fixtures still have 10256 rows and 301 distinct two-qubit input tableaux, versus 11520 in tableaux.tsv.
+- D7.7: python/tests/test_part1.py still labels embedded expected values as one Rust core run; test_part2.py likewise labels CASES as direct Rust expected words. These are not independent generated oracle values.
+- D7.10: docs/mutants/capi-1-mix-export.md reports the supplied 20 survivors killed and a 23-mutation filtered run, not a global core mutation score.
+
+The three new probes above were explicitly run with `--ignored`: 0 passed, 3 failed, each in under one second. They stay ignored with F3 reasons until the corresponding follow-ups fix their gaps. D7.12 is updated from the final gate result below.
+
+### F4 (grade B): open — fresh-point input stream is not reproducible
+
+`python3 -I tools/sverif/fresh_points.py --check` checks the committed 240 rows against route M and matrix products against O (n<=3) and S (n<=2), without writing generated data. New random circuits also agree with O (24 tableaux) and S (16 tableaux). The final regeneration comparison fails: both tables contain 240 rows, but the first committed product input is `+Y`, `-Y` whereas the generator now draws different inputs. This predates this recheck's checking-mode changes. The expected values are not shown wrong; the stored generator/input provenance is not reproducible. Generated data remains untouched; a follow-up must reconcile it through the generator.
 
 ## Verification
 
 Focused command: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`.
-Full command: `nice -n 10 bash tools/gate.sh`. This budget-reduction run passed all stages through XLL cross build and lint, then Wine failed to create its server directory under read-only `/run/user/1000/wine`. No gate check was bypassed or changed.
-Focused result: 19 passed, 0 failed, 1 existing ignored probe, about 5 seconds. Clippy with warnings denied passed. Full gate result: exit 1 at the final Wine harness; no GATE GREEN. Workspace tests, no_std tests, doctests, embedded builds, Go, C, WebAssembly, Perl, MATLAB and Excel checks passed.
-
-The existing ignored F1 test remains a known failing surface-completeness probe, not a passed check.
-Fresh oracle points remain the original route M data, not newly generated O/S matrices. Sympy is missing; numpy is available, but the combined dense oracle imports sympy. No download or oracle regeneration was attempted. The core API has no floating point; mpmath and cargo public-api are not needed for these checks.
+Oracle command: `nice -n 10 python3 -I tools/sverif/fresh_points.py --check`.
+Oracle tools: Python isolated imports succeed for numpy 2.3.5, sympy 1.14.0 and mpmath 1.3.0. mpmath digits are inapplicable to the integer-only API. Route O/S availability has been retried successfully; the original generated header records the historical missing-SymPy run and is not rewritten. The check validates committed values before reporting F4's regeneration mismatch.
+Full command: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh` after creating both directories.
+Final focused and gate results are recorded below when execution completes.
 
 ## Grade
 
-Lowest grade of the findings: C (F1 and F3).
+Lowest open grade: C (F3). F1 and F2 are closed; F4 is B. The grade is not raised while the reported gaps remain.
 
-SVERIF: C 2026-12-06 (follow-up audit; original SVERIF-2 head 167d7f1)
+SVERIF: C 2026-12-06 b43d6034d7e03266ba9da29c222916f6bb97b706
