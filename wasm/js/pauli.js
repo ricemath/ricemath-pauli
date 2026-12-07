@@ -9,7 +9,7 @@ export function errorKind(code) { return code & 255; }
 /** The C error kind name, including the fallback for unknown kinds. @param {number} code @returns {string} */
 export function errorKindName(code) {
   return ['ok', 'invalid_input', 'size_mismatch', 'not_symplectic', 'parse',
-    'buffer_too_small', 'null_pointer', 'panic', 'unknown_error'][errorKind(code)] ?? 'unknown_error';
+    'buffer_too_small', 'null_pointer', 'panic', 'unknown_error'][errorKind(code)] ?? 'unknown';
 }
 
 /** An error from the module, including the full C status and core input name. */

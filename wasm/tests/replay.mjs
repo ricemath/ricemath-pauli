@@ -87,8 +87,8 @@ for (const upper of [0, 256, 65536, 0x7fffff00, -256]) {
     assert.equal(errorKind(upper + kind), kind);
     assert.equal(errorKindName(upper + kind), kindNames[kind]);
   }
-  assert.equal(errorKindName(upper + 99), 'unknown_error');
+  assert.equal(errorKindName(upper + 99), 'unknown');
 }
 assert.equal(errorKind(-1), 255);
-assert.equal(errorKindName(-1), 'unknown_error');
-assert.equal(errorKindName(100), 'unknown_error');
+assert.equal(errorKindName(-1), 'unknown');
+assert.equal(errorKindName(100), 'unknown');
