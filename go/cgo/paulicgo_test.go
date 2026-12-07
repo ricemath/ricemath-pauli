@@ -660,7 +660,7 @@ func TestAddedTableauStorage(t *testing.T) {
 	_, err = PauliIdentity(65, p.X(), p.Z())
 	failIf(t, !errors.As(err, &size) || pauliText(p) != before, err)
 	_, err = TableauIdentity(2, bits, signs)
-	failIf(t, errors.As(err, &size), err)
+	failIf(t, !errors.As(err, &size), err)
 }
 
 func checkPropagation(t *testing.T, r row) error {
