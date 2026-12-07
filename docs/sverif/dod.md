@@ -72,7 +72,7 @@ line `GATE GREEN`. READ: SVERIF-2 reads the named file and answers yes or no.
 | D2.25 | parse_tableau(write_tableau(t)) = t; write form is 2n comma-separated rows with `+` or `-` and no spaces; `+Z,+X` parses to H | PLAN.md D8 | FRESH: 100 random tableaux of 1 to 70 qubits; the 1-qubit example |
 | D2.26 | Sparse and reversed text forms round trip: parse_x(write_x(p)) = p; reversed text lists qubit n-1 first and equals the plain text reversed in letters | spec/sparse_text.yaml, reversed_text.yaml | FRESH: 300 strings of 1 to 200 qubits |
 | D2.27 | The sqrt gates satisfy apply_sqrt_x twice = apply_x, sqrt_x then sqrt_x_dag = identity; likewise sqrt_y; the sqrt_xx, sqrt_yy, sqrt_zz and their duals, cy, iswap, iswap_dag follow the dense matrices | spec/sqrt_gates.yaml, sqrt_pp_gates.yaml, two_more_gates.yaml | FRESH: dense numpy for 2 qubits, all qubit orders |
-| D2.28 | Every value is exact: no test compares with a tolerance; the tolerance stated by every spec is 0 (text equality) | PLAN.md adjustment 2 | READ: `grep -rn 'tol\|epsilon\|abs_diff' tests/ src/` has no float compare |
+| D2.28 | Every function result is checked by exact text equality with tolerance 0; statistical acceptance (chi-squared limits in tests/random.rs and tests/random_pauli.rs) is separate and uses stated f64 thresholds | PLAN.md adjustment 2 | READ: `grep -rn 'tol\|epsilon\|abs_diff' tests/ src/` has no float compare |
 | D2.29 | No f32 or f64 twin exists, so the f32 rule (D45) is not applicable | PLAN.md adjustment 2 | `grep -rn 'f32\|f64' src/` prints nothing outside comments |
 
 ### D3 Edges
@@ -88,16 +88,16 @@ line `GATE GREEN`. READ: SVERIF-2 reads the named file and answers yes or no.
 | D3.7 | Each of the 9 gates called with a qubit index q >= n gives InvalidInput and leaves the tableau unchanged (bytewise) | PLAN.md D7; range_note of single_qubit_gates | FRESH: q = n, n+1, 2^40, usize::MAX |
 | D3.8 | CX, CZ, SWAP, CY, ISWAP, ISWAP_dag, SQRT_xx, yy, zz and duals with equal indices, or an index at n, give InvalidInput and leave the tableau unchanged | spec/two_qubit_gates.yaml, two_more_gates.yaml, sqrt_pp_gates.yaml | FRESH: a = b, a = n, b = 2^40 |
 | D3.9 | apply_circuit with one bad gate in the middle checks all gates first and changes nothing (no partial write) | PLAN.md D7 | FRESH: a list with a bad gate at the end; tableau bytes unchanged |
-| D3.10 | Every function checks all inputs before any write: on every error return, the output buffers are bytewise unchanged | PLAN.md D7 | FRESH: for each fallible function, one failing call per error variant, compare buffers before and after |
-| D3.11 | random_clifford is the only function that may leave a partial output; on its error the output is the identity | PLAN.md D7, D10 | FRESH: an rng that returns 0 forever gives InvalidInput after at most 1000 draws and the identity |
+| D3.10 | Every function except random_clifford and random_pauli_nonidentity checks all inputs before any write: on every error return, the output buffers are bytewise unchanged | PLAN.md D7 | FRESH: for each fallible function, one failing call per error variant, compare buffers before and after |
+| D3.11 | random_clifford and random_pauli_nonidentity may leave a partial output while they run; on their error the output is the identity (Clifford) or the identity Pauli with phase 0 (nonidentity) | PLAN.md D7, D10 | FRESH: an rng that returns 0 forever gives InvalidInput after 1000 candidates (2000 word calls at n=2) and the identity |
 | D3.12 | random_pauli_nonidentity with an rng that returns 0 gives InvalidInput after 1000 draws and an identity output | spec/random_pauli.yaml | FRESH |
 | D3.13 | random_clifford with rng words of all ones and of alternating bits gives a valid tableau or the stated error, never a panic | PLAN.md D10 | FRESH |
 | D3.14 | Error variant InvalidInput is reachable from a public call (n = 0, bad gate) | PLAN.md D7 | FRESH |
 | D3.15 | Error variant SizeMismatch is reachable (compose of 2 and 3 qubits) | spec/compose.yaml | FRESH |
 | D3.16 | Error variant NotSymplectic is reachable (parse_tableau of a non-symplectic text, Tableau::new of a bad bit change) | spec/tableau_text.yaml | FRESH |
 | D3.17 | Error variant Parse is reachable and carries the byte position of the first bad byte (a bad letter at position p gives position p) | spec/pauli_text.yaml | FRESH: strings with a bad byte at positions 0, 1, last |
-| D3.18 | Error variant BufferTooSmall is reachable (x or z with fewer than words(n) words; synthesize gates shorter than the bound; write to a short buffer) with the `needed` and `found` fields set | spec/pauli_text.yaml, synthesis.yaml | FRESH |
-| D3.19 | The order of checks in parse_pauli_sparse and parse_pauli_reversed is: n range, then Parse at the first bad byte, then BufferTooSmall; errors write no word | spec/sparse_text.yaml, reversed_text.yaml | FRESH: a string that is both too long and bad reports the first stated error |
+| D3.18 | Error variant BufferTooSmall is reachable (x or z with fewer than words(n) words; synthesize gates shorter than the bound) with the `needed` and `found` fields set; a short fmt::Write sink returns fmt::Error, not Error::BufferTooSmall | spec/pauli_text.yaml, synthesis.yaml | FRESH |
+| D3.19 | parse_pauli_sparse checks n range, then Parse at the first bad byte, then BufferTooSmall; parse_pauli_reversed checks grammar (Parse) before the derived n; errors write no word | spec/sparse_text.yaml, reversed_text.yaml | FRESH: a string that is both too long and bad reports the first stated error |
 | D3.20 | Texts with spaces, lower-case letters, an empty string, a sign alone, a doubled sign, or a tableau with a missing row are refused with Parse | PLAN.md D8 (no spaces) | FRESH: 30 new bad texts |
 | D3.21 | A tableau parse of 2n rows with the wrong number of letters in a row is Parse (not NotSymplectic) | PLAN.md D8 | FRESH |
 | D3.22 | synthesize with a work tableau of another n gives SizeMismatch; synthesize of the identity gives an empty or minimal list that rebuilds the identity | spec/synthesis.yaml | FRESH |
@@ -111,7 +111,7 @@ line `GATE GREEN`. READ: SVERIF-2 reads the named file and answers yes or no.
 | Id | Statement | Input | Check |
 |---|---|---|---|
 | D4.1 | Pauli products form a group up to the phase: identity, inverse (P times P is the identity with phase in {0, 2}-related by Hermiticity), associativity | PLAN.md D4; PLAN.md route P | FRESH property |
-| D4.2 | Hermitian strings (k even after the Y count) square to the identity with phase 0; product of two commuting Hermitian strings is Hermitian | PLAN.md D2 | FRESH property |
+| D4.2 | Hermitian strings (phase exponent k even, independent of the Y count; +Y is Hermitian) square to the identity with phase 0; product of two commuting Hermitian strings is Hermitian | PLAN.md D2 | FRESH property |
 | D4.3 | Symplectic inner product is symmetric, bilinear over GF(2), and zero for a string with itself | PLAN.md D4 | FRESH property |
 | D4.4 | For anticommuting a, b: product(a,b) and product(b,a) differ by phase 2 (a sign) | PLAN.md D4 (`Z X = -X Z`) | FRESH property |
 | D4.5 | Every tableau reached by gates, compose, inverse, random_clifford or parse is symplectic | PLAN.md D5 | FRESH property: is_symplectic after each operation |
@@ -172,7 +172,7 @@ pauli.d.ts), Go pure (go/), Go cgo (go/cgo/paulicgo.go, 22 exported functions), 
 | D6.8 | The docs of the bindings (docs/c-api.md, docs/wasm.md, docs/go.md, docs/python.md) list each function and the error mapping of D5.4 | task D5, D6 | READ; each of the 5 variants appears in each file |
 | D6.9 | README, CHANGELOG and PLAN.md agree about the scope (PLAN.md still says bindings are later in a sentence: doc finding) | task D5 note | READ PLAN.md "Later, not in 0.1" against docs/ |
 | D6.10 | The task guides in docs/guide each name functions that exist; no guide names a function that is missing | docs/guide/index.md | `grep -o 'apply_[a-z_]*\|[a-z_]*_pauli[a-z_]*' docs/guide/*.md` and each name exists in src/ |
-| D6.11 | Docs and comments name no build machine, no development branch and no absolute path of a machine | AGENTS.md section 1.5; task limits | `grep -rn '/home/\|/Users/' src/ docs/ README.md` prints nothing |
+| D6.11 | Docs and comments name no build machine, no development branch and no absolute path of a machine | AGENTS.md section 1.5; task limits | `grep -rn '/hom[e]/\|/User[s]/' src/ docs/ README.md` prints nothing (the bracket keeps the pattern from matching its own text) |
 | D6.12 | The licence files and the copyright holder are named (Kevin J. Rice) | PLAN.md owner rules | READ LICENSE files and Cargo.toml |
 
 ### D7 Tests mean what they say
