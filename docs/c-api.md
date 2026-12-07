@@ -62,6 +62,9 @@ error. Output storage must not overlap input storage; if it does, the code is 1 
 | random | `rm_pauli_random_clifford(out, rng, ctx)` |
 | synthesis | `rm_pauli_synthesize(t, work, gates, gates_len, count)` |
 | text | `rm_pauli_parse_pauli(s, s_len, out, words_len)`, `rm_pauli_write_pauli(p, buf, buf_len, len)`, `rm_pauli_parse_tableau(s, s_len, out, bits_len, signs_len)`, `rm_pauli_write_tableau(t, buf, buf_len, len)` |
+| circuit (more) | `rm_pauli_invert_circuit`, `rm_pauli_cancel_inverse_pairs`, `rm_pauli_propagate_pauli`, `rm_pauli_propagate_pauli_back` (see the generated header for arguments) |
+| Pauli-to-Z | `rm_pauli_pauli_to_z_circuit` (see the generated header for arguments) |
+| text (more) | `rm_pauli_parse_pauli_sparse`, `rm_pauli_write_pauli_sparse`, `rm_pauli_parse_pauli_reversed`, `rm_pauli_write_pauli_reversed` (see the generated header for arguments) |
 | errors | `rm_pauli_error_kind(code)`, `rm_pauli_error_kind_name(code)`, `rm_pauli_version()` |
 | single (more) | `rm_pauli_apply_sqrt_x`, `_sqrt_x_dag`, `_sqrt_y`, `_sqrt_y_dag` `(t, q)` |
 | inverse (more) | `rm_pauli_conjugate_inverse(t, p, out, work, work_len)`; `work` holds at least `2 * words(n)` words |
@@ -119,3 +122,17 @@ gates 4
 0 0 0
 code 513 kind 1 position 2 name invalid_input field q
 ```
+
+## Core error mapping
+
+| Rust variant | Kind | Status name |
+|---|---|---|
+| `InvalidInput` | 1 | `invalid_input` |
+| `SizeMismatch` | 2 | `size_mismatch` |
+| `NotSymplectic` | 3 | `not_symplectic` |
+| `Parse` | 4 | `parse` |
+| `BufferTooSmall` | 5 | `buffer_too_small` |
+
+A nonzero status encodes the kind in its low byte and the argument position in
+the remaining bits: `kind + 256 * (position + 1)`. A kind alone means that no
+argument position applies.
