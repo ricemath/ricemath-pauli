@@ -14,7 +14,7 @@ use ricemath_pauli::Error;
 const MODULE: &str = "pyrmpauli._native_pyo3";
 /// The smallest status that carries a position (as `MIN_POSITIONED` of `_errors.py`).
 const MIN_POSITIONED: i32 = 256;
-/// Class name, kind, extra base (`V`: ValueError, `A`: ArithmeticError, `-`: none) and docstring.
+/// Class name, kind, extra base (`V`: value error, `A`: arithmetic error, `-`: none) and docstring.
 const CLASSES: [(&str, i32, char, &str); 8] = [
     ("InvalidInputError", 1, 'V', "Kind 1: invalid input."),
     ("SizeMismatchError", 2, 'V', "Kind 2: size mismatch."),
