@@ -2,6 +2,7 @@
 use core::ptr::null_mut;
 use ricemath_pauli::{self as r};
 use ricemath_pauli_capi::*;
+type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
 macro_rules! c {
     ($call:expr) => {{
         // SAFETY: Test descriptors own live, disjoint vectors; scalar outputs are exclusive and detail is null.
@@ -45,7 +46,7 @@ impl P {
         );
         p
     }
-    fn text(&self) -> String {
+    fn text(&self) -> TestResult<String> {
         let mut buf = vec![0u8; self.d.n + 3];
         let mut len = usize::MAX;
         assert_eq!(
@@ -58,7 +59,9 @@ impl P {
             )),
             0
         );
-        String::from_utf8(buf[..len].to_vec()).unwrap()
+        Ok(String::from_utf8(
+            buf.get(..len).ok_or("Pauli length")?.to_vec(),
+        )?)
     }
 }
 
@@ -69,29 +72,29 @@ struct T {
 }
 
 impl T {
-    fn new(n: usize) -> Self {
-        let mut bits = vec![0; r::tableau_bits_len(n).unwrap()];
-        let mut signs = vec![0; r::tableau_signs_len(n).unwrap()];
+    fn new(n: usize) -> TestResult<Self> {
+        let mut bits = vec![0; r::tableau_bits_len(n)?];
+        let mut signs = vec![0; r::tableau_signs_len(n)?];
         let d = RmPauliTableau {
             n,
             bits: bits.as_mut_ptr(),
             signs: signs.as_mut_ptr(),
         };
-        Self { bits, signs, d }
+        Ok(Self { bits, signs, d })
     }
-    fn identity(n: usize) -> Self {
-        let mut t = Self::new(n);
+    fn identity(n: usize) -> TestResult<Self> {
+        let mut t = Self::new(n)?;
         assert_eq!(c!(rm_pauli_tableau_identity(&raw mut t.d, null_mut())), 0);
-        t
+        Ok(t)
     }
-    fn parse(s: &str) -> Self {
+    fn parse(s: &str) -> TestResult<Self> {
         let n = s
             .split(',')
             .next()
-            .unwrap()
+            .unwrap_or_default()
             .trim_start_matches(['+', '-'])
             .len();
-        let mut t = Self::new(n);
+        let mut t = Self::new(n)?;
         let (bl, sl) = (t.bits.len(), t.signs.len());
         assert_eq!(
             c!(rm_pauli_parse_tableau(
@@ -105,9 +108,9 @@ impl T {
             0,
             "{s}"
         );
-        t
+        Ok(t)
     }
-    fn text(&self) -> String {
+    fn text(&self) -> TestResult<String> {
         let mut buf = vec![0u8; 2 * self.d.n * (self.d.n + 2) + 1];
         let mut len = usize::MAX;
         assert_eq!(
@@ -120,14 +123,16 @@ impl T {
             )),
             0
         );
-        String::from_utf8(buf[..len].to_vec()).unwrap()
+        Ok(String::from_utf8(
+            buf.get(..len).ok_or("tableau length")?.to_vec(),
+        )?)
     }
 }
 
-fn gate(s: &str) -> RmPauliGate {
+fn gate(s: &str) -> TestResult<RmPauliGate> {
     let f: Vec<&str> = s.split_whitespace().collect();
-    let q = |i: usize| f.get(i).map_or(0, |v| v.parse::<usize>().unwrap());
-    let kind = match f[0] {
+    let q = |i: usize| -> TestResult<usize> { Ok(f.get(i).map_or(Ok(0), |v| v.parse::<usize>())?) };
+    let kind = match f.first().copied().unwrap_or_default() {
         "H" => 0,
         "S" => 1,
         "SDG" => 2,
@@ -137,20 +142,20 @@ fn gate(s: &str) -> RmPauliGate {
         "CX" => 6,
         "CZ" => 7,
         "SWAP" => 8,
-        other => panic!("unknown gate {other}"),
+        other => return Err(format!("unknown gate {other}").into()),
     };
-    RmPauliGate {
+    Ok(RmPauliGate {
         kind,
-        a: q(1),
-        b: q(2),
-    }
+        a: q(1)?,
+        b: q(2)?,
+    })
 }
 
-fn run(f: &[&str]) -> String {
-    let n: usize = f[1].parse().unwrap();
-    match f[0] {
+/// Run one Pauli-string operation row; `None` when the operation is not a Pauli-string one.
+fn run_pauli(op: &str, n: usize, a: &str, b: &str) -> TestResult<Option<String>> {
+    let out = match op {
         "product" => {
-            let (a, b, mut o) = (P::parse(f[2]), P::parse(f[3]), P::new(n));
+            let (a, b, mut o) = (P::parse(a), P::parse(b), P::new(n));
             assert_eq!(
                 c!(rm_pauli_product(
                     &raw const a.d,
@@ -160,10 +165,10 @@ fn run(f: &[&str]) -> String {
                 )),
                 0
             );
-            o.text()
+            o.text()?
         }
         "commutes" => {
-            let (a, b, mut out) = (P::parse(f[2]), P::parse(f[3]), -1);
+            let (a, b, mut out) = (P::parse(a), P::parse(b), -1);
             assert_eq!(
                 c!(rm_pauli_commutes(
                     &raw const a.d,
@@ -176,7 +181,7 @@ fn run(f: &[&str]) -> String {
             (out != 0).to_string()
         }
         "symplectic_inner_product" => {
-            let (a, b, mut out) = (P::parse(f[2]), P::parse(f[3]), u8::MAX);
+            let (a, b, mut out) = (P::parse(a), P::parse(b), u8::MAX);
             assert_eq!(
                 c!(rm_pauli_symplectic_inner_product(
                     &raw const a.d,
@@ -189,16 +194,24 @@ fn run(f: &[&str]) -> String {
             out.to_string()
         }
         "weight" => {
-            let (a, mut out) = (P::parse(f[2]), usize::MAX);
+            let (a, mut out) = (P::parse(a), usize::MAX);
             assert_eq!(
                 c!(rm_pauli_weight(&raw const a.d, &raw mut out, null_mut())),
                 0
             );
             out.to_string()
         }
-        "parse_pauli" => P::parse(f[2]).text(),
+        "parse_pauli" => P::parse(a).text()?,
+        _ => return Ok(None),
+    };
+    Ok(Some(out))
+}
+
+/// Run one tableau operation row.
+fn run_tableau(op: &str, n: usize, a: &str, b: &str) -> TestResult<String> {
+    Ok(match op {
         "conjugate" => {
-            let (t, p, mut o) = (T::parse(f[2]), P::parse(f[3]), P::new(n));
+            let (t, p, mut o) = (T::parse(a)?, P::parse(b), P::new(n));
             assert_eq!(
                 c!(rm_pauli_conjugate(
                     &raw const t.d,
@@ -208,10 +221,10 @@ fn run(f: &[&str]) -> String {
                 )),
                 0
             );
-            o.text()
+            o.text()?
         }
         "compose" => {
-            let (a, b, mut o) = (T::parse(f[2]), T::parse(f[3]), T::new(n));
+            let (a, b, mut o) = (T::parse(a)?, T::parse(b)?, T::new(n)?);
             assert_eq!(
                 c!(rm_pauli_compose(
                     &raw const a.d,
@@ -221,19 +234,19 @@ fn run(f: &[&str]) -> String {
                 )),
                 0
             );
-            o.text()
+            o.text()?
         }
         "inverse" => {
-            let (a, mut o) = (T::parse(f[2]), T::new(n));
+            let (a, mut o) = (T::parse(a)?, T::new(n)?);
             assert_eq!(
                 c!(rm_pauli_inverse(&raw const a.d, &raw mut o.d, null_mut())),
                 0
             );
-            o.text()
+            o.text()?
         }
         "apply_circuit" => {
-            let gates: Vec<RmPauliGate> = f[2].split(';').map(gate).collect();
-            let mut t = T::identity(n);
+            let gates = a.split(';').map(gate).collect::<TestResult<Vec<_>>>()?;
+            let mut t = T::identity(n)?;
             assert_eq!(
                 c!(rm_pauli_apply_circuit(
                     &raw mut t.d,
@@ -243,20 +256,30 @@ fn run(f: &[&str]) -> String {
                 )),
                 0
             );
-            t.text()
+            t.text()?
         }
         "synthesis_bound" => {
             let mut out = usize::MAX;
             assert_eq!(c!(rm_pauli_synthesis_bound(n, &raw mut out, null_mut())), 0);
             out.to_string()
         }
-        other => panic!("unknown operation {other}"),
+        other => return Err(format!("unknown operation {other}").into()),
+    })
+}
+
+fn run(f: &[&str]) -> TestResult<String> {
+    let cell = |i: usize| f.get(i).copied().unwrap_or_default();
+    let (op, a, b) = (cell(0), cell(2), cell(3));
+    let n: usize = cell(1).parse()?;
+    match run_pauli(op, n, a, b)? {
+        Some(out) => Ok(out),
+        None => run_tableau(op, n, a, b),
     }
 }
 
-/// Given surface_matrix.tsv, when the C API surface runs every row, then each result is the text of column o.
+/// Given `surface_matrix.tsv`, when the C API surface runs every row, then each result is the text of column o.
 #[test]
-fn surface_matrix_c_api_matches_exactly() {
+fn surface_matrix_c_api_matches_exactly() -> TestResult {
     let start = std::time::Instant::now();
     assert!(MATRIX.starts_with("# generator: tools/sverif/surface_matrix.py "));
     let mut lines = MATRIX.lines().filter(|l| !l.starts_with('#'));
@@ -264,9 +287,10 @@ fn surface_matrix_c_api_matches_exactly() {
     let mut count = 0;
     for line in lines {
         let f: Vec<&str> = line.split('\t').collect();
-        assert_eq!(run(&f), f[4], "{line}");
+        assert_eq!(run(&f)?, f.get(4).copied().unwrap_or_default(), "{line}");
         count += 1;
     }
     assert_eq!(count, 500);
     assert!(start.elapsed().as_secs() < 60);
+    Ok(())
 }
