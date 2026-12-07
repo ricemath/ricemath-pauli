@@ -3,3 +3,4 @@ Prior run 3b7c29ca did most of the work (pyo3 import switch, maturin pyproject, 
 Plan: check what merge c69eb96a (part b) changed, wire newly ported pyo3 functions, measure call overhead, run gate to GATE GREEN.
 Why: owner wants the merged head green and measured overhead numbers in the commit message.
 - gate started in background; prior run left bench numbers unmeasured, will run python/bench/call_overhead.py in the wheel venv after gate
+- 2026-12-07T23:51:15Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-0ef440a9efc0465fbd89008b4b1b4b0b.md.
