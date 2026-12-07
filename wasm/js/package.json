@@ -1,9 +1,13 @@
 {
   "name": "@ricemath/pauli",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
   "main": "./pauli.js",
   "types": "./pauli.d.ts",
   "exports": { ".": { "types": "./pauli.d.ts", "import": "./pauli.js" } },
+  "files": ["pauli.js", "pauli.d.ts", "pauli.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-pauli-rust.git", "directory": "wasm/js" },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }
