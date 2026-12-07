@@ -626,3 +626,86 @@ fn fixture_coverage_matches_report() {
     let coverage = report.lines().find(|l| l.starts_with("| D7.4 |")).unwrap();
     assert_eq!(coverage.contains("| yes |"), all.is_subset(&inputs));
 }
+
+/// Given the recheck report, when read, then closed findings and follow-ups agree with its grade.
+#[test]
+fn recheck_report_and_followups_are_consistent() {
+    let report = include_str!("../docs/sverif/report.md");
+    let followups = include_str!("../docs/sverif/followups.md");
+    assert!(report.contains("### F1 (grade C): closed"));
+    assert!(report.contains("### F2 (grade B): closed"));
+    assert!(report.contains("### F3 (grade C): open"));
+    let fields: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(fields.len(), 4);
+    assert_eq!(fields[0], "SVERIF:");
+    assert_eq!(fields[1], "C");
+    assert_eq!(fields[2].len(), 10);
+    assert!(fields[3].len() >= 7 && fields[3].bytes().all(|b| b.is_ascii_hexdigit()));
+    let blocks: Vec<_> = followups
+        .split("\n\n")
+        .filter(|b| !b.trim().is_empty())
+        .collect();
+    assert!((1..=6).contains(&blocks.len()));
+    for (index, block) in blocks.iter().enumerate() {
+        assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R2-{}-", index + 1)));
+        for field in [
+            "TITLE:",
+            "SIZE: m",
+            "DEPENDS_ON: none",
+            "TEXT:",
+            "Files it may change:",
+            "CRITERIA:",
+        ] {
+            assert!(block.contains(field), "missing {field}");
+        }
+        let criteria: Vec<_> = block
+            .lines()
+            .filter(|l| l.starts_with(|c: char| c.is_ascii_digit()))
+            .collect();
+        assert!((2..=6).contains(&criteria.len()));
+        for criterion in criteria {
+            for word in ["Given", "When", "Then"] {
+                assert!(criterion.contains(word), "{criterion}");
+            }
+        }
+    }
+}
+
+/// Given Go cgo, when its surface is read, then every root operation has a wrapper (F3).
+#[test]
+#[ignore = "F3 open: Go cgo omits synthesis and text root wrappers (D5.16)"]
+fn cgo_surface_has_synthesis_and_text() {
+    let source = include_str!("../go/cgo/paulicgo.go");
+    for name in ["SynthesisBound", "Synthesize", "ParsePauli", "WritePauli"] {
+        assert!(source.contains(&format!("func {name}(")), "missing {name}");
+    }
+}
+
+/// Given function docs, when required examples are read, then each has an executable fence (F3).
+#[test]
+#[ignore = "F3 open: two public functions have no executable examples (D6.3)"]
+fn every_public_function_has_a_runnable_example() {
+    for (source, name) in [
+        (include_str!("../src/circuit.rs"), "propagate_pauli_back"),
+        (include_str!("../src/two.rs"), "apply_sqrt_xx_dag"),
+    ] {
+        let before = source.split(&format!("pub fn {name}(")).next().unwrap();
+        let docs = before.rsplit("/// # Examples").next().unwrap();
+        assert!(docs.contains("```"), "missing runnable example: {name}");
+    }
+}
+
+/// Given fixture headers, when read, then each table names its independent route (F3).
+#[test]
+#[ignore = "F3 open: text.tsv and sizes.tsv omit route columns (D7.2)"]
+fn every_fixture_table_has_a_route_column() {
+    for name in ["text.tsv", "sizes.tsv"] {
+        assert!(
+            common::Table::read(name)
+                .columns
+                .iter()
+                .any(|c| c == "route"),
+            "{name}"
+        );
+    }
+}
