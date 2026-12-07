@@ -538,16 +538,7 @@ func TestAddedCircuitFixtures(t *testing.T) {
 					t.Fatal(file, r.c, out)
 				}
 			case "propagate":
-				p := parsePauli(r.get("pauli"))
-				before := pauliText(p)
-				f := PropagatePauli[[]uint64]
-				if expected == "propagate_pauli_back" {
-					f = PropagatePauliBack[[]uint64]
-				}
-				err = f(circuit(r.get("circuit")), &p)
-				if err == nil && pauliText(p) != r.get("o") || err != nil && pauliText(p) != before {
-					t.Fatal(file, r.c, err)
-				}
+				err = checkPropagation(t, r)
 			case "pauli_to_z":
 				if expected == "pauli_to_z_bound" {
 					var bound int
@@ -698,6 +689,13 @@ func TestAddedStorageOperations(t *testing.T) {
 	if err := SetLetter(&p, 3, pauli.LetterX); !errors.As(err, &bad) || must(Letter(&p, 1)) != pauli.LetterY {
 		t.Fatal(err)
 	}
+}
+
+// Given tableau caller storage, when identity and row wrappers run, then storage and error behavior agree.
+func TestAddedTableauStorage(t *testing.T) {
+	p := emptyPauli(3)
+	var bad *pauli.InvalidInputError
+
 	bits, signs := make([]uint64, 12), []uint64{99}
 	v := must(TableauIdentity(3, bits, signs))
 	if &v.Bits()[0] != &bits[0] || tableauText(v) != tableauText(identity(3)) {
@@ -711,10 +709,25 @@ func TestAddedStorageOperations(t *testing.T) {
 		t.Fatal(err)
 	}
 	var size *pauli.SizeMismatchError
-	if _, err := PauliIdentity(65, x, z); !errors.As(err, &size) || pauliText(p) != before {
+	if _, err := PauliIdentity(65, p.X(), p.Z()); !errors.As(err, &size) || pauliText(p) != before {
 		t.Fatal(err)
 	}
 	if _, err := TableauIdentity(2, bits, signs); !errors.As(err, &size) {
 		t.Fatal(err)
 	}
+}
+
+func checkPropagation(t *testing.T, r row) error {
+	t.Helper()
+	p := parsePauli(r.get("pauli"))
+	before := pauliText(p)
+	f := PropagatePauli[[]uint64]
+	if r.get("function") == "propagate_pauli_back" {
+		f = PropagatePauliBack[[]uint64]
+	}
+	err := f(circuit(r.get("circuit")), &p)
+	if err == nil && pauliText(p) != r.get("o") || err != nil && pauliText(p) != before {
+		t.Fatal(r.c, err)
+	}
+	return err
 }
