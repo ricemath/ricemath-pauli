@@ -11,17 +11,17 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D1.3 | yes | src/gate.rs Gate: non_exhaustive, nine variants, check and inverse; gate::tests::checks_and_inverse. |
 | D1.4 | yes | src/error.rs Error: five variants, non_exhaustive, Display and core::error::Error; error::tests::errors_display. |
 | D1.5 | yes | src/lib.rs has 12 `pub mod` lines for the named modules |
-| D1.6 | yes | src/single.rs and src/two.rs signatures match implemented specs; tests/sverif.rs spec_and_binding_inventory checks every spec function. |
-| D1.7 | yes | src/circuit.rs, inverse.rs, random.rs, synthesis.rs and text.rs; spec_and_binding_inventory checks module functions and fixtures. |
-| D1.8 | yes | PLAN.md scope and later lists omit these additions; spec rows exist for all of them (spec_and_binding_inventory). Scope bookkeeping note. |
+| D1.6 | yes | src/single.rs and src/two.rs signatures match implemented specs; tools/check_specs.py validates every public function in the gate. |
+| D1.7 | yes | src/circuit.rs, inverse.rs, random.rs, synthesis.rs and text.rs define the functions; tools/check_specs.py validates their specs. |
+| D1.8 | yes | PLAN.md scope and later lists omit these additions; implemented spec rows exist for all of them (tools/check_specs.py). Scope bookkeeping note. |
 | D1.9 | no | No upstream source was read, so an exhaustive Stim public-function classification cannot be substantiated. PLAN.md only names Stim as a reference; no upstream API completeness claim is made here. |
 | D1.10 | yes | PLAN.md adjustment 3 and Later explicitly defer qudits; src/pauli.rs Letter and Phase implement qubits only. Scope note, not a defect. |
 | D1.11 | yes | grep -rnE 'todo!|unimplemented!|panic!' src/ found no stub |
-| D1.12 | yes | All 22 specs are implemented; tests/sverif.rs spec_and_binding_inventory asserts the status, count and module definitions. |
+| D1.12 | yes | All 22 specs are implemented; tools/check_specs.py validates status and public function coverage in the gate. |
 | D1.13 | yes | tests/sverif.rs qubit_range_ends: tableau_bits_len, tableau_signs_len, synthesis_bound formulas |
 | D1.14 | yes | Cargo.toml package, publish, license and empty dependencies; src/lib.rs supplies forbid unsafe_code for core (binding boundaries are exceptions). |
 | D1.15 | yes | Cargo.toml default std; gate executes host no-default-features tests and thumb no-default-features build. |
-| D2.1 | yes | src/pauli.rs letter bit extraction; letters_support_boundaries_and_y_phase checks all fresh product inputs and Y at word boundaries. |
+| D2.1 | yes | src/pauli.rs extracts letter bits; tests/pauli.rs weight_and_support_replay checks generated support; letters_support_boundaries_and_y_phase checks Y at word boundaries. |
 | D2.2 | yes | tests/sverif.rs fresh_product, 36 new points, text equal |
 | D2.3 | yes | seeded_pauli_group_and_symplectic_laws checks associativity for 1000 seeded triples, n=1..130. |
 | D2.4 | yes | fresh_commutes_symplectic_weight, 36 new points |
@@ -44,9 +44,9 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D2.21 | yes | tests/random.rs uniform_one_qubit and uniform_two_qubits require every one of 24/11520 cells and chi-squared limits 60/12430, using fixed seeds. Existing sample sizes 24000/1152000 exceed the proposed 20 times cell count; no new statistical claim from fresh_points. |
 | D2.22 | yes | src/random.rs gives product over j of (4^(n-j)-1)*4^(n-j)/2 times 4^n. tests/tableau.rs group_orders counts unique 24/11520 fixtures. The suggested Python formula in dod.md omits /2 per factor and is inaccurate. |
 | D2.23 | yes | src/tableau.rs is_symplectic checks all row pairings; tests/tableau.rs is_symplectic_replays covers 12256 rows including all 144 bit changes against generated values. |
-| D2.24 | yes | seeded_text_roundtrips_and_normal_forms tests 1000 lengths and all six sign spellings; tests/text.rs write_of_parse_is_canonical checks phase normalization against generated text. |
+| D2.24 | yes | tests/text.rs write_of_parse_is_canonical checks canonical round trips against generated text; parse_pauli_replays covers accepted sign spellings. |
 | D2.25 | yes | tests/tableau_text.rs write_display_and_round_trip and optional_signs_and_storage_prefixes; parse_tableau_replays checks generated canonical tableaux including H. |
-| D2.26 | yes | seeded_text_roundtrips_and_normal_forms checks 300 seeded sparse/reversed round trips and reversed letters; tests/sparse_text.rs and tests/reversed_text.rs cover phases from generated data. |
+| D2.26 | yes | tests/sparse_text.rs round_trip_every_fixture_pauli and tests/reversed_text.rs fixture_rows_and_round_trips check round trips, order and phases against generated data. |
 | D2.27 | yes | tests/sqrt_gates.rs sqrt_gate_identities, tests/sqrt_pp.rs reference_rows_and_group_laws, tests/two_more.rs data_rows_match and identities compare generated matrices and group identities. |
 | D2.28 | no | Rust core result checks are exact, but tests/random.rs chi_squared uses f64 statistical thresholds. Also spec files do not each declare a literal tolerance field. Statistical acceptance is separate from exact text equality. |
 | D2.29 | yes | src/ contains integer-only core APIs; Cargo.toml has no dependencies. Floating point in statistical tests and wasm transport is outside the core API. |
@@ -59,19 +59,19 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D3.7 | yes | bad_gate_changes_nothing: q>=n and 1<<40 give InvalidInput, table unchanged |
 | D3.8 | yes | bad_gate_changes_nothing for CX, CZ, SWAP with equal or bad indices (the 9 gates only; other two-qubit gates not checked) |
 | D3.9 | yes | bad_gate_changes_nothing: bad gate in the middle changes nothing |
-| D3.10 | no | The universal no-write claim has RNG exceptions: src/random.rs resets failed random_clifford and random_pauli_nonidentity outputs to identity. Other error paths are checked by existing error-preservation tests and tableau_error_buffers. |
+| D3.10 | no | The universal no-write claim has RNG exceptions: src/random.rs resets failed random_clifford and random_pauli_nonidentity outputs to identity. Existing error-preservation tests cover other paths (tests/compose.rs size_errors_preserve_output, tests/synthesis.rs short_gate_list_is_buffer_too_small). |
 | D3.11 | no | constant_rng_limits_and_phase_convention observes 2000 word calls for zero RNG at n=2 (1000 candidate rows, two words each), not at most 1000 calls. random_pauli_nonidentity also resets on failure, so Clifford is not the only exception. |
 | D3.12 | yes | src/random.rs random_pauli_nonidentity limits candidate draws to 1000; tests/random_pauli.rs reference_rows_and_failure_reset and constant_rng_limits_and_phase_convention verify error and identity reset (2000 words at n=1). |
 | D3.13 | yes | constant_rng_limits_and_phase_convention exercises all-one and alternating constant words; each returns InvalidInput and a valid identity without panic. |
 | D3.14 | yes | bad_gate_changes_nothing, qubit_range_ends |
-| D3.15 | yes | tableau_error_buffers calls compose at n=2 and n=3 and requires SizeMismatch with unchanged output; tests/compose.rs size_errors_preserve_output. |
+| D3.15 | yes | tests/compose.rs size_errors_preserve_output requires SizeMismatch for mismatched tableaux and unchanged output. |
 | D3.16 | yes | parse_error_positions_and_bad_texts, tableau_new_rejects_non_symplectic |
 | D3.17 | yes | parse_error_positions_and_bad_texts: positions 1, 2, 3 |
-| D3.18 | no | synthesize and parsers return BufferTooSmall with fields (tableau_error_buffers, error_buffers_and_parse_precedence). Core write_pauli/write_tableau take fmt::Write and return fmt::Error on short sinks, not Error::BufferTooSmall; tests/tableau_text.rs writer_propagates_sink_errors. |
+| D3.18 | no | tests/synthesis.rs short_gate_list_is_buffer_too_small and error_buffers_and_parse_precedence check BufferTooSmall fields. Core write_pauli/write_tableau take fmt::Write and return fmt::Error on short sinks, not Error::BufferTooSmall (tests/text.rs and tests/tableau_text.rs sink tests). |
 | D3.19 | no | src/text.rs reversed parser validates grammar before checking derived n; error_buffers_and_parse_precedence proves oversized malformed reversed input returns Parse. Sparse parser checks n first; both preserve words. |
 | D3.20 | yes | parse_error_positions_and_bad_texts and tests/text.rs parse_pauli_errors replay malformed text; tests/tableau_text.rs errors_and_check_order covers missing rows. |
-| D3.21 | yes | tableau_error_buffers checks both a short and a long final tableau row return Parse; tests/tableau_text.rs errors_and_check_order. |
-| D3.22 | yes | tests/synthesis.rs work_of_another_n_is_size_mismatch and identity_overwrites_used_scratch_without_writing_gates; tableau_error_buffers verifies short gate output preservation. |
+| D3.21 | yes | tests/tableau_text.rs errors_and_check_order checks unequal row lengths return Parse before storage writes. |
+| D3.22 | yes | tests/synthesis.rs work_of_another_n_is_size_mismatch, identity_overwrites_used_scratch_without_writing_gates and short_gate_list_is_buffer_too_small check scratch and gate output preservation. |
 | D3.23 | yes | clifford_group_synthesis_and_locality exercises compose, inverse, conjugate/propagate agreement and synthesis through n=129; fresh_conjugate_compose_inverse covers independent model points. synthesis_bounds_for_entire_range proves storage and bound fit u32 for all supported n. |
 | D3.24 | SKIPPED | missing tool: i686-unknown-linux-gnu Rust target/runtime is absent (rustup target list --installed); host bad_gate_changes_nothing checks 2^40 without truncation. A usize cannot represent 2^40 on i686; callers must check conversions before construction. |
 | D3.25 | yes | bad_gate_changes_nothing: apply_circuit with an empty list |
@@ -89,10 +89,10 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D4.11 | yes | clifford_group_synthesis_and_locality checks both synthesis rebuild and inverse-list rebuild; tests/synthesis.rs covers all valid fixture tableaux. |
 | D4.12 | yes | synthesis_bounds_for_entire_range checks parity, exact formula and strictly increasing bound for every n=1..16384. |
 | D4.13 | yes | clifford_group_synthesis_and_locality checks H locality on seeded strings; tests/propagate.rs generated rows and tableau equivalence cover all nine gate operations. src/circuit.rs propagate_one only modifies addressed bits and phase. |
-| D4.14 | yes | seeded_text_roundtrips_and_normal_forms covers Pauli lengths 1..1000; tests/text.rs write_of_parse_is_canonical and tests/tableau_text.rs write_display_and_round_trip cover normalization and tableaux. |
+| D4.14 | yes | tests/text.rs write_of_parse_is_canonical and tests/tableau_text.rs write_display_and_round_trip cover canonical Pauli and tableau round trips. |
 | D4.15 | SKIPPED | missing tool: executable i686 Rust target/runtime; same_seed_same_text in tests/random.rs checks repeatability on the host, not cross-target equivalence. Installed wasm target has no equivalent seeded cross-target harness. |
 | D4.16 | yes | src/random.rs module doc counts uniformly projected vectors and basis choices, then independent signs. tests/random.rs uniform_one_qubit and uniform_two_qubits check the resulting frequencies; empirical checks do not replace the counting argument. |
-| D5.1 | yes | capi/include/ricemath_pauli.h declares all 30 root functions; spec_and_binding_inventory checks every name. |
+| D5.1 | yes | capi/include/ricemath_pauli.h declares all 30 root functions; capi/src/lib.rs every_root_function_has_a_c_function checks every name. |
 | D5.2 | yes | Header declares all 4 sqrt single gates, conjugate_inverse, both random Pauli functions, CY, iSWAP pair and all 6 sqrt-PP gates; tools/gen_capi.py --check in gate validates declarations. |
 | D5.3 | yes | Header declares circuit operations, propagation, Pauli-to-Z and sparse/reversed text; capi/src/lib.rs exports and capi part2 tests cover these calls. |
 | D5.4 | yes | capi/src/lib.rs codes macro and core_fault match all Rust variants; capi tests exercise positioned codes, error_kind and kind names; capi/tests/mutants_1_mix_export.rs every_kind_name_uses_only_low_eight_bits. |
@@ -107,7 +107,7 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D5.13 | yes | go/synthesis_test.go TestEveryRustFunctionHasAGoFunction checks 56 free functions including all root functions (support is NewSupport); gate executes Go tests. |
 | D5.14 | yes | go/errors.go typed Is methods map all five sentinels; go/pauli_test.go TestErrors verifies errors.Is. |
 | D5.15 | yes | Go replay tests across go/*_test.go read shared fixtures and compare exact results; gate runs go test -race ./... (there is no literal go/replay_test.go). |
-| D5.16 | no | go/cgo/paulicgo.go has only 22 exports; missing SynthesisBound, Synthesize, Support, text, random and module-extension functions. spec_and_binding_inventory records Synthesize as a concrete gap. Existing mapError maps the five Rust errors. |
+| D5.16 | no | go/cgo/paulicgo.go has only 22 exports; missing SynthesisBound, Synthesize, Support, text, random and module-extension functions. Existing mapError maps the five core errors. |
 | D5.17 | yes | go/cgo/paulicgo_test.go TestSizesAgree, TestGatesAgree, TestOpsAgree, TestPaulisAgree and TestIsSymplecticAgrees compare both implementations over shared fixture rows; gate runs these with cgo enabled. |
 | D5.18 | no | F1: python/ricemath_pauli/_functions.py has no entry for apply_circuit, apply_gate, synthesis_bound, synthesize, parse_pauli, write_pauli, apply_cx, apply_cz, apply_swap (ignored test python_surface_has_every_root_function) |
 | D5.19 | yes | python/ricemath_pauli/_errors.py KINDS maps codes 1..8 to exception classes; PauliError copies flagged fields. python/tests/test_part1.py test_error_has_status_name_and_position and test_part2.py test_error_detail cover real failures; synthetic panic triggering is not a public API promise. |
@@ -133,7 +133,7 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D7.5 | yes | text.tsv counts 51 Pauli rows/18 errors and 58 tableau rows/13 errors; tableaux.tsv has 144 changed rows (132 false/12 true). tests/text.rs, tableau_text.rs and tableau.rs replay and assert these counts. |
 | D7.6 | yes | Exact core outputs use text equality; reasoned ignore on python_surface_has_every_root_function is explicit. f64 chi-squared limits test distributions, not approximate Pauli/tableau values (see D2.28). |
 | D7.7 | no | Literal rule is not universal: python/tests/test_part1.py and test_part2.py contain CASES strings described as expected words from direct Rust runs. They are not generated oracle fixtures. This row adds only property-computed inputs and reuses generated values. |
-| D7.8 | yes | spec_and_binding_inventory checks all 22 specs for routes O/S/P and an existing fixture/data path; tools/check_specs.py validates public function coverage. |
+| D7.8 | yes | All 22 specs declare routes O/S/P and generated fixture/data paths; tools/check_specs.py validates implemented status and public function coverage in the gate. |
 | D7.9 | yes | Every tests/data TSV has a corresponding tools/oracle/gen_*.py, including random_pauli, sparse_text, reversed_text and sqrt_pp; generator names are present in their headers. |
 | D7.10 | no | docs/mutants/capi-1-mix-export.md records 20 supplied C API survivors killed, equivalent 0; no complete core mutation-score report or global bar evidence is present. Its limited survivor scope is explicit. |
 | D7.11 | yes | Seeded property tests use integer streams (tests/random.rs splitmix, tests/sverif.rs seeded); no wall-clock seed in tests. Properties are executable tests, not just report prose. |
