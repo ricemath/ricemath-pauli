@@ -31,9 +31,13 @@ function work = outside_work_dir(root)
         candidates = {'/tmp', '/var/tmp', getenv('HOME')};
         for index = 1:numel(candidates)
             base = candidates{index};
-            if ~isempty(base) && exist(base, 'dir') && ~strncmp(canonicalize_file_name(base), root, numel(root))
+            if isempty(base) || ~exist(base, 'dir')
+                continue
+            end
+            base = canonicalize_file_name(base);
+            if ~strncmp(base, root, numel(root))
                 [unused, leaf] = fileparts(work);
-                work = fullfile(canonicalize_file_name(base), ['pkg_', leaf]);
+                work = fullfile(base, ['pkg_', leaf]);
                 return
             end
         end
