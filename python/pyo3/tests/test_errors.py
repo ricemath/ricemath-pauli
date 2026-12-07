@@ -26,7 +26,7 @@ def bases(cls: type) -> list[tuple[str, object]]:
 
 def fields(err: BaseException) -> dict[str, object]:
     """Return the class, message and fields of an exception."""
-    head = {"class": type(err).__name__, "message": str(err)}
+    head: dict[str, object] = {"class": type(err).__name__, "message": str(err)}
     return head | {f: getattr(err, f) for f in FIELDS}
 
 
