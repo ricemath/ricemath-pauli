@@ -600,10 +600,13 @@ def python_rows(rng: random.Random) -> list[tuple[Any, ...]]:
     """
     cases: list[tuple[int, list[Any], Pauli]] = []
     for k in range(4):
-        cases.append((2, [("H", 0), ("S", 1), ("CX", 1, 0)], (k, 2, 3)))
-        cases.append((2, [], (k, 1, 1)))
-    cases.append((65, [("H", 63), ("CX", 63, 64), ("S", 64)], (1, 1 << 63, 1 << 64)))
-    cases.append((65, [("SWAP", 0, 64), ("CZ", 64, 63)], (3, (1 << 64) | 1, 1 << 63)))
+        cases.extend(((2, [("H", 0), ("S", 1), ("CX", 1, 0)], (k, 2, 3)), (2, [], (k, 1, 1))))
+    cases.extend(
+        (
+            (65, [("H", 63), ("CX", 63, 64), ("S", 64)], (1, 1 << 63, 1 << 64)),
+            (65, [("SWAP", 0, 64), ("CZ", 64, 63)], (3, (1 << 64) | 1, 1 << 63)),
+        )
+    )
     cases.append((64, [("CX", 63, 0), ("H", 63)], (2, 1 << 63, 1)))
     for n in (1, 2, 3, 4, 65):
         for _ in range(8):
@@ -622,8 +625,12 @@ def python_rows(rng: random.Random) -> list[tuple[Any, ...]]:
                 check(got == text(n, want), f"propagate O {gates} {p}")
             route = "OM"
         circuit = model.circuit_text(gates)
-        rows.append(("propagate_pauli", n, circuit, text(n, p), text(n, forward), route))
-        rows.append(("propagate_pauli_back", n, circuit, text(n, p), text(n, back), route))
+        rows.extend(
+            (
+                ("propagate_pauli", n, circuit, text(n, p), text(n, forward), route),
+                ("propagate_pauli_back", n, circuit, text(n, p), text(n, back), route),
+            )
+        )
     return rows
 
 
