@@ -92,12 +92,11 @@ def test_public_names_signatures_and_errors_equal() -> None:
 def test_pyo3_error_is_raised_as_public_class() -> None:
     """Given a pyo3 function that fails, when it is called, then the public `_errors` class is raised."""
     native_or_skip()
-    a = pyrmpauli.identity(3) if hasattr(pyrmpauli, "identity") else None
-    b = pyrmpauli.identity(5) if a is not None else None
-    if a is None:
-        pytest.skip("no identity function")
+    a = pyrmpauli.PauliString(n=3, x=(0,), z=(0,), phase=0)
+    b = pyrmpauli.PauliString(n=70, x=(0, 0), z=(0, 0), phase=0)
     with pytest.raises(pyrmpauli.SizeMismatchError) as caught:
         pyrmpauli.commutes(a, b)
-    assert isinstance(caught.value, pyrmpauli.PauliError)
-    assert caught.value.kind == pyrmpauli.SizeMismatchError.kind
-    assert caught.value.name
+    assert type(caught.value) is _errors.SizeMismatchError
+    assert caught.value.kind == 2
+    assert caught.value.kind_name
+    assert str(caught.value) == caught.value.args[0]
