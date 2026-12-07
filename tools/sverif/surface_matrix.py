@@ -78,7 +78,10 @@ def main() -> None:
     body = "function\tn\ta\tb\to\n" + "".join(
         "\t".join(map(str, r)) + "\n" for r in rows()
     )
-    head = "# generator: tools/sverif/surface_matrix.py route M; 50 inputs per operation, 10 operations\n"
+    head = (
+        "# generator: tools/sverif/surface_matrix.py route M; "
+        "50 inputs per operation, 10 operations\n"
+    )
     out = HERE / "generated" / "surface_matrix.tsv"
     if "--check" in sys.argv[1:]:
         assert out.read_text() == head + body, "surface matrix differs from route M"
