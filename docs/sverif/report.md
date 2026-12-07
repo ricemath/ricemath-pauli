@@ -184,6 +184,17 @@ Oracle tools: Python isolated imports succeed for numpy 2.3.5, sympy 1.14.0 and 
 Full command: `TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 bash tools/gate.sh` after creating both directories.
 Previous recheck result: 21 passed, 0 failed, 3 explicitly reasoned F3 probes ignored, in 1.52 seconds (1.93 seconds in the workspace gate run). Full gate result: exit 1 at the Octave tests, without GATE GREEN. The required local TMPDIR puts the package-install test output inside the repository, which its safety check rejects. A diagnostic rerun gives test_docs 1/1, test_errors 2/2, test_part1 6/6, test_pkg 1/2, test_replay 2/2 and test_shapes 4/4; the failing assertion is `out_dir must be outside the repository.` The diagnostic command used the same environment and called Octave test(file, quiet), then test(file, verbose) for the failed file; it exited 0 as a diagnostic loop, not as a successful gate. All completed stages through C, WebAssembly, Go and Perl passed. Excel and XLL were not reached. No check was bypassed, and neither the MATLAB test nor the mandated temporary-directory configuration was changed. Protected implementation, oracle, fixture and generated-data paths have an empty diff against the base commit.
 
+Documentation-row validation: `cargo test --doc` passed all 82 existing examples.
+`cargo test --test sverif` completed in 6.07 seconds: 23 passed, 3 failed, 2 ignored.
+The failures are the newly enabled all-function example audit, sampled citation/units
+audit, and Python scope audit. Binding error/gap documentation, fence parsing, and
+unsupported-upstream classification checks pass. `NEEDS_OWNER.json` records the
+packet conflict: the intent names `src/` doc comments and `PLAN.md` scope prose,
+but neither is in `scope.allowed`. These paths were left untouched. The current `nice -n 10 bash tools/gate.sh` run
+exited 101 in the Rust sverif suite on the same three failures (23 passed, 2
+ignored, 4.17 seconds); it did not reach `GATE GREEN`. Prerequisites, fixture and
+spec checks, formatting, clippy and lint steps before cargo test passed.
+
 ## Grade
 
 Lowest open grade: C (F3). F1 and F2 are closed; F4 is B. The grade is not raised while the reported gaps remain.
