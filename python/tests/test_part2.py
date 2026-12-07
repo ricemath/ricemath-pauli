@@ -9,12 +9,13 @@ from typing import TYPE_CHECKING
 
 import pytest
 import ricemath_pauli as rp
-from test_part1 import expect, value
+from test_part1 import expect, fixture_rows, pauli_of_text, text_of_pauli, value
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-# Expected hex words from one direct Rust core run; no floating point values.
+# Smoke cases of the binding encoding (hex words); the expected values of propagation come from
+# tests/fixtures/python.tsv (tools/oracle), tested below. No floating point values.
 # Gate descriptors are (kind, a, b).
 CASES = """parse_pauli_sparse;-Y0*X1;2;1;1;=P2:2:3:1
 write_pauli_sparse;P2:2:3:1;32;=-Y0*X1
@@ -52,6 +53,29 @@ def test_function_returns_rust_bits(line: str) -> None:
     head, want = line.split(";=")
     name, *args = head.split(";")
     expect(ok=getattr(rp, name)(*(decode(a) for a in args)) == decode(want))
+
+
+KINDS = {"H": 0, "S": 1, "SDG": 2, "X": 3, "Y": 4, "Z": 5, "CX": 6, "CZ": 7, "SWAP": 8}
+
+
+def circuit_of_text(text: str) -> list[tuple[int, int, int]]:
+    """Read the fixture circuit text ("-" is empty) into gate descriptors (kind, a, b)."""
+    gates = []
+    for item in [] if text == "-" else text.split(";"):
+        name, *qubits = item.split()
+        gates.append((KINDS[name], int(qubits[0]), int(qubits[1]) if len(qubits) > 1 else 0))
+    return gates
+
+
+PROPAGATION_ROWS = fixture_rows("python.tsv")
+
+
+@pytest.mark.parametrize("row", PROPAGATION_ROWS, ids=lambda r: f"{r['function']}-{r['n']}")
+def test_propagation_matches_generated_oracle(row: dict[str, str]) -> None:
+    """Given oracle propagation rows (all phases, qubits 63 and 64), when run, then they match."""
+    gates = circuit_of_text(row["circuit"])
+    got = getattr(rp, row["function"])(gates, pauli_of_text(row["pauli"]))
+    expect(ok=text_of_pauli(got) == row["o"], what=row)
 
 
 P = rp.PauliString(2, (0x3,), (0x1,), 2)
