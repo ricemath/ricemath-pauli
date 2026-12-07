@@ -23,17 +23,35 @@ fn one(
     tableau_value(py, tab)
 }
 
-/// Apply `f` to a copy of `t` at qubits `a` and `b`, without the GIL.
+/// The two-qubit gates of the source module `two`.
+#[derive(Debug, Clone, Copy)]
+enum Two {
+    /// CX (control, target).
+    Cx,
+    /// CZ.
+    Cz,
+    /// SWAP.
+    Swap,
+}
+
+/// Apply the gate `kind` to a copy of `t` at qubits `a` and `b`, without the GIL.
 fn two(
     py: Python<'_>,
     t: &Bound<'_, PyAny>,
     ab: (&Bound<'_, PyAny>, &Bound<'_, PyAny>),
     names: [&str; 3],
-    f: impl FnOnce(&mut Tableau<&mut [u64]>, usize, usize) -> Result<(), Error> + Send,
+    kind: Two,
 ) -> PyResult<Py<PyAny>> {
     let mut tab = tableau_arg(t, "t", &names)?;
     let (a, b) = (int_usize(ab.0)?, int_usize(ab.1)?);
-    let r = py.detach(|| f(&mut tab.view_mut()?, a, b));
+    let r = py.detach(|| {
+        let mut v = tab.view_mut()?;
+        match kind {
+            Two::Cx => ricemath_pauli::apply_cx(&mut v, a, b),
+            Two::Cz => ricemath_pauli::apply_cz(&mut v, a, b),
+            Two::Swap => ricemath_pauli::apply_swap(&mut v, a, b),
+        }
+    });
     r.map_err(|e| core_error(py, &e, &names))?;
     tableau_value(py, tab)
 }
@@ -62,9 +80,7 @@ fn apply_cx(
     control: &Bound<'_, PyAny>,
     target: &Bound<'_, PyAny>,
 ) -> PyResult<Py<PyAny>> {
-    two(py, t, (control, target), ["t", "control", "target"], |t, a, b| {
-        ricemath_pauli::apply_cx(t, a, b)
-    })
+    two(py, t, (control, target), ["t", "control", "target"], Two::Cx)
 }
 
 /// Return `t` after CZ on qubits `a` and `b`.
@@ -76,7 +92,7 @@ fn apply_cz(
     a: &Bound<'_, PyAny>,
     b: &Bound<'_, PyAny>,
 ) -> PyResult<Py<PyAny>> {
-    two(py, t, (a, b), ["t", "a", "b"], ricemath_pauli::apply_cz)
+    two(py, t, (a, b), ["t", "a", "b"], Two::Cz)
 }
 
 /// Return `t` after SWAP of qubits `a` and `b`.
@@ -88,7 +104,7 @@ fn apply_swap(
     a: &Bound<'_, PyAny>,
     b: &Bound<'_, PyAny>,
 ) -> PyResult<Py<PyAny>> {
-    two(py, t, (a, b), ["t", "a", "b"], ricemath_pauli::apply_swap)
+    two(py, t, (a, b), ["t", "a", "b"], Two::Swap)
 }
 
 /// Add the functions of these source modules to `m`.
