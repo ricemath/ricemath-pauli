@@ -185,7 +185,7 @@ unsafe extern "C" fn rng(ctx: *mut c_void) -> u64 {
 #[rustfmt::skip]
 fn replay() -> TestResult {
     let files = [("sizes",include_str!("../../tests/fixtures/sizes.tsv"),43), ("paulis",include_str!("../../tests/fixtures/paulis.tsv"),3464),
-        ("text",include_str!("../../tests/fixtures/text.tsv"),109), ("gates",include_str!("../../tests/fixtures/gates.tsv"),10256),
+        ("text",include_str!("../../tests/fixtures/text.tsv"),109), ("gates",include_str!("../../tests/fixtures/gates.tsv"),21476),
         ("ops",include_str!("../../tests/fixtures/ops.tsv"),3629), ("tableaux",include_str!("../../tests/fixtures/tableaux.tsv"),12256)];
     let mut failures = Vec::new(); let mut valid_count = 0; let mut invalid_count = 0; let mut circuit_count = 0; let mut counts = std::collections::BTreeMap::new();
     for (file,text,count) in files { let rows = rows(text); assert_eq!(rows.len(),count);
@@ -204,7 +204,7 @@ fn replay() -> TestResult {
     for (f,n,e) in [("product",666,3),("commutes",666,3),("symplectic_inner_product",666,3),("weight",733,0),("support",733,0)] { assert_eq!(counts.get(&("paulis",f)),Some(&(n,e))); }
     for (f,n,e) in [("parse_pauli",51,18),("parse_tableau",58,13)] { assert_eq!(counts.get(&("text",f)),Some(&(n,e))); }
     for (f,n,e) in [("conjugate",1300,1),("compose",1490,1),("inverse",839,0)] { assert_eq!(counts.get(&("ops",f)),Some(&(n,e))); }
-    assert_eq!(counts.get(&("gates","")),Some(&(10256,8)));
+    assert_eq!(counts.get(&("gates","")),Some(&(21476,8)));
     random_replay()?;
     assert!(failures.is_empty(),"{}",failures.join("\n")); Ok(())
 }

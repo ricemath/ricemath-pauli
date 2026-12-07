@@ -67,7 +67,7 @@ func TestFixtures(t *testing.T) {
 		name, header string
 		rows         int
 	}{
-		{"gates", "gate\ttableau\to\troute", 10256},
+		{"gates", "gate\ttableau\to\troute", 21476},
 		{"ops", "function\ta\tb\to\troute", 3629},
 		{"paulis", "function\tn\ta\tb\to\troute", 3464},
 		{"sizes", "function\tn\to", 43},

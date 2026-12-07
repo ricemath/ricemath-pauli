@@ -1,5 +1,5 @@
 [
-{"name":"apply_gate","fixture":"gates.tsv","rows":10256,"error_rows":8},
+{"name":"apply_gate","fixture":"gates.tsv","rows":21476,"error_rows":8},
 {"name":"apply_circuit","fixture":"tableaux.tsv","rows":12112,"error_rows":0},
 {"name":"conjugate","fixture":"ops.tsv","rows":1300,"error_rows":1},
 {"name":"compose","fixture":"ops.tsv","rows":1490,"error_rows":1},
