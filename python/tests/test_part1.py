@@ -31,8 +31,8 @@ def fixture_rows(name: str) -> list[dict[str, str]]:
     return [dict(zip(head, line.split("\t"), strict=True)) for line in lines[1:]]
 
 
-# Encoding smoke cases: inputs and expected hex words both come from tests/fixtures/python_smoke.tsv,
-# made by tools/oracle/gen_fixtures.py from the GF(2) model (route M). Each case is
+# Encoding smoke cases: inputs and expected hex words both come from
+# tests/fixtures/python_smoke.tsv, made by tools/oracle/gen_fixtures.py from the GF(2) model (route M). Each case is
 # "<function>;<args>;=<expected>". Fields are separated by ";": P<n>:<phase>:<x words>:<z words>,
 # T<n>:<bits>:<signs>, L<hex words>, B0/B1, S<stream words>, a decimal number or text.
 PART2 = frozenset(
