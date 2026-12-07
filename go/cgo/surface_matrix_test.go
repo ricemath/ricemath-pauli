@@ -100,18 +100,28 @@ func matrixRunTableau(t *testing.T, f []string, n int) (got string, ok bool, err
 		err = Inverse(&a, &o)
 		got = matrixTableauText(t, &o)
 	case "apply_circuit":
-		var gates []pauli.Gate
-		for _, g := range strings.Split(f[2], ";") {
+		parts := strings.Split(f[2], ";")
+		gates := make([]pauli.Gate, 0, len(parts))
+		for _, g := range parts {
 			gates = append(gates, parseGate(g))
 		}
 		o := identity(n)
 		err = ApplyCircuit(&o, gates)
 		got = matrixTableauText(t, &o)
-	case "synthesis_bound":
-		var v int
-		v, err = SynthesisBound(n)
-		got = strconv.Itoa(v)
 	default:
+		return "", false, nil
+	}
+	return got, true, err
+}
+
+func matrixRun(t *testing.T, f []string) string {
+	t.Helper()
+	n := must(strconv.Atoi(f[1]))
+	got, ok, err := matrixRunPauli(t, f, n)
+	if !ok {
+		got, ok, err = matrixRunTableau(t, f, n)
+	}
+	if !ok {
 		t.Fatalf("unknown operation %q", f[0])
 	}
 	if err != nil {
