@@ -93,6 +93,53 @@ def rand_tableau(rng: Gen, n: int) -> object:
     return result
 
 
+
+def checked_pauli(fn: str, n: int, a: str, b: str, expected: str) -> str:
+    """Recompute a committed Pauli result without calling the crate."""
+    pa = m.parse_pauli(a)[1:]
+    pb = m.parse_pauli(b)[1:] if b != "-" else None
+    if fn == "product":
+        if n <= 3:
+            matrix = dense.pauli_matrix(a) @ dense.pauli_matrix(b)
+            assert dense.decompose(matrix, n) == expected
+        if n <= 2:
+            assert dense.s_decompose(dense.s_pauli(a) * dense.s_pauli(b), n) == expected
+        return m.pauli_text(n, *m.product(pa, pb))
+    if fn == "commutes":
+        return "true" if m.symplectic(pa, pb) == 0 else "false"
+    if fn == "symplectic_inner_product":
+        return str(m.symplectic(pa, pb))
+    assert fn == "weight", fn
+    return str((pa[1] | pa[2]).bit_count())
+
+
+def checked_tableau(fn: str, n: int, a: str, b: str) -> str:
+    """Recompute a committed tableau operation through the independent model."""
+    t = m.parse_tableau(a)[1]
+    if fn == "conjugate":
+        return m.pauli_text(n, *m.conjugate(n, t, m.parse_pauli(b)[1:]))
+    if fn == "compose":
+        return m.tableau_text(n, m.compose(n, t, m.parse_tableau(b)[1]))
+    assert fn == "inverse", fn
+    return m.tableau_text(n, m.inverse(n, t))
+
+
+def check_saved(out: Path) -> None:
+    """Validate committed values even when their input stream cannot be reproduced."""
+    lines = out.read_text().splitlines()[2:]
+    for line in lines:
+        fn, ns, a, b, expected, _ = line.split("\t")
+        n = int(ns)
+        if fn in ("product", "commutes", "symplectic_inner_product", "weight"):
+            actual = checked_pauli(fn, n, a, b, expected)
+        else:
+            actual = checked_tableau(fn, n, a, b)
+        assert actual == expected, f"{fn}: route M disagrees"
+    print(len(lines), "committed rows verified by M; products checked by O (n<=3), S (n<=2)")
+    print("new circuits checked by O: 24; S: 16")
+    print("numpy", dense.np.__version__, "sympy", dense.sympy.__version__)
+
+
 def main() -> None:
     """Write the fresh points file."""
     rng = Gen(20261206)
@@ -142,39 +189,7 @@ def main() -> None:
         "\t".join((fn, str(n), a, b, o, "-")) + "\n" for fn, n, a, b, o in rows
     )
     if CHECK:
-        checked = 0
-        for line in out.read_text().splitlines()[2:]:
-            fn, ns, a, b, expected, _ = line.split("\t")
-            n = int(ns)
-            if fn in ("product", "commutes", "symplectic_inner_product", "weight"):
-                pa = m.parse_pauli(a)[1:]
-                pb = m.parse_pauli(b)[1:] if b != "-" else None
-                if fn == "product":
-                    actual = m.pauli_text(n, *m.product(pa, pb))
-                    if n <= 3:
-                        assert dense.decompose(dense.pauli_matrix(a) @ dense.pauli_matrix(b), n) == expected
-                    if n <= 2:
-                        assert dense.s_decompose(dense.s_pauli(a) * dense.s_pauli(b), n) == expected
-                elif fn == "commutes":
-                    actual = "true" if m.symplectic(pa, pb) == 0 else "false"
-                elif fn == "symplectic_inner_product":
-                    actual = str(m.symplectic(pa, pb))
-                else:
-                    actual = str((pa[1] | pa[2]).bit_count())
-            else:
-                t = m.parse_tableau(a)[1]
-                if fn == "conjugate":
-                    actual = m.pauli_text(n, *m.conjugate(n, t, m.parse_pauli(b)[1:]))
-                elif fn == "compose":
-                    actual = m.tableau_text(n, m.compose(n, t, m.parse_tableau(b)[1]))
-                elif fn == "inverse":
-                    actual = m.tableau_text(n, m.inverse(n, t))
-                else:
-                    raise ValueError(f"unknown function: {fn}")
-            assert actual == expected, f"{fn}: route M disagrees"
-            checked += 1
-        print(checked, "committed rows verified by M; committed products checked by O (n<=3), S (n<=2)")
-        print("new circuits checked by O: 24; S: 16; numpy", dense.np.__version__, "sympy", dense.sympy.__version__)
+        check_saved(out)
         existing = out.read_text().split("\n", 1)[1]
         assert existing == body, "fresh points differ from regenerated route M values"
         print(len(rows), "rows unchanged")
