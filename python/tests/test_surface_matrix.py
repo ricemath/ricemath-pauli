@@ -62,7 +62,7 @@ def gate(s: str) -> tuple[rp.Gate, int, int]:
     return (GATES[f[0]], int(f[1]), int(f[2]) if len(f) > 2 else 0)
 
 
-def run(f: list[str]) -> str:  # noqa: PLR0911 -- one return per operation of the matrix
+def run(f: list[str]) -> str:
     """Run one matrix row and return the result text."""
     op, n = f[0], int(f[1])
     if op == "product":
