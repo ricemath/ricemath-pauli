@@ -673,11 +673,16 @@ fn recheck_report_and_followups_are_consistent() {
 
 /// Given Go cgo, when its surface is read, then every root operation has a wrapper (F3).
 #[test]
-#[ignore = "F3 open: Go cgo omits synthesis and text root wrappers (D5.16)"]
 fn cgo_surface_has_synthesis_and_text() {
     let source = include_str!("../go/cgo/paulicgo.go");
+    let header = include_str!("../capi/include/ricemath_pauli.h");
+    for line in header.lines().filter(|line| line.starts_with("int32_t rm_pauli_")) {
+        let name = line.split("rm_pauli_").nth(1).unwrap().split('(').next().unwrap();
+        if name == "error_kind" { continue; }
+        assert!(source.contains(&format!("C.rm_pauli_{name}(")), "missing C wrapper: {name}");
+    }
     for name in ["SynthesisBound", "Synthesize", "ParsePauli", "WritePauli"] {
-        assert!(source.contains(&format!("func {name}(")), "missing {name}");
+        assert!(source.contains(&format!("func {name}")), "missing {name}");
     }
 }
 
