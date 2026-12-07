@@ -723,7 +723,14 @@ fn spec_and_binding_inventory() {
             .unwrap()
             .trim_end_matches(']');
         for name in functions.split(',').map(str::trim) {
-            assert!(source.contains(&format!("fn {name}")), "{module}::{name}");
+            assert!(
+                source.lines().any(|line| {
+                    line.starts_with(&format!("pub fn {name}("))
+                        || line.starts_with(&format!("pub fn {name}<"))
+                        || line.starts_with(&format!("pub const fn {name}("))
+                }),
+                "{module}::{name}"
+            );
         }
     }
     assert_eq!(count, 22);
