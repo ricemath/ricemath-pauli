@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The compiled module `pyrmpauli._native_pyo3`, part (a): the exception classes of
+//! The compiled module `pyrmpauli._native_pyo3`: the public functions, grouped by the source
+//! module of the core crate (`pauli`, `tableau`, `gates` for `single` and `two`, `compose`),
+//! and the exception classes of
 //! `python/pyrmpauli/_errors.py`. A core [`Error`] maps to the C status (kind plus 256 times
 //! the one-based position of the named input) and to the class the ctypes layer raises.
 
@@ -9,6 +11,12 @@ use pyo3::exceptions::{PyArithmeticError, PyException, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
 use ricemath_pauli::Error;
+
+mod compose;
+mod convert;
+mod gates;
+mod pauli;
+mod tableau;
 
 /// The full name of this module.
 const MODULE: &str = "pyrmpauli._native_pyo3";
@@ -223,5 +231,9 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("MIN_POSITIONED", MIN_POSITIONED)?;
     m.add_function(wrap_pyfunction!(check_status, m)?)?;
     m.add_function(wrap_pyfunction!(raise_core, m)?)?;
+    pauli::add(m)?;
+    tableau::add(m)?;
+    gates::add(m)?;
+    compose::add(m)?;
     Ok(())
 }
