@@ -1483,3 +1483,73 @@ ok  	github.com/ricemath/ricemath-pauli-rust/go/cgo	0.015s
 ?   	github.com/ricemath/ricemath-pauli-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.00s
+
+== C library: C99 smoke test
+139 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling ricemath-pauli v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-90598-acee32c8c24c4a858796b9a56d944d98/demand-95a9ec3a6516436aae3378bfa4002924-20261206-231338/work)
+   Compiling ricemath-pauli-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-90598-acee32c8c24c4a858796b9a56d944d98/demand-95a9ec3a6516436aae3378bfa4002924-20261206-231338/work/capi)
+    Finished `release` profile [optimized] target(s) in 2.33s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling ricemath-pauli v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-90598-acee32c8c24c4a858796b9a56d944d98/demand-95a9ec3a6516436aae3378bfa4002924-20261206-231338/work)
+   Compiling ricemath-pauli-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-90598-acee32c8c24c4a858796b9a56d944d98/demand-95a9ec3a6516436aae3378bfa4002924-20261206-231338/work/capi)
+   Compiling ricemath-pauli-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-90598-acee32c8c24c4a858796b9a56d944d98/demand-95a9ec3a6516436aae3378bfa4002924-20261206-231338/work/wasm)
+    Finished `release` profile [optimized] target(s) in 3.48s
+types check: 3 value exports; 62 Functions members
+wasm replay: 41501 fixture rows with equal bits (50 native-only random rows; 17 BadCall index rows; 14 probes)
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Pauli/Error.pm syntax OK
+perl/lib/Math/RiceMath/Pauli/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Pauli/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Pauli/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Pauli.pm syntax OK
+perl/lib/Math/RiceMath/Pauli.pm pod syntax OK.
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Pauli/Error.pm source OK
+perl/lib/Math/RiceMath/Pauli/FFI.pm source OK
+perl/lib/Math/RiceMath/Pauli.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t .... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/02-part2.t ... ok
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+	(in cleanup) Can't use an undefined value as a subroutine reference during global destruction.
+perl/t/03-part3.t ... ok
