@@ -1691,3 +1691,37 @@ ok 15 - Given invalid inputs in each module, when called, then Excel errors reta
   duration_ms: 1.397815
   type: 'test'
   ...
+# Excel replay R lines: 41512 / 41565 callbacks: 53
+# Subtest: Given native results, when bound Excel functions replay, then bits and mapped errors agree
+ok 16 - Given native results, when bound Excel functions replay, then bits and mapped errors agree
+  ---
+  duration_ms: 12119.71394
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15196.007498
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling ricemath-pauli v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-90598-acee32c8c24c4a858796b9a56d944d98/demand-95a9ec3a6516436aae3378bfa4002924-20261206-231338/work)
+   Compiling ricemath-pauli-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-90598-acee32c8c24c4a858796b9a56d944d98/demand-95a9ec3a6516436aae3378bfa4002924-20261206-231338/work/capi)
+    Finished `release` profile [optimized] target(s) in 2.53s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-90598-acee32c8c24c4a858796b9a56d944d98/demand-95a9ec3a6516436aae3378bfa4002924-20261206-231338/work/excel-xll/src/xll.c.
+78391 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-90598-acee32c8c24c4a858796b9a56d944d98/demand-95a9ec3a6516436aae3378bfa4002924-20261206-231338/work/excel-xll/tests/harness.c.
+159296 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-90598-acee32c8c24c4a858796b9a56d944d98/demand-95a9ec3a6516436aae3378bfa4002924-20261206-231338/work/target/xll/wine'
