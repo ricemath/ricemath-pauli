@@ -643,10 +643,18 @@ fn binding_guides_declare_error_mappings_and_gaps() {
     for name in ["apply_cy", "apply_sqrt_xx_dag", "pauli_to_z_bound"] {
         assert!(python.contains(&format!("`{name}`")), "Python gap: {name}");
     }
-    let go = include_str!("../docs/go.md");
+    let go = include_str!("../docs/go.md")
+        .split("## cgo package")
+        .nth(1)
+        .unwrap();
     for name in ["Support", "RandomClifford", "SynthesisBound", "ParsePauli"] {
         assert!(go.contains(&format!("`{name}`")), "cgo gap: {name}");
     }
+}
+
+/// Given scope documents, when compared, then Python is a local unpublished binding.
+#[test]
+fn python_scope_descriptions_agree() {
     let plan = include_str!("../PLAN.md");
     assert!(!plan.contains("the Python package (its own repository)"));
     for doc in [

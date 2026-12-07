@@ -62,6 +62,9 @@ error. Output storage must not overlap input storage; if it does, the code is 1 
 | random | `rm_pauli_random_clifford(out, rng, ctx)` |
 | synthesis | `rm_pauli_synthesize(t, work, gates, gates_len, count)` |
 | text | `rm_pauli_parse_pauli(s, s_len, out, words_len)`, `rm_pauli_write_pauli(p, buf, buf_len, len)`, `rm_pauli_parse_tableau(s, s_len, out, bits_len, signs_len)`, `rm_pauli_write_tableau(t, buf, buf_len, len)` |
+| circuit (more) | `rm_pauli_invert_circuit(n, gates, gates_len, out, out_len)`, `rm_pauli_cancel_inverse_pairs(n, gates, gates_len, count)`, `rm_pauli_propagate_pauli(gates, gates_len, p)`, `rm_pauli_propagate_pauli_back(gates, gates_len, p)` |
+| Pauli-to-Z | `rm_pauli_pauli_to_z_circuit(p, gates, gates_len, count, target)` |
+| text (more) | `rm_pauli_parse_pauli_sparse(s, s_len, n, out, words_len)`, `rm_pauli_write_pauli_sparse(p, buf, buf_len, len)`, `rm_pauli_parse_pauli_reversed(s, s_len, out, words_len)`, `rm_pauli_write_pauli_reversed(p, buf, buf_len, len)` |
 | errors | `rm_pauli_error_kind(code)`, `rm_pauli_error_kind_name(code)`, `rm_pauli_version()` |
 | single (more) | `rm_pauli_apply_sqrt_x`, `_sqrt_x_dag`, `_sqrt_y`, `_sqrt_y_dag` `(t, q)` |
 | inverse (more) | `rm_pauli_conjugate_inverse(t, p, out, work, work_len)`; `work` holds at least `2 * words(n)` words |
