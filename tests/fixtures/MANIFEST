@@ -6,6 +6,7 @@ eae1202c336a305a8aa26d3c1ead5f78659bd3b31cfe280ec75d70a5bca965f6  109  tests/fix
 68b0c88ff39bf5252908833cbf52f74abba30c01a753b57c892f07ed4d407a83  21476  tests/fixtures/gates.tsv
 99789f616893fe93651cecfe9d2cf21e81e00084886fbdb602d5518edca7c1f9  3629  tests/fixtures/ops.tsv
 4d934a096bc31d5a4f06bf07fcd1667c1fa222a7a07cb63f700301792e87c3cd  102  tests/fixtures/python.tsv
+d1e5bdbe48102344e2139908ede5c4d082c60377b4eb26dd4d8e06674d23a927  68  tests/fixtures/python_smoke.tsv
 1727994631dbf35d673c76d5a1e7c287ffe5bd77f30dfb9578c22101eb4d935b  0  tools/oracle/model.py
 79b3c40a0816887e76ba8f1d733330ec9723601c628094172b7c622eff0eb825  0  tools/oracle/dense.py
-4425aa6f33bf3f4b03dc40077b12b4948784980c58278af95a5d283a7aa8c1ea  0  tools/oracle/gen_fixtures.py
+c393b55f1484f4aa195d6bc758f48b14bbbd7a3207b377ff0e7025bcfef69ae8  0  tools/oracle/gen_fixtures.py
