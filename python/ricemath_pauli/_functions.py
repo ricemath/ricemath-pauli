@@ -155,6 +155,19 @@ class _Call:
         """Input gate descriptors."""
         self.args += [(_GateStruct * len(gates))(*(_GateStruct(*g) for g in gates)), len(gates)]
 
+    def k_gate(self, gate: tuple[int, int, int]) -> None:
+        """One input gate descriptor."""
+        self.args.append(ctypes.byref(_GateStruct(*gate)))
+
+    def k_swork(self) -> None:
+        """Scratch tableau for the input tableau; not returned."""
+        n = self.n
+        bits = _words([0] * _size("tableau_bits_len", n))
+        signs = _words([0] * _size("tableau_signs_len", n))
+        s = TableauStruct(n, bits, signs)
+        self.keep += [bits, signs, s]
+        self.args.append(ctypes.byref(s))
+
     def k_gout(self, capacity: int) -> None:
         """Output gate descriptors."""
         out = (_GateStruct * capacity)()
@@ -205,6 +218,8 @@ class _Call:
             "gout": self.k_gout,
             "gcount": self.k_gcount,
             "gmut": self.k_gmut,
+            "gate": self.k_gate,
+            "swork": self.k_swork,
         }
         handlers.get(kind, getattr(self, f"k_{kind}"))(*values)
 
@@ -316,6 +331,8 @@ CONSUMES = {
     "gout": ("int",),
     "gcount": ("int",),
     "gmut": ("Sequence[tuple[int, int, int]]",),
+    "gate": ("tuple[int, int, int]",),
+    "swork": (),
 }
 
 RETURNS = {
@@ -366,6 +383,15 @@ FUNCTIONS = (
     ("conjugate_inverse", ("t", "p", "out", "work")),
     ("random_pauli", ("out", "rng")),
     ("random_pauli_nonidentity", ("out", "rng")),
+    ("apply_cx", ("t", "control", "target")),
+    ("apply_cz", ("t", "a", "b")),
+    ("apply_swap", ("t", "a", "b")),
+    ("apply_gate", ("t", "gate")),
+    ("apply_circuit", ("t", "gates")),
+    ("synthesis_bound", ("n",)),
+    ("synthesize", ("t", "gates")),
+    ("parse_pauli", ("s", "x", "z")),
+    ("write_pauli", ("p", "w")),
 )
 
 

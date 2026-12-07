@@ -58,6 +58,15 @@ makes for the call. A text function (`parse_*`) takes a `str`; a write function 
 | `write_tableau` | `rm_pauli_write_tableau` | `str` |
 | `parse_pauli_sparse` | `rm_pauli_parse_pauli_sparse` | `PauliString` |
 | `write_pauli_sparse` | `rm_pauli_write_pauli_sparse` | `str` |
+| `apply_cx` | `rm_pauli_apply_cx` | `Tableau` |
+| `apply_cz` | `rm_pauli_apply_cz` | `Tableau` |
+| `apply_swap` | `rm_pauli_apply_swap` | `Tableau` |
+| `apply_gate` | `rm_pauli_apply_gate` | `Tableau` |
+| `apply_circuit` | `rm_pauli_apply_circuit` | `Tableau` |
+| `synthesis_bound` | `rm_pauli_synthesis_bound` | `int` |
+| `synthesize` | `rm_pauli_synthesize` | tuple of gates |
+| `parse_pauli` | `rm_pauli_parse_pauli` | `PauliString` |
+| `write_pauli` | `rm_pauli_write_pauli` | `str` |
 | `parse_pauli_reversed` | `rm_pauli_parse_pauli_reversed` | `PauliString` |
 | `write_pauli_reversed` | `rm_pauli_write_pauli_reversed` | `str` |
 | `invert_circuit` | `rm_pauli_invert_circuit` | `tuple` of `(kind, a, b)` |
