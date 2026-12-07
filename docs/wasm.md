@@ -219,3 +219,19 @@ support(-XYZ) = 0,1,2
 synthesisBound(3) = 33
 error: 257 invalid_input n the number of qubits must be 1 to MAX_QUBITS
 ```
+
+## Core error mapping
+
+| Rust variant | Kind | Status name |
+|---|---|---|
+| `InvalidInput` | 1 | `invalid_input` |
+| `SizeMismatch` | 2 | `size_mismatch` |
+| `NotSymplectic` | 3 | `not_symplectic` |
+| `Parse` | 4 | `parse` |
+| `BufferTooSmall` | 5 | `buffer_too_small` |
+
+A nonzero status encodes the kind in its low byte and the argument position in
+the remaining bits: `kind + 256 * (position + 1)`. A kind alone means that no
+argument position applies.
+The JavaScript wrapper raises `PauliError` with the full `status` and status
+name in `code`. Status 100 is the separate ABI error `bad_call`.
