@@ -83,7 +83,7 @@ def outcome(f: Callable[..., Any], *args: object) -> tuple[str, object]:
     """Return ("ok", result) or ("raises", class name) for `f(*args)`."""
     try:
         return ("ok", f(*args))
-    except Exception as exc:  # noqa: BLE001 - the class is the compared value
+    except Exception as exc:
         return ("raises", type(exc).__name__)
 
 
