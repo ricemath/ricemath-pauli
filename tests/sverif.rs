@@ -878,7 +878,8 @@ fn gate_of(text: &str) -> Gate {
 }
 
 /// Given 50 oracle inputs for each of ten operations, when the Rust core runs them, then every
-/// result equals the route M text exactly. The other four surfaces are explicit prerequisites.
+/// result equals the route M text exactly. The C API line is PASS; the other three surfaces are
+/// explicit prerequisites.
 #[test]
 fn cross_surface_matrix_core_surface_matches_exactly() {
     let start = std::time::Instant::now();
@@ -953,9 +954,20 @@ fn cross_surface_matrix_core_surface_matches_exactly() {
         }
     }
     assert!(start.elapsed().as_secs() < 60);
+    check_surface_matrix_report();
+}
+
+/// The report names the passing surfaces with their tests; unchecked surfaces stay prerequisites.
+fn check_surface_matrix_report() {
     let report = include_str!("../docs/sverif/report.md");
     assert!(report.contains("surface matrix: Rust core PASS"));
-    for surface in ["C API", "Python", "Go cgo", "MATLAB/Octave"] {
+    assert!(report.contains(
+        "surface matrix: C API PASS (capi/tests/surface_matrix.rs surface_matrix_c_api_matches_exactly"
+    ));
+    assert!(report.contains(
+        "surface matrix: Go cgo PASS (go/cgo/surface_matrix_test.go TestSurfaceMatrixGoCgoMatchesExactly"
+    ));
+    for surface in ["Python", "MATLAB/Octave"] {
         assert!(
             report.contains(&format!("surface matrix: {surface} PREREQUISITE")),
             "{surface}: unchecked surface must stay an explicit prerequisite"

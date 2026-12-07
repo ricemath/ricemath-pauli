@@ -156,8 +156,8 @@ Recheck 2 (after the R2 fix rows): `cargo test --offline --test sverif` gives 32
 0 ignored. The statement-precision row reworded D2.28, D3.10, D3.11, D3.18, D3.19 and D4.2 to
 match the code; each is now yes with the evidence in its table row. D6.11 and D7.10 are now yes.
 D6.3, D7.2 and D7.4 were closed before. Still open: D1.9 (no upstream source was read; a check
-needs an upstream function list that the source rules of AGENTS.md allow), D5.21 (only the Rust core runs the 500-row
-generated matrix tools/sverif/generated/surface_matrix.tsv; C, Python, Go cgo and MATLAB/Octave stay
+needs an upstream function list that the source rules of AGENTS.md allow), D5.21 (the Rust core, the C API and Go cgo run the 500-row
+generated matrix tools/sverif/generated/surface_matrix.tsv; Python and MATLAB/Octave stay
 PREREQUISITE) and D7.7 (Python smoke cases typed from one Rust run). D7.12 depends on the gate run
 in Verification. The list below is the history of the first recheck.
 
@@ -217,9 +217,9 @@ SVERIF-FIX-R3-2 are in docs/sverif/followups.md.
 ## Cross-surface matrix (D5.21)
 
 - surface matrix: Rust core PASS (tests/sverif.rs cross_surface_matrix_core_surface_matches_exactly: 50 generated inputs for each of ten operations, exact equality)
-- surface matrix: C API PREREQUISITE (no generated-input harness for this surface in this row)
-- surface matrix: Python PREREQUISITE (no generated-input harness for this surface in this row)
-- surface matrix: Go cgo PREREQUISITE (no generated-input harness for this surface in this row)
-- surface matrix: MATLAB/Octave PREREQUISITE (no generated-input harness for this surface in this row)
+- surface matrix: C API PASS (capi/tests/surface_matrix.rs surface_matrix_c_api_matches_exactly: all 500 generated rows through the C ABI, exact equality)
+- surface matrix: Python PREREQUISITE (python/tests/test_surface_matrix.py is written; the gate runs no Python test, so no run is on record)
+- surface matrix: Go cgo PASS (go/cgo/surface_matrix_test.go TestSurfaceMatrixGoCgoMatchesExactly: all 500 generated rows through the cgo binding, exact equality)
+- surface matrix: MATLAB/Octave PREREQUISITE (the MEX surface binds only apply_circuit and synthesis_bound of the ten operations; the other eight are in the gen_mex.py skipped list)
 
 SVERIF: C 2026-12-07 8d095ed3b76785782fcf6a5d269179e675a80556
