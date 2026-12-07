@@ -482,6 +482,14 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Pauli<S> {
 /// The result is in `0..=p.n()` and ignores global phase; Y counts once,
 /// not once per set bit. Use [`support`] for the corresponding indices.
 ///
+/// # Citation
+///
+/// Citation: textbook formalism (Pauli group algebra); read: none; locator: missing.
+///
+/// # Units
+///
+/// Units: qubit counts and bit indices; exact integers, no float.
+///
 /// # Examples
 ///
 /// ```
@@ -609,6 +617,14 @@ pub(crate) fn symplectic_words(ax: &[u64], az: &[u64], bx: &[u64], bz: &[u64]) -
 ///
 /// [`Error::SizeMismatch`] when `b` or `out` has another number of qubits than `a`.
 ///
+/// # Citation
+///
+/// Citation: textbook formalism (Pauli group algebra); read: none; locator: missing.
+///
+/// # Units
+///
+/// Units: qubit counts and bit indices; exact integers, no float.
+///
 /// # Examples
 ///
 /// ```
@@ -686,6 +702,14 @@ where
 /// # Errors
 ///
 /// [`Error::SizeMismatch`] when `b` has another number of qubits than `a`.
+///
+/// # Citation
+///
+/// Citation: textbook formalism (Pauli group algebra); read: none; locator: missing.
+///
+/// # Units
+///
+/// Units: qubit counts and bit indices; exact integers, no float.
 ///
 /// # Examples
 ///
