@@ -298,6 +298,21 @@ else
     RICEMATH_PAULI_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py")
 fi
+step "Python: pyo3 module pyrmpauli._native_pyo3 (python/pyo3): fmt, clippy, build, tests in a venv"
+# python/pyo3 is outside the root workspace: its own Cargo.lock, pyo3 pinned (abi3-py311).
+PYO3_TARGET="$PWD/target/pyo3"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET" --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET"
+rm -rf target/pyo3-venv
+python3 -m venv --system-site-packages target/pyo3-venv
+PYO3_SITE=$(target/pyo3-venv/bin/python -I -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+cp -r python/pyrmpauli "$PYO3_SITE/pyrmpauli"
+cp "$PYO3_TARGET/release/lib_native_pyo3.so" "$PYO3_SITE/pyrmpauli/_native_pyo3.abi3.so"
+(cd target/pyo3-venv && env -u PYTHONPATH RICEMATH_PAULI_LIB="$OLDPWD/target/release/libricemath_pauli_capi.so" \
+  bin/python -c 'import pyrmpauli._native_pyo3 as m, sys; sys.exit(0 if "/target/pyo3-venv/" in m.__file__ else f"pyo3: module imported from {m.__file__}")' && \
+  env -u PYTHONPATH RICEMATH_PAULI_LIB="$OLDPWD/target/release/libricemath_pauli_capi.so" \
+  bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/pyo3/tests")
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-pauli-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_pauli_capi.a
