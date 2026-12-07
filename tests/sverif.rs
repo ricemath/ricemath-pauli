@@ -243,7 +243,6 @@ const ROOT_FUNCTIONS: [&str; 30] = [
 ];
 
 #[test]
-#[ignore = "SVERIF F1: python/ricemath_pauli lacks 9 root functions (apply_circuit, apply_gate, synthesis_bound, synthesize, parse_pauli, write_pauli, apply_cx, apply_cz, apply_swap)"]
 fn python_surface_has_every_root_function() {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),

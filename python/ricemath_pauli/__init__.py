@@ -18,6 +18,15 @@ from ._functions import PUBLIC, Gate, Letter, PauliString, Tableau, version
 from ._native import LibraryNotFoundError
 
 globals().update(PUBLIC)
+apply_circuit = PUBLIC["apply_circuit"]
+apply_cx = PUBLIC["apply_cx"]
+apply_cz = PUBLIC["apply_cz"]
+apply_gate = PUBLIC["apply_gate"]
+apply_swap = PUBLIC["apply_swap"]
+parse_pauli = PUBLIC["parse_pauli"]
+synthesis_bound = PUBLIC["synthesis_bound"]
+synthesize = PUBLIC["synthesize"]
+write_pauli = PUBLIC["write_pauli"]
 __version__ = version()
 __all__ = [
     "BufferTooSmallError",
@@ -35,6 +44,10 @@ __all__ = [
     "Tableau",
     "UnknownError",
     "__version__",
+    "apply_circuit",
+    "apply_cx",
+    "apply_cz",
+    "apply_gate",
     "apply_h",
     "apply_s",
     "apply_s_dag",
@@ -42,6 +55,7 @@ __all__ = [
     "apply_sqrt_x_dag",
     "apply_sqrt_y",
     "apply_sqrt_y_dag",
+    "apply_swap",
     "apply_x",
     "apply_y",
     "apply_z",
@@ -53,6 +67,7 @@ __all__ = [
     "inverse",
     "invert_circuit",
     "is_symplectic",
+    "parse_pauli",
     "parse_pauli_reversed",
     "parse_pauli_sparse",
     "parse_tableau",
@@ -65,10 +80,13 @@ __all__ = [
     "random_pauli_nonidentity",
     "support",
     "symplectic_inner_product",
+    "synthesis_bound",
+    "synthesize",
     "tableau_bits_len",
     "tableau_signs_len",
     "weight",
     "words",
+    "write_pauli",
     "write_pauli_reversed",
     "write_pauli_sparse",
     "write_tableau",
