@@ -137,7 +137,7 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D7.9 | yes | Every tests/data TSV has a corresponding tools/oracle/gen_*.py, including random_pauli, sparse_text, reversed_text and sqrt_pp; generator names are present in their headers. |
 | D7.10 | no | docs/mutants/capi-1-mix-export.md records 20 supplied C API survivors killed, equivalent 0; no complete core mutation-score report or global bar evidence is present. Its limited survivor scope is explicit. |
 | D7.11 | yes | Seeded property tests use integer streams (tests/random.rs splitmix, tests/sverif.rs seeded); no wall-clock seed in tests. Properties are executable tests, not just report prose. |
-| D7.12 | yes | tools/gate.sh runs fmt, clippy, workspace and no_std tests, rustdoc, cross builds and binding replays; verification command and result are recorded below. Required targets are installed; no target skip is used to hide a gate failure. |
+| D7.12 | no | Both full gate attempts passed all stages through XLL cross build and lint, then Wine failed creating its server directory under read-only /run/user/1000. The XDG_RUNTIME_DIR override did not change the failing path. GATE GREEN was not reached; this is an execution-environment limit, not a passed gate. |
 | D7.13 | yes | Gate regenerates target/validation-report.json with examples/validation_report.rs and cmp compares docs/validation-report.json byte-for-byte; committed report contains route counts. |
 
 ## Findings
@@ -161,12 +161,15 @@ Every formerly skipped row now has a yes/no verdict with repository evidence, ex
 - D6.3/D6.4/D6.5/D6.8/D6.9: runnable examples, per-function citations and units, exhaustive binding docs and the PLAN Python scope wording do not meet the stated requirements.
 - D7.2/D7.4/D7.7/D7.10: not every fixture has a route column, gate fixtures do not cover every two-qubit tableau, some binding tests embed direct Rust expected words, and the mutation report covers one supplied survivor set only.
 - D2.28/D3.10/D3.11/D3.18/D3.19/D4.2/D6.11: literal statements need correction for statistical thresholds, RNG reset exceptions and word-call counts, fmt writer errors, reversed parser ordering, Hermiticity and a self-matching path search. Tests document current behavior; production changes are outside this test-only task.
+- D7.12: the final Wine harness cannot execute with this environment's read-only runtime directory.
 - D1.9: no upstream source was read, so upstream API completeness is not established. D1.8/D1.10/D5.22 record scope and root/module distinctions.
 
 ## Verification
 
 Focused command: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`.
-Full command: `XDG_RUNTIME_DIR="$PWD/target/xll/runtime" nice -n 10 bash tools/gate.sh` (runtime directory created with mode 0700). The first run reached the Wine harness and failed because the default runtime directory was read-only.
+Full command: `XDG_RUNTIME_DIR="$PWD/target/xll/runtime" nice -n 10 bash tools/gate.sh` (runtime directory created with mode 0700). Both runs reached the Wine harness and failed because Wine attempted to create its server directory on a read-only runtime filesystem; the override did not resolve it.
+Focused result: 22 passed, 0 failed, 1 existing ignored probe, about 5 seconds. Clippy with warnings denied passed. Full gate result: exit 1 at the final Wine harness; no GATE GREEN. Workspace tests, no_std tests, docs, validation-report comparison and preceding binding stages passed.
+
 The existing ignored F1 test remains a known failing surface-completeness probe, not a passed check.
 Fresh oracle points remain the original route M data, not newly generated O/S matrices. Sympy is missing; numpy is available, but the combined dense oracle imports sympy. No download or oracle regeneration was attempted. The core API has no floating point; mpmath and cargo public-api are not needed for these checks.
 
