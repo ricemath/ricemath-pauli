@@ -207,6 +207,9 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_pauli_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "Python: binding tests under pytest against the generated tables (python/tests)"
+RICEMATH_PAULI_LIB="$PWD/target/release/libricemath_pauli_capi.so" PYTHONPATH="$PWD/python:$PWD/python/tests" \
+  python3 -m pytest -q -p no:cacheprovider python/tests
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-pauli-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_pauli_capi.a
