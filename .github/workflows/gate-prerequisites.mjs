@@ -136,11 +136,11 @@ if (process.argv[2] === "--check-workflows") {
     const skips = source
       .split("\n")
       .filter((line) => line.includes("SKIPPED:"));
-    assert.equal(skips.length, 5);
+    assert.equal(skips.length, 6);
     for (const line of skips)
       assert.match(
         line,
-        /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present)/,
+        /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|setuptools or wheel is not installed)/,
       );
     const raceStep = source
       .split('step "Go: tests with the race detector, benchmarks once"')[1]

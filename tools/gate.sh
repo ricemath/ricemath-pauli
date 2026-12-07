@@ -273,9 +273,10 @@ cargo run --offline --locked $J --quiet -p ricemath-pauli-wasm --example fixture
 RICEMATH_PAULI_LIB="$PWD/target/release/libricemath_pauli_capi.so" RICEMATH_PAULI_RESULTS="$PWD/target/python/fixture_results.tsv" \
   PYTHONPATH="$PWD/python:$PWD/python/tests" python3 -m pytest -q -p no:cacheprovider python/tests
 step "Python: wheel build, install and replay"
-# A missing tool fails the gate, as for every other step (no tool skips; see gate-prerequisites.mjs).
-python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python packages setuptools and wheel are not installed"
-{
+# Owner rule 2026-12-07: without setuptools and wheel this one step is skipped (gate-prerequisites.mjs).
+if ! python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  echo "SKIPPED: setuptools or wheel is not installed"
+else
   rm -rf target/wheels target/wheel-venv
   python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
   WHEELS=(target/wheels/*.whl)
@@ -296,7 +297,7 @@ python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python packa
     env -u RICEMATH_PAULI_LIB -u PYTHONPATH \
     RICEMATH_PAULI_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py")
-}
+fi
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-pauli-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_pauli_capi.a
