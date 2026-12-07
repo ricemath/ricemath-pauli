@@ -540,46 +540,143 @@ fn error_buffers_and_parse_precedence() {
     assert_eq!((x, z), ([u64::MAX], [u64::MAX]));
 }
 
-/// Given documented functions, when examples are audited, then D6.3 reflects executable fences.
-#[test]
-fn runnable_example_coverage_matches_report() {
-    let mut missing = Vec::new();
-    for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_none_or(|ext| ext != "rs") {
-            continue;
+// Collect attached function docs, including generic methods and const functions.
+fn public_function_docs(source: &str) -> Vec<(String, String)> {
+    let mut result = Vec::new();
+    let mut docs = String::new();
+    for line in source.lines().map(str::trim) {
+        if let Some(doc) = line.strip_prefix("///") {
+            docs.push_str(doc);
+            docs.push('\n');
+        } else if !line.starts_with("#[") {
+            if let Some(function) = line
+                .strip_prefix("pub fn ")
+                .or_else(|| line.strip_prefix("pub const fn "))
+            {
+                let name = function.split(['<', '(']).next().unwrap();
+                result.push((name.to_owned(), docs.clone()));
+            }
+            docs.clear();
         }
-        let source = std::fs::read_to_string(&path).unwrap();
-        let mut docs = String::new();
-        for line in source.lines().map(str::trim) {
-            if let Some(doc) = line.strip_prefix("///") {
-                docs.push_str(doc);
-                docs.push('\n');
-            } else if !line.starts_with("#[") {
-                if let Some(function) = line
-                    .strip_prefix("pub fn ")
-                    .or_else(|| line.strip_prefix("pub const fn "))
-                {
-                    if !docs.contains("```") {
-                        missing.push(format!(
-                            "{}: {function}",
-                            path.file_name().unwrap().to_string_lossy()
-                        ));
-                    }
+    }
+    result
+}
+
+fn has_runnable_example(docs: &str) -> bool {
+    let mut opener = None;
+    for line in docs.lines().map(str::trim) {
+        if let Some(tag) = line.strip_prefix("```") {
+            if let Some(runnable) = opener.take() {
+                if tag.is_empty() && runnable {
+                    return true;
                 }
-                docs.clear();
+            } else {
+                opener = Some(matches!(tag, "" | "rust"));
             }
         }
     }
-    let row = include_str!("../docs/sverif/report.md")
-        .lines()
-        .find(|l| l.starts_with("| D6.3 |"))
-        .unwrap();
-    assert_eq!(
-        row.contains("| yes |"),
-        missing.is_empty(),
-        "functions without runnable examples: {missing:?}"
+    false
+}
+
+/// Given doc fence variants, when audited, then only complete runnable Rust blocks qualify.
+#[test]
+fn example_audit_rejects_nonrunning_fences() {
+    for tag in ["text", "ignore", "no_run", "compile_fail", "rust,ignore"] {
+        assert!(!has_runnable_example(&format!("```{tag}\nexample\n```")));
+    }
+    assert!(!has_runnable_example("```rust\nexample"));
+    assert!(has_runnable_example("```rust\nassert!(true);\n```"));
+    let functions = public_function_docs(
+        "/// ```\n/// assert!(true);\n/// ```\npub fn generic<T>() {}\n\n/// prose\npub const fn other() {}",
     );
+    assert_eq!(functions.len(), 2);
+    assert_eq!(functions[0].0, "generic");
+    assert!(has_runnable_example(&functions[0].1));
+    assert!(!has_runnable_example(&functions[1].1));
+}
+
+/// Given sampled function docs, when audited, then provenance and exact units are explicit.
+#[test]
+fn sampled_function_docs_declare_citations_and_units() {
+    let source = include_str!("../src/pauli.rs");
+    let functions = public_function_docs(source);
+    for name in ["product", "commutes", "weight"] {
+        let docs = &functions.iter().find(|(n, _)| n == name).unwrap().1;
+        for required in [
+            "Citation:",
+            "textbook formalism",
+            "read: none",
+            "locator: missing",
+            "Units:",
+            "exact integers",
+            "no float",
+        ] {
+            assert!(docs.contains(required), "{name}: missing {required}");
+        }
+    }
+}
+
+/// Given binding guides, when audited, then each maps all five core error variants.
+#[test]
+fn binding_guides_declare_error_mappings_and_gaps() {
+    for guide in [
+        include_str!("../docs/c-api.md"),
+        include_str!("../docs/wasm.md"),
+        include_str!("../docs/go.md"),
+        include_str!("../docs/python.md"),
+    ] {
+        for variant in [
+            "InvalidInput",
+            "SizeMismatch",
+            "NotSymplectic",
+            "Parse",
+            "BufferTooSmall",
+        ] {
+            assert!(
+                guide.contains(&format!("`{variant}`")),
+                "missing mapping: {variant}"
+            );
+        }
+    }
+    let python = include_str!("../docs/python.md");
+    assert!(!python.contains("for example `parse_pauli`,"));
+    for name in ["apply_cy", "apply_sqrt_xx_dag", "pauli_to_z_bound"] {
+        assert!(python.contains(&format!("`{name}`")), "Python gap: {name}");
+    }
+    let go = include_str!("../docs/go.md")
+        .split("## cgo package")
+        .nth(1)
+        .unwrap();
+    for name in ["Support", "RandomClifford", "SynthesisBound", "ParsePauli"] {
+        assert!(go.contains(&format!("`{name}`")), "cgo gap: {name}");
+    }
+}
+
+/// Given scope documents, when compared, then Python is a local unpublished binding.
+#[test]
+fn python_scope_descriptions_agree() {
+    let plan = include_str!("../PLAN.md");
+    assert!(!plan.contains("the Python package (its own repository)"));
+    for doc in [
+        plan,
+        include_str!("../README.md"),
+        include_str!("../CHANGELOG.md"),
+    ] {
+        assert!(doc.contains("python/ricemath_pauli/"));
+    }
+}
+
+/// Given restricted sources, when reviewed, then unsupported upstream classification stays no.
+#[test]
+fn upstream_classification_requires_read_evidence() {
+    let report = include_str!("../docs/sverif/report.md");
+    let row = report
+        .lines()
+        .find(|line| line.starts_with("| D1.9 |"))
+        .unwrap();
+    assert!(row.starts_with("| D1.9 | no |"));
+    assert!(row.contains("No upstream source was read"));
+    assert!(include_str!("../PROVENANCE.md").contains("no Stim code was read or copied"));
 }
 
 /// Given generated fixture headers and gate inputs, when counted, then D7.2 and D7.4 stay accurate.
@@ -702,16 +799,32 @@ fn cgo_surface_has_synthesis_and_text() {
 
 /// Given function docs, when required examples are read, then each has an executable fence (F3).
 #[test]
-#[ignore = "F3 open: two public functions have no executable examples (D6.3)"]
 fn every_public_function_has_a_runnable_example() {
-    for (source, name) in [
-        (include_str!("../src/circuit.rs"), "propagate_pauli_back"),
-        (include_str!("../src/two.rs"), "apply_sqrt_xx_dag"),
-    ] {
-        let before = source.split(&format!("pub fn {name}(")).next().unwrap();
-        let docs = before.rsplit("/// # Examples").next().unwrap();
-        assert!(docs.contains("```"), "missing runnable example: {name}");
+    let mut count = 0;
+    let mut missing = Vec::new();
+    for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
+        let source = std::fs::read_to_string(&path).unwrap();
+        for (name, docs) in public_function_docs(&source) {
+            count += 1;
+            if !has_runnable_example(&docs) {
+                missing.push(format!("{}::{name}", path.display()));
+            }
+        }
     }
+    assert!(
+        count >= ROOT_FUNCTIONS.len(),
+        "public API scan must not be empty"
+    );
+    assert!(missing.is_empty(), "missing runnable examples: {missing:?}");
+    assert!(
+        include_str!("../docs/sverif/report.md")
+            .lines()
+            .any(|line| line.starts_with("| D6.3 | yes |"))
+    );
 }
 
 /// Given fixture headers, when read, then each table names its independent route (F3).

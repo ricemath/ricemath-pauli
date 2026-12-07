@@ -50,7 +50,7 @@ Later, not in 0.1: qudits; the canonical form of Aaronson and Gottesman and shor
 CX count bounds); the method of Bravyi and Maslov; stabilizer states and measurement (a simulator is not the
 goal of the shelf); Pauli strings with allocation (`Vec` storage under `std` works with the generic storage
 type already); a dense matrix of a Pauli string or a tableau (needs complex numbers); conversion to and
-from other packages' text forms; the Python package (its own repository), calculator pages, other
+from other packages' text forms; the publication of the Python package (the local binding `python/ricemath_pauli/` is in the tree), calculator pages, other
 languages, a comparison with Stim or Qiskit values (verify report), the platform matrix of the owner decision
 of 2026-11-28 (a row of its own after 0.1).
 
