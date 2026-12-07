@@ -1587,3 +1587,107 @@ warning: called from
     pkg at line 692 column 9
     test_pkg at line 18 column 5
 
+MATLAB replay: 41565 lines, 12587 replayed, 28978 excluded (17 WASM index-limit rows), 0 differences
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when metadata is checked, then every callable id is present
+ok 1 - Given JSDoc, when metadata is checked, then every callable id is present
+  ---
+  duration_ms: 42.219406
+  type: 'test'
+  ...
+# Subtest: Given changed or missing JSDoc text, when checked, then WORDS is named
+ok 2 - Given changed or missing JSDoc text, when checked, then WORDS is named
+  ---
+  duration_ms: 161.811081
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when its namespace or resource is wrong, then validation fails
+ok 3 - Given a manifest, when its namespace or resource is wrong, then validation fails
+  ---
+  duration_ms: 263.007167
+  type: 'test'
+  ...
+# Subtest: Given Office readiness, when the module loads, then every id is associated
+ok 4 - Given Office readiness, when the module loads, then every id is associated
+  ---
+  duration_ms: 81.928914
+  type: 'test'
+  ...
+# Subtest: Given an output directory, when built, then browser imports and resources exist
+ok 5 - Given an output directory, when built, then browser imports and resources exist
+  ---
+  duration_ms: 1777.017363
+  type: 'test'
+  ...
+# Subtest: engine requires initialization, then loads the real wasm module
+ok 6 - engine requires initialization, then loads the real wasm module
+  ---
+  duration_ms: 6.269214
+  type: 'test'
+  ...
+# Subtest: Pauli errors map to Excel codes and retain the input name
+ok 7 - Pauli errors map to Excel codes and retain the input name
+  ---
+  duration_ms: 0.866015
+  type: 'test'
+  ...
+# Subtest: four custom functions match f64 results exactly
+ok 8 - four custom functions match f64 results exactly
+  ---
+  duration_ms: 6.197203
+  type: 'test'
+  ...
+# Subtest: invalid integers and record shapes name their inputs
+ok 9 - invalid integers and record shapes name their inputs
+  ---
+  duration_ms: 1.026259
+  type: 'test'
+  ...
+# Subtest: Given wide words in a range, product preserves their exact digit text
+ok 10 - Given wide words in a range, product preserves their exact digit text
+  ---
+  duration_ms: 0.60014
+  type: 'test'
+  ...
+# Subtest: Given the guide, when the Node example runs, then its output and source match
+ok 11 - Given the guide, when the Node example runs, then its output and source match
+  ---
+  duration_ms: 102.492258
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when compared, then the failure names that line
+ok 12 - Given one changed output line, when compared, then the failure names that line
+  ---
+  duration_ms: 1.961251
+  type: 'test'
+  ...
+# Subtest: Given the guide, when checked, then every id and required section is documented
+ok 13 - Given the guide, when checked, then every id and required section is documented
+  ---
+  duration_ms: 1.189655
+  type: 'test'
+  ...
+# Subtest: Given two inputs per function, when part 3 calls f64, then every bit agrees
+ok 14 - Given two inputs per function, when part 3 calls f64, then every bit agrees
+  ---
+  duration_ms: 12.292831
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs in each module, when called, then Excel errors retain details
+ok 15 - Given invalid inputs in each module, when called, then Excel errors retain details
+  ---
+  duration_ms: 1.397815
+  type: 'test'
+  ...
