@@ -50,7 +50,7 @@ def test_installed_wheel_uses_pyo3() -> None:
     assert pyrmpauli._native_pyo3 is native
     assert inspect.getfile(native).endswith((".so", ".pyd"))
     if EXPECT:
-        assert "/target/wheel-venv/" in inspect.getfile(native)
+        assert inspect.getfile(native).startswith(sys.prefix), inspect.getfile(native)
     assert pyrmpauli.weight.native is native.weight
     assert pyrmpauli.commutes.native is native.commutes
 
