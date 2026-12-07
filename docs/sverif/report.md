@@ -217,9 +217,9 @@ SVERIF-FIX-R3-2 are in docs/sverif/followups.md.
 ## Cross-surface matrix (D5.21)
 
 - surface matrix: Rust core PASS (tests/sverif.rs cross_surface_matrix_core_surface_matches_exactly: 50 generated inputs for each of ten operations, exact equality)
-- surface matrix: C API PREREQUISITE (no generated-input harness for this surface in this row)
-- surface matrix: Python PREREQUISITE (no generated-input harness for this surface in this row)
-- surface matrix: Go cgo PREREQUISITE (no generated-input harness for this surface in this row)
-- surface matrix: MATLAB/Octave PREREQUISITE (no generated-input harness for this surface in this row)
+- surface matrix: C API PASS (capi/tests/surface_matrix.rs surface_matrix_c_api_matches_exactly: all 500 generated rows through the C ABI, exact equality)
+- surface matrix: Python PREREQUISITE (python/tests/test_surface_matrix.py is written; the gate runs no Python test, so no run is on record)
+- surface matrix: Go cgo PREREQUISITE (go/cgo/surface_matrix_test.go TestSurfaceMatrixGoCgoMatchesExactly is written; its first gate run is not on record yet)
+- surface matrix: MATLAB/Octave PREREQUISITE (the MEX surface binds only apply_circuit and synthesis_bound of the ten operations; the other eight are in the gen_mex.py skipped list)
 
 SVERIF: C 2026-12-07 8d095ed3b76785782fcf6a5d269179e675a80556
