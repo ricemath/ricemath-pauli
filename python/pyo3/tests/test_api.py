@@ -43,9 +43,10 @@ PENDING_NAMES = {name for names in PENDING.values() for name in names}
 NAMES = sorted(n for n in vars(native) if not n.startswith("_") and inspect.isbuiltin(vars(native)[n]))
 SINGLE = ("h", "s", "s_dag", "x", "y", "z", "sqrt_x", "sqrt_x_dag", "sqrt_y", "sqrt_y_dag")
 
-T2 = pyrmpauli.parse_tableau("+XZ,-ZX,+IZ,+ZI", 16, 1)
-T2B = pyrmpauli.parse_tableau("+ZI,+IX,+XI,-IZ", 16, 1)
-T3 = pyrmpauli.parse_tableau("+XII,+IXI,+IIX,+ZII,+IZI,+IIZ", 16, 1)
+I2 = pyrmpauli.parse_tableau("+XI,+IX,+ZI,+IZ", 16, 1)
+T2 = PUBLIC["apply_cx"](PUBLIC["apply_h"](I2, 0), 0, 1)
+T2B = PUBLIC["apply_x"](PUBLIC["apply_s"](PUBLIC["apply_h"](I2, 1), 0), 1)
+T3 = PUBLIC["apply_s"](pyrmpauli.parse_tableau("+XII,+IXI,+IIX,+ZII,+IZI,+IIZ", 16, 1), 2)
 P2 = pyrmpauli.parse_pauli("-iXY", 1, 1)
 Q2 = pyrmpauli.parse_pauli("+ZY", 1, 1)
 P3 = pyrmpauli.parse_pauli("+XYZ", 1, 1)
@@ -89,7 +90,7 @@ def test_every_public_name_exists() -> None:
     """Each pyo3 function is a public function of the ctypes layer; the rest are pending."""
     assert NAMES, "the pyo3 module has no public function"
     assert set(NAMES) <= set(PUBLIC)
-    assert set(NAMES) <= set(pyrmpauli.__all__)
+    assert set(NAMES) <= set(getattr(pyrmpauli, "__all__", ()))
     assert set(PUBLIC) - set(NAMES) == PENDING_NAMES
 
 
