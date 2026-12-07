@@ -732,6 +732,7 @@ fn recheck_report_and_followups_are_consistent() {
     assert!(report.contains("### F1 (grade C): closed"));
     assert!(report.contains("### F2 (grade B): closed"));
     assert!(report.contains("### F3 (grade C): open"));
+    assert!(report.contains("### F4 (grade B): closed"));
     let fields: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
     assert_eq!(fields.len(), 4);
     assert_eq!(fields[0], "SVERIF:");
@@ -744,7 +745,7 @@ fn recheck_report_and_followups_are_consistent() {
         .collect();
     assert!((1..=6).contains(&blocks.len()));
     for (index, block) in blocks.iter().enumerate() {
-        assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R2-{}-", index + 1)));
+        assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R3-{}-", index + 1)));
         for field in [
             "TITLE:",
             "SIZE: m",
