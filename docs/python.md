@@ -40,9 +40,9 @@ The words of every result are the words of the Rust result.
 
 Call overhead: a ctypes call makes ctypes storage for each argument and result and converts it, so a short
 call (for example `weight` or `commutes` on a few words) spends most of its time in Python. The pyo3 module
-converts the arguments in Rust and calls the Rust crate directly, so the same short call is several times faster.
-For a long input (many qubits or a large tableau) the work in Rust is the larger part and the two layers come
-near each other. The results are the same words for both layers (fixture replay of `python/tests/test_replay.py`).
+converts the arguments in Rust and calls the Rust crate directly, so a short call has less overhead. For a long
+input (many qubits or a large tableau) the work in Rust is the larger part of the time. To measure the two layers
+on a machine, run `python/bench/call_overhead.py` with the Python of an installed wheel. The results are the same words for both layers (fixture replay of `python/tests/test_replay.py`).
 
 ## Setup
 
