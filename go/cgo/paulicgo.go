@@ -332,33 +332,45 @@ func storeGates(p *C.rm_pauli_gate, gates []pauli.Gate) {
 	}
 }
 
-// Synthesize builds t, writes only the used gates, and leaves identity in work. Errors preserve storage.
-func Synthesize[A, S ~[]uint64](t *pauli.Tableau[A], work *pauli.Tableau[S], gates []pauli.Gate) (int, error) {
+// gateCall runs f over gates in C storage and copies the first count gates back on success.
+func gateCall(gates []pauli.Gate, f func(a *arena, cg *C.rm_pauli_gate, count *C.size_t, d *detail) (status, func())) (int, error) {
 	var count C.size_t
 	err := call(func(a *arena, d *detail) (status, func()) {
-		ct, cw, cg := loadTableau(a, t), loadTableau(a, work), loadGates(a, gates)
-		return C.rm_pauli_synthesize(ct, cw, cg, C.size_t(len(gates)), &count, d), func() { storeTableau(cw, work); storeGates(cg, gates[:int(count)]) }
+		cg := loadGates(a, gates)
+		code, extra := f(a, cg, &count, d)
+		return code, func() {
+			storeGates(cg, gates[:int(count)])
+			if extra != nil {
+				extra()
+			}
+		}
 	})
 	return int(count), err
 }
 
+// Synthesize builds t, writes only the used gates, and leaves identity in work. Errors preserve storage.
+func Synthesize[A, S ~[]uint64](t *pauli.Tableau[A], work *pauli.Tableau[S], gates []pauli.Gate) (int, error) {
+	return gateCall(gates, func(a *arena, cg *C.rm_pauli_gate, n *C.size_t, d *detail) (status, func()) {
+		cw := loadTableau(a, work)
+		return C.rm_pauli_synthesize(loadTableau(a, t), cw, cg, C.size_t(len(gates)), n, d), func() { storeTableau(cw, work) }
+	})
+}
+
 // ToZCircuit writes a circuit reducing p to a signed single Z. Errors preserve gates.
 func ToZCircuit[T ~[]uint64](p *pauli.Pauli[T], gates []pauli.Gate) (int, int, error) {
-	var count, target C.size_t
-	err := call(func(a *arena, d *detail) (status, func()) {
-		cp, cg := loadPauli(a, p), loadGates(a, gates)
-		return C.rm_pauli_pauli_to_z_circuit(cp, cg, C.size_t(len(gates)), &count, &target, d), func() { storeGates(cg, gates[:int(count)]) }
+	var target C.size_t
+	n, err := gateCall(gates, func(a *arena, cg *C.rm_pauli_gate, n *C.size_t, d *detail) (status, func()) {
+		return C.rm_pauli_pauli_to_z_circuit(loadPauli(a, p), cg, C.size_t(len(gates)), n, &target, d), nil
 	})
-	return int(count), int(target), err
+	return n, int(target), err
 }
 
 // Support writes ascending supported qubit indices into out. Errors preserve out.
 func Support[T ~[]uint64](p *pauli.Pauli[T], out []int) (int, error) {
 	var count C.size_t
 	err := call(func(a *arena, d *detail) (status, func()) {
-		cp := loadPauli(a, p)
 		co := (*C.size_t)(a.alloc(len(out) * int(unsafe.Sizeof(C.size_t(0)))))
-		return C.rm_pauli_support(cp, co, C.size_t(len(out)), &count, d), func() {
+		return C.rm_pauli_support(loadPauli(a, p), co, C.size_t(len(out)), &count, d), func() {
 			for i, v := range unsafe.Slice(co, int(count)) {
 				out[i] = int(v)
 			}
@@ -391,31 +403,30 @@ func SetLetter[T ~[]uint64](p *pauli.Pauli[T], q int, letter pauli.Letter) error
 // TableauRow copies row r into out, preserving out on error.
 func TableauRow[A, S ~[]uint64](t *pauli.Tableau[A], r int, out *pauli.Pauli[S]) error {
 	return call(func(a *arena, d *detail) (status, func()) {
-		ct, co := loadTableau(a, t), loadPauli(a, out)
-		return C.rm_pauli_tableau_row(ct, C.size_t(r), co, d), func() { storePauli(co, out) }
+		co := loadPauli(a, out)
+		return C.rm_pauli_tableau_row(loadTableau(a, t), C.size_t(r), co, d), func() { storePauli(co, out) }
 	})
 }
 
-func sameWords(x, z []uint64) error {
-	if len(x) != len(z) {
-		return &pauli.SizeMismatchError{Name: "z", Expected: len(x), Found: len(z)}
-	}
-	return nil
+func cText(a *arena, s string) *C.char {
+	text := (*C.char)(a.alloc(len(s) + 1))
+	copy(unsafe.Slice((*byte)(unsafe.Pointer(text)), len(s)), s)
+	return text
 }
 
-func parseString(s string, n int, x, z []uint64, f func(*C.char, C.size_t, *str, C.size_t, *detail) status) (pauli.Pauli[[]uint64], error) {
-	if err := sameWords(x, z); err != nil {
-		return pauli.Pauli[[]uint64]{}, err
-	}
+type parseFn = func(*C.char, C.size_t, *str, C.size_t, *detail) status
+
+func parseString(s string, n int, x, z []uint64, f parseFn) (pauli.Pauli[[]uint64], error) {
 	var out pauli.Pauli[[]uint64]
+	if len(x) != len(z) {
+		return out, &pauli.SizeMismatchError{Name: "z", Expected: len(x), Found: len(z)}
+	}
 	err := call(func(a *arena, d *detail) (status, func()) {
 		cp := &str{n: C.size_t(n), x: a.words(x), z: a.words(z)}
-		text := (*C.char)(a.alloc(len(s) + 1))
-		copy(unsafe.Slice((*byte)(unsafe.Pointer(text)), len(s)), s)
-		return f(text, C.size_t(len(s)), cp, C.size_t(len(x)), d), func() {
-			w := Words(int(cp.n))
+		return f(cText(a, s), C.size_t(len(s)), cp, C.size_t(len(x)), d), func() {
 			goWords(cp.x, x)
 			goWords(cp.z, z)
+			w := Words(int(cp.n))
 			out, _ = pauli.NewPauli(int(cp.n), pauli.PhaseFromExponent(uint32(cp.phase)), x[:w], z[:w])
 		}
 	})
@@ -448,9 +459,7 @@ func ParseTableau(s string, bits, signs []uint64) (pauli.Tableau[[]uint64], erro
 	var out pauli.Tableau[[]uint64]
 	err := call(func(a *arena, d *detail) (status, func()) {
 		ct := &tab{bits: a.words(bits), signs: a.words(signs)}
-		text := (*C.char)(a.alloc(len(s) + 1))
-		copy(unsafe.Slice((*byte)(unsafe.Pointer(text)), len(s)), s)
-		return C.rm_pauli_parse_tableau(text, C.size_t(len(s)), ct, C.size_t(len(bits)), C.size_t(len(signs)), d), func() {
+		return C.rm_pauli_parse_tableau(cText(a, s), C.size_t(len(s)), ct, C.size_t(len(bits)), C.size_t(len(signs)), d), func() {
 			n := int(ct.n)
 			goWords(ct.bits, bits)
 			goWords(ct.signs, signs)
@@ -462,19 +471,19 @@ func ParseTableau(s string, bits, signs []uint64) (pauli.Tableau[[]uint64], erro
 	return out, err
 }
 
-func writeText(w io.Writer, f func(*C.char, C.size_t, *C.size_t, *detail) status) error {
+// writeText calls f with a zero buffer, then a sized one, and writes the bytes to w.
+func writeText(w io.Writer, f func(a *arena, b *C.char, l C.size_t, n *C.size_t, d *detail) status) error {
 	var a arena
 	defer a.free()
 	var d detail
 	var length C.size_t
-	buf := (*C.char)(a.alloc(1))
-	code := f(buf, 0, &length, &d)
+	code := f(&a, (*C.char)(a.alloc(1)), 0, &length, &d)
 	if C.rm_pauli_error_kind(code) != C.RM_PAULI_BUFFER_TOO_SMALL {
 		return convert(code, &d)
 	}
 	capacity := int(d.expected)
-	buf = (*C.char)(a.alloc(capacity))
-	if code = f(buf, C.size_t(capacity), &length, &d); code != 0 {
+	buf := (*C.char)(a.alloc(capacity))
+	if code = f(&a, buf, C.size_t(capacity), &length, &d); code != 0 {
 		return convert(code, &d)
 	}
 	data := C.GoBytes(unsafe.Pointer(buf), C.int(length))
@@ -485,107 +494,89 @@ func writeText(w io.Writer, f func(*C.char, C.size_t, *C.size_t, *detail) status
 	return err
 }
 
+type writeFn = func(*str, *C.char, C.size_t, *C.size_t, *detail) status
+
+func writePauli[T ~[]uint64](p *pauli.Pauli[T], w io.Writer, f writeFn) error {
+	var cp *str
+	return writeText(w, func(a *arena, b *C.char, l C.size_t, n *C.size_t, d *detail) status {
+		if cp == nil {
+			cp = loadPauli(a, p)
+		}
+		return f(cp, b, l, n, d)
+	})
+}
+
 // WritePauli writes C-formatted text to w, propagating writer errors.
 func WritePauli[T ~[]uint64](p *pauli.Pauli[T], w io.Writer) error {
-	var a arena
-	defer a.free()
-	cp := loadPauli(&a, p)
-	return writeText(w, func(b *C.char, l C.size_t, n *C.size_t, d *detail) status {
-		return C.rm_pauli_write_pauli(cp, b, l, n, d)
+	return writePauli(p, w, func(c *str, b *C.char, l C.size_t, n *C.size_t, d *detail) status {
+		return C.rm_pauli_write_pauli(c, b, l, n, d)
 	})
 }
 
-// WritePauliSparse writes C-formatted text to w, propagating writer errors.
+// WritePauliSparse writes C-formatted sparse text to w.
 func WritePauliSparse[T ~[]uint64](p *pauli.Pauli[T], w io.Writer) error {
-	var a arena
-	defer a.free()
-	cp := loadPauli(&a, p)
-	return writeText(w, func(b *C.char, l C.size_t, n *C.size_t, d *detail) status {
-		return C.rm_pauli_write_pauli_sparse(cp, b, l, n, d)
+	return writePauli(p, w, func(c *str, b *C.char, l C.size_t, n *C.size_t, d *detail) status {
+		return C.rm_pauli_write_pauli_sparse(c, b, l, n, d)
 	})
 }
 
-// WritePauliReversed writes C-formatted text to w, propagating writer errors.
+// WritePauliReversed writes C-formatted reversed text to w.
 func WritePauliReversed[T ~[]uint64](p *pauli.Pauli[T], w io.Writer) error {
-	var a arena
-	defer a.free()
-	cp := loadPauli(&a, p)
-	return writeText(w, func(b *C.char, l C.size_t, n *C.size_t, d *detail) status {
-		return C.rm_pauli_write_pauli_reversed(cp, b, l, n, d)
+	return writePauli(p, w, func(c *str, b *C.char, l C.size_t, n *C.size_t, d *detail) status {
+		return C.rm_pauli_write_pauli_reversed(c, b, l, n, d)
 	})
 }
 
-// WriteTableau writes C-formatted text to w, propagating writer errors.
-func WriteTableau[T ~[]uint64](p *pauli.Tableau[T], w io.Writer) error {
-	var a arena
-	defer a.free()
-	cp := loadTableau(&a, p)
-	return writeText(w, func(b *C.char, l C.size_t, n *C.size_t, d *detail) status {
-		return C.rm_pauli_write_tableau(cp, b, l, n, d)
+// WriteTableau writes C-formatted tableau text to w, propagating writer errors.
+func WriteTableau[T ~[]uint64](t *pauli.Tableau[T], w io.Writer) error {
+	var ct *tab
+	return writeText(w, func(a *arena, b *C.char, l C.size_t, n *C.size_t, d *detail) status {
+		if ct == nil {
+			ct = loadTableau(a, t)
+		}
+		return C.rm_pauli_write_tableau(ct, b, l, n, d)
 	})
 }
 
-// ApplySqrtX applies the corresponding Rust gate.
+// The Apply wrappers below call the corresponding Rust gate and preserve t on error.
+
 func ApplySqrtX[T ~[]uint64](t *pauli.Tableau[T], q int) error {
 	return onQubit(t, q, func(c *tab, q C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_x(c, q, d) })
 }
-
-// ApplySqrtXDag applies the corresponding Rust gate.
 func ApplySqrtXDag[T ~[]uint64](t *pauli.Tableau[T], q int) error {
 	return onQubit(t, q, func(c *tab, q C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_x_dag(c, q, d) })
 }
-
-// ApplySqrtY applies the corresponding Rust gate.
 func ApplySqrtY[T ~[]uint64](t *pauli.Tableau[T], q int) error {
 	return onQubit(t, q, func(c *tab, q C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_y(c, q, d) })
 }
-
-// ApplySqrtYDag applies the corresponding Rust gate.
 func ApplySqrtYDag[T ~[]uint64](t *pauli.Tableau[T], q int) error {
 	return onQubit(t, q, func(c *tab, q C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_y_dag(c, q, d) })
 }
 
-// ApplyCy applies the corresponding Rust gate.
 func ApplyCy[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_cy(c, a, b, d) })
 }
-
-// ApplyIswap applies the corresponding Rust gate.
 func ApplyIswap[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_iswap(c, a, b, d) })
 }
-
-// ApplyIswapDag applies the corresponding Rust gate.
 func ApplyIswapDag[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_iswap_dag(c, a, b, d) })
 }
-
-// ApplySqrtXx applies the corresponding Rust gate.
 func ApplySqrtXx[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_xx(c, a, b, d) })
 }
-
-// ApplySqrtXxDag applies the corresponding Rust gate.
 func ApplySqrtXxDag[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_xx_dag(c, a, b, d) })
 }
-
-// ApplySqrtYy applies the corresponding Rust gate.
 func ApplySqrtYy[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_yy(c, a, b, d) })
 }
-
-// ApplySqrtYyDag applies the corresponding Rust gate.
 func ApplySqrtYyDag[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_yy_dag(c, a, b, d) })
 }
-
-// ApplySqrtZz applies the corresponding Rust gate.
 func ApplySqrtZz[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_zz(c, a, b, d) })
 }
-
-// ApplySqrtZzDag applies the corresponding Rust gate.
 func ApplySqrtZzDag[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_zz_dag(c, a, b, d) })
 }
@@ -593,49 +584,53 @@ func ApplySqrtZzDag[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 // ConjugateInverse applies the inverse tableau using caller scratch; errors preserve outputs.
 func ConjugateInverse[A, B, S ~[]uint64](t *pauli.Tableau[A], p *pauli.Pauli[B], out *pauli.Pauli[S], work []uint64) error {
 	return call(func(a *arena, d *detail) (status, func()) {
-		ct, cp, co, cw := loadTableau(a, t), loadPauli(a, p), loadPauli(a, out), a.words(work)
-		return C.rm_pauli_conjugate_inverse(ct, cp, co, cw, C.size_t(len(work)), d), func() { storePauli(co, out); goWords(cw, work) }
+		co, cw := loadPauli(a, out), a.words(work)
+		return C.rm_pauli_conjugate_inverse(loadTableau(a, t), loadPauli(a, p), co, cw, C.size_t(len(work)), d), func() { storePauli(co, out); goWords(cw, work) }
 	})
 }
 
 // InvertCircuit writes the reversed inverse circuit into out; errors preserve out.
 func InvertCircuit(n int, gates, out []pauli.Gate) error {
 	return call(func(a *arena, d *detail) (status, func()) {
-		cg, co := loadGates(a, gates), loadGates(a, out)
-		return C.rm_pauli_invert_circuit(C.size_t(n), cg, C.size_t(len(gates)), co, C.size_t(len(out)), d), func() { storeGates(co, out[:len(gates)]) }
+		co := loadGates(a, out)
+		return C.rm_pauli_invert_circuit(C.size_t(n), loadGates(a, gates), C.size_t(len(gates)), co, C.size_t(len(out)), d), func() { storeGates(co, out[:len(gates)]) }
 	})
 }
 
 // CancelInversePairs reduces gates in place and returns the retained count.
 func CancelInversePairs(n int, gates []pauli.Gate) (int, error) {
-	var count C.size_t
-	err := call(func(a *arena, d *detail) (status, func()) {
-		cg := loadGates(a, gates)
-		return C.rm_pauli_cancel_inverse_pairs(C.size_t(n), cg, C.size_t(len(gates)), &count, d), func() { storeGates(cg, gates[:int(count)]) }
+	return gateCall(gates, func(_ *arena, cg *C.rm_pauli_gate, c *C.size_t, d *detail) (status, func()) {
+		return C.rm_pauli_cancel_inverse_pairs(C.size_t(n), cg, C.size_t(len(gates)), c, d), nil
 	})
-	return int(count), err
+}
+
+func propagate[T ~[]uint64](gates []pauli.Gate, p *pauli.Pauli[T], f func(*C.rm_pauli_gate, C.size_t, *str, *detail) status) error {
+	return call(func(a *arena, d *detail) (status, func()) {
+		cp := loadPauli(a, p)
+		return f(loadGates(a, gates), C.size_t(len(gates)), cp, d), func() { storePauli(cp, p) }
+	})
 }
 
 // PropagatePauli conjugates p by gates in time order; errors preserve p.
 func PropagatePauli[T ~[]uint64](gates []pauli.Gate, p *pauli.Pauli[T]) error {
-	return call(func(a *arena, d *detail) (status, func()) {
-		cp, cg := loadPauli(a, p), loadGates(a, gates)
-		return C.rm_pauli_propagate_pauli(cg, C.size_t(len(gates)), cp, d), func() { storePauli(cp, p) }
+	return propagate(gates, p, func(g *C.rm_pauli_gate, n C.size_t, c *str, d *detail) status {
+		return C.rm_pauli_propagate_pauli(g, n, c, d)
 	})
 }
 
 // PropagatePauliBack conjugates p by the inverse circuit; errors preserve p.
 func PropagatePauliBack[T ~[]uint64](gates []pauli.Gate, p *pauli.Pauli[T]) error {
-	return call(func(a *arena, d *detail) (status, func()) {
-		cp, cg := loadPauli(a, p), loadGates(a, gates)
-		return C.rm_pauli_propagate_pauli_back(cg, C.size_t(len(gates)), cp, d), func() { storePauli(cp, p) }
+	return propagate(gates, p, func(g *C.rm_pauli_gate, n C.size_t, c *str, d *detail) status {
+		return C.rm_pauli_propagate_pauli_back(g, n, c, d)
 	})
 }
+
+var errNilRng = &pauli.InvalidInputError{Name: "rng", Reason: "null pointer"}
 
 // RandomClifford draws using the caller's synchronous word source. Errors preserve out.
 func RandomClifford[T ~[]uint64](out *pauli.Tableau[T], rng func() uint64) error {
 	if rng == nil {
-		return &pauli.InvalidInputError{Name: "rng", Reason: "null pointer"}
+		return errNilRng
 	}
 	h := cgo.NewHandle(rng)
 	defer h.Delete()
@@ -644,7 +639,7 @@ func RandomClifford[T ~[]uint64](out *pauli.Tableau[T], rng func() uint64) error
 
 func randomPauli[T ~[]uint64](out *pauli.Pauli[T], rng func() uint64, nonidentity C.int) error {
 	if rng == nil {
-		return &pauli.InvalidInputError{Name: "rng", Reason: "null pointer"}
+		return errNilRng
 	}
 	h := cgo.NewHandle(rng)
 	defer h.Delete()
@@ -669,13 +664,8 @@ func PauliIdentity[T ~[]uint64](n int, x, z T) (pauli.Pauli[T], error) {
 	if _, err := SynthesisBound(n); err != nil {
 		return pauli.Pauli[T]{}, err
 	}
-	for _, v := range []struct {
-		name  string
-		found int
-	}{{"x", len(x)}, {"z", len(z)}} {
-		if v.found != Words(n) {
-			return pauli.Pauli[T]{}, &pauli.SizeMismatchError{Name: v.name, Expected: Words(n), Found: v.found}
-		}
+	if len(x) != Words(n) || len(z) != Words(n) {
+		return pauli.Pauli[T]{}, &pauli.SizeMismatchError{Name: "x", Expected: Words(n), Found: min(len(x), len(z))}
 	}
 	err := call(func(a *arena, d *detail) (status, func()) {
 		co := &str{n: C.size_t(n), x: a.words(x), z: a.words(z)}
@@ -693,14 +683,8 @@ func TableauIdentity[T ~[]uint64](n int, bits, signs T) (pauli.Tableau[T], error
 	if err != nil {
 		return pauli.Tableau[T]{}, err
 	}
-	sl, _ := TableauSignsLen(n)
-	for _, v := range []struct {
-		name          string
-		needed, found int
-	}{{"bits", bl, len(bits)}, {"signs", sl, len(signs)}} {
-		if v.found != v.needed {
-			return pauli.Tableau[T]{}, &pauli.SizeMismatchError{Name: v.name, Expected: v.needed, Found: v.found}
-		}
+	if sl, _ := TableauSignsLen(n); len(bits) != bl || len(signs) != sl {
+		return pauli.Tableau[T]{}, &pauli.SizeMismatchError{Name: "bits", Expected: bl, Found: len(bits)}
 	}
 	err = call(func(a *arena, d *detail) (status, func()) {
 		co := &tab{n: C.size_t(n), bits: a.words(bits), signs: a.words(signs)}
