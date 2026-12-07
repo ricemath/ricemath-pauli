@@ -434,8 +434,8 @@ func TestAddedTextAndSynthesis(t *testing.T) {
 			}
 		}
 	}
-	for _, r := range fixtureRows(t, "tableaux.tsv", func(r row) bool { return r.get("symplectic") == "1" && must(strconv.Atoi(r.get("n"))) <= 3 }) {
-		v := parseTableau(r.get("text"))
+	for _, r := range fixtureRows(t, "tableaux.tsv", func(r row) bool { return r.get("symplectic") == "true" && must(strconv.Atoi(r.get("n"))) <= 3 }) {
+		v := parseTableau(r.get("tableau"))
 		work := identity(v.N())
 		gates := make([]pauli.Gate, must(SynthesisBound(v.N())))
 		count := must(Synthesize(&v, &work, gates))
@@ -475,5 +475,237 @@ func TestAddedErrorsPreserveStorage(t *testing.T) {
 	_, err = Support(&p, out)
 	if !errors.As(err, &small) || out[0] != 99 {
 		t.Fatal(err, out)
+	}
+}
+
+// Given extension fixtures, when each gate wrapper runs, then exact tableau text and invalid-input errors agree.
+func TestAddedGateFixtures(t *testing.T) {
+	single := map[string]func(*tableau, int) error{"apply_sqrt_x": ApplySqrtX[[]uint64], "apply_sqrt_x_dag": ApplySqrtXDag[[]uint64], "apply_sqrt_y": ApplySqrtY[[]uint64], "apply_sqrt_y_dag": ApplySqrtYDag[[]uint64]}
+	pair := map[string]func(*tableau, int, int) error{"apply_cy": ApplyCy[[]uint64], "apply_iswap": ApplyIswap[[]uint64], "apply_iswap_dag": ApplyIswapDag[[]uint64], "apply_sqrt_xx": ApplySqrtXx[[]uint64], "apply_sqrt_xx_dag": ApplySqrtXxDag[[]uint64], "apply_sqrt_yy": ApplySqrtYy[[]uint64], "apply_sqrt_yy_dag": ApplySqrtYyDag[[]uint64], "apply_sqrt_zz": ApplySqrtZz[[]uint64], "apply_sqrt_zz_dag": ApplySqrtZzDag[[]uint64]}
+	for _, file := range []string{"sqrt_gates", "sqrt_pp", "two_more"} {
+		for _, r := range fixtureRows(t, "../data/"+file+".tsv", func(row) bool { return true }) {
+			v := parseTableau(r.get("tableau"))
+			before := tableauText(v)
+			var err error
+			if f, ok := single[r.get("function")]; ok {
+				err = f(&v, must(strconv.Atoi(r.get("q"))))
+			} else {
+				err = pair[r.get("function")](&v, must(strconv.Atoi(r.get("a"))), must(strconv.Atoi(r.get("b"))))
+			}
+			if r.get("o") == "ERROR" {
+				var bad *pauli.InvalidInputError
+				if !errors.As(err, &bad) || tableauText(v) != before {
+					t.Fatal(file, err)
+				}
+			} else if err != nil || tableauText(v) != r.get("o") {
+				t.Fatal(file, err, r.c)
+			}
+		}
+	}
+}
+
+func circuit(s string) []pauli.Gate {
+	if s == "-" {
+		return nil
+	}
+	out := []pauli.Gate{}
+	for _, g := range strings.Split(s, ";") {
+		out = append(out, parseGate(g))
+	}
+	return out
+}
+
+// Given circuit and conjugation fixtures, when cgo transforms them, then gates, phases and errors match exactly.
+func TestAddedCircuitFixtures(t *testing.T) {
+	for _, file := range []string{"circuit_ops", "propagate", "pauli_to_z", "conjugate_inverse"} {
+		for _, r := range fixtureRows(t, "../data/"+file+".tsv", func(row) bool { return true }) {
+			n := must(strconv.Atoi(r.get("n")))
+			var err error
+			expected := r.get("function")
+			switch file {
+			case "circuit_ops":
+				gates := circuit(r.get("circuit"))
+				out := make([]pauli.Gate, len(gates))
+				if expected == "invert_circuit" {
+					err = InvertCircuit(n, gates, out)
+				} else {
+					out = slices.Clone(gates)
+					var count int
+					count, err = CancelInversePairs(n, out)
+					out = out[:count]
+				}
+				if err == nil && !slices.Equal(out, circuit(r.get("o"))) {
+					t.Fatal(file, r.c, out)
+				}
+			case "propagate":
+				p := parsePauli(r.get("pauli"))
+				before := pauliText(p)
+				f := PropagatePauli[[]uint64]
+				if expected == "propagate_pauli_back" {
+					f = PropagatePauliBack[[]uint64]
+				}
+				err = f(circuit(r.get("circuit")), &p)
+				if err == nil && pauliText(p) != r.get("o") || err != nil && pauliText(p) != before {
+					t.Fatal(file, r.c, err)
+				}
+			case "pauli_to_z":
+				p := parsePauli(r.get("pauli"))
+				gates := make([]pauli.Gate, must(ToZBound(n)))
+				var count, target int
+				count, target, err = ToZCircuit(&p, gates)
+				if err == nil {
+					want := strings.Split(r.get("o"), "|")
+					if target != must(strconv.Atoi(want[1])) || !slices.Equal(gates[:count], circuit(want[0])) {
+						t.Fatal(r.c)
+					}
+				}
+			case "conjugate_inverse":
+				tab := parseTableau(r.get("tableau"))
+				p := parsePauli(r.get("pauli"))
+				out := emptyPauli(n)
+				err = ConjugateInverse(&tab, &p, &out, make([]uint64, must(TableauBitsLen(n))+must(TableauSignsLen(n))))
+				if err == nil && pauliText(out) != r.get("out") {
+					t.Fatal(r.c, pauliText(out))
+				}
+			}
+			col := "o"
+			if file == "conjugate_inverse" {
+				col = "out"
+			}
+			if r.get(col) == "ERROR" {
+				var bad *pauli.InvalidInputError
+				if !errors.As(err, &bad) {
+					t.Fatal(file, err)
+				}
+			} else if err != nil {
+				t.Fatal(file, err)
+			}
+		}
+	}
+}
+
+// Given sparse/reversed fixtures, when both parser and writer wrappers run, then their canonical text is exact.
+func TestAddedTextVariants(t *testing.T) {
+	for _, file := range []string{"sparse_text", "reversed_text"} {
+		for _, r := range fixtureRows(t, "../data/"+file+".tsv", func(row) bool { return true }) {
+			x, z := make([]uint64, 257), make([]uint64, 257)
+			n := must(strconv.Atoi(r.get("n")))
+			var p pstring
+			var err error
+			var b strings.Builder
+			switch r.get("function") {
+			case "parse_pauli_sparse":
+				p, err = ParsePauliSparse(r.get("input"), n, x, z)
+				if err == nil {
+					err = WritePauli(&p, &b)
+				}
+			case "parse_pauli_reversed":
+				p, err = ParsePauliReversed(r.get("input"), x, z)
+				if err == nil {
+					err = WritePauli(&p, &b)
+				}
+			case "write_pauli_sparse":
+				p = parsePauli(r.get("input"))
+				err = WritePauliSparse(&p, &b)
+			case "write_pauli_reversed":
+				p = parsePauli(r.get("input"))
+				err = WritePauliReversed(&p, &b)
+			default:
+				t.Fatal(r.c)
+			}
+			if r.get("o") == "ERROR" {
+				var bad *pauli.ParseError
+				var invalid *pauli.InvalidInputError
+				if !errors.As(err, &bad) && !errors.As(err, &invalid) {
+					t.Fatal(r.c, err)
+				}
+			} else if err != nil || b.String() != r.get("o") {
+				t.Fatal(r.c, err, b.String())
+			}
+		}
+	}
+}
+
+// Given recorded random words, when C requests them through cgo, then draw order and exact output agree.
+func TestAddedRandom(t *testing.T) {
+	for _, r := range fixtureRows(t, "../data/random_pauli.tsv", func(row) bool { return true }) {
+		p := emptyPauli(must(strconv.Atoi(r.get("n"))))
+		before := pauliText(p)
+		fields := strings.Split(r.get("words_hex"), ",")
+		at := 0
+		rng := func() uint64 { v := must(strconv.ParseUint(fields[at], 16, 64)); at++; return v }
+		f := RandomPauli[[]uint64]
+		if r.get("function") == "random_pauli_nonidentity" {
+			f = RandomPauliNonidentity[[]uint64]
+		}
+		err := f(&p, rng)
+		if at != len(fields) {
+			t.Fatal("draw order", at, len(fields))
+		}
+		if strings.HasPrefix(r.get("text"), "ERR|") {
+			var bad *pauli.InvalidInputError
+			if !errors.As(err, &bad) || pauliText(p) != before {
+				t.Fatal(err, p)
+			}
+		} else if err != nil || pauliText(p) != r.get("text") {
+			t.Fatal(r.c, err, p)
+		}
+	}
+	for _, n := range []int{1, 3, 65} {
+		v, w := identity(n), identity(n)
+		stream := func() func() uint64 {
+			var s uint64 = 12
+			return func() uint64 { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return s }
+		}
+		if err := RandomClifford(&v, stream()); err != nil {
+			t.Fatal(err)
+		}
+		if err := pauli.RandomClifford(&w, stream()); err != nil || tableauText(v) != tableauText(w) {
+			t.Fatal(err)
+		}
+		before := tableauText(v)
+		var bad *pauli.InvalidInputError
+		if err := RandomClifford(&v, func() uint64 { return 0 }); !errors.As(err, &bad) || tableauText(v) != before {
+			t.Fatal(err)
+		}
+	}
+}
+
+// Given caller buffers, when constructors, support and row operations run, then storage stays shared and failures are typed.
+func TestAddedStorageOperations(t *testing.T) {
+	x, z := []uint64{9}, []uint64{9}
+	p := must(PauliIdentity(3, x, z))
+	if x[0] != 0 || z[0] != 0 || &p.X()[0] != &x[0] {
+		t.Fatal(p)
+	}
+	if err := SetLetter(&p, 1, pauli.LetterY); err != nil || must(Letter(&p, 1)) != pauli.LetterY {
+		t.Fatal(err)
+	}
+	support := []int{99, 98}
+	if count, err := Support(&p, support); err != nil || count != 1 || support[0] != 1 || support[1] != 98 {
+		t.Fatal(err, support)
+	}
+	var bad *pauli.InvalidInputError
+	if err := SetLetter(&p, 3, pauli.LetterX); !errors.As(err, &bad) || must(Letter(&p, 1)) != pauli.LetterY {
+		t.Fatal(err)
+	}
+	bits, signs := make([]uint64, 12), []uint64{99}
+	v := must(TableauIdentity(3, bits, signs))
+	if &v.Bits()[0] != &bits[0] || tableauText(v) != tableauText(identity(3)) {
+		t.Fatal(v)
+	}
+	if err := TableauRow(&v, 0, &p); err != nil || pauliText(p) != pauliText(must(v.Row(0))) {
+		t.Fatal(err)
+	}
+	before := pauliText(p)
+	if err := TableauRow(&v, 6, &p); !errors.As(err, &bad) || pauliText(p) != before {
+		t.Fatal(err)
+	}
+	var size *pauli.SizeMismatchError
+	if _, err := PauliIdentity(65, x, z); !errors.As(err, &size) || pauliText(p) != before {
+		t.Fatal(err)
+	}
+	if _, err := TableauIdentity(2, bits, signs); !errors.As(err, &size) {
+		t.Fatal(err)
 	}
 }
