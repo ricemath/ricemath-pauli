@@ -1,10 +1,7 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The compiled module `pyrmpauli._native_pyo3`: part (a), the exception classes.
-//!
-//! The classes have the names, bases, class fields and instance fields of
-//! `python/pyrmpauli/_errors.py`. A core [`Error`] maps to the status code that the C library
-//! gives for it (kind plus 256 times the one-based position of the named input) and to the
-//! class that the ctypes layer raises for that status.
+//! The compiled module `pyrmpauli._native_pyo3`, part (a): the exception classes of
+//! `python/pyrmpauli/_errors.py`. A core [`Error`] maps to the C status (kind plus 256 times
+//! the one-based position of the named input) and to the class the ctypes layer raises.
 
 #![forbid(unsafe_code)]
 
@@ -32,20 +29,22 @@ const CLASSES: [(&str, i32, char, &str); 8] = [
 /// The input names of the crate that the test hook `_raise_core` accepts.
 const NAMES: [&str; 8] = ["n", "q", "x", "z", "bits", "signs", "gate", "rng"];
 
+/// The kind names of the C library (`rm_pauli_error_kind_name`), by kind.
+const KIND_NAMES: [&str; 9] = [
+    "ok",
+    "invalid_input",
+    "size_mismatch",
+    "not_symplectic",
+    "parse",
+    "buffer_too_small",
+    "null_pointer",
+    "panic",
+    "unknown_error",
+];
+
 /// The kind name of a status, as `rm_pauli_error_kind_name` of the C library.
 fn kind_name(status: i32) -> &'static str {
-    match status & 255 {
-        0 => "ok",
-        1 => "invalid_input",
-        2 => "size_mismatch",
-        3 => "not_symplectic",
-        4 => "parse",
-        5 => "buffer_too_small",
-        6 => "null_pointer",
-        7 => "panic",
-        8 => "unknown_error",
-        _ => "unknown",
-    }
+    usize::try_from(status & 255).ok().and_then(|k| KIND_NAMES.get(k)).map_or("unknown", |s| s)
 }
 
 /// The class name for the kind of `status`; `PauliError` for a kind without a subclass.
@@ -56,15 +55,10 @@ fn class_name(status: i32) -> &'static str {
 /// The detail of one error: the C detail fields without the reserved float fields.
 #[derive(Debug, Default)]
 struct Detail<'a> {
-    /// Name of the input at fault.
     field: &'a str,
-    /// Reason text.
     reason: &'a str,
-    /// The size or value that the function needs.
     expected: Option<u64>,
-    /// The size or value that the caller gave.
     found: Option<u64>,
-    /// A position, such as the byte position of a parse error.
     index: Option<u64>,
 }
 
@@ -75,20 +69,15 @@ fn make_error(py: Python<'_>, status: i32, detail: &Detail<'_>) -> PyResult<PyEr
     let message = format!("{kind_name}: {}: {}", detail.field, detail.reason);
     let err = cls.call1((message,))?;
     let position = (status >= MIN_POSITIONED).then_some((status >> 8) - 1);
-    let ints = [("status", Some(status)), ("kind", Some(status & 255)), ("position", position)];
-    for (key, value) in ints {
-        err.setattr(key, value)?;
-    }
-    for (key, value) in
-        [("kind_name", kind_name), ("name", detail.field), ("reason", detail.reason)]
-    {
-        err.setattr(key, value)?;
-    }
-    for (key, value) in
-        [("expected", detail.expected), ("found", detail.found), ("index", detail.index)]
-    {
-        err.setattr(key, value)?;
-    }
+    err.setattr("status", status)?;
+    err.setattr("kind", status & 255)?;
+    err.setattr("kind_name", kind_name)?;
+    err.setattr("name", detail.field)?;
+    err.setattr("reason", detail.reason)?;
+    err.setattr("position", position)?;
+    err.setattr("expected", detail.expected)?;
+    err.setattr("found", detail.found)?;
+    err.setattr("index", detail.index)?;
     err.setattr("expected_value", None::<f64>)?;
     err.setattr("found_value", None::<f64>)?;
     Ok(PyErr::from_value(err))
@@ -110,9 +99,6 @@ fn num(v: usize) -> Option<u64> {
 }
 
 /// The exception for a core error of a call whose named inputs are `inputs`, in order.
-///
-/// The status, the class and the fields are those that the C library and the ctypes layer
-/// give for the same error.
 fn core_error(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
     let mut d = Detail::default();
     let status = match e {
