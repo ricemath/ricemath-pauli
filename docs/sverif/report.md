@@ -124,7 +124,7 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D6.8 | no | F3 open: docs/wasm.md delegates core error mapping to c-api.md instead of listing all five variants itself. Go cgo API omissions are closed. |
 | D6.9 | no | PLAN.md Later paragraph still defers Python while the Rows table and docs/python.md describe a completed ctypes package. Scope documents need a separate documentation change. |
 | D6.10 | yes | tests/doc_examples.rs guide_rust_blocks_match_runnable_examples and executable guide tests validate guide names; readme_and_guide_links_resolve checks local links. |
-| D6.11 | no | Literal absolute-path search matches the search-pattern example in docs/sverif/dod.md D6.11 itself. No machine-specific path was found in source or user guides; the stated zero-match check is self-matching. |
+| D6.11 | no | The D6.11 statement now uses the bracketed pattern `/hom[e]/\|/User[s]/`, which does not match itself; tests/sverif.rs machine_paths_search_excludes_itself_and_finds_injected checks this. No machine-specific path was found. |
 | D6.12 | yes | LICENSE-MIT names Kevin J. Rice; LICENSE-APACHE and Cargo.toml supply MIT OR Apache-2.0. No new external source was consulted. |
 | D7.1 | yes | tools/check_fixtures.py recomputes MANIFEST hashes for every fixture and generator source; gate runs it before builds. |
 | D7.2 | no | text.tsv and sizes.tsv have no route column (their headers name generator provenance). fixture_coverage_matches_report checks the missing-column verdict. Other fixture tables name O/S/M routes; tools/oracle/gen_fixtures.py check stops on route disagreement before writing values. |
