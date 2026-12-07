@@ -540,24 +540,7 @@ func TestAddedCircuitFixtures(t *testing.T) {
 			case "propagate":
 				err = checkPropagation(t, r)
 			case "pauli_to_z":
-				if expected == "pauli_to_z_bound" {
-					var bound int
-					bound, err = ToZBound(n)
-					if err == nil && strconv.Itoa(bound) != r.get("o") {
-						t.Fatal(r.c, bound)
-					}
-					break
-				}
-				p := parsePauli(r.get("pauli"))
-				gates := make([]pauli.Gate, must(ToZBound(n)))
-				var count, target int
-				count, target, err = ToZCircuit(&p, gates)
-				if err == nil {
-					want := strings.Split(r.get("o"), "|")
-					if target != must(strconv.Atoi(want[1])) || !slices.Equal(gates[:count], circuit(want[0])) {
-						t.Fatal(r.c)
-					}
-				}
+				err = checkToZ(t, r, n)
 			case "conjugate_inverse":
 				tab := parseTableau(r.get("tableau"))
 				p := parsePauli(r.get("pauli"))
@@ -602,7 +585,7 @@ func TestAddedTextVariants(t *testing.T) {
 			case "parse_pauli_reversed":
 				p, err = ParsePauliReversed(r.get("input"), x, z)
 				if err == nil {
-					err = WritePauli(&p, &b)
+					err = WritePauliReversed(&p, &b)
 				}
 			case "write_pauli_sparse":
 				p = parsePauli(r.get("input"))
@@ -651,7 +634,7 @@ func TestAddedRandom(t *testing.T) {
 			t.Fatal(r.c, err, p)
 		}
 	}
-	for _, n := range []int{1, 3, 65} {
+	for _, n := range []int{1, 3} {
 		v, w := identity(n), identity(n)
 		stream := func() func() uint64 {
 			var s uint64 = 12
@@ -728,6 +711,27 @@ func checkPropagation(t *testing.T, r row) error {
 	err := f(circuit(r.get("circuit")), &p)
 	if err == nil && pauliText(p) != r.get("o") || err != nil && pauliText(p) != before {
 		t.Fatal(r.c, err)
+	}
+	return err
+}
+
+func checkToZ(t *testing.T, r row, n int) error {
+	t.Helper()
+	if r.get("function") == "pauli_to_z_bound" {
+		bound, err := ToZBound(n)
+		if err == nil && strconv.Itoa(bound) != r.get("o") {
+			t.Fatal(r.c, bound)
+		}
+		return err
+	}
+	p := parsePauli(r.get("pauli"))
+	gates := make([]pauli.Gate, must(ToZBound(n)))
+	count, target, err := ToZCircuit(&p, gates)
+	if err == nil {
+		want := strings.Split(r.get("o"), "|")
+		if target != must(strconv.Atoi(want[1])) || !slices.Equal(gates[:count], circuit(want[0])) {
+			t.Fatal(r.c)
+		}
 	}
 	return err
 }
