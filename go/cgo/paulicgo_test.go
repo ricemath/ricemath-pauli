@@ -639,7 +639,7 @@ func TestAddedStorageOperations(t *testing.T) {
 	count, err := Support(&p, support)
 	checkAdded(t, !(err != nil || count != 1 || support[0] != 1 || support[1] != 98), err, support)
 	var bad *pauli.InvalidInputError
-	err := SetLetter(&p, 3, pauli.LetterX)
+	err = SetLetter(&p, 3, pauli.LetterX)
 	checkAdded(t, !(!errors.As(err, &bad) || must(Letter(&p, 1)) != pauli.LetterY), err)
 }
 
@@ -654,12 +654,12 @@ func TestAddedTableauStorage(t *testing.T) {
 	err := TableauRow(&v, 0, &p)
 	checkAdded(t, !(err != nil || pauliText(p) != pauliText(must(v.Row(0)))), err)
 	before := pauliText(p)
-	err := TableauRow(&v, 6, &p)
+	err = TableauRow(&v, 6, &p)
 	checkAdded(t, !(!errors.As(err, &bad) || pauliText(p) != before), err)
 	var size *pauli.SizeMismatchError
-	_, err := PauliIdentity(65, p.X(), p.Z())
+	_, err = PauliIdentity(65, p.X(), p.Z())
 	checkAdded(t, !(!errors.As(err, &size) || pauliText(p) != before), err)
-	_, err := TableauIdentity(2, bits, signs)
+	_, err = TableauIdentity(2, bits, signs)
 	checkAdded(t, !(!errors.As(err, &size)), err)
 }
 
@@ -713,7 +713,7 @@ func TestAddedTextFailureEdges(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	err := RandomPauli(&p, nil)
+	err = RandomPauli(&p, nil)
 	checkAdded(t, !(!errors.As(err, &invalid) || pauliText(p) != before), err)
 }
 
