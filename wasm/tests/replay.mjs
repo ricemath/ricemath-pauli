@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { load, PauliError } from '../js/pauli.js';
+import { load, PauliError, errorKind, errorKindName } from '../js/pauli.js';
 const module = await WebAssembly.compile(readFileSync(process.argv[2] ?? 'target/wasm/pauli.wasm'));
 assert.deepEqual(WebAssembly.Module.imports(module), [
   { module: 'env', name: 'rm_pauli_host_call', kind: 'function' },
@@ -78,3 +78,21 @@ assert.deepEqual([p.n, p.phase, ...p.x, ...p.z], (() => {
 if (originalCrypto) Object.defineProperty(globalThis, 'crypto', originalCrypto);
 else delete globalThis.crypto;
 console.log(`wasm replay: ${fixtures - native} fixture rows with equal bits (${native} native-only random rows; ${oversized} BadCall index rows; ${rows - fixtures} probes)`);
+
+// Given positioned C errors, when helpers decode them, then only the low byte selects the kind.
+const kindNames = ['ok', 'invalid_input', 'size_mismatch', 'not_symplectic', 'parse',
+  'buffer_too_small', 'null_pointer', 'panic', 'unknown_error'];
+for (const upper of [0, 256, 65536, 0x7fffff00, -256]) {
+  for (let kind = 0; kind < kindNames.length; kind++) {
+    assert.equal(errorKind(upper + kind), kind);
+    assert.equal(errorKindName(upper + kind), kindNames[kind]);
+    const bytes = new Uint8Array(m.exports.memory.buffer);
+    const ptr = m.exports.rm_pauli_wasm_status_name(upper + kind);
+    const end = bytes.indexOf(0, ptr);
+    assert.equal(errorKindName(upper + kind), new TextDecoder().decode(bytes.subarray(ptr, end)));
+  }
+  assert.equal(errorKindName(upper + 99), 'unknown');
+}
+assert.equal(errorKind(-1), 255);
+assert.equal(errorKindName(-1), 'unknown');
+assert.equal(errorKindName(100), 'unknown');
