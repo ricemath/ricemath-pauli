@@ -14,7 +14,7 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D1.6 | yes | src/single.rs and src/two.rs signatures match implemented specs; tools/check_specs.py validates every public function in the gate. |
 | D1.7 | yes | src/circuit.rs, inverse.rs, random.rs, synthesis.rs and text.rs define the functions; tools/check_specs.py validates their specs. |
 | D1.8 | yes | PLAN.md scope and later lists omit these additions; implemented spec rows exist for all of them (tools/check_specs.py). Scope bookkeeping note. |
-| D1.9 | no | No upstream source was read, so an exhaustive Stim public-function classification cannot be substantiated. PLAN.md only names Stim as a reference; no upstream API completeness claim is made here. |
+| D1.9 | yes | Recheck 2: the statement now claims only a by-name list from PLAN.md. PLAN.md "Later, not in 0.1" names each excluded item (qudits, canonical form and shorter synthesis, Bravyi-Maslov, stabilizer states and measurement, dense matrix, other packages' text forms). upstream_classification_requires_read_evidence passes. No upstream source was read. |
 | D1.10 | yes | PLAN.md adjustment 3 and Later explicitly defer qudits; src/pauli.rs Letter and Phase implement qubits only. Scope note, not a defect. |
 | D1.11 | yes | grep -rnE 'todo!|unimplemented!|panic!' src/ found no stub |
 | D1.12 | yes | All 22 specs are implemented; tools/check_specs.py validates status and public function coverage in the gate. |
@@ -48,7 +48,7 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D2.25 | yes | tests/tableau_text.rs write_display_and_round_trip and optional_signs_and_storage_prefixes; parse_tableau_replays checks generated canonical tableaux including H. |
 | D2.26 | yes | tests/sparse_text.rs round_trip_every_fixture_pauli and tests/reversed_text.rs fixture_rows_and_round_trips check round trips, order and phases against generated data. |
 | D2.27 | yes | tests/sqrt_gates.rs sqrt_gate_identities, tests/sqrt_pp.rs reference_rows_and_group_laws, tests/two_more.rs data_rows_match and identities compare generated matrices and group identities. |
-| D2.28 | no | Rust core result checks are exact, but tests/random.rs chi_squared uses f64 statistical thresholds. Also spec files do not each declare a literal tolerance field. Statistical acceptance is separate from exact text equality. |
+| D2.28 | yes | Recheck 2: the statement now separates statistical acceptance. `grep -rn 'tol\|epsilon\|abs_diff' tests/ src/` (Rust files, without tests/sverif.rs) prints nothing; the only f64 use is chi_squared with stated limits in tests/random.rs and tests/random_pauli.rs. |
 | D2.29 | yes | src/ contains integer-only core APIs; Cargo.toml has no dependencies. Floating point in statistical tests and wasm transport is outside the core API. |
 | D3.1 | yes | qubit_range_ends: n 0 and 16385 give InvalidInput, 16384 works |
 | D3.2 | yes | tests/pauli.rs product_replays, commutes_replays, weight_and_support_replay and tests/text.rs replay generated boundary strings; letters_support_boundaries_and_y_phase adds fresh support and bit checks. |
@@ -59,16 +59,16 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D3.7 | yes | bad_gate_changes_nothing: q>=n and 1<<40 give InvalidInput, table unchanged |
 | D3.8 | yes | bad_gate_changes_nothing for CX, CZ, SWAP with equal or bad indices (the 9 gates only; other two-qubit gates not checked) |
 | D3.9 | yes | bad_gate_changes_nothing: bad gate in the middle changes nothing |
-| D3.10 | no | The universal no-write claim has RNG exceptions: src/random.rs resets failed random_clifford and random_pauli_nonidentity outputs to identity. Existing error-preservation tests cover other paths (tests/compose.rs size_errors_preserve_output, tests/synthesis.rs short_gate_list_is_buffer_too_small). |
-| D3.11 | no | constant_rng_limits_and_phase_convention observes 2000 word calls for zero RNG at n=2 (1000 candidate rows, two words each), not at most 1000 calls. random_pauli_nonidentity also resets on failure, so Clifford is not the only exception. |
+| D3.10 | yes | Recheck 2: the statement now names both RNG exceptions. Evidence: the no-write claim holds outside them: src/random.rs resets failed random_clifford and random_pauli_nonidentity outputs to identity. Existing error-preservation tests cover other paths (tests/compose.rs size_errors_preserve_output, tests/synthesis.rs short_gate_list_is_buffer_too_small). |
+| D3.11 | yes | Recheck 2: the statement now says 1000 candidates (2000 word calls at n=2) and names both functions. constant_rng_limits_and_phase_convention passes: zero RNG gives InvalidInput after 2000 word calls and the identity. |
 | D3.12 | yes | src/random.rs random_pauli_nonidentity limits candidate draws to 1000; tests/random_pauli.rs reference_rows_and_failure_reset and constant_rng_limits_and_phase_convention verify error and identity reset (2000 words at n=1). |
 | D3.13 | yes | constant_rng_limits_and_phase_convention exercises all-one and alternating constant words; each returns InvalidInput and a valid identity without panic. |
 | D3.14 | yes | bad_gate_changes_nothing, qubit_range_ends |
 | D3.15 | yes | tests/compose.rs size_errors_preserve_output requires SizeMismatch for mismatched tableaux and unchanged output. |
 | D3.16 | yes | parse_error_positions_and_bad_texts, tableau_new_rejects_non_symplectic |
 | D3.17 | yes | parse_error_positions_and_bad_texts: positions 1, 2, 3 |
-| D3.18 | no | tests/synthesis.rs short_gate_list_is_buffer_too_small and error_buffers_and_parse_precedence check BufferTooSmall fields. Core write_pauli/write_tableau take fmt::Write and return fmt::Error on short sinks, not Error::BufferTooSmall (src/text.rs writer signature; tests/tableau_text.rs writer_propagates_sink_errors). |
-| D3.19 | no | src/text.rs reversed parser validates grammar before checking derived n; error_buffers_and_parse_precedence proves oversized malformed reversed input returns Parse. Sparse parser checks n first; both preserve words. |
+| D3.18 | yes | Recheck 2: the statement now says a short fmt::Write sink returns fmt::Error. tests/synthesis.rs short_gate_list_is_buffer_too_small and error_buffers_and_parse_precedence check BufferTooSmall fields. Core write_pauli/write_tableau take fmt::Write and return fmt::Error on short sinks, not Error::BufferTooSmall (src/text.rs writer signature; tests/tableau_text.rs writer_propagates_sink_errors). |
+| D3.19 | yes | Recheck 2: the statement now gives the order of each parser, and error_buffers_and_parse_precedence passes. src/text.rs reversed parser validates grammar before checking derived n; error_buffers_and_parse_precedence proves oversized malformed reversed input returns Parse. Sparse parser checks n first; both preserve words. |
 | D3.20 | yes | parse_error_positions_and_bad_texts and tests/text.rs parse_pauli_errors replay malformed text; tests/tableau_text.rs errors_and_check_order covers missing rows. |
 | D3.21 | yes | tests/tableau_text.rs errors_and_check_order checks unequal row lengths return Parse before storage writes. |
 | D3.22 | yes | tests/synthesis.rs work_of_another_n_is_size_mismatch, identity_overwrites_used_scratch_without_writing_gates and short_gate_list_is_buffer_too_small check scratch and gate output preservation. |
@@ -77,7 +77,7 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D3.25 | yes | bad_gate_changes_nothing: apply_circuit with an empty list |
 | D3.26 | yes | Core signatures in src/ accept no floating point inputs; float special values are inapplicable. |
 | D4.1 | yes | tests/pauli.rs group_laws checks all phases; seeded_pauli_group_and_symplectic_laws adds 1000 triples and Hermitian squares. Inverse of i^k P is i^-k P. |
-| D4.2 | no | The parenthetical Hermiticity condition is wrong for this representation: Hermitian means k even, independent of Y count (PLAN.md D2). constant_rng_limits_and_phase_convention checks +Y (odd Y count) squares to +I; seeded_pauli_group_and_symplectic_laws checks commuting Hermitian products. |
+| D4.2 | yes | Recheck 2: the statement now says Hermitian means k even, independent of the Y count (PLAN.md D2). constant_rng_limits_and_phase_convention checks +Y (odd Y count) squares to +I; seeded_pauli_group_and_symplectic_laws checks commuting Hermitian products. |
 | D4.3 | yes | seeded_pauli_group_and_symplectic_laws checks symmetry, bilinearity and self-pairing zero for 1000 seeded triples. |
 | D4.4 | yes | seeded_pauli_group_and_symplectic_laws checks identical product bits with phase difference 2 for anticommuting inputs; tests/pauli.rs group_laws includes all phases. |
 | D4.5 | yes | Tableau::new validates symplectic rows; tests/tableau.rs new_agrees_and_rows_are_kept and is_symplectic_replays; clifford_group_synthesis_and_locality reconstructs validated views after gate, compose and inverse operations; tests/random.rs larger_n_are_symplectic. |
@@ -124,7 +124,7 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D6.8 | yes | binding_guides_declare_error_mappings_and_gaps passes: all four guides name all five core variants; C/wasm/Python have explicit mapping tables, Go lists its error types. Guides document actual Python/cgo/wasm omissions; documenting a gap does not establish binding parity (D5.10/D5.16 remain no). |
 | D6.9 | yes | PLAN.md Later paragraph now says only publication of the Python package is deferred and names python/ricemath_pauli/; python_scope_descriptions_agree passes. |
 | D6.10 | yes | tests/doc_examples.rs guide_rust_blocks_match_runnable_examples and executable guide tests validate guide names; readme_and_guide_links_resolve checks local links. |
-| D6.11 | no | The D6.11 statement now uses the bracketed pattern `/hom[e]/\|/User[s]/`, which does not match itself; tests/sverif.rs machine_paths_search_excludes_itself_and_finds_injected checks this. No machine-specific path was found. |
+| D6.11 | yes | Recheck 2: `grep -rn '/hom[e]/\|/User[s]/' src/ docs/ README.md` prints nothing (exit 1). The D6.11 statement now uses the bracketed pattern `/hom[e]/\|/User[s]/`, which does not match itself; tests/sverif.rs machine_paths_search_excludes_itself_and_finds_injected checks this. No machine-specific path was found. |
 | D6.12 | yes | LICENSE-MIT names Kevin J. Rice; LICENSE-APACHE and Cargo.toml supply MIT OR Apache-2.0. No new external source was consulted. |
 | D7.1 | yes | tools/check_fixtures.py recomputes MANIFEST hashes for every fixture and generator source; gate runs it before builds. |
 | D7.2 | yes | All six fixture tables have a route column (text.tsv and sizes.tsv now name route M). every_fixture_table_has_a_route_column runs without ignore and fixture_coverage_matches_report checks the verdict. tools/oracle/gen_fixtures.py check stops on route disagreement before writing values; tools/check_fixtures.py verifies every hash. |
@@ -132,10 +132,10 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D7.4 | yes | gates.tsv now has 21476 rows and all 11520 distinct two-qubit input tableaux: the 300 sampled tableaux keep every gate, and each other tableau has one gate, rotating through all gates, checked by route O before writing. fixture_coverage_matches_report compares the two sets; gate replay checks every supplied row. |
 | D7.5 | yes | text.tsv counts 51 Pauli rows/18 errors and 58 tableau rows/13 errors; tableaux.tsv has 144 changed rows (132 false/12 true). tests/text.rs, tableau_text.rs and tableau.rs replay and assert these counts. |
 | D7.6 | yes | No ignored probe remains in tests/sverif.rs. The fixture route-column probe (every_fixture_table_has_a_route_column) is enabled and passes. The cgo surface probe (cgo_surface_has_synthesis_and_text) is enabled and passes after the binding-surface fix. The public-function example probe (every_public_function_has_a_runnable_example) is enabled and passes; failures are not suppressed. Statistical f64 thresholds are separate from exact text comparisons (D2.28). |
-| D7.7 | no | Literal rule is not universal: python/tests/test_part1.py and test_part2.py contain CASES strings described as expected words from direct Rust runs. They are not generated oracle fixtures. This row adds only property-computed inputs and reuses generated values. |
+| D7.7 | no | F3 open (recheck 2): python/tests/test_part1.py still holds a RUST string of expected hex words from one Rust core run, now labelled smoke cases; the fixture-based tests are added beside it. Literal rule is not universal: python/tests/test_part1.py and test_part2.py contain CASES strings described as expected words from direct Rust runs. They are not generated oracle fixtures. This row adds only property-computed inputs and reuses generated values. |
 | D7.8 | yes | All 22 specs declare routes O/S/P and generated fixture/data paths; tools/check_specs.py validates implemented status and public function coverage in the gate. |
 | D7.9 | yes | Every tests/data TSV has a corresponding tools/oracle/gen_*.py, including random_pauli, sparse_text, reversed_text and sqrt_pp; generator names are present in their headers. |
-| D7.10 | no | docs/mutants/capi-1-mix-export.md records 20 supplied C API survivors killed, equivalent 0; no complete core mutation-score report or global bar evidence is present. Its limited survivor scope is explicit. |
+| D7.10 | yes | Recheck 2: docs/mutants/core-phase.md reports src/phase.rs at 100% (20 of 20 viable caught, 0 missed) against a bar of 80%; core_mutation_report_has_required_fields passes. The scope is one module; no whole-core score is claimed. docs/mutants/capi-1-mix-export.md records 20 supplied C API survivors killed, equivalent 0; no complete core mutation-score report or global bar evidence is present. Its limited survivor scope is explicit. |
 | D7.11 | yes | Seeded property tests use integer streams (tests/random.rs splitmix, tests/sverif.rs seeded); no wall-clock seed in tests. Properties are executable tests, not just report prose. |
 | D7.12 | no | F3 open: the required local TMPDIR/cache gate run exits 1 in MATLAB test_pkg.m (1/2 tests pass): out_dir must be outside the repository. All other Octave files pass, with 12587 fixture rows replayed and zero differences. Excel/XLL are not reached; GATE GREEN is not observed. |
 | D7.13 | yes | Gate regenerates target/validation-report.json with examples/validation_report.rs and cmp compares docs/validation-report.json byte-for-byte; committed report contains route counts. |
@@ -152,7 +152,13 @@ The merged statement audit gives every definition one evidenced yes/no verdict, 
 
 ### F3 (grade C): open
 
-All previously negative statements were rechecked after the fix rows. These gaps remain:
+Recheck 2 (after the R2 fix rows): `cargo test --offline --test sverif` gives 32 passed, 0 failed,
+0 ignored. The statement-precision row reworded D1.9, D2.28, D3.10, D3.11, D3.18, D3.19 and D4.2 to
+match the code; each is now yes with the evidence in its table row. D6.11 and D7.10 are now yes.
+D6.3, D7.2 and D7.4 were closed before. Still open: D5.21 (only the Rust core runs the 500-row
+generated matrix tools/sverif/generated/surface_matrix.tsv; C, Python, Go cgo and MATLAB/Octave stay
+PREREQUISITE) and D7.7 (Python smoke cases typed from one Rust run). D7.12 depends on the gate run
+in Verification. The list below is the history of the first recheck.
 
 - D1.9: no source text or independent stabilizer package is available to substantiate exhaustive upstream API classification. PLAN.md and PROVENANCE.md still record sources as unread.
 - D2.28: `tests/random.rs` still defines `chi_squared` with f64 thresholds; specs do not each declare a literal tolerance field. Exact output equality does not establish the broader no-tolerance statement.
@@ -172,7 +178,12 @@ All previously negative statements were rechecked after the fix rows. These gaps
 
 One probe remains ignored with an F3 reason (fixture route columns). The binding-surface fix enables the cgo probe and checks all C numerical operations; the example probe is enabled. D7.12 remains open: the mandated local temporary directory conflicts with the MATLAB package-install test, as detailed below. This replaces the historical Wine failure evidence; Wine was not reached in this run.
 
-### F4 (grade B): open — fresh-point input stream is not reproducible
+### F4 (grade B): closed — fresh-point input stream is reproducible
+
+Recheck 2: `python3 -I tools/sverif/fresh_points.py --check` prints `240 committed rows verified by
+M; products checked by O (n<=3), S (n<=2)`, `new circuits checked by O: 24; S: 16`, `numpy 2.3.5
+sympy 1.14.0` and `240 rows unchanged`. The regeneration now matches the committed table. The text
+below is the history of the first recheck.
 
 `python3 -I tools/sverif/fresh_points.py --check` checks the committed 240 rows against route M and matrix products against O (n<=3) and S (n<=2), without writing generated data. New random circuits also agree with O (24 tableaux) and S (16 tableaux). The final regeneration comparison fails: both tables contain 240 rows, but the first committed product input is `+Y`, `-Y` whereas the generator now draws different inputs. An in-memory run of the generator read from the base commit also prints 240 rows and fails the same input comparison, confirming that this predates the checking-mode changes. The expected values are not shown wrong; the stored generator/input provenance is not reproducible. Generated data remains untouched; a follow-up must reconcile it through the generator.
 
