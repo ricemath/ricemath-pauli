@@ -14,7 +14,7 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D1.6 | yes | src/single.rs and src/two.rs signatures match implemented specs; tools/check_specs.py validates every public function in the gate. |
 | D1.7 | yes | src/circuit.rs, inverse.rs, random.rs, synthesis.rs and text.rs define the functions; tools/check_specs.py validates their specs. |
 | D1.8 | yes | PLAN.md scope and later lists omit these additions; implemented spec rows exist for all of them (tools/check_specs.py). Scope bookkeeping note. |
-| D1.9 | yes | Recheck 2: the statement now claims only a by-name list from PLAN.md. PLAN.md "Later, not in 0.1" names each excluded item (qudits, canonical form and shorter synthesis, Bravyi-Maslov, stabilizer states and measurement, dense matrix, other packages' text forms). upstream_classification_requires_read_evidence passes. No upstream source was read. |
+| D1.9 | no | No upstream source was read, so the classification of Stim's public functions is by name from PLAN.md only. Recheck 2: PLAN.md "Later, not in 0.1" names each excluded item, but no upstream list is checked against it; upstream_classification_requires_read_evidence keeps this no. |
 | D1.10 | yes | PLAN.md adjustment 3 and Later explicitly defer qudits; src/pauli.rs Letter and Phase implement qubits only. Scope note, not a defect. |
 | D1.11 | yes | grep -rnE 'todo!|unimplemented!|panic!' src/ found no stub |
 | D1.12 | yes | All 22 specs are implemented; tools/check_specs.py validates status and public function coverage in the gate. |
@@ -153,9 +153,10 @@ The merged statement audit gives every definition one evidenced yes/no verdict, 
 ### F3 (grade C): open
 
 Recheck 2 (after the R2 fix rows): `cargo test --offline --test sverif` gives 32 passed, 0 failed,
-0 ignored. The statement-precision row reworded D1.9, D2.28, D3.10, D3.11, D3.18, D3.19 and D4.2 to
+0 ignored. The statement-precision row reworded D2.28, D3.10, D3.11, D3.18, D3.19 and D4.2 to
 match the code; each is now yes with the evidence in its table row. D6.11 and D7.10 are now yes.
-D6.3, D7.2 and D7.4 were closed before. Still open: D5.21 (only the Rust core runs the 500-row
+D6.3, D7.2 and D7.4 were closed before. Still open: D1.9 (no upstream source was read; a check
+needs an upstream function list that the source rules of AGENTS.md allow), D5.21 (only the Rust core runs the 500-row
 generated matrix tools/sverif/generated/surface_matrix.tsv; C, Python, Go cgo and MATLAB/Octave stay
 PREREQUISITE) and D7.7 (Python smoke cases typed from one Rust run). D7.12 depends on the gate run
 in Verification. The list below is the history of the first recheck.
@@ -208,7 +209,9 @@ spec checks, formatting, clippy and lint steps before cargo test passed.
 
 ## Grade
 
-Lowest open grade: C (F3). F1 and F2 are closed; F4 is B. The grade is not raised while the reported gaps remain.
+Recheck 2: lowest open grade C (F3: D1.9, D5.21 and D7.7). F1, F2 and F4 are closed. D3.24 and D4.15
+stay SKIPPED (missing tool: no i686 Rust target or runtime). Follow-up rows SVERIF-FIX-R3-1 and
+SVERIF-FIX-R3-2 are in docs/sverif/followups.md.
 
 
 ## Cross-surface matrix (D5.21)
@@ -219,4 +222,4 @@ Lowest open grade: C (F3). F1 and F2 are closed; F4 is B. The grade is not raise
 - surface matrix: Go cgo PREREQUISITE (no generated-input harness for this surface in this row)
 - surface matrix: MATLAB/Octave PREREQUISITE (no generated-input harness for this surface in this row)
 
-SVERIF: C 2026-12-06 b43d6034d7e03266ba9da29c222916f6bb97b706
+SVERIF: C 2026-12-07 8d095ed3b76785782fcf6a5d269179e675a80556
