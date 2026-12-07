@@ -4,3 +4,4 @@ Plan: check what merge c69eb96a (part b) changed, wire newly ported pyo3 functio
 Why: owner wants the merged head green and measured overhead numbers in the commit message.
 - gate started in background; prior run left bench numbers unmeasured, will run python/bench/call_overhead.py in the wheel venv after gate
 - 2026-12-07T23:51:15Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-0ef440a9efc0465fbd89008b4b1b4b0b.md.
+- 2026-12-07T23:52:15Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-0ef440a9efc0465fbd89008b4b1b4b0b.md.
