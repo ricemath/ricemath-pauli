@@ -256,3 +256,373 @@ fn python_surface_has_every_root_function() {
         .collect();
     assert!(missing.is_empty(), "missing in python: {missing:?}");
 }
+
+/// Given the report, when its statement table is read, then every row has a verdict and evidence.
+#[test]
+fn report_has_evidence_for_every_statement() {
+    let report = include_str!("../docs/sverif/report.md");
+    let dod = include_str!("../docs/sverif/dod.md");
+    for line in dod.lines().filter(|line| line.starts_with("| D")) {
+        let id = line.split('|').nth(1).unwrap().trim();
+        let prefix = format!("| {id} |");
+        let rows: Vec<_> = report
+            .lines()
+            .filter(|row| row.starts_with(&prefix))
+            .collect();
+        assert_eq!(rows.len(), 1, "{id}: exactly one report row required");
+        let fields: Vec<_> = rows[0].split('|').map(str::trim).collect();
+        assert!(!fields[3].is_empty(), "{id}: evidence required");
+        assert!(
+            matches!(fields[2], "yes" | "no")
+                || (fields[2] == "SKIPPED" && fields[3].contains("missing tool:")),
+            "{id}: unchecked statement: {}",
+            rows[0]
+        );
+    }
+}
+
+fn seeded(mut state: u64) -> impl FnMut() -> u64 {
+    move || {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        state
+    }
+}
+
+fn drawn_pauli(n: usize, rng: &mut impl FnMut() -> u64) -> OwnedPauli {
+    let letters: String = (0..n)
+        .map(|_| char::from(b"IXYZ"[usize::try_from(rng() % 4).unwrap()]))
+        .collect();
+    OwnedPauli::parse(&format!("+{letters}"))
+}
+
+fn multiplied(a: &OwnedPauli, b: &OwnedPauli) -> OwnedPauli {
+    let mut out = OwnedPauli::identity(a.n);
+    let mut view = out.view_mut();
+    product(&a.view(), &b.view(), &mut view).unwrap();
+    OwnedPauli::parse(&pauli_text(&view))
+}
+
+/// Given seeded strings, when multiplied, then group and GF(2) laws hold (D2.3, D4.1-4).
+#[test]
+fn seeded_pauli_group_and_symplectic_laws() {
+    let mut rng = seeded(0x1729);
+    for trial in 0..1000 {
+        let n = 1 + trial % 130;
+        let (a, b, c) = (
+            drawn_pauli(n, &mut rng),
+            drawn_pauli(n, &mut rng),
+            drawn_pauli(n, &mut rng),
+        );
+        let (ab, bc) = (multiplied(&a, &b), multiplied(&b, &c));
+        assert_eq!(
+            pauli_text(&multiplied(&ab, &c).view()),
+            pauli_text(&multiplied(&a, &bc).view())
+        );
+        let inner = |p: &OwnedPauli, q: &OwnedPauli| {
+            symplectic_inner_product(&p.view(), &q.view()).unwrap()
+        };
+        assert_eq!(inner(&a, &b), inner(&b, &a));
+        assert_eq!(inner(&a, &a), 0);
+        assert_eq!(inner(&a, &bc), inner(&a, &b) ^ inner(&a, &c));
+        let ba = multiplied(&b, &a);
+        assert_eq!((&ab.x, &ab.z), (&ba.x, &ba.z));
+        assert_eq!(
+            ab.phase,
+            ba.phase
+                * if inner(&a, &b) == 0 {
+                    Phase::ONE
+                } else {
+                    Phase::MINUS_ONE
+                }
+        );
+        let aa = multiplied(&a, &a);
+        assert_eq!(aa.phase, Phase::ONE);
+        assert_eq!(weight(&aa.view()), 0);
+        if commutes(&a.view(), &b.view()).unwrap() {
+            assert!(matches!(ab.phase, Phase::ONE | Phase::MINUS_ONE));
+        }
+    }
+}
+
+/// Given all-Y strings and word boundaries, when squared and inspected, then bits and phases agree.
+#[test]
+fn letters_support_boundaries_and_y_phase() {
+    use ricemath_pauli::{Letter, support};
+    for n in [1, 63, 64, 65, 127, 128, 129, 1000] {
+        let y = OwnedPauli::parse(&format!("+{}", "Y".repeat(n)));
+        let yy = multiplied(&y, &y);
+        assert_eq!(yy.phase, Phase::ONE);
+        assert_eq!(weight(&yy.view()), 0);
+        assert_eq!(
+            support(&y.view()).collect::<Vec<_>>(),
+            (0..n).collect::<Vec<_>>()
+        );
+        for q in 0..n {
+            assert_eq!(y.view().letter(q).unwrap(), Letter::Y);
+            assert_eq!((y.x[q / 64] >> (q % 64)) & 1, 1);
+            assert_eq!((y.z[q / 64] >> (q % 64)) & 1, 1);
+        }
+    }
+}
+
+fn tab_text(t: &OwnedTableau) -> String {
+    tableau_text(&t.view().unwrap())
+}
+
+fn composed(a: &OwnedTableau, b: &OwnedTableau) -> OwnedTableau {
+    let mut out = OwnedTableau::identity(a.n);
+    compose(
+        &a.view().unwrap(),
+        &b.view().unwrap(),
+        &mut out.view_mut().unwrap(),
+    )
+    .unwrap();
+    out
+}
+
+fn inverted(a: &OwnedTableau) -> OwnedTableau {
+    let mut out = OwnedTableau::identity(a.n);
+    inverse(&a.view().unwrap(), &mut out.view_mut().unwrap()).unwrap();
+    out
+}
+
+/// Given seeded gate tableaux, when composed and synthesized, then group laws and rebuilds hold.
+#[test]
+fn clifford_group_synthesis_and_locality() {
+    use ricemath_pauli::circuit::{invert_circuit, propagate_pauli};
+    let mut rng = seeded(0x6251);
+    for n in [1, 2, 3, 7, 40, 64, 65, 129] {
+        let mut tables = Vec::new();
+        for _ in 0..3 {
+            let mut t = OwnedTableau::identity(n);
+            for _ in 0..20 {
+                let q = usize::try_from(rng() % u64::try_from(n).unwrap()).unwrap();
+                let g = match rng() % 4 {
+                    0 => Gate::H(q),
+                    1 => Gate::S(q),
+                    2 if n > 1 => Gate::Cx(q, (q + 1) % n),
+                    _ => Gate::X(q),
+                };
+                apply_gate(&mut t.view_mut().unwrap(), g).unwrap();
+            }
+            tables.push(t);
+        }
+        let (a, b, c) = (&tables[0], &tables[1], &tables[2]);
+        assert_eq!(
+            tab_text(&composed(&composed(a, b), c)),
+            tab_text(&composed(a, &composed(b, c)))
+        );
+        assert_eq!(tab_text(&inverted(&inverted(a))), tab_text(a));
+        assert_eq!(
+            tab_text(&inverted(&composed(a, b))),
+            tab_text(&composed(&inverted(b), &inverted(a)))
+        );
+        let mut work = OwnedTableau::identity(n);
+        let mut gates = vec![Gate::H(0); synthesis_bound(n).unwrap()];
+        let count = ricemath_pauli::synthesize(
+            &a.view().unwrap(),
+            &mut work.view_mut().unwrap(),
+            &mut gates,
+        )
+        .unwrap();
+        let mut back = vec![Gate::H(0); count];
+        invert_circuit(n, &gates[..count], &mut back).unwrap();
+        let mut reversed = OwnedTableau::identity(n);
+        apply_circuit(&mut reversed.view_mut().unwrap(), &back).unwrap();
+        assert_eq!(tab_text(&reversed), tab_text(&inverted(a)));
+        let mut local = drawn_pauli(n, &mut rng);
+        let before = local.clone();
+        propagate_pauli(&[Gate::H(n - 1)], &mut local.view_mut()).unwrap();
+        for q in 0..n - 1 {
+            assert_eq!(
+                local.view().letter(q).unwrap(),
+                before.view().letter(q).unwrap()
+            );
+        }
+    }
+}
+
+/// Given every supported n, when bounds are computed, then they increase and fit 32 bits.
+#[test]
+fn synthesis_bounds_for_entire_range() {
+    let mut previous = 0;
+    for n in 1..=MAX_QUBITS {
+        let twice = 5 * n * n + 7 * n;
+        assert_eq!(twice % 2, 0);
+        let bound = synthesis_bound(n).unwrap();
+        assert_eq!(2 * bound, twice);
+        assert!(bound > previous);
+        assert!(u32::try_from(bound).is_ok());
+        assert!(u32::try_from(tableau_bits_len(n).unwrap()).is_ok());
+        previous = bound;
+    }
+}
+
+/// Given a constant RNG, when rejection is exhausted, then the output resets and word calls are counted.
+#[test]
+fn constant_rng_limits_and_phase_convention() {
+    for value in [0, u64::MAX, 0xaaaa_aaaa_aaaa_aaaa] {
+        let mut t = OwnedTableau::identity(2);
+        apply_gate(&mut t.view_mut().unwrap(), Gate::H(0)).unwrap();
+        let mut calls = 0;
+        let result = ricemath_pauli::random_clifford(&mut t.view_mut().unwrap(), &mut || {
+            calls += 1;
+            value
+        });
+        if result.is_err() {
+            assert!(matches!(
+                result,
+                Err(Error::InvalidInput { name: "rng", .. })
+            ));
+            assert_eq!(
+                tableau_text(&t.view().unwrap()),
+                tableau_text(&OwnedTableau::identity(2).view().unwrap())
+            );
+        }
+        if value == 0 {
+            assert_eq!(calls, 2000);
+        }
+    }
+    let y = drawn_pauli(1, &mut || 2);
+    assert_eq!(y.phase, Phase::ONE);
+    assert_eq!(multiplied(&y, &y).phase, Phase::ONE);
+    let mut p = OwnedPauli::parse("-X");
+    let mut calls = 0;
+    let mut view = p.view_mut();
+    assert!(
+        ricemath_pauli::random::random_pauli_nonidentity(&mut view, &mut || {
+            calls += 1;
+            0
+        })
+        .is_err()
+    );
+    assert_eq!(calls, 2000);
+    assert_eq!(weight(&view), 0);
+    assert_eq!(view.phase(), Phase::ONE);
+}
+
+/// Given short or malformed input, when checked, then errors preserve caller storage.
+#[test]
+fn error_buffers_and_parse_precedence() {
+    use ricemath_pauli::text::{parse_pauli_reversed, parse_pauli_sparse};
+    let mut x = [u64::MAX];
+    let mut z = [u64::MAX];
+    assert!(matches!(
+        parse_pauli_sparse("Q", 0, &mut x, &mut z),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        parse_pauli_sparse("Q", 65, &mut x, &mut z),
+        Err(Error::Parse { position: 0, .. })
+    ));
+    assert!(matches!(
+        parse_pauli_sparse("X64", 65, &mut x, &mut z),
+        Err(Error::BufferTooSmall {
+            needed: 2,
+            found: 1
+        })
+    ));
+    assert!(matches!(
+        parse_pauli_reversed("Q", &mut [], &mut []),
+        Err(Error::Parse { position: 0, .. })
+    ));
+    // Reversed labels check grammar before deriving/checking n, unlike sparse labels (D3.19).
+    let oversized_bad = format!("{}Q", "I".repeat(MAX_QUBITS));
+    assert!(matches!(
+        parse_pauli_reversed(&oversized_bad, &mut [], &mut []),
+        Err(Error::Parse {
+            position: MAX_QUBITS,
+            ..
+        })
+    ));
+    assert_eq!((x, z), ([u64::MAX], [u64::MAX]));
+}
+
+/// Given documented functions, when examples are audited, then D6.3 reflects executable fences.
+#[test]
+fn runnable_example_coverage_matches_report() {
+    let mut missing = Vec::new();
+    for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
+        let source = std::fs::read_to_string(&path).unwrap();
+        let mut docs = String::new();
+        for line in source.lines().map(str::trim) {
+            if let Some(doc) = line.strip_prefix("///") {
+                docs.push_str(doc);
+                docs.push('\n');
+            } else if !line.starts_with("#[") {
+                if let Some(function) = line
+                    .strip_prefix("pub fn ")
+                    .or_else(|| line.strip_prefix("pub const fn "))
+                {
+                    if !docs.contains("```") {
+                        missing.push(format!(
+                            "{}: {function}",
+                            path.file_name().unwrap().to_string_lossy()
+                        ));
+                    }
+                }
+                docs.clear();
+            }
+        }
+    }
+    let row = include_str!("../docs/sverif/report.md")
+        .lines()
+        .find(|l| l.starts_with("| D6.3 |"))
+        .unwrap();
+    assert_eq!(
+        row.contains("| yes |"),
+        missing.is_empty(),
+        "functions without runnable examples: {missing:?}"
+    );
+}
+
+/// Given generated fixture headers and gate inputs, when counted, then D7.2 and D7.4 stay accurate.
+#[test]
+fn fixture_coverage_matches_report() {
+    let report = include_str!("../docs/sverif/report.md");
+    let all_have_routes = [
+        "paulis.tsv",
+        "tableaux.tsv",
+        "gates.tsv",
+        "ops.tsv",
+        "text.tsv",
+        "sizes.tsv",
+    ]
+    .iter()
+    .all(|name| {
+        common::Table::read(name)
+            .columns
+            .iter()
+            .any(|col| col == "route")
+    });
+    let routes = report.lines().find(|l| l.starts_with("| D7.2 |")).unwrap();
+    assert_eq!(routes.contains("| yes |"), all_have_routes);
+    let gates = common::Table::read("gates.tsv");
+    let inputs: std::collections::BTreeSet<_> = gates
+        .each()
+        .filter(|r| {
+            r.get("tableau")
+                .split(',')
+                .next()
+                .unwrap()
+                .trim_start_matches(['+', '-'])
+                .len()
+                == 2
+        })
+        .map(|r| r.get("tableau"))
+        .collect();
+    let tableaux = common::Table::read("tableaux.tsv");
+    let all: std::collections::BTreeSet<_> = tableaux
+        .each()
+        .filter(|r| r.get("id").starts_with("c2-"))
+        .map(|r| r.get("tableau"))
+        .collect();
+    let coverage = report.lines().find(|l| l.starts_with("| D7.4 |")).unwrap();
+    assert_eq!(coverage.contains("| yes |"), all.is_subset(&inputs));
+}
