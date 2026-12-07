@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Kevin J. Rice
 //! The compiled module `pyrmpauli._native_pyo3`: part (a), the exception classes.
+#![forbid(unsafe_code)]
 //!
 //! The classes have the names, bases, class fields and instance fields of
 //! `python/pyrmpauli/_errors.py`. A core [`Error`] maps to the status code that the C library
