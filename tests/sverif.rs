@@ -747,3 +747,90 @@ fn spec_and_binding_inventory() {
     assert!(wasm.contains("['applySqrtXx', 'apply_sqrt_xx'"));
     assert!(wasm.contains("'apply_sqrt_xx_dag'"));
 }
+
+/// Given documented functions, when examples are audited, then D6.3 reflects executable fences.
+#[test]
+fn runnable_example_coverage_matches_report() {
+    let mut missing = Vec::new();
+    for entry in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
+        let source = std::fs::read_to_string(&path).unwrap();
+        let mut docs = String::new();
+        for line in source.lines().map(str::trim) {
+            if let Some(doc) = line.strip_prefix("///") {
+                docs.push_str(doc);
+                docs.push('\n');
+            } else if !line.starts_with("#[") {
+                if let Some(function) = line
+                    .strip_prefix("pub fn ")
+                    .or_else(|| line.strip_prefix("pub const fn "))
+                {
+                    if !docs.contains("```") {
+                        missing.push(format!(
+                            "{}: {function}",
+                            path.file_name().unwrap().to_string_lossy()
+                        ));
+                    }
+                }
+                docs.clear();
+            }
+        }
+    }
+    let row = include_str!("../docs/sverif/report.md")
+        .lines()
+        .find(|l| l.starts_with("| D6.3 |"))
+        .unwrap();
+    assert_eq!(
+        row.contains("| yes |"),
+        missing.is_empty(),
+        "functions without runnable examples: {missing:?}"
+    );
+}
+
+/// Given generated fixture headers and gate inputs, when counted, then D7.2 and D7.4 stay accurate.
+#[test]
+fn fixture_coverage_matches_report() {
+    let report = include_str!("../docs/sverif/report.md");
+    let all_have_routes = [
+        "paulis.tsv",
+        "tableaux.tsv",
+        "gates.tsv",
+        "ops.tsv",
+        "text.tsv",
+        "sizes.tsv",
+    ]
+    .iter()
+    .all(|name| {
+        common::Table::read(name)
+            .columns
+            .iter()
+            .any(|col| col == "route")
+    });
+    let routes = report.lines().find(|l| l.starts_with("| D7.2 |")).unwrap();
+    assert_eq!(routes.contains("| yes |"), all_have_routes);
+    let gates = common::Table::read("gates.tsv");
+    let inputs: std::collections::BTreeSet<_> = gates
+        .each()
+        .filter(|r| {
+            r.get("tableau")
+                .split(',')
+                .next()
+                .unwrap()
+                .trim_start_matches(['+', '-'])
+                .len()
+                == 2
+        })
+        .map(|r| r.get("tableau"))
+        .collect();
+    let tableaux = common::Table::read("tableaux.tsv");
+    let all: std::collections::BTreeSet<_> = tableaux
+        .each()
+        .filter(|r| r.get("id").starts_with("c2-"))
+        .map(|r| r.get("tableau"))
+        .collect();
+    let coverage = report.lines().find(|l| l.starts_with("| D7.4 |")).unwrap();
+    assert_eq!(coverage.contains("| yes |"), all.is_subset(&inputs));
+}
