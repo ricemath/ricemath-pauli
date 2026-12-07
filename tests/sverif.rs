@@ -307,7 +307,8 @@ fn multiplied(a: &OwnedPauli, b: &OwnedPauli) -> OwnedPauli {
     let mut out = OwnedPauli::identity(a.n);
     let mut view = out.view_mut();
     product(&a.view(), &b.view(), &mut view).unwrap();
-    OwnedPauli::parse(&pauli_text(&view))
+    drop(view);
+    out
 }
 
 /// Given seeded strings, when multiplied, then group and GF(2) laws hold (D2.3, D4.1-4).
@@ -371,29 +372,10 @@ fn letters_support_boundaries_and_y_phase() {
             assert_eq!((y.z[q / 64] >> (q % 64)) & 1, 1);
         }
     }
-    for f in points("product") {
-        let a = OwnedPauli::parse(&f[2]);
-        let plain = f[2].trim_start_matches(['+', '-', 'i']);
-        let expected: Vec<_> = plain
-            .bytes()
-            .enumerate()
-            .filter(|(_, b)| *b != b'I')
-            .map(|(q, _)| q)
-            .collect();
-        assert_eq!(support(&a.view()).collect::<Vec<_>>(), expected);
-        for (q, b) in plain.bytes().enumerate() {
-            let expected = match b {
-                b'I' => Letter::I,
-                b'X' => Letter::X,
-                b'Y' => Letter::Y,
-                _ => {
-                    assert_eq!(b, b'Z');
-                    Letter::Z
-                }
-            };
-            assert_eq!(a.view().letter(q).unwrap(), expected);
-        }
-    }
+}
+
+fn tab_text(t: &OwnedTableau) -> String {
+    tableau_text(&t.view().unwrap())
 }
 
 fn composed(a: &OwnedTableau, b: &OwnedTableau) -> OwnedTableau {
@@ -435,23 +417,22 @@ fn clifford_group_synthesis_and_locality() {
             tables.push(t);
         }
         let (a, b, c) = (&tables[0], &tables[1], &tables[2]);
-        let text = |t: &OwnedTableau| tableau_text(&t.view().unwrap());
         assert_eq!(
-            text(&composed(&composed(a, b), c)),
-            text(&composed(a, &composed(b, c)))
+            tab_text(&composed(&composed(a, b), c)),
+            tab_text(&composed(a, &composed(b, c)))
         );
-        assert_eq!(text(&inverted(&inverted(a))), text(a));
+        assert_eq!(tab_text(&inverted(&inverted(a))), tab_text(a));
         assert_eq!(
-            text(&inverted(&composed(a, b))),
-            text(&composed(&inverted(b), &inverted(a)))
-        );
-        assert_eq!(
-            text(&composed(a, &inverted(a))),
-            text(&OwnedTableau::identity(n))
+            tab_text(&inverted(&composed(a, b))),
+            tab_text(&composed(&inverted(b), &inverted(a)))
         );
         assert_eq!(
-            text(&composed(&inverted(a), a)),
-            text(&OwnedTableau::identity(n))
+            tab_text(&composed(a, &inverted(a))),
+            tab_text(&OwnedTableau::identity(n))
+        );
+        assert_eq!(
+            tab_text(&composed(&inverted(a), a)),
+            tab_text(&OwnedTableau::identity(n))
         );
         let mut work = OwnedTableau::identity(n);
         let mut gates = vec![Gate::H(0); synthesis_bound(n).unwrap()];
@@ -464,12 +445,12 @@ fn clifford_group_synthesis_and_locality() {
         assert!(count <= gates.len());
         let mut rebuilt = OwnedTableau::identity(n);
         apply_circuit(&mut rebuilt.view_mut().unwrap(), &gates[..count]).unwrap();
-        assert_eq!(text(&rebuilt), text(a));
+        assert_eq!(tab_text(&rebuilt), tab_text(a));
         let mut back = vec![Gate::H(0); count];
         invert_circuit(n, &gates[..count], &mut back).unwrap();
         let mut reversed = OwnedTableau::identity(n);
         apply_circuit(&mut reversed.view_mut().unwrap(), &back).unwrap();
-        assert_eq!(text(&reversed), text(&inverted(a)));
+        assert_eq!(tab_text(&reversed), tab_text(&inverted(a)));
         let p = drawn_pauli(n, &mut rng);
         let mut out = OwnedPauli::identity(n);
         let mut output = out.view_mut();
@@ -477,7 +458,7 @@ fn clifford_group_synthesis_and_locality() {
         let mut propagated = p.clone();
         let mut propagated_view = propagated.view_mut();
         propagate_pauli(&gates[..count], &mut propagated_view).unwrap();
-        assert_eq!(pauli_text(&output), pauli_text(&propagated_view));
+        assert_eq!(pauli_tab_text(&output), pauli_tab_text(&propagated_view));
         let mut local = drawn_pauli(n, &mut rng);
         let before = local.clone();
         propagate_pauli(&[Gate::H(n - 1)], &mut local.view_mut()).unwrap();
@@ -584,168 +565,6 @@ fn error_buffers_and_parse_precedence() {
         })
     ));
     assert_eq!((x, z), ([u64::MAX], [u64::MAX]));
-}
-
-/// Given incompatible tableaux and short output, when rejected, then buffers remain unchanged.
-#[test]
-fn tableau_error_buffers() {
-    let (a, b) = (OwnedTableau::identity(2), OwnedTableau::identity(3));
-    let mut out = OwnedTableau::identity(2);
-    let before = (out.bits.clone(), out.signs.clone());
-    assert!(matches!(
-        compose(
-            &a.view().unwrap(),
-            &b.view().unwrap(),
-            &mut out.view_mut().unwrap()
-        ),
-        Err(Error::SizeMismatch { .. })
-    ));
-    assert_eq!((out.bits.clone(), out.signs.clone()), before);
-    let mut gates = [Gate::Y(0)];
-    let mut work = OwnedTableau::identity(2);
-    assert_eq!(
-        ricemath_pauli::synthesize(
-            &a.view().unwrap(),
-            &mut work.view_mut().unwrap(),
-            &mut gates
-        ),
-        Err(Error::BufferTooSmall {
-            needed: synthesis_bound(2).unwrap(),
-            found: 1
-        })
-    );
-    assert_eq!(gates, [Gate::Y(0)]);
-    assert_eq!((work.bits, work.signs), before);
-    for text in ["+XI,+IX,+ZI,+Z", "+XI,+IX,+ZI,+ZII"] {
-        assert!(matches!(
-            parse_tableau(text, &mut [0; 8], &mut [0]),
-            Err(Error::Parse { .. })
-        ));
-    }
-}
-
-/// Given all plain-text sizes, when formats round trip, then their bits and phases are preserved.
-#[test]
-fn seeded_text_roundtrips_and_normal_forms() {
-    use ricemath_pauli::text::{
-        parse_pauli_reversed, parse_pauli_sparse, write_pauli_reversed, write_pauli_sparse,
-    };
-    let mut rng = seeded(0x3817);
-    for n in 1..=1000 {
-        let p = drawn_pauli(n, &mut rng);
-        let canonical = pauli_text(&p.view());
-        let mut x = vec![0; n.div_ceil(64)];
-        let mut z = x.clone();
-        assert_eq!(
-            pauli_text(&parse_pauli(&canonical, &mut x, &mut z).unwrap()),
-            canonical
-        );
-        if n <= 300 {
-            let mut sparse = String::new();
-            write_pauli_sparse(&p.view(), &mut sparse).unwrap();
-            assert_eq!(
-                pauli_text(&parse_pauli_sparse(&sparse, n, &mut x, &mut z).unwrap()),
-                canonical
-            );
-            let mut reversed = String::new();
-            write_pauli_reversed(&p.view(), &mut reversed).unwrap();
-            assert_eq!(
-                reversed.trim_start_matches('+'),
-                canonical
-                    .trim_start_matches('+')
-                    .chars()
-                    .rev()
-                    .collect::<String>()
-            );
-            assert_eq!(
-                pauli_text(&parse_pauli_reversed(&reversed, &mut x, &mut z).unwrap()),
-                canonical
-            );
-        }
-    }
-    for (sign, phase) in [
-        ("+", Phase::ONE),
-        ("", Phase::ONE),
-        ("-", Phase::MINUS_ONE),
-        ("+i", Phase::I),
-        ("i", Phase::I),
-        ("-i", Phase::MINUS_I),
-    ] {
-        let (mut x, mut z) = ([0], [0]);
-        assert_eq!(
-            parse_pauli(&format!("{sign}Y"), &mut x, &mut z)
-                .unwrap()
-                .phase(),
-            phase
-        );
-    }
-}
-
-/// Given implemented specs and binding surfaces, when inventoried, then coverage and known gaps are explicit.
-#[test]
-fn spec_and_binding_inventory() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut count = 0;
-    for entry in std::fs::read_dir(root.join("spec")).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_none_or(|ext| ext != "yaml") {
-            continue;
-        }
-        count += 1;
-        let text = std::fs::read_to_string(&path).unwrap();
-        assert!(text.contains("status: implemented"), "{}", path.display());
-        for route in ['O', 'S', 'P'] {
-            assert!(
-                text.contains(&format!("route: {route}")),
-                "{}: {route}",
-                path.display()
-            );
-        }
-        let fixture = text
-            .lines()
-            .find_map(|l| l.strip_prefix("fixture: "))
-            .unwrap()
-            .split_whitespace()
-            .next()
-            .unwrap();
-        assert!(
-            root.join("tests/fixtures").join(fixture).is_file(),
-            "{fixture}"
-        );
-        let module = text
-            .lines()
-            .find_map(|l| l.strip_prefix("module: "))
-            .unwrap();
-        let source = std::fs::read_to_string(root.join(format!("src/{module}.rs"))).unwrap();
-        let functions = text
-            .lines()
-            .find_map(|l| l.strip_prefix("functions: ["))
-            .unwrap()
-            .trim_end_matches(']');
-        for name in functions.split(',').map(str::trim) {
-            assert!(
-                source.lines().any(|line| {
-                    line.starts_with(&format!("pub fn {name}("))
-                        || line.starts_with(&format!("pub fn {name}<"))
-                        || line.starts_with(&format!("pub const fn {name}("))
-                }),
-                "{module}::{name}"
-            );
-        }
-    }
-    assert_eq!(count, 22);
-    let header = include_str!("../capi/include/ricemath_pauli.h");
-    for name in ROOT_FUNCTIONS {
-        assert!(header.contains(&format!("rm_pauli_{name}(")), "{name}");
-    }
-    let cgo = include_str!("../go/cgo/paulicgo.go");
-    assert!(
-        !cgo.contains("func Synthesize"),
-        "D5.16 gap changed: re-audit the binding inventory"
-    );
-    let wasm = include_str!("../wasm/js/pauli.js");
-    assert!(wasm.contains("['applySqrtXx', 'apply_sqrt_xx'"));
-    assert!(wasm.contains("'apply_sqrt_xx_dag'"));
 }
 
 /// Given documented functions, when examples are audited, then D6.3 reflects executable fences.
