@@ -90,8 +90,15 @@ Fields of `PauliError`: `status` (the C code), `kind`, `kind_name`, `name` (the 
 `expected_value`, `found_value` (each `None` unless the C detail sets it). An exception in a random callback is
 raised again unchanged.
 
-The package has no function for the C functions that are not in the table: for example `parse_pauli`,
-`write_pauli`, `apply_cx` and `synthesize`.
+All 30 Rust root functions have Python wrappers. The extension gaps are
+`apply_cy`, `apply_iswap`, `apply_iswap_dag`, `apply_sqrt_xx`,
+`apply_sqrt_xx_dag`, `apply_sqrt_yy`, `apply_sqrt_yy_dag`, `apply_sqrt_zz`,
+`apply_sqrt_zz_dag` and `pauli_to_z_bound`.
+The C storage helpers `identity`, `letter`, `set_letter`, `tableau_identity` and
+`tableau_row` also have no Python wrapper. Construct immutable dataclasses directly
+when caller-created values are needed. C error-kind utilities have no public Python
+wrapper; exceptions expose their decoded information. `version()` wraps the C version
+function. These omissions are distinct from the implemented root operations in the table.
 
 ## Threads
 
@@ -126,3 +133,13 @@ gates 4
 0 0 0
 code 513 kind 1 position 2 name invalid_input field q
 ```
+
+## Core error mapping
+
+| Rust variant | C kind | Python exception |
+|---|---|---|
+| `InvalidInput` | 1 (`invalid_input`) | `InvalidInputError` |
+| `SizeMismatch` | 2 (`size_mismatch`) | `SizeMismatchError` |
+| `NotSymplectic` | 3 (`not_symplectic`) | `NotSymplecticError` |
+| `Parse` | 4 (`parse`) | `ParseError` |
+| `BufferTooSmall` | 5 (`buffer_too_small`) | `BufferTooSmallError` |

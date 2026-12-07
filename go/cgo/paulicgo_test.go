@@ -602,10 +602,10 @@ func TestAddedRandom(t *testing.T) {
 			f = RandomPauliNonidentity[[]uint64]
 		}
 		err := f(&p, rng)
-		checkAdded(t, !(at != len(fields)), "draw order", at, len(fields))
+		checkAdded(t, at == len(fields), "draw order", at, len(fields))
 		if strings.HasPrefix(r.get("text"), "ERR|") {
 			var bad *pauli.InvalidInputError
-			checkAdded(t, !(!errors.As(err, &bad) || pauliText(p) != before), err, p)
+			checkAdded(t, errors.As(err, &bad) && pauliText(p) == before, err, p)
 		} else if err != nil || pauliText(p) != r.get("text") {
 			t.Fatal(r.c, err, p)
 		}
@@ -617,9 +617,9 @@ func TestAddedRandom(t *testing.T) {
 			return func() uint64 { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return s }
 		}
 		err := RandomClifford(&v, stream())
-		checkAdded(t, !(err != nil), err)
+		checkAdded(t, err == nil, err)
 		err = pauli.RandomClifford(&w, stream())
-		checkAdded(t, !(err != nil || tableauText(v) != tableauText(w)), err)
+		checkAdded(t, err == nil && tableauText(v) == tableauText(w), err)
 		before := tableauText(v)
 		var bad *pauli.InvalidInputError
 		if err := RandomClifford(&v, func() uint64 { return 0 }); !errors.As(err, &bad) || tableauText(v) != before {
@@ -706,7 +706,7 @@ func TestAddedTextFailureEdges(t *testing.T) {
 	var invalid *pauli.InvalidInputError
 	for _, letter := range []pauli.Letter{-1, 4, pauli.Letter(uint64(1) << 32)} {
 		err := SetLetter(&p, 0, letter)
-		checkAdded(t, !(!errors.As(err, &invalid) || pauliText(p) != before), err)
+		checkAdded(t, errors.As(err, &invalid) && pauliText(p) == before, err)
 	}
 	for _, f := range []func(*pstring, io.Writer) error{WritePauli[[]uint64], WritePauliSparse[[]uint64], WritePauliReversed[[]uint64]} {
 		if err := f(&p, shortWriter{}); !errors.Is(err, io.ErrShortWrite) {
@@ -714,7 +714,7 @@ func TestAddedTextFailureEdges(t *testing.T) {
 		}
 	}
 	err = RandomPauli(&p, nil)
-	checkAdded(t, !(!errors.As(err, &invalid) || pauliText(p) != before), err)
+	checkAdded(t, errors.As(err, &invalid) && pauliText(p) == before, err)
 }
 
 type shortWriter struct{}
