@@ -85,4 +85,5 @@ export interface Module {
   readonly functionNames: readonly string[];
   readonly f64: Readonly<Functions>;
 }
-export declare function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
+/** With no argument, loads the pauli.wasm file packaged next to pauli.js. */
+export declare function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Module>;
