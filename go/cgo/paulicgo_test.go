@@ -434,7 +434,7 @@ func TestAddedTextAndSynthesis(t *testing.T) {
 			}
 		}
 	}
-	for _, r := range fixtureRows(t, "tableaux.tsv", func(r row) bool { return r.get("valid") == "1" && must(strconv.Atoi(r.get("n"))) <= 3 }) {
+	for _, r := range fixtureRows(t, "tableaux.tsv", func(r row) bool { return r.get("symplectic") == "1" && must(strconv.Atoi(r.get("n"))) <= 3 }) {
 		v := parseTableau(r.get("text"))
 		work := identity(v.N())
 		gates := make([]pauli.Gate, must(SynthesisBound(v.N())))
