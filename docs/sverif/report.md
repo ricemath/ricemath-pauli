@@ -174,4 +174,4 @@ Fresh oracle points remain the original route M data, not newly generated O/S ma
 
 Lowest grade of the findings: C (F1 and F3).
 
-SVERIF: C 2026-12-06 167d7f1
+SVERIF: C 2026-12-06 (follow-up audit; original SVERIF-2 head 167d7f1)
