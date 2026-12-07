@@ -142,10 +142,42 @@ def main() -> None:
         "\t".join((fn, str(n), a, b, o, "-")) + "\n" for fn, n, a, b, o in rows
     )
     if CHECK:
+        checked = 0
+        for line in out.read_text().splitlines()[2:]:
+            fn, ns, a, b, expected, _ = line.split("\t")
+            n = int(ns)
+            if fn in ("product", "commutes", "symplectic_inner_product", "weight"):
+                pa = m.parse_pauli(a)[1:]
+                pb = m.parse_pauli(b)[1:] if b != "-" else None
+                if fn == "product":
+                    actual = m.pauli_text(n, *m.product(pa, pb))
+                    if n <= 3:
+                        assert dense.decompose(dense.pauli_matrix(a) @ dense.pauli_matrix(b), n) == expected
+                    if n <= 2:
+                        assert dense.s_decompose(dense.s_pauli(a) * dense.s_pauli(b), n) == expected
+                elif fn == "commutes":
+                    actual = "true" if m.symplectic(pa, pb) == 0 else "false"
+                elif fn == "symplectic_inner_product":
+                    actual = str(m.symplectic(pa, pb))
+                else:
+                    actual = str((pa[1] | pa[2]).bit_count())
+            else:
+                t = m.parse_tableau(a)[1]
+                if fn == "conjugate":
+                    actual = m.pauli_text(n, *m.conjugate(n, t, m.parse_pauli(b)[1:]))
+                elif fn == "compose":
+                    actual = m.tableau_text(n, m.compose(n, t, m.parse_tableau(b)[1]))
+                elif fn == "inverse":
+                    actual = m.tableau_text(n, m.inverse(n, t))
+                else:
+                    raise ValueError(f"unknown function: {fn}")
+            assert actual == expected, f"{fn}: route M disagrees"
+            checked += 1
+        print(checked, "committed rows verified by M; committed products checked by O (n<=3), S (n<=2)")
+        print("new circuits checked by O: 24; S: 16; numpy", dense.np.__version__, "sympy", dense.sympy.__version__)
         existing = out.read_text().split("\n", 1)[1]
         assert existing == body, "fresh points differ from regenerated route M values"
-        print(len(rows), "rows unchanged; O: 12 products, 24 tableaux; S: 8 products, 16 tableaux")
-        print("numpy", dense.np.__version__, "sympy", dense.sympy.__version__)
+        print(len(rows), "rows unchanged")
         return
     with out.open("w") as f:
         f.write(head + body)
