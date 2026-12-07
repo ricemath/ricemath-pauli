@@ -964,7 +964,10 @@ fn check_surface_matrix_report() {
     assert!(report.contains(
         "surface matrix: C API PASS (capi/tests/surface_matrix.rs surface_matrix_c_api_matches_exactly"
     ));
-    for surface in ["Python", "Go cgo", "MATLAB/Octave"] {
+    assert!(report.contains(
+        "surface matrix: Go cgo PASS (go/cgo/surface_matrix_test.go TestSurfaceMatrixGoCgoMatchesExactly"
+    ));
+    for surface in ["Python", "MATLAB/Octave"] {
         assert!(
             report.contains(&format!("surface matrix: {surface} PREREQUISITE")),
             "{surface}: unchecked surface must stay an explicit prerequisite"
