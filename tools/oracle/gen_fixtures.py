@@ -646,6 +646,164 @@ def python_rows(rng: random.Random) -> list[tuple[Any, ...]]:
     return rows
 
 
+MASK64 = (1 << 64) - 1
+KIND = {"H": 0, "S": 1, "SDG": 2, "X": 3, "Y": 4, "Z": 5, "CX": 6, "CZ": 7, "SWAP": 8}
+# The square-root gates as products of model gates (time order); the dense route O checks them.
+SQRT = {
+    "sqrt_x": [("H",), ("S",), ("H",)],
+    "sqrt_x_dag": [("H",), ("SDG",), ("H",)],
+    "sqrt_y": [("Z",), ("H",)],
+    "sqrt_y_dag": [("H",), ("Z",)],
+}
+SQRT_MATRIX = {
+    "sqrt_x": np.array([[1 + 1j, 1 - 1j], [1 - 1j, 1 + 1j]]) / 2,
+    "sqrt_x_dag": np.array([[1 - 1j, 1 + 1j], [1 + 1j, 1 - 1j]]) / 2,
+    "sqrt_y": np.array([[1 + 1j, -1 - 1j], [1 + 1j, 1 + 1j]]) / 2,
+    "sqrt_y_dag": np.array([[1 - 1j, 1 - 1j], [-1 + 1j, 1 - 1j]]) / 2,
+}
+
+
+def _nwords(n: int) -> int:
+    return (n + 63) // 64
+
+
+def _hex(v: int, count: int) -> str:
+    """Return v as `count` comma separated hex words, low word first."""
+    return ",".join(f"{(v >> (64 * i)) & MASK64:x}" for i in range(count))
+
+
+def _enc_p(n: int, p: Pauli) -> str:
+    """Encode a Pauli string as P<n>:<phase>:<x words>:<z words> (the binding test form)."""
+    return f"P{n}:{p[0] % 4}:{_hex(p[1], _nwords(n))}:{_hex(p[2], _nwords(n))}"
+
+
+def _bits(n: int, t: Tab) -> list[int]:
+    """Return the bit words of a tableau: x words then z words, row by row."""
+    out: list[int] = []
+    for x, z, _ in t:
+        for v in (x, z):
+            out.extend((v >> (64 * i)) & MASK64 for i in range(_nwords(n)))
+    return out
+
+
+def _enc_t(n: int, t: Tab) -> str:
+    """Encode a tableau as T<n>:<bit words>:<sign words>; sign bit j is row j."""
+    signs = sum(s << j for j, (_, _, s) in enumerate(t))
+    return f"T{n}:{','.join(f'{w:x}' for w in _bits(n, t))}:{_hex(signs, _nwords(2 * n))}"
+
+
+def _enc_g(gates: list[Any]) -> str:
+    """Encode gate descriptors (kind, a, b) of the binding."""
+    return "G[" + ",".join(f"({KIND[g[0]]},{g[1]},{g[2] if len(g) > 2 else 0})" for g in gates) + "]"
+
+
+def _sparse(p: Pauli, n: int) -> str:
+    k, x, z = p
+    terms = [f"{model.LETTERS[model.bit(x, q) + 2 * model.bit(z, q)]}{q}" for q in range(n)]
+    return model.SIGNS[k] + "*".join(t for t in terms if t[0] != "I")
+
+
+def _apply_named(n: int, t: Tab, name: str, q: int) -> Tab:
+    for g in SQRT.get(name, [(name.upper().replace("_DAG", "DG"),)]):
+        t = model.apply_gate(t, (g[0], q))
+    return t
+
+
+def _check_sqrt() -> None:
+    """Route O: each SQRT product equals its matrix up to a global phase."""
+    for name, gates in SQRT.items():
+        u = dense.circuit_unitary(1, [(g[0], 0) for g in gates])
+        m = SQRT_MATRIX[name]
+        k =np.vdot(m.ravel(), u.ravel()) / 2
+        check(abs(abs(k) - 1) < 1e-12 and np.allclose(u, k * m, atol=1e-12), f"sqrt {name}")
+
+
+def smoke_rows() -> list[tuple[Any, ...]]:
+    """Return the binding encoding smoke rows of python/tests (D7.7): inputs and route M outputs.
+
+    The rows use the hex word form of the binding tests: P<n>:<phase>:<x>:<z>, T<n>:<bits>:<signs>,
+    L<hex words>, B0/B1, G[(kind, a, b), ...], a number or a text. Fields are joined by ';'.
+    """
+    _check_sqrt()
+    rows: list[tuple[Any, ...]] = []
+
+    def add(name: str, args: list[Any], out: Any) -> None:
+        rows.append((name, ";".join(str(a) for a in args), out, "M"))
+
+    for n in (3, 70):
+        add("words", [n], _nwords(n))
+        add("tableau_bits_len", [n], 4 * n * _nwords(n))
+        add("tableau_signs_len", [n], _nwords(2 * n))
+    pairs = [
+        (3, (1, 5, 3), (2, 2, 6)),
+        (70, (3, 5 | 1 << 64, 2 | 3 << 64), (1, 7 | 2 << 64, 1 | 1 << 64)),
+    ]
+    for n, a, b in pairs:
+        pa, pb = _enc_p(n, a), _enc_p(n, b)
+        add("weight", [pa], (a[1] | a[2]).bit_count())
+        support = [q for q in range(n) if model.bit(a[1] | a[2], q)]
+        add("support", [pa], "L" + ",".join(f"{q:x}" for q in support))
+        add("product", [pa, pb, n], _enc_p(n, model.product(a, b)))
+        add("symplectic_inner_product", [pa, pb], model.symplectic(a, b))
+        add("commutes", [pa, pb], f"B{1 - model.symplectic(a, b)}")
+    texts = ["-ZII,-IYI,-IIZ,-XII,+IXI,+IIX", "+XII,+IZI,+IIZ,-YII,-IXI,+IIY"]
+    tabs = [model.parse_tableau(s)[1] for s in texts]
+    n = 3
+    bits = _bits(n, tabs[0])
+    for words in (bits, [bits[0] ^ 1, *bits[1:]]):
+        t = [(words[2 * j], words[2 * j + 1], 0) for j in range(2 * n)]
+        add("is_symplectic", [n, "L" + ",".join(f"{w:x}" for w in words)],
+            f"B{int(model.is_symplectic(n, t))}")
+    for t, p, q in ((tabs[0], pairs[0][1], 0), (tabs[1], pairs[0][2], 2)):
+        check(model.is_symplectic(n, t), "smoke tableau")
+        tt, pp = _enc_t(n, t), _enc_p(n, p)
+        inv = model.inverse(n, t)
+        add("conjugate", [tt, pp, n], _enc_p(n, model.conjugate(n, t, p)))
+        add("conjugate_inverse", [tt, pp, n, 2], _enc_p(n, model.conjugate(n, inv, p)))
+        add("inverse", [tt, n], _enc_t(n, inv))
+    for first, second in ((0, 1), (1, 0)):
+        add("compose", [_enc_t(n, tabs[first]), _enc_t(n, tabs[second]), n],
+            _enc_t(n, model.compose(n, tabs[first], tabs[second])))
+    for name in ("h", "s", "s_dag", "x", "y", "z", "sqrt_x", "sqrt_x_dag", "sqrt_y",
+                 "sqrt_y_dag"):
+        for t, q in ((tabs[0], 0), (tabs[1], 2)):
+            add(f"apply_{name}", [_enc_t(n, t), q], _enc_t(n, _apply_named(n, t, name, q)))
+    for s, t in zip(texts, tabs, strict=True):
+        add("parse_tableau", [s, 256, 4], _enc_t(n, t))
+        add("write_tableau", [_enc_t(n, t), 64], model.tableau_text(n, t))
+    # The random functions: the stream words are inputs; x takes words(n) words, then z takes
+    # words(n) words, each masked to n bits; the phase is 0.
+    src = random.Random(20261207)
+    stream = [src.getrandbits(64) for _ in range(40)]
+    s_field = "S" + ",".join(f"{w:x}" for w in stream)
+    for n in (3, 70):
+        c = _nwords(n)
+        x = sum(stream[i] << (64 * i) for i in range(c)) & ((1 << n) - 1)
+        z = sum(stream[c + i] << (64 * i) for i in range(c)) & ((1 << n) - 1)
+        check(x | z != 0, "smoke random identity")
+        for name in ("random_pauli", "random_pauli_nonidentity"):
+            add(name, [n, s_field], _enc_p(n, (0, x, z)))
+    # Part 2: text forms, circuit inversion and propagation.
+    for n, p in ((2, (2, 3, 1)), (4, (1, 0, 8))):
+        sparse = _sparse(p, n)
+        rev = model.pauli_text(n, *p)
+        rev = {"+i": "i", "-": "-"}[model.SIGNS[p[0]]] + rev.lstrip("+-i")[::-1]
+        pp = _enc_p(n, p)
+        add("parse_pauli_sparse", [sparse, n, 1, 1], pp)
+        add("write_pauli_sparse", [pp, 32], sparse)
+        add("parse_pauli_reversed", ["+" + rev if rev[0] == "i" else rev, 1, 1], pp)
+        add("write_pauli_reversed", [pp, 32], rev)
+    p = (2, 3, 1)
+    for gates in ([("H", 0), ("S", 1)], [("H", 0), ("S", 1), ("H", 0), ("CX", 1, 0)]):
+        inverse = [(model.INVERSE_GATE[g[0]], *g[1:]) for g in reversed(gates)]
+        add("invert_circuit", [2, _enc_g(gates), len(gates)], _enc_g(inverse))
+        t = model.run_circuit(2, gates)
+        add("propagate_pauli", [_enc_g(gates), _enc_p(2, p)], _enc_p(2, model.conjugate(2, t, p)))
+        back = model.conjugate(2, model.inverse(2, t), p)
+        add("propagate_pauli_back", [_enc_g(gates), _enc_p(2, p)], _enc_p(2, back))
+    return rows
+
+
 def main() -> None:
     """Write every fixture and the MANIFEST."""
     ap = argparse.ArgumentParser()
@@ -825,6 +983,27 @@ def main() -> None:
                 ],
             ),
             ["function", "n", "circuit", "pauli", "o", "route"],
+            rows,
+        )
+    )
+    rows = smoke_rows()
+    written.append(
+        write(
+            "python_smoke.tsv",
+            header(
+                date,
+                f"binding encoding smoke cases for python/tests; {len(rows)} rows",
+                [
+                    (
+                        "args and o use the hex word form of the binding tests, fields joined by "
+                        "';': P<n>:<phase>:<x words>:<z words>, T<n>:<bit words>:<sign words> "
+                        "(each row: x words, then z words), L<hex words>, B0/B1, "
+                        "G[(kind, a, b), ...], S<stream words>, a number or a text"
+                    ),
+                    "route M: tools/oracle/model.py; the square-root gates are checked by route O",
+                ],
+            ),
+            ["function", "args", "o", "route"],
             rows,
         )
     )
