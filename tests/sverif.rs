@@ -602,8 +602,15 @@ fn sampled_function_docs_declare_citations_and_units() {
     let functions = public_function_docs(source);
     for name in ["product", "commutes", "weight"] {
         let docs = &functions.iter().find(|(n, _)| n == name).unwrap().1;
-        for required in ["Citation:", "textbook formalism", "read: none", "locator: missing",
-                         "Units:", "exact integers", "no float"] {
+        for required in [
+            "Citation:",
+            "textbook formalism",
+            "read: none",
+            "locator: missing",
+            "Units:",
+            "exact integers",
+            "no float",
+        ] {
             assert!(docs.contains(required), "{name}: missing {required}");
         }
     }
@@ -612,10 +619,23 @@ fn sampled_function_docs_declare_citations_and_units() {
 /// Given binding guides, when audited, then each maps all five core error variants.
 #[test]
 fn binding_guides_declare_error_mappings_and_gaps() {
-    for guide in [include_str!("../docs/c-api.md"), include_str!("../docs/wasm.md"),
-                  include_str!("../docs/go.md"), include_str!("../docs/python.md")] {
-        for variant in ["InvalidInput", "SizeMismatch", "NotSymplectic", "Parse", "BufferTooSmall"] {
-            assert!(guide.contains(&format!("`{variant}`")), "missing mapping: {variant}");
+    for guide in [
+        include_str!("../docs/c-api.md"),
+        include_str!("../docs/wasm.md"),
+        include_str!("../docs/go.md"),
+        include_str!("../docs/python.md"),
+    ] {
+        for variant in [
+            "InvalidInput",
+            "SizeMismatch",
+            "NotSymplectic",
+            "Parse",
+            "BufferTooSmall",
+        ] {
+            assert!(
+                guide.contains(&format!("`{variant}`")),
+                "missing mapping: {variant}"
+            );
         }
     }
     let python = include_str!("../docs/python.md");
@@ -629,7 +649,11 @@ fn binding_guides_declare_error_mappings_and_gaps() {
     }
     let plan = include_str!("../PLAN.md");
     assert!(!plan.contains("the Python package (its own repository)"));
-    for doc in [plan, include_str!("../README.md"), include_str!("../CHANGELOG.md")] {
+    for doc in [
+        plan,
+        include_str!("../README.md"),
+        include_str!("../CHANGELOG.md"),
+    ] {
         assert!(doc.contains("python/ricemath_pauli/"));
     }
 }
@@ -638,7 +662,10 @@ fn binding_guides_declare_error_mappings_and_gaps() {
 #[test]
 fn upstream_classification_requires_read_evidence() {
     let report = include_str!("../docs/sverif/report.md");
-    let row = report.lines().find(|line| line.starts_with("| D1.9 |")).unwrap();
+    let row = report
+        .lines()
+        .find(|line| line.starts_with("| D1.9 |"))
+        .unwrap();
     assert!(row.starts_with("| D1.9 | no |"));
     assert!(row.contains("No upstream source was read"));
     assert!(include_str!("../PROVENANCE.md").contains("no Stim code was read or copied"));
@@ -761,10 +788,16 @@ fn every_public_function_has_a_runnable_example() {
             }
         }
     }
-    assert!(count >= ROOT_FUNCTIONS.len(), "public API scan must not be empty");
+    assert!(
+        count >= ROOT_FUNCTIONS.len(),
+        "public API scan must not be empty"
+    );
     assert!(missing.is_empty(), "missing runnable examples: {missing:?}");
-    assert!(include_str!("../docs/sverif/report.md").lines()
-        .any(|line| line.starts_with("| D6.3 | yes |")));
+    assert!(
+        include_str!("../docs/sverif/report.md")
+            .lines()
+            .any(|line| line.starts_with("| D6.3 | yes |"))
+    );
 }
 
 /// Given fixture headers, when read, then each table names its independent route (F3).

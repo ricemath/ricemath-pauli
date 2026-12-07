@@ -119,3 +119,17 @@ gates 4
 0 0 0
 code 513 kind 1 position 2 name invalid_input field q
 ```
+
+## Core error mapping
+
+| Rust variant | Kind | Status name |
+|---|---|---|
+| `InvalidInput` | 1 | `invalid_input` |
+| `SizeMismatch` | 2 | `size_mismatch` |
+| `NotSymplectic` | 3 | `not_symplectic` |
+| `Parse` | 4 | `parse` |
+| `BufferTooSmall` | 5 | `buffer_too_small` |
+
+A nonzero status encodes the kind in its low byte and the argument position in
+the remaining bits: `kind + 256 * (position + 1)`. A kind alone means that no
+argument position applies.
