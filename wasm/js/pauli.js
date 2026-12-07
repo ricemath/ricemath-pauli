@@ -3,6 +3,15 @@ export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, SIZE_MISMATCH: 2,
   NOT_SYMPLECTIC: 3, PARSE: 4, BUFFER_TOO_SMALL: 5, NULL_POINTER: 6,
   PANIC: 7, UNKNOWN_ERROR: 8, BAD_CALL: 100 });
 
+/** The C error kind is the low byte of the full status. @param {number} code @returns {number} */
+export function errorKind(code) { return code & 255; }
+
+/** The C error kind name, including the fallback for unknown kinds. @param {number} code @returns {string} */
+export function errorKindName(code) {
+  return ['ok', 'invalid_input', 'size_mismatch', 'not_symplectic', 'parse',
+    'buffer_too_small', 'null_pointer', 'panic', 'unknown_error'][errorKind(code)] ?? 'unknown_error';
+}
+
 /** An error from the module, including the full C status and core input name. */
 export class PauliError extends Error {
   /** @param {number} status @param {string} code @param {string} input @param {string} reason */
