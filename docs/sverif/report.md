@@ -153,7 +153,7 @@ No open binding row was looked up in the task service; the Python ctypes surface
 
 ### F2 (grade B), unchecked statements: resolved
 
-Every formerly skipped row now has a yes/no verdict with repository evidence, except D3.24 and D4.15: their executable i686 target/runtime is missing. `report_has_evidence_for_every_statement` enforces one evidenced verdict per definition and permits skips only with an explicit missing-tool reason. Added tests exercise seeded algebra, boundary support, synthesis/inverse laws, full-range bounds, text forms, RNG limits, parse precedence and output preservation. These are property checks; no fixture value was added or edited.
+Every formerly skipped row now has a yes/no verdict with repository evidence, except D3.24 and D4.15: their executable i686 target/runtime is missing. `report_has_evidence_for_every_statement` enforces one evidenced verdict per definition and permits skips only with an explicit missing-tool reason. Added tests exercise seeded algebra, boundary support, inverse-circuit laws, full-range bounds, RNG limits and parse precedence; existing text, synthesis, output-preservation and spec checks supply the remaining evidence. These are property checks; no fixture value was added or edited.
 
 ### F3 (grade C), additional gaps and inaccurate statements
 
