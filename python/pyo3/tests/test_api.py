@@ -12,8 +12,8 @@ import importlib
 import inspect
 from typing import TYPE_CHECKING, Any
 
-import pytest
 import pyrmpauli
+import pytest
 from pyrmpauli import PauliString, Tableau
 from pyrmpauli._functions import PUBLIC
 
@@ -24,7 +24,12 @@ native = importlib.import_module("pyrmpauli._native_pyo3")
 
 # Public functions of the ctypes layer that are not in the pyo3 module yet, by source module.
 PENDING = {
-    "circuit": ("apply_gate", "apply_circuit", "invert_circuit", "cancel_inverse_pairs"),
+    "circuit": (
+        "apply_gate",
+        "apply_circuit",
+        "invert_circuit",
+        "cancel_inverse_pairs",
+    ),
     "circuit (propagate)": ("propagate_pauli", "propagate_pauli_back"),
     "inverse": ("inverse", "conjugate_inverse"),
     "random": ("random_clifford", "random_pauli", "random_pauli_nonidentity"),
@@ -40,13 +45,30 @@ PENDING = {
     "tableau_text": ("parse_tableau", "write_tableau"),
 }
 PENDING_NAMES = {name for names in PENDING.values() for name in names}
-NAMES = sorted(n for n in vars(native) if not n.startswith("_") and inspect.isbuiltin(vars(native)[n]))
-SINGLE = ("h", "s", "s_dag", "x", "y", "z", "sqrt_x", "sqrt_x_dag", "sqrt_y", "sqrt_y_dag")
+NAMES = sorted(
+    n
+    for n in vars(native)
+    if not n.startswith("_") and inspect.isbuiltin(vars(native)[n])
+)
+SINGLE = (
+    "h",
+    "s",
+    "s_dag",
+    "x",
+    "y",
+    "z",
+    "sqrt_x",
+    "sqrt_x_dag",
+    "sqrt_y",
+    "sqrt_y_dag",
+)
 
 I2 = pyrmpauli.parse_tableau("+XI,+IX,+ZI,+IZ", 16, 1)
 T2 = PUBLIC["apply_cx"](PUBLIC["apply_h"](I2, 0), 0, 1)
 T2B = PUBLIC["apply_x"](PUBLIC["apply_s"](PUBLIC["apply_h"](I2, 1), 0), 1)
-T3 = PUBLIC["apply_s"](pyrmpauli.parse_tableau("+XII,+IXI,+IIX,+ZII,+IZI,+IIZ", 16, 1), 2)
+T3 = PUBLIC["apply_s"](
+    pyrmpauli.parse_tableau("+XII,+IXI,+IIX,+ZII,+IZI,+IIZ", 16, 1), 2
+)
 P2 = pyrmpauli.parse_pauli("-iXY", 1, 1)
 Q2 = pyrmpauli.parse_pauli("+ZY", 1, 1)
 P3 = pyrmpauli.parse_pauli("+XYZ", 1, 1)
@@ -72,17 +94,51 @@ CASES: list[tuple[str, tuple[object, ...]]] = [
     *(("tableau_signs_len", (n,)) for n in (1, 2, 70, 0)),
     *(("weight", (p,)) for p in (P2, P3, P70, ZERO, BAD_PHASE)),
     *(("support", (p,)) for p in (P2, P3, P70, ZERO, BAD_PHASE)),
-    *(("product", a) for a in ((P2, Q2, 2), (P70, P70, 70), (P2, P3, 2), (P2, Q2, 3), (P2, Q2, 0))),
+    *(
+        ("product", a)
+        for a in ((P2, Q2, 2), (P70, P70, 70), (P2, P3, 2), (P2, Q2, 3), (P2, Q2, 0))
+    ),
     *(("product", a) for a in ((ZERO, Q2, 2), (P2, BAD_PHASE, 2))),
-    *(("symplectic_inner_product", a) for a in ((P2, Q2), (P2, P2), (P2, P3), (ZERO, P2))),
+    *(
+        ("symplectic_inner_product", a)
+        for a in ((P2, Q2), (P2, P2), (P2, P3), (ZERO, P2))
+    ),
     *(("commutes", a) for a in ((P2, Q2), (P70, P70), (P2, P3), (P2, BAD_PHASE))),
-    *(("is_symplectic", a) for a in ((2, T2.bits), (3, T3.bits), (2, (0,) * len(T2.bits)), (2, (1,)))),
+    *(
+        ("is_symplectic", a)
+        for a in ((2, T2.bits), (3, T3.bits), (2, (0,) * len(T2.bits)), (2, (1,)))
+    ),
     *(("is_symplectic", a) for a in ((0, ()), (2, T3.bits))),
-    *((f"apply_{g}", (t, q)) for g in SINGLE for t, q in ((T2, 0), (T2, 1), (T3, 2), (T2, 2), (BAD_T, 0))),
-    *((f"apply_{g}", a) for g in ("cx", "cz", "swap") for a in ((T2, 0, 1), (T3, 2, 0))),
-    *((f"apply_{g}", a) for g in ("cx", "cz", "swap") for a in ((T2, 0, 0), (T2, 0, 2), (BAD_T, 0, 1))),
-    *(("conjugate", a) for a in ((T2, P2, 2), (T3, P3, 3), (T2, P3, 3), (T2, P2, 3), (T2, P2, 0), (BAD_T, P2, 2))),
-    *(("compose", a) for a in ((T2, T2B, 2), (T3, T3, 3), (T2, T3, 2), (T2, T2B, 3), (T2, T2B, 0))),
+    *(
+        (f"apply_{g}", (t, q))
+        for g in SINGLE
+        for t, q in ((T2, 0), (T2, 1), (T3, 2), (T2, 2), (BAD_T, 0))
+    ),
+    *(
+        (f"apply_{g}", a)
+        for g in ("cx", "cz", "swap")
+        for a in ((T2, 0, 1), (T3, 2, 0))
+    ),
+    *(
+        (f"apply_{g}", a)
+        for g in ("cx", "cz", "swap")
+        for a in ((T2, 0, 0), (T2, 0, 2), (BAD_T, 0, 1))
+    ),
+    *(
+        ("conjugate", a)
+        for a in (
+            (T2, P2, 2),
+            (T3, P3, 3),
+            (T2, P3, 3),
+            (T2, P2, 3),
+            (T2, P2, 0),
+            (BAD_T, P2, 2),
+        )
+    ),
+    *(
+        ("compose", a)
+        for a in ((T2, T2B, 2), (T3, T3, 3), (T2, T3, 2), (T2, T2B, 3), (T2, T2B, 0))
+    ),
 ]
 
 
@@ -99,7 +155,10 @@ def test_signatures_match(name: str) -> None:
     """Parameter names, kinds and defaults are equal (annotations are not compared)."""
 
     def shape(f: Callable[..., Any]) -> list[tuple[str, object, object]]:
-        return [(p.name, p.kind, p.default) for p in inspect.signature(f).parameters.values()]
+        return [
+            (p.name, p.kind, p.default)
+            for p in inspect.signature(f).parameters.values()
+        ]
 
     assert shape(getattr(native, name)) == shape(PUBLIC[name])
 
@@ -113,31 +172,50 @@ def test_results_and_error_classes_match(name: str, args: tuple[object, ...]) ->
 @pytest.mark.parametrize("name", NAMES)
 def test_each_function_has_a_case(name: str) -> None:
     """Each pyo3 function is compared on at least one input that raises."""
-    raising = [a for n, a in CASES if n == name and outcome(PUBLIC[n], *a)[0] == "raises"]
+    raising = [
+        a for n, a in CASES if n == name and outcome(PUBLIC[n], *a)[0] == "raises"
+    ]
     assert raising or name == "words"
 
 
 def buffers() -> list[object]:
     """The bit words of T2 as an array, a memoryview and bytes of the same items."""
     words = array.array("Q", T2.bits)
-    return [words, memoryview(words), bytes(T2.bits), memoryview(bytes(T2.bits)), list(T2.bits)]
+    return [
+        words,
+        memoryview(words),
+        bytes(T2.bits),
+        memoryview(bytes(T2.bits)),
+        list(T2.bits),
+    ]
 
 
-@pytest.mark.parametrize("bits", buffers(), ids=["array", "memoryview", "bytes", "bytes-view", "list"])
+@pytest.mark.parametrize(
+    "bits", buffers(), ids=["array", "memoryview", "bytes", "bytes-view", "list"]
+)
 def test_buffer_protocol_inputs(bits: object) -> None:
     """A buffer slice input gives the same result as in the ctypes layer."""
-    assert outcome(native.is_symplectic, 2, bits) == outcome(PUBLIC["is_symplectic"], 2, bits)
+    assert outcome(native.is_symplectic, 2, bits) == outcome(
+        PUBLIC["is_symplectic"], 2, bits
+    )
     assert native.is_symplectic(2, array.array("Q", T2.bits)) is True
 
 
 @pytest.mark.parametrize(
     "bits",
-    [array.array("d", [1.0] * len(T2.bits)), memoryview(array.array("Q", T2.bits * 2))[::2], ["a"], 5],
+    [
+        array.array("d", [1.0] * len(T2.bits)),
+        memoryview(array.array("Q", T2.bits * 2))[::2],
+        ["a"],
+        5,
+    ],
     ids=["float-array", "strided", "text-items", "not-iterable"],
 )
 def test_bad_buffer_is_rejected(bits: object) -> None:
     """A wrong-dtype or non-contiguous buffer behaves as in the ctypes layer."""
-    assert outcome(native.is_symplectic, 2, bits) == outcome(PUBLIC["is_symplectic"], 2, bits)
+    assert outcome(native.is_symplectic, 2, bits) == outcome(
+        PUBLIC["is_symplectic"], 2, bits
+    )
 
 
 def test_bad_buffer_raises_type_error() -> None:
@@ -160,13 +238,11 @@ def test_source_has_no_unsafe_and_no_numpy() -> None:
 
 
 def test_stubs_cover_the_pyo3_functions() -> None:
-    """The stub file of the package has a def with the same parameter names for each function."""
+    """The stub file `_native_pyo3.pyi` has a def with the same parameter names for each function."""
     import ast
     from pathlib import Path
 
-    stub = Path(pyrmpauli.__file__).with_name("__init__.pyi")
-    if not stub.is_file():
-        stub = Path(__file__).resolve().parents[2] / "pyrmpauli" / "__init__.pyi"
+    stub = Path(__file__).resolve().parents[2] / "pyrmpauli" / "_native_pyo3.pyi"
     defs = {
         node.name: [a.arg for a in node.args.args]
         for node in ast.parse(stub.read_text()).body
