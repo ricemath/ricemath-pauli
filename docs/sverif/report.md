@@ -168,7 +168,7 @@ Every formerly skipped row now has a yes/no verdict with repository evidence, ex
 
 Focused command: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`.
 Full command: `XDG_RUNTIME_DIR="$PWD/target/xll/runtime" nice -n 10 bash tools/gate.sh` (runtime directory created with mode 0700). Both runs reached the Wine harness and failed because Wine attempted to create its server directory on a read-only runtime filesystem; the override did not resolve it.
-Focused result: 22 passed, 0 failed, 1 existing ignored probe, about 5 seconds. Clippy with warnings denied passed. Full gate result: exit 1 at the final Wine harness; no GATE GREEN. Workspace tests, no_std tests, docs, validation-report comparison and preceding binding stages passed.
+Focused result: 19 passed, 0 failed, 1 existing ignored probe, about 5 seconds. Clippy with warnings denied passed. Full gate result: exit 1 at the final Wine harness; no GATE GREEN. Workspace tests, no_std tests, docs, validation-report comparison and preceding binding stages passed.
 
 The existing ignored F1 test remains a known failing surface-completeness probe, not a passed check.
 Fresh oracle points remain the original route M data, not newly generated O/S matrices. Sympy is missing; numpy is available, but the combined dense oracle imports sympy. No download or oracle regeneration was attempted. The core API has no floating point; mpmath and cargo public-api are not needed for these checks.
