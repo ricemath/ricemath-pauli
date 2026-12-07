@@ -538,56 +538,67 @@ func WriteTableau[T ~[]uint64](t *pauli.Tableau[T], w io.Writer) error {
 	})
 }
 
-// The Apply wrappers below call the corresponding Rust gate and preserve t on error.
-
+// ApplySqrtX applies the Rust gate; errors preserve t.
 func ApplySqrtX[T ~[]uint64](t *pauli.Tableau[T], q int) error {
 	return onQubit(t, q, func(c *tab, q C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_x(c, q, d) })
 }
 
+// ApplySqrtXDag applies the Rust gate; errors preserve t.
 func ApplySqrtXDag[T ~[]uint64](t *pauli.Tableau[T], q int) error {
 	return onQubit(t, q, func(c *tab, q C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_x_dag(c, q, d) })
 }
 
+// ApplySqrtY applies the Rust gate; errors preserve t.
 func ApplySqrtY[T ~[]uint64](t *pauli.Tableau[T], q int) error {
 	return onQubit(t, q, func(c *tab, q C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_y(c, q, d) })
 }
 
+// ApplySqrtYDag applies the Rust gate; errors preserve t.
 func ApplySqrtYDag[T ~[]uint64](t *pauli.Tableau[T], q int) error {
 	return onQubit(t, q, func(c *tab, q C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_y_dag(c, q, d) })
 }
 
+// ApplyCy applies the Rust gate; errors preserve t.
 func ApplyCy[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_cy(c, a, b, d) })
 }
 
+// ApplyIswap applies the Rust gate; errors preserve t.
 func ApplyIswap[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_iswap(c, a, b, d) })
 }
 
+// ApplyIswapDag applies the Rust gate; errors preserve t.
 func ApplyIswapDag[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_iswap_dag(c, a, b, d) })
 }
 
+// ApplySqrtXx applies the Rust gate; errors preserve t.
 func ApplySqrtXx[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_xx(c, a, b, d) })
 }
 
+// ApplySqrtXxDag applies the Rust gate; errors preserve t.
 func ApplySqrtXxDag[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_xx_dag(c, a, b, d) })
 }
 
+// ApplySqrtYy applies the Rust gate; errors preserve t.
 func ApplySqrtYy[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_yy(c, a, b, d) })
 }
 
+// ApplySqrtYyDag applies the Rust gate; errors preserve t.
 func ApplySqrtYyDag[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_yy_dag(c, a, b, d) })
 }
 
+// ApplySqrtZz applies the Rust gate; errors preserve t.
 func ApplySqrtZz[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_zz(c, a, b, d) })
 }
 
+// ApplySqrtZzDag applies the Rust gate; errors preserve t.
 func ApplySqrtZzDag[T ~[]uint64](t *pauli.Tableau[T], a, b int) error {
 	return onPair(t, a, b, func(c *tab, a, b C.size_t, d *detail) status { return C.rm_pauli_apply_sqrt_zz_dag(c, a, b, d) })
 }
