@@ -17,44 +17,16 @@ use ricemath_pauli::Error;
 const MODULE: &str = "pyrmpauli._native_pyo3";
 /// The smallest status that carries a position (as `MIN_POSITIONED` of `_errors.py`).
 const MIN_POSITIONED: i32 = 256;
-/// The status kind of a null pointer (as the C library).
-const NULL_POINTER: i32 = 6;
-
-/// Class name, kind, base (`None`: only `PauliError`) and docstring of each subclass.
-const CLASSES: [(&str, i32, Option<&str>, &str); 8] = [
-    (
-        "InvalidInputError",
-        1,
-        Some("ValueError"),
-        "Kind 1: invalid input.",
-    ),
-    (
-        "SizeMismatchError",
-        2,
-        Some("ValueError"),
-        "Kind 2: size mismatch.",
-    ),
-    (
-        "NotSymplecticError",
-        3,
-        Some("ArithmeticError"),
-        "Kind 3: the tableau is not symplectic.",
-    ),
-    ("ParseError", 4, Some("ValueError"), "Kind 4: parse error."),
-    (
-        "BufferTooSmallError",
-        5,
-        Some("ValueError"),
-        "Kind 5: buffer too small.",
-    ),
-    (
-        "NullPointerError",
-        NULL_POINTER,
-        Some("ValueError"),
-        "Kind 6: null pointer.",
-    ),
-    ("PanicError", 7, None, "Kind 7: the library caught a panic."),
-    ("UnknownError", 8, None, "Kind 8: unknown error."),
+/// Class name, kind, extra base (`V`: ValueError, `A`: ArithmeticError, `-`: none) and docstring.
+const CLASSES: [(&str, i32, char, &str); 8] = [
+    ("InvalidInputError", 1, 'V', "Kind 1: invalid input."),
+    ("SizeMismatchError", 2, 'V', "Kind 2: size mismatch."),
+    ("NotSymplecticError", 3, 'A', "Kind 3: the tableau is not symplectic."),
+    ("ParseError", 4, 'V', "Kind 4: parse error."),
+    ("BufferTooSmallError", 5, 'V', "Kind 5: buffer too small."),
+    ("NullPointerError", 6, 'V', "Kind 6: null pointer."),
+    ("PanicError", 7, '-', "Kind 7: the library caught a panic."),
+    ("UnknownError", 8, '-', "Kind 8: unknown error."),
 ];
 
 /// The input names of the crate that the test hook `_raise_core` accepts.
@@ -78,10 +50,7 @@ fn kind_name(status: i32) -> &'static str {
 
 /// The class name for the kind of `status`; `PauliError` for a kind without a subclass.
 fn class_name(status: i32) -> &'static str {
-    CLASSES
-        .iter()
-        .find(|c| c.1 == status & 255)
-        .map_or("PauliError", |c| c.0)
+    CLASSES.iter().find(|c| c.1 == status & 255).map_or("PauliError", |c| c.0)
 }
 
 /// The detail of one error: the C detail fields without the reserved float fields.
@@ -105,16 +74,21 @@ fn make_error(py: Python<'_>, status: i32, detail: &Detail<'_>) -> PyResult<PyEr
     let kind_name = kind_name(status);
     let message = format!("{kind_name}: {}: {}", detail.field, detail.reason);
     let err = cls.call1((message,))?;
-    err.setattr("status", status)?;
-    err.setattr("kind", status & 255)?;
-    err.setattr("kind_name", kind_name)?;
-    err.setattr("name", detail.field)?;
-    err.setattr("reason", detail.reason)?;
     let position = (status >= MIN_POSITIONED).then_some((status >> 8) - 1);
-    err.setattr("position", position)?;
-    err.setattr("expected", detail.expected)?;
-    err.setattr("found", detail.found)?;
-    err.setattr("index", detail.index)?;
+    let ints = [("status", Some(status)), ("kind", Some(status & 255)), ("position", position)];
+    for (key, value) in ints {
+        err.setattr(key, value)?;
+    }
+    for (key, value) in
+        [("kind_name", kind_name), ("name", detail.field), ("reason", detail.reason)]
+    {
+        err.setattr(key, value)?;
+    }
+    for (key, value) in
+        [("expected", detail.expected), ("found", detail.found), ("index", detail.index)]
+    {
+        err.setattr(key, value)?;
+    }
     err.setattr("expected_value", None::<f64>)?;
     err.setattr("found_value", None::<f64>)?;
     Ok(PyErr::from_value(err))
@@ -130,7 +104,7 @@ fn position(name: &str, inputs: &[&str]) -> i32 {
         .unwrap_or(0)
 }
 
-/// Turn a `usize` into the `u64` of a detail field.
+/// The `u64` of a detail field.
 fn num(v: usize) -> Option<u64> {
     u64::try_from(v).ok()
 }
@@ -147,11 +121,7 @@ fn core_error(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
             d.reason = reason;
             1 + position(name, inputs)
         }
-        Error::SizeMismatch {
-            name,
-            expected,
-            found,
-        } => {
+        Error::SizeMismatch { name, expected, found } => {
             d.field = name;
             d.expected = num(*expected);
             d.found = num(*found);
@@ -189,13 +159,7 @@ fn check_status(
     if status == 0 {
         return Ok(());
     }
-    let detail = Detail {
-        field,
-        reason,
-        expected,
-        found,
-        index,
-    };
+    let detail = Detail { field, reason, expected, found, index };
     Err(make_error(py, status, &detail)?)
 }
 
@@ -215,29 +179,14 @@ fn raise_core(
 ) -> PyResult<()> {
     const REASON: &str = "the value is out of range";
     let Some(name) = NAMES.iter().copied().find(|n| *n == name) else {
-        return Err(PyValueError::new_err(format!(
-            "unknown input name {name:?}"
-        )));
+        return Err(PyValueError::new_err(format!("unknown input name {name:?}")));
     };
     let e = match kind {
-        1 => Error::InvalidInput {
-            name,
-            reason: REASON,
-        },
-        2 => Error::SizeMismatch {
-            name,
-            expected,
-            found,
-        },
+        1 => Error::InvalidInput { name, reason: REASON },
+        2 => Error::SizeMismatch { name, expected, found },
         3 => Error::NotSymplectic,
-        4 => Error::Parse {
-            position: found,
-            reason: REASON,
-        },
-        5 => Error::BufferTooSmall {
-            needed: expected,
-            found,
-        },
+        4 => Error::Parse { position: found, reason: REASON },
+        5 => Error::BufferTooSmall { needed: expected, found },
         _ => return Err(PyValueError::new_err(format!("unknown kind {kind}"))),
     };
     let owned: Vec<String> = inputs.extract()?;
@@ -256,9 +205,7 @@ fn new_class<'py>(
     dict.set_item("__doc__", doc)?;
     dict.set_item("__module__", MODULE)?;
     let bases = PyTuple::new(py, bases)?;
-    py.import("builtins")?
-        .getattr("type")?
-        .call1((name, bases, dict))
+    py.import("builtins")?.getattr("type")?.call1((name, bases, dict))
 }
 
 /// The module `pyrmpauli._native_pyo3`.
@@ -278,9 +225,9 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     for (name, kind, extra, doc) in CLASSES {
         let mut bases = vec![base.clone()];
         match extra {
-            Some("ValueError") => bases.push(py.get_type::<PyValueError>().into_any()),
-            Some(_) => bases.push(py.get_type::<PyArithmeticError>().into_any()),
-            None => {}
+            'V' => bases.push(py.get_type::<PyValueError>().into_any()),
+            'A' => bases.push(py.get_type::<PyArithmeticError>().into_any()),
+            _ => {}
         }
         let cls = new_class(py, name, &bases, doc)?;
         kinds.set_item(kind, &cls)?;
