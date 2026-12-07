@@ -129,6 +129,7 @@ def checked_tableau(fn: str, n: int, a: str, b: str) -> str:
 
 def check_saved(out: Path) -> None:
     """Validate committed values even when their input stream cannot be reproduced."""
+    assert dense is not None, "checking saved points requires dense oracle routes"
     lines = out.read_text().splitlines()[2:]
     for line in lines:
         fn, ns, a, b, expected, _ = line.split("\t")
