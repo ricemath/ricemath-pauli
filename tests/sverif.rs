@@ -641,14 +641,27 @@ fn recheck_report_and_followups_are_consistent() {
     assert_eq!(fields[1], "C");
     assert_eq!(fields[2].len(), 10);
     assert!(fields[3].len() >= 7 && fields[3].bytes().all(|b| b.is_ascii_hexdigit()));
-    let blocks: Vec<_> = followups.split("\n\n").filter(|b| !b.trim().is_empty()).collect();
+    let blocks: Vec<_> = followups
+        .split("\n\n")
+        .filter(|b| !b.trim().is_empty())
+        .collect();
     assert!((1..=6).contains(&blocks.len()));
     for (index, block) in blocks.iter().enumerate() {
         assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R2-{}-", index + 1)));
-        for field in ["TITLE:", "SIZE: m", "DEPENDS_ON: none", "TEXT:", "Files it may change:", "CRITERIA:"] {
+        for field in [
+            "TITLE:",
+            "SIZE: m",
+            "DEPENDS_ON: none",
+            "TEXT:",
+            "Files it may change:",
+            "CRITERIA:",
+        ] {
             assert!(block.contains(field), "missing {field}");
         }
-        let criteria: Vec<_> = block.lines().filter(|l| l.starts_with(|c: char| c.is_ascii_digit())).collect();
+        let criteria: Vec<_> = block
+            .lines()
+            .filter(|l| l.starts_with(|c: char| c.is_ascii_digit()))
+            .collect();
         assert!((2..=6).contains(&criteria.len()));
         for criterion in criteria {
             for word in ["Given", "When", "Then"] {
@@ -687,6 +700,12 @@ fn every_public_function_has_a_runnable_example() {
 #[ignore = "F3 open: text.tsv and sizes.tsv omit route columns (D7.2)"]
 fn every_fixture_table_has_a_route_column() {
     for name in ["text.tsv", "sizes.tsv"] {
-        assert!(common::Table::read(name).columns.iter().any(|c| c == "route"), "{name}");
+        assert!(
+            common::Table::read(name)
+                .columns
+                .iter()
+                .any(|c| c == "route"),
+            "{name}"
+        );
     }
 }
