@@ -86,6 +86,10 @@ for (const upper of [0, 256, 65536, 0x7fffff00, -256]) {
   for (let kind = 0; kind < kindNames.length; kind++) {
     assert.equal(errorKind(upper + kind), kind);
     assert.equal(errorKindName(upper + kind), kindNames[kind]);
+    const bytes = new Uint8Array(m.exports.memory.buffer);
+    const ptr = m.exports.rm_pauli_wasm_status_name(upper + kind);
+    const end = bytes.indexOf(0, ptr);
+    assert.equal(errorKindName(upper + kind), new TextDecoder().decode(bytes.subarray(ptr, end)));
   }
   assert.equal(errorKindName(upper + 99), 'unknown');
 }
