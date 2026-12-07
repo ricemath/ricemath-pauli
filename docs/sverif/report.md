@@ -199,4 +199,13 @@ spec checks, formatting, clippy and lint steps before cargo test passed.
 
 Lowest open grade: C (F3). F1 and F2 are closed; F4 is B. The grade is not raised while the reported gaps remain.
 
+
+## Cross-surface matrix (D5.21)
+
+- surface matrix: Rust core PASS (tests/sverif.rs cross_surface_matrix_core_surface_matches_exactly: 50 generated inputs for each of ten operations, exact equality)
+- surface matrix: C API PREREQUISITE (no generated-input harness for this surface in this row)
+- surface matrix: Python PREREQUISITE (no generated-input harness for this surface in this row)
+- surface matrix: Go cgo PREREQUISITE (no generated-input harness for this surface in this row)
+- surface matrix: MATLAB/Octave PREREQUISITE (no generated-input harness for this surface in this row)
+
 SVERIF: C 2026-12-06 b43d6034d7e03266ba9da29c222916f6bb97b706
