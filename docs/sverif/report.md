@@ -188,7 +188,6 @@ Focused result: 21 passed, 0 failed, 3 explicitly reasoned F3 probes ignored, in
 
 Lowest open grade: C (F3). F1 and F2 are closed; F4 is B. The grade is not raised while the reported gaps remain.
 
-SVERIF: C 2026-12-06 b43d6034d7e03266ba9da29c222916f6bb97b706
 
 ## Cross-surface matrix (D5.21)
 
@@ -197,3 +196,5 @@ SVERIF: C 2026-12-06 b43d6034d7e03266ba9da29c222916f6bb97b706
 - surface matrix: Python PREREQUISITE (no generated-input harness for this surface in this row)
 - surface matrix: Go cgo PREREQUISITE (no generated-input harness for this surface in this row)
 - surface matrix: MATLAB/Octave PREREQUISITE (no generated-input harness for this surface in this row)
+
+SVERIF: C 2026-12-06 b43d6034d7e03266ba9da29c222916f6bb97b706
