@@ -1,0 +1,6 @@
+PAULI-SVERIF-FIX-R2-4-FIXTURE-EVIDENCE: regenerate MANIFEST after gen_fixtures refactor
+
+Ran tools/oracle/gen_fixtures.py --date 2026-12-07; fixture files are
+byte-identical, only the generator sha256 line in MANIFEST changes.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
