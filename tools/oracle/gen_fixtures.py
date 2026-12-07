@@ -425,7 +425,8 @@ def gate_rows(rng: random.Random, valid: list[Any]) -> list[tuple[Any, ...]]:
     """Return the rows of the gates fixture."""
     rows = []
     picks = [v for v in valid if v[0] == 1]
-    picks += rng.sample([v for v in valid if v[0] == 2], 300)
+    sampled = rng.sample([v for v in valid if v[0] == 2], 300)
+    picks += sampled
     picks += rng.sample([v for v in valid if v[0] == 3], 80)
     picks += rng.sample([v for v in valid if v[0] == 4], 30)
     picks += [v for v in valid if v[0] in (64, 65)][:2]
@@ -442,6 +443,15 @@ def gate_rows(rng: random.Random, valid: list[Any]) -> list[tuple[Any, ...]]:
             rows.append(
                 (model.gate_text(g), model.tableau_text(n, t), model.tableau_text(n, o), route)
             )
+    # every two-qubit tableau is a gate input at least once (D7.4): one gate each, rotating
+    seen = {id(v) for v in sampled}
+    two = all_gates(2)
+    for k, (n, t, c) in enumerate(v for v in valid if v[0] == 2 and id(v) not in seen):
+        g = two[k % len(two)]
+        o = model.apply_gate(t, g)
+        got = dense.tableau_of_unitary(n, dense.gate_matrix(n, g) @ dense.circuit_unitary(n, c))
+        check(got == model.tableau_text(n, o), f"gate O {g} {c}")
+        rows.append((model.gate_text(g), model.tableau_text(n, t), model.tableau_text(n, o), "OM"))
     for n, g in (
         (1, ("H", 1)),
         (1, ("CX", 0, 0)),
@@ -643,8 +653,8 @@ def main() -> None:
                     )
                 ],
             ),
-            ["function", "n", "o"],
-            rows,
+            ["function", "n", "o", "route"],
+            [(*r, "M") for r in rows],
         )
     )
     t_rows, valid = tableau_rows(rng)
@@ -701,8 +711,8 @@ def main() -> None:
                     ),
                 ],
             ),
-            ["function", "input", "o"],
-            rows,
+            ["function", "input", "o", "route"],
+            [(*r, "M") for r in rows],
         )
     )
     rows = gate_rows(rng, valid)
