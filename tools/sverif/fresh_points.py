@@ -3,7 +3,8 @@
 Uses route M (tools/oracle/model.py, the GF(2) model). Route O (dense numpy) is used for
 a cross check up to 3 qubits when numpy and sympy import; otherwise the header says so.
 The crate has no floating point: the mpmath version is `none (no float in the API)`.
-Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]   (PATH: not used, none held)
+Usage: python3 -I tools/sverif/fresh_points.py [--check]
+With --check, compare regenerated rows without writing and require dense O/S checks.
 """
 import importlib
 import sys
@@ -12,6 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 m = importlib.import_module("model")
+CHECK = "--check" in sys.argv[1:]
+dense = importlib.import_module("dense") if CHECK else None
 
 GENERATED = "2026-12-06"
 # Test points need a reproducible stream, not a secret one: the stdlib Mersenne generator.
@@ -81,7 +84,13 @@ def rand_tableau(rng: Gen, n: int) -> object:
             gates.append((rng.choice(m.TWO_QUBIT), a, b))
         else:
             gates.append((rng.choice(m.ONE_QUBIT), rng.randrange(n)))
-    return m.run_circuit(n, gates)
+    result = m.run_circuit(n, gates)
+    if dense is not None and n <= 3:
+        text = m.tableau_text(n, result)
+        assert dense.tableau_of_unitary(n, dense.circuit_unitary(n, gates)) == text
+        if n <= 2:
+            assert dense.s_tableau(n, gates) == text
+    return result
 
 
 def main() -> None:
@@ -104,6 +113,12 @@ def main() -> None:
             add("commutes", n, at, bt, "true" if m.symplectic(a, b) == 0 else "false")
             add("symplectic_inner_product", n, at, bt, str(m.symplectic(a, b)))
             add("weight", n, at, "-", str((a[1] | a[2]).bit_count()))
+            if dense is not None and n <= 3:
+                am, bm = dense.pauli_matrix(at), dense.pauli_matrix(bt)
+                expected = m.pauli_text(n, *m.product(a, b))
+                assert dense.decompose(am @ bm, n) == expected
+                if n <= 2:
+                    assert dense.s_decompose(dense.s_pauli(at) * dense.s_pauli(bt), n) == expected
     for n in (1, 2, 3, 4, 5, 8, 33, 65):
         for _ in range(4):
             t = rand_tableau(rng, n)
@@ -123,10 +138,17 @@ def main() -> None:
         f"mpmath none (no float in the API) upstream none; {route}\n"
     )
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
+    body = "function\tn\ta\tb\to\tupstream\n" + "".join(
+        "\t".join((fn, str(n), a, b, o, "-")) + "\n" for fn, n, a, b, o in rows
+    )
+    if CHECK:
+        existing = out.read_text().split("\n", 1)[1]
+        assert existing == body, "fresh points differ from regenerated route M values"
+        print(len(rows), "rows unchanged; O: 12 products, 24 tableaux; S: 8 products, 16 tableaux")
+        print("numpy", dense.np.__version__, "sympy", dense.sympy.__version__)
+        return
     with out.open("w") as f:
-        f.write(head + "function\tn\ta\tb\to\tupstream\n")
-        for fn, n, a, b, o in rows:
-            f.write("\t".join((fn, str(n), a, b, o, "-")) + "\n")
+        f.write(head + body)
     print(len(rows), "rows", route)
 
 
