@@ -107,6 +107,40 @@ files cargo adds when it builds the package. They are not files of the repositor
 The fixture files are about 3.3 MB. They are in this list. The owner decides whether the published package
 keeps them.
 
+## crates.io package
+
+The `include` key of `Cargo.toml` sets the package; the section "Package file list" above shows the list
+before that key. The gate step `crates.io package: file list and size` prints:
+
+    crates.io package: 98 files, archive 852885 bytes
+
+Extra paths in `include` (outside `src/`, `tests/`, `examples/` and the release files), each with the test
+that reads it:
+
+- `PLAN.md`, `go/cgo/paulicgo.go`, `capi/include/ricemath_pauli.h`, `docs/c-api.md`, `docs/go.md`,
+  `docs/python.md`, `docs/wasm.md`, `docs/sverif/report.md`, `docs/sverif/dod.md`,
+  `docs/sverif/followups.md`, `docs/mutants/core-phase.md`, `python/ricemath_pauli/_functions.py`,
+  `tools/sverif/generated/surface_matrix.tsv`: `tests/sverif.rs` (`include_str!` or a file read).
+- `docs/guide/**`: `tests/doc_examples.rs` (`include_str!` of each page, `read_dir` and `docs/guide/index.md`).
+- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs` (runs it with `python3 -I`).
+- `tools/lint/check_lints.py`, `tools/lint/baseline.txt`: `tests/lint_unsafe_members.rs`.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-pauli`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-pauli-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: add the environment `crates-io` with required reviewers.
+3. A later version: set `version` in `Cargo.toml`, merge, push the tag `v<version>`. The workflow
+   `release.yml` runs the gate, checks the tag against the version, and publishes with a short-lived token.
+
+Proof in a copy of the packed folder (step 7 of the row): not run in this row. The session that wrote this
+section had no approval to run `cargo package --allow-dirty --offline` or `cargo test --offline` outside
+`tools/gate.sh`. Last line of `cargo package --allow-dirty --offline`: not recorded. Last line of
+`cargo test --offline` in a copy of `package/ricemath-pauli-0.1.0/` outside the repository: not recorded.
+Risk to check first: `capi/` holds its own `Cargo.toml`, and cargo leaves a folder with a `Cargo.toml` out
+of a package; then `capi/include/ricemath_pauli.h` is not packed and `tests/sverif.rs` does not compile in
+the copy.
+
 ## Still open
 
 These points are the section "Not measured or not done in the seed" of `PLAN.md`. They are still open.
