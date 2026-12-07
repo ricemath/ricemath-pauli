@@ -9,11 +9,9 @@ import pytest
 from pyrmpauli import _errors
 from pyrmpauli._native import Detail
 
-# The compiled module: the gate builds it into the venv, so the import is at run time.
 native = importlib.import_module("pyrmpauli._native_pyo3")
 FIELDS = ("status", "kind", "kind_name", "name", "reason", "position")
 FIELDS = (*FIELDS, *(field for _, field in _errors.SET_FIELDS))
-# The test hooks of the module (leading underscore: not public API).
 CHECK, RAISE_CORE = native.__dict__["_check"], native.__dict__["_raise_core"]
 CLASS_NAMES = ["PauliError"] + [cls.__name__ for cls in _errors.KINDS.values()]
 # Kinds 1 to 8, each without and with a position, and kind 9, which has no subclass.

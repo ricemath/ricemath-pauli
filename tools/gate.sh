@@ -299,7 +299,6 @@ else
     bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py")
 fi
 step "Python: pyo3 module pyrmpauli._native_pyo3 (python/pyo3): fmt, clippy, build, tests in a venv"
-# python/pyo3 is outside the root workspace: its own Cargo.lock, pyo3 pinned (abi3-py311).
 PYO3_TARGET="$PWD/target/pyo3"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET" --all-targets -- -D warnings
