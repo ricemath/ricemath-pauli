@@ -694,7 +694,8 @@ def _enc_t(n: int, t: Tab) -> str:
 
 def _enc_g(gates: list[Any]) -> str:
     """Encode gate descriptors (kind, a, b) of the binding."""
-    return "G[" + ",".join(f"({KIND[g[0]]},{g[1]},{g[2] if len(g) > 2 else 0})" for g in gates) + "]"
+    items = (f"({KIND[g[0]]},{g[1]},{g[2] if len(g) > 2 else 0})" for g in gates)
+    return "G[" + ",".join(items) + "]"
 
 
 def _sparse(p: Pauli, n: int) -> str:
@@ -703,7 +704,7 @@ def _sparse(p: Pauli, n: int) -> str:
     return model.SIGNS[k] + "*".join(t for t in terms if t[0] != "I")
 
 
-def _apply_named(n: int, t: Tab, name: str, q: int) -> Tab:
+def _apply_named(t: Tab, name: str, q: int) -> Tab:
     for g in SQRT.get(name, [(name.upper().replace("_DAG", "DG"),)]):
         t = model.apply_gate(t, (g[0], q))
     return t
@@ -718,6 +719,16 @@ def _check_sqrt() -> None:
         check(abs(abs(k) - 1) < 1e-12 and np.allclose(u, k * m, atol=1e-12), f"sqrt {name}")
 
 
+class _StreamRandom(random.Random):
+    """The fixed, non-cryptographic word stream of the random function smoke rows."""
+
+    def __init__(self) -> None:
+        super().__init__(20261207)
+
+
+Adder = Any
+
+
 def smoke_rows() -> list[tuple[Any, ...]]:
     """Return the binding encoding smoke rows of python/tests (D7.7): inputs and route M outputs.
 
@@ -727,9 +738,18 @@ def smoke_rows() -> list[tuple[Any, ...]]:
     _check_sqrt()
     rows: list[tuple[Any, ...]] = []
 
-    def add(name: str, args: list[Any], out: Any) -> None:
+    def add(name: str, args: list[Any], out: object) -> None:
         rows.append((name, ";".join(str(a) for a in args), out, "M"))
 
+    _smoke_paulis(add)
+    _smoke_tableaux(add)
+    _smoke_random(add)
+    _smoke_part2(add)
+    return rows
+
+
+def _smoke_paulis(add: Adder) -> None:
+    """Sizes and Pauli string functions."""
     for n in (3, 70):
         add("words", [n], _nwords(n))
         add("tableau_bits_len", [n], 4 * n * _nwords(n))
@@ -746,6 +766,13 @@ def smoke_rows() -> list[tuple[Any, ...]]:
         add("product", [pa, pb, n], _enc_p(n, model.product(a, b)))
         add("symplectic_inner_product", [pa, pb], model.symplectic(a, b))
         add("commutes", [pa, pb], f"B{1 - model.symplectic(a, b)}")
+
+
+SMOKE_PAULIS = ((1, 5, 3), (2, 2, 6))
+
+
+def _smoke_tableaux(add: Adder) -> None:
+    """Tableau functions, gates and the tableau text form on 3 qubits."""
     texts = ["-ZII,-IYI,-IIZ,-XII,+IXI,+IIX", "+XII,+IZI,+IIZ,-YII,-IXI,+IIY"]
     tabs = [model.parse_tableau(s)[1] for s in texts]
     n = 3
@@ -754,7 +781,7 @@ def smoke_rows() -> list[tuple[Any, ...]]:
         t = [(words[2 * j], words[2 * j + 1], 0) for j in range(2 * n)]
         add("is_symplectic", [n, "L" + ",".join(f"{w:x}" for w in words)],
             f"B{int(model.is_symplectic(n, t))}")
-    for t, p, q in ((tabs[0], pairs[0][1], 0), (tabs[1], pairs[0][2], 2)):
+    for t, p in zip(tabs, SMOKE_PAULIS, strict=True):
         check(model.is_symplectic(n, t), "smoke tableau")
         tt, pp = _enc_t(n, t), _enc_p(n, p)
         inv = model.inverse(n, t)
@@ -767,13 +794,16 @@ def smoke_rows() -> list[tuple[Any, ...]]:
     for name in ("h", "s", "s_dag", "x", "y", "z", "sqrt_x", "sqrt_x_dag", "sqrt_y",
                  "sqrt_y_dag"):
         for t, q in ((tabs[0], 0), (tabs[1], 2)):
-            add(f"apply_{name}", [_enc_t(n, t), q], _enc_t(n, _apply_named(n, t, name, q)))
+            add(f"apply_{name}", [_enc_t(n, t), q], _enc_t(n, _apply_named(t, name, q)))
     for s, t in zip(texts, tabs, strict=True):
         add("parse_tableau", [s, 256, 4], _enc_t(n, t))
         add("write_tableau", [_enc_t(n, t), 64], model.tableau_text(n, t))
-    # The random functions: the stream words are inputs; x takes words(n) words, then z takes
-    # words(n) words, each masked to n bits; the phase is 0.
-    src = random.Random(20261207)
+
+
+def _smoke_random(add: Adder) -> None:
+    """The random functions: the stream words are inputs; x takes words(n) words, then z takes
+    words(n) words, each masked to n bits; the phase is 0."""
+    src = _StreamRandom()
     stream = [src.getrandbits(64) for _ in range(40)]
     s_field = "S" + ",".join(f"{w:x}" for w in stream)
     for n in (3, 70):
@@ -783,7 +813,10 @@ def smoke_rows() -> list[tuple[Any, ...]]:
         check(x | z != 0, "smoke random identity")
         for name in ("random_pauli", "random_pauli_nonidentity"):
             add(name, [n, s_field], _enc_p(n, (0, x, z)))
-    # Part 2: text forms, circuit inversion and propagation.
+
+
+def _smoke_part2(add: Adder) -> None:
+    """Part 2: text forms, circuit inversion and propagation."""
     for n, p in ((2, (2, 3, 1)), (4, (1, 0, 8))):
         sparse = _sparse(p, n)
         rev = model.pauli_text(n, *p)
@@ -801,7 +834,6 @@ def smoke_rows() -> list[tuple[Any, ...]]:
         add("propagate_pauli", [_enc_g(gates), _enc_p(2, p)], _enc_p(2, model.conjugate(2, t, p)))
         back = model.conjugate(2, model.inverse(2, t), p)
         add("propagate_pauli_back", [_enc_g(gates), _enc_p(2, p)], _enc_p(2, back))
-    return rows
 
 
 def main() -> None:
