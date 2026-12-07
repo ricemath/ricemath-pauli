@@ -1,47 +1,47 @@
-# generator: tools/oracle/gen_fixtures.py 1.0; python 3.14.4; numpy 2.3.5; sympy 1.14.0; date 2026-11-30
+# generator: tools/oracle/gen_fixtures.py 1.0; python 3.14.4; numpy 2.3.5; sympy 1.14.0; date 2026-12-07
 # file: storage sizes and the synthesis bound; 43 rows
 # words(n) = ceil(n / 64); tableau_bits_len(n) = 4 n words(n); tableau_signs_len(n) = words(2 n); synthesis_bound(n) = (5 n^2 + 7 n) / 2; ERROR: n outside 1 to 16384
-function	n	o
-words	0	0
-words	1	1
-words	2	1
-words	63	1
-words	64	1
-words	65	2
-words	127	2
-words	128	2
-words	129	3
-words	1000	16
-words	16383	256
-words	16384	256
-words	16385	257
-tableau_bits_len	1	4
-tableau_signs_len	1	1
-synthesis_bound	1	6
-tableau_bits_len	2	8
-tableau_signs_len	2	1
-synthesis_bound	2	17
-tableau_bits_len	3	12
-tableau_signs_len	3	1
-synthesis_bound	3	33
-tableau_bits_len	63	252
-tableau_signs_len	63	2
-synthesis_bound	63	10143
-tableau_bits_len	64	256
-tableau_signs_len	64	2
-synthesis_bound	64	10464
-tableau_bits_len	65	520
-tableau_signs_len	65	3
-synthesis_bound	65	10790
-tableau_bits_len	1000	64000
-tableau_signs_len	1000	32
-synthesis_bound	1000	2503500
-tableau_bits_len	16384	16777216
-tableau_signs_len	16384	512
-synthesis_bound	16384	671145984
-tableau_bits_len	0	ERROR
-tableau_signs_len	0	ERROR
-synthesis_bound	0	ERROR
-tableau_bits_len	16385	ERROR
-tableau_signs_len	16385	ERROR
-synthesis_bound	16385	ERROR
+function	n	o	route
+words	0	0	M
+words	1	1	M
+words	2	1	M
+words	63	1	M
+words	64	1	M
+words	65	2	M
+words	127	2	M
+words	128	2	M
+words	129	3	M
+words	1000	16	M
+words	16383	256	M
+words	16384	256	M
+words	16385	257	M
+tableau_bits_len	1	4	M
+tableau_signs_len	1	1	M
+synthesis_bound	1	6	M
+tableau_bits_len	2	8	M
+tableau_signs_len	2	1	M
+synthesis_bound	2	17	M
+tableau_bits_len	3	12	M
+tableau_signs_len	3	1	M
+synthesis_bound	3	33	M
+tableau_bits_len	63	252	M
+tableau_signs_len	63	2	M
+synthesis_bound	63	10143	M
+tableau_bits_len	64	256	M
+tableau_signs_len	64	2	M
+synthesis_bound	64	10464	M
+tableau_bits_len	65	520	M
+tableau_signs_len	65	3	M
+synthesis_bound	65	10790	M
+tableau_bits_len	1000	64000	M
+tableau_signs_len	1000	32	M
+synthesis_bound	1000	2503500	M
+tableau_bits_len	16384	16777216	M
+tableau_signs_len	16384	512	M
+synthesis_bound	16384	671145984	M
+tableau_bits_len	0	ERROR	M
+tableau_signs_len	0	ERROR	M
+synthesis_bound	0	ERROR	M
+tableau_bits_len	16385	ERROR	M
+tableau_signs_len	16385	ERROR	M
+synthesis_bound	16385	ERROR	M
