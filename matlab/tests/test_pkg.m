@@ -5,7 +5,7 @@ function test_pkg()
     root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
     addpath(fullfile(root, 'matlab', 'pkg'));
     mex_file = fullfile(root, 'target', 'matlab', ['ricemath_pauli_mex.', mexext()]);
-    work = tempname();
+    work = outside_work_dir(root);
     mkdir(work);
     cleanup = onCleanup(@() remove_package(work));
     destination = fullfile(work, 'package output');
