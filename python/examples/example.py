@@ -3,7 +3,7 @@
 
 import sys
 
-import ricemath_pauli as rp
+import pyrmpauli as rp
 
 SIGNS = ("+", "+i", "-", "-i")
 

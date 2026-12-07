@@ -1,0 +1,35 @@
+[build-system]
+# setuptools 77 is the first version that takes an SPDX expression in `project.license`.
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmpauli"
+version = "0.1.0"
+description = "Pauli strings and Clifford tableaux on bit-packed words, over the ricemath-pauli C library."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-pauli-rust"
+
+[tool.setuptools]
+packages = ["pyrmpauli"]
+
+[tool.setuptools.package-data]
+pyrmpauli = ["_lib/*", "py.typed", "*.pyi"]
