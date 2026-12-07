@@ -9,50 +9,84 @@ from typing import TYPE_CHECKING
 
 import pytest
 import ricemath_pauli as rp
-from test_part1 import expect, fixture_rows, pauli_of_text, text_of_pauli, value
+from test_part1 import PART2, SMOKE, expect, fixture_rows, pauli_of_text, text_of_pauli, value
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-# Smoke cases of the binding encoding (hex words); the expected values of propagation come from
-# tests/fixtures/python.tsv (tools/oracle), tested below. No floating point values.
-# Gate descriptors are (kind, a, b).
-CASES = """parse_pauli_sparse;-Y0*X1;2;1;1;=P2:2:3:1
-write_pauli_sparse;P2:2:3:1;32;=-Y0*X1
-parse_pauli_sparse;+iZ3;4;1;1;=P4:1:0:8
-write_pauli_sparse;P4:1:0:8;32;=+iZ3
-parse_pauli_reversed;-XY;1;1;=P2:2:3:1
-write_pauli_reversed;P2:2:3:1;32;=-XY
-parse_pauli_reversed;+iZIII;1;1;=P4:1:0:8
-write_pauli_reversed;P4:1:0:8;32;=iZIII
-invert_circuit;2;G[(0,0,0),(1,1,0)];2;=G[(2,1,0),(0,0,0)]
-cancel_inverse_pairs;2;G[(0,0,0),(1,1,0)];=G[(0,0,0),(1,1,0)]
-propagate_pauli;G[(0,0,0),(1,1,0)];P2:2:3:1;=P2:0:3:3
-propagate_pauli_back;G[(0,0,0),(1,1,0)];P2:2:3:1;=P2:2:3:3
-invert_circuit;2;G[(0,0,0),(1,1,0),(0,0,0),(6,1,0)];4;=G[(6,1,0),(0,0,0),(2,1,0),(0,0,0)]
-cancel_inverse_pairs;2;G[(0,0,0),(1,1,0),(0,0,0),(6,1,0)];=G[(1,1,0),(6,1,0)]
-propagate_pauli;G[(0,0,0),(1,1,0),(0,0,0),(6,1,0)];P2:2:3:1;=P2:0:2:1
-propagate_pauli_back;G[(0,0,0),(1,1,0),(0,0,0),(6,1,0)];P2:2:3:1;=P2:2:2:1
-pauli_to_z_circuit;P2:2:3:1;6;=R[(2,0,0),(0,0,0),(0,1,0),(6,1,0),(3,0,0)];0
-pauli_to_z_circuit;P2:0:0:2;6;=R[];1"""
+# Smoke cases of the binding encoding (hex words): inputs and expected values come from
+# tests/fixtures/python_smoke.tsv (tools/oracle/gen_fixtures.py, route M). The expected values of
+# propagation come from tests/fixtures/python.tsv. No floating point values.
+# Gate descriptors are (kind, a, b). cancel_inverse_pairs and pauli_to_z_circuit are checked by
+# properties below, so no expected value is written in this file.
+CASES = [line for name, line in SMOKE if name in PART2]
 
 
 def decode(text: str) -> object:
-    """Decode hex Pauli words, gate descriptors, or a circuit and target."""
+    """Decode hex Pauli words or gate descriptors."""
     if text.startswith("G"):
         return tuple(ast.literal_eval(text[1:]))
-    if text.startswith("R"):
-        gates, target = text[1:].split(";")
-        return tuple(ast.literal_eval(gates)), int(target)
     return value(text)
 
 
-@pytest.mark.parametrize("line", CASES.splitlines())
+def test_smoke_table_has_every_part2_function() -> None:
+    """Given the generated smoke table, when part 2 rows are taken, then each function is there."""
+    expect(ok={line.split(";")[0] for line in CASES} == PART2)
+
+
+@pytest.mark.parametrize("line", CASES)
 def test_function_returns_rust_bits(line: str) -> None:
-    """Given Rust inputs, when each binding runs, then its output matches the core bits."""
+    """Given table inputs, when each binding runs, then its output matches the generated bits."""
     head, want = line.split(";=")
     name, *args = head.split(";")
-    expect(ok=getattr(rp, name)(*(decode(a) for a in args)) == decode(want))
+    expect(ok=getattr(rp, name)(*(decode(a) for a in args)) == decode(want), what=line)
+
+
+def basis(n: int) -> list[rp.PauliString]:
+    """Return X_q and Z_q for every qubit q of n (n <= 64)."""
+    return [
+        rp.PauliString(n, (x << q,), (z << q,), 0) for q in range(n) for x, z in ((1, 0), (0, 1))
+    ]
+
+
+CANCEL = [
+    [(0, 0, 0), (1, 1, 0)],
+    [(0, 0, 0), (1, 1, 0), (0, 0, 0), (6, 1, 0)],
+    [(1, 0, 0), (2, 0, 0), (6, 0, 1), (6, 0, 1), (3, 1, 0)],
+]
+
+
+@pytest.mark.parametrize("gates", CANCEL)
+def test_cancel_inverse_pairs_keeps_the_circuit(gates: list[tuple[int, int, int]]) -> None:
+    """Given a circuit, when pairs are cancelled, then basis images stay and it is no longer."""
+    out = rp.cancel_inverse_pairs(2, gates)
+    expect(ok=len(out) <= len(gates), what=out)
+    for p in basis(2):
+        expect(ok=rp.propagate_pauli(out, p) == rp.propagate_pauli(gates, p), what=(gates, out))
+    expect(ok=rp.cancel_inverse_pairs(2, out) == out, what=out)
+
+
+def test_cancel_inverse_pairs_removes_an_adjacent_pair() -> None:
+    """Given a gate then its inverse, when pairs are cancelled, then both go."""
+    gates = [(1, 0, 0), (2, 0, 0), (6, 0, 1), (6, 0, 1), (3, 1, 0)]
+    expect(ok=rp.cancel_inverse_pairs(2, gates) == tuple(gates[4:]))
+
+
+@pytest.mark.parametrize(
+    "p",
+    [
+        rp.PauliString(2, (3,), (1,), 2),
+        rp.PauliString(2, (0,), (2,), 0),
+        rp.PauliString(3, (5,), (6,), 0),
+        rp.PauliString(3, (2,), (0,), 2),
+    ],
+)
+def test_pauli_to_z_circuit_maps_to_one_z(p: rp.PauliString) -> None:
+    """Given a Hermitian Pauli, when its circuit runs, then the Pauli becomes +Z on the target."""
+    gates, target = rp.pauli_to_z_circuit(p, 6 * p.n)
+    expect(ok=0 <= target < p.n, what=target)
+    got = rp.propagate_pauli(gates, p)
+    expect(ok=got == rp.PauliString(p.n, (0,), (1 << target,), 0), what=(gates, target, got))
 
 
 KINDS = {"H": 0, "S": 1, "SDG": 2, "X": 3, "Y": 4, "Z": 5, "CX": 6, "CZ": 7, "SWAP": 8}

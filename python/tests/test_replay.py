@@ -79,6 +79,21 @@ FUNCTIONS = {
     "apply_sqrt_zz_dag": ("tnn", (1, 2)),
 }
 NAMES = tuple(FUNCTIONS)
+# The extension gaps that docs/python.md declares: the C ABI has them, the package does not.
+GAPS = frozenset(
+    {
+        "apply_cy",
+        "apply_iswap",
+        "apply_iswap_dag",
+        "apply_sqrt_xx",
+        "apply_sqrt_xx_dag",
+        "apply_sqrt_yy",
+        "apply_sqrt_yy_dag",
+        "apply_sqrt_zz",
+        "apply_sqrt_zz_dag",
+        "pauli_to_z_bound",
+    }
+)
 ROOT = Path(__file__).resolve().parents[2]
 LIMIT = 16_777_216
 MASK = (1 << 64) - 1
@@ -246,9 +261,40 @@ def result_bits(result: object) -> tuple[int, ...]:
     return (number_bits(result),)
 
 
+# Reference codes name logical arguments. C codes count length parameters and omit core
+# storage names inside descriptors (x, z, bits, signs, w). Index: reference slot - 1.
+C_POSITIONS = {
+    "parse_pauli": (1, 0, 0),
+    "parse_pauli_reversed": (1, 0, 0),
+    "parse_pauli_sparse": (1, 3, 0, 0),
+    "parse_tableau": (1, 0, 0),
+    "write_pauli": (1, 0),
+    "write_pauli_sparse": (1, 0),
+    "write_pauli_reversed": (1, 0),
+    "write_tableau": (1, 0),
+    "invert_circuit": (1, 2, 4),
+    "propagate_pauli": (1, 3),
+    "propagate_pauli_back": (1, 3),
+}
+
+
+def c_status(row: Row) -> int:
+    """Map a reference status to the C status that PauliError.status holds."""
+    slot = row.status >> 8
+    positions = C_POSITIONS.get(row.function)
+    if not slot or positions is None:
+        return row.status
+    assert slot <= len(positions), "unknown reference argument position"
+    return (row.status & 255) + 256 * positions[slot - 1]
+
+
 def compare_call(row: Row) -> str | None:
     """Call the package once; return a diagnostic only when a field differs."""
     status, field, bits = 0, "-", ()
+    if row.function in GAPS:
+        if hasattr(rp, row.function):
+            return f"{row.case} {row.function}: wrapped now; remove it from GAPS and docs"
+        return None
     try:
         args = arguments(row)
         result = getattr(rp, row.function)(*args)
@@ -267,9 +313,10 @@ def compare_call(row: Row) -> str | None:
         status, field = error.status, error.name or "-"
     except (AttributeError, TypeError, ValueError) as error:
         return f"{row.case} {row.function}: {type(error).__name__}: {error}"
-    if (status, field, bits) != (row.status, row.field, decode_bits(row.expected)):
+    expected = c_status(row)
+    if (status, field, bits) != (expected, row.field, decode_bits(row.expected)):
         return (
-            f"{row.case} {row.function}: status {status}/{row.status}, "
+            f"{row.case} {row.function}: status {status}/{expected}, "
             f"field {field}/{row.field}, equal bits {bits == decode_bits(row.expected)}"
         )
     return None
