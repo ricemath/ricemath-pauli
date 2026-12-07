@@ -122,8 +122,8 @@ func TestSurfaceMatrixGoCgoMatchesExactly(t *testing.T) {
 		t.Fatal("generator header missing")
 	}
 	count := 0
-	for i, line := range strings.Split(strings.TrimRight(text, "\n"), "\n") {
-		if strings.HasPrefix(line, "#") || i == 1 {
+	for _, line := range strings.Split(strings.TrimRight(text, "\n"), "\n") {
+		if strings.HasPrefix(line, "#") || line == "function\tn\ta\tb\to" {
 			continue
 		}
 		f := strings.Split(line, "\t")
