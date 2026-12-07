@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import cast
 from unittest.mock import patch
 
-import ricemath_pauli as rp
+import pyrmpauli as rp
 from test_part1 import words as decode_bits
 
 # In ABI number order: public function, input layout, integer argument positions.

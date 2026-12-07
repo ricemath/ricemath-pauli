@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 import pytest
-import ricemath_pauli as rp
+import pyrmpauli as rp
 
 ROOT = Path(__file__).resolve().parents[2]
 STUB = Path(rp.__file__).with_suffix(".pyi")
@@ -257,7 +257,7 @@ def test_missing_library_makes_the_import_fail() -> None:
     env = {**os.environ, "RICEMATH_PAULI_LIB": str(ROOT / "target" / "no-such-library.so")}
     # The fixed argv[0] is a label; executable selects the current Python interpreter.
     run = subprocess.run(
-        ["/python", "-c", "import ricemath_pauli"],
+        ["/python", "-c", "import pyrmpauli"],
         executable=sys.executable,
         env=env,
         capture_output=True,
