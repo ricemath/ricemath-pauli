@@ -20,12 +20,37 @@ const NULL_POINTER: i32 = 6;
 
 /// Class name, kind, base (`None`: only `PauliError`) and docstring of each subclass.
 const CLASSES: [(&str, i32, Option<&str>, &str); 8] = [
-    ("InvalidInputError", 1, Some("ValueError"), "Kind 1: invalid input."),
-    ("SizeMismatchError", 2, Some("ValueError"), "Kind 2: size mismatch."),
-    ("NotSymplecticError", 3, Some("ArithmeticError"), "Kind 3: the tableau is not symplectic."),
+    (
+        "InvalidInputError",
+        1,
+        Some("ValueError"),
+        "Kind 1: invalid input.",
+    ),
+    (
+        "SizeMismatchError",
+        2,
+        Some("ValueError"),
+        "Kind 2: size mismatch.",
+    ),
+    (
+        "NotSymplecticError",
+        3,
+        Some("ArithmeticError"),
+        "Kind 3: the tableau is not symplectic.",
+    ),
     ("ParseError", 4, Some("ValueError"), "Kind 4: parse error."),
-    ("BufferTooSmallError", 5, Some("ValueError"), "Kind 5: buffer too small."),
-    ("NullPointerError", NULL_POINTER, Some("ValueError"), "Kind 6: null pointer."),
+    (
+        "BufferTooSmallError",
+        5,
+        Some("ValueError"),
+        "Kind 5: buffer too small.",
+    ),
+    (
+        "NullPointerError",
+        NULL_POINTER,
+        Some("ValueError"),
+        "Kind 6: null pointer.",
+    ),
     ("PanicError", 7, None, "Kind 7: the library caught a panic."),
     ("UnknownError", 8, None, "Kind 8: unknown error."),
 ];
@@ -149,7 +174,8 @@ fn core_error(py: Python<'_>, e: &Error, inputs: &[&str]) -> PyErr {
 /// Raise the class of the kind of `status` unless it is 0 (as `check` of `_errors.py`).
 #[pyfunction]
 #[pyo3(signature = (status, field = "", reason = "", expected = None, found = None, index = None))]
-fn _check(
+#[pyo3(name = "_check")]
+fn check_status(
     py: Python<'_>,
     status: i32,
     field: &str,
@@ -176,17 +202,20 @@ fn _check(
 /// `name` must be one of the crate input names; the reason is fixed.
 #[pyfunction]
 #[pyo3(signature = (kind, name, expected, found, inputs))]
-fn _raise_core(
+#[pyo3(name = "_raise_core")]
+fn raise_core(
     py: Python<'_>,
     kind: u8,
     name: &str,
     expected: usize,
     found: usize,
-    inputs: Vec<String>,
+    inputs: &Bound<'_, PyAny>,
 ) -> PyResult<()> {
     const REASON: &str = "the value is out of range";
     let Some(name) = NAMES.iter().copied().find(|n| *n == name) else {
-        return Err(PyValueError::new_err(format!("unknown input name {name:?}")));
+        return Err(PyValueError::new_err(format!(
+            "unknown input name {name:?}"
+        )));
     };
     let e = match kind {
         1 => Error::InvalidInput {
@@ -209,7 +238,8 @@ fn _raise_core(
         },
         _ => return Err(PyValueError::new_err(format!("unknown kind {kind}"))),
     };
-    let inputs: Vec<&str> = inputs.iter().map(String::as_str).collect();
+    let owned: Vec<String> = inputs.extract()?;
+    let inputs: Vec<&str> = owned.iter().map(String::as_str).collect();
     Err(core_error(py, &e, &inputs))
 }
 
@@ -256,7 +286,7 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     m.add("KINDS", kinds)?;
     m.add("MIN_POSITIONED", MIN_POSITIONED)?;
-    m.add_function(wrap_pyfunction!(_check, m)?)?;
-    m.add_function(wrap_pyfunction!(_raise_core, m)?)?;
+    m.add_function(wrap_pyfunction!(check_status, m)?)?;
+    m.add_function(wrap_pyfunction!(raise_core, m)?)?;
     Ok(())
 }
