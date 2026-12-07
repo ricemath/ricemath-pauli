@@ -67,7 +67,7 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D3.15 | yes | tests/compose.rs size_errors_preserve_output requires SizeMismatch for mismatched tableaux and unchanged output. |
 | D3.16 | yes | parse_error_positions_and_bad_texts, tableau_new_rejects_non_symplectic |
 | D3.17 | yes | parse_error_positions_and_bad_texts: positions 1, 2, 3 |
-| D3.18 | no | tests/synthesis.rs short_gate_list_is_buffer_too_small and error_buffers_and_parse_precedence check BufferTooSmall fields. Core write_pauli/write_tableau take fmt::Write and return fmt::Error on short sinks, not Error::BufferTooSmall (tests/tableau_text.rs writer_propagates_sink_errors and tests/text.rs writer checks). |
+| D3.18 | no | tests/synthesis.rs short_gate_list_is_buffer_too_small and error_buffers_and_parse_precedence check BufferTooSmall fields. Core write_pauli/write_tableau take fmt::Write and return fmt::Error on short sinks, not Error::BufferTooSmall (src/text.rs writer signature; tests/tableau_text.rs writer_propagates_sink_errors). |
 | D3.19 | no | src/text.rs reversed parser validates grammar before checking derived n; error_buffers_and_parse_precedence proves oversized malformed reversed input returns Parse. Sparse parser checks n first; both preserve words. |
 | D3.20 | yes | parse_error_positions_and_bad_texts and tests/text.rs parse_pauli_errors replay malformed text; tests/tableau_text.rs errors_and_check_order covers missing rows. |
 | D3.21 | yes | tests/tableau_text.rs errors_and_check_order checks unequal row lengths return Parse before storage writes. |
@@ -167,8 +167,8 @@ Every formerly skipped row now has a yes/no verdict with repository evidence, ex
 ## Verification
 
 Focused command: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`.
-Full command: `XDG_RUNTIME_DIR="$PWD/target/xll/runtime" nice -n 10 bash tools/gate.sh` (runtime directory created with mode 0700). Both runs reached the Wine harness and failed because Wine attempted to create its server directory on a read-only runtime filesystem; the override did not resolve it.
-Focused result: 19 passed, 0 failed, 1 existing ignored probe, about 5 seconds. Clippy with warnings denied passed. Full gate result: exit 1 at the final Wine harness; no GATE GREEN. Workspace tests, no_std tests, docs, validation-report comparison and preceding binding stages passed.
+Full command: `nice -n 10 bash tools/gate.sh`. This budget-reduction run passed all stages through XLL cross build and lint, then Wine failed to create its server directory under read-only `/run/user/1000/wine`. No gate check was bypassed or changed.
+Focused result: 19 passed, 0 failed, 1 existing ignored probe, about 5 seconds. Clippy with warnings denied passed. Full gate result: exit 1 at the final Wine harness; no GATE GREEN. Workspace tests, no_std tests, doctests, embedded builds, Go, C, WebAssembly, Perl, MATLAB and Excel checks passed.
 
 The existing ignored F1 test remains a known failing surface-completeness probe, not a passed check.
 Fresh oracle points remain the original route M data, not newly generated O/S matrices. Sympy is missing; numpy is available, but the combined dense oracle imports sympy. No download or oracle regeneration was attempted. The core API has no floating point; mpmath and cargo public-api are not needed for these checks.
