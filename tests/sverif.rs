@@ -834,11 +834,20 @@ fn core_mutation_report_has_required_fields() {
     }
     let field = |key: &str| text.lines().find(|l| l.starts_with(key)).unwrap();
     assert!(field("Reproduce:").contains("cargo mutants"));
-    let count: usize = field("Survivors:")["Survivors:".len()..].trim().parse().unwrap();
-    let rows: Vec<_> = text.lines().filter(|l| l.starts_with("| SURVIVOR ")).collect();
+    let count: usize = field("Survivors:")["Survivors:".len()..]
+        .trim()
+        .parse()
+        .unwrap();
+    let rows: Vec<_> = text
+        .lines()
+        .filter(|l| l.starts_with("| SURVIVOR "))
+        .collect();
     assert_eq!(rows.len(), count, "one reason row per survivor");
     for row in rows {
-        assert!(row.split('|').nth(2).unwrap().trim().len() > 10, "reason: {row}");
+        assert!(
+            row.split('|').nth(2).unwrap().trim().len() > 10,
+            "reason: {row}"
+        );
     }
 }
 
@@ -856,7 +865,10 @@ fn large_index_conversion_rejects_or_stays_skipped() {
                 .lines()
                 .find(|l| l.starts_with(&format!("| {id} |")))
                 .unwrap();
-            assert!(row.contains("| SKIPPED |") && row.contains("missing tool:"), "{row}");
+            assert!(
+                row.contains("| SKIPPED |") && row.contains("missing tool:"),
+                "{row}"
+            );
         }
     }
 }
