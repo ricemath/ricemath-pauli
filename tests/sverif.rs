@@ -842,6 +842,169 @@ fn every_fixture_table_has_a_route_column() {
     }
 }
 
+fn matrix(function: &str) -> Vec<Vec<String>> {
+    let text = include_str!("../tools/sverif/generated/surface_matrix.tsv");
+    assert!(text.starts_with("# generator: tools/sverif/surface_matrix.py "));
+    text.lines()
+        .filter(|l| !l.starts_with('#'))
+        .skip(1)
+        .map(|l| l.split('\t').map(str::to_string).collect::<Vec<_>>())
+        .filter(|f| f[0] == function)
+        .collect()
+}
+
+fn gate_of(text: &str) -> Gate {
+    let f: Vec<&str> = text.split_whitespace().collect();
+    let q = |i: usize| f[i].parse::<usize>().unwrap();
+    match f[0] {
+        "H" => Gate::H(q(1)),
+        "S" => Gate::S(q(1)),
+        "SDG" => Gate::SDag(q(1)),
+        "X" => Gate::X(q(1)),
+        "Y" => Gate::Y(q(1)),
+        "Z" => Gate::Z(q(1)),
+        "CX" => Gate::Cx(q(1), q(2)),
+        "CZ" => Gate::Cz(q(1), q(2)),
+        "SWAP" => Gate::Swap(q(1), q(2)),
+        other => panic!("unknown gate {other}"),
+    }
+}
+
+/// Given 50 oracle inputs for each of ten operations, when the Rust core runs them, then every
+/// result equals the route M text exactly. The other four surfaces are explicit prerequisites.
+#[test]
+fn cross_surface_matrix_core_surface_matches_exactly() {
+    let start = std::time::Instant::now();
+    for op in [
+        "product",
+        "commutes",
+        "symplectic_inner_product",
+        "weight",
+        "parse_pauli",
+        "conjugate",
+        "compose",
+        "inverse",
+        "apply_circuit",
+        "synthesis_bound",
+    ] {
+        let rows = matrix(op);
+        assert_eq!(rows.len(), 50, "{op}: 50 inputs required");
+        for f in rows {
+            let got = match op {
+                "product" => {
+                    let (a, b) = pair(&f);
+                    let mut o = OwnedPauli::identity(a.n);
+                    let mut v = o.view_mut();
+                    product(&a.view(), &b.view(), &mut v).unwrap();
+                    pauli_text(&v)
+                }
+                "commutes" => {
+                    let (a, b) = pair(&f);
+                    commutes(&a.view(), &b.view()).unwrap().to_string()
+                }
+                "symplectic_inner_product" => {
+                    let (a, b) = pair(&f);
+                    symplectic_inner_product(&a.view(), &b.view())
+                        .unwrap()
+                        .to_string()
+                }
+                "weight" => weight(&OwnedPauli::parse(&f[2]).view()).to_string(),
+                "parse_pauli" => pauli_text(&OwnedPauli::parse(&f[2]).view()),
+                "conjugate" => {
+                    let t = OwnedTableau::parse(&f[2]);
+                    let p = OwnedPauli::parse(&f[3]);
+                    let mut o = OwnedPauli::identity(t.n);
+                    let mut v = o.view_mut();
+                    conjugate(&t.view().unwrap(), &p.view(), &mut v).unwrap();
+                    pauli_text(&v)
+                }
+                "compose" => {
+                    let (a, b) = (OwnedTableau::parse(&f[2]), OwnedTableau::parse(&f[3]));
+                    let mut o = OwnedTableau::identity(a.n);
+                    let mut v = o.view_mut().unwrap();
+                    compose(&a.view().unwrap(), &b.view().unwrap(), &mut v).unwrap();
+                    tableau_text(&v)
+                }
+                "inverse" => {
+                    let a = OwnedTableau::parse(&f[2]);
+                    let mut o = OwnedTableau::identity(a.n);
+                    let mut v = o.view_mut().unwrap();
+                    inverse(&a.view().unwrap(), &mut v).unwrap();
+                    tableau_text(&v)
+                }
+                "apply_circuit" => {
+                    let n: usize = f[1].parse().unwrap();
+                    let gates: Vec<Gate> = f[2].split(';').map(gate_of).collect();
+                    let mut o = OwnedTableau::identity(n);
+                    let mut v = o.view_mut().unwrap();
+                    apply_circuit(&mut v, &gates).unwrap();
+                    tableau_text(&v)
+                }
+                _ => synthesis_bound(f[1].parse().unwrap()).unwrap().to_string(),
+            };
+            assert_eq!(got, f[4], "{op}: {f:?}");
+        }
+    }
+    assert!(start.elapsed().as_secs() < 60);
+    let report = include_str!("../docs/sverif/report.md");
+    assert!(report.contains("surface matrix: Rust core PASS"));
+    for surface in ["C API", "Python", "Go cgo", "MATLAB/Octave"] {
+        assert!(
+            report.contains(&format!("surface matrix: {surface} PREREQUISITE")),
+            "{surface}: unchecked surface must stay an explicit prerequisite"
+        );
+    }
+}
+
+/// Given the mutation report, when read, then it names scope, score, bar, commands and a reason
+/// for every survivor.
+#[test]
+fn core_mutation_report_has_required_fields() {
+    let text = include_str!("../docs/mutants/core-phase.md");
+    for key in ["Scope:", "Score:", "Bar:", "Reproduce:", "Survivors:"] {
+        assert!(text.lines().any(|l| l.starts_with(key)), "missing {key}");
+    }
+    let field = |key: &str| text.lines().find(|l| l.starts_with(key)).unwrap();
+    assert!(field("Reproduce:").contains("cargo mutants"));
+    let count: usize = field("Survivors:")["Survivors:".len()..]
+        .trim()
+        .parse()
+        .unwrap();
+    let rows: Vec<_> = text
+        .lines()
+        .filter(|l| l.starts_with("| SURVIVOR "))
+        .collect();
+    assert_eq!(rows.len(), count, "one reason row per survivor");
+    for row in rows {
+        assert!(
+            row.split('|').nth(2).unwrap().trim().len() > 10,
+            "reason: {row}"
+        );
+    }
+}
+
+/// Given a 32-bit target, when a 2^40 index is converted, then it is rejected, not truncated.
+/// Given a 64-bit host with no i686 runner, then the report keeps D3.24 and D4.15 SKIPPED.
+#[test]
+fn large_index_conversion_rejects_or_stays_skipped() {
+    #[cfg(target_pointer_width = "32")]
+    assert!(usize::try_from(1u64 << 40).is_err());
+    #[cfg(not(target_pointer_width = "32"))]
+    {
+        let report = include_str!("../docs/sverif/report.md");
+        for id in ["D3.24", "D4.15"] {
+            let row = report
+                .lines()
+                .find(|l| l.starts_with(&format!("| {id} |")))
+                .unwrap();
+            assert!(
+                row.contains("| SKIPPED |") && row.contains("missing tool:"),
+                "{row}"
+            );
+        }
+    }
+}
+
 /// Given the D6.11 search pattern, when files are scanned, then the pattern text does not match itself and an injected path is found.
 #[test]
 fn machine_paths_search_excludes_itself_and_finds_injected() {
