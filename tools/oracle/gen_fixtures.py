@@ -621,8 +621,9 @@ def python_rows(rng: random.Random) -> list[tuple[Any, ...]]:
                 got = dense.decompose(mat @ dense.pauli_matrix(text(n, p)) @ mat.conj().T, n)
                 check(got == text(n, want), f"propagate O {gates} {p}")
             route = "OM"
-        rows.append(("propagate_pauli", n, model.circuit_text(gates), text(n, p), text(n, forward), route))
-        rows.append(("propagate_pauli_back", n, model.circuit_text(gates), text(n, p), text(n, back), route))
+        circuit = model.circuit_text(gates)
+        rows.append(("propagate_pauli", n, circuit, text(n, p), text(n, forward), route))
+        rows.append(("propagate_pauli_back", n, circuit, text(n, p), text(n, back), route))
     return rows
 
 
