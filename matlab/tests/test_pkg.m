@@ -24,6 +24,23 @@ function test_pkg()
     assert([name, extension], ['ricemath-pauli-', ricemath.pauli.version(), '.tar.gz']);
 end
 
+function work = outside_work_dir(root)
+    % Pick a scratch directory outside the repository, even when TMPDIR is inside it.
+    work = tempname();
+    if strncmp(work, [root, filesep()], numel(root) + 1)
+        candidates = {'/tmp', '/var/tmp', getenv('HOME')};
+        for index = 1:numel(candidates)
+            base = candidates{index};
+            if ~isempty(base) && exist(base, 'dir') && ~strncmp(canonicalize_file_name(base), root, numel(root))
+                [unused, leaf] = fileparts(work);
+                work = fullfile(canonicalize_file_name(base), ['pkg_', leaf]);
+                return
+            end
+        end
+        error('test_pkg:scratch', 'No scratch directory outside the repository.');
+    end
+end
+
 function remove_package(work)
     if exist(fullfile(work, 'local_packages'), 'file')
         installed = pkg('list', 'ricemath-pauli');
