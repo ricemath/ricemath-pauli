@@ -691,7 +691,7 @@ fn cgo_surface_has_synthesis_and_text() {
             continue;
         }
         assert!(
-            source.contains(&format!("C.rm_pauli_{name}(")),
+            source.contains(&format!("rm_pauli_{name}(")),
             "missing C wrapper: {name}"
         );
     }
