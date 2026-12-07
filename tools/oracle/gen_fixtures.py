@@ -61,8 +61,20 @@ def write(name: str, head: list[str], columns: list[str], rows: list[Any]) -> tu
     text = (
         "\n".join(head + ["\t".join(columns)] + ["\t".join(str(v) for v in r) for r in rows]) + "\n"
     )
-    (FIX / name).write_text(text, encoding="utf-8")
+    put(FIX / name, text)
     return name, len(rows)
+
+
+CHANGED: list[str] = []
+CHECK = {"on": False}
+
+
+def put(path: pathlib.Path, text: str) -> None:
+    """Write the file; in check mode, only record a file whose text would change."""
+    if not CHECK["on"]:
+        path.write_text(text, encoding="utf-8")
+    elif not path.is_file() or path.read_text(encoding="utf-8") != text:
+        CHANGED.append(str(path.relative_to(ROOT)))
 
 
 def random_pauli(rng: random.Random, n: int, *, hermitian: bool = False) -> Pauli:
@@ -638,7 +650,12 @@ def main() -> None:
     """Write every fixture and the MANIFEST."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
-    date = ap.parse_args().date
+    ap.add_argument(
+        "--check", action="store_true", help="write nothing; exit 1 when a fixture would change"
+    )
+    args = ap.parse_args()
+    date = args.date
+    CHECK["on"] = args.check
     rng = _FixtureRandom()
     FIX.mkdir(parents=True, exist_ok=True)
     written = []
@@ -824,6 +841,14 @@ def main() -> None:
     for rel in SOURCES:
         digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
         lines.append(f"{digest}  0  {rel}")
+    if CHECK["on"]:
+        # A file that would change also has a new sha256 in the MANIFEST; report the files only.
+        for rel in CHANGED:
+            print(f"gen_fixtures --check: {rel} would change", file=sys.stderr)
+        if CHANGED:
+            sys.exit(1)
+        print(f"gen_fixtures --check: {len(written)} fixture files unchanged")
+        return
     (FIX / "MANIFEST").write_text("\n".join(lines) + "\n", encoding="utf-8")
     for name, count in written:
         print(f"{name}: {count} rows")
