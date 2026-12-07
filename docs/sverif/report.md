@@ -37,7 +37,7 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D2.14 | yes | tests/circuit.rs apply_circuit_matches_apply_gate_in_order; tests/circuit_ops.rs route_p_roundtrip_equivalence_and_idempotence_on_fixture_starts; clifford_group_synthesis_and_locality rebuilds the inverse circuit. |
 | D2.15 | yes | src/circuit.rs cancel_inverse_pairs searches across disjoint gates; tests/circuit_ops.rs generated_rows_match_and_errors_preserve_storage and route_p_roundtrip_equivalence_and_idempotence_on_fixture_starts. |
 | D2.16 | yes | tests/propagate.rs generated_rows_match_and_errors_preserve_storage and route_p_tableau_equivalence_roundtrip_commutation_and_swap_weight compare both directions against tableaux and independent data. |
-| D2.17 | yes | clifford_group_synthesis_and_locality rebuilds seeded gate tableaux for n=1,2,3,7,40,64,65,129; tests/synthesis.rs synthesize_rebuilds_tableaux_and_leaves_the_identity covers every valid fixture. |
+| D2.17 | yes | tests/synthesis.rs synthesize_rebuilds_tableaux_and_leaves_the_identity rebuilds every valid fixture; clifford_group_synthesis_and_locality checks seeded inverse-circuit rebuilds through n=129. |
 | D2.18 | yes | synthesis_bounds_for_entire_range verifies the formula for every supported n; synthesis_bound_replays_sizes and synthesis rebuild tests check lengths. |
 | D2.19 | yes | src/synthesis.rs pauli_to_z_circuit; tests/pauli_to_z.rs reference_rows_and_route_p checks generated results and propagation to the returned target with the bound. |
 | D2.20 | yes | src/random.rs draw order is x words, z words per row, then signs; tests/random.rs larger_n_are_symplectic, same_seed_same_text and redraws_a_rejected_row check validity, determinism and call order. |
@@ -67,12 +67,12 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D3.15 | yes | tests/compose.rs size_errors_preserve_output requires SizeMismatch for mismatched tableaux and unchanged output. |
 | D3.16 | yes | parse_error_positions_and_bad_texts, tableau_new_rejects_non_symplectic |
 | D3.17 | yes | parse_error_positions_and_bad_texts: positions 1, 2, 3 |
-| D3.18 | no | tests/synthesis.rs short_gate_list_is_buffer_too_small and error_buffers_and_parse_precedence check BufferTooSmall fields. Core write_pauli/write_tableau take fmt::Write and return fmt::Error on short sinks, not Error::BufferTooSmall (tests/text.rs and tests/tableau_text.rs sink tests). |
+| D3.18 | no | tests/synthesis.rs short_gate_list_is_buffer_too_small and error_buffers_and_parse_precedence check BufferTooSmall fields. Core write_pauli/write_tableau take fmt::Write and return fmt::Error on short sinks, not Error::BufferTooSmall (tests/tableau_text.rs writer_propagates_sink_errors and tests/text.rs writer checks). |
 | D3.19 | no | src/text.rs reversed parser validates grammar before checking derived n; error_buffers_and_parse_precedence proves oversized malformed reversed input returns Parse. Sparse parser checks n first; both preserve words. |
 | D3.20 | yes | parse_error_positions_and_bad_texts and tests/text.rs parse_pauli_errors replay malformed text; tests/tableau_text.rs errors_and_check_order covers missing rows. |
 | D3.21 | yes | tests/tableau_text.rs errors_and_check_order checks unequal row lengths return Parse before storage writes. |
 | D3.22 | yes | tests/synthesis.rs work_of_another_n_is_size_mismatch, identity_overwrites_used_scratch_without_writing_gates and short_gate_list_is_buffer_too_small check scratch and gate output preservation. |
-| D3.23 | yes | clifford_group_synthesis_and_locality exercises compose, inverse, conjugate/propagate agreement and synthesis through n=129; fresh_conjugate_compose_inverse covers independent model points. synthesis_bounds_for_entire_range proves storage and bound fit u32 for all supported n. |
+| D3.23 | yes | clifford_group_synthesis_and_locality exercises compose, inverse and synthesis through n=129; tests/propagate.rs checks conjugate/propagate agreement; fresh_conjugate_compose_inverse covers independent model points. synthesis_bounds_for_entire_range proves storage and bound fit u32 for all supported n. |
 | D3.24 | SKIPPED | missing tool: i686-unknown-linux-gnu Rust target/runtime is absent (rustup target list --installed); host bad_gate_changes_nothing checks 2^40 without truncation. A usize cannot represent 2^40 on i686; callers must check conversions before construction. |
 | D3.25 | yes | bad_gate_changes_nothing: apply_circuit with an empty list |
 | D3.26 | yes | Core signatures in src/ accept no floating point inputs; float special values are inapplicable. |
@@ -86,7 +86,7 @@ Base commit: 6e1d32a (dod.md) with head of this row. Date 2026-12-06. Follow-up:
 | D4.8 | yes | clifford_group_synthesis_and_locality checks associativity through n=129; tests/compose.rs composition_has_two_sided_identity checks the unit law. |
 | D4.9 | yes | clifford_group_synthesis_and_locality checks inverse involution and reversed composition through n=129; tests/inverse.rs inverse_twice_is_the_tableau covers fixtures. |
 | D4.10 | yes | tests/tableau.rs group_orders proves 24/11520 unique generated tableaux; tests/compose.rs one_qubit_composition_closes_on_all_24_tableaux checks all 576 products. tools/oracle/gen_fixtures.py builds circuit enumeration by closure. |
-| D4.11 | yes | clifford_group_synthesis_and_locality checks both synthesis rebuild and inverse-list rebuild; tests/synthesis.rs covers all valid fixture tableaux. |
+| D4.11 | yes | clifford_group_synthesis_and_locality checks the inverse-list rebuild; tests/synthesis.rs covers all valid fixture tableaux. |
 | D4.12 | yes | synthesis_bounds_for_entire_range checks parity, exact formula and strictly increasing bound for every n=1..16384. |
 | D4.13 | yes | clifford_group_synthesis_and_locality checks H locality on seeded strings; tests/propagate.rs generated rows and tableau equivalence cover all nine gate operations. src/circuit.rs propagate_one only modifies addressed bits and phase. |
 | D4.14 | yes | tests/text.rs write_of_parse_is_canonical and tests/tableau_text.rs write_display_and_round_trip cover canonical Pauli and tableau round trips. |
