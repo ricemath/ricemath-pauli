@@ -58,7 +58,7 @@ CANCEL = [
 
 @pytest.mark.parametrize("gates", CANCEL)
 def test_cancel_inverse_pairs_keeps_the_circuit(gates: list[tuple[int, int, int]]) -> None:
-    """Given a circuit, when pairs are cancelled, then each basis image is the same and no longer."""
+    """Given a circuit, when pairs are cancelled, then basis images stay and it is no longer."""
     out = rp.cancel_inverse_pairs(2, gates)
     expect(ok=len(out) <= len(gates), what=out)
     for p in basis(2):

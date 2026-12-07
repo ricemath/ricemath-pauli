@@ -801,8 +801,11 @@ def _smoke_tableaux(add: Adder) -> None:
 
 
 def _smoke_random(add: Adder) -> None:
-    """The random functions: the stream words are inputs; x takes words(n) words, then z takes
-    words(n) words, each masked to n bits; the phase is 0."""
+    """Add the random function rows.
+
+    The stream words are inputs; x takes words(n) words, then z takes words(n) words, each
+    masked to n bits; the phase is 0.
+    """
     src = _StreamRandom()
     stream = [src.getrandbits(64) for _ in range(40)]
     s_field = "S" + ",".join(f"{w:x}" for w in stream)
