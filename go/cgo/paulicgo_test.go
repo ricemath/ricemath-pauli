@@ -414,3 +414,52 @@ func BenchmarkApplyGateCgo(b *testing.B) { benchGate(b, viaC.gate) }
 func BenchmarkWordsGo(b *testing.B) { benchWords(b, pure.words) }
 
 func BenchmarkWordsCgo(b *testing.B) { benchWords(b, viaC.words) }
+
+// Given generated text and tableau rows, when cgo parses and writes, then text and caller storage agree exactly.
+func TestAddedTextAndSynthesis(t *testing.T) {
+	for _, r := range fixtureRows(t, "text.tsv", func(r row) bool { return r.get("o") != "ERROR" }) {
+		if r.get("function") == "parse_tableau" {
+			bits, signs := make([]uint64, 1024), make([]uint64, 64)
+			v := must(ParseTableau(r.get("input"), bits, signs))
+			var b strings.Builder
+			if err := WriteTableau(&v, &b); err != nil || b.String() != r.get("o") || &v.Bits()[0] != &bits[0] { t.Fatal(err, b.String()) }
+		} else {
+			x, z := make([]uint64, 257), make([]uint64, 257)
+			v := must(ParsePauli(r.get("input"), x, z))
+			var b strings.Builder
+			if err := WritePauli(&v, &b); err != nil || b.String() != r.get("o") || &v.X()[0] != &x[0] { t.Fatal(err, b.String()) }
+		}
+	}
+	for _, r := range fixtureRows(t, "tableaux.tsv", func(r row) bool { return r.get("valid") == "1" && must(strconv.Atoi(r.get("n"))) <= 3 }) {
+		v := parseTableau(r.get("text"))
+		work := identity(v.N())
+		gates := make([]pauli.Gate, must(SynthesisBound(v.N())))
+		count := must(Synthesize(&v, &work, gates))
+		rebuilt := identity(v.N())
+		if err := ApplyCircuit(&rebuilt, gates[:count]); err != nil || tableauText(rebuilt) != tableauText(v) { t.Fatal(err, r.c) }
+	}
+}
+
+// Given short outputs or bad text, when added cgo calls fail, then typed errors preserve every caller buffer.
+func TestAddedErrorsPreserveStorage(t *testing.T) {
+	x, z := []uint64{7}, []uint64{9}
+	for _, parse := range []func(string, []uint64, []uint64) (pstring, error){ParsePauli, ParsePauliReversed, func(s string, x, z []uint64) (pstring, error) { return ParsePauliSparse(s, 3, x, z) }} {
+		_, err := parse("?", x, z)
+		var bad *pauli.ParseError
+		if !errors.As(err, &bad) || x[0] != 7 || z[0] != 9 { t.Fatal(err, x, z) }
+	}
+	v, work := identity(2), identity(2)
+	_ = ApplyH(&work, 0)
+	before := tableauText(work)
+	gates := []pauli.Gate{pauli.NewZ(1)}
+	_, err := Synthesize(&v, &work, gates)
+	var small *pauli.BufferTooSmallError
+	if !errors.As(err, &small) || small.Needed != must(SynthesisBound(2)) || tableauText(work) != before || gates[0] != pauli.NewZ(1) { t.Fatal(err, work, gates) }
+	_, err = SynthesisBound(0)
+	var invalid *pauli.InvalidInputError
+	if !errors.As(err, &invalid) || invalid.Name != "n" { t.Fatal(err) }
+	p := parsePauli("-XYZ")
+	out := []int{99}
+	_, err = Support(&p, out)
+	if !errors.As(err, &small) || out[0] != 99 { t.Fatal(err, out) }
+}
