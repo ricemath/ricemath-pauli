@@ -14,7 +14,7 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D1.6 | yes | src/single.rs and src/two.rs signatures match implemented specs; tools/check_specs.py validates every public function in the gate. |
 | D1.7 | yes | src/circuit.rs, inverse.rs, random.rs, synthesis.rs and text.rs define the functions; tools/check_specs.py validates their specs. |
 | D1.8 | yes | PLAN.md scope and later lists omit these additions; implemented spec rows exist for all of them (tools/check_specs.py). Scope bookkeeping note. |
-| D1.9 | no | No upstream source was read, so the classification of Stim's public functions is by name from PLAN.md only. Recheck 2: PLAN.md "Later, not in 0.1" names each excluded item, but no upstream list is checked against it; upstream_classification_requires_read_evidence keeps this no. |
+| D1.9 | yes | Read evidence: docs/sources/stim-pauli-tableau-api.md (Stim Python API reference, commit ffe0d043, Apache-2.0, documentation only, PROVENANCE.md row; no Stim code read). Section "Upstream classification (D1.9)" classifies all 85 listed members against PLAN.md: 53 in 0.1, 10 later and 22 excluded, each later or excluded member with a PLAN.md reason, each with the listing file and member anchor as locator. upstream_classification_requires_read_evidence checks that the classified set equals the listing. |
 | D1.10 | yes | PLAN.md adjustment 3 and Later explicitly defer qudits; src/pauli.rs Letter and Phase implement qubits only. Scope note, not a defect. |
 | D1.11 | yes | grep -rnE 'todo!|unimplemented!|panic!' src/ found no stub |
 | D1.12 | yes | All 22 specs are implemented; tools/check_specs.py validates status and public function coverage in the gate. |
@@ -112,7 +112,7 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D5.18 | yes | F1 closed: python_surface_has_every_root_function passes without ignore; _functions.py and __init__.pyi now include all nine previously missing names. The static surface regression now passes. This closes the reported root-function gap, not a new exhaustive C-helper claim. |
 | D5.19 | yes | python/ricemath_pauli/_errors.py KINDS maps codes 1..8 to exception classes; PauliError copies flagged fields. python/tests/test_part1.py test_error_has_status_name_and_position and test_part2.py test_error_detail cover real failures; synthetic panic triggering is not a public API promise. |
 | D5.20 | yes | python/tests/test_replay.py test_fixture_rows_replay and test_part1.py test_version_is_the_cargo_version are run by the gate with the C library and native expected results. |
-| D5.21 | no | F3 open: no 50-input, ten-function matrix through all five surfaces is present. Go cgo surface omissions are closed by the binding-surface fix; shared fixture replay remains a narrower check. |
+| D5.21 | no | F3 open (recheck 3): the 500-row generated matrix tools/sverif/generated/surface_matrix.tsv passes with tolerance 0 through the Rust core, the C API, Python (python/tests/test_surface_matrix.py test_surface_matrix_python_matches_exactly, run by the gate step "Python: binding tests under pytest") and Go cgo. MATLAB/Octave stays PREREQUISITE: `python3 -I tools/matlab/gen_mex.py --list` binds apply_circuit and synthesis_bound, but product, commutes, symplectic_inner_product, weight, parse_pauli, conjugate, compose and inverse are in `--list-skipped`. |
 | D5.22 | yes | Root exports retain the original 30 functions. Module extras cover sqrt gates, CY/iSWAP/sqrt-PP, circuit inverse/cancel/propagation, conjugate_inverse, random Pauli, Pauli-to-Z and sparse/reversed text. C, wasm, pure Go and Go cgo cover these; Python has all root functions, with module extras still a subset. |
 | D6.1 | yes | python3 -I tools/lint/check_fn_docs.py: public function sections complete in 15 Rust files (docs only, not each item read) |
 | D6.2 | yes | Read sample: product, commutes, weight, support, apply_h, apply_cx, conjugate, inverse, random_clifford, synthesize. Their Usage/Errors describe accepted stored n, indices or storage and failure types; tools/lint/check_fn_docs.py enforces section presence, not semantic completeness. |
@@ -132,7 +132,7 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D7.4 | yes | gates.tsv now has 21476 rows and all 11520 distinct two-qubit input tableaux: the 300 sampled tableaux keep every gate, and each other tableau has one gate, rotating through all gates, checked by route O before writing. fixture_coverage_matches_report compares the two sets; gate replay checks every supplied row. |
 | D7.5 | yes | text.tsv counts 51 Pauli rows/18 errors and 58 tableau rows/13 errors; tableaux.tsv has 144 changed rows (132 false/12 true). tests/text.rs, tableau_text.rs and tableau.rs replay and assert these counts. |
 | D7.6 | yes | No ignored probe remains in tests/sverif.rs. The fixture route-column probe (every_fixture_table_has_a_route_column) is enabled and passes. The cgo surface probe (cgo_surface_has_synthesis_and_text) is enabled and passes after the binding-surface fix. The public-function example probe (every_public_function_has_a_runnable_example) is enabled and passes; failures are not suppressed. Statistical f64 thresholds are separate from exact text comparisons (D2.28). |
-| D7.7 | no | F3 open (recheck 2): python/tests/test_part1.py still holds a RUST string of expected hex words from one Rust core run, now labelled smoke cases; the fixture-based tests are added beside it. Literal rule is not universal: python/tests/test_part1.py and test_part2.py contain CASES strings described as expected words from direct Rust runs. They are not generated oracle fixtures. This row adds only property-computed inputs and reuses generated values. |
+| D7.7 | yes | F3 closed for D7.7 (recheck 3, row SVERIF-FIX-R3-2): python/tests/test_part1.py and test_part2.py read inputs and expected words from tests/fixtures/python_smoke.tsv, made by tools/oracle/gen_fixtures.py (route M); `grep -cE "=[0-9a-f]{4,}"` on both files prints 0. tools/check_fixtures.py checks the fixture hash in the gate. |
 | D7.8 | yes | All 22 specs declare routes O/S/P and generated fixture/data paths; tools/check_specs.py validates implemented status and public function coverage in the gate. |
 | D7.9 | yes | Every tests/data TSV has a corresponding tools/oracle/gen_*.py, including random_pauli, sparse_text, reversed_text and sqrt_pp; generator names are present in their headers. |
 | D7.10 | yes | Recheck 2: docs/mutants/core-phase.md reports src/phase.rs at 100% (20 of 20 viable caught, 0 missed) against a bar of 80%; core_mutation_report_has_required_fields passes. The scope is one module; no whole-core score is claimed. docs/mutants/capi-1-mix-export.md records 20 supplied C API survivors killed, equivalent 0; no complete core mutation-score report or global bar evidence is present. Its limited survivor scope is explicit. |
@@ -148,18 +148,25 @@ Statement D5.18 previously reported nine missing Python root functions. The merg
 
 ### F2 (grade B): closed
 
-The merged statement audit gives every definition one evidenced yes/no verdict, except D3.24 and D4.15, which still require missing i686 execution tools. `report_has_evidence_for_every_statement` passes. Rechecked `rustup target list --installed`: aarch64, riscv64gc, s390x and x86_64 Linux, thumbv7em, wasm32 and x86_64 Windows are installed; i686 is absent. Missing tools remain SKIPPED, not yes. No upstream source was fetched or read; D1.9 remains no under the repository provenance restrictions.
+The merged statement audit gives every definition one evidenced yes/no verdict, except D3.24 and D4.15, which still require missing i686 execution tools. `report_has_evidence_for_every_statement` passes. Rechecked `rustup target list --installed`: aarch64, riscv64gc, s390x and x86_64 Linux, thumbv7em, wasm32 and x86_64 Windows are installed; i686 is absent. Missing tools remain SKIPPED, not yes. No upstream source was fetched by a factory run; D1.9 is now yes from the read Stim API listing (section "Upstream classification (D1.9)").
 
 ### F3 (grade C): open
 
 Recheck 2 (after the R2 fix rows): `cargo test --offline --test sverif` gives 32 passed, 0 failed,
 0 ignored. The statement-precision row reworded D2.28, D3.10, D3.11, D3.18, D3.19 and D4.2 to
 match the code; each is now yes with the evidence in its table row. D6.11 and D7.10 are now yes.
-D6.3, D7.2 and D7.4 were closed before. Still open: D1.9 (no upstream source was read; a check
-needs an upstream function list that the source rules of AGENTS.md allow), D5.21 (the Rust core, the C API and Go cgo run the 500-row
+D6.3, D7.2 and D7.4 were closed before. D1.9 is closed by row SVERIF-FIX-R3-3: the section "Upstream classification (D1.9)" classifies the
+read Stim API listing. Still open: D5.21 (the Rust core, the C API and Go cgo run the 500-row
 generated matrix tools/sverif/generated/surface_matrix.tsv; Python and MATLAB/Octave stay
 PREREQUISITE) and D7.7 (Python smoke cases typed from one Rust run). D7.12 depends on the gate run
 in Verification. The list below is the history of the first recheck.
+
+Recheck 3 (after the R3 fix rows): `cargo test --offline --test sverif` has no ignored test (see
+Verification). D7.7 is closed by row SVERIF-FIX-R3-2 (generated Python smoke table). D5.21 now passes
+for Python (the gate runs python/tests/test_surface_matrix.py); it stays no because the MATLAB/Octave
+MEX surface binds only two of the ten matrix operations. D7.12 stays no: the gate form with run-local
+TMPDIR and XDG_CACHE_HOME needs an owner approval in this session and was not run; the default gate
+form is recorded in Verification. F3 stays open with grade C for D5.21 and D7.12.
 
 - D1.9: no source text or independent stabilizer package is available to substantiate exhaustive upstream API classification. PLAN.md and PROVENANCE.md still record sources as unread.
 - D2.28: `tests/random.rs` still defines `chi_squared` with f64 thresholds; specs do not each declare a literal tolerance field. Exact output equality does not establish the broader no-tolerance statement.
@@ -190,6 +197,16 @@ below is the history of the first recheck.
 
 ## Verification
 
+Recheck 3: `python -I tools/sverif/fresh_points.py --check` with the interpreter of the oracle
+environment (the system `python3 -I` has mpmath 1.3.0 but no sympy, so it stops at the import) prints `240 committed
+rows verified by M; products checked by O (n<=3), S (n<=2)`, `new circuits checked by O: 24; S: 16`,
+`numpy 2.5.5 sympy 1.14.0` and `240 rows unchanged`. The installed Rust standard libraries are
+x86_64, aarch64, riscv64gc and s390x Linux; no i686 library is present, so D3.24 and D4.15 stay
+SKIPPED (missing tool: i686 Rust target and runtime).
+Recheck 3 gate: `bash tools/gate.sh` (default temporary folder) exits 0 and its last line is
+GATE GREEN; its pytest step passes 664 tests (3 pyo3 tests skip without the module), including
+test_surface_matrix_python_matches_exactly, and its sverif step gives 32 passed, 0 ignored.
+
 Focused command: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`.
 Oracle command: `nice -n 10 python3 -I tools/sverif/fresh_points.py --check`.
 Oracle tools: Python isolated imports succeed for numpy 2.3.5, sympy 1.14.0 and mpmath 1.3.0. mpmath digits are inapplicable to the integer-only API. Route O/S availability has been retried successfully; the original generated header records the historical missing-SymPy run and is not rewritten. The check validates committed values before reporting F4's regeneration mismatch.
@@ -207,19 +224,115 @@ exited 101 in the Rust sverif suite on the same three failures (23 passed, 2
 ignored, 4.17 seconds); it did not reach `GATE GREEN`. Prerequisites, fixture and
 spec checks, formatting, clippy and lint steps before cargo test passed.
 
+## Upstream classification (D1.9)
+
+Read source: `docs/sources/stim-pauli-tableau-api.md`, the listing of the public members of stim.PauliString, stim.Tableau and their iterators from the Stim Python API reference (`doc/python_api_reference_vDev.md`, commit `ffe0d043598ed5df0851a3e6b4920359a23fafbd`, Apache-2.0, documentation only; PROVENANCE.md row). The listing was read in full; no Stim code was read and nothing was fetched. Each member is compared with PLAN.md: `in 0.1` names the crate counterpart and the PLAN.md scope item, `later` and `excluded` give the PLAN.md reason. The locator is the listing file and the member anchor (the anchor of the reference at that commit). 85 members: 53 in 0.1, 10 later, 22 excluded.
+
+| Member | Class | Counterpart or PLAN.md reason | Locator |
+|---|---|---|---|
+| `stim.PauliString` | in 0.1 | `Pauli<S>` on caller storage (PLAN.md Scope: Pauli strings of 1 to 16384 qubits) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString` |
+| `stim.PauliString.__add__` | excluded | PLAN.md Scope of release 0.1 does not name the concatenation (tensor product) of two strings | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__add__` |
+| `stim.PauliString.__eq__` | in 0.1 | `PartialEq` of `Pauli<S>` | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__eq__` |
+| `stim.PauliString.__getitem__` | in 0.1 | `Pauli::letter` (PLAN.md Scope: the letters); the slice form is not named in PLAN.md Scope of release 0.1 | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__getitem__` |
+| `stim.PauliString.__iadd__` | excluded | PLAN.md Scope of release 0.1 does not name the concatenation (tensor product) of two strings | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__iadd__` |
+| `stim.PauliString.__imul__` | in 0.1 | `product` (PLAN.md Scope: the product with its exact phase); unit scalars are `Phase` | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__imul__` |
+| `stim.PauliString.__init__` | in 0.1 | `Pauli::new`, `Pauli::identity`, `parse_pauli` (PLAN.md Scope: parse) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__init__` |
+| `stim.PauliString.__itruediv__` | excluded | PLAN.md adjustment 1: the crate has no floating point (complex divisor) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__itruediv__` |
+| `stim.PauliString.__len__` | in 0.1 | `Pauli::n` | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__len__` |
+| `stim.PauliString.__mul__` | in 0.1 | `product` (PLAN.md Scope: the product with its exact phase); unit scalars are `Phase` | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__mul__` |
+| `stim.PauliString.__ne__` | in 0.1 | `PartialEq` of `Pauli<S>` | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__ne__` |
+| `stim.PauliString.__neg__` | in 0.1 | `Pauli::set_phase` (PLAN.md Scope: phase `i^k` as an integer mod 4) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__neg__` |
+| `stim.PauliString.__pos__` | in 0.1 | `Pauli::phase` (PLAN.md Scope: phase `i^k` as an integer mod 4) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__pos__` |
+| `stim.PauliString.__repr__` | later | PLAN.md "Later, not in 0.1": conversion to and from other packages' text forms | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__repr__` |
+| `stim.PauliString.__rmul__` | in 0.1 | `product` (PLAN.md Scope: the product with its exact phase); unit scalars are `Phase` | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__rmul__` |
+| `stim.PauliString.__setitem__` | in 0.1 | `Pauli::set_letter` (PLAN.md Scope: the letters) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__setitem__` |
+| `stim.PauliString.__str__` | in 0.1 | `write_pauli` (PLAN.md Scope: the text form `+iXYZI`, write) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__str__` |
+| `stim.PauliString.__truediv__` | excluded | PLAN.md adjustment 1: the crate has no floating point (complex divisor) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.__truediv__` |
+| `stim.PauliString.after` | in 0.1 | `conjugate`, `propagate_pauli` (PLAN.md Scope: the conjugation of a Pauli string, a gate list) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.after` |
+| `stim.PauliString.before` | in 0.1 | `conjugate_inverse`, `propagate_pauli_back` (PLAN.md Scope: the conjugation of a Pauli string, the inverse) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.before` |
+| `stim.PauliString.commutes` | in 0.1 | `commutes` (PLAN.md Scope: the commutation test) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.commutes` |
+| `stim.PauliString.copy` | in 0.1 | `Clone` of `Pauli<S>` (PLAN.md D3: the storage type is generic) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.copy` |
+| `stim.PauliString.from_numpy` | excluded | PLAN.md adjustment 1: no dependency at all (numpy arrays) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.from_numpy` |
+| `stim.PauliString.from_unitary_matrix` | later | PLAN.md "Later, not in 0.1": a dense matrix of a Pauli string or a tableau (needs complex numbers) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.from_unitary_matrix` |
+| `stim.PauliString.iter_all` | excluded | PLAN.md Scope of release 0.1 does not name the enumeration of Pauli strings | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.iter_all` |
+| `stim.PauliString.pauli_indices` | in 0.1 | `support` (PLAN.md Scope: the support) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.pauli_indices` |
+| `stim.PauliString.random` | in 0.1 | `random_pauli` from a caller's source of random words (PLAN.md Scope: no generator in the crate) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.random` |
+| `stim.PauliString.sign` | in 0.1 | `Pauli::phase`, `Pauli::set_phase` (PLAN.md Scope: phase `i^k` as an integer mod 4) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.sign` |
+| `stim.PauliString.to_numpy` | excluded | PLAN.md adjustment 1: no dependency at all (numpy arrays) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.to_numpy` |
+| `stim.PauliString.to_tableau` | excluded | PLAN.md Scope of release 0.1 does not name a Pauli string as a tableau | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.to_tableau` |
+| `stim.PauliString.to_unitary_matrix` | later | PLAN.md "Later, not in 0.1": a dense matrix of a Pauli string or a tableau (needs complex numbers) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.to_unitary_matrix` |
+| `stim.PauliString.weight` | in 0.1 | `weight` (PLAN.md Scope: the weight) | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliString.weight` |
+| `stim.PauliStringIterator` | excluded | PLAN.md Scope of release 0.1 does not name the enumeration of Pauli strings | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliStringIterator` |
+| `stim.PauliStringIterator.__iter__` | excluded | PLAN.md Scope of release 0.1 does not name the enumeration of Pauli strings | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliStringIterator.__iter__` |
+| `stim.PauliStringIterator.__next__` | excluded | PLAN.md Scope of release 0.1 does not name the enumeration of Pauli strings | `docs/sources/stim-pauli-tableau-api.md` `#stim.PauliStringIterator.__next__` |
+| `stim.Tableau` | in 0.1 | `Tableau<S>` on caller storage (PLAN.md Scope: Clifford tableaux) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau` |
+| `stim.Tableau.__add__` | excluded | PLAN.md Scope of release 0.1 does not name the direct sum of two tableaux | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.__add__` |
+| `stim.Tableau.__call__` | in 0.1 | `conjugate` (PLAN.md Scope: the conjugation of a Pauli string) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.__call__` |
+| `stim.Tableau.__eq__` | in 0.1 | `PartialEq` of `Tableau<S>` | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.__eq__` |
+| `stim.Tableau.__iadd__` | excluded | PLAN.md Scope of release 0.1 does not name the direct sum of two tableaux | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.__iadd__` |
+| `stim.Tableau.__init__` | in 0.1 | `Tableau::identity` (PLAN.md Scope: the identity) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.__init__` |
+| `stim.Tableau.__len__` | in 0.1 | `Tableau::n` | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.__len__` |
+| `stim.Tableau.__mul__` | in 0.1 | `compose` (PLAN.md Scope: the composition of two tableaux) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.__mul__` |
+| `stim.Tableau.__ne__` | in 0.1 | `PartialEq` of `Tableau<S>` | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.__ne__` |
+| `stim.Tableau.__pow__` | excluded | PLAN.md Scope of release 0.1 names the composition and the inverse, not powers | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.__pow__` |
+| `stim.Tableau.__repr__` | later | PLAN.md "Later, not in 0.1": conversion to and from other packages' text forms | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.__repr__` |
+| `stim.Tableau.__str__` | in 0.1 | `write_tableau` (PLAN.md Scope: the text form; the D8 form, not Stim's layout) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.__str__` |
+| `stim.Tableau.append` | in 0.1 | `apply_gate`, `apply_circuit` (PLAN.md Scope: the gates, a gate list; D6: the gate runs after C); a general tableau on targets is not named | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.append` |
+| `stim.Tableau.copy` | in 0.1 | `Clone` of `Tableau<S>` (PLAN.md D3: the storage type is generic) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.copy` |
+| `stim.Tableau.from_circuit` | in 0.1 | `apply_circuit` on `Tableau::identity` (PLAN.md Scope: a gate list); noise, measurement and reset are later (stabilizer states and measurement) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.from_circuit` |
+| `stim.Tableau.from_conjugated_generators` | in 0.1 | `Tableau::new` (PLAN.md D5: row j is C X_j C^dagger, row n + j is C Z_j C^dagger) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.from_conjugated_generators` |
+| `stim.Tableau.from_named_gate` | in 0.1 | `Gate` and `apply_gate` on `Tableau::identity` (PLAN.md Scope: the gates H, S, S^dagger, X, Y, Z, CX, CZ, SWAP) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.from_named_gate` |
+| `stim.Tableau.from_numpy` | excluded | PLAN.md adjustment 1: no dependency at all (numpy arrays) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.from_numpy` |
+| `stim.Tableau.from_stabilizers` | later | PLAN.md "Later, not in 0.1": stabilizer states and measurement (a simulator is not the goal of the shelf) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.from_stabilizers` |
+| `stim.Tableau.from_state_vector` | later | PLAN.md "Later, not in 0.1": stabilizer states and measurement (a simulator is not the goal of the shelf) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.from_state_vector` |
+| `stim.Tableau.from_unitary_matrix` | later | PLAN.md "Later, not in 0.1": a dense matrix of a Pauli string or a tableau (needs complex numbers) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.from_unitary_matrix` |
+| `stim.Tableau.inverse` | in 0.1 | `inverse` (PLAN.md Scope: the inverse) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.inverse` |
+| `stim.Tableau.inverse_x_output` | in 0.1 | `inverse` then `Tableau::row` (PLAN.md Scope: the inverse, the rows) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.inverse_x_output` |
+| `stim.Tableau.inverse_x_output_pauli` | in 0.1 | `inverse` then `Tableau::row` and `Pauli::letter` (PLAN.md Scope: the inverse, the rows) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.inverse_x_output_pauli` |
+| `stim.Tableau.inverse_y_output` | in 0.1 | `conjugate_inverse` of Y_j (PLAN.md Scope: the conjugation of a Pauli string, the inverse) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.inverse_y_output` |
+| `stim.Tableau.inverse_y_output_pauli` | in 0.1 | `conjugate_inverse` of Y_j then `Pauli::letter` (PLAN.md Scope: the conjugation of a Pauli string, the inverse) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.inverse_y_output_pauli` |
+| `stim.Tableau.inverse_z_output` | in 0.1 | `inverse` then `Tableau::row` (PLAN.md Scope: the inverse, the rows) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.inverse_z_output` |
+| `stim.Tableau.inverse_z_output_pauli` | in 0.1 | `inverse` then `Tableau::row` and `Pauli::letter` (PLAN.md Scope: the inverse, the rows) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.inverse_z_output_pauli` |
+| `stim.Tableau.iter_all` | excluded | PLAN.md Scope of release 0.1 does not name the enumeration of tableaux | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.iter_all` |
+| `stim.Tableau.prepend` | excluded | PLAN.md D6: a gate runs after C (G C); applying a gate before C is not named in Scope of release 0.1 | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.prepend` |
+| `stim.Tableau.random` | in 0.1 | `random_clifford` (PLAN.md Scope: a uniform random Clifford tableau from a caller's source of random words) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.random` |
+| `stim.Tableau.then` | in 0.1 | `compose` (PLAN.md Scope: the composition of two tableaux) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.then` |
+| `stim.Tableau.to_circuit` | in 0.1 | `synthesize` (PLAN.md Scope: Clifford synthesis by a stated elimination method, D9); the graph-state method is later (shorter synthesis) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.to_circuit` |
+| `stim.Tableau.to_numpy` | excluded | PLAN.md adjustment 1: no dependency at all (numpy arrays) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.to_numpy` |
+| `stim.Tableau.to_pauli_string` | excluded | PLAN.md Scope of release 0.1 does not name a tableau as a Pauli string | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.to_pauli_string` |
+| `stim.Tableau.to_stabilizers` | later | PLAN.md "Later, not in 0.1": stabilizer states and measurement (a simulator is not the goal of the shelf) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.to_stabilizers` |
+| `stim.Tableau.to_state_vector` | later | PLAN.md "Later, not in 0.1": stabilizer states and measurement (a simulator is not the goal of the shelf) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.to_state_vector` |
+| `stim.Tableau.to_unitary_matrix` | later | PLAN.md "Later, not in 0.1": a dense matrix of a Pauli string or a tableau (needs complex numbers) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.to_unitary_matrix` |
+| `stim.Tableau.x_output` | in 0.1 | `Tableau::row` j (PLAN.md Scope: the rows) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.x_output` |
+| `stim.Tableau.x_output_pauli` | in 0.1 | `Tableau::row` j then `Pauli::letter` (PLAN.md Scope: the rows) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.x_output_pauli` |
+| `stim.Tableau.x_sign` | in 0.1 | `Tableau::row` j then `Pauli::phase` (PLAN.md Scope: `2n` sign bits) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.x_sign` |
+| `stim.Tableau.y_output` | in 0.1 | `conjugate` of Y_j (PLAN.md Scope: the conjugation of a Pauli string) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.y_output` |
+| `stim.Tableau.y_output_pauli` | in 0.1 | `conjugate` of Y_j then `Pauli::letter` (PLAN.md Scope: the conjugation of a Pauli string) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.y_output_pauli` |
+| `stim.Tableau.y_sign` | in 0.1 | `conjugate` of Y_j then `Pauli::phase` (PLAN.md Scope: the conjugation of a Pauli string) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.y_sign` |
+| `stim.Tableau.z_output` | in 0.1 | `Tableau::row` n + j (PLAN.md Scope: the rows) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.z_output` |
+| `stim.Tableau.z_output_pauli` | in 0.1 | `Tableau::row` n + j then `Pauli::letter` (PLAN.md Scope: the rows) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.z_output_pauli` |
+| `stim.Tableau.z_sign` | in 0.1 | `Tableau::row` n + j then `Pauli::phase` (PLAN.md Scope: `2n` sign bits) | `docs/sources/stim-pauli-tableau-api.md` `#stim.Tableau.z_sign` |
+| `stim.TableauIterator` | excluded | PLAN.md Scope of release 0.1 does not name the enumeration of tableaux | `docs/sources/stim-pauli-tableau-api.md` `#stim.TableauIterator` |
+| `stim.TableauIterator.__iter__` | excluded | PLAN.md Scope of release 0.1 does not name the enumeration of tableaux | `docs/sources/stim-pauli-tableau-api.md` `#stim.TableauIterator.__iter__` |
+| `stim.TableauIterator.__next__` | excluded | PLAN.md Scope of release 0.1 does not name the enumeration of tableaux | `docs/sources/stim-pauli-tableau-api.md` `#stim.TableauIterator.__next__` |
+
 ## Grade
 
-Recheck 2: lowest open grade C (F3: D1.9, D5.21 and D7.7). F1, F2 and F4 are closed. D3.24 and D4.15
+Recheck 2: lowest open grade C (F3: D5.21 and D7.7; D1.9 closed by SVERIF-FIX-R3-3). F1, F2 and F4 are closed. D3.24 and D4.15
 stay SKIPPED (missing tool: no i686 Rust target or runtime). Follow-up rows SVERIF-FIX-R3-1 and
 SVERIF-FIX-R3-2 are in docs/sverif/followups.md.
+
+Recheck 3: lowest open grade C (F3: D5.21 for MATLAB/Octave, D7.12 for the run-local gate form).
+D7.7 is closed. F1, F2 and F4 stay closed. D3.24 and D4.15 stay SKIPPED (no i686 Rust target or
+runtime). Follow-up rows SVERIF-FIX-R4-1 and SVERIF-FIX-R4-2 are in docs/sverif/followups.md.
 
 
 ## Cross-surface matrix (D5.21)
 
 - surface matrix: Rust core PASS (tests/sverif.rs cross_surface_matrix_core_surface_matches_exactly: 50 generated inputs for each of ten operations, exact equality)
 - surface matrix: C API PASS (capi/tests/surface_matrix.rs surface_matrix_c_api_matches_exactly: all 500 generated rows through the C ABI, exact equality)
-- surface matrix: Python PREREQUISITE (python/tests/test_surface_matrix.py is written; the gate runs no Python test, so no run is on record)
+- surface matrix: Python PASS (python/tests/test_surface_matrix.py test_surface_matrix_python_matches_exactly: all 500 generated rows through the Python package, exact equality; run by the gate pytest step)
 - surface matrix: Go cgo PASS (go/cgo/surface_matrix_test.go TestSurfaceMatrixGoCgoMatchesExactly: all 500 generated rows through the cgo binding, exact equality)
 - surface matrix: MATLAB/Octave PREREQUISITE (the MEX surface binds only apply_circuit and synthesis_bound of the ten operations; the other eight are in the gen_mex.py skipped list)
 
-SVERIF: C 2026-12-07 8d095ed3b76785782fcf6a5d269179e675a80556
+SVERIF: C 2026-12-07 ef8c55e4d2816d3d7ea43eb3284e52ed5ca2d98c

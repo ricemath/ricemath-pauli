@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-pauli"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Exact Pauli string products, commutation and Clifford tableaux in Rust: gates, circuit synthesis and uniform random Cliffords on caller storage; no_std, no allocation, no dependencies."
@@ -9,19 +9,18 @@ readme = "README.md"
 keywords = ["quantum", "pauli", "clifford", "stabilizer", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-pauli-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+# The crates.io package: the crate, its tests and release files. The paths after
+# "/Cargo.toml" are files that a test under tests/ reads (tools/gate.sh checks the list).
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/PLAN.md", "/capi/include/ricemath_pauli.h", "/docs/c-api.md", "/docs/go.md",
+    "/docs/python.md", "/docs/wasm.md", "/docs/guide/**", "/docs/mutants/core-phase.md",
+    "/docs/sverif/report.md", "/docs/sverif/dod.md", "/docs/sverif/followups.md",
+    "/go/cgo/paulicgo.go", "/python/pyrmathpauli/_functions.py",
+    "/tools/sverif/generated/surface_matrix.tsv", "/tools/lint/check_fn_docs.py",
+    "/tools/lint/check_lints.py", "/tools/lint/baseline.txt",
 ]
 [lib]
 name = "ricemath_pauli"
@@ -36,6 +35,7 @@ std = []
 
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

@@ -11,7 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SUFFIX = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
 PREFIX = "" if sys.platform == "win32" else "lib"
-DEFAULT = ROOT / "target" / "release" / f"{PREFIX}ricemath_pauli_capi{SUFFIX}"
+NAME = f"{PREFIX}ricemath_pauli_capi{SUFFIX}"
+BUNDLED = Path(__file__).resolve().parent / "_lib" / NAME
+DEFAULT = ROOT / "target" / "release" / NAME
 ENV = "RICEMATH_PAULI_LIB"
 
 # Argument kinds in C order. Outputs and `detail` come last; `detail` is added by the caller.
@@ -62,7 +64,7 @@ FIXED = ("error_kind", "error_kind_name", "version")
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in neither of the two places."""
+    """The C library is in none of the three places."""
 
 
 class Detail(ctypes.Structure):
@@ -106,11 +108,19 @@ RNG = ctypes.CFUNCTYPE(ctypes.c_uint64, ctypes.c_void_p)
 
 
 def load() -> ctypes.CDLL:
-    """Return the C library from `RICEMATH_PAULI_LIB` or the release build."""
+    """Return the C library from `RICEMATH_PAULI_LIB`, the wheel's `_lib/` or the release build."""
     given = os.environ.get(ENV)
-    path = Path(given) if given else DEFAULT
+    if given:
+        path = Path(given)
+    elif BUNDLED.is_file():
+        path = BUNDLED
+    else:
+        path = DEFAULT
     if not path.is_file():
-        msg = f"C library not found: {ENV}={given!r}; default path {DEFAULT}"
+        msg = (
+            f"C library not found: {ENV}={given!r}; installed path {BUNDLED}; "
+            f"release build {DEFAULT}"
+        )
         raise LibraryNotFoundError(msg)
     lib = ctypes.CDLL(str(path))
     lib.rm_pauli_error_kind.argtypes = (ctypes.c_int32,)

@@ -108,10 +108,28 @@ function encode(value) {
   return [value.kind, value.a, value.b];
 }
 
-/** Load bytes or a compiled module, with no imports from JavaScript packages or network access.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+/** The bytes of the pauli.wasm file packaged next to this file: Node reads the file, a browser fetches it.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
  */
-export async function load(source) {
+async function packagedBytes() {
+  const url = new URL('pauli.wasm', import.meta.url);
+  if (url.protocol === 'file:') {
+    // Variable specifiers keep the Node built-ins out of browser bundles and out of the lint types.
+    const fsName = 'node:fs/promises', urlName = 'node:url';
+    const [{ readFile }, { fileURLToPath }] = await Promise.all([import(fsName), import(urlName)]);
+    return readFile(fileURLToPath(url));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Load bytes or a compiled module, with no imports from JavaScript packages or network access.
+ * With no argument, load the pauli.wasm file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [given]
+ */
+export async function load(given) {
+  const source = given ?? await packagedBytes();
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
     // WebAssembly.compile requires non-shared storage and validates it at runtime.
     source instanceof ArrayBuffer ? source : new Uint8Array(/** @type {ArrayBuffer} */ (source.buffer), source.byteOffset, source.byteLength));

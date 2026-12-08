@@ -246,7 +246,7 @@ const ROOT_FUNCTIONS: [&str; 30] = [
 fn python_surface_has_every_root_function() {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/python/ricemath_pauli/_functions.py"
+        "/python/pyrmathpauli/_functions.py"
     );
     let text = std::fs::read_to_string(path).unwrap();
     let missing: Vec<&str> = ROOT_FUNCTIONS
@@ -652,7 +652,7 @@ fn binding_guides_declare_error_mappings_and_gaps() {
     }
 }
 
-/// Given scope documents, when compared, then Python is a local unpublished binding.
+/// Given scope documents, when compared, then each names the Python package folder.
 #[test]
 fn python_scope_descriptions_agree() {
     let plan = include_str!("../PLAN.md");
@@ -662,21 +662,68 @@ fn python_scope_descriptions_agree() {
         include_str!("../README.md"),
         include_str!("../CHANGELOG.md"),
     ] {
-        assert!(doc.contains("python/ricemath_pauli/"));
+        assert!(doc.contains("python/pyrmathpauli/"));
     }
 }
 
-/// Given restricted sources, when reviewed, then unsupported upstream classification stays no.
+/// Given the read Stim API listing, when each member is compared with PLAN.md, then each is
+/// in 0.1, later or excluded with a PLAN.md reason, and the D1.9 verdict agrees with that evidence.
 #[test]
 fn upstream_classification_requires_read_evidence() {
     let report = include_str!("../docs/sverif/report.md");
+    let listing = include_str!("../docs/sources/stim-pauli-tableau-api.md");
+    let provenance = include_str!("../PROVENANCE.md");
+    let listed: Vec<&str> = listing
+        .lines()
+        .filter(|l| l.starts_with("| `stim."))
+        .map(|l| l.split('`').nth(1).unwrap())
+        .collect();
+    let section = report
+        .split("## Upstream classification (D1.9)\n")
+        .nth(1)
+        .and_then(|rest| rest.split("\n## ").next())
+        .unwrap_or("");
+    let mut classified = Vec::new();
+    for line in section.lines().filter(|l| l.starts_with("| `stim.")) {
+        let fields: Vec<_> = line.split('|').map(str::trim).collect();
+        let member = fields[1].trim_matches('`');
+        let (class, reason, locator) = (fields[2], fields[3], fields[4]);
+        assert!(
+            matches!(class, "in 0.1" | "later" | "excluded"),
+            "{member}: {class}"
+        );
+        assert!(!reason.is_empty(), "{member}: no counterpart or reason");
+        if class != "in 0.1" {
+            assert!(reason.contains("PLAN.md"), "{member}: no PLAN.md reason");
+        }
+        if class == "later" {
+            assert!(reason.contains("\"Later, not in 0.1\""), "{member}");
+        }
+        assert_eq!(
+            locator,
+            format!("`docs/sources/stim-pauli-tableau-api.md` `#{member}`")
+        );
+        assert!(listing.contains(&format!("| `#{member}` |")), "{member}");
+        classified.push(member);
+    }
+    let read_evidence = provenance.contains("ffe0d043598ed5df0851a3e6b4920359a23fafbd")
+        && provenance.contains("documentation only (no code)")
+        && provenance.contains("no Stim code was read or copied")
+        && provenance.contains("no code was read")
+        && listing.contains("It holds no Stim code");
+    let complete = !listed.is_empty() && classified == listed;
     let row = report
         .lines()
         .find(|line| line.starts_with("| D1.9 |"))
         .unwrap();
-    assert!(row.starts_with("| D1.9 | no |"));
-    assert!(row.contains("No upstream source was read"));
-    assert!(include_str!("../PROVENANCE.md").contains("no Stim code was read or copied"));
+    assert_eq!(listed.len(), 85);
+    assert_eq!(
+        row.starts_with("| D1.9 | yes |"),
+        read_evidence && complete,
+        "D1.9 verdict must agree with the read evidence: {row}"
+    );
+    assert!(row.starts_with("| D1.9 | yes |"), "{row}");
+    assert!(row.contains("docs/sources/stim-pauli-tableau-api.md"));
 }
 
 /// Given generated fixture headers and gate inputs, when counted, then D7.2 and D7.4 stay accurate.
@@ -733,6 +780,9 @@ fn recheck_report_and_followups_are_consistent() {
     assert!(report.contains("### F2 (grade B): closed"));
     assert!(report.contains("### F3 (grade C): open"));
     assert!(report.contains("### F4 (grade B): closed"));
+    for closed in ["| D7.7 | yes |", "| D5.21 | no |", "| D7.12 | no |"] {
+        assert!(report.contains(closed), "recheck 3 verdict {closed}");
+    }
     let fields: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
     assert_eq!(fields.len(), 4);
     assert_eq!(fields[0], "SVERIF:");
@@ -745,26 +795,41 @@ fn recheck_report_and_followups_are_consistent() {
         .collect();
     assert!((1..=6).contains(&blocks.len()));
     for (index, block) in blocks.iter().enumerate() {
-        assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R3-{}-", index + 1)));
-        for field in [
-            "TITLE:",
-            "SIZE: m",
-            "DEPENDS_ON: none",
-            "TEXT:",
-            "Files it may change:",
-            "CRITERIA:",
-        ] {
-            assert!(block.contains(field), "missing {field}");
-        }
-        let criteria: Vec<_> = block
+        check_followup_block(index + 1, block);
+    }
+}
+
+/// Checks one R4 follow-up block: key, fields, Pass when line and Given/When/Then criteria.
+fn check_followup_block(number: usize, block: &str) {
+    assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R4-{number}-")));
+    for field in [
+        "TITLE:",
+        "SIZE: m",
+        "DEPENDS_ON: none",
+        "TEXT:",
+        "Files it may change:",
+        "CRITERIA:",
+    ] {
+        assert!(block.contains(field), "missing {field}");
+    }
+    let words = block.lines().next().unwrap().splitn(5, '-').nth(4).unwrap();
+    assert!(words.len() <= 40, "{words}");
+    let text = &block[block.find("TEXT:").unwrap()..block.find("CRITERIA:").unwrap()];
+    assert!(
+        text.trim_end()
             .lines()
-            .filter(|l| l.starts_with(|c: char| c.is_ascii_digit()))
-            .collect();
-        assert!((2..=6).contains(&criteria.len()));
-        for criterion in criteria {
-            for word in ["Given", "When", "Then"] {
-                assert!(criterion.contains(word), "{criterion}");
-            }
+            .last()
+            .unwrap()
+            .starts_with("Pass when:")
+    );
+    let criteria: Vec<_> = block
+        .lines()
+        .filter(|l| l.starts_with(|c: char| c.is_ascii_digit()))
+        .collect();
+    assert!((2..=6).contains(&criteria.len()));
+    for criterion in criteria {
+        for word in ["Given", "When", "Then"] {
+            assert!(criterion.contains(word), "{criterion}");
         }
     }
 }
@@ -967,12 +1032,13 @@ fn check_surface_matrix_report() {
     assert!(report.contains(
         "surface matrix: Go cgo PASS (go/cgo/surface_matrix_test.go TestSurfaceMatrixGoCgoMatchesExactly"
     ));
-    for surface in ["Python", "MATLAB/Octave"] {
-        assert!(
-            report.contains(&format!("surface matrix: {surface} PREREQUISITE")),
-            "{surface}: unchecked surface must stay an explicit prerequisite"
-        );
-    }
+    assert!(report.contains(
+        "surface matrix: Python PASS (python/tests/test_surface_matrix.py test_surface_matrix_python_matches_exactly"
+    ));
+    assert!(
+        report.contains("surface matrix: MATLAB/Octave PREREQUISITE"),
+        "MATLAB/Octave: unchecked surface must stay an explicit prerequisite"
+    );
 }
 
 /// Given the mutation report, when read, then it names scope, score, bar, commands and a reason

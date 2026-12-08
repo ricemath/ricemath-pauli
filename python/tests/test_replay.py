@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import cast
 from unittest.mock import patch
 
-import ricemath_pauli as rp
+import pyrmathpauli as rp
 from test_part1 import words as decode_bits
 
 # In ABI number order: public function, input layout, integer argument positions.
@@ -344,6 +344,15 @@ def test_fixture_rows_replay() -> None:
     assert not differences, f"{len(differences)} replay differences; first ten:\n" + "\n".join(
         differences[:10],
     )
+
+
+def test_replay_backend() -> None:
+    """With `RICEMATH_PAULI_EXPECT_PYO3=1` (installed wheel), the replay runs through the pyo3 module."""
+    if os.environ.get("RICEMATH_PAULI_EXPECT_PYO3") == "1":
+        assert rp.BACKEND == "pyo3"
+        assert rp.weight.native is rp._native_pyo3.weight
+    else:
+        assert rp.BACKEND in {"pyo3", "ctypes"}
 
 
 def test_every_function_covered() -> None:

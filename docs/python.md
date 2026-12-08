@@ -2,23 +2,56 @@
 
 ## Status
 
-The package `python/ricemath_pauli/` is not published: there is no wheel, no PyPI upload and no release. It is
-used from this repository, and it calls the C library of [docs/c-api.md](c-api.md).
+The package `python/pyrmathpauli/` calls the C library of [docs/c-api.md](c-api.md). Its PyPI name is `pyrmathpauli`.
+A wheel is an abi3 wheel (`cp311-abi3-<platform>`, CPython 3.11 or later) built by maturin. It holds the
+compiled pyo3 module `pyrmathpauli._native_pyo3` (crate `python/pyo3`), the ctypes layer, and the C library in
+`pyrmathpauli/_lib/`. The installed wheel uses the compiled module: `import pyrmathpauli` imports
+`pyrmathpauli._native_pyo3` when it is present, and `pyrmathpauli.BACKEND` is then `"pyo3"`. A public function that the
+pyo3 module does not have yet keeps its ctypes function. When the module cannot be imported (a source checkout
+on `PYTHONPATH=python`), the package uses the ctypes layer and `pyrmathpauli.BACKEND` is `"ctypes"`. The public
+names, parameters, defaults and error classes are the same for the two layers: an error of the pyo3 module is
+raised as the class of `pyrmathpauli/_errors.py`, with the same attributes.
+`.github/workflows/wheels.yml` builds the wheels with maturin-action; no workflow uploads them.
 
-## Why ctypes
+## Install
 
-The package uses only the Python standard library. `ctypes` loads the C library and calls its functions on
+```sh
+pip install pyrmathpauli
+```
+
+```python
+import pyrmathpauli
+```
+
+To build a wheel from this repository (cargo and maturin are necessary), copy the C library into the package and
+run maturin from `python/`, as the wheel step of `tools/gate.sh` does:
+
+```sh
+cargo build --release --locked -p ricemath-pauli-capi
+mkdir -p python/pyrmathpauli/_lib && cp target/release/libricemath_pauli_capi.so python/pyrmathpauli/_lib/
+(cd python && maturin build --release --locked --out ../target/wheels)
+```
+
+## Why ctypes, and why pyo3
+
+The ctypes layer uses only the Python standard library. `ctypes` loads the C library and calls its functions on
 storage that the package makes for each call, so there is no compiler step in Python and no extra dependency.
 The words of every result are the words of the Rust result.
+
+Call overhead: a ctypes call makes ctypes storage for each argument and result and converts it, so a short
+call (for example `weight` or `commutes` on a few words) spends most of its time in Python. The pyo3 module
+converts the arguments in Rust and calls the Rust crate directly, so a short call has less overhead. For a long
+input (many qubits or a large tableau) the work in Rust is the larger part of the time. To measure the two layers
+on a machine, run `python/bench/call_overhead.py` with the Python of an installed wheel. The results are the same words for both layers (fixture replay of `python/tests/test_replay.py`).
 
 ## Setup
 
 1. Build the C library: `cargo build --release -p ricemath-pauli-capi`. This makes
    `target/release/libricemath_pauli_capi.so` (`.dylib` or `.dll` on other systems).
-2. Put the package on the path: `PYTHONPATH=python`.
-3. To use another library file, set `RICEMATH_PAULI_LIB` to its path. Without the variable, the package loads the
-   release build in `target/release/`. If no library is found, `import ricemath_pauli` raises
-   `LibraryNotFoundError`.
+2. Put the package on the path: `PYTHONPATH=python` (not necessary for an installed wheel).
+3. To use another library file, set `RICEMATH_PAULI_LIB` to its path. Without the variable, the package loads
+   `_lib/` next to `_native.py` (installed wheel), then the release build in `target/release/`. If no library is
+   found, `import pyrmathpauli` raises `LibraryNotFoundError`, and the message names the three places.
 
 ## API
 

@@ -1,0 +1,63 @@
+# Builds the `pyrmathpauli` abi3 wheels (cp311-abi3-<platform>) with maturin: the pyo3 module
+# `pyrmathpauli._native_pyo3` (python/pyo3), the ctypes layer, and the C library in pyrmathpauli/_lib/.
+# It then runs python/tests/test_replay.py against each installed wheel. It uploads the wheels
+# as a workflow artifact only: it has no publish step and uses no secret. The owner uploads
+# to PyPI by hand.
+name: wheels
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheel ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, lib: libricemath_pauli_capi.so }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, lib: libricemath_pauli_capi.so }
+          - { name: macos-x86_64, os: macos-13, target: x86_64-apple-darwin, lib: libricemath_pauli_capi.dylib }
+          - { name: macos-arm64, os: macos-14, target: aarch64-apple-darwin, lib: libricemath_pauli_capi.dylib }
+          - { name: windows-amd64, os: windows-2022, target: x86_64-pc-windows-msvc, lib: ricemath_pauli_capi.dll }
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+      RICEMATH_PAULI_RESULTS: ${{ github.workspace }}/target/fixture_results.tsv
+      RICEMATH_PAULI_EXPECT_PYO3: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      # The ctypes layer goes in the wheel with its C library.
+      - name: C library into pyrmathpauli/_lib/
+        shell: bash
+        run: |
+          cargo build --release --locked -p ricemath-pauli-capi --target ${{ matrix.target }}
+          mkdir -p python/pyrmathpauli/_lib
+          cp target/${{ matrix.target }}/release/${{ matrix.lib }} python/pyrmathpauli/_lib/
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: "off"
+          args: --release --locked --out ../wheelhouse
+      # The Rust fixture result words that the replay test compares with.
+      - name: Replay through the installed wheel
+        shell: bash
+        run: |
+          cargo run --locked --quiet -p ricemath-pauli-wasm --example fixture_results > target/fixture_results.tsv
+          python -m venv "$RUNNER_TEMP/venv"
+          if [ -x "$RUNNER_TEMP/venv/Scripts/python" ]; then PY="$RUNNER_TEMP/venv/Scripts/python"; else PY="$RUNNER_TEMP/venv/bin/python"; fi
+          "$PY" -m pip install pytest wheelhouse/*.whl
+          cd "$RUNNER_TEMP"
+          "$PY" -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py" \
+            "$GITHUB_WORKSPACE/python/tests/test_replay.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

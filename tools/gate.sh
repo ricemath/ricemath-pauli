@@ -115,6 +115,66 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
 PY_RELEASE_FILES
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY_CRATE_PACKAGE'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+LIMIT = 5000000  # bytes; the crates.io limit is 10 MB
+ROOT = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Files outside the folders above that a test under tests/ reads (Cargo.toml include).
+EXTRA = (
+    "PLAN.md", "capi/include/ricemath_pauli.h", "docs/c-api.md", "docs/go.md", "docs/python.md",
+    "docs/wasm.md", "docs/mutants/core-phase.md", "docs/sverif/report.md", "docs/sverif/dod.md",
+    "docs/sverif/followups.md", "go/cgo/paulicgo.go", "python/pyrmathpauli/_functions.py",
+    "tools/sverif/generated/surface_matrix.tsv", "tools/lint/check_fn_docs.py",
+    "tools/lint/check_lints.py", "tools/lint/baseline.txt", "docs/guide/",
+)
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+
+
+def die(message):
+    sys.exit(f"crates.io package: {message}")
+
+
+run = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if run.returncode != 0:
+    die(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    # An EXTRA entry that ends with "/" is a folder: it allows each path under it.
+    prefixes = FOLDERS + tuple(extra for extra in EXTRA if extra.endswith("/"))
+    allowed = path in ROOT or path in EXTRA or path.startswith(prefixes)
+    if not allowed:
+        die(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        die(f"required path missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if os.path.isfile(path):
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    die(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY_CRATE_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -152,6 +212,12 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+# The old prefix is split in two parts so this file does not name it.
+a='py''rm'; b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  echo "old Python name prefix: rename to pyrmath"; exit 1
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -212,6 +278,48 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-pauli-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_PAULI_LIB="$PWD/target/release/libricemath_pauli_capi.so" RICEMATH_PAULI_RESULTS="$PWD/target/python/fixture_results.tsv" \
   PYTHONPATH="$PWD/python:$PWD/python/tests" python3 -m pytest -q -p no:cacheprovider python/tests
+step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
+MATURIN=$(command -v maturin || echo "$HOME/.local/bin/maturin")
+[ -x "$MATURIN" ] || { echo "wheel: maturin is not installed"; exit 1; }
+rm -rf target/wheels target/wheel-venv python/pyrmathpauli/_lib
+mkdir -p python/pyrmathpauli/_lib
+cp target/release/libricemath_pauli_capi.so python/pyrmathpauli/_lib/
+(cd python && "$MATURIN" build --quiet --release --offline --locked --compatibility linux \
+  --target-dir "$OLDPWD/target/pyo3" --out "$OLDPWD/target/wheels") || { rm -rf python/pyrmathpauli/_lib; exit 1; }
+rm -rf python/pyrmathpauli/_lib
+WHEELS=(target/wheels/*.whl)
+if [ "${#WHEELS[@]}" -ne 1 ]; then echo "wheel: expected exactly one wheel, found ${WHEELS[*]}"; exit 1; fi
+WHEEL="${WHEELS[0]}"
+case "$(basename "$WHEEL")" in
+  pyrmathpauli-0.1.0-cp311-abi3-*.whl) ;;
+  *) echo "wheel: $WHEEL is not a pyrmathpauli cp311-abi3 wheel"; exit 1 ;;
+esac
+WHEEL_FILES=$(python3 -I -m zipfile -l "$WHEEL")
+for member in pyrmathpauli/_native_pyo3.abi3.so pyrmathpauli/_lib/libricemath_pauli_capi.so \
+  pyrmathpauli/__init__.py pyrmathpauli/_functions.py pyrmathpauli/_native.py pyrmathpauli/_errors.py pyrmathpauli/_pyo3.py; do
+  grep -q "^$member " <<<"$WHEEL_FILES" || { echo "wheel: $WHEEL holds no $member"; exit 1; }
+done
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
+# The installed wheel must use the compiled module; the replay and the wheel tests run through it.
+(cd target/wheel-venv && env -u RICEMATH_PAULI_LIB -u PYTHONPATH \
+  RICEMATH_PAULI_RESULTS="$OLDPWD/target/python/fixture_results.tsv" RICEMATH_PAULI_EXPECT_PYO3=1 \
+  bin/python -m pytest -q -p no:cacheprovider --rootdir "$OLDPWD/python/tests" \
+  "$OLDPWD/python/tests/test_pyo3_wheel.py" "$OLDPWD/python/tests/test_replay.py")
+step "Python: pyo3 module pyrmathpauli._native_pyo3 (python/pyo3): fmt, clippy, build, tests in a venv"
+PYO3_TARGET="$PWD/target/pyo3"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET" --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET"
+rm -rf target/pyo3-venv
+python3 -m venv --system-site-packages target/pyo3-venv
+PYO3_SITE=$(target/pyo3-venv/bin/python -I -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+cp -r python/pyrmathpauli "$PYO3_SITE/pyrmathpauli"
+cp "$PYO3_TARGET/release/lib_native_pyo3.so" "$PYO3_SITE/pyrmathpauli/_native_pyo3.abi3.so"
+(cd target/pyo3-venv && env -u PYTHONPATH RICEMATH_PAULI_LIB="$OLDPWD/target/release/libricemath_pauli_capi.so" \
+  bin/python -c 'import pyrmathpauli._native_pyo3 as m, sys; sys.exit(0 if "/target/pyo3-venv/" in m.__file__ else f"pyo3: module imported from {m.__file__}")' && \
+  env -u PYTHONPATH RICEMATH_PAULI_LIB="$OLDPWD/target/release/libricemath_pauli_capi.so" \
+  bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/pyo3/tests")
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-pauli-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_pauli_capi.a

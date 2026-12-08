@@ -13,7 +13,7 @@ const functions = declarations.match(/export interface Functions \{([^}]+)\}/s);
 assert.ok(functions);
 assert.deepEqual(names(functions[1], /^  (\w+)\(/gm), Object.keys(m.f64).sort());
 const pkg = JSON.parse(readFileSync(new URL('../js/package.json', import.meta.url)));
-assert.equal(pkg.private, true);
+assert.equal(pkg.private, undefined);
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0);
 }
