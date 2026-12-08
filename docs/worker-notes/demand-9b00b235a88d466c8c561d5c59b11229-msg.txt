@@ -1,6 +1,0 @@
-PAULI-TRACKED-FILES-NAME-NO-MACHINE-OR-HOME-PATH: untrack mutants.out
-
-Remove cargo-mutants output (mutants.out/, 9 tracked files with machine paths)
-from git and ignore it. No line of src/ or spec/ changed.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
