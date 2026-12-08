@@ -1750,3 +1750,118 @@ All matched files use Prettier code style!
 
 == Excel: custom functions under Node over the wasm module
 TAP version 13
+# Subtest: Given JSDoc, when metadata is checked, then every callable id is present
+ok 1 - Given JSDoc, when metadata is checked, then every callable id is present
+  ---
+  duration_ms: 67.605016
+  type: 'test'
+  ...
+# Subtest: Given changed or missing JSDoc text, when checked, then WORDS is named
+ok 2 - Given changed or missing JSDoc text, when checked, then WORDS is named
+  ---
+  duration_ms: 252.147375
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when its namespace or resource is wrong, then validation fails
+ok 3 - Given a manifest, when its namespace or resource is wrong, then validation fails
+  ---
+  duration_ms: 517.281111
+  type: 'test'
+  ...
+# Subtest: Given Office readiness, when the module loads, then every id is associated
+ok 4 - Given Office readiness, when the module loads, then every id is associated
+  ---
+  duration_ms: 388.761611
+  type: 'test'
+  ...
+# Subtest: Given an output directory, when built, then browser imports and resources exist
+ok 5 - Given an output directory, when built, then browser imports and resources exist
+  ---
+  duration_ms: 3330.69274
+  type: 'test'
+  ...
+# Subtest: engine requires initialization, then loads the real wasm module
+ok 6 - engine requires initialization, then loads the real wasm module
+  ---
+  duration_ms: 18.842086
+  type: 'test'
+  ...
+# Subtest: Pauli errors map to Excel codes and retain the input name
+ok 7 - Pauli errors map to Excel codes and retain the input name
+  ---
+  duration_ms: 1.282183
+  type: 'test'
+  ...
+# Subtest: four custom functions match f64 results exactly
+ok 8 - four custom functions match f64 results exactly
+  ---
+  duration_ms: 8.751791
+  type: 'test'
+  ...
+# Subtest: invalid integers and record shapes name their inputs
+ok 9 - invalid integers and record shapes name their inputs
+  ---
+  duration_ms: 1.429735
+  type: 'test'
+  ...
+# Subtest: Given wide words in a range, product preserves their exact digit text
+ok 10 - Given wide words in a range, product preserves their exact digit text
+  ---
+  duration_ms: 1.223686
+  type: 'test'
+  ...
+# Subtest: Given the guide, when the Node example runs, then its output and source match
+ok 11 - Given the guide, when the Node example runs, then its output and source match
+  ---
+  duration_ms: 212.729657
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, when compared, then the failure names that line
+ok 12 - Given one changed output line, when compared, then the failure names that line
+  ---
+  duration_ms: 3.69228
+  type: 'test'
+  ...
+# Subtest: Given the guide, when checked, then every id and required section is documented
+ok 13 - Given the guide, when checked, then every id and required section is documented
+  ---
+  duration_ms: 2.07458
+  type: 'test'
+  ...
+# Subtest: Given two inputs per function, when part 3 calls f64, then every bit agrees
+ok 14 - Given two inputs per function, when part 3 calls f64, then every bit agrees
+  ---
+  duration_ms: 39.387126
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs in each module, when called, then Excel errors retain details
+ok 15 - Given invalid inputs in each module, when called, then Excel errors retain details
+  ---
+  duration_ms: 3.097311
+  type: 'test'
+  ...
+# Excel replay R lines: 41512 / 41565 callbacks: 53
+# Subtest: Given native results, when bound Excel functions replay, then bits and mapped errors agree
+ok 16 - Given native results, when bound Excel functions replay, then bits and mapped errors agree
+  ---
+  duration_ms: 22017.725501
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22312.355566
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling ricemath-pauli v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110079-6b17e26a97ed430892044b9900e78985/demand-6d07eb18625a4ef290fc898e691516be-20261208-150656/work)
+   Compiling ricemath-pauli-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110079-6b17e26a97ed430892044b9900e78985/demand-6d07eb18625a4ef290fc898e691516be-20261208-150656/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.31s
+
+== XLL: cross build with -Werror
