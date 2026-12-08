@@ -863,3 +863,21 @@ replay sizes.tsv: 43 rows
 replay paulis.tsv: 3464 rows
 replay text.tsv: 109 rows
 replay gates.tsv: 21476 rows
+replay ops.tsv: 3629 rows
+replay tableaux.tsv: 12256 rows
+operation counts (rows, errors): {("gates", ""): (21476, 8), ("ops", "compose"): (1490, 1), ("ops", "conjugate"): (1300, 1), ("ops", "inverse"): (839, 0), ("paulis", "commutes"): (666, 3), ("paulis", "product"): (666, 3), ("paulis", "support"): (733, 0), ("paulis", "symplectic_inner_product"): (666, 3), ("paulis", "weight"): (733, 0), ("sizes", "synthesis_bound"): (10, 2), ("sizes", "tableau_bits_len"): (10, 2), ("sizes", "tableau_signs_len"): (10, 2), ("sizes", "words"): (13, 0), ("tableaux", ""): (12256, 0), ("text", "parse_pauli"): (51, 18), ("text", "parse_tableau"): (58, 13)}
+tableaux: 12124 valid, 132 invalid, 12112 circuits
+test replay ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.09s
+
+     Running tests/surface_matrix.rs (target/debug/build/ricemath-pauli-capi/81dcd63078746c4e/out/surface_matrix-81dcd63078746c4e)
+
+running 1 test
+test surface_matrix_c_api_matches_exactly ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+
+     Running tests/threads.rs (target/debug/build/ricemath-pauli-capi/c7d425450d66e132/out/threads-c7d425450d66e132)
+
+running 1 test
