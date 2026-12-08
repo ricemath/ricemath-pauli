@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmpauli as rp
+import pyrmathpauli as rp
 
 ROOT = Path(__file__).resolve().parents[2]
 

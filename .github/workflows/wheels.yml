@@ -1,5 +1,5 @@
-# Builds the `pyrmpauli` abi3 wheels (cp311-abi3-<platform>) with maturin: the pyo3 module
-# `pyrmpauli._native_pyo3` (python/pyo3), the ctypes layer, and the C library in pyrmpauli/_lib/.
+# Builds the `pyrmathpauli` abi3 wheels (cp311-abi3-<platform>) with maturin: the pyo3 module
+# `pyrmathpauli._native_pyo3` (python/pyo3), the ctypes layer, and the C library in pyrmathpauli/_lib/.
 # It then runs python/tests/test_replay.py against each installed wheel. It uploads the wheels
 # as a workflow artifact only: it has no publish step and uses no secret. The owner uploads
 # to PyPI by hand.
@@ -33,12 +33,12 @@ jobs:
         with:
           python-version: "3.12"
       # The ctypes layer goes in the wheel with its C library.
-      - name: C library into pyrmpauli/_lib/
+      - name: C library into pyrmathpauli/_lib/
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-pauli-capi --target ${{ matrix.target }}
-          mkdir -p python/pyrmpauli/_lib
-          cp target/${{ matrix.target }}/release/${{ matrix.lib }} python/pyrmpauli/_lib/
+          mkdir -p python/pyrmathpauli/_lib
+          cp target/${{ matrix.target }}/release/${{ matrix.lib }} python/pyrmathpauli/_lib/
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python

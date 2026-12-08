@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import timeit
 
-import pyrmpauli as rp
-from pyrmpauli._functions import PUBLIC
+import pyrmathpauli as rp
+from pyrmathpauli._functions import PUBLIC
 
 
 def main() -> None:

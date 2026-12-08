@@ -134,9 +134,9 @@ The workspace member `wasm/` builds the functions as a WebAssembly module with a
 
 ## Python
 
-The package `python/pyrmpauli/` calls the C library through `ctypes` and uses only the Python standard library. It returns the words of the Rust result and raises `PauliError` classes for error codes. See [docs/python.md](docs/python.md).
+The package `python/pyrmathpauli/` calls the C library through `ctypes` and uses only the Python standard library. It returns the words of the Rust result and raises `PauliError` classes for error codes. See [docs/python.md](docs/python.md).
 
-The PyPI package is `pyrmpauli`: platform wheels with the C library inside (`pip install pyrmpauli`, then `import pyrmpauli`).
+The PyPI package is `pyrmathpauli`: platform wheels with the C library inside (`pip install pyrmathpauli`, then `import pyrmathpauli`).
 The Perl binding `perl/` calls the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
 - The MATLAB/Octave functions `ricemath.pauli` call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
 - [Excel add-in](docs/excel.md)
