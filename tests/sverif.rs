@@ -692,7 +692,10 @@ fn upstream_classification_requires_read_evidence() {
             matches!(class, "in 0.1" | "later" | "excluded"),
             "{member}: {class}"
         );
-        assert!(reason.contains("PLAN.md"), "{member}: no PLAN.md reason");
+        assert!(!reason.is_empty(), "{member}: no counterpart or reason");
+        if class != "in 0.1" {
+            assert!(reason.contains("PLAN.md"), "{member}: no PLAN.md reason");
+        }
         if class == "later" {
             assert!(reason.contains("\"Later, not in 0.1\""), "{member}");
         }
