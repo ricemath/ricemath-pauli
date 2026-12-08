@@ -4,18 +4,18 @@
 from __future__ import annotations
 
 from ._errors import (
-    BufferTooSmallError,
-    InvalidInputError,
-    NotSymplecticError,
-    NullPointerError,
-    PanicError,
-    ParseError,
-    PauliError,
-    SizeMismatchError,
-    UnknownError,
+    BufferTooSmallError as BufferTooSmallError,
+    InvalidInputError as InvalidInputError,
+    NotSymplecticError as NotSymplecticError,
+    NullPointerError as NullPointerError,
+    PanicError as PanicError,
+    ParseError as ParseError,
+    PauliError as PauliError,
+    SizeMismatchError as SizeMismatchError,
+    UnknownError as UnknownError,
 )
-from ._functions import PUBLIC, Gate, Letter, PauliString, Tableau, version
-from ._native import LibraryNotFoundError
+from ._functions import PUBLIC, Gate as Gate, Letter as Letter, PauliString as PauliString, Tableau as Tableau, version
+from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 try:
     from . import _native_pyo3
@@ -59,4 +59,4 @@ _NAMED_EXPORTS = [
     "UnknownError",
     "__version__",
 ]
-__all__ = [*_NAMED_EXPORTS, *sorted(PUBLIC)]
+__all__ = _NAMED_EXPORTS + sorted(str(name) for name in PUBLIC)
