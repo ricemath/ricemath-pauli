@@ -89,7 +89,63 @@ def fail(message):
     sys.exit(f"wheels.yml: {message}")
 
 
+def manylinux_off_runners(source):
+    """Return the ubuntu runners of a workflow whose wheel build has manylinux off."""
+    code = re.sub(r"(?m)(^|\s)#.*$", "", source)
+    off = r"""\bmanylinux:[ \t]*["']?off\b"""
+    runner = r"\bubuntu-[\w.-]*\w"
+    found = set()
+    # The build jobs are those with a maturin step.
+    for job in re.split(r"(?m)^  (?=[\w-]+:[ \t]*$)", code):
+        steps = re.split(r"(?m)^      - ", job)
+        maturin = [s for s in steps if "PyO3/maturin-action@" in s]
+        if not maturin:
+            continue
+        # Form 1: off on the maturin step, for every ubuntu runner of the job.
+        if any(re.search(off, s) for s in maturin):
+            found.update(re.findall(runner, steps[0]))
+        # Form 2: off in one matrix entry (a list item, in flow or block style).
+        for entry in re.split(r"(?m)^[ \t]*- ", steps[0]):
+            if re.search(off, entry):
+                found.update(re.findall(runner, entry))
+    return sorted(found)
+
+
+def manylinux_self_test():
+    head = "  wheels:\n    runs-on: ${{ matrix.os }}\n    strategy:\n      matrix:\n        include:\n"
+    step = "    steps:\n      - uses: PyO3/maturin-action@x\n        with:\n          manylinux: "
+    linux = "          - { os: ubuntu-24.04-arm }\n"
+    mac = "          - { os: macos-15 }\n"
+    matrix_value = step + "${{ matrix.manylinux }}\n"
+    bad = {
+        "literal on the maturin step": head + linux + step + '"off"\n',
+        "flow matrix entry": head
+        + '          - { os: ubuntu-24.04-arm, manylinux: "off" }\n'
+        + matrix_value,
+        "block matrix entry": head
+        + "          - os: ubuntu-24.04-arm\n            manylinux: 'off'\n"
+        + matrix_value,
+    }
+    good = {
+        "manylinux auto": head + linux + mac + step + "auto\n",
+        "off for macOS only": head
+        + '          - { os: macos-15, manylinux: "off" }\n'
+        + "          - { os: ubuntu-24.04-arm, manylinux: auto }\n"
+        + matrix_value,
+        "off in a comment": head + linux + step + 'auto # not manylinux: "off"\n',
+    }
+    for name, source in bad.items():
+        if manylinux_off_runners(source) != ["ubuntu-24.04-arm"]:
+            fail(f"self-test: manylinux off not rejected: {name}")
+    for name, source in good.items():
+        if manylinux_off_runners(source):
+            fail(f"self-test: correct file rejected: {name}")
+
+
+manylinux_self_test()
 text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+if off_runners := manylinux_off_runners(text):
+    fail(f"manylinux is off for runner {', '.join(off_runners)}: PyPI refuses a linux_* wheel tag")
 lines = text.splitlines()
 top = {m.group(1) for line in lines if (m := re.match(r"^([A-Za-z_-]+):", line))}
 if "on" not in top:
@@ -137,7 +193,7 @@ for line in lines:
         r"@[a-f0-9]{40} # v\S+$", line
     ):
         fail(f"action must be pinned by full commit hash with a version comment: {line.strip()}")
-print("wheels.yml: publish job, trigger and pins are as required")
+print("wheels.yml: publish job, trigger, pins and manylinux are as required")
 PY_WHEELS_PUBLISH
 
 step "release files: CITATION.cff and .zenodo.json"

@@ -340,6 +340,53 @@ if (process.argv[2] === "--check-workflows") {
     const source = readFileSync(gate, "utf8");
     assert.ok(source.includes("wheels.yml: py-v* trigger, publish job"));
   });
+  test("Given the wheels workflow, when read, then Linux builds the C library in the manylinux container", () => {
+    const text = readFileSync(".github/workflows/wheels.yml", "utf8");
+    assert.doesNotMatch(text, /manylinux:\s*["']?off/);
+    assert.match(text, /^          manylinux: auto$/m);
+    assert.match(
+      text,
+      /^          before-script-linux: \|\n\s+cargo build --release --locked --manifest-path \.\.\/Cargo\.toml -p ricemath-pauli-capi[\s\S]*?mkdir -p pyrmathpauli\/_lib\n\s+cp \S.* pyrmathpauli\/_lib\/$/m,
+    );
+    assert.match(
+      text,
+      /- name: C library into pyrmathpauli\/_lib\/\n        if: runner\.os != 'Linux'\n/,
+    );
+  });
+  test("Given manylinux off for an ubuntu runner, when the gate check runs, then it fails and names the runner", () => {
+    const script = readFileSync(gate, "utf8")
+      .split("<<'PY_WHEELS_PUBLISH'\n")[1]
+      .split("\nPY_WHEELS_PUBLISH\n")[0];
+    const real = readFileSync(".github/workflows/wheels.yml", "utf8");
+    const folder = mkdtempSync(join(tmpdir(), "gate-wheels-"));
+    try {
+      mkdirSync(join(folder, ".github/workflows"), { recursive: true });
+      const check = (text) => {
+        writeFileSync(join(folder, ".github/workflows/wheels.yml"), text);
+        return spawnSync("python3", ["-I", "-"], {
+          cwd: folder,
+          input: script,
+          encoding: "utf8",
+          timeout: 10000,
+        });
+      };
+      const good = check(real);
+      assert.equal(good.status, 0, good.stderr);
+      const literal = check(real.replace("manylinux: auto", 'manylinux: "off"'));
+      assert.equal(literal.status, 1);
+      assert.match(literal.stderr, /runner ubuntu-24\.04, ubuntu-24\.04-arm:/);
+      const entry = check(
+        real.replace(
+          "os: ubuntu-24.04-arm,",
+          'os: ubuntu-24.04-arm, manylinux: "off",',
+        ),
+      );
+      assert.equal(entry.status, 1);
+      assert.match(entry.stderr, /runner ubuntu-24\.04-arm:/);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
   test("Given workflow actions, when checked, then only full hashes with tags pass", () => {
     const folder = mkdtempSync(join(tmpdir(), "gate-workflows-"));
     try {

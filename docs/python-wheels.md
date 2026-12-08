@@ -6,14 +6,14 @@ The workflow `.github/workflows/wheels.yml` builds the wheels with maturin.
 
 | Operating system | CPU | Platform tag | Python and ABI tag |
 |---|---|---|---|
-| Linux | x86_64 | `linux_x86_64` | `cp311-abi3` |
-| Linux | aarch64 | `linux_aarch64` | `cp311-abi3` |
+| Linux | x86_64 | `manylinux_2_17_x86_64` (`manylinux2014_x86_64`) | `cp311-abi3` |
+| Linux | aarch64 | `manylinux_2_17_aarch64` (`manylinux2014_aarch64`) | `cp311-abi3` |
 | macOS | x86_64 | `macosx_11_0_x86_64` | `cp311-abi3` |
 | macOS | arm64 | `macosx_11_0_arm64` | `cp311-abi3` |
 | Windows | x86_64 | `win_amd64` | `cp311-abi3` |
 
-The Linux builds set `manylinux: "off"`. The workflow makes no manylinux or musllinux wheel.
-The workflow sets no minimum glibc version. The Linux builds run on Ubuntu 24.04.
+The Linux builds set `manylinux: auto`. They run in a manylinux container, which also builds the C library.
+A Linux wheel needs glibc 2.17 or later. The workflow makes no musllinux wheel.
 The macOS builds set the minimum version 11.0.
 
 ## Content of a wheel

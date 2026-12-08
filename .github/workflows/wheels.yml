@@ -32,8 +32,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      # The ctypes layer goes in the wheel with its C library.
+      # The ctypes layer goes in the wheel with its C library. On Linux the maturin step builds it
+      # inside the manylinux container (before-script-linux), against the same old glibc.
       - name: C library into pyrmathpauli/_lib/
+        if: runner.os != 'Linux'
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-pauli-capi --target ${{ matrix.target }}
@@ -43,12 +45,20 @@ jobs:
         with:
           working-directory: python
           target: ${{ matrix.target }}
-          manylinux: "off"
+          manylinux: auto
           args: --release --locked --out ../wheelhouse
+          # Runs in python/. The target folder is outside the checkout: the container runs as
+          # root, and a root-owned target/ would stop the cargo run of the next step.
+          before-script-linux: |
+            cargo build --release --locked --manifest-path ../Cargo.toml -p ricemath-pauli-capi \
+              --target ${{ matrix.target }} --target-dir /tmp/capi-target
+            mkdir -p pyrmathpauli/_lib
+            cp /tmp/capi-target/${{ matrix.target }}/release/${{ matrix.lib }} pyrmathpauli/_lib/
       # The Rust fixture result words that the replay test compares with.
       - name: Replay through the installed wheel
         shell: bash
         run: |
+          mkdir -p target
           cargo run --locked --quiet -p ricemath-pauli-wasm --example fixture_results > target/fixture_results.tsv
           python -m venv "$RUNNER_TEMP/venv"
           if [ -x "$RUNNER_TEMP/venv/Scripts/python" ]; then PY="$RUNNER_TEMP/venv/Scripts/python"; else PY="$RUNNER_TEMP/venv/bin/python"; fi
