@@ -19,7 +19,11 @@ point D9) and the symplectic Gram-Schmidt method of the random Clifford (D10) we
 the definitions. No upstream code is ported.
 
 Stim (Apache-2.0, named by the plan as a reference): no Stim code was read or copied for this repository, and
-Stim was not installed where the fixtures were made. No code of Qiskit, Cirq or another stabilizer package
+Stim was not installed where the fixtures were made. Read for D1.9 (documentation only): the Stim Python API reference
+`doc/python_api_reference_vDev.md` at commit `ffe0d043598ed5df0851a3e6b4920359a23fafbd`, as the member listing
+`docs/sources/stim-pauli-tableau-api.md`; locator of each member: its anchor `#<member>` (for example
+`#stim.Tableau.inverse`), cited per member in `docs/sverif/report.md` section "Upstream classification (D1.9)".
+Only member names, kinds and signatures were read from it; no code was read. No code of Qiskit, Cirq or another stabilizer package
 was read or copied. There is no independent stabilizer package among the validation routes of the seed. A
 later row may add a comparison with Stim values when a session with that package makes them; that row adds
 Stim to the table above first.

@@ -666,17 +666,64 @@ fn python_scope_descriptions_agree() {
     }
 }
 
-/// Given restricted sources, when reviewed, then unsupported upstream classification stays no.
+/// Given the read Stim API listing, when each member is compared with PLAN.md, then each is
+/// in 0.1, later or excluded with a PLAN.md reason, and the D1.9 verdict agrees with that evidence.
 #[test]
 fn upstream_classification_requires_read_evidence() {
     let report = include_str!("../docs/sverif/report.md");
+    let listing = include_str!("../docs/sources/stim-pauli-tableau-api.md");
+    let provenance = include_str!("../PROVENANCE.md");
+    let listed: Vec<&str> = listing
+        .lines()
+        .filter(|l| l.starts_with("| `stim."))
+        .map(|l| l.split('`').nth(1).unwrap())
+        .collect();
+    let section = report
+        .split("## Upstream classification (D1.9)\n")
+        .nth(1)
+        .and_then(|rest| rest.split("\n## ").next())
+        .unwrap_or("");
+    let mut classified = Vec::new();
+    for line in section.lines().filter(|l| l.starts_with("| `stim.")) {
+        let fields: Vec<_> = line.split('|').map(str::trim).collect();
+        let member = fields[1].trim_matches('`');
+        let (class, reason, locator) = (fields[2], fields[3], fields[4]);
+        assert!(
+            matches!(class, "in 0.1" | "later" | "excluded"),
+            "{member}: {class}"
+        );
+        assert!(!reason.is_empty(), "{member}: no counterpart or reason");
+        if class != "in 0.1" {
+            assert!(reason.contains("PLAN.md"), "{member}: no PLAN.md reason");
+        }
+        if class == "later" {
+            assert!(reason.contains("\"Later, not in 0.1\""), "{member}");
+        }
+        assert_eq!(
+            locator,
+            format!("`docs/sources/stim-pauli-tableau-api.md` `#{member}`")
+        );
+        assert!(listing.contains(&format!("| `#{member}` |")), "{member}");
+        classified.push(member);
+    }
+    let read_evidence = provenance.contains("ffe0d043598ed5df0851a3e6b4920359a23fafbd")
+        && provenance.contains("documentation only (no code)")
+        && provenance.contains("no Stim code was read or copied")
+        && provenance.contains("no code was read")
+        && listing.contains("It holds no Stim code");
+    let complete = !listed.is_empty() && classified == listed;
     let row = report
         .lines()
         .find(|line| line.starts_with("| D1.9 |"))
         .unwrap();
-    assert!(row.starts_with("| D1.9 | no |"));
-    assert!(row.contains("No upstream source was read"));
-    assert!(include_str!("../PROVENANCE.md").contains("no Stim code was read or copied"));
+    assert_eq!(listed.len(), 85);
+    assert_eq!(
+        row.starts_with("| D1.9 | yes |"),
+        read_evidence && complete,
+        "D1.9 verdict must agree with the read evidence: {row}"
+    );
+    assert!(row.starts_with("| D1.9 | yes |"), "{row}");
+    assert!(row.contains("docs/sources/stim-pauli-tableau-api.md"));
 }
 
 /// Given generated fixture headers and gate inputs, when counted, then D7.2 and D7.4 stay accurate.
