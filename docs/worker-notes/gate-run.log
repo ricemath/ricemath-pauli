@@ -1612,4 +1612,20 @@ ok  	github.com/ricemath/ricemath-pauli-rust/go/cgo	0.070s
 📡 Using build options bindings from pyproject.toml
 📦 Including files matching "pyrmathpauli/_lib/*"
 📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-110079-6b17e26a97ed430892044b9900e78985/demand-6d07eb18625a4ef290fc898e691516be-20261208-150656/work/target/wheels/pyrmathpauli-0.1.0-cp311-abi3-linux_x86_64.whl
-....
+........                                                                 [100%]
+8 passed in 29.71s
+
+== Python: pyo3 module pyrmathpauli._native_pyo3 (python/pyo3): fmt, clippy, build, tests in a venv
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-pauli v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110079-6b17e26a97ed430892044b9900e78985/demand-6d07eb18625a4ef290fc898e691516be-20261208-150656/work)
