@@ -4,3 +4,4 @@
 - mapped crate API (src pub fns); next: insert classification table in report before ## Grade
 - report section + D1.9 row written; next: test + PROVENANCE
 - test rewritten; running focused test
+- focused sverif test run; next: gate
