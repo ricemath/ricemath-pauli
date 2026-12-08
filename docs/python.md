@@ -1,5 +1,36 @@
 # Python package
 
+## Install
+
+```sh
+pip install pyrmathpauli
+```
+
+```python
+import pyrmathpauli
+```
+
+The package needs CPython 3.11 or later. A wheel has no runtime dependency.
+Wheels are built for Linux (x86_64, aarch64), macOS 11.0 or later (x86_64, arm64) and Windows (x86_64).
+
+### Build from source
+
+You need cargo and maturin. Run these commands in the root of the repository.
+
+1. Build the C library.
+2. Copy the C library into the package.
+3. Build the wheel with maturin.
+
+```sh
+cargo build --release --locked -p ricemath-pauli-capi
+mkdir -p python/pyrmathpauli/_lib && cp target/release/libricemath_pauli_capi.so python/pyrmathpauli/_lib/
+(cd python && maturin build --release --locked --out ../target/wheels)
+```
+
+These commands are for Linux.
+On macOS, the library file is `libricemath_pauli_capi.dylib`.
+On Windows, it is `ricemath_pauli_capi.dll`.
+
 ## Status
 
 The package `python/pyrmathpauli/` calls the C library of [docs/c-api.md](c-api.md). Its PyPI name is `pyrmathpauli`.
@@ -11,26 +42,7 @@ pyo3 module does not have yet keeps its ctypes function. When the module cannot 
 on `PYTHONPATH=python`), the package uses the ctypes layer and `pyrmathpauli.BACKEND` is `"ctypes"`. The public
 names, parameters, defaults and error classes are the same for the two layers: an error of the pyo3 module is
 raised as the class of `pyrmathpauli/_errors.py`, with the same attributes.
-`.github/workflows/wheels.yml` builds the wheels with maturin-action; no workflow uploads them.
-
-## Install
-
-```sh
-pip install pyrmathpauli
-```
-
-```python
-import pyrmathpauli
-```
-
-To build a wheel from this repository (cargo and maturin are necessary), copy the C library into the package and
-run maturin from `python/`, as the wheel step of `tools/gate.sh` does:
-
-```sh
-cargo build --release --locked -p ricemath-pauli-capi
-mkdir -p python/pyrmathpauli/_lib && cp target/release/libricemath_pauli_capi.so python/pyrmathpauli/_lib/
-(cd python && maturin build --release --locked --out ../target/wheels)
-```
+`.github/workflows/wheels.yml` builds the wheels with maturin-action.
 
 ## Why ctypes, and why pyo3
 
