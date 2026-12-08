@@ -1030,12 +1030,10 @@ fn check_surface_matrix_report() {
     assert!(report.contains(
         "surface matrix: Python PASS (python/tests/test_surface_matrix.py test_surface_matrix_python_matches_exactly"
     ));
-    for surface in ["MATLAB/Octave"] {
-        assert!(
-            report.contains(&format!("surface matrix: {surface} PREREQUISITE")),
-            "{surface}: unchecked surface must stay an explicit prerequisite"
-        );
-    }
+    assert!(
+        report.contains("surface matrix: MATLAB/Octave PREREQUISITE"),
+        "MATLAB/Octave: unchecked surface must stay an explicit prerequisite"
+    );
 }
 
 /// Given the mutation report, when read, then it names scope, score, bar, commands and a reason
