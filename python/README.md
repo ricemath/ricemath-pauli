@@ -19,6 +19,8 @@ Wheels are built for these platforms:
 
 A wheel has no runtime dependency.
 
+Read the [install guide](https://github.com/ricemath/ricemath-pauli/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-pauli/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-pauli/blob/main/docs/python-notes.md).
+
 ## Example
 
 This example multiplies `XYZ` by `ZZI`. Then it tests if the two strings commute.
