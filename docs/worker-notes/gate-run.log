@@ -1741,3 +1741,12 @@ MATLAB replay: 41565 lines, 12587 replayed, 28978 excluded (17 WASM index-limit 
 == Excel: functions.json matches the JSDoc
 
 == Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
