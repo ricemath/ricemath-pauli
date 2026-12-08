@@ -1,12 +1,12 @@
 [build-system]
-# maturin builds the pyo3 module `pyrmpauli._native_pyo3` (abi3, python/pyo3) and puts it in the
-# wheel next to the ctypes layer. The C library of the ctypes layer goes in `pyrmpauli/_lib/`
+# maturin builds the pyo3 module `pyrmathpauli._native_pyo3` (abi3, python/pyo3) and puts it in the
+# wheel next to the ctypes layer. The C library of the ctypes layer goes in `pyrmathpauli/_lib/`
 # when it is there at build time (tools/gate.sh and wheels.yml copy it there first).
 requires = ["maturin>=1.8,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmpauli"
+name = "pyrmathpauli"
 version = "0.1.0"
 description = "Pauli strings and Clifford tableaux on bit-packed words, over the ricemath-pauli C library."
 readme = "README.md"
@@ -33,7 +33,7 @@ Repository = "https://github.com/ricemath/ricemath-pauli-rust"
 [tool.maturin]
 bindings = "pyo3"
 manifest-path = "pyo3/Cargo.toml"
-module-name = "pyrmpauli._native_pyo3"
+module-name = "pyrmathpauli._native_pyo3"
 python-source = "."
-python-packages = ["pyrmpauli"]
-include = [{ path = "pyrmpauli/_lib/*", format = "wheel" }]
+python-packages = ["pyrmathpauli"]
+include = [{ path = "pyrmathpauli/_lib/*", format = "wheel" }]

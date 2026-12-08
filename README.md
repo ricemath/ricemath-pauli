@@ -149,7 +149,9 @@ See [platform limits](docs/platforms.md) for build coverage.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python. It is in `python/pyrmpauli/`.
+The repository of this crate also contains a binding over the C library for Python. It is in `python/pyrmathpauli/`.
+The package calls the C library through `ctypes` and uses only the Python standard library. It returns the words of the Rust result and raises `PauliError` classes for error codes.
+The PyPI package is `pyrmathpauli`: platform wheels with the C library inside (`pip install pyrmathpauli`, then `import pyrmathpauli`).
 Status: partial. See [docs/python.md](docs/python.md).
 
 ### C
@@ -169,7 +171,7 @@ Status: complete, not yet published. See [docs/go.md](docs/go.md).
 
 ### Perl
 
-The repository of this crate also contains a binding over the C library for Perl.
+The repository of this crate also contains a binding over the C library for Perl. It is in `perl/` and calls the C library with FFI::Platypus.
 Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
 
 ### Excel (Office add-in)
@@ -184,7 +186,7 @@ Status: partial. See [docs/excel-xll.md](docs/excel-xll.md).
 
 ### MATLAB and Octave
 
-The repository of this crate also contains a binding over the C library for MATLAB and Octave.
+The repository of this crate also contains a binding over the C library for MATLAB and Octave. The functions `ricemath.pauli` call the C library through a MEX gateway.
 Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence

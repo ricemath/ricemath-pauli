@@ -246,7 +246,7 @@ const ROOT_FUNCTIONS: [&str; 30] = [
 fn python_surface_has_every_root_function() {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/python/pyrmpauli/_functions.py"
+        "/python/pyrmathpauli/_functions.py"
     );
     let text = std::fs::read_to_string(path).unwrap();
     let missing: Vec<&str> = ROOT_FUNCTIONS
@@ -662,7 +662,7 @@ fn python_scope_descriptions_agree() {
         include_str!("../README.md"),
         include_str!("../CHANGELOG.md"),
     ] {
-        assert!(doc.contains("python/pyrmpauli/"));
+        assert!(doc.contains("python/pyrmathpauli/"));
     }
 }
 

@@ -6,10 +6,10 @@ from __future__ import annotations
 import importlib
 
 import pytest
-from pyrmpauli import _errors
-from pyrmpauli._native import Detail
+from pyrmathpauli import _errors
+from pyrmathpauli._native import Detail
 
-native = importlib.import_module("pyrmpauli._native_pyo3")
+native = importlib.import_module("pyrmathpauli._native_pyo3")
 FIELDS = ("status", "kind", "kind_name", "name", "reason", "position")
 FIELDS = (*FIELDS, *(field for _, field in _errors.SET_FIELDS))
 CHECK, RAISE_CORE = native.__dict__["_check"], native.__dict__["_raise_core"]
@@ -42,8 +42,8 @@ def ctypes_error(
 
 
 def test_the_pyo3_module_imports() -> None:
-    """The cdylib is the abi3 module `pyrmpauli._native_pyo3`."""
-    assert native.__name__ == "pyrmpauli._native_pyo3"
+    """The cdylib is the abi3 module `pyrmathpauli._native_pyo3`."""
+    assert native.__name__ == "pyrmathpauli._native_pyo3"
     assert str(native.__file__).endswith(".abi3.so")
 
 

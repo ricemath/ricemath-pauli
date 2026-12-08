@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 
-import pyrmpauli as rp
+import pyrmathpauli as rp
 from test_replay import BadCallError, Row, arguments, read_rows, result_bits
 
 REPEATS = 4

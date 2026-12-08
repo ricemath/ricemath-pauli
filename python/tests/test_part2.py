@@ -8,7 +8,7 @@ import ast
 from typing import TYPE_CHECKING
 
 import pytest
-import pyrmpauli as rp
+import pyrmathpauli as rp
 from test_part1 import PART2, SMOKE, expect, fixture_rows, pauli_of_text, text_of_pauli, value
 
 if TYPE_CHECKING:

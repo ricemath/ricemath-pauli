@@ -186,17 +186,17 @@ pub(crate) fn tableau_out(n: usize, arg: &'static str) -> Result<OwnedTableau, E
     Ok(t)
 }
 
-/// The `pyrmpauli` dataclass `PauliString` for `p`.
+/// The `pyrmathpauli` dataclass `PauliString` for `p`.
 pub(crate) fn pauli_value(py: Python<'_>, p: OwnedPauli) -> PyResult<Py<PyAny>> {
-    let cls = py.import("pyrmpauli._functions")?.getattr("PauliString")?;
+    let cls = py.import("pyrmathpauli._functions")?.getattr("PauliString")?;
     let x = PyTuple::new(py, p.x)?;
     let z = PyTuple::new(py, p.z)?;
     Ok(cls.call1((p.n, x, z, p.phase))?.unbind())
 }
 
-/// The `pyrmpauli` dataclass `Tableau` for `t`.
+/// The `pyrmathpauli` dataclass `Tableau` for `t`.
 pub(crate) fn tableau_value(py: Python<'_>, t: OwnedTableau) -> PyResult<Py<PyAny>> {
-    let cls = py.import("pyrmpauli._functions")?.getattr("Tableau")?;
+    let cls = py.import("pyrmathpauli._functions")?.getattr("Tableau")?;
     let bits = PyTuple::new(py, t.bits)?;
     let signs = PyTuple::new(py, t.signs)?;
     Ok(cls.call1((t.n, bits, signs))?.unbind())

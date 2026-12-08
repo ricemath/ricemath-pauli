@@ -50,7 +50,7 @@ Later, not in 0.1: qudits; the canonical form of Aaronson and Gottesman and shor
 CX count bounds); the method of Bravyi and Maslov; stabilizer states and measurement (a simulator is not the
 goal of the shelf); Pauli strings with allocation (`Vec` storage under `std` works with the generic storage
 type already); a dense matrix of a Pauli string or a tableau (needs complex numbers); conversion to and
-from other packages' text forms; the publication of the Python package (the local binding `python/pyrmpauli/` is in the tree), calculator pages, other
+from other packages' text forms; the publication of the Python package (the local binding `python/pyrmathpauli/` is in the tree), calculator pages, other
 languages, a comparison with Stim or Qiskit values (verify report), the platform matrix of the owner decision
 of 2026-11-28 (a row of its own after 0.1).
 
@@ -119,7 +119,7 @@ decides on a new generator run.
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for all 30 root functions on caller storage, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 | PAULI-WASM-1 to -5 | WebAssembly `wasm/`: module with a C ABI, JavaScript wrapper, gate step with types check and fixture replay, docs/wasm.md and Node example | C-LIBRARY-1 to -7 |
-| PAULI-PYTHON-1 to -4 | Python `python/pyrmpauli/`: ctypes package over the C library, fixture replay, thread test, docs/python.md and checked example | C-LIBRARY-1 to -7 |
+| PAULI-PYTHON-1 to -4 | Python `python/pyrmathpauli/`: ctypes package over the C library, fixture replay, thread test, docs/python.md and checked example | C-LIBRARY-1 to -7 |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the seven rows
 without a dependency run in parallel without conflicts.

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-# Stubs of the compiled module `pyrmpauli._native_pyo3` (python/pyo3), grouped by source module.
+# Stubs of the compiled module `pyrmathpauli._native_pyo3` (python/pyo3), grouped by source module.
 
 from collections.abc import Buffer, Sequence
 

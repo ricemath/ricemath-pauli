@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The compiled module `pyrmpauli._native_pyo3`: the public functions, grouped by the source
+//! The compiled module `pyrmathpauli._native_pyo3`: the public functions, grouped by the source
 //! module of the core crate (`pauli`, `tableau`, `gates` for `single` and `two`, `compose`),
 //! and the exception classes of
-//! `python/pyrmpauli/_errors.py`. A core [`Error`] maps to the C status (kind plus 256 times
+//! `python/pyrmathpauli/_errors.py`. A core [`Error`] maps to the C status (kind plus 256 times
 //! the one-based position of the named input) and to the class the ctypes layer raises.
 
 #![forbid(unsafe_code)]
@@ -19,7 +19,7 @@ mod pauli;
 mod tableau;
 
 /// The full name of this module.
-const MODULE: &str = "pyrmpauli._native_pyo3";
+const MODULE: &str = "pyrmathpauli._native_pyo3";
 /// The smallest status that carries a position (as `MIN_POSITIONED` of `_errors.py`).
 const MIN_POSITIONED: i32 = 256;
 /// Class name, kind, extra base (`V`: value error, `A`: arithmetic error, `-`: none) and docstring.
@@ -202,7 +202,7 @@ fn new_class<'py>(
     py.import("builtins")?.getattr("type")?.call1((name, bases, dict))
 }
 
-/// The module `pyrmpauli._native_pyo3`.
+/// The module `pyrmathpauli._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
