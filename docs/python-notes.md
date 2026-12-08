@@ -103,7 +103,7 @@ An exception from your function reaches your code unchanged.
 
 You can call the functions from many threads. The values are immutable, and the C library keeps no state.
 The ctypes layer releases the GIL during each C call.
-The compiled pyo3 functions release the GIL while the Rust code calculates.
+The compiled pyo3 functions that read word data release the GIL while the Rust code calculates.
 
 ## The backend: pyo3 or ctypes
 
