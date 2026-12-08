@@ -10,7 +10,8 @@ The API takes no `float` value, and it has no `f32` forms.
 
 ## Integers outside 64 bits
 
-A word keeps only its low 64 bits. For example, the word `-1` has all 64 bits set.
+A word or a size keeps only its low 64 bits. For example, the word `-1` has all 64 bits set.
+Thus `words(-1)` returns a large number and raises no error.
 Do not rely on a range check in Python: check your values before the call.
 
 ```python
@@ -23,7 +24,8 @@ assert rp.weight(p) == 64
 ## NaN and infinity
 
 The results are exact and use no floating point.
-NaN and infinity are not valid input.
+A `float`, which includes NaN and infinity, raises an exception.
+The exception is not a `PauliError`. In the ctypes layer, its class can be `ctypes.ArgumentError`.
 
 ## Sequences in and tuples out
 

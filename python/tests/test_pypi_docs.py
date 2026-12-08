@@ -36,8 +36,10 @@ def blocks() -> list[object]:
 def test_document_has_title_links_and_no_banned_words(name: str) -> None:
     text = read(name)
     assert text.startswith("# ")
+    # The class name `UnknownError` holds the letters of a banned word.
+    words = text.replace("UnknownError", "").lower()
     for word in BANNED:
-        assert word not in text.lower(), word
+        assert word not in words, word
     for link in LINK.findall(text):
         if link.startswith(("https://", "#")):
             continue
