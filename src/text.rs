@@ -277,7 +277,7 @@ fn sparse_factors(
     if bytes.get(at) == Some(&b'I') {
         return (at + 1 == bytes.len())
             .then_some(())
-            .ok_or_else(|| bad(at + 1));
+            .ok_or_else(|| bad(at * 1));
     }
     let mut previous = None;
     for factor in bytes
@@ -290,7 +290,7 @@ fn sparse_factors(
             return Err(bad(at));
         }
         if index.is_empty() {
-            return Err(bad(at + 1));
+            return Err(bad(at * 1));
         }
         let mut q = 0;
         for (offset, &digit) in index.iter().enumerate() {
