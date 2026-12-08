@@ -1,33 +1,33 @@
 # ricemath-pauli
 
-Compute exact Pauli string products and Clifford tableaux in Rust for quantum information work, using the binary symplectic representation, Clifford elimination and symplectic Gram-Schmidt sampling.
+This Rust crate calculates exact Pauli string products, commutation and Clifford tableaux.
+It is for Rust programmers who do quantum information work.
+It uses the binary symplectic representation, Clifford elimination and symplectic Gram-Schmidt sampling.
 
-A pure Go port of every function is in `go/` (package `pauli`, standard library only); see [docs/go.md](docs/go.md).
+- `no_std` without default features.
+- No allocation: you supply all storage.
+- No unsafe code.
+- No dependencies.
+- No `f32` or `f64` API: results use bits and integers, with exact phases and no tolerance.
 
-## What you can compute
+## Install
 
-- [Multiply Pauli strings and test commutation](docs/guide/multiply-pauli-strings.md): exact phases, symplectic inner products, weight and support.
-- [Parse and write Pauli strings and Clifford tableaux](docs/guide/parse-pauli-strings-and-clifford-tableaux.md): text such as `+iXYZI` and `+Z,+X`.
-- [Apply Clifford gates and circuits](docs/guide/apply-clifford-gates-and-circuits.md): H, S, S adjoint, X, Y, Z, CX (CNOT), CZ and SWAP.
-- [Conjugate Pauli strings and compose Clifford tableaux](docs/guide/conjugate-pauli-strings-and-compose-clifford-tableaux.md): conjugation, composition and inverse.
-- [Synthesize Clifford circuits](docs/guide/synthesize-clifford-circuits.md): elimination to a gate list with a proved gate bound.
-- [Sample uniform random Clifford tableaux](docs/guide/sample-uniform-random-clifford-tableaux.md): symplectic Gram-Schmidt with your random word source.
-
-Use the [guide index](docs/guide/index.md) for a “Which function do I need?” map.
-The function index below covers the current crate-root API.
-
-## Install and multiply Pauli strings
-
-Release 0.1.0 is ready for the owner but is not on crates.io; `publish = false` remains set.
-Clone this repository beside your application and add this local dependency to its `Cargo.toml`:
-
-```toml
-[dependencies]
-ricemath-pauli = { version = "0.1.0", path = "../ricemath-pauli-rust" }
+```sh
+cargo add ricemath-pauli
 ```
 
+Or add this line below `[dependencies]` in `Cargo.toml`:
+
+```toml
+ricemath-pauli = "0.1"
+```
+
+For `no_std`, set `default-features = false` on the dependency.
+
+## Example
+
 This example multiplies `XYZ` by `ZZI` to get `YXZ`. Qubit 0 is the lowest bit.
-The body can run in a function returning `Result<(), ricemath_pauli::Error>`.
+You can run the body in a function that returns `Result<(), ricemath_pauli::Error>`.
 
 ```rust
 use ricemath_pauli::{Pauli, Phase, commutes, product};
@@ -42,11 +42,24 @@ assert_eq!(out.z(), &[0b101]);
 Ok::<(), ricemath_pauli::Error>(())
 ```
 
+## What you can calculate
+
+- [Multiply Pauli strings and test commutation](docs/guide/multiply-pauli-strings.md): exact phases, symplectic inner products, weight and support.
+- [Parse and write Pauli strings and Clifford tableaux](docs/guide/parse-pauli-strings-and-clifford-tableaux.md): text such as `+iXYZI` and `+Z,+X`.
+- [Apply Clifford gates and circuits](docs/guide/apply-clifford-gates-and-circuits.md): H, S, S adjoint, X, Y, Z, CX (CNOT), CZ and SWAP.
+- [Conjugate Pauli strings and compose Clifford tableaux](docs/guide/conjugate-pauli-strings-and-compose-clifford-tableaux.md): conjugation, composition and inverse.
+- [Synthesize Clifford circuits](docs/guide/synthesize-clifford-circuits.md): elimination gives a gate list with a proved gate bound.
+- [Sample uniform random Clifford tableaux](docs/guide/sample-uniform-random-clifford-tableaux.md): symplectic Gram-Schmidt with your random word source.
+
+The [guide index](docs/guide/index.md) has a “Which function do I need?” map.
+The function index below covers the crate-root API.
+
 ## Find a function
 
 This index follows the free-function re-exports in [src/lib.rs](src/lib.rs).
-Algebraic results are dimensionless. Sizes below count qubits, gates, bits or `u64` words;
-text positions count bytes. For a mutating function, `()` means success with the result in caller storage.
+Algebraic results are dimensionless. Sizes count qubits, gates, bits or `u64` words.
+Text positions count bytes.
+For a mutating function, `()` means success. The result is then in your storage.
 
 | Function | Returns / output (units) | Main inputs (units) | Note |
 |---|---|---|---|
@@ -82,21 +95,22 @@ text positions count bytes. For a mutating function, `()` means success with the
 | `apply_swap` | `Result<()>`; updated tableau (dimensionless) | Tableau; a, b (qubit indices) | Exchanges two qubits. |
 
 Construct values with `Pauli::new`, `Pauli::identity`, `Tableau::new` or `Tableau::identity`.
-`Pauli::letter` and `Tableau::row` expose letters and generator images.
+`Pauli::letter` gives letters. `Tableau::row` gives generator images.
 The root also exports `Letter`, `Phase`, `Support`, `Gate`, `Error`, `MAX_QUBITS` and `VERSION`.
-Square-root X and Y gates and their adjoints are available in the `single` module;
-they are not free-function re-exports at the crate root.
+The `single` module has the square-root X and Y gates and their adjoints.
+The crate root does not re-export them as free functions.
 
 ## Handle errors and choose storage
 
 Pauli strings and tableaux support 1 through `MAX_QUBITS = 16384` qubits.
-A Pauli uses exactly `words(n)` words in each of x and z, with unused bits cleared.
-Its phase is `i^k`, with k modulo 4; `(x, z) = (1, 1)` denotes Y = `i X Z`.
-A tableau stores the images of X generators first, then Z generators, with separate sign bits.
+A Pauli uses exactly `words(n)` words in each of x and z. Clear the unused bits.
+Its phase is `i^k`, with k modulo 4. `(x, z) = (1, 1)` means Y = `i X Z`.
+A tableau stores the images of X generators first, then Z generators. Sign bits are separate.
 `Tableau::new` checks that these rows form a symplectic basis.
 
-`Result<T>` in the index means `Result<T, Error>`. `Error` is non-exhaustive,
-implements `Display` and `core::error::Error`, and has these variants:
+`Result<T>` in the index means `Result<T, Error>`.
+`Error` is non-exhaustive and implements `Display` and `core::error::Error`.
+It has these variants:
 
 | Error | When it occurs |
 |---|---|
@@ -107,40 +121,73 @@ implements `Display` and `core::error::Error`, and has these variants:
 | `BufferTooSmall` | Parse buffers are too short, or synthesis has fewer than `synthesis_bound(n)` gate slots. |
 
 Text parsers check syntax, qubit count and buffer lengths in that order.
-`parse_tableau` then checks symplectic validity; its buffers have already been written if that check fails.
-Writers propagate the sink's `core::fmt::Error`, rather than the crate's `Error`.
-Gate and circuit input checks run before changing the tableau.
+Then `parse_tableau` checks symplectic validity. If that check fails, it has already written its buffers.
+Writers return the `core::fmt::Error` of the sink, not the `Error` of the crate.
+Gate and circuit functions check inputs before they change the tableau.
 
-There is no `f32` or `f64` API: all results use bits and integers, with exact phases and no tolerance.
-The crate allocates nothing, has no dependencies and forbids unsafe code.
-Disable default features with `default-features = false` on the dependency for `no_std`.
-You provide storage, formatting sinks and, for random sampling, independent uniform `u64` words.
+The crate has no floating-point number types.
+You supply storage and formatting sinks.
+For random sampling, you also supply independent uniform `u64` words.
 
 ## Check accuracy and validation
 
-[Validation counts](docs/validation-report.json) record checks per function, not independent error estimates: `product` has 666 fixture rows and 3 error rows; `is_symplectic` has 12256 rows.
-Routes O (dense numpy matrices, up to 4 qubits) and S (exact sympy matrices / product tables) cross-check the separate GF(2) model M where available; larger cases use M, as [PLAN.md](PLAN.md) specifies.
-Route P tests group laws, inverse laws and synthesis rebuilds; the report records 12112 synthesis rows. Fixture comparisons use exact equality, with no floating-point tolerance.
-Random uniformity checks record 24000 samples at 1 qubit (chi-squared 25) and 1152000 at 2 qubits (chi-squared 11304); these are statistical checks, not numerical accuracy bounds.
-No comparison with another stabilizer package or speed measurement is recorded. See [platform limits](docs/platforms.md) and the [release checklist](docs/release-checklist-0.1.md) for build coverage.
+[Validation counts](docs/validation-report.json) record checks per function. They are not independent error estimates.
+`product` has 666 fixture rows and 3 error rows. `is_symplectic` has 12256 rows.
+Route M is a separate GF(2) model.
+Route O uses dense numpy matrices, up to 4 qubits. Route S uses exact sympy matrices or product tables.
+Routes O and S cross-check M where available. Larger cases use M, as [PLAN.md](PLAN.md) specifies.
+Route P tests group laws, inverse laws and synthesis rebuilds.
+The report records 12112 synthesis rows.
+Fixture comparisons use exact equality, with no floating-point tolerance.
+Uniformity checks record 24000 samples at 1 qubit (chi-squared 25).
+They record 1152000 samples at 2 qubits (chi-squared 11304).
+These are statistical checks, not numerical accuracy bounds.
+No comparison with another stabilizer package or speed measurement is recorded.
+See [platform limits](docs/platforms.md) for build coverage.
 
-## C library
+## Other languages
 
-The C library `capi/` gives every function to C on caller storage, with the words of the Rust result. It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code. It builds without `std` and is not published. See [docs/c-api.md](docs/c-api.md).
+### Python
 
-## JavaScript and WebAssembly
-
-The workspace member `wasm/` builds the functions as a WebAssembly module with a plain C ABI, and `wasm/js/pauli.js` is a JavaScript wrapper for Node and browsers. It is not published. See [docs/wasm.md](docs/wasm.md).
-
-## Python
-
-The package `python/pyrmathpauli/` calls the C library through `ctypes` and uses only the Python standard library. It returns the words of the Rust result and raises `PauliError` classes for error codes. See [docs/python.md](docs/python.md).
-
+The repository of this crate also contains a binding over the C library for Python. It is in `python/pyrmathpauli/`.
+The package calls the C library through `ctypes` and uses only the Python standard library. It returns the words of the Rust result and raises `PauliError` classes for error codes.
 The PyPI package is `pyrmathpauli`: platform wheels with the C library inside (`pip install pyrmathpauli`, then `import pyrmathpauli`).
-The Perl binding `perl/` calls the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
-- The MATLAB/Octave functions `ricemath.pauli` call the C library through a MEX gateway; see [docs/matlab.md](docs/matlab.md).
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
+Status: partial. See [docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains a binding over the C library for C.
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a complete port for WebAssembly and JavaScript.
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go.
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl. It is in `perl/` and calls the C library with FFI::Platypus.
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the WebAssembly module for Excel as an Office add-in.
+Status: partial. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel as an XLL add-in. It has no random sampling functions.
+Status: partial. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave. The functions `ricemath.pauli` call the C library through a MEX gateway.
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
