@@ -1610,3 +1610,6 @@ ok  	github.com/ricemath/ricemath-pauli-rust/go/cgo	0.070s
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options bindings from pyproject.toml
+📦 Including files matching "pyrmathpauli/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-110079-6b17e26a97ed430892044b9900e78985/demand-6d07eb18625a4ef290fc898e691516be-20261208-150656/work/target/wheels/pyrmathpauli-0.1.0-cp311-abi3-linux_x86_64.whl
+....
