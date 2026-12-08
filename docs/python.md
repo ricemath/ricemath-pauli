@@ -2,25 +2,25 @@
 
 ## Status
 
-The package `python/pyrmpauli/` calls the C library of [docs/c-api.md](c-api.md). Its PyPI name is `pyrmpauli`.
+The package `python/pyrmathpauli/` calls the C library of [docs/c-api.md](c-api.md). Its PyPI name is `pyrmathpauli`.
 A wheel is an abi3 wheel (`cp311-abi3-<platform>`, CPython 3.11 or later) built by maturin. It holds the
-compiled pyo3 module `pyrmpauli._native_pyo3` (crate `python/pyo3`), the ctypes layer, and the C library in
-`pyrmpauli/_lib/`. The installed wheel uses the compiled module: `import pyrmpauli` imports
-`pyrmpauli._native_pyo3` when it is present, and `pyrmpauli.BACKEND` is then `"pyo3"`. A public function that the
+compiled pyo3 module `pyrmathpauli._native_pyo3` (crate `python/pyo3`), the ctypes layer, and the C library in
+`pyrmathpauli/_lib/`. The installed wheel uses the compiled module: `import pyrmathpauli` imports
+`pyrmathpauli._native_pyo3` when it is present, and `pyrmathpauli.BACKEND` is then `"pyo3"`. A public function that the
 pyo3 module does not have yet keeps its ctypes function. When the module cannot be imported (a source checkout
-on `PYTHONPATH=python`), the package uses the ctypes layer and `pyrmpauli.BACKEND` is `"ctypes"`. The public
+on `PYTHONPATH=python`), the package uses the ctypes layer and `pyrmathpauli.BACKEND` is `"ctypes"`. The public
 names, parameters, defaults and error classes are the same for the two layers: an error of the pyo3 module is
-raised as the class of `pyrmpauli/_errors.py`, with the same attributes.
+raised as the class of `pyrmathpauli/_errors.py`, with the same attributes.
 `.github/workflows/wheels.yml` builds the wheels with maturin-action; no workflow uploads them.
 
 ## Install
 
 ```sh
-pip install pyrmpauli
+pip install pyrmathpauli
 ```
 
 ```python
-import pyrmpauli
+import pyrmathpauli
 ```
 
 To build a wheel from this repository (cargo and maturin are necessary), copy the C library into the package and
@@ -28,7 +28,7 @@ run maturin from `python/`, as the wheel step of `tools/gate.sh` does:
 
 ```sh
 cargo build --release --locked -p ricemath-pauli-capi
-mkdir -p python/pyrmpauli/_lib && cp target/release/libricemath_pauli_capi.so python/pyrmpauli/_lib/
+mkdir -p python/pyrmathpauli/_lib && cp target/release/libricemath_pauli_capi.so python/pyrmathpauli/_lib/
 (cd python && maturin build --release --locked --out ../target/wheels)
 ```
 
@@ -51,7 +51,7 @@ on a machine, run `python/bench/call_overhead.py` with the Python of an installe
 2. Put the package on the path: `PYTHONPATH=python` (not necessary for an installed wheel).
 3. To use another library file, set `RICEMATH_PAULI_LIB` to its path. Without the variable, the package loads
    `_lib/` next to `_native.py` (installed wheel), then the release build in `target/release/`. If no library is
-   found, `import pyrmpauli` raises `LibraryNotFoundError`, and the message names the three places.
+   found, `import pyrmathpauli` raises `LibraryNotFoundError`, and the message names the three places.
 
 ## API
 

@@ -7,7 +7,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-import pyrmpauli as rp
+import pyrmathpauli as rp
 
 MATRIX = Path(__file__).resolve().parents[2] / "tools" / "sverif" / "generated" / "surface_matrix.tsv"
 GATES = {

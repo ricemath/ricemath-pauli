@@ -3,7 +3,7 @@
 
 A name that the pyo3 module does not have keeps its ctypes function. The pyo3 module has its own
 exception classes; each one is raised again as the public class of `_errors` with the same
-attributes, so `except pyrmpauli.ParseError` catches both layers.
+attributes, so `except pyrmathpauli.ParseError` catches both layers.
 """
 
 from __future__ import annotations

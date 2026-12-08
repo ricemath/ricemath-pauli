@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Build the C library with cargo and put it in the wheel as `pyrmpauli/_lib/`."""
+"""Build the C library with cargo and put it in the wheel as `pyrmathpauli/_lib/`."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ class BuildWithCargo(build_py):
         if not source.is_file():
             msg = f"cargo build made no C library at {source}"
             raise FileNotFoundError(msg)
-        folder = Path(self.build_lib) / "pyrmpauli" / "_lib"
+        folder = Path(self.build_lib) / "pyrmathpauli" / "_lib"
         folder.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, folder / library_name())
 

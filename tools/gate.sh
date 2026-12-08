@@ -133,7 +133,7 @@ FOLDERS = ("src/", "tests/", "examples/")
 EXTRA = (
     "PLAN.md", "capi/include/ricemath_pauli.h", "docs/c-api.md", "docs/go.md", "docs/python.md",
     "docs/wasm.md", "docs/mutants/core-phase.md", "docs/sverif/report.md", "docs/sverif/dod.md",
-    "docs/sverif/followups.md", "go/cgo/paulicgo.go", "python/pyrmpauli/_functions.py",
+    "docs/sverif/followups.md", "go/cgo/paulicgo.go", "python/pyrmathpauli/_functions.py",
     "tools/sverif/generated/surface_matrix.tsv", "tools/lint/check_fn_docs.py",
     "tools/lint/check_lints.py", "tools/lint/baseline.txt", "docs/guide/",
 )
@@ -275,22 +275,22 @@ RICEMATH_PAULI_LIB="$PWD/target/release/libricemath_pauli_capi.so" RICEMATH_PAUL
 step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
 MATURIN=$(command -v maturin || echo "$HOME/.local/bin/maturin")
 [ -x "$MATURIN" ] || { echo "wheel: maturin is not installed"; exit 1; }
-rm -rf target/wheels target/wheel-venv python/pyrmpauli/_lib
-mkdir -p python/pyrmpauli/_lib
-cp target/release/libricemath_pauli_capi.so python/pyrmpauli/_lib/
+rm -rf target/wheels target/wheel-venv python/pyrmathpauli/_lib
+mkdir -p python/pyrmathpauli/_lib
+cp target/release/libricemath_pauli_capi.so python/pyrmathpauli/_lib/
 (cd python && "$MATURIN" build --quiet --release --offline --locked --compatibility linux \
-  --target-dir "$OLDPWD/target/pyo3" --out "$OLDPWD/target/wheels") || { rm -rf python/pyrmpauli/_lib; exit 1; }
-rm -rf python/pyrmpauli/_lib
+  --target-dir "$OLDPWD/target/pyo3" --out "$OLDPWD/target/wheels") || { rm -rf python/pyrmathpauli/_lib; exit 1; }
+rm -rf python/pyrmathpauli/_lib
 WHEELS=(target/wheels/*.whl)
 if [ "${#WHEELS[@]}" -ne 1 ]; then echo "wheel: expected exactly one wheel, found ${WHEELS[*]}"; exit 1; fi
 WHEEL="${WHEELS[0]}"
 case "$(basename "$WHEEL")" in
-  pyrmpauli-0.1.0-cp311-abi3-*.whl) ;;
-  *) echo "wheel: $WHEEL is not a pyrmpauli cp311-abi3 wheel"; exit 1 ;;
+  pyrmathpauli-0.1.0-cp311-abi3-*.whl) ;;
+  *) echo "wheel: $WHEEL is not a pyrmathpauli cp311-abi3 wheel"; exit 1 ;;
 esac
 WHEEL_FILES=$(python3 -I -m zipfile -l "$WHEEL")
-for member in pyrmpauli/_native_pyo3.abi3.so pyrmpauli/_lib/libricemath_pauli_capi.so \
-  pyrmpauli/__init__.py pyrmpauli/_functions.py pyrmpauli/_native.py pyrmpauli/_errors.py pyrmpauli/_pyo3.py; do
+for member in pyrmathpauli/_native_pyo3.abi3.so pyrmathpauli/_lib/libricemath_pauli_capi.so \
+  pyrmathpauli/__init__.py pyrmathpauli/_functions.py pyrmathpauli/_native.py pyrmathpauli/_errors.py pyrmathpauli/_pyo3.py; do
   grep -q "^$member " <<<"$WHEEL_FILES" || { echo "wheel: $WHEEL holds no $member"; exit 1; }
 done
 python3 -m venv --system-site-packages target/wheel-venv
@@ -300,7 +300,7 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
   RICEMATH_PAULI_RESULTS="$OLDPWD/target/python/fixture_results.tsv" RICEMATH_PAULI_EXPECT_PYO3=1 \
   bin/python -m pytest -q -p no:cacheprovider --rootdir "$OLDPWD/python/tests" \
   "$OLDPWD/python/tests/test_pyo3_wheel.py" "$OLDPWD/python/tests/test_replay.py")
-step "Python: pyo3 module pyrmpauli._native_pyo3 (python/pyo3): fmt, clippy, build, tests in a venv"
+step "Python: pyo3 module pyrmathpauli._native_pyo3 (python/pyo3): fmt, clippy, build, tests in a venv"
 PYO3_TARGET="$PWD/target/pyo3"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET" --all-targets -- -D warnings
@@ -308,10 +308,10 @@ cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.to
 rm -rf target/pyo3-venv
 python3 -m venv --system-site-packages target/pyo3-venv
 PYO3_SITE=$(target/pyo3-venv/bin/python -I -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
-cp -r python/pyrmpauli "$PYO3_SITE/pyrmpauli"
-cp "$PYO3_TARGET/release/lib_native_pyo3.so" "$PYO3_SITE/pyrmpauli/_native_pyo3.abi3.so"
+cp -r python/pyrmathpauli "$PYO3_SITE/pyrmathpauli"
+cp "$PYO3_TARGET/release/lib_native_pyo3.so" "$PYO3_SITE/pyrmathpauli/_native_pyo3.abi3.so"
 (cd target/pyo3-venv && env -u PYTHONPATH RICEMATH_PAULI_LIB="$OLDPWD/target/release/libricemath_pauli_capi.so" \
-  bin/python -c 'import pyrmpauli._native_pyo3 as m, sys; sys.exit(0 if "/target/pyo3-venv/" in m.__file__ else f"pyo3: module imported from {m.__file__}")' && \
+  bin/python -c 'import pyrmathpauli._native_pyo3 as m, sys; sys.exit(0 if "/target/pyo3-venv/" in m.__file__ else f"pyo3: module imported from {m.__file__}")' && \
   env -u PYTHONPATH RICEMATH_PAULI_LIB="$OLDPWD/target/release/libricemath_pauli_capi.so" \
   bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/pyo3/tests")
 step "C library: no_std static library for thumbv7em-none-eabihf"

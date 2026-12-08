@@ -12,15 +12,15 @@ import importlib
 import inspect
 from typing import TYPE_CHECKING, Any
 
-import pyrmpauli
+import pyrmathpauli
 import pytest
-from pyrmpauli import PauliString, Tableau
-from pyrmpauli._functions import PUBLIC
+from pyrmathpauli import PauliString, Tableau
+from pyrmathpauli._functions import PUBLIC
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-native = importlib.import_module("pyrmpauli._native_pyo3")
+native = importlib.import_module("pyrmathpauli._native_pyo3")
 
 # Public functions of the ctypes layer that are not in the pyo3 module yet, by source module.
 PENDING = {
@@ -63,15 +63,15 @@ SINGLE = (
     "sqrt_y_dag",
 )
 
-I2 = pyrmpauli.parse_tableau("+XI,+IX,+ZI,+IZ", 16, 1)
+I2 = pyrmathpauli.parse_tableau("+XI,+IX,+ZI,+IZ", 16, 1)
 T2 = PUBLIC["apply_cx"](PUBLIC["apply_h"](I2, 0), 0, 1)
 T2B = PUBLIC["apply_x"](PUBLIC["apply_s"](PUBLIC["apply_h"](I2, 1), 0), 1)
 T3 = PUBLIC["apply_s"](
-    pyrmpauli.parse_tableau("+XII,+IXI,+IIX,+ZII,+IZI,+IIZ", 16, 1), 2
+    pyrmathpauli.parse_tableau("+XII,+IXI,+IIX,+ZII,+IZI,+IIZ", 16, 1), 2
 )
-P2 = pyrmpauli.parse_pauli("-iXY", 1, 1)
-Q2 = pyrmpauli.parse_pauli("+ZY", 1, 1)
-P3 = pyrmpauli.parse_pauli("+XYZ", 1, 1)
+P2 = pyrmathpauli.parse_pauli("-iXY", 1, 1)
+Q2 = pyrmathpauli.parse_pauli("+ZY", 1, 1)
+P3 = pyrmathpauli.parse_pauli("+XYZ", 1, 1)
 P70 = PauliString(70, (1 << 63 | 5, 3), (6, 1 << 5), 2)
 ZERO = PauliString(0, (), (), 0)
 BAD_PHASE = PauliString(2, (1,), (0,), 4)
@@ -84,7 +84,7 @@ def outcome(f: Callable[..., Any], *args: object) -> tuple[str, object]:
     try:
         return ("ok", f(*args))
     except (
-        pyrmpauli.PauliError,
+        pyrmathpauli.PauliError,
         native.PauliError,
         TypeError,
         ValueError,
@@ -152,7 +152,7 @@ def test_every_public_name_exists() -> None:
     """Each pyo3 function is a public function of the ctypes layer; the rest are pending."""
     assert NAMES, "the pyo3 module has no public function"
     assert set(NAMES) <= set(PUBLIC)
-    assert set(NAMES) <= set(getattr(pyrmpauli, "__all__", ()))
+    assert set(NAMES) <= set(getattr(pyrmathpauli, "__all__", ()))
     assert set(PUBLIC) - set(NAMES) == PENDING_NAMES
 
 
@@ -248,7 +248,7 @@ def test_stubs_cover_the_pyo3_functions() -> None:
     import ast
     from pathlib import Path
 
-    stub = Path(__file__).resolve().parents[2] / "pyrmpauli" / "_native_pyo3.pyi"
+    stub = Path(__file__).resolve().parents[2] / "pyrmathpauli" / "_native_pyo3.pyi"
     defs = {
         node.name: [a.arg for a in node.args.args]
         for node in ast.parse(stub.read_text()).body

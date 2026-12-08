@@ -6,7 +6,7 @@ from __future__ import annotations
 import random
 
 import pytest
-import pyrmpauli as rp
+import pyrmathpauli as rp
 
 def clifford(n: int) -> rp.Tableau:
     """A tableau of `n` qubits from a fixed seeded word stream (not cryptographic)."""
