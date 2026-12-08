@@ -74,6 +74,68 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "wheels.yml: py-v* trigger, publish job, pinned actions, id-token only in publish"
+python3 -I - <<'PY_WHEELS_PUBLISH'
+import re
+import sys
+from pathlib import Path
+
+
+def fail(message):
+    sys.exit(f"wheels.yml: {message}")
+
+
+text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+lines = text.splitlines()
+top = {m.group(1) for line in lines if (m := re.match(r"^([A-Za-z_-]+):", line))}
+if "on" not in top:
+    fail("no top-level on trigger")
+trigger = text.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+if not re.search(r'^  push:\n    tags: \["py-v\*"\]\n', trigger, re.M):
+    fail("push trigger must be tags py-v*")
+if '"v*"' in trigger:
+    fail("the v* tag trigger must be removed")
+if "workflow_dispatch:" not in trigger:
+    fail("workflow_dispatch trigger is missing")
+jobs = text.split("\njobs:\n", 1)[1]
+blocks = dict(
+    (m.group(1), m.group(2))
+    for m in re.finditer(r"^  ([\w-]+):\n((?:    .*\n|\n)*)", jobs, re.M)
+)
+if "publish" not in blocks:
+    fail("job publish is missing")
+publish = blocks["publish"]
+if not re.search(r"^    needs: wheels$", publish, re.M):
+    fail("job publish must need the build job wheels")
+if not re.search(r"^    if: startsWith\(github\.ref, 'refs/tags/py-v'\)$", publish, re.M):
+    fail("job publish must run only on a py-v tag")
+if not re.search(r"^    runs-on: ubuntu-24\.04$", publish, re.M):
+    fail("job publish must run on ubuntu-24.04")
+if not re.search(r"^      name: pypi$", publish, re.M):
+    fail("job publish environment must be pypi")
+if not re.search(r"^      url: https://pypi\.org/p/pyrmathpauli$", publish, re.M):
+    fail("environment url must be https://pypi.org/p/pyrmathpauli")
+if not re.search(r"^    permissions:\n      id-token: write\n      contents: read$", publish, re.M):
+    fail("job publish needs id-token: write and contents: read")
+if "pypa/gh-action-pypi-publish@" not in publish or "packages-dir: dist" not in publish:
+    fail("job publish must publish dist with pypa/gh-action-pypi-publish")
+if "pyproject.toml" not in publish or "GITHUB_REF_NAME" not in publish:
+    fail("job publish must check the version against the tag")
+if "pyrmathpauli-" not in publish:
+    fail("job publish must check the dist file prefix")
+for name, body in blocks.items():
+    if name != "publish" and "id-token" in body:
+        fail(f"job {name} must not request id-token")
+if len(re.findall(r"id-token: write", text)) != 1:
+    fail("id-token: write must appear once, in publish")
+for line in lines:
+    if re.match(r"^\s*(?:-\s*)?uses:", line) and not re.search(
+        r"@[a-f0-9]{40} # v\S+$", line
+    ):
+        fail(f"action must be pinned by full commit hash with a version comment: {line.strip()}")
+print("wheels.yml: publish job, trigger and pins are as required")
+PY_WHEELS_PUBLISH
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE_FILES'
 import json

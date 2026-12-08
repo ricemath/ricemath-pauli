@@ -329,6 +329,17 @@ if (process.argv[2] === "--check-workflows") {
     for (const line of text.split("\n").filter((l) => /^\s*(?:-\s*)?uses:/.test(l)))
       assert.match(line, /@[a-f0-9]{40} # v\S+$/);
   });
+  test("Given the wheels workflow, when read, then the py-v publish job is trusted-publishing only and the gate checks it", () => {
+    const text = readFileSync(".github/workflows/wheels.yml", "utf8");
+    assert.match(text, /tags: \["py-v\*"\]/);
+    assert.doesNotMatch(text, /"v\*"/);
+    assert.match(text, /^  publish:\n[\s\S]*^    needs: wheels$/m);
+    assert.match(text, /url: https:\/\/pypi\.org\/p\/pyrmathpauli/);
+    assert.equal(text.match(/id-token: write/g).length, 1);
+    assert.doesNotMatch(text, /secrets\./);
+    const source = readFileSync(gate, "utf8");
+    assert.ok(source.includes("wheels.yml: py-v* trigger, publish job"));
+  });
   test("Given workflow actions, when checked, then only full hashes with tags pass", () => {
     const folder = mkdtempSync(join(tmpdir(), "gate-workflows-"));
     try {
