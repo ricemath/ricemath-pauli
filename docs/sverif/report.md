@@ -112,7 +112,7 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D5.18 | yes | F1 closed: python_surface_has_every_root_function passes without ignore; _functions.py and __init__.pyi now include all nine previously missing names. The static surface regression now passes. This closes the reported root-function gap, not a new exhaustive C-helper claim. |
 | D5.19 | yes | python/ricemath_pauli/_errors.py KINDS maps codes 1..8 to exception classes; PauliError copies flagged fields. python/tests/test_part1.py test_error_has_status_name_and_position and test_part2.py test_error_detail cover real failures; synthetic panic triggering is not a public API promise. |
 | D5.20 | yes | python/tests/test_replay.py test_fixture_rows_replay and test_part1.py test_version_is_the_cargo_version are run by the gate with the C library and native expected results. |
-| D5.21 | no | F3 open: no 50-input, ten-function matrix through all five surfaces is present. Go cgo surface omissions are closed by the binding-surface fix; shared fixture replay remains a narrower check. |
+| D5.21 | no | F3 open (recheck 3): the 500-row generated matrix tools/sverif/generated/surface_matrix.tsv passes with tolerance 0 through the Rust core, the C API, Python (python/tests/test_surface_matrix.py test_surface_matrix_python_matches_exactly, run by the gate step "Python: binding tests under pytest") and Go cgo. MATLAB/Octave stays PREREQUISITE: `python3 -I tools/matlab/gen_mex.py --list` binds apply_circuit and synthesis_bound, but product, commutes, symplectic_inner_product, weight, parse_pauli, conjugate, compose and inverse are in `--list-skipped`. |
 | D5.22 | yes | Root exports retain the original 30 functions. Module extras cover sqrt gates, CY/iSWAP/sqrt-PP, circuit inverse/cancel/propagation, conjugate_inverse, random Pauli, Pauli-to-Z and sparse/reversed text. C, wasm, pure Go and Go cgo cover these; Python has all root functions, with module extras still a subset. |
 | D6.1 | yes | python3 -I tools/lint/check_fn_docs.py: public function sections complete in 15 Rust files (docs only, not each item read) |
 | D6.2 | yes | Read sample: product, commutes, weight, support, apply_h, apply_cx, conjugate, inverse, random_clifford, synthesize. Their Usage/Errors describe accepted stored n, indices or storage and failure types; tools/lint/check_fn_docs.py enforces section presence, not semantic completeness. |
@@ -132,7 +132,7 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D7.4 | yes | gates.tsv now has 21476 rows and all 11520 distinct two-qubit input tableaux: the 300 sampled tableaux keep every gate, and each other tableau has one gate, rotating through all gates, checked by route O before writing. fixture_coverage_matches_report compares the two sets; gate replay checks every supplied row. |
 | D7.5 | yes | text.tsv counts 51 Pauli rows/18 errors and 58 tableau rows/13 errors; tableaux.tsv has 144 changed rows (132 false/12 true). tests/text.rs, tableau_text.rs and tableau.rs replay and assert these counts. |
 | D7.6 | yes | No ignored probe remains in tests/sverif.rs. The fixture route-column probe (every_fixture_table_has_a_route_column) is enabled and passes. The cgo surface probe (cgo_surface_has_synthesis_and_text) is enabled and passes after the binding-surface fix. The public-function example probe (every_public_function_has_a_runnable_example) is enabled and passes; failures are not suppressed. Statistical f64 thresholds are separate from exact text comparisons (D2.28). |
-| D7.7 | no | F3 open (recheck 2): python/tests/test_part1.py still holds a RUST string of expected hex words from one Rust core run, now labelled smoke cases; the fixture-based tests are added beside it. Literal rule is not universal: python/tests/test_part1.py and test_part2.py contain CASES strings described as expected words from direct Rust runs. They are not generated oracle fixtures. This row adds only property-computed inputs and reuses generated values. |
+| D7.7 | yes | F3 closed for D7.7 (recheck 3, row SVERIF-FIX-R3-2): python/tests/test_part1.py and test_part2.py read inputs and expected words from tests/fixtures/python_smoke.tsv, made by tools/oracle/gen_fixtures.py (route M); `grep -cE "=[0-9a-f]{4,}"` on both files prints 0. tools/check_fixtures.py checks the fixture hash in the gate. |
 | D7.8 | yes | All 22 specs declare routes O/S/P and generated fixture/data paths; tools/check_specs.py validates implemented status and public function coverage in the gate. |
 | D7.9 | yes | Every tests/data TSV has a corresponding tools/oracle/gen_*.py, including random_pauli, sparse_text, reversed_text and sqrt_pp; generator names are present in their headers. |
 | D7.10 | yes | Recheck 2: docs/mutants/core-phase.md reports src/phase.rs at 100% (20 of 20 viable caught, 0 missed) against a bar of 80%; core_mutation_report_has_required_fields passes. The scope is one module; no whole-core score is claimed. docs/mutants/capi-1-mix-export.md records 20 supplied C API survivors killed, equivalent 0; no complete core mutation-score report or global bar evidence is present. Its limited survivor scope is explicit. |
@@ -160,6 +160,13 @@ read Stim API listing. Still open: D5.21 (the Rust core, the C API and Go cgo ru
 generated matrix tools/sverif/generated/surface_matrix.tsv; Python and MATLAB/Octave stay
 PREREQUISITE) and D7.7 (Python smoke cases typed from one Rust run). D7.12 depends on the gate run
 in Verification. The list below is the history of the first recheck.
+
+Recheck 3 (after the R3 fix rows): `cargo test --offline --test sverif` has no ignored test (see
+Verification). D7.7 is closed by row SVERIF-FIX-R3-2 (generated Python smoke table). D5.21 now passes
+for Python (the gate runs python/tests/test_surface_matrix.py); it stays no because the MATLAB/Octave
+MEX surface binds only two of the ten matrix operations. D7.12 stays no: the gate form with run-local
+TMPDIR and XDG_CACHE_HOME needs an owner approval in this session and was not run; the default gate
+form is recorded in Verification. F3 stays open with grade C for D5.21 and D7.12.
 
 - D1.9: no source text or independent stabilizer package is available to substantiate exhaustive upstream API classification. PLAN.md and PROVENANCE.md still record sources as unread.
 - D2.28: `tests/random.rs` still defines `chi_squared` with f64 thresholds; specs do not each declare a literal tolerance field. Exact output equality does not establish the broader no-tolerance statement.
@@ -189,6 +196,16 @@ below is the history of the first recheck.
 `python3 -I tools/sverif/fresh_points.py --check` checks the committed 240 rows against route M and matrix products against O (n<=3) and S (n<=2), without writing generated data. New random circuits also agree with O (24 tableaux) and S (16 tableaux). The final regeneration comparison fails: both tables contain 240 rows, but the first committed product input is `+Y`, `-Y` whereas the generator now draws different inputs. An in-memory run of the generator read from the base commit also prints 240 rows and fails the same input comparison, confirming that this predates the checking-mode changes. The expected values are not shown wrong; the stored generator/input provenance is not reproducible. Generated data remains untouched; a follow-up must reconcile it through the generator.
 
 ## Verification
+
+Recheck 3: `python -I tools/sverif/fresh_points.py --check` with the interpreter of the oracle
+environment (the system `python3 -I` has mpmath 1.3.0 but no sympy, so it stops at the import) prints `240 committed
+rows verified by M; products checked by O (n<=3), S (n<=2)`, `new circuits checked by O: 24; S: 16`,
+`numpy 2.5.5 sympy 1.14.0` and `240 rows unchanged`. The installed Rust standard libraries are
+x86_64, aarch64, riscv64gc and s390x Linux; no i686 library is present, so D3.24 and D4.15 stay
+SKIPPED (missing tool: i686 Rust target and runtime).
+Recheck 3 gate: `bash tools/gate.sh` (default temporary folder) exits 0 and its last line is
+GATE GREEN; its pytest step passes 664 tests (3 pyo3 tests skip without the module), including
+test_surface_matrix_python_matches_exactly, and its sverif step gives 32 passed, 0 ignored.
 
 Focused command: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`.
 Oracle command: `nice -n 10 python3 -I tools/sverif/fresh_points.py --check`.
@@ -305,13 +322,17 @@ Recheck 2: lowest open grade C (F3: D5.21 and D7.7; D1.9 closed by SVERIF-FIX-R3
 stay SKIPPED (missing tool: no i686 Rust target or runtime). Follow-up rows SVERIF-FIX-R3-1 and
 SVERIF-FIX-R3-2 are in docs/sverif/followups.md.
 
+Recheck 3: lowest open grade C (F3: D5.21 for MATLAB/Octave, D7.12 for the run-local gate form).
+D7.7 is closed. F1, F2 and F4 stay closed. D3.24 and D4.15 stay SKIPPED (no i686 Rust target or
+runtime). Follow-up rows SVERIF-FIX-R4-1 and SVERIF-FIX-R4-2 are in docs/sverif/followups.md.
+
 
 ## Cross-surface matrix (D5.21)
 
 - surface matrix: Rust core PASS (tests/sverif.rs cross_surface_matrix_core_surface_matches_exactly: 50 generated inputs for each of ten operations, exact equality)
 - surface matrix: C API PASS (capi/tests/surface_matrix.rs surface_matrix_c_api_matches_exactly: all 500 generated rows through the C ABI, exact equality)
-- surface matrix: Python PREREQUISITE (python/tests/test_surface_matrix.py is written; the gate runs no Python test, so no run is on record)
+- surface matrix: Python PASS (python/tests/test_surface_matrix.py test_surface_matrix_python_matches_exactly: all 500 generated rows through the Python package, exact equality; run by the gate pytest step)
 - surface matrix: Go cgo PASS (go/cgo/surface_matrix_test.go TestSurfaceMatrixGoCgoMatchesExactly: all 500 generated rows through the cgo binding, exact equality)
 - surface matrix: MATLAB/Octave PREREQUISITE (the MEX surface binds only apply_circuit and synthesis_bound of the ten operations; the other eight are in the gen_mex.py skipped list)
 
-SVERIF: C 2026-12-07 8d095ed3b76785782fcf6a5d269179e675a80556
+SVERIF: C 2026-12-07 ef8c55e4d2816d3d7ea43eb3284e52ed5ca2d98c
