@@ -55,9 +55,8 @@ fn readme_has_ordered_task_sections() {
     let mut remaining = readme;
     for heading in [
         "# ricemath-pauli",
-        "## Install",
-        "## Example",
-        "## What you can calculate",
+        "## What you can compute",
+        "## Install and multiply Pauli strings",
         "## Find a function",
         "## Handle errors and choose storage",
         "## Check accuracy and validation",
@@ -218,10 +217,10 @@ fn guide_index_covers_readme_tasks_and_questions() {
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     let readme = include_str!("../README.md");
     let tasks = readme
-        .split("## What you can calculate")
+        .split("## What you can compute")
         .nth(1)
         .unwrap()
-        .split("## Find a function")
+        .split("## Install")
         .next()
         .unwrap();
     for task in tasks.lines().filter(|line| line.starts_with("- [")) {
