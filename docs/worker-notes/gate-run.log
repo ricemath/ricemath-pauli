@@ -1602,4 +1602,11 @@ ok  	github.com/ricemath/ricemath-pauli-rust/go/cgo	0.070s
 ........................................................................ [ 73%]
 ........................................................................ [ 84%]
 ........................................................................ [ 94%]
-.....s.ss.........................
+.....s.ss..........................                                      [100%]
+680 passed, 3 skipped in 184.83s (0:03:04)
+
+== Python: maturin wheel build (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
