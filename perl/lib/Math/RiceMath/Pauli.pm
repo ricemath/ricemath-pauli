@@ -3,7 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my @table = map { [ split /\|/x ] } split /\n/x, <<'API';
 words|rm_pauli_words|n|size_t|size_t

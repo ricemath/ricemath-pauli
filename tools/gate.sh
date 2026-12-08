@@ -140,6 +140,10 @@ for line in lines:
 print("wheels.yml: publish job, trigger and pins are as required")
 PY_WHEELS_PUBLISH
 
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE_FILES'
 import json
@@ -357,7 +361,7 @@ WHEELS=(target/wheels/*.whl)
 if [ "${#WHEELS[@]}" -ne 1 ]; then echo "wheel: expected exactly one wheel, found ${WHEELS[*]}"; exit 1; fi
 WHEEL="${WHEELS[0]}"
 case "$(basename "$WHEEL")" in
-  pyrmathpauli-0.1.0-cp311-abi3-*.whl) ;;
+  pyrmathpauli-0.1.1-cp311-abi3-*.whl) ;;
   *) echo "wheel: $WHEEL is not a pyrmathpauli cp311-abi3 wheel"; exit 1 ;;
 esac
 WHEEL_FILES=$(python3 -I -m zipfile -l "$WHEEL")

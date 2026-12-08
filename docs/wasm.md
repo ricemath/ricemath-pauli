@@ -209,7 +209,7 @@ try { m.f64.tableauBitsLen(0); } catch (e) { console.log(e instanceof PauliError
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version 0.1.0
+version 0.1.1
 words(70) = 2
 tableauBitsLen(3) = 12
 writePauli = -XYZ weight = 3

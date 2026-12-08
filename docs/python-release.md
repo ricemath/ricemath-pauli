@@ -15,11 +15,17 @@ On PyPI, add a trusted publisher for the project `pyrmathpauli` with these field
 
 The publisher must exist before the first tag is pushed.
 
+## Version
+
+The Python version follows the crate version: `version` in `python/pyproject.toml` is the same as
+`version` in the root `Cargo.toml`. The first PyPI release is 0.1.1, the same as the crate, and its
+tag is `py-v0.1.1`. The gate fails when the two versions differ (`tools/check_versions.py`).
+
 ## Release steps
 
-1. Bump `version` in `python/pyproject.toml` (the tag must match it).
+1. Bump `version` in `python/pyproject.toml` and in the root `Cargo.toml` (the tag must match it).
 2. Merge the change to `main`.
-3. Push the tag `py-v<version>` on `main`, for example `py-v0.1.0`.
+3. Push the tag `py-v<version>` on `main`, for example `py-v0.1.1`.
 4. The `publish` job runs after the wheel jobs. It checks that the `version` in `python/pyproject.toml`
    equals the tag without `py-v`, and that every file in `dist` starts with `pyrmathpauli-`. Then it
    uploads the wheels to PyPI.
