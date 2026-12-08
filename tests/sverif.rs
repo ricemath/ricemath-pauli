@@ -801,37 +801,37 @@ fn recheck_report_and_followups_are_consistent() {
 
 /// Checks one R4 follow-up block: key, fields, Pass when line and Given/When/Then criteria.
 fn check_followup_block(number: usize, block: &str) {
-        assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R4-{number}-")));
-        for field in [
-            "TITLE:",
-            "SIZE: m",
-            "DEPENDS_ON: none",
-            "TEXT:",
-            "Files it may change:",
-            "CRITERIA:",
-        ] {
-            assert!(block.contains(field), "missing {field}");
-        }
-        let words = block.lines().next().unwrap().splitn(5, '-').nth(4).unwrap();
-        assert!(words.len() <= 40, "{words}");
-        let text = &block[block.find("TEXT:").unwrap()..block.find("CRITERIA:").unwrap()];
-        assert!(
-            text.trim_end()
-                .lines()
-                .last()
-                .unwrap()
-                .starts_with("Pass when:")
-        );
-        let criteria: Vec<_> = block
+    assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R4-{number}-")));
+    for field in [
+        "TITLE:",
+        "SIZE: m",
+        "DEPENDS_ON: none",
+        "TEXT:",
+        "Files it may change:",
+        "CRITERIA:",
+    ] {
+        assert!(block.contains(field), "missing {field}");
+    }
+    let words = block.lines().next().unwrap().splitn(5, '-').nth(4).unwrap();
+    assert!(words.len() <= 40, "{words}");
+    let text = &block[block.find("TEXT:").unwrap()..block.find("CRITERIA:").unwrap()];
+    assert!(
+        text.trim_end()
             .lines()
-            .filter(|l| l.starts_with(|c: char| c.is_ascii_digit()))
-            .collect();
-        assert!((2..=6).contains(&criteria.len()));
-        for criterion in criteria {
-            for word in ["Given", "When", "Then"] {
-                assert!(criterion.contains(word), "{criterion}");
-            }
+            .last()
+            .unwrap()
+            .starts_with("Pass when:")
+    );
+    let criteria: Vec<_> = block
+        .lines()
+        .filter(|l| l.starts_with(|c: char| c.is_ascii_digit()))
+        .collect();
+    assert!((2..=6).contains(&criteria.len()));
+    for criterion in criteria {
+        for word in ["Given", "When", "Then"] {
+            assert!(criterion.contains(word), "{criterion}");
         }
+    }
 }
 
 /// Given Go cgo, when its surface is read, then every root operation has a wrapper (F3).
