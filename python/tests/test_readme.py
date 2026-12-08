@@ -57,4 +57,6 @@ def test_every_link_is_absolute() -> None:
 
 def test_no_repository_work_text() -> None:
     for word in ("factory-progress", "dev-0", "owner", "path/to/"):
-        assert word not in README.lower()
+        assert word not in README
+    # Not case-blind for all text: `UnknownError` in lower case holds "owner".
+    assert re.search(r"\bowner", README, re.IGNORECASE) is None
