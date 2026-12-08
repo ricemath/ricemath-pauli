@@ -148,7 +148,7 @@ Statement D5.18 previously reported nine missing Python root functions. The merg
 
 ### F2 (grade B): closed
 
-The merged statement audit gives every definition one evidenced yes/no verdict, except D3.24 and D4.15, which still require missing i686 execution tools. `report_has_evidence_for_every_statement` passes. Rechecked `rustup target list --installed`: aarch64, riscv64gc, s390x and x86_64 Linux, thumbv7em, wasm32 and x86_64 Windows are installed; i686 is absent. Missing tools remain SKIPPED, not yes. No upstream source was fetched or read; D1.9 remains no under the repository provenance restrictions.
+The merged statement audit gives every definition one evidenced yes/no verdict, except D3.24 and D4.15, which still require missing i686 execution tools. `report_has_evidence_for_every_statement` passes. Rechecked `rustup target list --installed`: aarch64, riscv64gc, s390x and x86_64 Linux, thumbv7em, wasm32 and x86_64 Windows are installed; i686 is absent. Missing tools remain SKIPPED, not yes. No upstream source was fetched by a factory run; D1.9 is now yes from the read Stim API listing (section "Upstream classification (D1.9)").
 
 ### F3 (grade C): open
 
