@@ -795,7 +795,13 @@ fn recheck_report_and_followups_are_consistent() {
         .collect();
     assert!((1..=6).contains(&blocks.len()));
     for (index, block) in blocks.iter().enumerate() {
-        assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R4-{}-", index + 1)));
+        check_followup_block(index + 1, block);
+    }
+}
+
+/// Checks one R4 follow-up block: key, fields, Pass when line and Given/When/Then criteria.
+fn check_followup_block(number: usize, block: &str) {
+        assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R4-{number}-")));
         for field in [
             "TITLE:",
             "SIZE: m",
@@ -826,7 +832,6 @@ fn recheck_report_and_followups_are_consistent() {
                 assert!(criterion.contains(word), "{criterion}");
             }
         }
-    }
 }
 
 /// Given Go cgo, when its surface is read, then every root operation has a wrapper (F3).
