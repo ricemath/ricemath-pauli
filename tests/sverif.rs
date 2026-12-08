@@ -780,6 +780,9 @@ fn recheck_report_and_followups_are_consistent() {
     assert!(report.contains("### F2 (grade B): closed"));
     assert!(report.contains("### F3 (grade C): open"));
     assert!(report.contains("### F4 (grade B): closed"));
+    for closed in ["| D7.7 | yes |", "| D5.21 | no |", "| D7.12 | no |"] {
+        assert!(report.contains(closed), "recheck 3 verdict {closed}");
+    }
     let fields: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
     assert_eq!(fields.len(), 4);
     assert_eq!(fields[0], "SVERIF:");
@@ -792,7 +795,7 @@ fn recheck_report_and_followups_are_consistent() {
         .collect();
     assert!((1..=6).contains(&blocks.len()));
     for (index, block) in blocks.iter().enumerate() {
-        assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R3-{}-", index + 1)));
+        assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R4-{}-", index + 1)));
         for field in [
             "TITLE:",
             "SIZE: m",
@@ -803,6 +806,10 @@ fn recheck_report_and_followups_are_consistent() {
         ] {
             assert!(block.contains(field), "missing {field}");
         }
+        let words = block.lines().next().unwrap().splitn(5, '-').nth(4).unwrap();
+        assert!(words.len() <= 40, "{words}");
+        let text = &block[block.find("TEXT:").unwrap()..block.find("CRITERIA:").unwrap()];
+        assert!(text.trim_end().lines().last().unwrap().starts_with("Pass when:"));
         let criteria: Vec<_> = block
             .lines()
             .filter(|l| l.starts_with(|c: char| c.is_ascii_digit()))
@@ -1014,7 +1021,10 @@ fn check_surface_matrix_report() {
     assert!(report.contains(
         "surface matrix: Go cgo PASS (go/cgo/surface_matrix_test.go TestSurfaceMatrixGoCgoMatchesExactly"
     ));
-    for surface in ["Python", "MATLAB/Octave"] {
+    assert!(report.contains(
+        "surface matrix: Python PASS (python/tests/test_surface_matrix.py test_surface_matrix_python_matches_exactly"
+    ));
+    for surface in ["MATLAB/Octave"] {
         assert!(
             report.contains(&format!("surface matrix: {surface} PREREQUISITE")),
             "{surface}: unchecked surface must stay an explicit prerequisite"

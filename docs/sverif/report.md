@@ -197,8 +197,8 @@ below is the history of the first recheck.
 
 ## Verification
 
-Recheck 3: `~/.venvs/sverif/bin/python -I tools/sverif/fresh_points.py --check` (the system
-`python3 -I` has mpmath 1.3.0 but no sympy here, so the oracle venv was used) prints `240 committed
+Recheck 3: `python -I tools/sverif/fresh_points.py --check` with the interpreter of the oracle
+environment (the system `python3 -I` has mpmath 1.3.0 but no sympy, so it stops at the import) prints `240 committed
 rows verified by M; products checked by O (n<=3), S (n<=2)`, `new circuits checked by O: 24; S: 16`,
 `numpy 2.5.5 sympy 1.14.0` and `240 rows unchanged`. The installed Rust standard libraries are
 x86_64, aarch64, riscv64gc and s390x Linux; no i686 library is present, so D3.24 and D4.15 stay
