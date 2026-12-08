@@ -403,3 +403,29 @@ All checks passed!
    Compiling ricemath-pauli v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110079-6b17e26a97ed430892044b9900e78985/demand-6d07eb18625a4ef290fc898e691516be-20261208-150656/work)
    Compiling ricemath-pauli-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110079-6b17e26a97ed430892044b9900e78985/demand-6d07eb18625a4ef290fc898e691516be-20261208-150656/work/capi)
    Compiling ricemath-pauli-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-110079-6b17e26a97ed430892044b9900e78985/demand-6d07eb18625a4ef290fc898e691516be-20261208-150656/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 45.47s
+     Running unittests src/lib.rs (target/debug/build/ricemath-pauli/af22937c5b9a83d7/out/ricemath_pauli-af22937c5b9a83d7)
+
+running 9 tests
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test pauli::tests::masks_and_words ... ok
+test tableau::tests::new_checks ... ok
+test tests::version_is_set ... ok
+test phase::tests::group_laws ... ok
+test pauli::tests::construction_checks ... ok
+test tableau::tests::identity_rows_and_sizes ... ok
+test gate::tests::checks_and_inverse ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/circuit.rs (target/debug/build/ricemath-pauli/fb6e1b11b435749c/out/circuit-fb6e1b11b435749c)
+
+running 5 tests
+test bad_gate_and_empty_list_leave_tableau_unchanged ... ok
+replay sizes.tsv: 13 rows, 0 error rows, 0 failed
+test common::fixture_helpers_round_trip_and_select_rows ... ok
+replay gates.tsv: 21476 rows, 8 error rows, 0 failed
+test apply_gate_replays_every_gate_row ... ok
+replay tableaux.tsv: 12112 rows, 0 error rows, 0 failed
+test apply_circuit_rebuilds_circuit_tableaux ... ok
