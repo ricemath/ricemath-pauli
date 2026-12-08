@@ -4,3 +4,4 @@
 - Extend the PY_WHEELS_PUBLISH gate step (with self-test), add Node tests in gate-prerequisites.mjs, fix docs.
 - Risk seen: the container writes as root, so build in /tmp and mkdir target before the replay redirect.
 - A single scripted edit was rejected by the shell check; editing file by file.
+- 2026-12-08T23:08:22Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/wheels.yml, docs/python-wheels.md, docs/worker-notes/demand-25859ee2fffd4e7fa1ebdf61883a6cc7.md, tools/gate.sh.
