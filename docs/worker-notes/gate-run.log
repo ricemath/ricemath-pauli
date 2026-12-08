@@ -1736,3 +1736,8 @@ warning: called from
     pkg at line 692 column 9
     test_pkg at line 18 column 5
 
+MATLAB replay: 41565 lines, 12587 replayed, 28978 excluded (17 WASM index-limit rows), 0 differences
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
