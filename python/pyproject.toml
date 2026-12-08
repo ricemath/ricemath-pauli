@@ -8,7 +8,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathpauli"
 version = "0.1.0"
-description = "Pauli strings and Clifford tableaux on bit-packed words, over the ricemath-pauli C library."
+description = "Exact Pauli string products, commutation and Clifford tableaux for quantum information work."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -28,7 +28,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-pauli-rust"
+Homepage = "https://github.com/ricemath/ricemath-pauli"
+Documentation = "https://github.com/ricemath/ricemath-pauli/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-pauli"
+Issues = "https://github.com/ricemath/ricemath-pauli/issues"
 
 [tool.maturin]
 bindings = "pyo3"
