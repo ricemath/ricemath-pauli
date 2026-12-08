@@ -1,7 +1,9 @@
 [build-system]
-# setuptools 77 is the first version that takes an SPDX expression in `project.license`.
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+# maturin builds the pyo3 module `pyrmpauli._native_pyo3` (abi3, python/pyo3) and puts it in the
+# wheel next to the ctypes layer. The C library of the ctypes layer goes in `pyrmpauli/_lib/`
+# when it is there at build time (tools/gate.sh and wheels.yml copy it there first).
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmpauli"
@@ -10,7 +12,7 @@ description = "Pauli strings and Clifford tableaux on bit-packed words, over the
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -28,8 +30,10 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-pauli-rust"
 
-[tool.setuptools]
-packages = ["pyrmpauli"]
-
-[tool.setuptools.package-data]
-pyrmpauli = ["_lib/*", "py.typed", "*.pyi"]
+[tool.maturin]
+bindings = "pyo3"
+manifest-path = "pyo3/Cargo.toml"
+module-name = "pyrmpauli._native_pyo3"
+python-source = "."
+python-packages = ["pyrmpauli"]
+include = [{ path = "pyrmpauli/_lib/*", format = "wheel" }]

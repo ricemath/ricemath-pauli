@@ -136,7 +136,7 @@ if (process.argv[2] === "--check-workflows") {
     const skips = source
       .split("\n")
       .filter((line) => line.includes("SKIPPED:"));
-    assert.equal(skips.length, 6);
+    assert.equal(skips.length, 5);
     for (const line of skips)
       assert.match(
         line,

@@ -272,32 +272,34 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-pauli-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_PAULI_LIB="$PWD/target/release/libricemath_pauli_capi.so" RICEMATH_PAULI_RESULTS="$PWD/target/python/fixture_results.tsv" \
   PYTHONPATH="$PWD/python:$PWD/python/tests" python3 -m pytest -q -p no:cacheprovider python/tests
-step "Python: wheel build, install and replay"
-# Owner rule 2026-12-07: without setuptools and wheel this one step is skipped (gate-prerequisites.mjs).
-if ! python3 -c 'import setuptools, wheel' 2>/dev/null; then
-  echo "SKIPPED: setuptools or wheel is not installed"
-else
-  rm -rf target/wheels target/wheel-venv
-  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  WHEELS=(target/wheels/*.whl)
-  if [ "${#WHEELS[@]}" -ne 1 ]; then echo "wheel: expected exactly one wheel, found ${WHEELS[*]}"; exit 1; fi
-  WHEEL="${WHEELS[0]}"
-  case "$(basename "$WHEEL")" in
-    *-any.whl) echo "wheel: $WHEEL is not a platform wheel"; exit 1 ;;
-    pyrmpauli-0.1.0-py3-none-*.whl) ;;
-    *) echo "wheel: unexpected name $WHEEL"; exit 1 ;;
-  esac
-  python3 -I -m zipfile -l "$WHEEL" | grep -q 'pyrmpauli/_lib/libricemath_pauli_capi.so' \
-    || { echo "wheel: $WHEEL holds no pyrmpauli/_lib/ C library"; exit 1; }
-  python3 -m venv --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
-  (cd target/wheel-venv && env -u RICEMATH_PAULI_LIB -u PYTHONPATH \
-    RICEMATH_PAULI_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-    bin/python -c 'import pyrmpauli, sys; sys.exit(0 if "/target/wheel-venv/" in pyrmpauli.__file__ else f"wheel: pyrmpauli imported from {pyrmpauli.__file__}")' && \
-    env -u RICEMATH_PAULI_LIB -u PYTHONPATH \
-    RICEMATH_PAULI_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-    bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py")
-fi
+step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
+MATURIN=$(command -v maturin || echo "$HOME/.local/bin/maturin")
+[ -x "$MATURIN" ] || { echo "wheel: maturin is not installed"; exit 1; }
+rm -rf target/wheels target/wheel-venv python/pyrmpauli/_lib
+mkdir -p python/pyrmpauli/_lib
+cp target/release/libricemath_pauli_capi.so python/pyrmpauli/_lib/
+(cd python && "$MATURIN" build --quiet --release --offline --locked --compatibility linux \
+  --target-dir "$OLDPWD/target/pyo3" --out "$OLDPWD/target/wheels") || { rm -rf python/pyrmpauli/_lib; exit 1; }
+rm -rf python/pyrmpauli/_lib
+WHEELS=(target/wheels/*.whl)
+if [ "${#WHEELS[@]}" -ne 1 ]; then echo "wheel: expected exactly one wheel, found ${WHEELS[*]}"; exit 1; fi
+WHEEL="${WHEELS[0]}"
+case "$(basename "$WHEEL")" in
+  pyrmpauli-0.1.0-cp311-abi3-*.whl) ;;
+  *) echo "wheel: $WHEEL is not a pyrmpauli cp311-abi3 wheel"; exit 1 ;;
+esac
+WHEEL_FILES=$(python3 -I -m zipfile -l "$WHEEL")
+for member in pyrmpauli/_native_pyo3.abi3.so pyrmpauli/_lib/libricemath_pauli_capi.so \
+  pyrmpauli/__init__.py pyrmpauli/_functions.py pyrmpauli/_native.py pyrmpauli/_errors.py pyrmpauli/_pyo3.py; do
+  grep -q "^$member " <<<"$WHEEL_FILES" || { echo "wheel: $WHEEL holds no $member"; exit 1; }
+done
+python3 -m venv --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEEL"
+# The installed wheel must use the compiled module; the replay and the wheel tests run through it.
+(cd target/wheel-venv && env -u RICEMATH_PAULI_LIB -u PYTHONPATH \
+  RICEMATH_PAULI_RESULTS="$OLDPWD/target/python/fixture_results.tsv" RICEMATH_PAULI_EXPECT_PYO3=1 \
+  bin/python -m pytest -q -p no:cacheprovider --rootdir "$OLDPWD/python/tests" \
+  "$OLDPWD/python/tests/test_pyo3_wheel.py" "$OLDPWD/python/tests/test_replay.py")
 step "Python: pyo3 module pyrmpauli._native_pyo3 (python/pyo3): fmt, clippy, build, tests in a venv"
 PYO3_TARGET="$PWD/target/pyo3"
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
