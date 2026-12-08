@@ -13,3 +13,4 @@
 - 2026-12-08T22:42:54Z launcher: no commit for 60 s; 633 s elapsed. Files changed so far: docs/mutants/3-single-text.md, docs/worker-notes/demand-d2ade921daf140ffb2a3d21bfe2f2849.md, src/synthesis.rs, tests/mutants_3_single_text.rs.
 - cargo mutants needs approval (not run); hand mutations: all 4 caught. Interim snapshot 4c1357d8 caught mutants in src/text.rs; restored. Gate running.
 - 2026-12-08T22:44:55Z launcher: no commit for 60 s; 754 s elapsed. Files changed so far: docs/mutants/3-single-text.md, docs/worker-notes/demand-d2ade921daf140ffb2a3d21bfe2f2849.md, src/synthesis.rs, tests/mutants_3_single_text.rs.
+- Last: tools/gate.sh GATE GREEN on the final source; done.
