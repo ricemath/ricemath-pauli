@@ -30,6 +30,12 @@ function checkWorkflowPins(folder) {
     name.endsWith(".yml"),
   )) {
     for (const line of readFileSync(join(folder, file), "utf8").split("\n")) {
+      // Retired GitHub runners: a job on them never starts (macos-13) or stops (macos-14).
+      if (/\bmacos-1[34]\b/.test(line)) {
+        throw new Error(
+          `${file}: retired runner macos-13 or macos-14 must not be named: ${line.trim()}`,
+        );
+      }
       if (
         /^\s*(?:-\s*)?uses:/.test(line) &&
         !/^\s*(?:-\s*)?uses: [\w.-]+\/[\w.-]+(?:\/[\w./-]+)?@[a-fA-F0-9]{40} # \S.*$/.test(
@@ -130,6 +136,42 @@ if (process.argv[2] === "--check-workflows") {
         `required Rust component ${component === "fmt" ? "rustfmt" : "clippy"} is not installed`,
       );
     });
+  for (const runner of ["macos-13", "macos-14"])
+    test(`Given a workflow naming ${runner}, when the workflow check runs, then it fails`, () => {
+      const folder = mkdtempSync(join(tmpdir(), "retired-runner-"));
+      try {
+        writeFileSync(
+          join(folder, "wheels.yml"),
+          `jobs:\n  build:\n    runs-on: ${runner}\n`,
+        );
+        const result = spawnSync(
+          process.execPath,
+          [resolve(".github/workflows/gate-prerequisites.mjs"), "--check-workflows", folder],
+          { encoding: "utf8", timeout: 2000 },
+        );
+        assert.equal(result.status, 1, result.stdout);
+        assert.match(result.stderr, /retired runner macos-13 or macos-14/);
+      } finally {
+        rmSync(folder, { recursive: true, force: true });
+      }
+    });
+  test("Given workflows on macos-15-intel and macos-15, when the workflow check runs, then it passes", () => {
+    const folder = mkdtempSync(join(tmpdir(), "current-runner-"));
+    try {
+      writeFileSync(
+        join(folder, "wheels.yml"),
+        "jobs:\n  build:\n    runs-on: macos-15-intel\n  arm:\n    runs-on: macos-15\n",
+      );
+      const result = spawnSync(
+        process.execPath,
+        [resolve(".github/workflows/gate-prerequisites.mjs"), "--check-workflows", folder],
+        { encoding: "utf8", timeout: 2000 },
+      );
+      assert.equal(result.status, 0, result.stderr);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
   test("Given gate steps, when read, then tool skips and race-test fallbacks are absent", () => {
     const source = readFileSync(gate, "utf8");
     assert.doesNotMatch(source, /\bhave(?:_go)?\b|\bxll_ready\b/);
