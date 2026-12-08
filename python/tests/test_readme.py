@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import io
 import re
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -14,15 +15,16 @@ README = (PACKAGE / "README.md").read_text(encoding="utf-8")
 BLOCK = re.compile(r"^```(\w*)\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 
 
-def test_example_prints_the_output_block() -> None:
+def test_example_prints_the_output_block(tmp_path: Path) -> None:
     blocks = BLOCK.findall(README)
     first = next(i for i, (language, _) in enumerate(blocks) if language == "python")
-    code = blocks[first][1]
+    example = tmp_path / "readme_example.py"
+    example.write_text(blocks[first][1], encoding="utf-8")
     language, expected = blocks[first + 1]
     assert language == "text"
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        exec(compile(code, "README.md", "exec"), {"__name__": "readme_example"})
+        runpy.run_path(str(example))
     assert out.getvalue() == expected
 
 
