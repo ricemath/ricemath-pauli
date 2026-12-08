@@ -2,7 +2,7 @@
 
 ## Status
 
-`perl/` contains Math::RiceMath::Pauli 0.1.0. It is not on CPAN and has not been
+`perl/` contains Math::RiceMath::Pauli 0.1.1. It is not on CPAN and has not been
 published. Use it from this repository or build a local distribution tarball.
 
 ## Why this route

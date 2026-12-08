@@ -7,7 +7,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathpauli"
-version = "0.1.0"
+version = "0.1.1"
 description = "Exact Pauli string products, commutation and Clifford tableaux for quantum information work."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

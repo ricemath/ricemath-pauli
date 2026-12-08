@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-pauli"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Exact Pauli string products, commutation and Clifford tableaux in Rust: gates, circuit synthesis and uniform random Cliffords on caller storage; no_std, no allocation, no dependencies."
