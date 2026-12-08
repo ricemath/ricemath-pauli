@@ -22,6 +22,9 @@ include = [
     "/tools/sverif/generated/surface_matrix.tsv", "/tools/lint/check_fn_docs.py",
     "/tools/lint/check_lints.py", "/tools/lint/baseline.txt",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_pauli"
 

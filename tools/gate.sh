@@ -74,6 +74,10 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "workflow files name no retired macOS runner"
+python3 -I tools/check_runners.py --self-test
+python3 -I tools/check_runners.py
+
 step "wheels.yml: py-v* trigger, publish job, pinned actions, id-token only in publish"
 python3 -I - <<'PY_WHEELS_PUBLISH'
 import re
@@ -135,6 +139,10 @@ for line in lines:
         fail(f"action must be pinned by full commit hash with a version comment: {line.strip()}")
 print("wheels.yml: publish job, trigger and pins are as required")
 PY_WHEELS_PUBLISH
+
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE_FILES'
@@ -353,7 +361,7 @@ WHEELS=(target/wheels/*.whl)
 if [ "${#WHEELS[@]}" -ne 1 ]; then echo "wheel: expected exactly one wheel, found ${WHEELS[*]}"; exit 1; fi
 WHEEL="${WHEELS[0]}"
 case "$(basename "$WHEEL")" in
-  pyrmathpauli-0.1.0-cp311-abi3-*.whl) ;;
+  pyrmathpauli-0.1.1-cp311-abi3-*.whl) ;;
   *) echo "wheel: $WHEEL is not a pyrmathpauli cp311-abi3 wheel"; exit 1 ;;
 esac
 WHEEL_FILES=$(python3 -I -m zipfile -l "$WHEEL")
