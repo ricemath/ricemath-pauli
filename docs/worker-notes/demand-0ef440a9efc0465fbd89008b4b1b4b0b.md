@@ -13,3 +13,4 @@ Why: owner wants the merged head green and measured overhead numbers in the comm
 - 2026-12-07T23:58:20Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/worker-notes/demand-0ef440a9efc0465fbd89008b4b1b4b0b.md.
 - 2026-12-08T00:00:22Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: docs/worker-notes/demand-0ef440a9efc0465fbd89008b4b1b4b0b.md.
 - first gate run failed: log path under target/ was removed by the gate; re-running gate (>10 min, in background)
+- 2026-12-08T00:01:52Z launcher: no commit for 60 s; 727 s elapsed. Files changed so far: docs/worker-notes/demand-0ef440a9efc0465fbd89008b4b1b4b0b.md.
