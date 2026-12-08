@@ -203,6 +203,9 @@ rows verified by M; products checked by O (n<=3), S (n<=2)`, `new circuits check
 `numpy 2.5.5 sympy 1.14.0` and `240 rows unchanged`. The installed Rust standard libraries are
 x86_64, aarch64, riscv64gc and s390x Linux; no i686 library is present, so D3.24 and D4.15 stay
 SKIPPED (missing tool: i686 Rust target and runtime).
+Recheck 3 gate: `bash tools/gate.sh` (default temporary folder) exits 0 and its last line is
+GATE GREEN; its pytest step passes 664 tests (3 pyo3 tests skip without the module), including
+test_surface_matrix_python_matches_exactly, and its sverif step gives 32 passed, 0 ignored.
 
 Focused command: `nice -n 10 cargo test --offline --locked -j 2 --test sverif`.
 Oracle command: `nice -n 10 python3 -I tools/sverif/fresh_points.py --check`.
