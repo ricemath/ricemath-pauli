@@ -1874,3 +1874,11 @@ ok 16 - Given native results, when bound Excel functions replay, then bits and m
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-110079-6b17e26a97ed430892044b9900e78985/demand-6d07eb18625a4ef290fc898e691516be-20261208-150656/work/target/xll/wine'
+XLL replay: 41565 lines, 41507 replayed, 58 unregistered, 0 differences
+PAULI.TABLEAU_BITS_LEN(2) = 8
+PAULI.WEIGHT({2,0;1,2}) = 2
+PAULI.APPLY_H({1,1,0,0,1,0},0) = 1,0,1,1,0,0
+PAULI.WORDS(-1) = #NUM!
+XLL registration and UDFs: 0 failures
+
+GATE GREEN
