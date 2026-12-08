@@ -3,13 +3,13 @@
 //! (the crate has no float, so no f32 or f64 twin).
 mod common;
 
-use common::{pauli_text, tableau_text, OwnedPauli, OwnedTableau};
+use common::{OwnedPauli, OwnedTableau, pauli_text, tableau_text};
 use ricemath_pauli::compose::{compose, conjugate};
 use ricemath_pauli::inverse::inverse;
 use ricemath_pauli::pauli::{commutes, product, symplectic_inner_product, weight};
 use ricemath_pauli::{
-    apply_circuit, apply_gate, parse_pauli, parse_tableau, synthesis_bound, tableau_bits_len,
-    tableau_signs_len, Error, Gate, Pauli, Phase, Tableau, MAX_QUBITS,
+    Error, Gate, MAX_QUBITS, Pauli, Phase, Tableau, apply_circuit, apply_gate, parse_pauli,
+    parse_tableau, synthesis_bound, tableau_bits_len, tableau_signs_len,
 };
 
 fn points(function: &str) -> Vec<Vec<String>> {
@@ -112,13 +112,15 @@ fn qubit_range_ends() {
         ));
     }
     let n = MAX_QUBITS;
-    assert!(Pauli::new(
-        n,
-        Phase::default(),
-        vec![0u64; words(n)],
-        vec![0u64; words(n)]
-    )
-    .is_ok());
+    assert!(
+        Pauli::new(
+            n,
+            Phase::default(),
+            vec![0u64; words(n)],
+            vec![0u64; words(n)]
+        )
+        .is_ok()
+    );
     assert_eq!(tableau_bits_len(3).unwrap(), 2 * 3 * 2 * words(3));
     assert_eq!(tableau_signs_len(3).unwrap(), words(6));
     for n in [1usize, 2, 7, 64, 65, 1000] {
@@ -347,7 +349,7 @@ fn seeded_pauli_group_and_symplectic_laws() {
 /// Given all-Y strings and word boundaries, when squared and inspected, then bits and phases agree.
 #[test]
 fn letters_support_boundaries_and_y_phase() {
-    use ricemath_pauli::{support, Letter};
+    use ricemath_pauli::{Letter, support};
     for n in [1, 63, 64, 65, 127, 128, 129, 1000] {
         let y = OwnedPauli::parse(&format!("+{}", "Y".repeat(n)));
         let yy = multiplied(&y, &y);
@@ -807,12 +809,13 @@ fn recheck_report_and_followups_are_consistent() {
         let words = block.lines().next().unwrap().splitn(5, '-').nth(4).unwrap();
         assert!(words.len() <= 40, "{words}");
         let text = &block[block.find("TEXT:").unwrap()..block.find("CRITERIA:").unwrap()];
-        assert!(text
-            .trim_end()
-            .lines()
-            .last()
-            .unwrap()
-            .starts_with("Pass when:"));
+        assert!(
+            text.trim_end()
+                .lines()
+                .last()
+                .unwrap()
+                .starts_with("Pass when:")
+        );
         let criteria: Vec<_> = block
             .lines()
             .filter(|l| l.starts_with(|c: char| c.is_ascii_digit()))
@@ -878,9 +881,11 @@ fn every_public_function_has_a_runnable_example() {
         "public API scan must not be empty"
     );
     assert!(missing.is_empty(), "missing runnable examples: {missing:?}");
-    assert!(include_str!("../docs/sverif/report.md")
-        .lines()
-        .any(|line| line.starts_with("| D6.3 | yes |")));
+    assert!(
+        include_str!("../docs/sverif/report.md")
+            .lines()
+            .any(|line| line.starts_with("| D6.3 | yes |"))
+    );
 }
 
 /// Given fixture headers, when read, then each table names its independent route (F3).
