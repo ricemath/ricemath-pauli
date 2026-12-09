@@ -10,13 +10,13 @@ from __future__ import annotations
 
 import functools
 import inspect
-from types import ModuleType
 from typing import TYPE_CHECKING, Any
 
 from . import _errors
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from types import ModuleType
 
 def translate(error: BaseException) -> _errors.PauliError:
     """Return the `_errors` class instance for the pyo3 exception `error`."""
@@ -29,7 +29,9 @@ def translate(error: BaseException) -> _errors.PauliError:
     return public
 
 
-def wrap(function: Callable[..., Any], base: type[BaseException], public: Callable[..., Any]) -> Callable[..., Any]:
+def wrap(
+    function: Callable[..., Any], base: type[BaseException], public: Callable[..., Any]
+) -> Callable[..., Any]:
     """Call the pyo3 `function`; raise a pyo3 error as the public `_errors` class."""
 
     @functools.wraps(public)
@@ -45,7 +47,7 @@ def wrap(function: Callable[..., Any], base: type[BaseException], public: Callab
 
 
 def adopt(public: dict[str, Any], native: ModuleType) -> dict[str, Any]:
-    """Return `public` with each function that `native` has replaced by the wrapped pyo3 function."""
+    """Return `public`, with each function that `native` has replaced by the wrapped one."""
     base = native.PauliError
     out = dict(public)
     for name, function in public.items():

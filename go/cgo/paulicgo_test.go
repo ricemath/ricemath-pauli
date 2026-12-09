@@ -143,11 +143,11 @@ func pauliText(p pstring) string {
 	return string(out)
 }
 
-func rawTableau(text string) (int, []uint64, []uint64) {
+func rawTableau(text string) (n int, bits, signs []uint64) {
 	rows := strings.Split(text, ",")
-	n := len(rows) / 2
+	n = len(rows) / 2
 	w := pauli.Words(n)
-	bits, signs := make([]uint64, 4*n*w), make([]uint64, pauli.Words(2*n))
+	bits, signs = make([]uint64, 4*n*w), make([]uint64, pauli.Words(2*n))
 	for r, rt := range rows {
 		p := parsePauli(rt)
 		copy(bits[2*w*r:], p.X())
@@ -239,7 +239,7 @@ func named(names ...string) func(row) bool {
 	return func(r row) bool { return slices.Contains(names, r.get("function")) }
 }
 
-func sizeRow(m impl, name string) func(row) (string, error) {
+func sizeRow(m *impl, name string) func(row) (string, error) {
 	return func(r row) (string, error) {
 		n := must(strconv.Atoi(r.get("n")))
 		switch name {
@@ -256,11 +256,11 @@ func sizeRow(m impl, name string) func(row) (string, error) {
 
 func TestSizesAgree(t *testing.T) {
 	for _, name := range []string{"words", "tableau_bits_len", "tableau_signs_len"} {
-		agree(t, "sizes.tsv", "o", named(name), sizeRow(pure, name), sizeRow(viaC, name))
+		agree(t, "sizes.tsv", "o", named(name), sizeRow(&pure, name), sizeRow(&viaC, name))
 	}
 }
 
-func gateRow(m impl) func(row) (string, error) {
+func gateRow(m *impl) func(row) (string, error) {
 	return func(r row) (string, error) {
 		tab := parseTableau(r.get("tableau"))
 		err := m.gate(&tab, parseGate(r.get("gate")))
@@ -271,8 +271,8 @@ func gateRow(m impl) func(row) (string, error) {
 // TestGatesAgree also runs the single wrappers (ApplyH and the like) against ApplyGate of the pure package.
 func TestGatesAgree(t *testing.T) {
 	all := func(row) bool { return true }
-	agree(t, "gates.tsv", "o", all, gateRow(pure), gateRow(viaC))
-	agree(t, "gates.tsv", "o", all, gateRow(pure), func(r row) (string, error) {
+	agree(t, "gates.tsv", "o", all, gateRow(&pure), gateRow(&viaC))
+	agree(t, "gates.tsv", "o", all, gateRow(&pure), func(r row) (string, error) {
 		tab, g := parseTableau(r.get("tableau")), parseGate(r.get("gate"))
 		var err error
 		if g.Kind < pauli.GateCX {
@@ -282,17 +282,17 @@ func TestGatesAgree(t *testing.T) {
 		}
 		return tableauText(tab), err
 	})
-	circuitRow := func(m impl) func(row) (string, error) {
+	circuitRow := func(m *impl) func(row) (string, error) {
 		return func(r row) (string, error) {
 			tab := parseTableau(r.get("tableau"))
 			err := m.circuit(&tab, []pauli.Gate{parseGate(r.get("gate"))})
 			return tableauText(tab), err
 		}
 	}
-	agree(t, "gates.tsv", "o", all, circuitRow(pure), circuitRow(viaC))
+	agree(t, "gates.tsv", "o", all, circuitRow(&pure), circuitRow(&viaC))
 }
 
-func opsRow(m impl, name string) func(row) (string, error) {
+func opsRow(m *impl, name string) func(row) (string, error) {
 	return func(r row) (string, error) {
 		a := parseTableau(r.get("a"))
 		out := identity(a.N())
@@ -313,11 +313,11 @@ func opsRow(m impl, name string) func(row) (string, error) {
 
 func TestOpsAgree(t *testing.T) {
 	for _, name := range []string{"conjugate", "compose", "inverse"} {
-		agree(t, "ops.tsv", "o", named(name), opsRow(pure, name), opsRow(viaC, name))
+		agree(t, "ops.tsv", "o", named(name), opsRow(&pure, name), opsRow(&viaC, name))
 	}
 }
 
-func paulisRow(m impl, name string) func(row) (string, error) {
+func paulisRow(m *impl, name string) func(row) (string, error) {
 	return func(r row) (string, error) {
 		a, b := parsePauli(r.get("a")), pstring{}
 		if r.get("b") != "-" {
@@ -342,7 +342,7 @@ func paulisRow(m impl, name string) func(row) (string, error) {
 func TestPaulisAgree(t *testing.T) {
 	for _, name := range []string{"product", "commutes", "symplectic_inner_product", "weight"} {
 		keep := func(r row) bool { return r.get("function") == name && (name == "weight" || r.get("b") != "-") }
-		agree(t, "paulis.tsv", "o", keep, paulisRow(pure, name), paulisRow(viaC, name))
+		agree(t, "paulis.tsv", "o", keep, paulisRow(&pure, name), paulisRow(&viaC, name))
 	}
 }
 
@@ -453,7 +453,7 @@ func TestAddedErrorsPreserveStorage(t *testing.T) {
 		failIf(t, !errors.As(err, &bad) || x[0] != 7 || z[0] != 9, err, x, z)
 	}
 	v, work := identity(2), identity(2)
-	_ = ApplyH(&work, 0)
+	failIf(t, ApplyH(&work, 0) != nil, "ApplyH")
 	before := tableauText(work)
 	gates := []pauli.Gate{pauli.NewZ(1)}
 	_, err := Synthesize(&v, &work, gates)
@@ -705,12 +705,12 @@ func TestAddedTextFailureEdges(t *testing.T) {
 	before := pauliText(p)
 	var invalid *pauli.InvalidInputError
 	for _, letter := range []pauli.Letter{-1, 4, pauli.Letter(uint64(1) << 32)} {
-		err := SetLetter(&p, 0, letter)
-		failIf(t, !errors.As(err, &invalid) || pauliText(p) != before, err)
+		letterErr := SetLetter(&p, 0, letter)
+		failIf(t, !errors.As(letterErr, &invalid) || pauliText(p) != before, letterErr)
 	}
 	for _, f := range []func(*pstring, io.Writer) error{WritePauli[[]uint64], WritePauliSparse[[]uint64], WritePauliReversed[[]uint64]} {
-		if err := f(&p, shortWriter{}); !errors.Is(err, io.ErrShortWrite) {
-			t.Fatal(err)
+		if werr := f(&p, shortWriter{}); !errors.Is(werr, io.ErrShortWrite) {
+			t.Fatal(werr)
 		}
 	}
 	err = RandomPauli(&p, nil)

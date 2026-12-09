@@ -1,4 +1,4 @@
-"""Gate check of the fixtures (standard library only): python3 -I tools/check_fixtures.py
+"""Check the fixtures in the gate (standard library only): python3 -I tools/check_fixtures.py.
 
 tests/fixtures/MANIFEST lists the sha256 of each fixture file and of the generator sources
 (tools/oracle/model.py, tools/oracle/dense.py, tools/oracle/gen_fixtures.py), and the number of
@@ -18,34 +18,50 @@ NEEDED = ["tools/oracle/model.py", "tools/oracle/dense.py", "tools/oracle/gen_fi
 HEADER = "# generator: tools/oracle/gen_fixtures.py "
 
 
-def main():
-    errors, listed = [], set()
+def _check_entry(line: str, errors: list[str], listed: set) -> None:
+    """Check one MANIFEST row: the file exists, its sha256 matches, and fixture rows count right."""
+    digest, rows, rel = line.split(None, 2)
+    path = ROOT / rel
+    listed.add(path)
+    if not path.is_file():
+        errors.append(f"{rel}: listed in MANIFEST but missing")
+        return
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
+    if path.parent == FIX:
+        text = data.decode("utf-8").splitlines()
+        if not text or not text[0].startswith(HEADER):
+            errors.append(f"{rel}: first line is not the generator header")
+        body = [t for t in text if not t.startswith("#")]
+        if len(body) - 1 != int(rows):
+            errors.append(f"{rel}: {len(body) - 1} data rows, MANIFEST says {rows}")
+
+
+def _check_listing(errors: list[str], listed: set) -> None:
+    """Check that every fixture file and every needed generator source is listed."""
+    errors.extend(
+        f"{path.relative_to(ROOT)}: not listed in tests/fixtures/MANIFEST"
+        for path in sorted(FIX.iterdir())
+        if path.name != "MANIFEST" and path not in listed
+    )
+    errors.extend(
+        f"{rel}: must be listed in tests/fixtures/MANIFEST"
+        for rel in NEEDED
+        if ROOT / rel not in listed
+    )
+
+
+def main() -> None:
+    """Run the check and exit 1 with the errors on stderr, or print the file count."""
+    errors: list[str] = []
+    listed: set = set()
     lines = (FIX / "MANIFEST").read_text(encoding="utf-8").splitlines()
     for line in lines:
         if line.startswith("#") or not line.strip():
             continue
-        digest, rows, rel = line.split(None, 2)
-        path = ROOT / rel
-        listed.add(path)
-        if not path.is_file():
-            errors.append(f"{rel}: listed in MANIFEST but missing")
-            continue
-        data = path.read_bytes()
-        if hashlib.sha256(data).hexdigest() != digest:
-            errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
-        if path.parent == FIX:
-            text = data.decode("utf-8").splitlines()
-            if not text or not text[0].startswith(HEADER):
-                errors.append(f"{rel}: first line is not the generator header")
-            body = [t for t in text if not t.startswith("#")]
-            if len(body) - 1 != int(rows):
-                errors.append(f"{rel}: {len(body) - 1} data rows, MANIFEST says {rows}")
-    for path in sorted(FIX.iterdir()):
-        if path.name != "MANIFEST" and path not in listed:
-            errors.append(f"{path.relative_to(ROOT)}: not listed in tests/fixtures/MANIFEST")
-    for rel in NEEDED:
-        if ROOT / rel not in listed:
-            errors.append(f"{rel}: must be listed in tests/fixtures/MANIFEST")
+        _check_entry(line, errors, listed)
+    _check_listing(errors, listed)
     for e in errors:
         print(f"check_fixtures: {e}", file=sys.stderr)
     if errors:

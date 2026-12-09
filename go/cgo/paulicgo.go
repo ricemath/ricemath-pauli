@@ -135,7 +135,10 @@ func sized(n int, f func(C.size_t, *C.size_t, *detail) status) (int, error) {
 
 // Words is pauli.Words from the Rust library; it returns 0 if the library reports an error.
 func Words(n int) int {
-	v, _ := sized(n, func(n C.size_t, o *C.size_t, d *detail) status { return C.rm_pauli_words(n, o, d) })
+	v, err := sized(n, func(n C.size_t, o *C.size_t, d *detail) status { return C.rm_pauli_words(n, o, d) })
+	if err != nil {
+		return 0
+	}
 	return v
 }
 
@@ -304,7 +307,10 @@ func Weight[T ~[]uint64](p *pauli.Pauli[T]) int {
 	var a arena
 	defer a.free()
 	cp := loadPauli(&a, p)
-	v, _ := scalar(func(out *C.size_t, d *detail) status { return C.rm_pauli_weight(cp, out, d) })
+	v, err := scalar(func(out *C.size_t, d *detail) status { return C.rm_pauli_weight(cp, out, d) })
+	if err != nil {
+		return 0
+	}
 	return int(v)
 }
 
@@ -357,12 +363,12 @@ func Synthesize[A, S ~[]uint64](t *pauli.Tableau[A], work *pauli.Tableau[S], gat
 }
 
 // ToZCircuit writes a circuit reducing p to a signed single Z. Errors preserve gates.
-func ToZCircuit[T ~[]uint64](p *pauli.Pauli[T], gates []pauli.Gate) (int, int, error) {
-	var target C.size_t
-	n, err := gateCall(gates, func(a *arena, cg *C.rm_pauli_gate, n *C.size_t, d *detail) (status, func()) {
-		return C.rm_pauli_pauli_to_z_circuit(loadPauli(a, p), cg, C.size_t(len(gates)), n, &target, d), nil
+func ToZCircuit[T ~[]uint64](p *pauli.Pauli[T], gates []pauli.Gate) (count, target int, err error) {
+	var tgt C.size_t
+	count, err = gateCall(gates, func(a *arena, cg *C.rm_pauli_gate, n *C.size_t, d *detail) (status, func()) {
+		return C.rm_pauli_pauli_to_z_circuit(loadPauli(a, p), cg, C.size_t(len(gates)), n, &tgt, d), nil
 	})
-	return n, int(target), err
+	return count, int(tgt), err
 }
 
 // Support writes ascending supported qubit indices into out. Errors preserve out.
@@ -421,15 +427,19 @@ func parseString(s string, n int, x, z []uint64, f parseFn) (pauli.Pauli[[]uint6
 	if len(x) != len(z) {
 		return out, &pauli.SizeMismatchError{Name: "z", Expected: len(x), Found: len(z)}
 	}
+	var buildErr error
 	err := call(func(a *arena, d *detail) (status, func()) {
 		cp := &str{n: C.size_t(n), x: a.words(x), z: a.words(z)}
 		return f(cText(a, s), C.size_t(len(s)), cp, C.size_t(len(x)), d), func() {
 			goWords(cp.x, x)
 			goWords(cp.z, z)
 			w := Words(int(cp.n))
-			out, _ = pauli.NewPauli(int(cp.n), pauli.PhaseFromExponent(uint32(cp.phase)), x[:w], z[:w])
+			out, buildErr = pauli.NewPauli(int(cp.n), pauli.PhaseFromExponent(uint32(cp.phase)), x[:w], z[:w])
 		}
 	})
+	if err == nil {
+		err = buildErr
+	}
 	return out, err
 }
 
@@ -457,17 +467,24 @@ func ParsePauliSparse(s string, n int, x, z []uint64) (pauli.Pauli[[]uint64], er
 // ParseTableau parses tableau text into caller storage; errors preserve it.
 func ParseTableau(s string, bits, signs []uint64) (pauli.Tableau[[]uint64], error) {
 	var out pauli.Tableau[[]uint64]
+	var buildErr error
 	err := call(func(a *arena, d *detail) (status, func()) {
 		ct := &tab{bits: a.words(bits), signs: a.words(signs)}
 		return C.rm_pauli_parse_tableau(cText(a, s), C.size_t(len(s)), ct, C.size_t(len(bits)), C.size_t(len(signs)), d), func() {
 			n := int(ct.n)
 			goWords(ct.bits, bits)
 			goWords(ct.signs, signs)
-			bl, _ := TableauBitsLen(n)
-			sl, _ := TableauSignsLen(n)
-			out, _ = pauli.NewTableau(n, bits[:bl], signs[:sl])
+			bl, blErr := TableauBitsLen(n)
+			sl, slErr := TableauSignsLen(n)
+			if blErr != nil || slErr != nil {
+				return
+			}
+			out, buildErr = pauli.NewTableau(n, bits[:bl], signs[:sl])
 		}
 	})
+	if err == nil {
+		err = buildErr
+	}
 	return out, err
 }
 
@@ -705,7 +722,11 @@ func TableauIdentity[T ~[]uint64](n int, bits, signs T) (pauli.Tableau[T], error
 	if err != nil {
 		return pauli.Tableau[T]{}, err
 	}
-	if sl, _ := TableauSignsLen(n); len(bits) != bl || len(signs) != sl {
+	sl, slErr := TableauSignsLen(n)
+	if slErr != nil {
+		return pauli.Tableau[T]{}, slErr
+	}
+	if len(bits) != bl || len(signs) != sl {
 		return pauli.Tableau[T]{}, &pauli.SizeMismatchError{Name: "bits", Expected: bl, Found: len(bits)}
 	}
 	err = call(func(a *arena, d *detail) (status, func()) {
