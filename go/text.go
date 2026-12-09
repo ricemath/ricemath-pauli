@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-func pauliPrefix(s string) (Phase, int) {
+func pauliPrefix(s string) (phase Phase, width int) {
 	for k, prefix := range []string{"+i", "-i", "+", "-", "i"} {
 		if strings.HasPrefix(s, prefix) {
 			return []Phase{PhaseI, PhaseMinusI, PhaseOne, PhaseMinusOne, PhaseI}[k], len(prefix)
@@ -16,7 +16,7 @@ func pauliPrefix(s string) (Phase, int) {
 }
 
 func denseFactors(s string, start, n int, visit func(byte, int)) error {
-	if start == 0 && (len(s) == 0 || !strings.ContainsRune("IXYZ", rune(s[0]))) {
+	if start == 0 && (s == "" || !strings.ContainsRune("IXYZ", rune(s[0]))) {
 		return &ParseError{Position: 0, Reason: "a Pauli string starts with a sign or a letter I, X, Y or Z"}
 	}
 	for q := 0; q < n; q++ {
@@ -56,7 +56,7 @@ func sparseFactors(s string, at, n int, visit func(byte, int)) error {
 	}
 	previous := -1
 	for factor := range strings.SplitSeq(s[at:], "*") {
-		if len(factor) == 0 || !strings.ContainsRune("XYZ", rune(factor[0])) {
+		if factor == "" || !strings.ContainsRune("XYZ", rune(factor[0])) {
 			return bad(at)
 		}
 		if len(factor) == 1 {

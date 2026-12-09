@@ -79,7 +79,10 @@ func Synthesize[A, S ~[]uint64](t *Tableau[A], work *Tableau[S], gates []Gate) (
 	if err := checkSize("work", t.n, work.n); err != nil {
 		return 0, err
 	}
-	needed, _ := SynthesisBound(t.n) // Tableau construction has already validated n.
+	needed, err := SynthesisBound(t.n)
+	if err != nil {
+		return 0, err
+	}
 	if len(gates) < needed {
 		return 0, &BufferTooSmallError{needed, len(gates)}
 	}
@@ -102,7 +105,7 @@ func ToZBound(n int) (int, error) {
 
 // ToZCircuit writes C p C^dagger = +Z_target and returns gate count and lowest support qubit.
 // InvalidInputError named p checks Hermitian phase then nonidentity; BufferTooSmallError requires 3 Weight(p) gates. Errors preserve gates.
-func ToZCircuit[T ~[]uint64](p *Pauli[T], gates []Gate) (int, int, error) {
+func ToZCircuit[T ~[]uint64](p *Pauli[T], gates []Gate) (count, lowest int, err error) {
 	if !p.phase.IsReal() {
 		return 0, 0, &InvalidInputError{"p", "Pauli is not Hermitian"}
 	}
@@ -117,7 +120,10 @@ func ToZCircuit[T ~[]uint64](p *Pauli[T], gates []Gate) (int, int, error) {
 	}
 	out := gates[:0]
 	for q := target; q < p.n; q++ {
-		letter, _ := p.Letter(q)
+		letter, letterErr := p.Letter(q)
+		if letterErr != nil {
+			return 0, 0, letterErr
+		}
 		for _, kind := range basis[2][letter] {
 			out = append(out, Gate{Kind: kind, A: q})
 		}

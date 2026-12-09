@@ -83,7 +83,10 @@ func NewTableau[T ~[]uint64](n int, b, s T) (Tableau[T], error) {
 	if err := tableauStorage(n, b, s, true); err != nil {
 		return Tableau[T]{}, err
 	}
-	ok, _ := IsSymplectic(n, b) // Storage has already passed the same checks.
+	ok, err := IsSymplectic(n, b)
+	if err != nil {
+		return Tableau[T]{}, err
+	}
 	if !ok {
 		return Tableau[T]{}, &NotSymplecticError{}
 	}
@@ -129,7 +132,7 @@ func (t Tableau[T]) Row(r int) (Pauli[[]uint64], error) {
 	return NewPauli(t.n, phase, x, z)
 }
 
-func (t Tableau[T]) rowWords(r int) ([]uint64, []uint64) {
+func (t Tableau[T]) rowWords(r int) (x, z []uint64) {
 	w := Words(t.n)
 	row := t.bits[2*w*r : 2*w*(r+1)]
 	return row[:w], row[w:]

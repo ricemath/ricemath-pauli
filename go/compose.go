@@ -29,16 +29,13 @@ func Compose[A, B, S ~[]uint64](first *Tableau[A], second *Tableau[B], out *Tabl
 			return err
 		}
 		x, z := out.rowWords(r)
-		phase, err := conjugateWords(second, &p, x, z)
-		if err != nil {
-			return err
-		}
+		phase := conjugateWords(second, &p, x, z)
 		out.setSign(r, phase == PhaseMinusOne)
 	}
 	return nil
 }
 
-func conjugateWords[A, B ~[]uint64](t *Tableau[A], p *Pauli[B], x, z []uint64) (Phase, error) {
+func conjugateWords[A, B ~[]uint64](t *Tableau[A], p *Pauli[B], x, z []uint64) Phase {
 	clear(x)
 	clear(z)
 	acc := Pauli[[]uint64]{t.n, p.phase, x, z}

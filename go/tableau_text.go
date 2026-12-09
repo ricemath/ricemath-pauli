@@ -6,7 +6,7 @@ import (
 )
 
 func tableauRowStart(row string) int {
-	if len(row) > 0 && (row[0] == '+' || row[0] == '-') {
+	if row != "" && (row[0] == '+' || row[0] == '-') {
 		return 1
 	}
 	return 0
@@ -17,7 +17,7 @@ func tableauTextShape(s string) (int, error) {
 	for row := range strings.SplitSeq(s, ",") {
 		start := tableauRowStart(row)
 		letters := row[start:]
-		if len(letters) == 0 {
+		if letters == "" {
 			return 0, &ParseError{Position: offset + start, Reason: "empty row"}
 		}
 		if q := strings.IndexFunc(letters, func(c rune) bool { return !strings.ContainsRune("IXYZ", c) }); q >= 0 {
