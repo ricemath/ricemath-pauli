@@ -78,6 +78,10 @@ step "workflow files name no retired macOS runner"
 python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
 
+step "workflow action pins: real full commit shas, no retired publish pin"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "wheels.yml: py-v* trigger, publish job, pinned actions, id-token only in publish"
 python3 -I - <<'PY_WHEELS_PUBLISH'
 import re
@@ -89,7 +93,68 @@ def fail(message):
     sys.exit(f"wheels.yml: {message}")
 
 
+def manylinux_off(workflow):
+    """Return the ubuntu-* runners that would build a Linux wheel with manylinux off."""
+    code = re.sub(r"(?m)(^|\s)#.*$", r"\1", workflow)
+    off = re.compile(r"""\bmanylinux:\s*(["']?)off\1(?![\w-])""")
+    found = set()
+    for job in re.split(r"(?m)^(?=  [\w-]+:\s*$)", code):
+        runners = set()
+        step_off = False
+        # One item for each list entry: a matrix entry or a step.
+        for item in re.split(r"(?m)^(?=\s*- )", job):
+            own = {
+                runner
+                for value in re.findall(r"\bos:[ \t]*(\[[^\]]*\]|[^\s,}]+)", item)
+                for runner in re.findall(r"ubuntu-[\w.-]+", value)
+            }
+            runners |= own
+            if off.search(item):
+                found |= own
+                step_off = step_off or "PyO3/maturin-action@" in item
+        if step_off:
+            found |= runners
+    return sorted(found)
+
+
+def manylinux_self_test():
+    """Stop the gate if the manylinux rule misses a fault or rejects a correct file."""
+    head = "jobs:\n  wheels:\n    strategy:\n      matrix:\n        include:\n"
+    linux = "          - { os: ubuntu-24.04, target: x86_64 }\n"
+    mac = "          - { os: macos-15, target: aarch64 }\n"
+    step = "    steps:\n      - uses: PyO3/maturin-action@v1\n        with:\n          manylinux: "
+    matrix_value = step + "${{ matrix.manylinux }}\n"
+    cases = (
+        ("literal off on the step", head + linux + mac + step + '"off"\n', ["ubuntu-24.04"]),
+        ("unquoted off on the step", head + linux + step + "off\n", ["ubuntu-24.04"]),
+        (
+            "off in a matrix entry",
+            head + '          - { os: ubuntu-24.04-arm, manylinux: "off" }\n' + mac + matrix_value,
+            ["ubuntu-24.04-arm"],
+        ),
+        (
+            "off in a block matrix entry",
+            head + "          - os: ubuntu-22.04\n            manylinux: 'off'\n" + matrix_value,
+            ["ubuntu-22.04"],
+        ),
+        ("correct file", head + linux + mac + step + "auto\n", []),
+        (
+            "off only for macOS",
+            head + linux + '          - { os: macos-15, manylinux: "off" }\n' + matrix_value,
+            [],
+        ),
+        ("off without a Linux runner", head + mac + step + '"off"\n', []),
+    )
+    for name, workflow, expected in cases:
+        got = manylinux_off(workflow)
+        if got != expected:
+            fail(f"manylinux self-test '{name}': expected {expected}, got {got}")
+
+
+manylinux_self_test()
 text = Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+if runners := manylinux_off(text):
+    fail(f"manylinux is off for the Linux runner(s) {', '.join(runners)}; PyPI refuses linux_* tags")
 lines = text.splitlines()
 top = {m.group(1) for line in lines if (m := re.match(r"^([A-Za-z_-]+):", line))}
 if "on" not in top:
@@ -137,7 +202,7 @@ for line in lines:
         r"@[a-f0-9]{40} # v\S+$", line
     ):
         fail(f"action must be pinned by full commit hash with a version comment: {line.strip()}")
-print("wheels.yml: publish job, trigger and pins are as required")
+print("wheels.yml: publish job, trigger, pins and manylinux are as required")
 PY_WHEELS_PUBLISH
 
 step "version: python/pyproject.toml equals the root Cargo.toml"

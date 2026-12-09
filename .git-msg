@@ -1,0 +1,8 @@
+PAULI-PYPI-PUBLISH-ACTION-REAL-PIN: rewrap action pin check to clear ruff E501
+
+wheels.yml already pins pypa/gh-action-pypi-publish to 7245906f (v1.14.3).
+The gate check tools/check_action_pins.py failed ruff E501 on its docstring and
+several lines over 100 columns. Rewrap them; the rules and self-test are unchanged.
+The known-bad pin now appears only as BAD_PUBLISH_PIN in the check script.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

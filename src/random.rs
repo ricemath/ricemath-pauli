@@ -335,3 +335,23 @@ fn xor_words(dst: &mut [u64], src: &[u64]) {
         *d ^= *s;
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::row_is_zero;
+    use crate::tableau::Tableau;
+
+    #[test]
+    fn row_is_zero_reads_every_word_of_a_row() {
+        // 129 qubits: 3 words per half, so a row has 6 words.
+        let mut bits = [0u64; 2 * 129 * 6];
+        let mut signs = [0u64; 5];
+        let mut t = Tableau::identity(129, &mut bits[..], &mut signs[..]).unwrap();
+        // Row 128 is X on qubit 128 (third x word); row 257 is Z on qubit 128 (last z word).
+        assert!(!row_is_zero(&t, 128));
+        assert!(!row_is_zero(&t, 257));
+        let (x, _) = t.row_mut(128);
+        x.fill(0);
+        assert!(row_is_zero(&t, 128));
+    }
+}

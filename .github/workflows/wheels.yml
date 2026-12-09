@@ -32,8 +32,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      # The ctypes layer goes in the wheel with its C library.
+      # The Linux build container runs as root. Make target/ first, so that the runner owns it and
+      # the replay step can write there.
+      - run: mkdir -p target
+        shell: bash
+      # The ctypes layer goes in the wheel with its C library. On Linux the C library is built in the
+      # manylinux container (before-script-linux below), against the same glibc as the pyo3 module.
       - name: C library into pyrmathpauli/_lib/
+        if: runner.os != 'Linux'
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-pauli-capi --target ${{ matrix.target }}
@@ -43,8 +49,13 @@ jobs:
         with:
           working-directory: python
           target: ${{ matrix.target }}
-          manylinux: "off"
+          manylinux: auto
           args: --release --locked --out ../wheelhouse
+          before-script-linux: |
+            set -e
+            cargo build --release --locked --manifest-path ../Cargo.toml -p ricemath-pauli-capi --target ${{ matrix.target }}
+            mkdir -p pyrmathpauli/_lib
+            cp ../target/${{ matrix.target }}/release/${{ matrix.lib }} pyrmathpauli/_lib/
       # The Rust fixture result words that the replay test compares with.
       - name: Replay through the installed wheel
         shell: bash
@@ -100,6 +111,6 @@ jobs:
             esac
           done
           if [ "$count" -eq 0 ]; then echo "publish: dist is empty" >&2; exit 1; fi
-      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
