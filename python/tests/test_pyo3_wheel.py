@@ -7,10 +7,10 @@ uses `pyrmathpauli._native_pyo3`. Without it, the pyo3 tests skip when the modul
 
 from __future__ import annotations
 
+import asyncio
 import importlib
 import inspect
 import os
-import subprocess
 import sys
 import textwrap
 
@@ -44,10 +44,10 @@ def native_or_skip() -> object:
 
 
 def test_installed_wheel_uses_pyo3() -> None:
-    """Given the installed wheel, when `import pyrmathpauli` runs, then `_native_pyo3` is in use."""
+    """Given the installed wheel, when `import pyrmathpauli` runs, then pyo3 is in use."""
     native = native_or_skip()
     assert pyrmathpauli.BACKEND == "pyo3"
-    assert pyrmathpauli._native_pyo3 is native
+    assert vars(pyrmathpauli)["_native_pyo3"] is native
     assert inspect.getfile(native).endswith((".so", ".pyd"))
     if EXPECT:
         assert inspect.getfile(native).startswith(sys.prefix), inspect.getfile(native)
@@ -55,8 +55,18 @@ def test_installed_wheel_uses_pyo3() -> None:
     assert pyrmathpauli.commutes.native is native.commutes
 
 
+async def _run_python(code: str) -> str:
+    """Return stdout of a fresh interpreter that runs `code`, within 50 seconds."""
+    child = await asyncio.create_subprocess_exec(
+        sys.executable, "-c", code, stdout=asyncio.subprocess.PIPE
+    )
+    out, _ = await asyncio.wait_for(child.communicate(), timeout=50)
+    assert child.returncode == 0
+    return out.decode()
+
+
 def test_fallback_to_ctypes() -> None:
-    """Given `_native_pyo3` cannot be imported, when `import pyrmathpauli` runs, then ctypes is used."""
+    """Given no pyo3 module, when `import pyrmathpauli` runs, then ctypes is used."""
     code = textwrap.dedent(
         """
         import sys
@@ -70,14 +80,12 @@ def test_fallback_to_ctypes() -> None:
         print(" ".join(sorted(pyrmathpauli.__all__)))
         """
     )
-    out = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True, check=True, timeout=50
-    )
-    assert out.stdout.split() == sorted(pyrmathpauli.__all__)
+    stdout = asyncio.run(_run_python(code))
+    assert stdout.split() == sorted(pyrmathpauli.__all__)
 
 
 def test_public_names_signatures_and_errors_equal() -> None:
-    """Given both layers, when their public names are compared, then signatures and errors are equal."""
+    """Given both layers, when public names are compared, then signatures and errors match."""
     native = native_or_skip()
     for name, function in PUBLIC.items():
         public = getattr(pyrmathpauli, name)
@@ -90,7 +98,7 @@ def test_public_names_signatures_and_errors_equal() -> None:
 
 
 def test_pyo3_error_is_raised_as_public_class() -> None:
-    """Given a pyo3 function that fails, when it is called, then the public `_errors` class is raised."""
+    """Given a failing pyo3 function, when it is called, then the public error class is raised."""
     native_or_skip()
     a = pyrmathpauli.PauliString(n=3, x=(0,), z=(0,), phase=0)
     b = pyrmathpauli.PauliString(n=70, x=(0, 0), z=(0, 0), phase=0)
