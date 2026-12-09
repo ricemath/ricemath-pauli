@@ -48,13 +48,13 @@ func conjugateWords[A, B ~[]uint64](t *Tableau[A], p *Pauli[B], x, z []uint64) P
 				r := half*t.n + q
 				row, err := t.Row(r)
 				if err != nil {
-					return PhaseOne, err
+					panic(err) // Unreachable: r is below 2n.
 				}
 				if err := Product(&acc, &row, &acc); err != nil {
-					return PhaseOne, err
+					panic(err) // Unreachable: all operands have n qubits.
 				}
 			}
 		}
 	}
-	return acc.phase, nil
+	return acc.phase
 }

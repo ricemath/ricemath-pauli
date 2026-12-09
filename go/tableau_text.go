@@ -66,8 +66,9 @@ func ParseTableau(s string, bits, signs []uint64) (Tableau[[]uint64], error) {
 		x, z := t.rowWords(r)
 		p := Pauli[[]uint64]{n, PhaseOne, x, z}
 		for q, letter := range []byte(row[tableauRowStart(row):]) {
-			// Shape validation already checked every letter and qubit.
-			_ = p.SetLetter(q, Letter(strings.IndexByte("IXYZ", letter)))
+			if err := p.SetLetter(q, Letter(strings.IndexByte("IXYZ", letter))); err != nil {
+				panic(err) // Unreachable: shape validation checked every letter and qubit.
+			}
 		}
 	}
 	return NewTableau(n, bits, signs)
@@ -108,7 +109,8 @@ func WriteTableau[T ~[]uint64](t *Tableau[T], w io.Writer) error {
 // String returns 2n signed Pauli rows of n qubits in canonical text; no errors.
 func (t Tableau[T]) String() string {
 	var out strings.Builder
-	// A strings.Builder always accepts the complete write without error.
-	_ = WriteTableau(&t, &out)
+	if err := WriteTableau(&t, &out); err != nil {
+		return "" // Unreachable: a strings.Builder accepts every write.
+	}
 	return out.String()
 }
