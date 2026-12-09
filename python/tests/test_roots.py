@@ -3,16 +3,24 @@
 
 from __future__ import annotations
 
-import random
-
 import pyrmathpauli as rp
 import pytest
 
 
 def clifford(n: int) -> rp.Tableau:
     """Return a tableau of `n` qubits from a fixed seeded word stream (not cryptographic)."""
-    source = random.Random(n)  # noqa: S311 - seeded test stream
-    return rp.random_clifford(n, lambda: source.getrandbits(64))
+    state = [n]
+
+    def word() -> int:
+        """Return the next 64-bit word of a splitmix64 stream."""
+        mask = (1 << 64) - 1
+        state[0] = (state[0] + 0x9E3779B97F4A7C15) & mask
+        z = state[0]
+        z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & mask
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
+        return z ^ (z >> 31)
+
+    return rp.random_clifford(n, word)
 
 
 def test_gate_matches_direct_call() -> None:

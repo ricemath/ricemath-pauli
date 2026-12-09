@@ -7,10 +7,10 @@ uses `pyrmathpauli._native_pyo3`. Without it, the pyo3 tests skip when the modul
 
 from __future__ import annotations
 
+import asyncio
 import importlib
 import inspect
 import os
-import subprocess
 import sys
 import textwrap
 
@@ -55,6 +55,16 @@ def test_installed_wheel_uses_pyo3() -> None:
     assert pyrmathpauli.commutes.native is native.commutes
 
 
+async def _run_python(code: str) -> str:
+    """Return stdout of a fresh interpreter that runs `code`, within 50 seconds."""
+    child = await asyncio.create_subprocess_exec(
+        sys.executable, "-c", code, stdout=asyncio.subprocess.PIPE
+    )
+    out, _ = await asyncio.wait_for(child.communicate(), timeout=50)
+    assert child.returncode == 0
+    return out.decode()
+
+
 def test_fallback_to_ctypes() -> None:
     """Given no pyo3 module, when `import pyrmathpauli` runs, then ctypes is used."""
     code = textwrap.dedent(
@@ -70,10 +80,8 @@ def test_fallback_to_ctypes() -> None:
         print(" ".join(sorted(pyrmathpauli.__all__)))
         """
     )
-    out = subprocess.run(  # noqa: S603 - fixed argv, no untrusted input
-        [sys.executable, "-c", code], capture_output=True, text=True, check=True, timeout=50
-    )
-    assert out.stdout.split() == sorted(pyrmathpauli.__all__)
+    stdout = asyncio.run(_run_python(code))
+    assert stdout.split() == sorted(pyrmathpauli.__all__)
 
 
 def test_public_names_signatures_and_errors_equal() -> None:
