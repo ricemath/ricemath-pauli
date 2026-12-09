@@ -82,6 +82,10 @@ step "workflow action pins: real full commit shas, no retired publish pin"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "npm.yml: publish only from tag npm-v*, environment npm, manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml: py-v* trigger, publish job, pinned actions, id-token only in publish"
 python3 -I - <<'PY_WHEELS_PUBLISH'
 import re
