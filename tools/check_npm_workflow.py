@@ -17,6 +17,7 @@ and accept a good one. Without arguments the default file is .github/workflows/n
 
 import re
 import sys
+from pathlib import Path
 
 DEFAULT = ".github/workflows/npm.yml"
 JOB_HEADER = re.compile(r"^  [A-Za-z0-9_-]+:\s*$")
@@ -25,6 +26,8 @@ USES = re.compile(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)")
 FULL_SHA = re.compile(r"@[0-9a-f]{40}$")
 PUBLISH = re.compile(r"\bnpm publish\b")
 TAG_IF = ("github.ref_type == 'tag'", "startsWith(github.ref_name, 'npm-v')")
+DISPATCH_DRY_RUN = "      - run: npm publish --dry-run --access public\n"
+DISPATCH_IF = "        if: github.event_name == 'workflow_dispatch'\n"
 
 GOOD = """name: npm
 on:
@@ -65,33 +68,37 @@ jobs:
 """
 
 
-def _job_bounds(lines, index):
+def _job_bounds(lines: list[str], index: int) -> tuple[int, int]:
     """Return (start, end) line indexes of the job that holds line `index`."""
     start = 0
     for j in range(index, -1, -1):
         if JOB_HEADER.match(lines[j]):
             start = j
             break
-    end = len(lines)
-    for j in range(index + 1, len(lines)):
-        if JOB_HEADER.match(lines[j]):
-            end = j
-            break
-    return start, end
+    return start, _next_header(lines, start)
 
 
-def _tag_condition(text):
+def _tag_condition(text: str) -> bool:
+    """Return True when the text names both tag conditions."""
     return all(token in text for token in TAG_IF)
 
 
-def check(name, text):
+def _next_header(lines: list[str], start: int) -> int:
+    """Return the index of the next job header after `start`, or the end of the file."""
+    for j in range(start + 1, len(lines)):
+        if JOB_HEADER.match(lines[j]):
+            return j
+    return len(lines)
+
+
+def check(name: str, text: str) -> list[str]:
     """Return a list of failure messages (empty when the workflow passes)."""
     lines = text.splitlines()
-    errors = []
+    errors: list[str] = []
     dispatch = False
     tags_ok = False
     dry_run = False
-    publish_jobs = set()
+    publish_jobs: set[int] = set()
     for number, line in enumerate(lines, 1):
         if line.strip().startswith("workflow_dispatch"):
             dispatch = True
@@ -101,7 +108,9 @@ def check(name, text):
                 errors.append(f"{name}: line {number}: tag pattern is not npm-v* (rule 3)")
         match = USES.match(line)
         if match and not FULL_SHA.search(match.group(1)):
-            errors.append(f"{name}: line {number}: action is not pinned by a 40-character sha (rule 5)")
+            errors.append(
+                f"{name}: line {number}: action is not pinned by a 40-character sha (rule 5)"
+            )
         if not PUBLISH.search(line) or line.strip().startswith("#"):
             continue
         if "--dry-run" in line:
@@ -113,19 +122,17 @@ def check(name, text):
                 step_start = j
                 break
         job_start, job_end = _job_bounds(lines, number - 1)
-        job_if = [
-            l for l in lines[job_start:job_end] if l.startswith("    if:")
-        ]
+        job_if = [line_text for line_text in lines[job_start:job_end] if line_text.startswith("    if:")]
         step_if = lines[step_start:number]
-        if not any(_tag_condition(l) for l in job_if + step_if):
+        if not any(_tag_condition(item) for item in job_if + step_if):
             errors.append(
                 f"{name}: line {number}: npm publish without --dry-run can run on "
                 "workflow_dispatch (rule 1)"
             )
         publish_jobs.add(job_start)
     for start in sorted(publish_jobs):
-        job_start, job_end = _job_bounds(lines, start)
-        if not any(l.strip() == "environment: npm" for l in lines[start:_next_header(lines, start)]):
+        end = _next_header(lines, start)
+        if not any(item.strip() == "environment: npm" for item in lines[start:end]):
             errors.append(f"{name}: line {start + 1}: publish job has no environment: npm (rule 2)")
     if not tags_ok:
         errors.append(f"{name}: no push tag pattern npm-v* (rule 3)")
@@ -137,40 +144,18 @@ def check(name, text):
     return errors
 
 
-def _next_header(lines, start):
-    for j in range(start + 1, len(lines)):
-        if JOB_HEADER.match(lines[j]):
-            return j
-    return len(lines)
-
-
-def self_test():
+def self_test() -> list[str]:
     """Return a list of self-test failures (empty when every case behaves)."""
     cases = [
         ("good file", GOOD, False),
         (
             "publish without dry-run on dispatch",
-            GOOD.replace(
-                "      - run: npm publish --dry-run --access public\n        if: github.event_name == 'workflow_dispatch'\n",
-                "      - run: npm publish --access public\n",
-            ),
+            GOOD.replace(DISPATCH_DRY_RUN + DISPATCH_IF, "      - run: npm publish --access public\n"),
             True,
         ),
-        (
-            "no environment npm",
-            GOOD.replace("    environment: npm\n", ""),
-            True,
-        ),
-        (
-            "tag pattern not npm-v*",
-            GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"),
-            True,
-        ),
-        (
-            "tag/version check missing",
-            GOOD.replace("exit 1", "true"),
-            True,
-        ),
+        ("no environment npm", GOOD.replace("    environment: npm\n", ""), True),
+        ("tag pattern not npm-v*", GOOD.replace("tags: ['npm-v*']", "tags: ['v*']"), True),
+        ("tag/version check missing", GOOD.replace("exit 1", "true"), True),
         (
             "action not pinned by sha",
             GOOD.replace(
@@ -188,7 +173,8 @@ def self_test():
     return failures
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test or check the named workflow file; return the exit status."""
     if argv[1:] == ["--self-test"]:
         failures = self_test()
         for failure in failures:
@@ -198,8 +184,7 @@ def main(argv):
         print("check_npm_workflow self-test: ok")
         return 0
     path = argv[1] if len(argv) > 1 else DEFAULT
-    with open(path, encoding="utf-8") as handle:
-        text = handle.read()
+    text = Path(path).read_text(encoding="utf-8")
     errors = check(path, text)
     for error in errors:
         print(error, file=sys.stderr)
