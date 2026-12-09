@@ -22,7 +22,13 @@ func productText(a, b Pauli[[]uint64]) (string, error) {
 	return pauliText(out), err
 }
 
-var productPauli = func(a, b Pauli[[]uint64]) Pauli[[]uint64] { text, _ := productText(a, b); return parsePauli(text) }
+var productPauli = func(a, b Pauli[[]uint64]) Pauli[[]uint64] {
+	text, err := productText(a, b)
+	if err != nil {
+		panic(err)
+	}
+	return parsePauli(text)
+}
 
 func supportText(t *testing.T, a Pauli[[]uint64]) string {
 	s, indices := NewSupport(&a), []string{}
@@ -71,7 +77,8 @@ func TestPauliGroupLaws(t *testing.T) {
 	for i, pair := range pairs {
 		a, b := pair[0], pair[1]
 		ab, ba := productPauli(a, b), productPauli(b, a)
-		s, _ := SymplecticInnerProduct(&a, &b)
+		s, spErr := SymplecticInnerProduct(&a, &b)
+		check(t, spErr == nil, "symplectic", i)
 		check(t, reflect.DeepEqual(ab.x, ba.x) && reflect.DeepEqual(ab.z, ba.z) && ab.phase == ba.phase.add(2*uint32(s)), "commutation", i)
 		check(t, pauliText(productPauli(a, a)) == []string{"+", "+i", "-", "-i"}[a.phase.Mul(a.phase).Exponent()]+strings.Repeat("I", a.n), "square", i)
 		c := pairs[(i*7+3)%len(pairs)][1]
@@ -88,7 +95,8 @@ func TestPauliConstructionAndLetter(t *testing.T) {
 	check(t, reflect.DeepEqual([]error{constructionError(65, []uint64{0}, nil), constructionError(1, []uint64{0}, nil)}, []error{&SizeMismatchError{"x", 2, 1}, &SizeMismatchError{"z", 1, 0}}), "constructor checks")
 	check(t, reflect.DeepEqual(constructionError(1, []uint64{2}, []uint64{0}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}) && reflect.DeepEqual(constructionError(1, []uint64{0}, []uint64{2}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}), "constructor checks")
 	check(t, constructionError(16384, make([]uint64, 256), make([]uint64, 256)) == nil && constructionError(1, []uint64{1}, []uint64{0}) == nil, "valid construction")
-	p, _ := PauliIdentity(3, []uint64{7}, []uint64{9})
+	p, idErr := PauliIdentity(3, []uint64{7}, []uint64{9})
+	check(t, idErr == nil, "identity")
 	for _, l := range []Letter{LetterI, LetterX, LetterY, LetterZ} {
 		check(t, p.SetLetter(2, l) == nil, "set")
 		got, err := p.Letter(2)
