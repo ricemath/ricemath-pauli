@@ -13,7 +13,7 @@ import sys
 WORKFLOWS = pathlib.Path(".github/workflows")
 BAD_PUBLISH_PIN = "pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"
 USES = re.compile(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)")
-FULL_SHA = re.compile(r"^[a-z0-9_.-]+/[a-z0-9_.-]+@[0-9a-f]{40}$")
+FULL_SHA = re.compile(r"[0-9a-f]{40}")
 
 
 def check(name: str, text: str) -> list[str]:
@@ -27,7 +27,7 @@ def check(name: str, text: str) -> list[str]:
             )
             continue
         match = USES.match(line)
-        if match and "@" in match.group(1) and not FULL_SHA.match(match.group(1)):
+        if match and "@" in match.group(1) and not FULL_SHA.fullmatch(match.group(1).split("@", 1)[1]):
             errors.append(
                 f"{name}: line {number}: action must be pinned by a 40-character lowercase hex commit sha:"
                 f" {match.group(1)}"
