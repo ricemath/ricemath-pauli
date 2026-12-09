@@ -24,15 +24,21 @@ func Compose[A, B, S ~[]uint64](first *Tableau[A], second *Tableau[B], out *Tabl
 		return err
 	}
 	for r := 0; r < 2*first.n; r++ {
-		p, _ := first.Row(r) // The loop index is within the validated tableau.
+		p, err := first.Row(r)
+		if err != nil {
+			return err
+		}
 		x, z := out.rowWords(r)
-		phase := conjugateWords(second, &p, x, z)
+		phase, err := conjugateWords(second, &p, x, z)
+		if err != nil {
+			return err
+		}
 		out.setSign(r, phase == PhaseMinusOne)
 	}
 	return nil
 }
 
-func conjugateWords[A, B ~[]uint64](t *Tableau[A], p *Pauli[B], x, z []uint64) Phase {
+func conjugateWords[A, B ~[]uint64](t *Tableau[A], p *Pauli[B], x, z []uint64) (Phase, error) {
 	clear(x)
 	clear(z)
 	acc := Pauli[[]uint64]{t.n, p.phase, x, z}
@@ -43,10 +49,15 @@ func conjugateWords[A, B ~[]uint64](t *Tableau[A], p *Pauli[B], x, z []uint64) P
 		for half, source := range [][]uint64{p.x, p.z} {
 			if (source[q/64]>>uint(q%64))&1 != 0 {
 				r := half*t.n + q
-				row, _ := t.Row(r) // Valid index; Product reads each word before overwriting it.
-				_ = Product(&acc, &row, &acc)
+				row, err := t.Row(r)
+				if err != nil {
+					return PhaseOne, err
+				}
+				if err := Product(&acc, &row, &acc); err != nil {
+					return PhaseOne, err
+				}
 			}
 		}
 	}
-	return acc.phase
+	return acc.phase, nil
 }

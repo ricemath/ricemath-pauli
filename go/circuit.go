@@ -31,7 +31,16 @@ func runCircuit(n int, gates []Gate, back bool, apply func(Gate)) error {
 
 // ApplyCircuit replaces C by g_last ... g_first C on n qubits; InvalidInputError named gate checks the entire list before mutation.
 func ApplyCircuit[T ~[]uint64](t *Tableau[T], gates []Gate) error {
-	return runCircuit(t.n, gates, false, func(g Gate) { _ = ApplyGate(t, g) })
+	var applyErr error
+	err := runCircuit(t.n, gates, false, func(g Gate) {
+		if e := ApplyGate(t, g); e != nil && applyErr == nil {
+			applyErr = e
+		}
+	})
+	if err != nil {
+		return err
+	}
+	return applyErr
 }
 
 // InvertCircuit writes reversed inverse gates, one slot per gate; InvalidInputError named gate precedes SizeMismatchError named out and errors preserve out.
@@ -49,7 +58,7 @@ func InvertCircuit(n int, gates, out []Gate) error {
 	return nil
 }
 
-func gateQubits(g Gate) (int, int) {
+func gateQubits(g Gate) (a, b int) {
 	if g.Kind < GateCX {
 		return g.A, g.A
 	}

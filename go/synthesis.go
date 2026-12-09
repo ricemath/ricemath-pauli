@@ -15,7 +15,9 @@ type elimination[T ~[]uint64] struct {
 
 func (e *elimination[T]) push(g Gate) {
 	// Elimination only constructs valid gates within the proved capacity bound.
-	_ = ApplyGate(e.work, g)
+	if err := ApplyGate(e.work, g); err != nil {
+		panic(err) // Unreachable: the gates are valid by construction.
+	}
 	e.gates = append(e.gates, g)
 }
 
