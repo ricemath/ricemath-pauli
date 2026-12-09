@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Replay the generated cross-surface matrix (D5.21) through the Python package, tolerance 0."""
 
@@ -9,7 +8,9 @@ from pathlib import Path
 
 import pyrmathpauli as rp
 
-MATRIX = Path(__file__).resolve().parents[2] / "tools" / "sverif" / "generated" / "surface_matrix.tsv"
+MATRIX = (
+    Path(__file__).resolve().parents[2] / "tools" / "sverif" / "generated" / "surface_matrix.tsv"
+)
 GATES = {
     "H": rp.Gate.H,
     "S": rp.Gate.S,
@@ -31,7 +32,7 @@ def pauli(s: str) -> rp.PauliString:
 
 def tableau_n(s: str) -> int:
     """Return the qubit count of a tableau text."""
-    return len(s.split(",")[0].lstrip("+-"))
+    return len(s.split(",", 1)[0].lstrip("+-"))
 
 
 def tableau(s: str) -> rp.Tableau:
@@ -62,34 +63,33 @@ def gate(s: str) -> tuple[rp.Gate, int, int]:
     return (GATES[f[0]], int(f[1]), int(f[2]) if len(f) > 2 else 0)
 
 
+ROWS: dict[str, Callable[[list[str], int], str]] = {
+    "product": lambda f, n: ptext(rp.product(pauli(f[2]), pauli(f[3]), n)),
+    "commutes": lambda f, _n: "true" if rp.commutes(pauli(f[2]), pauli(f[3])) else "false",
+    "symplectic_inner_product": lambda f, _n: str(
+        rp.symplectic_inner_product(pauli(f[2]), pauli(f[3]))
+    ),
+    "weight": lambda f, _n: str(rp.weight(pauli(f[2]))),
+    "parse_pauli": lambda f, _n: ptext(pauli(f[2])),
+    "conjugate": lambda f, n: ptext(rp.conjugate(tableau(f[2]), pauli(f[3]), n)),
+    "compose": lambda f, n: ttext(rp.compose(tableau(f[2]), tableau(f[3]), n)),
+    "inverse": lambda f, n: ttext(rp.inverse(tableau(f[2]), n)),
+    "apply_circuit": lambda f, n: ttext(
+        rp.apply_circuit(identity(n), [gate(g) for g in f[2].split(";")])
+    ),
+    "synthesis_bound": lambda _f, n: str(rp.synthesis_bound(n)),
+}
+
+
 def run(f: list[str]) -> str:
     """Run one matrix row and return the result text."""
-    op, n = f[0], int(f[1])
-    if op == "product":
-        return ptext(rp.product(pauli(f[2]), pauli(f[3]), n))
-    if op == "commutes":
-        return "true" if rp.commutes(pauli(f[2]), pauli(f[3])) else "false"
-    if op == "symplectic_inner_product":
-        return str(rp.symplectic_inner_product(pauli(f[2]), pauli(f[3])))
-    if op == "weight":
-        return str(rp.weight(pauli(f[2])))
-    if op == "parse_pauli":
-        return ptext(pauli(f[2]))
-    if op == "conjugate":
-        return ptext(rp.conjugate(tableau(f[2]), pauli(f[3]), n))
-    if op == "compose":
-        return ttext(rp.compose(tableau(f[2]), tableau(f[3]), n))
-    if op == "inverse":
-        return ttext(rp.inverse(tableau(f[2]), n))
-    if op == "apply_circuit":
-        return ttext(rp.apply_circuit(identity(n), [gate(g) for g in f[2].split(";")]))
-    if op == "synthesis_bound":
-        return str(rp.synthesis_bound(n))
-    raise AssertionError(op)
+    if f[0] not in ROWS:
+        raise AssertionError(f[0])
+    return ROWS[f[0]](f, int(f[1]))
 
 
 def test_surface_matrix_python_matches_exactly() -> None:
-    """Given surface_matrix.tsv, when the Python surface runs every row, then each result is column o."""
+    """Given surface_matrix.tsv, when the Python runs every row, then each result is column o."""
     start = time.monotonic()
     text = MATRIX.read_text(encoding="utf-8")
     assert text.startswith("# generator: tools/sverif/surface_matrix.py ")

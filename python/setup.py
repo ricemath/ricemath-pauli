@@ -31,9 +31,12 @@ class BuildWithCargo(build_py):
     """Run the cargo release build, then copy the C library into the build copy of the package."""
 
     def run(self) -> None:
+        """Build the C library with cargo and copy it into the build copy."""
         super().run()
         cargo = os.environ.get("CARGO", "cargo")
-        subprocess.run([cargo, "build", "--release", "--locked", "-p", CRATE], cwd=REPO, check=True)
+        subprocess.run(  # noqa: S603
+            [cargo, "build", "--release", "--locked", "-p", CRATE], cwd=REPO, check=True
+        )
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = REPO / "target" / triple / "release" if triple else REPO / "target" / "release"
         source = release / library_name()
@@ -46,16 +49,18 @@ class BuildWithCargo(build_py):
 
 
 class PlatformDistribution(Distribution):
-    """A distribution with a native part, so the wheel tag names the platform and is never `-any`."""
+    """A distribution with a native part: the wheel tag names the platform, never `-any`."""
 
     def has_ext_modules(self) -> bool:
+        """Return True so the wheel is platform-specific."""
         return True
 
 
 class PlatformWheel(bdist_wheel):
-    """Tag the wheel `py3-none-<platform>`: ctypes needs no CPython ABI, only the library's platform."""
+    """Tag the wheel `py3-none-<platform>`: ctypes needs only the library's platform."""
 
     def get_tag(self) -> tuple[str, str, str]:
+        """Return the tag with the Python and ABI parts fixed."""
         _, _, platform = super().get_tag()
         return "py3", "none", platform
 
