@@ -163,7 +163,7 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 The repository of this crate also contains a complete port for WebAssembly and JavaScript.
 The npm package is `@ricemath/pauli` (`npm install @ricemath/pauli`, then `import { load } from '@ricemath/pauli'`). It needs Node 22 or later.
-See [docs/wasm.md](docs/wasm.md).
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
