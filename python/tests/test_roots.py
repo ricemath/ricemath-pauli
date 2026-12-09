@@ -11,7 +11,7 @@ import pytest
 
 def clifford(n: int) -> rp.Tableau:
     """Return a tableau of `n` qubits from a fixed seeded word stream (not cryptographic)."""
-    source = random.Random(n)
+    source = random.Random(n)  # noqa: S311 - seeded test stream
     return rp.random_clifford(n, lambda: source.getrandbits(64))
 
 
