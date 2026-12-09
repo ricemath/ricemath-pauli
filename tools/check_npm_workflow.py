@@ -30,6 +30,11 @@ DISPATCH_DRY_RUN = "      - run: npm publish --dry-run --access public\n"
 DISPATCH_IF = "        if: github.event_name == 'workflow_dispatch'\n"
 PLAIN_PUBLISH = "      - run: npm publish --access public\n"
 
+PY_VERSION = (
+    "python3 -c \"import json; "
+    "print(json.load(open('wasm/js/package.json'))['version'])\""
+)
+
 GOOD = """name: npm
 on:
   push:
@@ -47,7 +52,7 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          version=$(python3 -c "import json; print(json.load(open('wasm/js/package.json'))['version'])")
+          version=$(@PY_VERSION@)
           if [ "$TAG" != "npm-v$version" ]; then
             echo "::error::tag $TAG does not match npm-v$version from wasm/js/package.json" >&2
             exit 1
@@ -67,6 +72,9 @@ jobs:
       - run: npm publish --provenance --access public
         working-directory: wasm/js
 """
+
+
+GOOD = GOOD.replace("@PY_VERSION@", PY_VERSION)
 
 
 def _job_bounds(lines: list[str], index: int) -> tuple[int, int]:
@@ -154,7 +162,9 @@ def _workflow_errors(name: str, text: str) -> list[str]:
     if not any("'npm-v*'" in item or '"npm-v*"' in item for item in tags):
         errors.append(f"{name}: no push tag pattern npm-v* (rule 3)")
     if "wasm/js/package.json" not in text or "npm-v" not in text or "exit 1" not in text:
-        errors.append(f"{name}: missing the tag/version check against wasm/js/package.json (rule 4)")
+        errors.append(
+            f"{name}: missing the tag/version check against wasm/js/package.json (rule 4)"
+        )
     dispatch = any(item.strip().startswith("workflow_dispatch") for item in lines)
     dry_run = any("npm publish" in item and "--dry-run" in item for item in lines)
     if dispatch and not dry_run:
