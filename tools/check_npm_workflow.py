@@ -31,7 +31,7 @@ DISPATCH_IF = "        if: github.event_name == 'workflow_dispatch'\n"
 PLAIN_PUBLISH = "      - run: npm publish --access public\n"
 
 PY_VERSION = (
-    "python3 -c \"import json; "
+    'python3 -c "import json; '
     "print(json.load(open('wasm/js/package.json'))['version'])\""
 )
 
