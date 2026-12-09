@@ -374,3 +374,32 @@ pub fn pauli_to_z_circuit<S: AsRef<[u64]>>(
     }
     Ok((m, target))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Elim;
+    use crate::{Error, Gate, Tableau};
+
+    /// A gate past the end of the list reports the length that would hold it.
+    #[test]
+    fn push_past_the_list_reports_one_more_than_the_gates_stored() {
+        let mut bits = [0u64; 4];
+        let mut signs = [0u64; 1];
+        let mut work = Tableau::identity(1, &mut bits[..], &mut signs[..]).unwrap();
+        let mut gates = [Gate::H(0); 2];
+        let mut elim = Elim {
+            work: &mut work,
+            gates: &mut gates,
+            m: 0,
+        };
+        assert_eq!(elim.push(Gate::H(0)), Ok(()));
+        assert_eq!(elim.push(Gate::S(0)), Ok(()));
+        assert_eq!(
+            elim.push(Gate::H(0)),
+            Err(Error::BufferTooSmall {
+                needed: 3,
+                found: 2
+            })
+        );
+    }
+}
