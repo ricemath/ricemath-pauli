@@ -19,6 +19,15 @@ func errEqual(a, b error) bool {
 	return reflect.DeepEqual(va.Elem().Interface(), vb.Elem().Interface())
 }
 
+func errsEqual(got, want []error) bool {
+	for i := range got {
+		if !errEqual(got[i], want[i]) {
+			return false
+		}
+	}
+	return true
+}
+
 func check(t *testing.T, ok bool, args ...any) {
 	if !ok {
 		t.Fatal(args...)
@@ -100,9 +109,9 @@ func TestPauliGroupLaws(t *testing.T) {
 func constructionError(n int, x, z []uint64) error { _, err := NewPauli(n, PhaseOne, x, z); return err }
 
 func TestPauliConstructionAndLetter(t *testing.T) {
-	check(t, errEqual(constructionError(0, nil, nil), &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}) && errEqual(constructionError(16385, nil, nil), &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}), "constructor checks")
-	check(t, errEqual(constructionError(65, []uint64{0}, nil), &SizeMismatchError{"x", 2, 1}) && errEqual(constructionError(1, []uint64{0}, nil), &SizeMismatchError{"z", 1, 0}), "constructor checks")
-	check(t, errEqual(constructionError(1, []uint64{2}, []uint64{0}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}) && errEqual(constructionError(1, []uint64{0}, []uint64{2}), &InvalidInputError{"x", "a bit at or above the number of qubits is set"}), "constructor checks")
+	check(t, errsEqual([]error{constructionError(0, nil, nil), constructionError(16385, nil, nil)}, []error{&InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}, &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"}}), "constructor checks")
+	check(t, errsEqual([]error{constructionError(65, []uint64{0}, nil), constructionError(1, []uint64{0}, nil)}, []error{&SizeMismatchError{"x", 2, 1}, &SizeMismatchError{"z", 1, 0}}), "constructor checks")
+	check(t, errsEqual([]error{constructionError(1, []uint64{2}, []uint64{0}), constructionError(1, []uint64{0}, []uint64{2})}, []error{&InvalidInputError{"x", "a bit at or above the number of qubits is set"}, &InvalidInputError{"x", "a bit at or above the number of qubits is set"}}), "constructor checks")
 	check(t, constructionError(16384, make([]uint64, 256), make([]uint64, 256)) == nil && constructionError(1, []uint64{1}, []uint64{0}) == nil, "valid construction")
 	p, idErr := PauliIdentity(3, []uint64{7}, []uint64{9})
 	check(t, idErr == nil, "identity")
