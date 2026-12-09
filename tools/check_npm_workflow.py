@@ -187,7 +187,9 @@ def self_test() -> list[str]:
     for label, text, should_fail in cases:
         errors = check("self-test", text)
         if bool(errors) != should_fail:
-            failures.append(f"self-test case '{label}': expected fail={should_fail}, got {errors}")
+            failures.append(
+                f"self-test case '{label}': expected fail={should_fail}, got {errors}"
+            )
     return failures
 
 
