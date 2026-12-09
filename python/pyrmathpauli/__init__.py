@@ -79,5 +79,4 @@ _NAMED_EXPORTS = [
     "UnknownError",
     "__version__",
 ]
-__all__ = list(_NAMED_EXPORTS)
-__all__.extend(sorted(str(name) for name in PUBLIC))
+__all__ = [*_NAMED_EXPORTS, *sorted(PUBLIC)]  # pyright: ignore[reportUnsupportedDunderAll]

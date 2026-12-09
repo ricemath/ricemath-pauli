@@ -47,7 +47,7 @@ def test_installed_wheel_uses_pyo3() -> None:
     """Given the installed wheel, when `import pyrmathpauli` runs, then pyo3 is in use."""
     native = native_or_skip()
     assert pyrmathpauli.BACKEND == "pyo3"
-    assert pyrmathpauli._native_pyo3 is native  # noqa: SLF001
+    assert pyrmathpauli._native_pyo3 is native
     assert inspect.getfile(native).endswith((".so", ".pyd"))
     if EXPECT:
         assert inspect.getfile(native).startswith(sys.prefix), inspect.getfile(native)
@@ -70,7 +70,7 @@ def test_fallback_to_ctypes() -> None:
         print(" ".join(sorted(pyrmathpauli.__all__)))
         """
     )
-    out = subprocess.run(  # noqa: S603
+    out = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, check=True, timeout=50
     )
     assert out.stdout.split() == sorted(pyrmathpauli.__all__)
