@@ -480,6 +480,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_pauli_wasm.wasm target/wasm/pa
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-pauli-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
+node --test wasm/tests/readme.mjs
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk 'f==1 && $0=="```text"{f=2; next} f==2 && $0=="```"{exit} f==2{print} $0=="<!-- expected output of wasm/js/example.mjs -->"{f=1}' docs/wasm.md > target/wasm/example.expected
 test -s target/wasm/example.expected
