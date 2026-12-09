@@ -5,8 +5,12 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pyrmathpauli as rp
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 MATRIX = (
     Path(__file__).resolve().parents[2] / "tools" / "sverif" / "generated" / "surface_matrix.tsv"

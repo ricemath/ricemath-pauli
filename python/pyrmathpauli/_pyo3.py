@@ -35,7 +35,7 @@ def wrap(
     """Call the pyo3 `function`; raise a pyo3 error as the public `_errors` class."""
 
     @functools.wraps(public)
-    def call(*args: Any, **kwargs: Any) -> Any:  # noqa: ANN401
+    def call(*args: Any, **kwargs: Any) -> Any:
         try:
             return function(*args, **kwargs)
         except base as error:
