@@ -145,9 +145,9 @@ func pauliText(p pstring) string {
 
 func rawTableau(text string) (n int, bits, signs []uint64) {
 	rows := strings.Split(text, ",")
-	n := len(rows) / 2
+	n = len(rows) / 2
 	w := pauli.Words(n)
-	bits, signs := make([]uint64, 4*n*w), make([]uint64, pauli.Words(2*n))
+	bits, signs = make([]uint64, 4*n*w), make([]uint64, pauli.Words(2*n))
 	for r, rt := range rows {
 		p := parsePauli(rt)
 		copy(bits[2*w*r:], p.X())
