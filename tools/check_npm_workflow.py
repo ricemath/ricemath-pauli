@@ -28,6 +28,7 @@ PUBLISH = re.compile(r"\bnpm publish\b")
 TAG_IF = ("github.ref_type == 'tag'", "startsWith(github.ref_name, 'npm-v')")
 DISPATCH_DRY_RUN = "      - run: npm publish --dry-run --access public\n"
 DISPATCH_IF = "        if: github.event_name == 'workflow_dispatch'\n"
+PLAIN_PUBLISH = "      - run: npm publish --access public\n"
 
 GOOD = """name: npm
 on:
@@ -91,54 +92,71 @@ def _next_header(lines: list[str], start: int) -> int:
     return len(lines)
 
 
+def _publish_error(name: str, lines: list[str], number: int) -> str | None:
+    """Return a rule 1 failure for the publish line `number`, or None when it is guarded."""
+    step_start = 0
+    for j in range(number - 1, -1, -1):
+        if STEP_START.match(lines[j]):
+            step_start = j
+            break
+    job_start, job_end = _job_bounds(lines, number - 1)
+    job_if = [item for item in lines[job_start:job_end] if item.startswith("    if:")]
+    step_if = lines[step_start:number]
+    if any(_tag_condition(item) for item in job_if + step_if):
+        return None
+    return (
+        f"{name}: line {number}: npm publish without --dry-run can run on "
+        "workflow_dispatch (rule 1)"
+    )
+
+
+def _line_errors(name: str, number: int, line: str) -> list[str]:
+    """Return failures for one line that matches a per-line rule."""
+    errors: list[str] = []
+    match = USES.match(line)
+    if match and not FULL_SHA.search(match.group(1)):
+        errors.append(
+            f"{name}: line {number}: action is not pinned by a 40-character sha (rule 5)"
+        )
+    if line.strip().startswith("tags:") and "'npm-v*'" not in line and '"npm-v*"' not in line:
+        errors.append(f"{name}: line {number}: tag pattern is not npm-v* (rule 3)")
+    return errors
+
+
 def check(name: str, text: str) -> list[str]:
     """Return a list of failure messages (empty when the workflow passes)."""
     lines = text.splitlines()
     errors: list[str] = []
-    dispatch = False
-    tags_ok = False
-    dry_run = False
     publish_jobs: set[int] = set()
     for number, line in enumerate(lines, 1):
-        if line.strip().startswith("workflow_dispatch"):
-            dispatch = True
-        if line.strip().startswith("tags:"):
-            tags_ok = "'npm-v*'" in line or '"npm-v*"' in line
-            if not tags_ok:
-                errors.append(f"{name}: line {number}: tag pattern is not npm-v* (rule 3)")
-        match = USES.match(line)
-        if match and not FULL_SHA.search(match.group(1)):
-            errors.append(
-                f"{name}: line {number}: action is not pinned by a 40-character sha (rule 5)"
-            )
+        errors.extend(_line_errors(name, number, line))
         if not PUBLISH.search(line) or line.strip().startswith("#"):
             continue
         if "--dry-run" in line:
-            dry_run = True
             continue
-        step_start = 0
-        for j in range(number - 1, -1, -1):
-            if STEP_START.match(lines[j]):
-                step_start = j
-                break
-        job_start, job_end = _job_bounds(lines, number - 1)
-        job_if = [line_text for line_text in lines[job_start:job_end] if line_text.startswith("    if:")]
-        step_if = lines[step_start:number]
-        if not any(_tag_condition(item) for item in job_if + step_if):
-            errors.append(
-                f"{name}: line {number}: npm publish without --dry-run can run on "
-                "workflow_dispatch (rule 1)"
-            )
-        publish_jobs.add(job_start)
+        error = _publish_error(name, lines, number)
+        if error:
+            errors.append(error)
+        publish_jobs.add(_job_bounds(lines, number - 1)[0])
     for start in sorted(publish_jobs):
         end = _next_header(lines, start)
         if not any(item.strip() == "environment: npm" for item in lines[start:end]):
             errors.append(f"{name}: line {start + 1}: publish job has no environment: npm (rule 2)")
-    if not tags_ok:
+    errors.extend(_workflow_errors(name, text))
+    return errors
+
+
+def _workflow_errors(name: str, text: str) -> list[str]:
+    """Return failures that concern the whole file: tag pattern, version check, dispatch."""
+    lines = text.splitlines()
+    errors: list[str] = []
+    tags = [item for item in lines if item.strip().startswith("tags:")]
+    if not any("'npm-v*'" in item or '"npm-v*"' in item for item in tags):
         errors.append(f"{name}: no push tag pattern npm-v* (rule 3)")
-    text_all = "\n".join(lines)
-    if "wasm/js/package.json" not in text_all or "npm-v" not in text_all or "exit 1" not in text_all:
+    if "wasm/js/package.json" not in text or "npm-v" not in text or "exit 1" not in text:
         errors.append(f"{name}: missing the tag/version check against wasm/js/package.json (rule 4)")
+    dispatch = any(item.strip().startswith("workflow_dispatch") for item in lines)
+    dry_run = any("npm publish" in item and "--dry-run" in item for item in lines)
     if dispatch and not dry_run:
         errors.append(f"{name}: workflow_dispatch has no npm publish --dry-run step (rule 6)")
     return errors
@@ -150,7 +168,7 @@ def self_test() -> list[str]:
         ("good file", GOOD, False),
         (
             "publish without dry-run on dispatch",
-            GOOD.replace(DISPATCH_DRY_RUN + DISPATCH_IF, "      - run: npm publish --access public\n"),
+            GOOD.replace(DISPATCH_DRY_RUN + DISPATCH_IF, PLAIN_PUBLISH),
             True,
         ),
         ("no environment npm", GOOD.replace("    environment: npm\n", ""), True),
