@@ -29,6 +29,35 @@ test('package.json is publishable and matches the root Cargo.toml version', () =
   assert.equal(pkg.engines.node, '>=22');
 });
 
+// Given the root Cargo.toml repository, when package.json is read, then the npm page fields name that repository.
+test('package.json names the repository of the root Cargo.toml', () => {
+  const cargoText = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repo = cargoText.match(/^repository = "([^"]+)"/m);
+  assert.ok(repo, 'Cargo.toml: field repository missing');
+  const repository = repo[1];
+  const version = cargoText.match(/^version = "([^"]+)"/m);
+  assert.ok(version, 'Cargo.toml: field version missing');
+  assert.equal(pkg.repository?.url, `git+${repository}.git`, 'field repository.url must be "git+" + Cargo.toml repository + ".git"');
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'field repository.directory must be "wasm/js"');
+  assert.ok(typeof pkg.homepage === 'string' && pkg.homepage.startsWith(repository), 'field homepage must start with the Cargo.toml repository');
+  assert.ok(typeof pkg.bugs?.url === 'string' && pkg.bugs.url.startsWith(repository), 'field bugs.url must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'field keywords must be a non-empty list');
+  assert.equal(pkg.version, version[1], 'field version must equal the Cargo.toml version');
+});
+
+test('npm pack tarball contains no ricemath-pauli-rust text', { timeout: 60000 }, () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'ricemath-pauli-rename-'));
+  const packed = JSON.parse(execFileSync('npm', ['pack', '--json', '--pack-destination', tmp],
+    { cwd: js, encoding: 'utf8' }));
+  const dir = join(tmp, 'x');
+  mkdirSync(dir, { recursive: true });
+  execFileSync('tar', ['-xzf', join(tmp, packed[0].filename), '-C', dir]);
+  for (const f of packed[0].files.map(entry => entry.path)) {
+    const text = readFileSync(join(dir, 'package', f), 'utf8').includes('ricemath-pauli-rust');
+    assert.equal(text, false, `packed file ${f} contains ricemath-pauli-rust (field: repository, homepage or bugs.url)`);
+  }
+});
+
 test('npm pack tarball installs and load() works with and without bytes', { timeout: 60000 }, () => {
   for (const f of ['pauli.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
     assert.ok(existsSync(join(js, f)), `wasm/js/${f} missing: run wasm/build-npm.sh first`);
