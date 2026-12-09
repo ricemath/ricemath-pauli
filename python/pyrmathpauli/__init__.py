@@ -79,4 +79,4 @@ _NAMED_EXPORTS = [
     "UnknownError",
     "__version__",
 ]
-__all__ = [*_NAMED_EXPORTS, *sorted(PUBLIC)]  # pyright: ignore[reportUnsupportedDunderAll]
+globals()["__all__"] = [*_NAMED_EXPORTS, *sorted(PUBLIC)]
