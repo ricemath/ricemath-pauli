@@ -78,6 +78,10 @@ step "workflow files name no retired macOS runner"
 python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
 
+step "workflow action pins: real full commit shas, no retired publish pin"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "wheels.yml: py-v* trigger, publish job, pinned actions, id-token only in publish"
 python3 -I - <<'PY_WHEELS_PUBLISH'
 import re
