@@ -44,10 +44,10 @@ def native_or_skip() -> object:
 
 
 def test_installed_wheel_uses_pyo3() -> None:
-    """Given the installed wheel, when `import pyrmathpauli` runs, then `_native_pyo3` is in use."""
+    """Given the installed wheel, when `import pyrmathpauli` runs, then pyo3 is in use."""
     native = native_or_skip()
     assert pyrmathpauli.BACKEND == "pyo3"
-    assert pyrmathpauli._native_pyo3 is native
+    assert pyrmathpauli._native_pyo3 is native  # noqa: SLF001
     assert inspect.getfile(native).endswith((".so", ".pyd"))
     if EXPECT:
         assert inspect.getfile(native).startswith(sys.prefix), inspect.getfile(native)
@@ -56,7 +56,7 @@ def test_installed_wheel_uses_pyo3() -> None:
 
 
 def test_fallback_to_ctypes() -> None:
-    """Given `_native_pyo3` cannot be imported, when `import pyrmathpauli` runs, then ctypes is used."""
+    """Given no pyo3 module, when `import pyrmathpauli` runs, then ctypes is used."""
     code = textwrap.dedent(
         """
         import sys
@@ -70,14 +70,14 @@ def test_fallback_to_ctypes() -> None:
         print(" ".join(sorted(pyrmathpauli.__all__)))
         """
     )
-    out = subprocess.run(
+    out = subprocess.run(  # noqa: S603
         [sys.executable, "-c", code], capture_output=True, text=True, check=True, timeout=50
     )
     assert out.stdout.split() == sorted(pyrmathpauli.__all__)
 
 
 def test_public_names_signatures_and_errors_equal() -> None:
-    """Given both layers, when their public names are compared, then signatures and errors are equal."""
+    """Given both layers, when public names are compared, then signatures and errors match."""
     native = native_or_skip()
     for name, function in PUBLIC.items():
         public = getattr(pyrmathpauli, name)
@@ -90,7 +90,7 @@ def test_public_names_signatures_and_errors_equal() -> None:
 
 
 def test_pyo3_error_is_raised_as_public_class() -> None:
-    """Given a pyo3 function that fails, when it is called, then the public `_errors` class is raised."""
+    """Given a failing pyo3 function, when it is called, then the public error class is raised."""
     native_or_skip()
     a = pyrmathpauli.PauliString(n=3, x=(0,), z=(0,), phase=0)
     b = pyrmathpauli.PauliString(n=70, x=(0, 0), z=(0, 0), phase=0)

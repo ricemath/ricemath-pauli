@@ -16,6 +16,7 @@ BLOCK = re.compile(r"^```(\w*)\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 
 
 def test_example_prints_the_output_block(tmp_path: Path) -> None:
+    """Check the example prints the output block."""
     blocks = BLOCK.findall(README)
     first = next(i for i, (language, _) in enumerate(blocks) if language == "python")
     example = tmp_path / "readme_example.py"
@@ -29,6 +30,7 @@ def test_example_prints_the_output_block(tmp_path: Path) -> None:
 
 
 def test_headings_are_in_order() -> None:
+    """Check the README headings are in order."""
     assert README.splitlines()[0] == "# pyrmathpauli"
     assert re.findall(r"^## (.+)$", README, re.MULTILINE) == [
         "Install",
@@ -43,6 +45,7 @@ def test_headings_are_in_order() -> None:
 
 
 def test_pyproject_names_the_readme_and_the_urls() -> None:
+    """Check pyproject names the README and the URLs."""
     text = (PACKAGE / "pyproject.toml").read_text(encoding="utf-8")
     project = tomllib.loads(text)["project"]
     assert project["readme"] == "README.md"
@@ -51,6 +54,7 @@ def test_pyproject_names_the_readme_and_the_urls() -> None:
 
 
 def test_every_link_is_absolute() -> None:
+    """Check every README link is absolute."""
     targets = re.findall(r"\]\(\s*([^)\s]+)", README)
     targets += re.findall(r"^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     assert targets
@@ -58,6 +62,7 @@ def test_every_link_is_absolute() -> None:
 
 
 def test_no_repository_work_text() -> None:
+    """Check the README holds no repository work text."""
     for word in ("factory-progress", "dev-0", "owner", "path/to/"):
         assert word not in README
     # Not case-blind for all text: `UnknownError` in lower case holds "owner".

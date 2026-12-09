@@ -5,16 +5,36 @@ from __future__ import annotations
 
 from ._errors import (
     BufferTooSmallError as BufferTooSmallError,
+)
+from ._errors import (
     InvalidInputError as InvalidInputError,
+)
+from ._errors import (
     NotSymplecticError as NotSymplecticError,
+)
+from ._errors import (
     NullPointerError as NullPointerError,
+)
+from ._errors import (
     PanicError as PanicError,
+)
+from ._errors import (
     ParseError as ParseError,
+)
+from ._errors import (
     PauliError as PauliError,
+)
+from ._errors import (
     SizeMismatchError as SizeMismatchError,
+)
+from ._errors import (
     UnknownError as UnknownError,
 )
-from ._functions import PUBLIC, Gate as Gate, Letter as Letter, PauliString as PauliString, Tableau as Tableau, version
+from ._functions import PUBLIC, version
+from ._functions import Gate as Gate
+from ._functions import Letter as Letter
+from ._functions import PauliString as PauliString
+from ._functions import Tableau as Tableau
 from ._native import LibraryNotFoundError as LibraryNotFoundError
 
 try:
@@ -59,4 +79,5 @@ _NAMED_EXPORTS = [
     "UnknownError",
     "__version__",
 ]
-__all__ = _NAMED_EXPORTS + sorted(str(name) for name in PUBLIC)
+__all__ = list(_NAMED_EXPORTS)
+__all__.extend(sorted(str(name) for name in PUBLIC))

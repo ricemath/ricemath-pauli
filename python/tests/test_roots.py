@@ -5,12 +5,13 @@ from __future__ import annotations
 
 import random
 
-import pytest
 import pyrmathpauli as rp
+import pytest
+
 
 def clifford(n: int) -> rp.Tableau:
-    """A tableau of `n` qubits from a fixed seeded word stream (not cryptographic)."""
-    source = random.Random(n)
+    """Return a tableau of `n` qubits from a fixed seeded word stream (not cryptographic)."""
+    source = random.Random(n)  # noqa: S311
     return rp.random_clifford(n, lambda: source.getrandbits(64))
 
 
