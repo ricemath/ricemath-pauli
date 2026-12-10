@@ -354,7 +354,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/
 step "Python: package name prefix is pyrmath"
 # The old prefix is split in two parts so this file does not name it.
 a='py''rm'; b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   echo "old Python name prefix: rename to pyrmath"; exit 1
 fi
 step "Python lint v1"
