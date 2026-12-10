@@ -1,13 +1,17 @@
 {
   "name": "@ricemath/pauli",
   "version": "0.1.1",
+  "description": "Exact Pauli string products, commutation and Clifford tableaux in Rust: gates, circuit synthesis and uniform random Cliffords on caller storage; no_std, no allocation, no dependencies.",
   "type": "module",
   "main": "./pauli.js",
   "types": "./pauli.d.ts",
   "exports": { ".": { "types": "./pauli.d.ts", "import": "./pauli.js" } },
   "files": ["pauli.js", "pauli.d.ts", "pauli.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": { "access": "public" },
-  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-pauli-rust.git", "directory": "wasm/js" },
+  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-pauli.git", "directory": "wasm/js" },
+  "homepage": "https://github.com/ricemath/ricemath-pauli/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-pauli/issues" },
+  "keywords": ["quantum", "pauli", "clifford", "stabilizer", "no-std", "webassembly", "wasm"],
   "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }

@@ -46,13 +46,13 @@ func ApplySqrtY[T ~[]uint64](t *Tableau[T], q int) error { return single(t, q, s
 // ApplySqrtYDag conjugates by sqrt(Y)^dagger: (x,z,s) -> (z,x,s XOR (1-x)z). Qubit q outside [0,n) returns InvalidInputError before mutation.
 func ApplySqrtYDag[T ~[]uint64](t *Tableau[T], q int) error { return single(t, q, sqrtYDagRule) }
 
-func hRule(a, b uint64) (uint64, uint64, uint64)        { return b, a, a & b }
-func sRule(a, b uint64) (uint64, uint64, uint64)        { return a, b ^ a, a & b }
-func sDagRule(a, b uint64) (uint64, uint64, uint64)     { return a, b ^ a, a & (b ^ 1) }
-func xRule(a, b uint64) (uint64, uint64, uint64)        { return a, b, b }
-func yRule(a, b uint64) (uint64, uint64, uint64)        { return a, b, a ^ b }
-func zRule(a, b uint64) (uint64, uint64, uint64)        { return a, b, a }
-func sqrtXRule(a, b uint64) (uint64, uint64, uint64)    { return a ^ b, b, (a ^ 1) & b }
-func sqrtXDagRule(a, b uint64) (uint64, uint64, uint64) { return a ^ b, b, a & b }
-func sqrtYRule(a, b uint64) (uint64, uint64, uint64)    { return b, a, a & (b ^ 1) }
-func sqrtYDagRule(a, b uint64) (uint64, uint64, uint64) { return b, a, (a ^ 1) & b }
+func hRule(a, b uint64) (x, z, s uint64)        { return b, a, a & b }
+func sRule(a, b uint64) (x, z, s uint64)        { return a, b ^ a, a & b }
+func sDagRule(a, b uint64) (x, z, s uint64)     { return a, b ^ a, a & (b ^ 1) }
+func xRule(a, b uint64) (x, z, s uint64)        { return a, b, b }
+func yRule(a, b uint64) (x, z, s uint64)        { return a, b, a ^ b }
+func zRule(a, b uint64) (x, z, s uint64)        { return a, b, a }
+func sqrtXRule(a, b uint64) (x, z, s uint64)    { return a ^ b, b, (a ^ 1) & b }
+func sqrtXDagRule(a, b uint64) (x, z, s uint64) { return a ^ b, b, a & b }
+func sqrtYRule(a, b uint64) (x, z, s uint64)    { return b, a, a & (b ^ 1) }
+func sqrtYDagRule(a, b uint64) (x, z, s uint64) { return b, a, (a ^ 1) & b }

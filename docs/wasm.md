@@ -2,6 +2,15 @@
 
 The workspace member `wasm/` (`ricemath-pauli-wasm`, not published) is a WebAssembly module with a plain C ABI, no wasm-bindgen.
 
+## Install from npm
+
+```sh
+npm install @ricemath/pauli
+```
+
+Use Node 22 or later. The package is an ES module only. The npm page is <https://www.npmjs.com/package/@ricemath/pauli>. The source repository is <https://github.com/ricemath/ricemath-pauli>.
+The sections below tell how to build the module from source.
+
 ## Status
 
 | Part | Content | State |
@@ -201,7 +210,7 @@ try { m.f64.tableauBitsLen(0); } catch (e) { console.log(e instanceof PauliError
 - A number goes through `f64`. A 32-bit float result is rounded to `f32` before it is widened; do not expect more digits.
 - A list holds at most 16777216 values. A larger list gives status 100 (`bad_call`).
 - A Rust panic in the module is a `WebAssembly.RuntimeError`, not a `PauliError`. The instance is then not safe to use again.
-- The package `wasm/js/package.json` is private. It is not published to npm.
+- The package `wasm/js/package.json` is published to npm as `@ricemath/pauli`.
 
 ## Example
 

@@ -8,8 +8,10 @@ The source modules that the pyo3 module does not have yet are listed in `PENDING
 from __future__ import annotations
 
 import array
+import ast
 import importlib
 import inspect
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pyrmathpauli
@@ -185,7 +187,7 @@ def test_each_function_has_a_case(name: str) -> None:
 
 
 def buffers() -> list[object]:
-    """The bit words of T2 as an array, a memoryview and bytes of the same items."""
+    """Return the bit words of T2 as an array, a memoryview and bytes of the same items."""
     words = array.array("Q", T2.bits)
     return [
         words,
@@ -235,8 +237,6 @@ def test_bad_buffer_raises_type_error() -> None:
 
 def test_source_has_no_unsafe_and_no_numpy() -> None:
     """The pyo3 crate has no unsafe block and no numpy dependency."""
-    from pathlib import Path
-
     root = Path(__file__).resolve().parents[1]
     for path in (root / "src").glob("*.rs"):
         assert "unsafe" not in path.read_text().replace("forbid(unsafe_code)", "")
@@ -244,10 +244,7 @@ def test_source_has_no_unsafe_and_no_numpy() -> None:
 
 
 def test_stubs_cover_the_pyo3_functions() -> None:
-    """The stub file `_native_pyo3.pyi` has a def with the same parameter names for each function."""
-    import ast
-    from pathlib import Path
-
+    """The stub file `_native_pyo3.pyi` has a def with the same parameters for each function."""
     stub = Path(__file__).resolve().parents[2] / "pyrmathpauli" / "_native_pyo3.pyi"
     defs = {
         node.name: [a.arg for a in node.args.args]

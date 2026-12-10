@@ -20,10 +20,12 @@ LINK = re.compile(r"\]\(([^)\s]+)\)")
 
 
 def read(name: str) -> str:
+    """Return the text of the document `name` in docs/."""
     return (REPO / "docs" / name).read_text(encoding="utf-8")
 
 
 def blocks() -> list[object]:
+    """Return the python code blocks of the documents."""
     found = []
     for name in ("python-install.md", "python-notes.md"):
         for number, code in enumerate(PYTHON_BLOCK.findall(read(name))):
@@ -34,6 +36,7 @@ def blocks() -> list[object]:
 
 @pytest.mark.parametrize("name", NAMES)
 def test_document_has_title_links_and_no_banned_words(name: str) -> None:
+    """Each document has a title, working links and no banned word."""
     text = read(name)
     assert text.startswith("# ")
     # The class name `UnknownError` holds the letters of a banned word.
@@ -47,6 +50,7 @@ def test_document_has_title_links_and_no_banned_words(name: str) -> None:
 
 
 def test_project_urls() -> None:
+    """The project URLs are set."""
     data = tomllib.loads((PACKAGE / "pyproject.toml").read_text(encoding="utf-8"))
     urls = data["project"]["urls"]
     assert urls["Install"] == BASE + "docs/python-install.md"
@@ -58,6 +62,7 @@ def test_project_urls() -> None:
 
 
 def test_readme_links_the_documents() -> None:
+    """The README links the documents."""
     readme = (PACKAGE / "README.md").read_text(encoding="utf-8")
     for name in NAMES:
         assert f"({BASE}docs/{name})" in readme
@@ -65,6 +70,7 @@ def test_readme_links_the_documents() -> None:
 
 @pytest.mark.parametrize("code", blocks())
 def test_python_block_runs(code: str, tmp_path: Path) -> None:
+    """Each python block of the documents runs."""
     script = tmp_path / "block.py"
     script.write_text(code, encoding="utf-8")
     runpy.run_path(str(script))
