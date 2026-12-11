@@ -55,7 +55,11 @@ fn single_gate_conjugation_tables() {
     ];
     for (gate, table) in cases {
         for (from, to, sign) in table {
-            assert_eq!(propagate(&[gate], from), (to.to_string(), sign), "{gate:?} {from}");
+            assert_eq!(
+                propagate(&[gate], from),
+                (to.to_string(), sign),
+                "{gate:?} {from}"
+            );
         }
     }
 }
@@ -74,7 +78,11 @@ fn two_gate_conjugation_tables() {
         ("YY", "XZ", 2),
     ];
     for (from, to, sign) in cx {
-        assert_eq!(propagate(&[Gate::Cx(0, 1)], from), (to.to_string(), sign), "CX {from}");
+        assert_eq!(
+            propagate(&[Gate::Cx(0, 1)], from),
+            (to.to_string(), sign),
+            "CX {from}"
+        );
     }
     let cz = [
         ("XI", "XZ", 0),
@@ -86,7 +94,11 @@ fn two_gate_conjugation_tables() {
         ("ZY", "IY", 0),
     ];
     for (from, to, sign) in cz {
-        assert_eq!(propagate(&[Gate::Cz(0, 1)], from), (to.to_string(), sign), "CZ {from}");
+        assert_eq!(
+            propagate(&[Gate::Cz(0, 1)], from),
+            (to.to_string(), sign),
+            "CZ {from}"
+        );
     }
     assert_eq!(propagate(&[Gate::Swap(0, 1)], "XZ"), ("ZX".to_string(), 0));
 }
@@ -104,7 +116,11 @@ fn conjugate_inverse_keeps_every_phase() {
         for exponent in 0..4 {
             for first in LETTERS {
                 for second in LETTERS {
-                    let letters = if n == 1 { vec![first] } else { vec![first, second] };
+                    let letters = if n == 1 {
+                        vec![first]
+                    } else {
+                        vec![first, second]
+                    };
                     let p = pauli(Phase::from_exponent(exponent), &letters);
                     let mut out = pauli(Phase::ONE, &vec![(false, false); n]);
                     conjugate_inverse(&t, &p, &mut out, &mut [0u64; 2]).unwrap();
@@ -157,7 +173,7 @@ fn sqrt_xx_images_of_rows() {
                 .collect();
             apply_sqrt_xx(&mut t, a, b).unwrap();
             for (r, (letters, sign)) in before.iter().enumerate() {
-                let anti = (letters[a].1 ^ letters[b].1) as u8;
+                let anti = u8::from(letters[a].1 ^ letters[b].1);
                 let mut want = letters.clone();
                 let mut exponent = u32::from(*sign);
                 if anti == 1 {
@@ -176,7 +192,11 @@ fn sqrt_xx_images_of_rows() {
                 }
                 let got = t.row(r).unwrap();
                 assert_eq!(letters_of(&got), want, "a={a} b={b} row {r}");
-                assert_eq!(u32::from(got.phase().exponent()), exponent % 4, "a={a} b={b} row {r}");
+                assert_eq!(
+                    u32::from(got.phase().exponent()),
+                    exponent % 4,
+                    "a={a} b={b} row {r}"
+                );
             }
         }
     }
