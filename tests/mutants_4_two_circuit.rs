@@ -9,6 +9,8 @@ use ricemath_pauli::{Gate, Pauli, Phase, Tableau};
 /// Letters as `(x, z)` bits: I, X, Y, Z.
 const LETTERS: [(bool, bool); 4] = [(false, false), (true, false), (true, true), (false, true)];
 const NAMES: [char; 4] = ['I', 'X', 'Y', 'Z'];
+type Case = (&'static str, &'static str, u8);
+type Prep<'a> = dyn Fn(&mut Tableau<Vec<u64>>) + 'a;
 
 fn pauli(phase: Phase, letters: &[(bool, bool)]) -> Pauli<Vec<u64>> {
     let mut x = 0u64;
@@ -45,7 +47,7 @@ fn propagate(gates: &[Gate], text: &str) -> (String, u8) {
 /// Single-qubit gates map the letters as the textbook tables say (exact: `S X S^dag = Y`).
 #[test]
 fn single_gate_conjugation_tables() {
-    let cases: [(Gate, [(&str, &str, u8); 3]); 6] = [
+    let cases: [(Gate, [Case; 3]); 6] = [
         (Gate::H(0), [("X", "Z", 0), ("Y", "Y", 2), ("Z", "X", 0)]),
         (Gate::S(0), [("X", "Y", 0), ("Y", "X", 2), ("Z", "Z", 0)]),
         (Gate::SDag(0), [("X", "Y", 2), ("Y", "X", 0), ("Z", "Z", 0)]),
@@ -144,7 +146,7 @@ fn conjugate_inverse_keeps_every_phase() {
 #[test]
 fn sqrt_xx_images_of_rows() {
     for (a, b) in [(0usize, 1usize), (1, 0), (2, 0), (1, 2)] {
-        let preps: [&dyn Fn(&mut Tableau<Vec<u64>>); 5] = [
+        let preps: [&Prep<'_>; 5] = [
             &|_| {},
             &|t| apply_s(t, a).unwrap(),
             &|t| {
