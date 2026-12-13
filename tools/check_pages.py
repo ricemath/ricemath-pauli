@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the user pages: docs/pages/functions.md and each page with the user-page line.
 
 Standard library only. Run `python3 -I tools/check_pages.py`; add `--self-test` to test the checks.
@@ -35,6 +34,11 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 SKIP_RELEASE = ("functions.md", "under-construction.md")
 
 
+def read(path):
+    with open(path, encoding="utf-8") as handle:
+        return handle.read()
+
+
 def norm(name):
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
@@ -42,8 +46,8 @@ def norm(name):
 def root_functions(lib):
     """Lower-case names that `pub use` puts at the crate root."""
     names = []
-    for stmt in re.findall(r"^pub use ([^;]+);", lib, re.M):
-        inner = re.search(r"\{(.*)\}", stmt, re.S)
+    for stmt in re.findall(r"^pub use ([^;]+);", lib, re.MULTILINE):
+        inner = re.search(r"\{(.*)\}", stmt, re.DOTALL)
         items = inner.group(1).split(",") if inner else [stmt.split("::")[-1]]
         names += [i.strip() for i in items if re.fullmatch(r"[a-z][a-z0-9_]*", i.strip())]
     return names
@@ -52,7 +56,7 @@ def root_functions(lib):
 def sections(text):
     """Map the normalised `###` header to its 'In plain words' paragraph (or None)."""
     out = {}
-    for part in re.split(r"^### ", text, flags=re.M)[1:]:
+    for part in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
         lines = part.split("\n")
         para = None
         for i, line in enumerate(lines):
@@ -94,11 +98,11 @@ def check_page(name, text, master, funcs):
         return faults
     secs = sections(text)
     for key, para in secs.items():
-        want = master.get(key) or master.get(key[3:] if key.startswith("new") else key)
+        want = master.get(key) or master.get(key.removeprefix("new"))
         if want and para != want:
             faults.append(f"plain words differ for {key}")
     left = set()
-    for m in re.finditer(r"^Not in this language:(.*)$", text, re.M):
+    for m in re.finditer(r"^Not in this language:(.*)$", text, re.MULTILINE):
         left |= {norm(x) for x in m.group(1).split(",")}
     for f in funcs:
         k = norm(f)
@@ -108,15 +112,15 @@ def check_page(name, text, master, funcs):
 
 
 def run():
-    funcs = root_functions(open("src/lib.rs", encoding="utf-8").read())
-    master_text = open("docs/pages/functions.md", encoding="utf-8").read()
+    funcs = root_functions(read("src/lib.rs"))
+    master_text = read("docs/pages/functions.md")
     faults = [("docs/pages/functions.md", m) for m in check_master(master_text, funcs)]
     master = sections(master_text)
     paths = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
     paths += sorted(glob.glob("docs/*.md") + glob.glob("docs/pages/*.md"))
     for path in dict.fromkeys(paths):
         try:
-            text = open(path, encoding="utf-8").read()
+            text = read(path)
         except FileNotFoundError:
             continue
         if MARK in text.split("\n"):
