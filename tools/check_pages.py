@@ -56,19 +56,10 @@ def root_functions(lib):
 def sections(text):
     """Map the normalised `###` header to its 'In plain words' paragraph (or None)."""
     out = {}
+    tag = "**In plain words:**"
     for part in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
         lines = part.split("\n")
-        para = None
-        for i, line in enumerate(lines):
-            if line.startswith("**In plain words:**"):
-                buf = [line[len("**In plain words:**"):].strip()]
-                for nxt in lines[i + 1:]:
-                    if not nxt.strip():
-                        break
-                    buf.append(nxt.strip())
-                para = " ".join(b for b in buf if b)
-                break
-        out[norm(lines[0])] = para
+        out[norm(lines[0])] = next((x[len(tag):].strip() for x in lines if x.startswith(tag)), None)
     return out
 
 
