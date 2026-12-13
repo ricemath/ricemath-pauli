@@ -2,9 +2,9 @@
 
 Standard library only. Run `python3 -I tools/check_pages.py`; add `--self-test` to test the checks.
 """
-import glob
 import re
 import sys
+from pathlib import Path
 
 MARK = "<!-- user-page -->"
 BASE = "https://github.com/ricemath/ricemath-pauli/blob/main/"
@@ -34,16 +34,17 @@ BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
 SKIP_RELEASE = ("functions.md", "under-construction.md")
 
 
-def read(path):
-    with open(path, encoding="utf-8") as handle:
-        return handle.read()
+def read(path: str) -> str:
+    """Return the text of a file."""
+    return Path(path).read_text(encoding="utf-8")
 
 
-def norm(name):
+def norm(name: str) -> str:
+    """Return a name without case and without punctuation."""
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
-def root_functions(lib):
+def root_functions(lib: str) -> list:
     """Lower-case names that `pub use` puts at the crate root."""
     names = []
     for stmt in re.findall(r"^pub use ([^;]+);", lib, re.MULTILINE):
@@ -53,7 +54,7 @@ def root_functions(lib):
     return names
 
 
-def sections(text):
+def sections(text: str) -> dict:
     """Map the normalised `###` header to its 'In plain words' paragraph (or None)."""
     out = {}
     tag = "**In plain words:**"
@@ -63,7 +64,8 @@ def sections(text):
     return out
 
 
-def check_master(text, funcs):
+def check_master(text: str, funcs: list) -> list:
+    """Return the faults of the master page."""
     secs = sections(text)
     faults = []
     for f in funcs:
@@ -74,7 +76,8 @@ def check_master(text, funcs):
     return faults
 
 
-def check_page(name, text, master, funcs):
+def check_page(name: str, text: str, master: dict, funcs: list) -> list:
+    """Return the faults of one user page."""
     faults = []
     if LANGUAGES_LINE not in text.split("\n"):
         faults.append("Languages line is missing or not exact")
@@ -102,13 +105,14 @@ def check_page(name, text, master, funcs):
     return faults
 
 
-def run():
+def run() -> int:
+    """Check all pages; return the exit code."""
     funcs = root_functions(read("src/lib.rs"))
     master_text = read("docs/pages/functions.md")
     faults = [("docs/pages/functions.md", m) for m in check_master(master_text, funcs)]
     master = sections(master_text)
     paths = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
-    paths += sorted(glob.glob("docs/*.md") + glob.glob("docs/pages/*.md"))
+    paths += sorted(str(p) for p in [*Path("docs").glob("*.md"), *Path("docs/pages").glob("*.md")])
     for path in dict.fromkeys(paths):
         try:
             text = read(path)
@@ -121,11 +125,15 @@ def run():
     return 1 if faults else 0
 
 
-def self_test():
+def sec(name: str, para: str = "**In plain words:** Does a thing.\n\n") -> str:
+    """Return a test section."""
+    return f"### {name}\n\n{para}**Inputs:** none.\n\n"
+
+
+def self_test() -> int:
+    """Test each check with a good page and with bad pages."""
     lib = "pub use a::{b, Big, c_d};\npub use e::f;\npub use error::Error;\n"
     assert root_functions(lib) == ["b", "c_d", "f"]
-    para = "**In plain words:** Does a thing.\n\n"
-    sec = lambda n, p=para: f"### {n}\n\n{p}**Inputs:** none.\n\n"
     funcs = ["b", "c_d"]
     master_text = sec("b") + sec("c_d")
     assert check_master(master_text, funcs) == []
