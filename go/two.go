@@ -3,7 +3,7 @@ package pauli
 import "errors"
 
 func pairBit(words []uint64, q int) uint64 { return (words[q/64] >> uint(q%64)) & 1 }
-func pairRows[T ~[]uint64](t *Tableau[T], a, b int, kind int) error {
+func pairRows[T ~[]uint64](t *Tableau[T], a, b, kind int) error {
 	if err := NewCX(a, b).Check(t.n); err != nil {
 		return err
 	}
@@ -44,7 +44,7 @@ func ApplyIswapDag[T ~[]uint64](t *Tableau[T], a, b int) error { return pairRows
 // ApplySqrtXx conjugates by U=((1+i)I+(1-i)XX)/2: anticommuting rows become i R XX. a,b count qubits; InvalidInputError named gate checks indices then inequality before mutation.
 func ApplySqrtXx[T ~[]uint64](t *Tableau[T], a, b int) error { return pairRows(t, a, b, 6) }
 
-func pairRule(kind int, xa, za, xb, zb uint64) (uint64, uint64, uint64, uint64, uint64) {
+func pairRule(kind int, xa, za, xb, zb uint64) (oxa, oza, oxb, ozb, oflip uint64) {
 	switch kind {
 	case 0:
 		return xa, za ^ zb, xb ^ xa, zb, xa & zb & (xb ^ za ^ 1)

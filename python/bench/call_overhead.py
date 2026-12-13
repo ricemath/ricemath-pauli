@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Print the time of one call through the ctypes layer and through the pyo3 module (docs/python.md)."""
+"""Print the time of one call through the ctypes layer and the pyo3 module (docs/python.md)."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ def main() -> None:
             layers += [("pyo3 (public)", public), ("pyo3 (module)", public.native)]
         for label, function in layers:
             number = 20000
-            best = min(timeit.repeat(lambda f=function: f(*args), number=number, repeat=3))
+            best = min(timeit.repeat(lambda f=function, a=args: f(*a), number=number, repeat=3))
             print(f"{name} n={args[0].n} {label}: {best / number * 1e6:.2f} us/call")
 
 

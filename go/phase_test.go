@@ -92,7 +92,7 @@ func phaseText(text string) (string, Phase) {
 	panic("invalid fixture sign")
 }
 
-func phaseBits(letter byte) (uint32, uint32) {
+func phaseBits(letter byte) (x, z uint32) {
 	switch letter {
 	case 'I':
 		return 0, 0
