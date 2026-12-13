@@ -379,7 +379,7 @@ pub fn apply_sqrt_xx<S: AsRef<[u64]> + AsMut<[u64]>>(
         let (na, ma, nb, mb) = (xa ^ px, za ^ pz, xb ^ px, zb ^ pz);
         // Product phase: i^(1 + 2 dag) R A, using Y = i X Z at each qubit.
         let phase =
-            9 + 2 * dag + xa * za + xb * zb + 2 * px * pz + 2 * px * (za + zb) - na * ma - nb * mb;
+            9 + 2 * dag + xa * za + xb * zb + 2 * px * pz + 2 * px + (za + zb) - na * ma - nb * mb;
         set_bit(x, a, na);
         set_bit(z, a, ma);
         set_bit(x, b, nb);
