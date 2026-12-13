@@ -4,47 +4,38 @@
 
 <a id="r"></a>
 ## R
-
 Under construction. The R package will let you work with Pauli strings and Clifford tableaux from R code. Use the [Python page](https://github.com/ricemath/ricemath-pauli/blob/main/python/README.md) or the [C page](https://github.com/ricemath/ricemath-pauli/blob/main/docs/c-api.md) now.
 
 <a id="java"></a>
 ## Java
-
 Under construction. The Java package will let you work with Pauli strings and Clifford tableaux from Java code. Use the [JavaScript page](https://github.com/ricemath/ricemath-pauli/blob/main/wasm/js/README.md) or the [C page](https://github.com/ricemath/ricemath-pauli/blob/main/docs/c-api.md) now.
 
 <a id="ada"></a>
 ## Ada
-
 Under construction. The Ada package will let you work with Pauli strings and Clifford tableaux from Ada code. Use the [C page](https://github.com/ricemath/ricemath-pauli/blob/main/docs/c-api.md) now, because Ada can call C.
 
 <a id="kotlin"></a>
 ## Kotlin
-
 Under construction. The Kotlin package will let you work with Pauli strings and Clifford tableaux from Kotlin code. Use the [JavaScript page](https://github.com/ricemath/ricemath-pauli/blob/main/wasm/js/README.md) or the [C page](https://github.com/ricemath/ricemath-pauli/blob/main/docs/c-api.md) now.
 
 <a id="fortran"></a>
 ## Fortran
-
 Under construction. The Fortran package will let you work with Pauli strings and Clifford tableaux from Fortran code. Use the [C page](https://github.com/ricemath/ricemath-pauli/blob/main/docs/c-api.md) now, because Fortran can call C.
 
 <a id="csharp"></a>
 ## C# and .NET
-
 Under construction. The C# package will let you work with Pauli strings and Clifford tableaux from C# and .NET code. Use the [C page](https://github.com/ricemath/ricemath-pauli/blob/main/docs/c-api.md) now, because .NET can call C.
 
 <a id="php"></a>
 ## PHP
-
 Under construction. The PHP package will let you work with Pauli strings and Clifford tableaux from PHP code. Use the [JavaScript page](https://github.com/ricemath/ricemath-pauli/blob/main/wasm/js/README.md) or the [Python page](https://github.com/ricemath/ricemath-pauli/blob/main/python/README.md) now.
 
 <a id="swift"></a>
 ## Swift
-
 Under construction. The Swift package will let you work with Pauli strings and Clifford tableaux from Swift code. Use the [C page](https://github.com/ricemath/ricemath-pauli/blob/main/docs/c-api.md) now, because Swift can call C.
 
 <a id="vb"></a>
 ## Visual Basic
-
 Under construction. The Visual Basic package will let you work with Pauli strings and Clifford tableaux from Visual Basic code. Use the [Excel page](https://github.com/ricemath/ricemath-pauli/blob/main/docs/excel.md) or the [C page](https://github.com/ricemath/ricemath-pauli/blob/main/docs/c-api.md) now.
 
 ---
