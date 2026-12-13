@@ -1,1 +1,2 @@
 Fix TS2358/TS2345 in load() of wasm/js/pauli.js via isModule type guard and BufferSource cast; behaviour unchanged. Then gate.
+- 2026-12-13T20:21:55Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-db85244dba714a618abbf1a7f2f3883d.md, wasm/js/pauli.js.
