@@ -1,0 +1,6 @@
+PAULI-PAGES-1: cut pages to the line budget and fix lint in check_pages.py
+
+One line per function field group in docs/pages/functions.md; checker reads the
+plain-words line only; type hints, docstrings and Path use satisfy the lint step.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
