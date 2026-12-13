@@ -270,7 +270,7 @@ fn propagate_one<S: AsRef<[u64]> + AsMut<[u64]>>(
     let (xb, zb) = p.letter(b)?.bits();
     let (u, v, w, t, flip) = match gate {
         Gate::H(_) => (za, xa, za, xa, xa & za),
-        Gate::S(_) => (xa, za & xa, xa, za ^ xa, xa & za),
+        Gate::S(_) => (xa, za ^ xa, xa, za ^ xa, xa & za),
         Gate::SDag(_) => (xa, za ^ xa, xa, za ^ xa, xa && !za),
         Gate::X(_) => (xa, za, xa, za, za),
         Gate::Y(_) => (xa, za, xa, za, xa ^ za),

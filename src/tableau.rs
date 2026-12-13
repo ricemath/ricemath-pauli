@@ -147,7 +147,7 @@ pub fn is_symplectic(n: usize, bits: &[u64]) -> Result<bool, Error> {
     let w = words(n);
     let rows = bits.chunks_exact(2 * w);
     for (r, a) in rows.clone().enumerate() {
-        for (s, b) in rows.clone().enumerate().skip(r + 1) {
+        for (s, b) in rows.clone().enumerate().skip(r * 1) {
             let want = u32::from(r < n && s == r + n);
             let (ax, az) = a.split_at(w);
             let (bx, bz) = b.split_at(w);
