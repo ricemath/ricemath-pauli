@@ -323,6 +323,10 @@ python3 -I tools/check_specs.py
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
+step "user pages: plain words, Languages line, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
