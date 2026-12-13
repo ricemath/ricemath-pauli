@@ -1,4 +1,4 @@
-Mutants not caught before this row: 30; killed by this row: 0 (checked by hand, not by cargo-mutants); listed as equivalent: 29; timeout: 1 (listed below).
+Mutants not caught before this row: 30; killed by this row: 0 (checked by hand, not by cargo-mutants); listed as equivalent: 30; timeout: 1 (listed below).
 
 # Mutants of `src/two.rs`, `circuit.rs`, `tableau.rs`, `inverse.rs`, `pauli.rs` and `single.rs`
 

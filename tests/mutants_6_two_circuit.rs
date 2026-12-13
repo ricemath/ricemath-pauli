@@ -32,7 +32,10 @@ fn iswap_and_sqrt_xx_rows() {
     let mut t = identity(2);
     apply_iswap(&mut t, 0, 1).unwrap();
     let r = t.row(0).unwrap();
-    assert_eq!((r.x(), r.z(), r.phase()), (&[2u64][..], &[3u64][..], Phase::ONE));
+    assert_eq!(
+        (r.x(), r.z(), r.phase()),
+        (&[2u64][..], &[3u64][..], Phase::ONE)
+    );
     let mut t = identity(2);
     apply_s(&mut t, 0).unwrap();
     apply_h(&mut t, 1).unwrap();
