@@ -11,8 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmathpauli as rp
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 STUB = Path(rp.__file__).with_suffix(".pyi")
