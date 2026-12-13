@@ -86,7 +86,7 @@ def check_page(name: str, text: str, master: dict, funcs: list) -> list:
     base = name.rsplit("/", 1)[-1]
     if base not in SKIP_RELEASE and "\n## Release notes" not in "\n" + text:
         faults.append("## Release notes is missing")
-    main_text = text.split("\n## Technical notes")[0]
+    main_text = text.partition("\n## Technical notes")[0]
     faults += [f"banned text: {b}" for b in BANNED if b in main_text]
     if base == "under-construction.md":
         return faults
