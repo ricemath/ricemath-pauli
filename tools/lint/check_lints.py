@@ -566,9 +566,12 @@ def _ruff_report(
         return []
     # The gate runs on Unix. env resolves the same local Ruff checked above;
     # all arguments are fixed, and no shell interprets repository path names.
+    # Match iter_files: only .py files, the same skipped directories, no Git ignores.
     completed = subprocess.run(
         ["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
-         "--output-format", "json", "tools", "tests"],
+         "--config", 'include = ["*.py"]',
+         "--config", 'exclude = ["target", ".git", "node_modules", "__pycache__", ".codegraph"]',
+         "--no-respect-gitignore", "--output-format", "json", "tools", "tests"],
         cwd=root, capture_output=True, text=True, check=False,
     )
     if completed.returncode not in (0, 1):
