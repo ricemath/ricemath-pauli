@@ -7,9 +7,9 @@ import (
 	"testing"
 )
 
-func rawTableau(text string) (int, []uint64, []uint64) {
+func rawTableau(text string) (n int, x, z []uint64) {
 	rows := strings.Split(text, ",")
-	n := len(rows) / 2
+	n = len(rows) / 2
 	b, s := make([]uint64, 4*n*Words(n)), make([]uint64, Words(2*n))
 	for r, text := range rows {
 		p := parsePauli(text)
