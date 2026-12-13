@@ -129,15 +129,26 @@ function viewBytes(view) {
   return new Uint8Array(/** @type {ArrayBuffer} */ (view.buffer), view.byteOffset, view.byteLength);
 }
 
+/** @param {unknown} value @returns {value is WebAssembly.Module} */
+function isModule(value) {
+  return value instanceof WebAssembly.Module;
+}
+
 /** Load bytes or a compiled module, with no imports from JavaScript packages or network access.
  * With no argument, load the pauli.wasm file packaged next to this file.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [given]
  */
 export async function load(given) {
   const source = given ?? await packagedBytes();
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(
+  /** @type {WebAssembly.Module} */
+  let module;
+  if (isModule(source)) {
+    module = source;
+  } else {
     // WebAssembly.compile requires non-shared storage and validates it at runtime.
-    source instanceof ArrayBuffer ? source : viewBytes(/** @type {ArrayBufferView} */ (source)));
+    const bytes = source instanceof ArrayBuffer ? source : viewBytes(/** @type {ArrayBufferView} */ (source));
+    module = await WebAssembly.compile(/** @type {BufferSource} */ (bytes));
+  }
   const instance = await WebAssembly.instantiate(module, { env: {
     rm_pauli_host_call: () => {
       const bytes = crypto.getRandomValues(new Uint8Array(8));
