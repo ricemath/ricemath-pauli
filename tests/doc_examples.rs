@@ -368,340 +368,340 @@ mod readme_examples {
     }
 
     fn example_0() -> Result<(), Error> {
-    use ricemath_pauli::{Error, Pauli, Phase, product};
+        use ricemath_pauli::{Error, Pauli, Phase, product};
 
-    fn main() -> Result<(), Error> {
-        // Qubit 0 is the lowest bit. `a` is XYZ and `b` is ZZI.
-        let a = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64])?;
-        let b = Pauli::new(3, Phase::ONE, [0u64], [0b011u64])?;
-        let mut out = Pauli::identity(3, [0u64], [0u64])?;
-        product(&a, &b, &mut out)?;
-        println!("{a} times {b} is {out}");
-        Ok(())
-    }
+        fn main() -> Result<(), Error> {
+            // Qubit 0 is the lowest bit. `a` is XYZ and `b` is ZZI.
+            let a = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64])?;
+            let b = Pauli::new(3, Phase::ONE, [0u64], [0b011u64])?;
+            let mut out = Pauli::identity(3, [0u64], [0u64])?;
+            product(&a, &b, &mut out)?;
+            println!("{a} times {b} is {out}");
+            Ok(())
+        }
         main()
     }
 
     fn example_1() -> Result<(), Error> {
-    use ricemath_pauli::{Error, Pauli, Phase};
+        use ricemath_pauli::{Error, Pauli, Phase};
 
-    fn main() {
-        // Bit 3 is set, but the string has only 3 qubits. This is an error.
-        match Pauli::new(3, Phase::ONE, [0b1000u64], [0u64]) {
-            Ok(p) => println!("made {p}"),
-            Err(Error::InvalidInput { name, reason }) => println!("invalid input {name}: {reason}"),
-            Err(other) => println!("other error: {other}"),
+        fn main() {
+            // Bit 3 is set, but the string has only 3 qubits. This is an error.
+            match Pauli::new(3, Phase::ONE, [0b1000u64], [0u64]) {
+                Ok(p) => println!("made {p}"),
+                Err(Error::InvalidInput { name, reason }) => println!("invalid input {name}: {reason}"),
+                Err(other) => println!("other error: {other}"),
+            }
         }
-    }
         main();
         Ok(())
     }
 
     fn example_2() -> Result<(), Error> {
-    use ricemath_pauli::words;
-    println!("{} {} {}", words(1), words(64), words(65));
+        use ricemath_pauli::words;
+        println!("{} {} {}", words(1), words(64), words(65));
         Ok(())
     }
 
     fn example_3() -> Result<(), Error> {
-    use ricemath_pauli::tableau_bits_len;
-    println!("{}", tableau_bits_len(3)?);
+        use ricemath_pauli::tableau_bits_len;
+        println!("{}", tableau_bits_len(3)?);
         Ok(())
     }
 
     fn example_4() -> Result<(), Error> {
-    use ricemath_pauli::tableau_signs_len;
-    println!("{}", tableau_signs_len(3)?);
+        use ricemath_pauli::tableau_signs_len;
+        println!("{}", tableau_signs_len(3)?);
         Ok(())
     }
 
     fn example_5() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, is_symplectic};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    println!("{}", is_symplectic(2, t.bits())?);
-    println!("{}", is_symplectic(2, &[1u64; 8])?);
+        use ricemath_pauli::{Tableau, is_symplectic};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        println!("{}", is_symplectic(2, t.bits())?);
+        println!("{}", is_symplectic(2, &[1u64; 8])?);
         Ok(())
     }
 
     fn example_6() -> Result<(), Error> {
-    use ricemath_pauli::{Pauli, Phase};
-    let p = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64])?;
-    println!("{p}");
+        use ricemath_pauli::{Pauli, Phase};
+        let p = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64])?;
+        println!("{p}");
         Ok(())
     }
 
     fn example_7() -> Result<(), Error> {
-    use ricemath_pauli::{Pauli, weight};
-    let p = Pauli::identity(3, [0u64], [0u64])?;
-    println!("{p} {}", weight(&p));
+        use ricemath_pauli::{Pauli, weight};
+        let p = Pauli::identity(3, [0u64], [0u64])?;
+        println!("{p} {}", weight(&p));
         Ok(())
     }
 
     fn example_8() -> Result<(), Error> {
-    use ricemath_pauli::{Pauli, Phase, weight};
-    let p = Pauli::new(4, Phase::ONE, [0b0011u64], [0b0110u64])?;
-    println!("{p} has weight {}", weight(&p));
+        use ricemath_pauli::{Pauli, Phase, weight};
+        let p = Pauli::new(4, Phase::ONE, [0b0011u64], [0b0110u64])?;
+        println!("{p} has weight {}", weight(&p));
         Ok(())
     }
 
     fn example_9() -> Result<(), Error> {
-    use ricemath_pauli::{Pauli, Phase, support};
-    let p = Pauli::new(4, Phase::ONE, [0b0011u64], [0b0110u64])?;
-    for q in support(&p) {
-        println!("qubit {q}");
-    }
+        use ricemath_pauli::{Pauli, Phase, support};
+        let p = Pauli::new(4, Phase::ONE, [0b0011u64], [0b0110u64])?;
+        for q in support(&p) {
+            println!("qubit {q}");
+        }
         Ok(())
     }
 
     fn example_10() -> Result<(), Error> {
-    use ricemath_pauli::{Pauli, Phase, product};
-    let a = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64])?;
-    let b = Pauli::new(3, Phase::ONE, [0u64], [0b011u64])?;
-    let mut out = Pauli::identity(3, [0u64], [0u64])?;
-    product(&a, &b, &mut out)?;
-    println!("{out}");
+        use ricemath_pauli::{Pauli, Phase, product};
+        let a = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64])?;
+        let b = Pauli::new(3, Phase::ONE, [0u64], [0b011u64])?;
+        let mut out = Pauli::identity(3, [0u64], [0u64])?;
+        product(&a, &b, &mut out)?;
+        println!("{out}");
         Ok(())
     }
 
     fn example_11() -> Result<(), Error> {
-    use ricemath_pauli::{Pauli, Phase, commutes};
-    let a = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64])?;
-    let b = Pauli::new(3, Phase::ONE, [0u64], [0b011u64])?;
-    println!("{}", commutes(&a, &b)?);
+        use ricemath_pauli::{Pauli, Phase, commutes};
+        let a = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64])?;
+        let b = Pauli::new(3, Phase::ONE, [0u64], [0b011u64])?;
+        println!("{}", commutes(&a, &b)?);
         Ok(())
     }
 
     fn example_12() -> Result<(), Error> {
-    use ricemath_pauli::{Pauli, Phase, symplectic_inner_product};
-    let a = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64])?;
-    let b = Pauli::new(3, Phase::ONE, [0u64], [0b011u64])?;
-    println!("{}", symplectic_inner_product(&a, &b)?);
+        use ricemath_pauli::{Pauli, Phase, symplectic_inner_product};
+        let a = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64])?;
+        let b = Pauli::new(3, Phase::ONE, [0u64], [0b011u64])?;
+        println!("{}", symplectic_inner_product(&a, &b)?);
         Ok(())
     }
 
     fn example_13() -> Result<(), Error> {
-    use ricemath_pauli::parse_pauli;
-    let (mut x, mut z) = ([0u64], [0u64]);
-    let p = parse_pauli("-XZI", &mut x, &mut z)?;
-    println!("{p}");
+        use ricemath_pauli::parse_pauli;
+        let (mut x, mut z) = ([0u64], [0u64]);
+        let p = parse_pauli("-XZI", &mut x, &mut z)?;
+        println!("{p}");
         Ok(())
     }
 
     fn example_14() -> Result<(), Error> {
-    use ricemath_pauli::{Pauli, Phase, write_pauli};
-    let p = Pauli::new(4, Phase::I, [0b0111u64], [0b0110u64])?;
-    let mut text = String::new();
-    write_pauli(&p, &mut text).expect("a String takes all text");
-    println!("{text}");
+        use ricemath_pauli::{Pauli, Phase, write_pauli};
+        let p = Pauli::new(4, Phase::I, [0b0111u64], [0b0110u64])?;
+        let mut text = String::new();
+        write_pauli(&p, &mut text).expect("a String takes all text");
+        println!("{text}");
         Ok(())
     }
 
     fn example_15() -> Result<(), Error> {
-    use ricemath_pauli::parse_tableau;
-    let (mut bits, mut signs) = ([0u64; 4], [0u64; 1]);
-    let t = parse_tableau("+Z,+X", &mut bits, &mut signs)?;
-    println!("{} qubit, row 0 is {}", t.n(), t.row(0)?);
+        use ricemath_pauli::parse_tableau;
+        let (mut bits, mut signs) = ([0u64; 4], [0u64; 1]);
+        let t = parse_tableau("+Z,+X", &mut bits, &mut signs)?;
+        println!("{} qubit, row 0 is {}", t.n(), t.row(0)?);
         Ok(())
     }
 
     fn example_16() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, apply_h, write_tableau};
-    let mut bits = [0u64; 4];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..])?;
-    apply_h(&mut t, 0)?;
-    let mut text = String::new();
-    write_tableau(&t, &mut text).expect("a String takes all text");
-    println!("{text}");
+        use ricemath_pauli::{Tableau, apply_h, write_tableau};
+        let mut bits = [0u64; 4];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(1, &mut bits[..], &mut signs[..])?;
+        apply_h(&mut t, 0)?;
+        let mut text = String::new();
+        write_tableau(&t, &mut text).expect("a String takes all text");
+        println!("{text}");
         Ok(())
     }
 
     fn example_17() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, apply_h};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    apply_h(&mut t, 0)?;
-    println!("{t}");
+        use ricemath_pauli::{Tableau, apply_h};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        apply_h(&mut t, 0)?;
+        println!("{t}");
         Ok(())
     }
 
     fn example_18() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, apply_s};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    apply_s(&mut t, 0)?;
-    println!("{t}");
+        use ricemath_pauli::{Tableau, apply_s};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        apply_s(&mut t, 0)?;
+        println!("{t}");
         Ok(())
     }
 
     fn example_19() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, apply_s_dag};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    apply_s_dag(&mut t, 0)?;
-    println!("{t}");
+        use ricemath_pauli::{Tableau, apply_s_dag};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        apply_s_dag(&mut t, 0)?;
+        println!("{t}");
         Ok(())
     }
 
     fn example_20() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, apply_x};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    apply_x(&mut t, 0)?;
-    println!("{t}");
+        use ricemath_pauli::{Tableau, apply_x};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        apply_x(&mut t, 0)?;
+        println!("{t}");
         Ok(())
     }
 
     fn example_21() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, apply_y};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    apply_y(&mut t, 0)?;
-    println!("{t}");
+        use ricemath_pauli::{Tableau, apply_y};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        apply_y(&mut t, 0)?;
+        println!("{t}");
         Ok(())
     }
 
     fn example_22() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, apply_z};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    apply_z(&mut t, 0)?;
-    println!("{t}");
+        use ricemath_pauli::{Tableau, apply_z};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        apply_z(&mut t, 0)?;
+        println!("{t}");
         Ok(())
     }
 
     fn example_23() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, apply_cx};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    apply_cx(&mut t, 0, 1)?;
-    println!("{t}");
+        use ricemath_pauli::{Tableau, apply_cx};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        apply_cx(&mut t, 0, 1)?;
+        println!("{t}");
         Ok(())
     }
 
     fn example_24() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, apply_cz};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    apply_cz(&mut t, 0, 1)?;
-    println!("{t}");
+        use ricemath_pauli::{Tableau, apply_cz};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        apply_cz(&mut t, 0, 1)?;
+        println!("{t}");
         Ok(())
     }
 
     fn example_25() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, apply_swap};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    apply_swap(&mut t, 0, 1)?;
-    println!("{t}");
+        use ricemath_pauli::{Tableau, apply_swap};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        apply_swap(&mut t, 0, 1)?;
+        println!("{t}");
         Ok(())
     }
 
     fn example_26() -> Result<(), Error> {
-    use ricemath_pauli::{Gate, Tableau, apply_gate};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    apply_gate(&mut t, Gate::Cx(0, 1))?;
-    println!("{t}");
+        use ricemath_pauli::{Gate, Tableau, apply_gate};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        apply_gate(&mut t, Gate::Cx(0, 1))?;
+        println!("{t}");
         Ok(())
     }
 
     fn example_27() -> Result<(), Error> {
-    use ricemath_pauli::{Gate, Tableau, apply_circuit};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    apply_circuit(&mut t, &[Gate::H(0), Gate::Cx(0, 1)])?;
-    println!("{t}");
+        use ricemath_pauli::{Gate, Tableau, apply_circuit};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        apply_circuit(&mut t, &[Gate::H(0), Gate::Cx(0, 1)])?;
+        println!("{t}");
         Ok(())
     }
 
     fn example_28() -> Result<(), Error> {
-    use ricemath_pauli::{Gate, Tableau, apply_circuit, Pauli, Phase, conjugate};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    apply_circuit(&mut t, &[Gate::H(0), Gate::Cx(0, 1)])?;
-    let p = Pauli::new(2, Phase::ONE, [1u64], [0u64])?;
-    let mut out = Pauli::identity(2, [0u64], [0u64])?;
-    conjugate(&t, &p, &mut out)?;
-    println!("{p} becomes {out}");
+        use ricemath_pauli::{Gate, Tableau, apply_circuit, Pauli, Phase, conjugate};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        apply_circuit(&mut t, &[Gate::H(0), Gate::Cx(0, 1)])?;
+        let p = Pauli::new(2, Phase::ONE, [1u64], [0u64])?;
+        let mut out = Pauli::identity(2, [0u64], [0u64])?;
+        conjugate(&t, &p, &mut out)?;
+        println!("{p} becomes {out}");
         Ok(())
     }
 
     fn example_29() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, apply_h, apply_s, compose};
-    let (mut b1, mut s1) = ([0u64; 4], [0u64; 1]);
-    let (mut b2, mut s2) = ([0u64; 4], [0u64; 1]);
-    let (mut b3, mut s3) = ([0u64; 4], [0u64; 1]);
-    let mut first = Tableau::identity(1, &mut b1[..], &mut s1[..])?;
-    let mut second = Tableau::identity(1, &mut b2[..], &mut s2[..])?;
-    let mut out = Tableau::identity(1, &mut b3[..], &mut s3[..])?;
-    apply_h(&mut first, 0)?;
-    apply_s(&mut second, 0)?;
-    compose(&first, &second, &mut out)?;
-    println!("{out}");
+        use ricemath_pauli::{Tableau, apply_h, apply_s, compose};
+        let (mut b1, mut s1) = ([0u64; 4], [0u64; 1]);
+        let (mut b2, mut s2) = ([0u64; 4], [0u64; 1]);
+        let (mut b3, mut s3) = ([0u64; 4], [0u64; 1]);
+        let mut first = Tableau::identity(1, &mut b1[..], &mut s1[..])?;
+        let mut second = Tableau::identity(1, &mut b2[..], &mut s2[..])?;
+        let mut out = Tableau::identity(1, &mut b3[..], &mut s3[..])?;
+        apply_h(&mut first, 0)?;
+        apply_s(&mut second, 0)?;
+        compose(&first, &second, &mut out)?;
+        println!("{out}");
         Ok(())
     }
 
     fn example_30() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, apply_s, inverse};
-    let (mut b1, mut s1) = ([0u64; 4], [0u64; 1]);
-    let (mut b2, mut s2) = ([0u64; 4], [0u64; 1]);
-    let mut t = Tableau::identity(1, &mut b1[..], &mut s1[..])?;
-    let mut out = Tableau::identity(1, &mut b2[..], &mut s2[..])?;
-    apply_s(&mut t, 0)?;
-    inverse(&t, &mut out)?;
-    println!("{out}");
+        use ricemath_pauli::{Tableau, apply_s, inverse};
+        let (mut b1, mut s1) = ([0u64; 4], [0u64; 1]);
+        let (mut b2, mut s2) = ([0u64; 4], [0u64; 1]);
+        let mut t = Tableau::identity(1, &mut b1[..], &mut s1[..])?;
+        let mut out = Tableau::identity(1, &mut b2[..], &mut s2[..])?;
+        apply_s(&mut t, 0)?;
+        inverse(&t, &mut out)?;
+        println!("{out}");
         Ok(())
     }
 
     fn example_31() -> Result<(), Error> {
-    use ricemath_pauli::synthesis_bound;
-    println!("{}", synthesis_bound(2)?);
+        use ricemath_pauli::synthesis_bound;
+        println!("{}", synthesis_bound(2)?);
         Ok(())
     }
 
     fn example_32() -> Result<(), Error> {
-    use ricemath_pauli::{Gate, Tableau, apply_circuit, synthesize, synthesis_bound};
-    let mut bits = [0u64; 8];
-    let mut signs = [0u64; 1];
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    apply_circuit(&mut t, &[Gate::H(0), Gate::Cx(0, 1)])?;
-    let (mut wb, mut ws) = ([0u64; 8], [0u64; 1]);
-    let mut work = Tableau::identity(2, &mut wb[..], &mut ws[..])?;
-    let mut gates = [Gate::H(0); 17];
-    assert_eq!(gates.len(), synthesis_bound(2)?);
-    let m = synthesize(&t, &mut work, &mut gates)?;
-    println!("{:?}", &gates[..m]);
+        use ricemath_pauli::{Gate, Tableau, apply_circuit, synthesize, synthesis_bound};
+        let mut bits = [0u64; 8];
+        let mut signs = [0u64; 1];
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        apply_circuit(&mut t, &[Gate::H(0), Gate::Cx(0, 1)])?;
+        let (mut wb, mut ws) = ([0u64; 8], [0u64; 1]);
+        let mut work = Tableau::identity(2, &mut wb[..], &mut ws[..])?;
+        let mut gates = [Gate::H(0); 17];
+        assert_eq!(gates.len(), synthesis_bound(2)?);
+        let m = synthesize(&t, &mut work, &mut gates)?;
+        println!("{:?}", &gates[..m]);
         Ok(())
     }
 
     fn example_33() -> Result<(), Error> {
-    use ricemath_pauli::{Tableau, random_clifford};
-    let mut state = 0x9E37_79B9_7F4A_7C15u64;
-    let mut rng = || {
-        state ^= state << 13;
-        state ^= state >> 7;
-        state ^= state << 17;
-        state
-    };
-    let (mut bits, mut signs) = ([0u64; 8], [0u64; 1]);
-    let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
-    random_clifford(&mut t, &mut rng)?;
-    println!("{t}");
+        use ricemath_pauli::{Tableau, random_clifford};
+        let mut state = 0x9E37_79B9_7F4A_7C15u64;
+        let mut rng = || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        let (mut bits, mut signs) = ([0u64; 8], [0u64; 1]);
+        let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
+        random_clifford(&mut t, &mut rng)?;
+        println!("{t}");
         Ok(())
     }
 

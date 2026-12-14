@@ -80,6 +80,7 @@ fn main() -> Result<(), Error> {
 Printed result:
 
 ```text
++XYZ times +ZZI is +YXZ
 ```
 
 This complete program shows an error. A bit is set for a qubit that does not exist, so `Pauli::new` gives `Error::InvalidInput`.
@@ -100,6 +101,7 @@ fn main() {
 Printed result:
 
 ```text
+invalid input x: a bit at or above the number of qubits is set
 ```
 
 Each short example in the function sections runs inside a function that returns `Result<(), ricemath_pauli::Error>`. The tests add a final `Ok(())` line.
@@ -187,6 +189,7 @@ println!("{} {} {}", words(1), words(64), words(65));
 Printed result:
 
 ```text
+1 1 2
 ```
 
 **Method:** It divides `n` by 64 and rounds up.
@@ -225,6 +228,7 @@ println!("{}", tableau_bits_len(3)?);
 Printed result:
 
 ```text
+12
 ```
 
 **Method:** It checks `n` and then computes `4 n words(n)`.
@@ -263,6 +267,7 @@ println!("{}", tableau_signs_len(3)?);
 Printed result:
 
 ```text
+1
 ```
 
 **Method:** It checks `n` and then rounds `2n` bits up to words.
@@ -307,6 +312,8 @@ println!("{}", is_symplectic(2, &[1u64; 8])?);
 Printed result:
 
 ```text
+true
+false
 ```
 
 **Method:** It tests each pair of rows for commutation with bit operations.
@@ -352,6 +359,7 @@ println!("{p}");
 Printed result:
 
 ```text
++XYZ
 ```
 
 **Method:** It checks the sizes and the unused bits, then keeps your storage.
@@ -396,6 +404,7 @@ println!("{p} {}", weight(&p));
 Printed result:
 
 ```text
++III 0
 ```
 
 **Method:** It checks the sizes and sets all bits to 0.
@@ -431,6 +440,7 @@ println!("{p} has weight {}", weight(&p));
 Printed result:
 
 ```text
++XYZI has weight 3
 ```
 
 **Method:** It counts the qubits where the `x` bit or the `z` bit is set.
@@ -468,6 +478,9 @@ for q in support(&p) {
 Printed result:
 
 ```text
+qubit 0
+qubit 1
+qubit 2
 ```
 
 **Method:** It scans the combined `x` and `z` bits for set bits.
@@ -517,6 +530,7 @@ println!("{out}");
 Printed result:
 
 ```text
++YXZ
 ```
 
 **Method:** It combines the bits with exclusive or and counts the phase turns from the letters.
@@ -558,6 +572,7 @@ println!("{}", commutes(&a, &b)?);
 Printed result:
 
 ```text
+true
 ```
 
 **Method:** It computes the symplectic inner product and tests for 0.
@@ -599,6 +614,7 @@ println!("{}", symplectic_inner_product(&a, &b)?);
 Printed result:
 
 ```text
+0
 ```
 
 **Method:** It takes the parity of `x_a` with `z_b` and of `z_a` with `x_b`.
@@ -643,6 +659,7 @@ println!("{p}");
 Printed result:
 
 ```text
+-XZI
 ```
 
 **Method:** It reads the sign, then sets the `x` and `z` bits for each letter.
@@ -685,6 +702,7 @@ println!("{text}");
 Printed result:
 
 ```text
++iXYYI
 ```
 
 **Method:** It writes the sign from the phase, then one letter for each qubit.
@@ -730,6 +748,7 @@ println!("{} qubit, row 0 is {}", t.n(), t.row(0)?);
 Printed result:
 
 ```text
+1 qubit, row 0 is +Z
 ```
 
 **Method:** It checks the whole text, then sets the bits and signs, then checks the symplectic rule.
@@ -775,6 +794,7 @@ println!("{text}");
 Printed result:
 
 ```text
++Z,+X
 ```
 
 **Method:** It writes each row as a sign and letters.
@@ -818,6 +838,7 @@ println!("{t}");
 Printed result:
 
 ```text
++ZI,+IX,+XI,+IZ
 ```
 
 **Method:** It swaps the `x` and `z` bits of qubit `q` in each row and flips the sign when both are set (the binary symplectic update rule).
@@ -861,6 +882,7 @@ println!("{t}");
 Printed result:
 
 ```text
++YI,+IX,+ZI,+IZ
 ```
 
 **Method:** It adds the `x` bit to the `z` bit of qubit `q` in each row and flips the sign when both are set.
@@ -904,6 +926,7 @@ println!("{t}");
 Printed result:
 
 ```text
+-YI,+IX,+ZI,+IZ
 ```
 
 **Method:** It uses the bit change of S with the sign rule of the inverse.
@@ -947,6 +970,7 @@ println!("{t}");
 Printed result:
 
 ```text
++XI,+IX,-ZI,+IZ
 ```
 
 **Method:** It flips the sign of each row that has `Z` or `Y` on qubit `q`.
@@ -990,6 +1014,7 @@ println!("{t}");
 Printed result:
 
 ```text
+-XI,+IX,-ZI,+IZ
 ```
 
 **Method:** It flips the sign of each row that has `X` or `Z` on qubit `q`.
@@ -1033,6 +1058,7 @@ println!("{t}");
 Printed result:
 
 ```text
+-XI,+IX,+ZI,+IZ
 ```
 
 **Method:** It flips the sign of each row that has `X` or `Y` on qubit `q`.
@@ -1077,6 +1103,7 @@ println!("{t}");
 Printed result:
 
 ```text
++XX,+IX,+ZI,+ZZ
 ```
 
 **Method:** It updates the bits of both qubits in each row and flips the sign by the gate rule.
@@ -1121,6 +1148,7 @@ println!("{t}");
 Printed result:
 
 ```text
++XZ,+ZX,+ZI,+IZ
 ```
 
 **Method:** It updates the bits of both qubits in each row and flips the sign by the gate rule.
@@ -1165,6 +1193,7 @@ println!("{t}");
 Printed result:
 
 ```text
++IX,+XI,+IZ,+ZI
 ```
 
 **Method:** It swaps the bits of the two qubits in each row.
@@ -1208,6 +1237,7 @@ println!("{t}");
 Printed result:
 
 ```text
++XX,+IX,+ZI,+ZZ
 ```
 
 **Method:** It checks the gate and calls the function for that gate.
@@ -1251,6 +1281,7 @@ println!("{t}");
 Printed result:
 
 ```text
++ZI,+IX,+XX,+ZZ
 ```
 
 **Method:** It checks each gate, then applies them in order.
@@ -1302,6 +1333,7 @@ println!("{p} becomes {out}");
 Printed result:
 
 ```text
++XI becomes +ZI
 ```
 
 **Method:** It multiplies the rows of the tableau that match the letters of `p`.
@@ -1355,6 +1387,7 @@ println!("{out}");
 Printed result:
 
 ```text
++Z,+Y
 ```
 
 **Method:** It conjugates each row of `first` by `second`.
@@ -1400,6 +1433,7 @@ println!("{out}");
 Printed result:
 
 ```text
+-Y,+Z
 ```
 
 **Method:** It transposes the symplectic bit matrix and fixes the signs.
@@ -1438,6 +1472,7 @@ println!("{}", synthesis_bound(2)?);
 Printed result:
 
 ```text
+17
 ```
 
 **Method:** It checks `n` and evaluates the formula `(5 n^2 + 7 n) / 2` with whole numbers.
@@ -1488,6 +1523,7 @@ println!("{:?}", &gates[..m]);
 Printed result:
 
 ```text
+[H(1), Cx(1, 0), H(1), H(0)]
 ```
 
 **Method:** Clifford elimination: it clears the rows one qubit at a time with Hadamard, S, CX and swap gates, and it records each gate.
@@ -1540,6 +1576,7 @@ println!("{t}");
 Printed result:
 
 ```text
+-XZ,+ZX,-IX,-YX
 ```
 
 **Method:** Symplectic Gram-Schmidt sampling: it draws each row at random until it has the correct commutation with the rows before it.
