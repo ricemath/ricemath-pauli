@@ -4,6 +4,7 @@ use strict;
 use warnings;
 use autodie;
 use File::Spec;
+use File::Temp            ();
 use FindBin               qw($RealBin);
 use Math::RiceMath::Pauli ();
 require Test2::V0;
@@ -27,7 +28,7 @@ if ( !ok( -f $doc_path, 'Perl document exists' ) ) {
     exit 1;
 }
 my $doc = read_text($doc_path);
-my ($source) = $doc =~ /```perl\n(.*?)```/sx;
+my ($source) = $doc =~ /\#\#\#[ ]Example[ ]script.*?```perl\n(.*?)```/sx;
 is( $source, read_text($script), 'document Perl block equals the example script' );
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ($expected) = $doc =~ /\Q$marker\E\s*```text\n(.*?)```/sx;
@@ -43,10 +44,31 @@ for my $i ( 0 .. $#expected ) {
     is( $actual[$i], $expected[$i], 'example output line ' . ( $i + 1 ) . ' in docs/perl.md' );
 }
 
-# Given the exports, when the API table is read, then every public function is named.
-my ($api) = $doc =~ /\n\#\#[ ]API\n(.*?)(?=\n\#\#[ ]|\z)/sx;
+# Given the exports, when the function index is read, then every public function links to its section.
+my ($index) = $doc =~ /\n\#\#[ ]Functions\n(.*?)(?=\n\#\#\#[ ]|\z)/sx;
 for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
-    like( $api // q{}, qr/`\Q$name\E`/x, "API documents $name" );
+    like( $index // q{}, qr/\[`\Q$name\E`\]\(\#\Q$name\E\)/x, "index links $name" );
+    like( $doc,          qr/\n\#\#\#[ ]`\Q$name\E`\n/x,       "section for $name" );
 }
+
+# Given each page example, when its code runs, then the printed text equals the block after it.
+my $lib  = File::Spec->catdir( $root, 'perl', 'lib' );
+my $seen = 0;
+my $head = qr/<!--[ ]example:[ ](\S+)[ ]-->\n\n/x;
+my $perl = qr/```perl\n(.*?)```\n\n/sx;
+my $text = qr/```text\n(.*?)```/sx;
+while ( $doc =~ /$head$perl$text/gx ) {
+    my ( $id, $code, $want ) = ( $1, $2, $3 );
+    $seen++;
+    my $file = File::Spec->catfile( File::Temp::tempdir( CLEANUP => 1 ), 'example.pl' );
+    open my $out, '>', $file;
+    print {$out} $code;
+    close $out;
+    open my $run, '-|', $^X, "-I$lib", $file;
+    my $got = do { local $/ = undef; <$run> };
+    close $run;
+    is( $got, $want, "page example $id prints the block after it" );
+}
+ok( $seen >= 50, 'page has its examples' );
 done_testing();
 1;
