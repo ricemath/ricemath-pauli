@@ -1951,3 +1951,14 @@ ok 16 - Given native results, when bound Excel functions replay, then bits and m
 == XLL: capi static library (windows-gnu)
    Compiling ricemath-pauli v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-123977-d6291934d11b48578e19b2ac1a70ec37/demand-667679daae664747802010e7d060345d-20261213-194639/work)
    Compiling ricemath-pauli-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-123977-d6291934d11b48578e19b2ac1a70ec37/demand-667679daae664747802010e7d060345d-20261213-194639/work/capi)
+    Finished `release` profile [optimized] target(s) in 3.82s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-123977-d6291934d11b48578e19b2ac1a70ec37/demand-667679daae664747802010e7d060345d-20261213-194639/work/excel-xll/src/xll.c.
+78391 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-123977-d6291934d11b48578e19b2ac1a70ec37/demand-667679daae664747802010e7d060345d-20261213-194639/work/excel-xll/tests/harness.c.
+159296 warnings generated.
+
+== XLL: UDF harness under wine
