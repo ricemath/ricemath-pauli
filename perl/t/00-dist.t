@@ -29,10 +29,12 @@ sub read_lines {
 # Given the dist, when its manifest is read, then it lists exactly the files present.
 my $generated = qr{META[.](?:yml|json)|MYMETA[.][^/]+}x;
 my $build     = qr{Makefile|pm_to_blib|MANIFEST[.]bak}x;
-my @manifest
-    = grep { !m{\A$generated\z}x }
-    map { ( split /\s+/x, $_, 2 )[0] }
-    grep { length } read_lines( File::Spec->catfile( $dist, 'MANIFEST' ) );
+my @manifest;
+for my $line ( read_lines( File::Spec->catfile( $dist, 'MANIFEST' ) ) ) {
+    my ($path) = split /\s+/x, $line, 2;
+    next if !defined $path || $path eq q{} || $path =~ m{\A$generated\z}x;
+    push @manifest, $path;
+}
 my @files;
 find(
     {   no_chdir => 1,
