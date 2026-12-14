@@ -335,7 +335,7 @@ print synthesis_bound(3), "\n";
 
 ### `pauli_to_z_bound`
 
-**In plain words:** Tells you how many gate entries `pauli_to_z_circuit` may need. Use it to size the `gates` array.
+**In plain words:** Tells you the largest number of gates needed to turn a nonidentity Pauli string into one Z letter.
 
 - **Call:** `pauli_to_z_bound( $n )`
 
@@ -1788,7 +1788,7 @@ print write_tableau($t), "\n";
 
 ### `invert_circuit`
 
-**In plain words:** Writes the inverse of a circuit. The inverse runs the inverse of each gate, in reverse order. Use it to undo a circuit.
+**In plain words:** Gives you the circuit that undoes a list of gates.
 
 - **Call:** `invert_circuit( $n, $gates, $out )`
 
@@ -1828,7 +1828,7 @@ print join( q{ }, map { "$_->{kind}:$_->{a}" } @{$out} ), "\n";
 
 ### `cancel_inverse_pairs`
 
-**In plain words:** Removes gates that undo the gate next to them, such as two H gates in a row. Use it to make a circuit shorter.
+**In plain words:** Removes adjacent gates that undo each other. It can find more pairs after a removal.
 
 - **Call:** `cancel_inverse_pairs( $n, $gates )`
 
@@ -1866,7 +1866,7 @@ print $count . q{ } . join( q{ }, map { "$_->{kind}:$_->{a}" } @{$gates}[ 0 .. $
 
 ### `propagate_pauli`
 
-**In plain words:** Follows a Pauli string forward through a circuit. Use it to see what an error becomes at the end of the circuit.
+**In plain words:** Follows a Pauli string forward through a circuit.
 
 - **Call:** `propagate_pauli( $gates, $p )`
 
@@ -1904,7 +1904,7 @@ print write_pauli($p), "\n";
 
 ### `propagate_pauli_back`
 
-**In plain words:** Follows a Pauli string backward through a circuit. Use it to find the error at the start that gives a known error at the end.
+**In plain words:** Follows a Pauli string backward through a circuit.
 
 - **Call:** `propagate_pauli_back( $gates, $p )`
 
@@ -1983,7 +1983,7 @@ print $count . q{ } . join( q{ }, map { "$_->{kind}:$_->{a}" } @{$out}[ 0 .. $co
 
 ### `pauli_to_z_circuit`
 
-**In plain words:** Builds a short circuit that turns a Pauli string into a single `Z` on one qubit. Use it to find the gates that measure a Pauli string.
+**In plain words:** Builds gates that turn a nonidentity Pauli string into one positive Z letter.
 
 - **Call:** `pauli_to_z_circuit( $p, $gates )`
 
@@ -2144,7 +2144,7 @@ print write_tableau($out), "\n";
 
 ### `conjugate_inverse`
 
-**In plain words:** Tells you what the inverse of a Clifford operation does to a Pauli string. Use it when you have the tableau of an operation but need to undo it.
+**In plain words:** Tells you how a Pauli string changes when you undo a Clifford operation.
 
 - **Call:** `conjugate_inverse( $t, $p, $out, $work )`
 
@@ -2232,7 +2232,7 @@ print write_tableau($out), "\n";
 
 ### `random_pauli`
 
-**In plain words:** Makes a random Pauli string, where each string is equally likely. Use it to test a program with random errors.
+**In plain words:** Makes a random Pauli string with a real sign. Each string, including the identity, is equally likely.
 
 - **Call:** `random_pauli( $out, $rng )`
 
@@ -2277,7 +2277,7 @@ print write_pauli($out), "\n";
 
 ### `random_pauli_nonidentity`
 
-**In plain words:** Makes a random Pauli string that is not all `I`. Each such string is equally likely. Use it to make a random error that surely does something.
+**In plain words:** Makes a random Pauli string with a real sign and at least one letter other than I.
 
 - **Call:** `random_pauli_nonidentity( $out, $rng )`
 

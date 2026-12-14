@@ -1183,7 +1183,7 @@ Output:
 
 ### `invert_circuit`
 
-**In plain words:** Gives the circuit that undoes a circuit.
+**In plain words:** Gives you the circuit that undoes a list of gates.
 - **Call:** `def invert_circuit(n: int, gates: _Gates, out: int) -> _Circuit`
 - **Inputs:**
 
@@ -1217,7 +1217,7 @@ Output:
 
 ### `cancel_inverse_pairs`
 
-**In plain words:** Removes two gates that follow each other and undo each other. Use it to make a circuit shorter.
+**In plain words:** Removes adjacent gates that undo each other. It can find more pairs after a removal.
 - **Call:** `def cancel_inverse_pairs(n: int, gates: _Gates) -> _Circuit`
 - **Inputs:**
 
@@ -1249,7 +1249,7 @@ Output:
 
 ### `propagate_pauli`
 
-**In plain words:** Follows a Pauli string through a circuit, gate by gate, from the first gate to the last.
+**In plain words:** Follows a Pauli string forward through a circuit.
 - **Call:** `def propagate_pauli(gates: _Gates, p: PauliString) -> PauliString`
 - **Inputs:**
 
@@ -1282,7 +1282,7 @@ Output:
 
 ### `propagate_pauli_back`
 
-**In plain words:** Follows a Pauli string back through a circuit, from the last gate to the first.
+**In plain words:** Follows a Pauli string backward through a circuit.
 - **Call:** `def propagate_pauli_back(gates: _Gates, p: PauliString) -> PauliString`
 - **Inputs:**
 
@@ -1315,7 +1315,7 @@ Output:
 
 ### `pauli_to_z_circuit`
 
-**In plain words:** Builds a circuit that turns a Pauli string into one `Z` on one qubit.
+**In plain words:** Builds gates that turn a nonidentity Pauli string into one positive Z letter.
 - **Call:** `def pauli_to_z_circuit(p: PauliString, gates: int) -> tuple[_Circuit, int]`
 - **Inputs:**
 
@@ -1382,7 +1382,7 @@ Output:
 
 ### `conjugate_inverse`
 
-**In plain words:** Tells you what a Clifford operation undoes to a Pauli string. It is the reverse of `conjugate`.
+**In plain words:** Tells you how a Pauli string changes when you undo a Clifford operation.
 - **Call:** `def conjugate_inverse(t: Tableau, p: PauliString, out: int, work: int) -> PauliString`
 - **Inputs:**
 
@@ -1586,7 +1586,7 @@ An exception from `rng` reaches your code unchanged.
 
 ### `random_pauli`
 
-**In plain words:** Makes a random Pauli string. Each string is equally likely.
+**In plain words:** Makes a random Pauli string with a real sign. Each string, including the identity, is equally likely.
 - **Call:** `def random_pauli(out: int, rng: Callable[[], int]) -> PauliString`
 - **Inputs:**
 
@@ -1619,7 +1619,7 @@ Output:
 
 ### `random_pauli_nonidentity`
 
-**In plain words:** Makes a random Pauli string that has at least one letter that is not `I`.
+**In plain words:** Makes a random Pauli string with a real sign and at least one letter other than I.
 - **Call:** `def random_pauli_nonidentity(out: int, rng: Callable[[], int]) -> PauliString`
 - **Inputs:**
 
