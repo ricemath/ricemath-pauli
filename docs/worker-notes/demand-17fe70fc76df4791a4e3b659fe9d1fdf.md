@@ -1,0 +1,1 @@
+- Plan: rewrite docs/excel.md with a per-function section for all 53 PAULI functions, made by a generator in /tmp from functions.json, functions.md and real replay output. Add excel/examples/function_examples.ts and a test in excel/tests/docs.test.ts. Move maintainer text under Technical notes. Link docs/excel-xll.md both ways.
