@@ -71,7 +71,7 @@ await test(
       functions: { id: string }[];
     };
     for (const entry of metadata.functions)
-      assert.ok(document.includes(`\`PAULI.${entry.id}\``), `Missing Excel id ${entry.id}`);
+      assert.ok(document.includes(`=PAULI.${entry.id}(`), `Missing Excel id ${entry.id}`);
     for (const heading of [
       "Install",
       "Quick start",
