@@ -1294,3 +1294,151 @@ replay sizes.tsv: 13 rows, 0 error rows, 0 failed
 test common::fixture_helpers_round_trip_and_select_rows ... ok
 test uniform_one_qubit ... ok
 test larger_n_are_symplectic ... ok
+test uniform_two_qubits ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.86s
+
+     Running tests/random_pauli.rs (target/debug/build/ricemath-pauli/0e2ebc0862b38c70/out/random_pauli-0e2ebc0862b38c70)
+
+running 3 tests
+test fixture_contains_each_size_and_both_modes ... ok
+test reference_rows_and_failure_reset ... ok
+test splitmix_samples_pass_chi_squared_limits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-pauli/ecc1ad13a3eab563/out/readme_for_users-ecc1ad13a3eab563)
+
+running 4 tests
+test readme_has_a_header_status_and_link_per_language ... ok
+test readme_starts_with_the_crate_and_a_description ... ok
+test readme_has_user_sections_in_order ... ok
+test readme_has_no_repository_work_text ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-pauli/019245907a15558d/out/replay_guard-019245907a15558d)
+
+running 9 tests
+replay paulis.tsv: 3464 rows, 9 error rows, 0 failed
+replay paulis.tsv: 666 rows, 3 error rows, 663 failed
+test replay_rejects_a_negated_commutation - should panic ... ok
+replay sizes.tsv: 43 rows, 6 error rows, 0 failed
+replay text.tsv: 109 rows, 31 error rows, 0 failed
+replay paulis.tsv: 666 rows, 3 error rows, 3 failed
+replay paulis.tsv: 666 rows, 3 error rows, 663 failed
+test replay_rejects_a_missing_size_check - should panic ... ok
+test replay_rejects_a_wrong_phase - should panic ... ok
+replay paulis.tsv: 666 rows, 3 error rows, 331 failed
+test replay_rejects_a_conjugated_phase - should panic ... ok
+replay tableaux.tsv: 12256 rows, 0 error rows, 0 failed
+replay sizes.tsv: 13 rows, 0 error rows, 0 failed
+replay tableaux.tsv: 12256 rows, 0 error rows, 61 failed
+test replay_rejects_a_check_that_ignores_the_signs_of_pairs - should panic ... ok
+test common::fixture_helpers_round_trip_and_select_rows ... ok
+replay gates.tsv: 21476 rows, 8 error rows, 0 failed
+replay ops.tsv: 3629 rows, 2 error rows, 0 failed
+test helper_accepts_the_oracle ... ok
+replay tableaux.tsv: 12256 rows, 0 error rows, 12124 failed
+test replay_rejects_a_wrong_tableau_sign - should panic ... ok
+test helper_text_round_trip ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.18s
+
+     Running tests/reversed_text.rs (target/debug/build/ricemath-pauli/7df400d206803416/out/reversed_text-7df400d206803416)
+
+running 2 tests
+test errors_do_not_change_storage ... ok
+test fixture_rows_and_round_trips ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/single.rs (target/debug/build/ricemath-pauli/99cc3f4bb22b4b51/out/single-99cc3f4bb22b4b51)
+
+running 5 tests
+test one_qubit_sympy_circuits_replay ... ok
+test single_qubit_group_laws ... ok
+test invalid_qubits_leave_tableau_unchanged ... ok
+replay sizes.tsv: 13 rows, 0 error rows, 0 failed
+test common::fixture_helpers_round_trip_and_select_rows ... ok
+replay gates.tsv: 13390 rows, 4 error rows, 0 failed
+test single_qubit_gates_replay ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests/sparse_text.rs (target/debug/build/ricemath-pauli/51d9c930b221f55c/out/sparse_text-51d9c930b221f55c)
+
+running 3 tests
+test error_order_and_positions ... ok
+test reference_rows ... ok
+test round_trip_every_fixture_pauli ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+     Running tests/sqrt_gates.rs (target/debug/build/ricemath-pauli/73279ed7db809af0/out/sqrt_gates-73279ed7db809af0)
+
+running 3 tests
+test sqrt_gate_rows_match ... ok
+test sqrt_gate_identities ... ok
+replay sizes.tsv: 13 rows, 0 error rows, 0 failed
+test common::fixture_helpers_round_trip_and_select_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/sqrt_pp.rs (target/debug/build/ricemath-pauli/e3d543a18609b169/out/sqrt_pp-e3d543a18609b169)
+
+running 1 test
+test reference_rows_and_group_laws ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-pauli/c7b636cd4591d2d5/out/sverif-c7b636cd4591d2d5)
+
+running 32 tests
+test bad_gate_changes_nothing ... ok
+test core_mutation_report_has_required_fields ... ok
+test different_n_is_size_mismatch ... ok
+test binding_guides_declare_error_mappings_and_gaps ... ok
+test error_buffers_and_parse_precedence ... ok
+test example_audit_rejects_nonrunning_fences ... ok
+test cgo_surface_has_synthesis_and_text ... ok
+test constant_rng_limits_and_phase_convention ... ok
+test fresh_commutes_symplectic_weight ... ok
+test every_public_function_has_a_runnable_example ... ok
+test fresh_product ... ok
+test large_index_conversion_rejects_or_stays_skipped ... ok
+test machine_paths_search_excludes_itself_and_finds_injected ... ok
+test parse_error_positions_and_bad_texts ... ok
+test pauli_bits_above_n_and_slice_sizes ... ok
+test letters_support_boundaries_and_y_phase ... ok
+test python_scope_descriptions_agree ... ok
+test qubit_range_ends ... ok
+test python_surface_has_every_root_function ... ok
+test recheck_report_and_followups_are_consistent ... ok
+test sampled_function_docs_declare_citations_and_units ... ok
+test report_has_evidence_for_every_statement ... ok
+test synthesis_bounds_for_entire_range ... ok
+test tableau_new_rejects_non_symplectic ... ok
+test upstream_classification_requires_read_evidence ... ok
+replay sizes.tsv: 13 rows, 0 error rows, 0 failed
+test common::fixture_helpers_round_trip_and_select_rows ... ok
+test fresh_conjugate_compose_inverse ... ok
+test seeded_pauli_group_and_symplectic_laws ... ok
+test every_fixture_table_has_a_route_column ... ok
+test fixture_coverage_matches_report ... ok
+test cross_surface_matrix_core_surface_matches_exactly ... ok
+test clifford_group_synthesis_and_locality ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.66s
+
+     Running tests/synthesis.rs (target/debug/build/ricemath-pauli/83e8d8b36e70cd1d/out/synthesis-83e8d8b36e70cd1d)
+
+running 7 tests
+test identity_overwrites_used_scratch_without_writing_gates ... ok
+replay sizes.tsv: 10 rows, 2 error rows, 0 failed
+test synthesis_bound_replays_sizes ... ok
+test short_gate_list_is_buffer_too_small ... ok
+test work_of_another_n_is_size_mismatch ... ok
+replay sizes.tsv: 13 rows, 0 error rows, 0 failed
+test common::fixture_helpers_round_trip_and_select_rows ... ok
+test largest_counts_are_5_and_15 ... ok
