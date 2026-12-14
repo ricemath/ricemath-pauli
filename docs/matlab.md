@@ -32,11 +32,13 @@ In every function, a qubit count `n` is from 1 to 16384 unless a line says more.
 The functions are in this repository, in no package registry. Build from a checkout.
 A MEX gateway is a compiled function that MATLAB or Octave can call.
 Each gateway must match your platform and your MATLAB or Octave binary interface.
+The checked platform is Linux with Octave. Other platforms need a local build and local checks.
 No import is needed. Use the full name `ricemath.pauli.<function>`.
 
 ### Build with Octave
 
-These commands target Linux. Use Octave 8 or later, its development tools (`mkoctfile`), Rust and Python 3. From the repository
+These commands target Linux. Use Octave 8 or later and its development tools (`mkoctfile`).
+You also need Rust 1.85 or later and Python 3. From the repository
 root, build the static C library and gateway with these commands (two cargo jobs):
 
 ```sh
@@ -47,16 +49,15 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/
 
 In Octave, also from the repository root:
 
-```matlab-install
+```matlab-setup
 addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
 To build a local binary package, add the builder and select an output directory **outside** the
-repository. Python 3 supplies the function list through `tools/matlab/gen_mex.py --list`.
-The builder leaves `ricemath-pauli-<version>.tar.gz` in that directory.
+repository. The builder leaves `ricemath-pauli-<version>.tar.gz` in that directory.
 
-```matlab-install
+```matlab-setup
 addpath(fullfile(pwd, 'matlab/pkg'));
 archive = build_pkg(tempname(), fullfile(pwd, 'target/matlab/ricemath_pauli_mex.mex'));
 pkg('install', '-local', archive);
@@ -71,7 +72,7 @@ repository paths. `pkg uninstall -local ricemath-pauli` removes the local instal
 Build the static C library as above. With a configured C compiler, the corresponding Linux MATLAB
 command is:
 
-```matlab-install
+```matlab-setup
 mex('-R2018a', '-Icapi/include', '-Imatlab/src', '-Imatlab/generated', ...
     'matlab/src/mex_core.c', 'target/release/libricemath_pauli_capi.a', ...
     '-ldl', '-lpthread', '-lm', '-outdir', 'target/matlab', '-output', 'ricemath_pauli_mex');
@@ -422,7 +423,7 @@ x 0 z 1 phase 0
 |---|---|---|---|---|
 | tableau | scalar struct | none | Clifford operation | n: double scalar, 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; zero padding and valid symplectic rows |
 
-Use uint64 for word fields; single word vectors are not accepted. Numeric single gate entries are converted to double.
+Use uint64 for word fields; single word vectors are not accepted.
 
 **Result:** Double column of `3*m` entries, with `m` gate triples in execution order. Indices have no unit. An empty result has size 0 by 1.
 
@@ -585,7 +586,7 @@ x 0 z 1 phase 0
 |---|---|---|---|---|
 | pauli | scalar struct | none | Pauli string | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 or 2; nonidentity letters; zero padding |
 
-Use uint64 for word fields; single word vectors are not accepted. Numeric single gate entries are converted to double.
+Use uint64 for word fields; single word vectors are not accepted.
 
 **Result:** Scalar struct: `gates`, a double column of `3*m` gate entries; `target`, a double scalar zero-based qubit index from 0 to n-1. Applying the gates leaves only Z at target. The circuit also corrects a negative sign.
 
@@ -869,6 +870,7 @@ Include the library version, your MATLAB or Octave version, your platform and a 
 
 ## Technical notes
 
+Python 3 supplies the package function list through `tools/matlab/gen_mex.py --list`.
 Run `tools/gate.sh`. It checks `python3 -I tools/matlab/gen_mex.py --check`, then `mh_style matlab/`,
 `mh_lint matlab/` and `mh_metric --ci matlab/` when installed. Generated files are excluded by their
 own miss_hit configuration. An exception must use `% mh:ignore_style -- <reason>` or
