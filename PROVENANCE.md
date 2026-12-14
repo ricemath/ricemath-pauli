@@ -31,5 +31,20 @@ Stim to the table above first.
 Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL and any other
 GPL or LGPL code. Their existence may be named; their text and code may not be read or copied.
 
+## Citations and read values
+
+Each citation has a source, a locator and a `read` value (`direct`, `via` or `none`; see `AGENTS.md`).
+The Rust page `README.md` links here and does not repeat this table.
+
+| Source | Used for | Locator | Read |
+|---|---|---|---|
+| Aaronson, S. and Gottesman, D. (2004), *Improved simulation of stabilizer circuits* | named for the tableau method | `missing` | none |
+| Bravyi, S. and Maslov, D. (2021), *Hadamard-free circuits expose the structure of the Clifford group* | related reference; its method is not used | `missing` | none |
+| Koenig, R. and Smolin, J. A. (2014), *How to efficiently select an arbitrary Clifford group element* | related reference | `missing` | none |
+| numpy 2.3.5 (BSD-3-Clause) and sympy 1.14.0 (BSD-3-Clause) | oracle values only | route values only; source not read | none |
+| Stim (Apache-2.0), Python API reference | named in the plan as a reference; no code read, copied or compared | anchor `#<member>` of each member, see `docs/sources/stim-pauli-tableau-api.md` | direct (member names, kinds and signatures only; no code) |
+
+Synthesis uses the elimination method of design point D9 of `PLAN.md`. Sampling uses the symplectic Gram-Schmidt method of D10.
+
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of a stabilizer package while writing this repository. Nothing was downloaded.

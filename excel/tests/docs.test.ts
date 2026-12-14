@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const documentPath = new URL("../../docs/excel.md", import.meta.url);
 const examplePath = new URL("../examples/example.ts", import.meta.url);
+const functionExamplesPath = new URL("../examples/function_examples.ts", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
 
 function block(document: string, language: string, after = ""): string {
@@ -70,18 +71,66 @@ await test(
       functions: { id: string }[];
     };
     for (const entry of metadata.functions)
-      assert.ok(document.includes(`\`PAULI.${entry.id}\``), `Missing Excel id ${entry.id}`);
+      assert.ok(document.includes(`=PAULI.${entry.id}(`), `Missing Excel id ${entry.id}`);
     for (const heading of [
-      "Status",
+      "Install",
+      "Quick start",
       "Functions",
       "Errors",
-      "How it works",
-      "Build and sideload",
-      "Lint and tests",
-      "Example",
+      "Number types",
+      "Accuracy",
+      "Release notes",
+      "Help",
+      "Technical notes",
     ])
       assert.ok(document.includes(`## ${heading}\n`), `Missing section ${heading}`);
+    for (const heading of ["How it works", "Build and sideload", "Lint and tests"])
+      assert.ok(document.includes(`### ${heading}\n`), `Missing section ${heading}`);
+    for (const entry of metadata.functions) {
+      const start = document.indexOf(`### \`${entry.id}\`\n`);
+      assert.notEqual(start, -1, `Missing section of ${entry.id}`);
+      const next = document.indexOf("\n### ", start + 5);
+      const section = document.slice(start, next === -1 ? undefined : next);
+      for (const label of [
+        "In plain words",
+        "Call",
+        "Inputs",
+        "Result",
+        "Errors",
+        "Example",
+        "Method",
+      ])
+        assert.ok(section.includes(`**${label}:**`), `${entry.id}: missing ${label}`);
+    }
     assert.match(document, /Owner steps/);
     assert.doesNotMatch(document, /TODO/);
+  },
+);
+
+await test(
+  "Given each function section, when the examples replay, then every result equals the page",
+  { timeout: 10000 },
+  (): void => {
+    const document = readFileSync(documentPath, "utf8");
+    const modulePath = process.env.RICEMATH_PAULI_WASM;
+    assert.ok(modulePath, "RICEMATH_PAULI_WASM must name the built module");
+    const result = spawnSync(
+      process.execPath,
+      ["--experimental-strip-types", fileURLToPath(functionExamplesPath), modulePath],
+      { encoding: "utf8", timeout: 10000 },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    const replay = new Map<string, string>();
+    for (const line of result.stdout.split("\n").filter((l): boolean => l.length > 0)) {
+      const cut = line.lastIndexOf(" | ");
+      replay.set(line.slice(0, cut), line.slice(cut + 3));
+    }
+    const shown = [...document.matchAll(/- \*\*Example:\*\*\n\n {2}```text\n {2}=(.*)\n {2}```/g)];
+    assert.equal(shown.length, replay.size, "one example for each replayed function");
+    for (const match of shown) {
+      const line = match[1] ?? "";
+      const cut = line.lastIndexOf(" | ");
+      assert.equal(replay.get(line.slice(0, cut)), line.slice(cut + 3), line.slice(0, cut));
+    }
   },
 );
