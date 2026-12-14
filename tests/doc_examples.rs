@@ -27,7 +27,10 @@ fn readme_indexes_every_root_function() {
                     readme.contains(&format!("| [`{name}`](#{name}) |")),
                     "missing {name}"
                 );
-                assert!(readme.contains(&format!("\n### `{name}`\n")), "no section {name}");
+                assert!(
+                    readme.contains(&format!("\n### `{name}`\n")),
+                    "no section {name}"
+                );
             }
         }
     }
@@ -80,7 +83,11 @@ fn readme_function_sections_have_every_part() {
             continue;
         }
         found += 1;
-        assert_eq!(section.matches("```rust\n").count(), 1, "{name}: one example");
+        assert_eq!(
+            section.matches("```rust\n").count(),
+            1,
+            "{name}: one example"
+        );
         assert!(section.contains("```text\n"), "{name}: no printed result");
         for label in [
             "**Call:**",
@@ -116,7 +123,10 @@ fn readme_has_ordered_task_sections() {
         "<!-- user-page -->",
     ] {
         let found = remaining.split_once(heading);
-        assert!(found.is_some(), "missing or out-of-order heading: {heading}");
+        assert!(
+            found.is_some(),
+            "missing or out-of-order heading: {heading}"
+        );
         if let Some((_, tail)) = found {
             remaining = tail;
         }
@@ -389,7 +399,9 @@ mod readme_examples {
             // Bit 3 is set, but the string has only 3 qubits. This is an error.
             match Pauli::new(3, Phase::ONE, [0b1000u64], [0u64]) {
                 Ok(p) => println!("made {p}"),
-                Err(Error::InvalidInput { name, reason }) => println!("invalid input {name}: {reason}"),
+                Err(Error::InvalidInput { name, reason }) => {
+                    println!("invalid input {name}: {reason}")
+                }
                 Err(other) => println!("other error: {other}"),
             }
         }
@@ -629,7 +641,7 @@ mod readme_examples {
     }
 
     fn example_28() -> Result<(), Error> {
-        use ricemath_pauli::{Gate, Tableau, apply_circuit, Pauli, Phase, conjugate};
+        use ricemath_pauli::{Gate, Pauli, Phase, Tableau, apply_circuit, conjugate};
         let mut bits = [0u64; 8];
         let mut signs = [0u64; 1];
         let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
@@ -675,7 +687,7 @@ mod readme_examples {
     }
 
     fn example_32() -> Result<(), Error> {
-        use ricemath_pauli::{Gate, Tableau, apply_circuit, synthesize, synthesis_bound};
+        use ricemath_pauli::{Gate, Tableau, apply_circuit, synthesis_bound, synthesize};
         let mut bits = [0u64; 8];
         let mut signs = [0u64; 1];
         let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;

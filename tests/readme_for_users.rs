@@ -9,9 +9,16 @@ fn readme_starts_with_the_crate_the_languages_and_a_description() {
     let mut lines = README.lines();
     assert_eq!(lines.next(), Some("# ricemath-pauli"));
     assert_eq!(lines.next(), Some(""));
-    assert!(lines.next().is_some_and(|line| line.starts_with("**Languages:** [Rust](")));
+    assert!(
+        lines
+            .next()
+            .is_some_and(|line| line.starts_with("**Languages:** [Rust]("))
+    );
     let start = README.split("\n## Install\n").next().unwrap_or_default();
-    assert!(start.contains("This library helps you work with the building blocks of quantum computers."));
+    assert!(
+        start
+            .contains("This library helps you work with the building blocks of quantum computers.")
+    );
 }
 
 #[test]
@@ -41,7 +48,9 @@ fn readme_has_user_sections_in_order() {
 #[test]
 fn readme_has_release_notes_with_dates_and_the_footer() {
     // Given the README, when searching it, then release notes carry dates and the footer is whole.
-    let notes = README.split_once("\n## Release notes\n").map_or("", |(_, tail)| tail);
+    let notes = README
+        .split_once("\n## Release notes\n")
+        .map_or("", |(_, tail)| tail);
     assert!(notes.contains("### Rust 0.1.1 (2026-12-08)"));
     assert!(notes.contains("### Rust 0.1.0 (2026-12-08)"));
     assert!(notes.contains("[justanyone.com](https://justanyone.com)"));
