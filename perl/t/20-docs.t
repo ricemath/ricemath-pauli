@@ -54,7 +54,10 @@ for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
 # Given each page example, when its code runs, then the printed text equals the block after it.
 my $lib = File::Spec->catdir( $root, 'perl', 'lib' );
 my $seen = 0;
-while ( $doc =~ /<!--[ ]example:[ ](\S+)[ ]-->\n\n```perl\n(.*?)```\n\n```text\n(.*?)```/gsx ) {
+my $head = qr/<!--[ ]example:[ ](\S+)[ ]-->\n\n/x;
+my $perl = qr/```perl\n(.*?)```\n\n/sx;
+my $text = qr/```text\n(.*?)```/sx;
+while ( $doc =~ /$head$perl$text/gx ) {
     my ( $id, $code, $want ) = ( $1, $2, $3 );
     $seen++;
     my $file = File::Spec->catfile( File::Temp::tempdir( CLEANUP => 1 ), 'example.pl' );
