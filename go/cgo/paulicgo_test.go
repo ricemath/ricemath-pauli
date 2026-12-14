@@ -99,15 +99,15 @@ func must[V any](v V, err error) V {
 func fixtureRows(t testing.TB, file string, keep func(row) bool) []row {
 	t.Helper()
 	var table *fixture.Table
- var err error
- if file == "gates.tsv" || file == "paulis.tsv" {
-  table, err = fixture.Read("../testdata/fixtures/" + file)
- } else {
-  if !strings.HasPrefix(file, "tests/data/") {
-   file = "tests/fixtures/" + file
-  }
-  table, err = fixture.Parse(repoFile(t, file))
- }
+	var err error
+	if file == "gates.tsv" || file == "paulis.tsv" {
+		table, err = fixture.Read("../testdata/fixtures/" + file)
+	} else {
+		if !strings.HasPrefix(file, "tests/data/") {
+			file = "tests/fixtures/" + file
+		}
+		table, err = fixture.Parse(repoFile(t, file))
+	}
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -24,14 +24,14 @@ func must[V any](value V, err error) V {
 }
 
 func readFixture(t *testing.T, file string) *fixture.Table {
- t.Helper()
- if file == "gates.tsv" || file == "paulis.tsv" {
-  return must(fixture.Read("testdata/fixtures/" + file))
- }
- if !strings.HasPrefix(file, "tests/data/") {
-  file = "tests/fixtures/" + file
- }
- return must(fixture.Parse(repoFile(t, file)))
+	t.Helper()
+	if file == "gates.tsv" || file == "paulis.tsv" {
+		return must(fixture.Read("testdata/fixtures/" + file))
+	}
+	if !strings.HasPrefix(file, "tests/data/") {
+		file = "tests/fixtures/" + file
+	}
+	return must(fixture.Parse(repoFile(t, file)))
 }
 
 func parsePauli(text string) Pauli[[]uint64] {
