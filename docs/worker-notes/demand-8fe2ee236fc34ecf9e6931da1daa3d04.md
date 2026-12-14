@@ -18,3 +18,4 @@
 - 2026-12-14T23:19:30Z launcher: no commit for 60 s; 1160 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-8fe2ee236fc34ecf9e6931da1daa3d04.md, go/CHANGELOG.md, go/CONTRIBUTING.md, go/INSTALL.md, go/README.md, go/doc.go, go/docs_test.go, go/pauli.go.
 - 2026-12-14T23:20:31Z launcher: no commit for 60 s; 1221 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-8fe2ee236fc34ecf9e6931da1daa3d04.md, go/CHANGELOG.md, go/CONTRIBUTING.md, go/INSTALL.md, go/README.md, go/doc.go, go/docs_test.go, go/pauli.go.
 - 2026-12-14T23:22:32Z launcher: no commit for 60 s; 1341 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-8fe2ee236fc34ecf9e6931da1daa3d04.md, go/CHANGELOG.md, go/CONTRIBUTING.md, go/INSTALL.md, go/README.md, go/doc.go, go/docs_test.go, go/pauli.go.
+Wrote doc.go, INSTALL, CHANGELOG, CONTRIBUTING, README edits, tests; gate running.
