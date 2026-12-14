@@ -20,6 +20,11 @@ func Read(path string) (*Table, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
+	return Parse(data)
+}
+
+// Parse skips comments and checks the field count of fixture bytes.
+func Parse(data []byte) (*Table, error) {
 	table := &Table{}
 	for i, line := range strings.Split(strings.TrimSuffix(string(data), "\n"), "\n") {
 		line = strings.TrimSuffix(line, "\r")
