@@ -1666,4 +1666,13 @@ ok  	github.com/ricemath/ricemath-pauli-rust/go/cgo	0.071s
 ........................................................................ [ 73%]
 ........................................................................ [ 84%]
 ........................................................................ [ 94%]
-.....s.ss.........................
+.....s.ss..........................                                      [100%]
+680 passed, 3 skipped in 143.44s (0:02:23)
+
+== Python: maturin wheel build (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+📦 Including files matching "pyrmathpauli/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-123848-ead6880b14db449a9dcbef0221c8d921/demand-609996dc7c6945538b0418c6bf825c8a-20261213-192727/work/target/wheels/pyrmathpauli-0.1.1-cp311-abi3-linux_x86_64.whl
