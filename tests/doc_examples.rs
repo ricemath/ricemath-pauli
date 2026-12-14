@@ -357,9 +357,10 @@ fn sample_uniform_random_clifford_tableaux_block_1() {
 }
 
 // Generated from README.md by the page row; each body below is a copy of one README example.
+#[allow(clippy::unnecessary_wraps, clippy::semicolon_if_nothing_returned)]
 mod readme_examples {
+    use core::cell::RefCell;
     use ricemath_pauli::Error;
-    use std::cell::RefCell;
 
     thread_local! {
         static OUT: RefCell<String> = const { RefCell::new(String::new()) };
