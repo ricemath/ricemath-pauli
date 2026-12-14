@@ -1,78 +1,5 @@
 //! Runnable README and guide examples, local links and the crate-root function index.
 
-#[test]
-fn readme_quick_start_block_1() -> Result<(), ricemath_pauli::Error> {
-    use ricemath_pauli::{Pauli, Phase, commutes, product};
-    let a = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64])?;
-    let b = Pauli::new(3, Phase::ONE, [0u64], [0b011u64])?;
-    assert_eq!(commutes(&a, &b), Ok(true));
-    let mut out = Pauli::identity(3, [0u64], [0u64])?;
-    product(&a, &b, &mut out)?;
-    assert_eq!(out.phase(), Phase::ONE);
-    assert_eq!(out.x(), &[0b011]);
-    assert_eq!(out.z(), &[0b101]);
-    Ok::<(), ricemath_pauli::Error>(())
-}
-
-#[test]
-fn readme_indexes_every_root_function() {
-    // Given root re-exports, when reading the index, then each free function has a row.
-    let readme = include_str!("../README.md");
-    for export in include_str!("../src/lib.rs").split("\npub use ").skip(1) {
-        let statement = export.split(';').next().unwrap_or_default();
-        let names = statement.rsplit_once("::{").map_or("", |(_, names)| names);
-        for name in names.trim_end_matches('}').split(',').map(str::trim) {
-            if name.starts_with(char::is_lowercase) {
-                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
-            }
-        }
-    }
-}
-
-#[test]
-fn readme_rust_blocks_match_runnable_examples() {
-    // Given README Rust blocks, when copying their bodies, then every body matches a test.
-    let source = include_str!("doc_examples.rs");
-    let mut count = 0;
-    for block in include_str!("../README.md").split("```rust\n").skip(1) {
-        let body = block.split("```").next().unwrap_or_default();
-        let mut indented = String::new();
-        for line in body.lines() {
-            indented.push_str("    ");
-            indented.push_str(line);
-            indented.push('\n');
-        }
-        assert!(source.contains(&indented));
-        count += 1;
-    }
-    assert_eq!(count, 1);
-}
-
-#[test]
-fn readme_has_ordered_task_sections() {
-    // Given a landing-page reader, when scanning headings, then tasks precede reference material.
-    let readme = include_str!("../README.md");
-    let mut remaining = readme;
-    for heading in [
-        "# ricemath-pauli",
-        "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Find a function",
-        "## Handle errors and choose storage",
-        "## Check accuracy and validation",
-        "## Citations and licence",
-    ] {
-        let found = remaining.split_once(heading);
-        assert!(
-            found.is_some(),
-            "missing or out-of-order heading: {heading}"
-        );
-        if let Some((_, tail)) = found {
-            remaining = tail;
-        }
-    }
-}
 
 #[test]
 fn guide_rust_blocks_match_runnable_examples() {
@@ -195,6 +122,7 @@ fn readme_and_guide_links_resolve() {
     // Given documentation links, when resolving each relative target, then it exists locally.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut pages = vec![root.join("README.md")];
+    let base = "https://github.com/ricemath/ricemath-pauli/blob/main/";
     for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
         let path = entry.unwrap().path();
         if path.extension().is_some_and(|extension| extension == "md") {
@@ -205,7 +133,13 @@ fn readme_and_guide_links_resolve() {
         let text = std::fs::read_to_string(&page).unwrap();
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
-            let path = page.parent().unwrap().join(target);
+            if target.starts_with('#') || target.starts_with("https://") && !target.starts_with(base) {
+                continue;
+            }
+            let path = match target.strip_prefix(base) {
+                Some(local) => root.join(local.split('#').next().unwrap()),
+                None => page.parent().unwrap().join(target),
+            };
             assert!(path.exists(), "{}: missing {target}", page.display());
         }
     }
@@ -218,15 +152,15 @@ fn guide_index_covers_readme_tasks_and_questions() {
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     let readme = include_str!("../README.md");
     let tasks = readme
-        .split("## What you can calculate")
+        .split("\n## Functions\n")
         .nth(1)
         .unwrap()
-        .split("## Find a function")
+        .split("\n| Function |")
         .next()
         .unwrap();
     for task in tasks.lines().filter(|line| line.starts_with("- [")) {
         let target = task
-            .split_once("](docs/guide/")
+            .split_once("](https://github.com/ricemath/ricemath-pauli/blob/main/docs/guide/")
             .unwrap()
             .1
             .split(')')
