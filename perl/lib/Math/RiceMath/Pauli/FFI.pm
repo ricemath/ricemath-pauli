@@ -35,25 +35,14 @@ sub first_in_dirs {
 
 sub alien_candidate {
     my ($names) = @_;
-    my $dirs = eval {
-        require Alien::RiceMath;
-        [ Alien::RiceMath->dynamic_libs ];
-    };
-    return if !$dirs;
-    for my $file ( @{$dirs} ) {
-        return $file if defined $file && -f $file;
-    }
-    return first_in_dirs( [ eval { Alien::RiceMath->rpath } ], $names );
+    my @libs = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs };
+    my ($hit) = grep { defined && -f } @libs;
+    return $hit // first_in_dirs( [ eval { Alien::RiceMath->rpath } ], $names );
 }
 
 sub checklib_candidate {
-    my ($names) = @_;
-    my $found = eval {
-        require FFI::CheckLib;
-        FFI::CheckLib::find_lib( lib => 'ricemath_pauli_capi' );
-    };
-    return $found if defined $found && -f $found;
-    return;
+    my $found = eval { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_pauli_capi' ) };
+    return defined $found && -f $found ? $found : undef;
 }
 
 sub find_library {
@@ -72,7 +61,7 @@ sub find_library {
         grep { !ref } @INC;
     $found = first_in_dirs( \@share, \@names );
     return $found if defined $found;
-    $found = checklib_candidate( \@names );
+    $found = checklib_candidate();
     return $found if defined $found;
     my $sep = $os eq 'MSWin32' ? q{;} : q{:};
     my @env_dirs = map { split /\Q$sep\E/x, $_ }
