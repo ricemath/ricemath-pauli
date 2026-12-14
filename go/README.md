@@ -19,23 +19,16 @@ Words to know:
 
 ## Install
 
-The Go package is not released yet, so `go get` does not work. Build it from a checkout of the repository.
+Run this command in your module:
+
+```sh
+go get ricemath.com/pauli@latest
+```
 
 - **Go version:** Go 1.24 or newer.
 - **Platforms:** any platform that Go supports. The checks build it for linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
-- **Dependencies:** none. The package uses the standard library only.
-
-Get the repository, then add a `replace` line to the `go.mod` file of your program. Change the path to your checkout.
-
-```go
-module example.com/myapp
-
-go 1.24
-
-require ricemath.com/pauli v0.0.0
-
-replace ricemath.com/pauli => ../ricemath-pauli-rust/go
-```
+- **Dependencies:** none. No cgo and no other module are needed. The package uses the standard library only.
+- **More steps:** see [INSTALL.md](INSTALL.md).
 
 Import line:
 
@@ -49,7 +42,27 @@ An optional package, `paulicgo` (import path `ricemath.com/pauli/cgo`), calls th
 
 ## Quick start
 
-Storage is yours. You give slices of `uint64`. Qubit `q` is bit `q%64` of word `q/64`. The first program multiplies two Pauli strings and tests if they commute.
+Storage is yours. You give slices of `uint64`. Qubit `q` is bit `q%64` of word `q/64`. The shortest program counts the words that 0 bits need.
+
+```go
+package main
+
+import (
+	"fmt"
+
+	pauli "ricemath.com/pauli"
+)
+
+func main() {
+	fmt.Printf("words for 0 bits: %d\n", pauli.Words(0))
+}
+```
+
+```text
+words for 0 bits: 0
+```
+
+The next program multiplies two Pauli strings and tests if they commute.
 
 ```go
 package main
@@ -1494,7 +1507,8 @@ The library uses only whole numbers and bits, so there is no rounding. The large
 
 Newest first. This list shows only what a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-pauli/blob/main/CHANGELOG.md).
 
-- **Unreleased:** the Go package is not released yet. The guides list the five error kinds of the library and say which functions each language has.
+- **Tags:** each Go release is the git tag `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate. Version 0 makes no stability promise. See [go/CHANGELOG.md](CHANGELOG.md).
+- **Unreleased:** the guides list the five error kinds of the library and say which functions each language has.
 - **Rust 0.1.1 and 0.1.0 (2026-12-08):** the Go package follows the functions of these releases. `pauli.Version` is `"0.1.1"`.
 
 ## Help
