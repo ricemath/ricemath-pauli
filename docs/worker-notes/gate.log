@@ -1961,3 +1961,15 @@ ok 16 - Given native results, when bound Excel functions replay, then bits and m
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-123848-ead6880b14db449a9dcbef0221c8d921/demand-609996dc7c6945538b0418c6bf825c8a-20261213-192727/work/excel-xll/src/xll.c.
 78391 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-123848-ead6880b14db449a9dcbef0221c8d921/demand-609996dc7c6945538b0418c6bf825c8a-20261213-192727/work/excel-xll/tests/harness.c.
+159296 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-123848-ead6880b14db449a9dcbef0221c8d921/demand-609996dc7c6945538b0418c6bf825c8a-20261213-192727/work/target/xll/wine'
+XLL replay: 41565 lines, 41507 replayed, 58 unregistered, 0 differences
+PAULI.TABLEAU_BITS_LEN(2) = 8
+PAULI.WEIGHT({2,0;1,2}) = 2
+PAULI.APPLY_H({1,1,0,0,1,0},0) = 1,0,1,1,0,0
+PAULI.WORDS(-1) = #NUM!
+XLL registration and UDFs: 0 failures
+
+GATE GREEN
