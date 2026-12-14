@@ -1321,7 +1321,7 @@ where
 **Example:**
 
 ```rust
-use ricemath_pauli::{Gate, Tableau, apply_circuit, Pauli, Phase, conjugate};
+use ricemath_pauli::{Gate, Pauli, Phase, Tableau, apply_circuit, conjugate};
 let mut bits = [0u64; 8];
 let mut signs = [0u64; 1];
 let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
@@ -1509,7 +1509,7 @@ pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(t: &Tableau<A
 **Example:**
 
 ```rust
-use ricemath_pauli::{Gate, Tableau, apply_circuit, synthesize, synthesis_bound};
+use ricemath_pauli::{Gate, Tableau, apply_circuit, synthesis_bound, synthesize};
 let mut bits = [0u64; 8];
 let mut signs = [0u64; 1];
 let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
