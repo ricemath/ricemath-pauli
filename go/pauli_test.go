@@ -25,7 +25,7 @@ func TestVersionAndModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(mod) != "module github.com/ricemath/ricemath-pauli-rust/go\n\ngo 1.24\n" {
+	if string(mod) != "module ricemath.com/pauli\n\ngo 1.24\n" {
 		t.Fatalf("unexpected module: %s", mod)
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
