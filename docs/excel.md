@@ -67,55 +67,55 @@ Every name below starts with `PAULI.`. The index links to the section of each fu
 | [`WEIGHT`](#weight) | Tells you how many qubits a Pauli string changes. |
 | [`SUPPORT`](#support) | Gives you the list of qubits that a Pauli string changes. |
 | [`PRODUCT`](#product) | Multiplies two Pauli strings and gives the exact phase of the result. |
-| [`SYMPLECTIC_INNER_PRODUCT`](#symplecticinnerproduct) | Gives 0 when two Pauli strings commute and 1 when they anticommute. |
+| [`SYMPLECTIC_INNER_PRODUCT`](#symplectic_inner_product) | Gives 0 when two Pauli strings commute and 1 when they anticommute. |
 | [`COMMUTES`](#commutes) | Tells you if two Pauli strings can swap places without a sign change. |
-| [`TABLEAU_BITS_LEN`](#tableaubitslen) | Tells you how long the `bits` storage of a tableau must be. |
-| [`TABLEAU_SIGNS_LEN`](#tableausignslen) | Tells you how long the `signs` storage of a tableau must be. |
-| [`IS_SYMPLECTIC`](#issymplectic) | Tells you if the bits of a table can come from a real Clifford operation. |
-| [`APPLY_H`](#applyh) | Adds the Hadamard gate to a tableau. |
-| [`APPLY_S`](#applys) | Adds the phase gate S to a tableau. |
-| [`APPLY_S_DAG`](#applysdag) | Adds the gate that undoes S. |
-| [`APPLY_X`](#applyx) | Adds the Pauli `X` gate, the bit flip, to a tableau. |
-| [`APPLY_Y`](#applyy) | Adds the Pauli `Y` gate to a tableau. |
-| [`APPLY_Z`](#applyz) | Adds the Pauli `Z` gate, the phase flip, to a tableau. |
-| [`APPLY_SQRT_X`](#applysqrtx) | Adds the square root of the Pauli `X` gate to a tableau. |
-| [`APPLY_SQRT_X_DAG`](#applysqrtxdag) | Adds the gate that undoes the square root of `X`. |
-| [`APPLY_SQRT_Y`](#applysqrty) | Adds the square root of the Pauli `Y` gate to a tableau. |
-| [`APPLY_SQRT_Y_DAG`](#applysqrtydag) | Adds the gate that undoes the square root of `Y`. |
+| [`TABLEAU_BITS_LEN`](#tableau_bits_len) | Tells you how long the `bits` storage of a tableau must be. |
+| [`TABLEAU_SIGNS_LEN`](#tableau_signs_len) | Tells you how long the `signs` storage of a tableau must be. |
+| [`IS_SYMPLECTIC`](#is_symplectic) | Tells you if the bits of a table can come from a real Clifford operation. |
+| [`APPLY_H`](#apply_h) | Adds the Hadamard gate to a tableau. |
+| [`APPLY_S`](#apply_s) | Adds the phase gate S to a tableau. |
+| [`APPLY_S_DAG`](#apply_s_dag) | Adds the gate that undoes S. |
+| [`APPLY_X`](#apply_x) | Adds the Pauli `X` gate, the bit flip, to a tableau. |
+| [`APPLY_Y`](#apply_y) | Adds the Pauli `Y` gate to a tableau. |
+| [`APPLY_Z`](#apply_z) | Adds the Pauli `Z` gate, the phase flip, to a tableau. |
+| [`APPLY_SQRT_X`](#apply_sqrt_x) | Adds the square root of the Pauli `X` gate to a tableau. |
+| [`APPLY_SQRT_X_DAG`](#apply_sqrt_x_dag) | Adds the gate that undoes the square root of `X`. |
+| [`APPLY_SQRT_Y`](#apply_sqrt_y) | Adds the square root of the Pauli `Y` gate to a tableau. |
+| [`APPLY_SQRT_Y_DAG`](#apply_sqrt_y_dag) | Adds the gate that undoes the square root of `Y`. |
 | [`CONJUGATE`](#conjugate) | Tells you what a Clifford operation does to a Pauli string. |
-| [`CONJUGATE_INVERSE`](#conjugateinverse) | Tells you what the inverse of a Clifford operation does to a Pauli string. |
+| [`CONJUGATE_INVERSE`](#conjugate_inverse) | Tells you what the inverse of a Clifford operation does to a Pauli string. |
 | [`COMPOSE`](#compose) | Joins two Clifford operations into one. |
 | [`INVERSE`](#inverse) | Gives the operation that undoes a Clifford operation. |
-| [`PARSE_TABLEAU`](#parsetableau) | Reads a Clifford operation from text such as `+Z,+X`. |
-| [`PARSE_PAULI`](#parsepauli) | Reads a Pauli string from text such as `-XZI`. |
-| [`PARSE_PAULI_SPARSE`](#parsepaulisparse) | Reads a Pauli string from sparse text such as `+X0*Z2`. |
-| [`WRITE_TABLEAU`](#writetableau) | Writes a tableau as text. |
-| [`WRITE_PAULI`](#writepauli) | Writes a Pauli string as text, such as `+iXYZI`. |
-| [`WRITE_PAULI_SPARSE`](#writepaulisparse) | Writes a Pauli string as sparse text such as `+X0*Z2`. |
-| [`APPLY_CX`](#applycx) | Adds the controlled-NOT gate. |
-| [`APPLY_CZ`](#applycz) | Adds the controlled-Z gate. |
-| [`APPLY_SWAP`](#applyswap) | Adds a swap of two qubits. |
-| [`APPLY_CY`](#applycy) | Adds the controlled-Y gate. |
-| [`APPLY_ISWAP`](#applyiswap) | Adds the iSWAP gate. |
-| [`APPLY_ISWAP_DAG`](#applyiswapdag) | Adds the gate that undoes iSWAP. |
-| [`APPLY_SQRT_XX`](#applysqrtxx) | Adds the square root of the two-qubit `XX` gate to a tableau. |
-| [`APPLY_SQRT_XX_DAG`](#applysqrtxxdag) | Adds the gate that undoes the square root of `XX`. |
-| [`APPLY_SQRT_YY`](#applysqrtyy) | Adds the square root of the two-qubit `YY` gate to a tableau. |
-| [`APPLY_SQRT_YY_DAG`](#applysqrtyydag) | Adds the gate that undoes the square root of `YY`. |
-| [`APPLY_SQRT_ZZ`](#applysqrtzz) | Adds the square root of the two-qubit `ZZ` gate to a tableau. |
-| [`APPLY_SQRT_ZZ_DAG`](#applysqrtzzdag) | Adds the gate that undoes the square root of `ZZ`. |
-| [`PARSE_PAULI_REVERSED`](#parsepaulireversed) | Reads a Pauli string from text in which qubit 0 is the last letter, such as `+ZYX`. |
-| [`WRITE_PAULI_REVERSED`](#writepaulireversed) | Writes a Pauli string as text in which qubit 0 is the last letter. |
-| [`APPLY_GATE`](#applygate) | Adds one gate of any kind to a tableau. |
-| [`APPLY_CIRCUIT`](#applycircuit) | Adds a whole list of gates to a tableau. |
-| [`INVERT_CIRCUIT`](#invertcircuit) | Gives the circuit that undoes a list of gates. |
-| [`CANCEL_INVERSE_PAIRS`](#cancelinversepairs) | Removes pairs of gates that undo each other, such as two `H` gates in a row on the same qubit. |
-| [`PROPAGATE_PAULI`](#propagatepauli) | Tells you what a circuit of gates does to a Pauli string. |
-| [`PROPAGATE_PAULI_BACK`](#propagatepauliback) | Tells you what the inverse of a circuit does to a Pauli string. |
-| [`SYNTHESIS_BOUND`](#synthesisbound) | Tells you how many gates you must make room for before you ask for a circuit. |
-| [`PAULI_TO_Z_BOUND`](#paulitozbound) | Tells you how many gates you must make room for before you ask for a circuit that maps a Pauli string to `Z`. |
+| [`PARSE_TABLEAU`](#parse_tableau) | Reads a Clifford operation from text such as `+Z,+X`. |
+| [`PARSE_PAULI`](#parse_pauli) | Reads a Pauli string from text such as `-XZI`. |
+| [`PARSE_PAULI_SPARSE`](#parse_pauli_sparse) | Reads a Pauli string from sparse text such as `+X0*Z2`. |
+| [`WRITE_TABLEAU`](#write_tableau) | Writes a tableau as text. |
+| [`WRITE_PAULI`](#write_pauli) | Writes a Pauli string as text, such as `+iXYZI`. |
+| [`WRITE_PAULI_SPARSE`](#write_pauli_sparse) | Writes a Pauli string as sparse text such as `+X0*Z2`. |
+| [`APPLY_CX`](#apply_cx) | Adds the controlled-NOT gate. |
+| [`APPLY_CZ`](#apply_cz) | Adds the controlled-Z gate. |
+| [`APPLY_SWAP`](#apply_swap) | Adds a swap of two qubits. |
+| [`APPLY_CY`](#apply_cy) | Adds the controlled-Y gate. |
+| [`APPLY_ISWAP`](#apply_iswap) | Adds the iSWAP gate. |
+| [`APPLY_ISWAP_DAG`](#apply_iswap_dag) | Adds the gate that undoes iSWAP. |
+| [`APPLY_SQRT_XX`](#apply_sqrt_xx) | Adds the square root of the two-qubit `XX` gate to a tableau. |
+| [`APPLY_SQRT_XX_DAG`](#apply_sqrt_xx_dag) | Adds the gate that undoes the square root of `XX`. |
+| [`APPLY_SQRT_YY`](#apply_sqrt_yy) | Adds the square root of the two-qubit `YY` gate to a tableau. |
+| [`APPLY_SQRT_YY_DAG`](#apply_sqrt_yy_dag) | Adds the gate that undoes the square root of `YY`. |
+| [`APPLY_SQRT_ZZ`](#apply_sqrt_zz) | Adds the square root of the two-qubit `ZZ` gate to a tableau. |
+| [`APPLY_SQRT_ZZ_DAG`](#apply_sqrt_zz_dag) | Adds the gate that undoes the square root of `ZZ`. |
+| [`PARSE_PAULI_REVERSED`](#parse_pauli_reversed) | Reads a Pauli string from text in which qubit 0 is the last letter, such as `+ZYX`. |
+| [`WRITE_PAULI_REVERSED`](#write_pauli_reversed) | Writes a Pauli string as text in which qubit 0 is the last letter. |
+| [`APPLY_GATE`](#apply_gate) | Adds one gate of any kind to a tableau. |
+| [`APPLY_CIRCUIT`](#apply_circuit) | Adds a whole list of gates to a tableau. |
+| [`INVERT_CIRCUIT`](#invert_circuit) | Gives the circuit that undoes a list of gates. |
+| [`CANCEL_INVERSE_PAIRS`](#cancel_inverse_pairs) | Removes pairs of gates that undo each other, such as two `H` gates in a row on the same qubit. |
+| [`PROPAGATE_PAULI`](#propagate_pauli) | Tells you what a circuit of gates does to a Pauli string. |
+| [`PROPAGATE_PAULI_BACK`](#propagate_pauli_back) | Tells you what the inverse of a circuit does to a Pauli string. |
+| [`SYNTHESIS_BOUND`](#synthesis_bound) | Tells you how many gates you must make room for before you ask for a circuit. |
+| [`PAULI_TO_Z_BOUND`](#pauli_to_z_bound) | Tells you how many gates you must make room for before you ask for a circuit that maps a Pauli string to `Z`. |
 | [`SYNTHESIZE`](#synthesize) | Builds a circuit of gates for a Clifford operation that you have as a tableau. |
-| [`PAULI_TO_Z_CIRCUIT`](#paulitozcircuit) | Builds a circuit of gates that turns a Pauli string with weight 1 or more into `Z` on one qubit. |
+| [`PAULI_TO_Z_CIRCUIT`](#pauli_to_z_circuit) | Builds a circuit of gates that turns a Pauli string with weight 1 or more into `Z` on one qubit. |
 
 Not in this language: random_clifford
 
@@ -144,12 +144,12 @@ How to read the sections:
   | `n` | number (whole) | bits | Bit count, integer 0 to 16777216 (wrapper limit); zero is accepted. | 0 to 16777216 |
 
 - **Result:** Word count, ceil(n / 64), in words.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: `n` is below 0, above 16777216 or not a whole number. Give a whole number from 0 to 16777216.
 - **Example:**
 
   ```text
-  PAULI.WORDS(70) | 2
+  =PAULI.WORDS(70) | 2
   ```
 
 - **Method:** It divides `n` by 64 and rounds up.
@@ -166,12 +166,12 @@ How to read the sections:
   | `p` | range of cells | words (no unit) | Pauli range: n (1 to 16384 qubits), phase (0 to 3), x words, z words; wide words as digit text. | n 1 to 16384; phase 0 to 3; each word 0 to 18446744073709551615 |
 
 - **Result:** Nonidentity qubit count, from 0 to n qubits.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
 - **Example:**
 
   ```text
-  PAULI.WEIGHT({3,0,3,6}) | 3
+  =PAULI.WEIGHT({3,0,3,6}) | 3
   ```
 
 - **Method:** It counts the qubits where the `x` bit or the `z` bit is set.
@@ -188,12 +188,12 @@ How to read the sections:
   | `p` | range of cells | words (no unit) | Pauli range: n (1 to 16384 qubits), phase (0 to 3), x words, z words; wide words as digit text. | n 1 to 16384; phase 0 to 3; each word 0 to 18446744073709551615 |
 
 - **Result:** Column of zero-based qubit indices, 0 to n-1; empty for identity.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
 - **Example:**
 
   ```text
-  PAULI.SUPPORT({3,0,3,6}) | [[0],[1],[2]]
+  =PAULI.SUPPORT({3,0,3,6}) | [[0],[1],[2]]
   ```
 
 - **Method:** It scans the combined `x` and `z` bits for set bits.
@@ -212,13 +212,13 @@ How to read the sections:
   | `out` | range of cells | words (no unit) | Pauli range with the same qubit count as a; previous contents are replaced in the result. | same qubit count as the first Pauli range |
 
 - **Result:** One row: n in qubits, phase modulo 4, x words, z words; integers above 2^53 as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: two ranges have different qubit counts. Give ranges with the same `n`.
 - **Example:**
 
   ```text
-  PAULI.WRITE_PAULI(PAULI.PRODUCT(PAULI.PARSE_PAULI("XZ",{0},{0}),PAULI.PARSE_PAULI("ZX",{0},{0}),PAULI.PARSE_PAULI("II",{0},{0})),"") | "+YY"
+  =PAULI.WRITE_PAULI(PAULI.PRODUCT(PAULI.PARSE_PAULI("XZ",{0},{0}),PAULI.PARSE_PAULI("ZX",{0},{0}),PAULI.PARSE_PAULI("II",{0},{0})),"") | "+YY"
   ```
 
 - **Method:** It combines the bits with exclusive or and counts the phase turns from the letters.
@@ -236,13 +236,13 @@ How to read the sections:
   | `b` | range of cells | words (no unit) | Pauli range with the same qubit count as a. | same qubit count as the first Pauli range |
 
 - **Result:** Binary parity, 0 or 1.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: two ranges have different qubit counts. Give ranges with the same `n`.
 - **Example:**
 
   ```text
-  PAULI.SYMPLECTIC_INNER_PRODUCT(PAULI.PARSE_PAULI("X",{0},{0}),PAULI.PARSE_PAULI("Z",{0},{0})) | 1
+  =PAULI.SYMPLECTIC_INNER_PRODUCT(PAULI.PARSE_PAULI("X",{0},{0}),PAULI.PARSE_PAULI("Z",{0},{0})) | 1
   ```
 
 - **Method:** It takes the parity of the bits of `x_a` with `z_b` and of `z_a` with `x_b`.
@@ -260,13 +260,13 @@ How to read the sections:
   | `b` | range of cells | words (no unit) | Pauli range with the same qubit count as a. | same qubit count as the first Pauli range |
 
 - **Result:** TRUE when the strings commute.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: two ranges have different qubit counts. Give ranges with the same `n`.
 - **Example:**
 
   ```text
-  PAULI.COMMUTES(PAULI.PARSE_PAULI("XX",{0},{0}),PAULI.PARSE_PAULI("ZZ",{0},{0})) | true
+  =PAULI.COMMUTES(PAULI.PARSE_PAULI("XX",{0},{0}),PAULI.PARSE_PAULI("ZZ",{0},{0})) | true
   ```
 
 - **Method:** It computes the symplectic inner product and tests whether it is 0.
@@ -283,12 +283,12 @@ How to read the sections:
   | `n` | number (whole) | qubits | Qubit count, integer 1 to 16384. | 1 to 16384 |
 
 - **Result:** Storage length in 64-bit words.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: `n` is not a whole number from 1 to 16384. Give a whole number in that range.
 - **Example:**
 
   ```text
-  PAULI.TABLEAU_BITS_LEN(3) | 12
+  =PAULI.TABLEAU_BITS_LEN(3) | 12
   ```
 
 - **Method:** It checks `n` and then multiplies.
@@ -305,12 +305,12 @@ How to read the sections:
   | `n` | number (whole) | qubits | Qubit count, integer 1 to 16384. | 1 to 16384 |
 
 - **Result:** Storage length in 64-bit words.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: `n` is not a whole number from 1 to 16384. Give a whole number in that range.
 - **Example:**
 
   ```text
-  PAULI.TABLEAU_SIGNS_LEN(3) | 1
+  =PAULI.TABLEAU_SIGNS_LEN(3) | 1
   ```
 
 - **Method:** It checks `n` and then rounds `2n` bits up to words.
@@ -328,13 +328,13 @@ How to read the sections:
   | `bits` | range of cells | words (no unit) | Exactly 4*n*ceil(n/64) unsigned 64-bit words, row by row. | exactly 4*n*ceil(n/64) words |
 
 - **Result:** TRUE for symplectic rows, FALSE otherwise.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: `n` is not a whole number from 1 to 16384. Give a whole number in that range. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.IS_SYMPLECTIC(1,{1,0,0,1}) | true
+  =PAULI.IS_SYMPLECTIC(1,{1,0,0,1}) | true
   ```
 
 - **Method:** It checks the commutation of each pair of rows with bit operations.
@@ -352,13 +352,13 @@ How to read the sections:
   | `q` | number (whole) | qubit number, from 0 | Zero-based qubit index, integer 0 to n-1. | 0 to n-1 |
 
 - **Result:** One row: n in qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_H(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "+Z,+X"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_H(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "+Z,+X"
   ```
 
 - **Method:** It swaps the `x` and `z` bits of qubit `q` in each row and flips the sign when both are set.
@@ -376,13 +376,13 @@ How to read the sections:
   | `q` | number (whole) | qubit number, from 0 | Zero-based qubit index, integer 0 to n-1. | 0 to n-1 |
 
 - **Result:** One row: n in qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_S(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "+Y,+Z"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_S(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "+Y,+Z"
   ```
 
 - **Method:** It adds the `x` bit to the `z` bit of qubit `q` in each row and flips the sign when both are set.
@@ -400,13 +400,13 @@ How to read the sections:
   | `q` | number (whole) | qubit number, from 0 | Zero-based qubit index, integer 0 to n-1. | 0 to n-1 |
 
 - **Result:** One row: n in qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_S_DAG(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "-Y,+Z"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_S_DAG(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "-Y,+Z"
   ```
 
 - **Method:** It uses the same bit change as S with the sign rule for the inverse.
@@ -424,13 +424,13 @@ How to read the sections:
   | `q` | number (whole) | qubit number, from 0 | Zero-based qubit index, integer 0 to n-1. | 0 to n-1 |
 
 - **Result:** One row: n in qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_X(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "+X,-Z"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_X(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "+X,-Z"
   ```
 
 - **Method:** It flips the sign of each row that has `Z` or `Y` on qubit `q`.
@@ -448,13 +448,13 @@ How to read the sections:
   | `q` | number (whole) | qubit number, from 0 | Zero-based qubit index, integer 0 to n-1. | 0 to n-1 |
 
 - **Result:** One row: n in qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_Y(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "-X,-Z"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_Y(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "-X,-Z"
   ```
 
 - **Method:** It flips the sign of each row that has `X` or `Z` on qubit `q`.
@@ -472,13 +472,13 @@ How to read the sections:
   | `q` | number (whole) | qubit number, from 0 | Zero-based qubit index, integer 0 to n-1. | 0 to n-1 |
 
 - **Result:** One row: n in qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_Z(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "-X,+Z"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_Z(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "-X,+Z"
   ```
 
 - **Method:** It flips the sign of each row that has `X` or `Y` on qubit `q`.
@@ -496,13 +496,13 @@ How to read the sections:
   | `q` | number (whole) | qubit number, from 0 | Zero-based qubit index, integer 0 to n-1. | 0 to n-1 |
 
 - **Result:** One row: n in qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_X(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "+X,-Y"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_X(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "+X,-Y"
   ```
 
 - **Method:** It uses the bit and sign rules of the square root of `X` on qubit `q` in each row.
@@ -520,13 +520,13 @@ How to read the sections:
   | `q` | number (whole) | qubit number, from 0 | Zero-based qubit index, integer 0 to n-1. | 0 to n-1 |
 
 - **Result:** One row: n in qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_X_DAG(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "+X,+Y"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_X_DAG(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "+X,+Y"
   ```
 
 - **Method:** It uses the bit and sign rules of the inverse square root of `X` on qubit `q` in each row.
@@ -544,13 +544,13 @@ How to read the sections:
   | `q` | number (whole) | qubit number, from 0 | Zero-based qubit index, integer 0 to n-1. | 0 to n-1 |
 
 - **Result:** One row: n in qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_Y(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "-Z,+X"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_Y(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "-Z,+X"
   ```
 
 - **Method:** It uses the bit and sign rules of the square root of `Y` on qubit `q` in each row.
@@ -568,13 +568,13 @@ How to read the sections:
   | `q` | number (whole) | qubit number, from 0 | Zero-based qubit index, integer 0 to n-1. | 0 to n-1 |
 
 - **Result:** One row: n in qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_Y_DAG(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "+Z,-X"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_Y_DAG(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"") | "+Z,-X"
   ```
 
 - **Method:** It uses the bit and sign rules of the inverse square root of `Y` on qubit `q` in each row.
@@ -593,13 +593,13 @@ How to read the sections:
   | `out` | range of cells | words (no unit) | Pauli range with the same qubit count as t; replaced in the result. | same qubit count as the first Pauli range |
 
 - **Result:** One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: two ranges have different qubit counts. Give ranges with the same `n`. Or the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_PAULI(PAULI.CONJUGATE(PAULI.APPLY_H(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),PAULI.PARSE_PAULI("X",{0},{0}),PAULI.PARSE_PAULI("I",{0},{0})),"") | "+Z"
+  =PAULI.WRITE_PAULI(PAULI.CONJUGATE(PAULI.APPLY_H(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),PAULI.PARSE_PAULI("X",{0},{0}),PAULI.PARSE_PAULI("I",{0},{0})),"") | "+Z"
   ```
 
 - **Method:** It multiplies the rows of the tableau that match the letters of `p`.
@@ -619,13 +619,13 @@ How to read the sections:
   | `work` | range of cells | words (no unit) | Scratch range of at least 2*ceil(n/64) unsigned 64-bit words. | at least 2*ceil(n/64) unsigned 64-bit words |
 
 - **Result:** One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: two ranges have different qubit counts. Give ranges with the same `n`. Or a storage range is too small. Give at least the size that the Inputs table names. Or the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_PAULI(PAULI.CONJUGATE_INVERSE(PAULI.APPLY_S(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),PAULI.PARSE_PAULI("X",{0},{0}),PAULI.PARSE_PAULI("I",{0},{0}),{0,0}),"") | "-Y"
+  =PAULI.WRITE_PAULI(PAULI.CONJUGATE_INVERSE(PAULI.APPLY_S(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),PAULI.PARSE_PAULI("X",{0},{0}),PAULI.PARSE_PAULI("I",{0},{0}),{0,0}),"") | "-Y"
   ```
 
 - **Method:** It applies the inverse of the tableau to the Pauli string, with the exact phase.
@@ -644,13 +644,13 @@ How to read the sections:
   | `out` | range of cells | words (no unit) | Tableau range with the same qubit count as first; replaced in the result. | same qubit count as the first tableau; replaced in the result |
 
 - **Result:** One row: n in qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: two ranges have different qubit counts. Give ranges with the same `n`. Or the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.COMPOSE(PAULI.APPLY_H(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),PAULI.APPLY_S(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0})),"") | "+Z,+Y"
+  =PAULI.WRITE_TABLEAU(PAULI.COMPOSE(PAULI.APPLY_H(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),PAULI.APPLY_S(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0})),"") | "+Z,+Y"
   ```
 
 - **Method:** It conjugates each row of `first` by `second`.
@@ -668,13 +668,13 @@ How to read the sections:
   | `out` | range of cells | words (no unit) | Tableau range with the same qubit count as t; replaced in the result. | same qubit count as the first tableau; replaced in the result |
 
 - **Result:** One row: n in qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: two ranges have different qubit counts. Give ranges with the same `n`. Or the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.INVERSE(PAULI.APPLY_S(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0})),"") | "-Y,+Z"
+  =PAULI.WRITE_TABLEAU(PAULI.INVERSE(PAULI.APPLY_S(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0})),"") | "-Y,+Z"
   ```
 
 - **Method:** It transposes the symplectic bit matrix and fixes the signs.
@@ -693,13 +693,13 @@ How to read the sections:
   | `signs` | range of cells | words (no unit) | Sign-storage range of at least ceil(2*n/64) unsigned 64-bit words. | at least ceil(2*n/64) unsigned 64-bit words |
 
 - **Result:** One row: n in qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: the text has no letters or too many (more than 16384 qubits).
   - `#VALUE!`: a storage range is too small. Give at least the size that the Inputs table names. Or the text does not follow the format (sign, then letters I, X, Y or Z). Correct the text.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.PARSE_TABLEAU("+Z,+X",{0,0,0,0},{0}),"") | "+Z,+X"
+  =PAULI.WRITE_TABLEAU(PAULI.PARSE_TABLEAU("+Z,+X",{0,0,0,0},{0}),"") | "+Z,+X"
   ```
 
 - **Method:** It checks the whole text first, then sets the bits and signs, then checks the symplectic rule.
@@ -718,13 +718,13 @@ How to read the sections:
   | `z` | range of cells | words (no unit) | Z-storage range of at least ceil(n/64) unsigned 64-bit words. | at least ceil(n/64) unsigned 64-bit words |
 
 - **Result:** One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: the text has no letters or too many (more than 16384 qubits).
   - `#VALUE!`: a storage range is too small. Give at least the size that the Inputs table names. Or the text does not follow the format (sign, then letters I, X, Y or Z). Correct the text.
 - **Example:**
 
   ```text
-  PAULI.WRITE_PAULI(PAULI.PARSE_PAULI("-XYZ",{0},{0}),"") | "-XYZ"
+  =PAULI.WRITE_PAULI(PAULI.PARSE_PAULI("-XYZ",{0},{0}),"") | "-XYZ"
   ```
 
 - **Method:** It reads the sign and then sets the `x` and `z` bits for each letter.
@@ -744,13 +744,13 @@ How to read the sections:
   | `z` | range of cells | words (no unit) | Z-storage range of at least ceil(n/64) unsigned 64-bit words. | at least ceil(n/64) unsigned 64-bit words |
 
 - **Result:** One row: n in qubits, phase modulo 4, x words, z words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: `n` is not a whole number from 1 to 16384. Give a whole number in that range. Or the text has no letters or too many (more than 16384 qubits).
   - `#VALUE!`: a storage range is too small. Give at least the size that the Inputs table names. Or the text does not follow the format (sign, then letters I, X, Y or Z). Correct the text.
 - **Example:**
 
   ```text
-  PAULI.WRITE_PAULI(PAULI.PARSE_PAULI_SPARSE("+X0*Z2",3,{0},{0}),"") | "+XIZ"
+  =PAULI.WRITE_PAULI(PAULI.PARSE_PAULI_SPARSE("+X0*Z2",3,{0},{0}),"") | "+XIZ"
   ```
 
 - **Method:** It reads the sign, then each letter with its qubit number, and sets the bits of that qubit.
@@ -768,13 +768,13 @@ How to read the sections:
   | `w` | text | none | Initial text of the writer; empty text starts a new result. | empty text starts a new result |
 
 - **Result:** Text appended to w, in characters.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),"") | "+X,+Z"
+  =PAULI.WRITE_TABLEAU(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),"") | "+X,+Z"
   ```
 
 - **Method:** It writes each row as a sign and letters.
@@ -792,12 +792,12 @@ How to read the sections:
   | `w` | text | none | Initial text of the writer; empty text starts a new result. | empty text starts a new result |
 
 - **Result:** Text appended to w, in characters.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
 - **Example:**
 
   ```text
-  PAULI.WRITE_PAULI(PAULI.PARSE_PAULI("+iXYZ",{0},{0}),"") | "+iXYZ"
+  =PAULI.WRITE_PAULI(PAULI.PARSE_PAULI("+iXYZ",{0},{0}),"") | "+iXYZ"
   ```
 
 - **Method:** It writes the sign from the phase and then one letter for each qubit.
@@ -815,12 +815,12 @@ How to read the sections:
   | `w` | text | none | Initial text of the writer; empty text starts a new result. | empty text starts a new result |
 
 - **Result:** Text appended to w, in characters.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
 - **Example:**
 
   ```text
-  PAULI.WRITE_PAULI_SPARSE(PAULI.PARSE_PAULI("+XIZ",{0},{0}),"") | "+X0*Z2"
+  =PAULI.WRITE_PAULI_SPARSE(PAULI.PARSE_PAULI("+XIZ",{0},{0}),"") | "+X0*Z2"
   ```
 
 - **Method:** It writes the sign, then each letter that is not `I` with its qubit number.
@@ -839,13 +839,13 @@ How to read the sections:
   | `target` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1, different from control. | 0 to n-1; not equal to the other qubit number |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_CX(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+XX,+IX,+ZI,+ZZ"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_CX(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+XX,+IX,+ZI,+ZZ"
   ```
 
 - **Method:** It updates the bits of both qubits in each row and flips the sign by the gate rule.
@@ -864,13 +864,13 @@ How to read the sections:
   | `b` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1, different from a. | 0 to n-1; not equal to the other qubit number |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_CZ(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+XZ,+ZX,+ZI,+IZ"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_CZ(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+XZ,+ZX,+ZI,+IZ"
   ```
 
 - **Method:** It updates the bits of both qubits in each row and flips the sign by the gate rule.
@@ -889,13 +889,13 @@ How to read the sections:
   | `b` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1, different from a. | 0 to n-1; not equal to the other qubit number |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_SWAP(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+IX,+XI,+IZ,+ZI"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_SWAP(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+IX,+XI,+IZ,+ZI"
   ```
 
 - **Method:** It swaps the bits of the two qubits in each row.
@@ -914,13 +914,13 @@ How to read the sections:
   | `target` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1, different from control. | 0 to n-1; not equal to the other qubit number |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_CY(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+XY,+ZX,+ZI,+ZZ"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_CY(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+XY,+ZX,+ZI,+ZZ"
   ```
 
 - **Method:** It uses the bit and sign rules of the controlled-Y gate on the two qubits in each row.
@@ -939,13 +939,13 @@ How to read the sections:
   | `b` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1, different from a. | 0 to n-1; not equal to the other qubit number |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_ISWAP(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+ZY,+YZ,+IZ,+ZI"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_ISWAP(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+ZY,+YZ,+IZ,+ZI"
   ```
 
 - **Method:** It uses the bit and sign rules of the iSWAP gate on the two qubits in each row.
@@ -964,13 +964,13 @@ How to read the sections:
   | `b` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1, different from a. | 0 to n-1; not equal to the other qubit number |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_ISWAP_DAG(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "-ZY,-YZ,+IZ,+ZI"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_ISWAP_DAG(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "-ZY,-YZ,+IZ,+ZI"
   ```
 
 - **Method:** It uses the bit and sign rules of the inverse iSWAP gate on the two qubits in each row.
@@ -989,13 +989,13 @@ How to read the sections:
   | `b` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1, different from a. | 0 to n-1; not equal to the other qubit number |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_XX(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+XI,+IX,-YX,-XY"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_XX(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+XI,+IX,-YX,-XY"
   ```
 
 - **Method:** It uses the bit and sign rules of the XX gate on the two qubits in each row.
@@ -1014,13 +1014,13 @@ How to read the sections:
   | `b` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1, different from a. | 0 to n-1; not equal to the other qubit number |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_XX_DAG(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+XI,+IX,+YX,+XY"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_XX_DAG(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+XI,+IX,+YX,+XY"
   ```
 
 - **Method:** It uses the bit and sign rules of the inverse XX gate on the two qubits in each row.
@@ -1039,13 +1039,13 @@ How to read the sections:
   | `b` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1, different from a. | 0 to n-1; not equal to the other qubit number |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_YY(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "-ZY,-YZ,+XY,+YX"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_YY(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "-ZY,-YZ,+XY,+YX"
   ```
 
 - **Method:** It uses the bit and sign rules of the YY gate on the two qubits in each row.
@@ -1064,13 +1064,13 @@ How to read the sections:
   | `b` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1, different from a. | 0 to n-1; not equal to the other qubit number |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_YY_DAG(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+ZY,+YZ,-XY,-YX"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_YY_DAG(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+ZY,+YZ,-XY,-YX"
   ```
 
 - **Method:** It uses the bit and sign rules of the inverse YY gate on the two qubits in each row.
@@ -1089,13 +1089,13 @@ How to read the sections:
   | `b` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1, different from a. | 0 to n-1; not equal to the other qubit number |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_ZZ(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+YZ,+ZY,+ZI,+IZ"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_ZZ(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "+YZ,+ZY,+ZI,+IZ"
   ```
 
 - **Method:** It uses the bit and sign rules of the ZZ gate on the two qubits in each row.
@@ -1114,13 +1114,13 @@ How to read the sections:
   | `b` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1, different from a. | 0 to n-1; not equal to the other qubit number |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a qubit number is not a whole number, or it is not less than `n`, or the two qubit numbers are equal. Give qubit numbers from 0 to n-1 and, for two qubits, two different numbers. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_ZZ_DAG(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "-YZ,-ZY,+ZI,+IZ"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_SQRT_ZZ_DAG(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),0,1),"") | "-YZ,-ZY,+ZI,+IZ"
   ```
 
 - **Method:** It uses the bit and sign rules of the inverse ZZ gate on the two qubits in each row.
@@ -1139,13 +1139,13 @@ How to read the sections:
   | `z` | range of cells | words (no unit) | Z-storage range, at least ceil(n/64) unsigned 64-bit words. | at least ceil(n/64) unsigned 64-bit words |
 
 - **Result:** One row: n qubits, phase modulo 4, x words, z words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: the text has no letters or too many (more than 16384 qubits).
   - `#VALUE!`: a storage range is too small. Give at least the size that the Inputs table names. Or the text does not follow the format (sign, then letters I, X, Y or Z). Correct the text.
 - **Example:**
 
   ```text
-  PAULI.WRITE_PAULI(PAULI.PARSE_PAULI_REVERSED("+XYZ",{0},{0}),"") | "+ZYX"
+  =PAULI.WRITE_PAULI(PAULI.PARSE_PAULI_REVERSED("+XYZ",{0},{0}),"") | "+ZYX"
   ```
 
 - **Method:** It reads the letters in reverse order and then follows the rules of `PARSE_PAULI`.
@@ -1163,12 +1163,12 @@ How to read the sections:
   | `w` | text | none | Initial writer text, empty to start a new result. | empty text starts a new result |
 
 - **Result:** Text appended to w, in characters.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
 - **Example:**
 
   ```text
-  PAULI.WRITE_PAULI_REVERSED(PAULI.PARSE_PAULI("+XYZ",{0},{0}),"") | "+ZYX"
+  =PAULI.WRITE_PAULI_REVERSED(PAULI.PARSE_PAULI("+XYZ",{0},{0}),"") | "+ZYX"
   ```
 
 - **Method:** It writes the letters in reverse order, so that qubit 0 is last.
@@ -1186,13 +1186,13 @@ How to read the sections:
   | `gate` | range of cells | gate codes and qubit numbers | Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates. Exactly one triple. | kind 0 to 8; qubit numbers 0 to n-1; exactly one triple |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_GATE(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),{6,0,1}),"") | "+XX,+IX,+ZI,+ZZ"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_GATE(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),{6,0,1}),"") | "+XX,+IX,+ZI,+ZZ"
   ```
 
 - **Method:** It checks the gate and calls the function for that gate.
@@ -1210,13 +1210,13 @@ How to read the sections:
   | `gates` | range of cells | gate codes and qubit numbers | Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates. | kind 0 to 8; qubit numbers 0 to n-1 |
 
 - **Result:** One row: n qubits, bit words, sign words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.WRITE_TABLEAU(PAULI.APPLY_CIRCUIT(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),{0,0,0;6,0,1}),"") | "+ZI,+IX,+XX,+ZZ"
+  =PAULI.WRITE_TABLEAU(PAULI.APPLY_CIRCUIT(PAULI.PARSE_TABLEAU("+XI,+IX,+ZI,+IZ",{0,0,0,0,0,0,0,0},{0}),{0,0,0;6,0,1}),"") | "+ZI,+IX,+XX,+ZZ"
   ```
 
 - **Method:** It checks each gate and then applies them in order.
@@ -1235,13 +1235,13 @@ How to read the sections:
   | `out` | range of cells | gate codes and qubit numbers | Output gate triples, exactly as many as gates. | kind 0 to 8; qubit numbers 0 to n-1; output gate triples, exactly as many as gates |
 
 - **Result:** Gate triples as rows, in inverse time order.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: `n` is not a whole number from 1 to 16384. Give a whole number in that range. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: a storage range is too small. Give at least the size that the Inputs table names.
 - **Example:**
 
   ```text
-  PAULI.INVERT_CIRCUIT(2,{1,0,0;6,0,1},{0,0,0;0,0,0}) | [[6,0,1],[2,0,0]]
+  =PAULI.INVERT_CIRCUIT(2,{1,0,0;6,0,1},{0,0,0;0,0,0}) | [[6,0,1],[2,0,0]]
   ```
 
 - **Method:** It reverses the order of the gates and replaces each gate by its inverse.
@@ -1259,12 +1259,12 @@ How to read the sections:
   | `gates` | range of cells | gate codes and qubit numbers | Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates. | kind 0 to 8; qubit numbers 0 to n-1 |
 
 - **Result:** One row: retained count in gates, then retained kind,a,b triples.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: `n` is not a whole number from 1 to 16384. Give a whole number in that range. Or a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
 - **Example:**
 
   ```text
-  PAULI.CANCEL_INVERSE_PAIRS(2,{0,0,0;0,0,0;6,0,1}) | [[1,6,0,1]]
+  =PAULI.CANCEL_INVERSE_PAIRS(2,{0,0,0;0,0,0;6,0,1}) | [[1,6,0,1]]
   ```
 
 - **Method:** It scans the gates and removes each pair of inverse gates that nothing separates.
@@ -1282,12 +1282,12 @@ How to read the sections:
   | `p` | range of cells | words (no unit) | Pauli range: n (1 to 16384 qubits), phase (0 to 3), x words, z words; wide words as digit text. | n 1 to 16384; phase 0 to 3; each word 0 to 18446744073709551615 |
 
 - **Result:** One row: n qubits, phase modulo 4, x words, z words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
 - **Example:**
 
   ```text
-  PAULI.WRITE_PAULI(PAULI.PROPAGATE_PAULI({0,0,0;6,0,1},PAULI.PARSE_PAULI("XI",{0},{0})),"") | "+ZI"
+  =PAULI.WRITE_PAULI(PAULI.PROPAGATE_PAULI({0,0,0;6,0,1},PAULI.PARSE_PAULI("XI",{0},{0})),"") | "+ZI"
   ```
 
 - **Method:** It applies the gates one by one to the Pauli string, with the exact phase.
@@ -1305,12 +1305,12 @@ How to read the sections:
   | `p` | range of cells | words (no unit) | Pauli range: n (1 to 16384 qubits), phase (0 to 3), x words, z words; wide words as digit text. | n 1 to 16384; phase 0 to 3; each word 0 to 18446744073709551615 |
 
 - **Result:** One row: n qubits, phase modulo 4, x words, z words; wide words as digit text.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
 - **Example:**
 
   ```text
-  PAULI.WRITE_PAULI(PAULI.PROPAGATE_PAULI_BACK({0,0,0;6,0,1},PAULI.PARSE_PAULI("XX",{0},{0})),"") | "+ZI"
+  =PAULI.WRITE_PAULI(PAULI.PROPAGATE_PAULI_BACK({0,0,0;6,0,1},PAULI.PARSE_PAULI("XX",{0},{0})),"") | "+ZI"
   ```
 
 - **Method:** It applies the inverse gates, last gate first, to the Pauli string.
@@ -1327,12 +1327,12 @@ How to read the sections:
   | `n` | number (whole) | qubits | Qubit count, integer 1 to 16384. | 1 to 16384 |
 
 - **Result:** Gate-storage upper bound, in gates.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: `n` is not a whole number from 1 to 16384. Give a whole number in that range.
 - **Example:**
 
   ```text
-  PAULI.SYNTHESIS_BOUND(3) | 33
+  =PAULI.SYNTHESIS_BOUND(3) | 33
   ```
 
 - **Method:** It checks `n` and evaluates the formula with whole numbers.
@@ -1349,12 +1349,12 @@ How to read the sections:
   | `n` | number (whole) | qubits | Qubit count, integer 1 to 16384. | 1 to 16384 |
 
 - **Result:** Gate-storage upper bound, in gates.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: `n` is not a whole number from 1 to 16384. Give a whole number in that range.
 - **Example:**
 
   ```text
-  PAULI.PAULI_TO_Z_BOUND(3) | 9
+  =PAULI.PAULI_TO_Z_BOUND(3) | 9
   ```
 
 - **Method:** It checks `n` and evaluates a closed formula for the largest number of gates.
@@ -1373,13 +1373,13 @@ How to read the sections:
   | `gates` | range of cells | gate codes and qubit numbers | Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates. Storage for at least synthesis_bound(n) triples. | kind 0 to 8; qubit numbers 0 to n-1; storage for at least synthesis_bound(n) triples |
 
 - **Result:** One row: gate count, then kind,a,b triples in time order.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: two ranges have different qubit counts. Give ranges with the same `n`. Or a storage range is too small. Give at least the size that the Inputs table names. Or the tableau is not symplectic (it cannot come from a real Clifford operation). Check the source of the tableau.
 - **Example:**
 
   ```text
-  PAULI.SYNTHESIZE(PAULI.APPLY_H(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),{0,0,0;0,0,0;0,0,0;0,0,0;0,0,0;0,0,0}) | [[1,0,0,0]]
+  =PAULI.SYNTHESIZE(PAULI.APPLY_H(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),{0,0,0;0,0,0;0,0,0;0,0,0;0,0,0;0,0,0}) | [[1,0,0,0]]
   ```
 
 - **Method:** It clears the rows one qubit at a time with Hadamard, S, CX and swap gates, and it records each gate.
@@ -1397,13 +1397,13 @@ How to read the sections:
   | `gates` | range of cells | gate codes and qubit numbers | Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates. Storage for at least 3*weight(p) triples. | kind 0 to 8; qubit numbers 0 to n-1; storage for at least 3*weight(p) triples |
 
 - **Result:** One row: gate count, target qubit index, then kind,a,b triples.
-- **Errors:** 
+- **Errors:**
   - `#NUM!`: a range has the wrong shape: a count that is out of range, a phase above 3, a word that is not a whole number from 0 to 18446744073709551615, or a gate kind above 8. Correct the cells of the range.
   - `#VALUE!`: a storage range is too small. Give at least the size that the Inputs table names.
 - **Example:**
 
   ```text
-  PAULI.PAULI_TO_Z_CIRCUIT(PAULI.PARSE_PAULI("+X",{0},{0}),{0,0,0;0,0,0;0,0,0}) | [[1,0,0,0,0]]
+  =PAULI.PAULI_TO_Z_CIRCUIT(PAULI.PARSE_PAULI("+X",{0},{0}),{0,0,0;0,0,0;0,0,0}) | [[1,0,0,0,0]]
   ```
 
 - **Method:** It uses H, S and CX gates to move the Pauli letters onto one qubit and to turn them into `Z`.
