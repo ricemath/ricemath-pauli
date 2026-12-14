@@ -137,7 +137,7 @@ F["write_tableau"] = dict(sig="pub fn write_tableau<S: AsRef<[u64]>, W: core::fm
                           inputs=[("t", "`&Tableau<S>`", "none", "The tableau to write.", "None."), ("w", "`&mut W`", "none", "A text sink that implements `core::fmt::Write`.", "None.")],
                           result="`core::fmt::Result`. The sink gets the `2n` rows, separated by commas. Each row is a sign and one letter for each qubit.",
                           errors=[("`core::fmt::Error`", "The sink cannot take the next character. This is not a crate `Error`.", "Give the sink more room, or use another sink.")],
-                          ex="use ricemath_pauli::{Tableau, write_tableau};\n" + TI2 + "\n" + TXT)
+                          ex="use ricemath_pauli::{Tableau, write_tableau};\n" + TI2.replace("let mut", "let") + "\n" + TXT)
 for f in ["apply_h", "apply_s", "apply_s_dag", "apply_x", "apply_y", "apply_z"]:
     F[f] = gate1(f)
 F["apply_cx"] = gate2("apply_cx", "control", "target")
@@ -190,8 +190,26 @@ def anchor(n):
     return "#" + re.sub(r"[^a-z0-9_-]", "", n.lower())
 
 
+def fix_use(code):
+    def sort(m):
+        items = sorted((i.strip() for i in m.group(1).split(",")), key=lambda i: (i[0].islower(), i))
+        one = "use ricemath_pauli::{" + ", ".join(items) + "};"
+        if len(one) <= 100:
+            return one
+        lines, cur = [], "   "
+        for i in items:
+            if len(cur) + len(i) + 2 > 100:
+                lines.append(cur)
+                cur = "   "
+            cur += " " + i + ","
+        lines.append(cur)
+        return "use ricemath_pauli::{\n" + "\n".join(lines) + "\n};"
+    return re.sub(r"use ricemath_pauli::\{([^}]*)\};", sort, code, count=1)
+
+
 def section(n):
     d = F[n]
+    d["ex"] = fix_use(d["ex"])
     o = [f"### `{n}`\n", f"- **In plain words:** {plain[n]}", "- **Call:**\n", "```rust", d["sig"], "```\n",
          "- **Inputs:**\n", "| Name | Type | Unit | Meaning | Limits |", "|---|---|---|---|---|"]
     o += ["| `%s` | %s | %s | %s | %s |" % r for r in d["inputs"]]

@@ -743,7 +743,7 @@ pub fn write_tableau<S: AsRef<[u64]>, W: core::fmt::Write>(t: &Tableau<S>, w: &m
 
 ```rust
 use ricemath_pauli::{Tableau, write_tableau};
-let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
+let t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
 println!("{s}");
@@ -781,7 +781,7 @@ pub fn apply_h<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 - **Example:**
 
 ```rust
-use ricemath_pauli::{Tableau, write_tableau, apply_h};
+use ricemath_pauli::{Tableau, apply_h, write_tableau};
 let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_h(&mut t, 0)?;
 let mut s = String::new();
@@ -821,7 +821,7 @@ pub fn apply_s<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 - **Example:**
 
 ```rust
-use ricemath_pauli::{Tableau, write_tableau, apply_s};
+use ricemath_pauli::{Tableau, apply_s, write_tableau};
 let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_s(&mut t, 0)?;
 let mut s = String::new();
@@ -861,7 +861,7 @@ pub fn apply_s_dag<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize)
 - **Example:**
 
 ```rust
-use ricemath_pauli::{Tableau, write_tableau, apply_s_dag};
+use ricemath_pauli::{Tableau, apply_s_dag, write_tableau};
 let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_s_dag(&mut t, 0)?;
 let mut s = String::new();
@@ -901,7 +901,7 @@ pub fn apply_x<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 - **Example:**
 
 ```rust
-use ricemath_pauli::{Tableau, write_tableau, apply_x};
+use ricemath_pauli::{Tableau, apply_x, write_tableau};
 let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_x(&mut t, 0)?;
 let mut s = String::new();
@@ -941,7 +941,7 @@ pub fn apply_y<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 - **Example:**
 
 ```rust
-use ricemath_pauli::{Tableau, write_tableau, apply_y};
+use ricemath_pauli::{Tableau, apply_y, write_tableau};
 let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_y(&mut t, 0)?;
 let mut s = String::new();
@@ -981,7 +981,7 @@ pub fn apply_z<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 - **Example:**
 
 ```rust
-use ricemath_pauli::{Tableau, write_tableau, apply_z};
+use ricemath_pauli::{Tableau, apply_z, write_tableau};
 let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_z(&mut t, 0)?;
 let mut s = String::new();
@@ -1022,7 +1022,7 @@ pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, control: usi
 - **Example:**
 
 ```rust
-use ricemath_pauli::{Tableau, write_tableau, apply_cx};
+use ricemath_pauli::{Tableau, apply_cx, write_tableau};
 let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 apply_cx(&mut t, 0, 1)?;
 let mut s = String::new();
@@ -1063,7 +1063,7 @@ pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b:
 - **Example:**
 
 ```rust
-use ricemath_pauli::{Tableau, write_tableau, apply_cz};
+use ricemath_pauli::{Tableau, apply_cz, write_tableau};
 let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 apply_cz(&mut t, 0, 1)?;
 let mut s = String::new();
@@ -1104,7 +1104,7 @@ pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, 
 - **Example:**
 
 ```rust
-use ricemath_pauli::{Tableau, write_tableau, apply_swap};
+use ricemath_pauli::{Tableau, apply_swap, write_tableau};
 let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 apply_swap(&mut t, 0, 1)?;
 let mut s = String::new();

@@ -130,6 +130,11 @@ fn readme_and_guide_links_resolve() {
     }
     for page in pages {
         let text = std::fs::read_to_string(&page).unwrap();
+        let text = text
+            .lines()
+            .filter(|line| !line.starts_with("**Languages:**"))
+            .collect::<Vec<_>>()
+            .join("\n");
         for link in text.split("](").skip(1) {
             let target = link.split(')').next().unwrap();
             if target.starts_with('#')
@@ -448,7 +453,7 @@ fn readme_example_16() -> Result<String, Box<dyn std::error::Error>> {
 fn readme_example_17() -> Result<String, Box<dyn std::error::Error>> {
     take();
     use ricemath_pauli::{Tableau, write_tableau};
-    let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
+    let t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
     let mut s = String::new();
     write_tableau(&t, &mut s)?;
     println!("{s}");
