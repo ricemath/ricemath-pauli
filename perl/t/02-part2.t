@@ -119,8 +119,8 @@ for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
     close $child;
     like(
         join( q{}, @message ),
-        qr/LibraryNotFound.*RICEMATH_PAULI_LIB.*repository[ ]default/x,
-        'loader names both locations'
+        qr/LibraryNotFound.*RICEMATH_PAULI_LIB.*missing[ ]path/x,
+        'loader names the variable and the missing path'
     );
 }
 done_testing();
