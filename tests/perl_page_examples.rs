@@ -1,6 +1,7 @@
 //! Replay of the examples of docs/perl.md through the Rust crate. Each page example is read from the
 //! page by its id; the printed result of the page must equal the result of the Rust call.
 //! The ignored test `print_perl_page_results` prints all results, to write the page.
+use core::fmt::Write;
 use ricemath_pauli::text::{parse_pauli, write_pauli};
 use ricemath_pauli::{Gate, parse_tableau, write_tableau};
 
@@ -8,8 +9,8 @@ macro_rules! tt {
     ($t:ident, $s:expr, $n:expr) => {
         let mut bits = [0u64; 12];
         let mut signs = [0u64; 1];
-        #[allow(unused_mut)]
         let mut $t = parse_tableau($s, &mut bits[..4 * $n], &mut signs[..]).unwrap();
+        let _ = &mut $t;
     };
 }
 macro_rules! pp {
@@ -60,8 +61,9 @@ fn gl(gates: &[Gate]) -> String {
     v.join(" ")
 }
 
-fn examples() -> Vec<(&'static str, String)> {
-    let mut all = Vec::new();
+type Examples = Vec<(&'static str, String)>;
+
+fn examples_0(all: &mut Examples) {
     all.push(("apply_h", {
         let mut o = String::new();
         tt!(t, "+X,+Z", 1);
@@ -126,6 +128,9 @@ fn examples() -> Vec<(&'static str, String)> {
         o += "\n";
         o
     }));
+}
+
+fn examples_1(all: &mut Examples) {
     all.push(("apply_sqrt_y", {
         let mut o = String::new();
         tt!(t, "+X,+Z", 1);
@@ -190,6 +195,9 @@ fn examples() -> Vec<(&'static str, String)> {
         o += "\n";
         o
     }));
+}
+
+fn examples_2(all: &mut Examples) {
     all.push(("apply_sqrt_xx", {
         let mut o = String::new();
         tt!(t, "+XI,+IX,+ZI,+IZ", 2);
@@ -240,54 +248,67 @@ fn examples() -> Vec<(&'static str, String)> {
     }));
     all.push(("words", {
         let mut o = String::new();
-        o += &format!("{}\n", ricemath_pauli::words(130));
+        writeln!(o, "{}", ricemath_pauli::words(130)).unwrap();
         o
     }));
     all.push(("tableau_bits_len", {
         let mut o = String::new();
-        o += &format!(
-            "{}\n",
+        writeln!(
+            o,
+            "{}",
             ricemath_pauli::tableau::tableau_bits_len(3).unwrap()
-        );
+        )
+        .unwrap();
         o
     }));
     all.push(("tableau_signs_len", {
         let mut o = String::new();
-        o += &format!(
-            "{}\n",
+        writeln!(
+            o,
+            "{}",
             ricemath_pauli::tableau::tableau_signs_len(3).unwrap()
-        );
+        )
+        .unwrap();
         o
     }));
+}
+
+fn examples_3(all: &mut Examples) {
     all.push(("synthesis_bound", {
         let mut o = String::new();
-        o += &format!(
-            "{}\n",
+        writeln!(
+            o,
+            "{}",
             ricemath_pauli::synthesis::synthesis_bound(3).unwrap()
-        );
+        )
+        .unwrap();
         o
     }));
     all.push(("pauli_to_z_bound", {
         let mut o = String::new();
-        o += &format!(
-            "{}\n",
+        writeln!(
+            o,
+            "{}",
             ricemath_pauli::synthesis::pauli_to_z_bound(3).unwrap()
-        );
+        )
+        .unwrap();
         o
     }));
     all.push(("is_symplectic", {
         let mut o = String::new();
         tt!(t, "+X,+Z", 1);
-        o += &format!(
-            "{}\n",
+        writeln!(
+            o,
+            "{}",
             u8::from(ricemath_pauli::is_symplectic(1, t.bits()).unwrap())
-        );
+        )
+        .unwrap();
         o
     }));
     all.push(("weight", {
         let mut o = String::new();
         pp!(p, "+XZI");
-        o += &format!("{}\n", ricemath_pauli::weight(&p));
+        writeln!(o, "{}", ricemath_pauli::weight(&p)).unwrap();
         o
     }));
     all.push(("support", {
@@ -312,29 +333,36 @@ fn examples() -> Vec<(&'static str, String)> {
         let mut o = String::new();
         pp!(a, "+XZ");
         pp!(b, "+ZX");
-        o += &format!("{}\n", u8::from(ricemath_pauli::commutes(&a, &b).unwrap()));
+        writeln!(o, "{}", u8::from(ricemath_pauli::commutes(&a, &b).unwrap())).unwrap();
         o
     }));
     all.push(("symplectic_inner_product", {
         let mut o = String::new();
         pp!(a, "+XZ");
         pp!(b, "+ZX");
-        o += &format!(
-            "{}\n",
+        writeln!(
+            o,
+            "{}",
             ricemath_pauli::symplectic_inner_product(&a, &b).unwrap()
-        );
+        )
+        .unwrap();
         o
     }));
+}
+
+fn examples_4(all: &mut Examples) {
     all.push(("parse_pauli", {
         let mut o = String::new();
         pp!(p, "-iXYZ");
-        o += &format!(
-            "{} {} {} {}\n",
+        writeln!(
+            o,
+            "{} {} {} {}",
             p.n(),
             p.phase().exponent(),
             p.x()[0],
             p.z()[0]
-        );
+        )
+        .unwrap();
         o
     }));
     all.push(("write_pauli", {
@@ -348,14 +376,16 @@ fn examples() -> Vec<(&'static str, String)> {
         let mut o = String::new();
         let (mut x, mut z) = ([0u64; 2], [0u64; 2]);
         let p = ricemath_pauli::text::parse_pauli_sparse("-iX0*Y64", 65, &mut x, &mut z).unwrap();
-        o += &format!(
-            "{} {} {} {} {}\n",
+        writeln!(
+            o,
+            "{} {} {} {} {}",
             p.n(),
             p.phase().exponent(),
             p.x()[0],
             p.x()[1],
             p.z()[1]
-        );
+        )
+        .unwrap();
         o
     }));
     all.push(("write_pauli_sparse", {
@@ -387,9 +417,12 @@ fn examples() -> Vec<(&'static str, String)> {
     all.push(("parse_tableau", {
         let mut o = String::new();
         tt!(t, "+Z,+X", 1);
-        o += &format!("{} {}\n", t.n(), tw(&t));
+        writeln!(o, "{} {}", t.n(), tw(&t)).unwrap();
         o
     }));
+}
+
+fn examples_5(all: &mut Examples) {
     all.push(("write_tableau", {
         let mut o = String::new();
         tt!(t, "+XI,+IX,+ZI,+IZ", 2);
@@ -453,10 +486,13 @@ fn examples() -> Vec<(&'static str, String)> {
         o += "\n";
         o
     }));
+}
+
+fn examples_6(all: &mut Examples) {
     all.push(("random_clifford", {
         let mut o = String::new();
         // xorshift64: the Perl page example uses the same three shifts.
-        let mut s = 88172645463325252u64;
+        let mut s = 88_172_645_463_325_252u64;
         let mut rng = || {
             s ^= s << 13;
             s ^= s >> 7;
@@ -472,7 +508,7 @@ fn examples() -> Vec<(&'static str, String)> {
     all.push(("random_pauli", {
         let mut o = String::new();
         // xorshift64: the Perl page example uses the same three shifts.
-        let mut s = 88172645463325252u64;
+        let mut s = 88_172_645_463_325_252u64;
         let mut rng = || {
             s ^= s << 13;
             s ^= s >> 7;
@@ -488,7 +524,7 @@ fn examples() -> Vec<(&'static str, String)> {
     all.push(("random_pauli_nonidentity", {
         let mut o = String::new();
         // xorshift64: the Perl page example uses the same three shifts.
-        let mut s = 88172645463325252u64;
+        let mut s = 88_172_645_463_325_252u64;
         let mut rng = || {
             s ^= s << 13;
             s ^= s >> 7;
@@ -514,9 +550,12 @@ fn examples() -> Vec<(&'static str, String)> {
         let mut o = String::new();
         let mut g = [Gate::H(0), Gate::H(0), Gate::S(0)];
         let c = ricemath_pauli::circuit::cancel_inverse_pairs(1, &mut g).unwrap();
-        o += &format!("{} {}\n", c, gl(&g[..c]));
+        writeln!(o, "{} {}", c, gl(&g[..c])).unwrap();
         o
     }));
+}
+
+fn examples_7(all: &mut Examples) {
     all.push(("propagate_pauli", {
         let mut o = String::new();
         ppm!(p, "+X");
@@ -539,7 +578,7 @@ fn examples() -> Vec<(&'static str, String)> {
         tt!(work, "+X,+Z", 1);
         let mut g = [Gate::H(0); 6];
         let c = ricemath_pauli::synthesize(&t, &mut work, &mut g).unwrap();
-        o += &format!("{} {}\n", c, gl(&g[..c]));
+        writeln!(o, "{} {}", c, gl(&g[..c])).unwrap();
         o
     }));
     all.push(("pauli_to_z_circuit", {
@@ -547,9 +586,21 @@ fn examples() -> Vec<(&'static str, String)> {
         pp!(p, "+XZ");
         let mut g = [Gate::H(0); 16];
         let (c, tg) = ricemath_pauli::synthesis::pauli_to_z_circuit(&p, &mut g).unwrap();
-        o += &format!("{} {} {}\n", c, tg, gl(&g[..c]));
+        writeln!(o, "{} {} {}", c, tg, gl(&g[..c])).unwrap();
         o
     }));
+}
+
+fn examples() -> Examples {
+    let mut all = Vec::new();
+    examples_0(&mut all);
+    examples_1(&mut all);
+    examples_2(&mut all);
+    examples_3(&mut all);
+    examples_4(&mut all);
+    examples_5(&mut all);
+    examples_6(&mut all);
+    examples_7(&mut all);
     all
 }
 
