@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	pauli "github.com/ricemath/ricemath-pauli-rust/go"
+	pauli "ricemath.com/pauli"
 )
 
 func ExampleWords() {

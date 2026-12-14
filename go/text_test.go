@@ -14,11 +14,11 @@ func writeText(p *Pauli[[]uint64], write func(*Pauli[[]uint64], io.Writer) error
 }
 
 func TestParsePauliReplays(t *testing.T) {
-	for _, file := range []string{"text.tsv", "../data/reversed_text.tsv", "../data/sparse_text.tsv"} {
-		t.Logf("%s: %+v", file, replay(t.Errorf, file, func(r replayRow) bool { return r.get("function") != "parse_tableau" }, "o", func(r replayRow) (string, error) {
+	for _, file := range []string{"text.tsv", "tests/data/reversed_text.tsv", "tests/data/sparse_text.tsv"} {
+		t.Logf("%s: %+v", file, replay(t, t.Errorf, file, func(r replayRow) bool { return r.get("function") != "parse_tableau" }, "o", func(r replayRow) (string, error) {
 			x, z := make([]uint64, 257), make([]uint64, 257)
 			parse, write := ParsePauli, WritePauli[[]uint64]
-			if file == "../data/reversed_text.tsv" {
+			if file == "tests/data/reversed_text.tsv" {
 				parse, write = ParsePauliReversed, WritePauliReversed[[]uint64]
 			}
 			if r.get("function") == "parse_pauli_sparse" {
@@ -40,7 +40,7 @@ func TestParsePauliReplays(t *testing.T) {
 			return out, nil
 		}))
 	}
-	t.Logf("paulis.tsv: %+v", replay(t.Errorf, "paulis.tsv", all, "a", func(r replayRow) (string, error) {
+	t.Logf("paulis.tsv: %+v", replay(t, t.Errorf, "paulis.tsv", all, "a", func(r replayRow) (string, error) {
 		for _, col := range []string{"a", "b", "o"} {
 			s := r.get(col)
 			if len(s) > 1 && strings.ContainsAny(s[:1], "+-") {

@@ -16,22 +16,22 @@
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-pauli-rust/go`; its package is `pauli`. It requires Go 1.24 or newer and uses the standard library only. It is not published. Use a local clone and a `replace` line in your application's `go.mod`, adjusting the path to your clone:
+The module path is `ricemath.com/pauli`; its package is `pauli`. It requires Go 1.24 or newer and uses the standard library only. It is not published. Use a local clone and a `replace` line in your application's `go.mod`, adjusting the path to your clone:
 
 ```go
 module example.com/myapp
 
 go 1.24
 
-require github.com/ricemath/ricemath-pauli-rust/go v0.0.0
+require ricemath.com/pauli v0.0.0
 
-replace github.com/ricemath/ricemath-pauli-rust/go => ../ricemath-pauli-rust/go
+replace ricemath.com/pauli => ../ricemath-pauli-rust/go
 ```
 
 Import it in Go source with:
 
 ```go
-import pauli "github.com/ricemath/ricemath-pauli-rust/go"
+import pauli "ricemath.com/pauli"
 ```
 
 Provide caller storage as slices of `uint64`. Constructors share those slices; keep their lengths and zero padding intact. Supported Pauli and tableau sizes are 1 through 16384 qubits. Qubit q is bit q%64 of word q/64. Each Pauli has x and z slices of `Words(n)` words. Each tableau has `4*n*Words(n)` bit words and `Words(2*n)` sign words. Rows are images of X generators, then Z generators. Outputs and work buffers must not overlap inputs where function comments forbid it. A zero-value Pauli or tableau is not a constructed valid object.
@@ -202,7 +202,7 @@ The cgo layer uses the same five concrete error types and sentinels listed above
 C-only null-pointer, panic and unknown errors are returned as formatted Go errors.
 
 
-The optional package `paulicgo` (import path `github.com/ricemath/ricemath-pauli-rust/go/cgo`) calls the Rust code itself through the C library, so a Go user who needs the exact Rust results can have them. It uses the types and error types of `pauli`, and has the same names and signatures for the functions listed in its package comment. The other functions stay in the pure Go package only.
+The optional package `paulicgo` (import path `ricemath.com/pauli/cgo`) calls the Rust code itself through the C library, so a Go user who needs the exact Rust results can have them. It uses the types and error types of `pauli`, and has the same names and signatures for the functions listed in its package comment. The other functions stay in the pure Go package only.
 
 Build the static library first, from the repository root, then build or test with cgo enabled and a C compiler:
 

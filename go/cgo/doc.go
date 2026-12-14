@@ -2,6 +2,13 @@
 //
 // It needs cgo, a C compiler and the static library target/release/libricemath_pauli_capi.a, which
 // "cargo build --release -p ricemath-pauli-capi" builds. With CGO_ENABLED=0 only this comment is built.
+//
+// This package is for tests in a clone of this repository. First run
+// "cargo build --release -p ricemath-pauli-capi" at the repository root.
+// Then run "go test -tags ricemath_capi ./cgo/..." in go/.
+// It does not work from the module cache. Without the ricemath_capi tag,
+// only this package comment is built.
+//
 // The pure Go package pauli is the default: use this package only when the exact Rust results are needed.
 //
 // The package uses the types of package pauli (Pauli, Tableau, Gate and the error types) and has the names

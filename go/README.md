@@ -32,20 +32,20 @@ module example.com/myapp
 
 go 1.24
 
-require github.com/ricemath/ricemath-pauli-rust/go v0.0.0
+require ricemath.com/pauli v0.0.0
 
-replace github.com/ricemath/ricemath-pauli-rust/go => ../ricemath-pauli-rust/go
+replace ricemath.com/pauli => ../ricemath-pauli-rust/go
 ```
 
 Import line:
 
 ```go
-import pauli "github.com/ricemath/ricemath-pauli-rust/go"
+import pauli "ricemath.com/pauli"
 ```
 
 The module path has the name of the Rust repository. The package name is `pauli`.
 
-An optional package, `paulicgo` (import path `github.com/ricemath/ricemath-pauli-rust/go/cgo`), calls the Rust code itself through the C library. It needs a C compiler and a build of the Rust library. See the technical notes at the end of this page. Use the pure Go package `pauli` unless you must have results from the Rust code.
+An optional package, `paulicgo` (import path `ricemath.com/pauli/cgo`), calls the Rust code itself through the C library. It needs a C compiler and a build of the Rust library. See the technical notes at the end of this page. Use the pure Go package `pauli` unless you must have results from the Rust code.
 
 ## Quick start
 
@@ -58,7 +58,7 @@ import (
 	"fmt"
 	"os"
 
-	pauli "github.com/ricemath/ricemath-pauli-rust/go"
+	pauli "ricemath.com/pauli"
 )
 
 func main() {
@@ -103,7 +103,7 @@ import (
 	"errors"
 	"fmt"
 
-	pauli "github.com/ricemath/ricemath-pauli-rust/go"
+	pauli "ricemath.com/pauli"
 )
 
 func main() {

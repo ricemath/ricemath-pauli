@@ -33,7 +33,7 @@ func textTableau(t Tableau[[]uint64]) string {
 }
 
 func TestIsSymplecticTableauReplays(t *testing.T) {
-	report := replay(t.Errorf, "tableaux.tsv", all, "symplectic", func(r replayRow) (string, error) {
+	report := replay(t, t.Errorf, "tableaux.tsv", all, "symplectic", func(r replayRow) (string, error) {
 		n, b, s := rawTableau(r.get("tableau"))
 		ok, err := IsSymplectic(n, b)
 		tab, buildErr := NewTableau(n, b, s)
@@ -50,7 +50,7 @@ func TestIsSymplecticTableauReplays(t *testing.T) {
 
 func TestTableauSizesReplay(t *testing.T) {
 	for name, f := range map[string]func(int) (int, error){"tableau_bits_len": TableauBitsLen, "tableau_signs_len": TableauSignsLen} {
-		report := replay(t.Errorf, "sizes.tsv", function(name), "o", func(r replayRow) (string, error) {
+		report := replay(t, t.Errorf, "sizes.tsv", function(name), "o", func(r replayRow) (string, error) {
 			v, err := f(must(strconv.Atoi(r.get("n"))))
 			if r.get("o") == "ERROR" {
 				requireError(t, err, &InvalidInputError{"n", "the number of qubits must be 1 to MAX_QUBITS"})

@@ -8,11 +8,11 @@ import (
 )
 
 func TestParseTableauReplays(t *testing.T) {
-	t.Logf("text: %+v", replay(t.Errorf, "text.tsv", function("parse_tableau"), "o", func(r replayRow) (string, error) {
+	t.Logf("text: %+v", replay(t, t.Errorf, "text.tsv", function("parse_tableau"), "o", func(r replayRow) (string, error) {
 		tab, err := ParseTableau(r.get("input"), make([]uint64, 1024), make([]uint64, 8))
 		return tab.String(), err
 	}))
-	t.Logf("tableaux: %+v", replay(t.Errorf, "tableaux.tsv", all, "symplectic", func(r replayRow) (bool, error) {
+	t.Logf("tableaux: %+v", replay(t, t.Errorf, "tableaux.tsv", all, "symplectic", func(r replayRow) (bool, error) {
 		n, b, s := rawTableau(r.get("tableau"))
 		tab, err := ParseTableau(r.get("tableau"), make([]uint64, len(b)), make([]uint64, len(s)))
 		if err != nil {

@@ -72,12 +72,12 @@ func TestPauliReplays(t *testing.T) {
 		if name == "words" {
 			file = "sizes.tsv"
 		}
-		r := replay(t.Errorf, file, function(name), "o", run)
+		r := replay(t, t.Errorf, file, function(name), "o", run)
 		t.Logf("%s: %+v", name, r)
 	}
 	check(t, len(readFixture(t, "paulis.tsv").Rows) == 3464 && len(readFixture(t, "sizes.tsv").Rows) == 43, "counts")
 	var messages []string
-	r := replay(func(f string, a ...any) { messages = append(messages, fmt.Sprintf(f, a...)) }, "sizes.tsv", function("words"), "o", func(row replayRow) (float64, error) {
+	r := replay(t, func(f string, a ...any) { messages = append(messages, fmt.Sprintf(f, a...)) }, "sizes.tsv", function("words"), "o", func(row replayRow) (float64, error) {
 		return float64(must(strconv.Atoi(row.get("o")))) * (1 + 1e-6), nil
 	})
 	check(t, len(messages) == 1 && strings.HasPrefix(messages[0], "failed rows") && r.WorstError == 1, messages, r)
