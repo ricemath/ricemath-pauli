@@ -30,8 +30,8 @@ func runReadmeProgram(t *testing.T, source string) string {
 	t.Helper()
 	dir := t.TempDir()
 	here := must(filepath.Abs("."))
-	mod := "module example.com/readme\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-pauli-rust/go v0.0.0\n\n" +
-		"replace github.com/ricemath/ricemath-pauli-rust/go => " + here + "\n"
+	mod := "module example.com/readme\n\ngo 1.24\n\nrequire ricemath.com/pauli v0.0.0\n\n" +
+		"replace ricemath.com/pauli => " + here + "\n"
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(mod), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +64,7 @@ func TestReadmeExamplesPrintTheShownOutput(t *testing.T) {
 		t.Fatalf("want an example for each function, found %d", len(snippets))
 	}
 	program := "package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"math/rand/v2\"\n\t\"os\"\n\t\"strings\"\n\n" +
-		"\tpauli \"github.com/ricemath/ricemath-pauli-rust/go\"\n)\n\n" +
+		"\tpauli \"ricemath.com/pauli\"\n)\n\n" +
 		"var (\n\t_ = errors.New\n\t_ = io.EOF\n\t_ = rand.NewPCG\n\t_ = os.Stdout\n\t_ = strings.NewReader\n)\n\n"
 	for i, pair := range snippets {
 		body := strings.ReplaceAll(strings.TrimRight(pair.code, "\n"), "\n", "\n\t")

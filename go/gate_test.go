@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-pauli-rust/go/internal/fixture"
+	"ricemath.com/pauli/internal/fixture"
 )
 
 func fixtureGate(t *testing.T, text string) Gate {
@@ -33,7 +33,7 @@ func fixtureGate(t *testing.T, text string) Gate {
 
 // Given the gate oracle, when constructed and checked, then every row has its expected validity.
 func TestGateFixtureReplay(t *testing.T) {
-	table, err := fixture.Read("../tests/fixtures/gates.tsv")
+	table, err := fixture.Read("testdata/fixtures/gates.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}

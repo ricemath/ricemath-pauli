@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-pauli-rust/go/internal/fixture"
+	"ricemath.com/pauli/internal/fixture"
 )
 
 type replayRow struct {
@@ -23,7 +23,16 @@ func must[V any](value V, err error) V {
 	return value
 }
 
-var readFixture = func(_ any, file string) *fixture.Table { return must(fixture.Read("../tests/fixtures/" + file)) }
+func readFixture(t *testing.T, file string) *fixture.Table {
+ t.Helper()
+ if file == "gates.tsv" || file == "paulis.tsv" {
+  return must(fixture.Read("testdata/fixtures/" + file))
+ }
+ if !strings.HasPrefix(file, "tests/data/") {
+  file = "tests/fixtures/" + file
+ }
+ return must(fixture.Parse(repoFile(t, file)))
+}
 
 func parsePauli(text string) Pauli[[]uint64] {
 	letters, phase := phaseText(text)
@@ -75,8 +84,8 @@ func all(replayRow) bool { return true }
 
 type replayReport struct{ Rows, ErrorRows, WorstError int }
 
-func replay[V any](fail func(string, ...any), file string, keep func(replayRow) bool, expected string, f func(replayRow) (V, error)) replayReport {
-	table, report, failed := readFixture(nil, file), replayReport{}, []string{}
+func replay[V any](t *testing.T, fail func(string, ...any), file string, keep func(replayRow) bool, expected string, f func(replayRow) (V, error)) replayReport {
+	table, report, failed := readFixture(t, file), replayReport{}, []string{}
 	for _, cells := range table.Rows {
 		r := replayRow{table, cells}
 		if !keep(r) {

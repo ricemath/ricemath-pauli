@@ -1,15 +1,14 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package paulicgo
 
 import (
-	"os"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
-	pauli "github.com/ricemath/ricemath-pauli-rust/go"
+	pauli "ricemath.com/pauli"
 )
 
 // Parse, compute and write go through the C library only; the Go core is not called for results.
@@ -133,10 +132,7 @@ func matrixRun(t *testing.T, f []string) string {
 // Given surface_matrix.tsv, when the Go cgo surface runs every row, then each result is the text of column o.
 func TestSurfaceMatrixGoCgoMatchesExactly(t *testing.T) {
 	start := time.Now()
-	data, err := os.ReadFile("../../tools/sverif/generated/surface_matrix.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "tools/sverif/generated/surface_matrix.tsv")
 	text := string(data)
 	if !strings.HasPrefix(text, "# generator: tools/sverif/surface_matrix.py ") {
 		t.Fatal("generator header missing")

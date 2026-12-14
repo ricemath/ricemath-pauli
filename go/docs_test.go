@@ -12,7 +12,7 @@ import (
 )
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(repoFile(t, "docs/go.md"))
 	source := string(must(os.ReadFile("example_test.go")))
 	parsed := must(parser.ParseFile(token.NewFileSet(), "example_test.go", source, parser.ParseComments))
 	examples := exampledoc.Examples(parsed)
@@ -99,7 +99,7 @@ func checkDocumentExamples(doc, source string) error {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := string(must(os.ReadFile("../docs/go.md")))
+	doc := string(repoFile(t, "docs/go.md"))
 	source := string(must(os.ReadFile("synthesis_test.go")))
 	_, source, ok := strings.Cut(source, "ports := map[string]any{")
 	if !ok {

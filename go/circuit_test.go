@@ -8,13 +8,13 @@ import (
 )
 
 func TestApplyGateApplyCircuitSynthesizeReplay(t *testing.T) {
-	t.Logf("gates: %+v", replay(t.Errorf, "gates.tsv", all, "o", func(r replayRow) (string, error) {
+	t.Logf("gates: %+v", replay(t, t.Errorf, "gates.tsv", all, "o", func(r replayRow) (string, error) {
 		tab := parsedTableau(r.get("tableau"))
 		err := ApplyGate(&tab, parseGate(t, r.get("gate")))
 		return tab.String(), err
 	}))
 	maxima := [3]int{}
-	t.Logf("tableaux: %+v", replay(t.Errorf, "tableaux.tsv", func(r replayRow) bool { return strings.HasPrefix(r.get("id"), "c") }, "tableau", func(r replayRow) (string, error) {
+	t.Logf("tableaux: %+v", replay(t, t.Errorf, "tableaux.tsv", func(r replayRow) bool { return strings.HasPrefix(r.get("id"), "c") }, "tableau", func(r replayRow) (string, error) {
 		src := parsedTableau(r.get("tableau"))
 		work, rebuilt := identityTableau(src.n), identityTableau(src.n)
 		gates := parseCircuit(t, r.get("circuit"))
@@ -36,7 +36,7 @@ func TestApplyGateApplyCircuitSynthesizeReplay(t *testing.T) {
 
 func TestInvertCircuitCancelInversePairsPropagatePauliToZCircuitReplay(t *testing.T) {
 	for _, file := range []string{"circuit_ops", "propagate", "pauli_to_z"} {
-		t.Logf("%s: %+v", file, replay(t.Errorf, "../data/"+file+".tsv", all, "o", func(r replayRow) (string, error) {
+		t.Logf("%s: %+v", file, replay(t, t.Errorf, "tests/data/"+file+".tsv", all, "o", func(r replayRow) (string, error) {
 			n, name := mustInt(r.get("n")), r.get("function")
 			if name == "pauli_to_z_bound" {
 				return printed(ToZBound(n))
