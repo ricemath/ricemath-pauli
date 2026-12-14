@@ -129,7 +129,7 @@ end
 ```
 
 ```text
-CAPTURE
+ricemath:pauli:invalid_input
 ```
 
 ## Functions
@@ -187,7 +187,7 @@ fprintf('\n');
 ```
 
 ```text
-CAPTURE
+1 2 
 ```
 
 **Method:** It divides n by 64 and rounds up.
@@ -216,7 +216,7 @@ fprintf('\n');
 ```
 
 ```text
-CAPTURE
+4 520 
 ```
 
 **Method:** It computes 4*n*ceil(n/64).
@@ -245,7 +245,7 @@ fprintf('\n');
 ```
 
 ```text
-CAPTURE
+1 3 
 ```
 
 **Method:** It computes ceil(2*n/64).
@@ -274,7 +274,7 @@ fprintf('\n');
 ```
 
 ```text
-CAPTURE
+6 10790 
 ```
 
 **Method:** It computes (5*n^2 + 7*n)/2.
@@ -303,7 +303,7 @@ fprintf('\n');
 ```
 
 ```text
-CAPTURE
+3 195 
 ```
 
 **Method:** It computes 3*n.
@@ -333,7 +333,7 @@ fprintf('%g\n', ricemath.pauli.is_symplectic(t.n, t.bits));
 ```
 
 ```text
-CAPTURE
+1
 ```
 
 **Method:** It checks the pairwise symplectic inner products of the rows.
@@ -365,7 +365,7 @@ fprintf('\n');
 ```
 
 ```text
-CAPTURE
+0 1 1 0 
 ```
 
 **Method:** It checks the full circuit and applies each gate to the tableau rows.
@@ -398,7 +398,7 @@ fprintf('x %g z %g phase %g\n', double(r.x), double(r.z), r.phase);
 ```
 
 ```text
-CAPTURE
+x 0 z 1 phase 0
 ```
 
 **Method:** It computes C adjoint P C by inverse tableau conjugation.
@@ -430,7 +430,7 @@ fprintf('\n');
 ```
 
 ```text
-CAPTURE
+0 0 0 
 ```
 
 **Method:** It eliminates tableau rows, then reverses and inverts the elimination gates.
@@ -461,7 +461,7 @@ fprintf('\n');
 ```
 
 ```text
-CAPTURE
+2 0 0 
 ```
 
 **Method:** It reverses gate order and replaces each gate with its inverse.
@@ -491,7 +491,7 @@ fprintf('%g gates\n', numel(g)/3);
 ```
 
 ```text
-CAPTURE
+0 gates
 ```
 
 **Method:** It scans the gate list with a stack and removes adjacent inverse pairs.
@@ -522,7 +522,7 @@ fprintf('x %g z %g phase %g\n', double(r.x), double(r.z), r.phase);
 ```
 
 ```text
-CAPTURE
+x 0 z 1 phase 0
 ```
 
 **Method:** It conjugates the Pauli string by each gate in time order.
@@ -553,7 +553,7 @@ fprintf('x %g z %g phase %g\n', double(r.x), double(r.z), r.phase);
 ```
 
 ```text
-CAPTURE
+x 0 z 1 phase 0
 ```
 
 **Method:** It applies inverse gates in reverse time order.
@@ -585,7 +585,7 @@ fprintf('\n');
 ```
 
 ```text
-CAPTURE
+target 0 gates 0 0 0 
 ```
 
 **Method:** It converts nonidentity letters to Z, then removes all but one Z with controlled gates.
@@ -618,7 +618,7 @@ fprintf('valid %g\n', ricemath.pauli.is_symplectic(r.n, r.bits));
 ```
 
 ```text
-CAPTURE
+valid 1
 ```
 
 **Method:** It chooses symplectic row pairs by random sampling and assigns random signs.
@@ -648,7 +648,7 @@ fprintf('x %g z %g phase %g\n', double(r.x), double(r.z), r.phase);
 ```
 
 ```text
-CAPTURE
+x 1 z 1 phase 2
 ```
 
 **Method:** It draws x and z words and a sign bit, then clears unused padding.
@@ -680,7 +680,7 @@ fprintf('x %g z %g phase %g\n', double(r.x), double(r.z), r.phase);
 ```
 
 ```text
-CAPTURE
+x 1 z 1 phase 2
 ```
 
 **Method:** It rejects all-identity letter draws, then draws a sign bit.
@@ -711,7 +711,7 @@ fprintf('\n');
 ```
 
 ```text
-CAPTURE
+0 1 2 
 ```
 
 **Method:** It decodes the error category in the C status code.
@@ -739,7 +739,7 @@ fprintf('%s\n', ricemath.pauli.error_kind_name(257));
 ```
 
 ```text
-CAPTURE
+invalid_input
 ```
 
 **Method:** It decodes the category and returns its fixed name.
@@ -767,7 +767,7 @@ fprintf('%s\n', ricemath.pauli.version());
 ```
 
 ```text
-CAPTURE
+0.1.1
 ```
 
 **Method:** It returns the version text from the C library.
