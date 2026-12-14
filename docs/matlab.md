@@ -138,26 +138,26 @@ The table lists all 20 public functions in this binding.
 
 | C export | MATLAB call | Arguments | Result / fields |
 |---|---|---|---|
-| [`rm_pauli_words`](#words) | `ricemath.pauli.words(n)` | Bit counts | Double word counts, same shape |
-| [`rm_pauli_tableau_bits_len`](#tableau_bits_len) | `ricemath.pauli.tableau_bits_len(n)` | Qubit counts | Double bit-storage word counts, same shape |
-| [`rm_pauli_tableau_signs_len`](#tableau_signs_len) | `ricemath.pauli.tableau_signs_len(n)` | Qubit counts | Double sign-storage word counts, same shape |
-| [`rm_pauli_synthesis_bound`](#synthesis_bound) | `ricemath.pauli.synthesis_bound(n)` | Qubit counts | Double gate capacities, same shape |
-| [`rm_pauli_pauli_to_z_bound`](#pauli_to_z_bound) | `ricemath.pauli.pauli_to_z_bound(n)` | Qubit counts | Double gate capacities, same shape |
-| [`rm_pauli_is_symplectic`](#is_symplectic) | `ricemath.pauli.is_symplectic(n, bits)` | Scalar qubits; word vector | Double 0 or 1 |
-| [`rm_pauli_apply_circuit`](#apply_circuit) | `ricemath.pauli.apply_circuit(tableau, gates)` | Tableau; flat gate vector | Tableau: `n`, `bits`, `signs` |
-| [`rm_pauli_conjugate_inverse`](#conjugate_inverse) | `ricemath.pauli.conjugate_inverse(tableau, pauli)` | Tableau of C; Pauli P | Pauli for C adjoint P C: `n`, `x`, `z`, `phase` |
-| [`rm_pauli_synthesize`](#synthesize) | `ricemath.pauli.synthesize(tableau)` | Tableau | Double column of gate triples |
-| [`rm_pauli_invert_circuit`](#invert_circuit) | `ricemath.pauli.invert_circuit(n, gates)` | Scalar qubits; flat gate vector | Double column of inverse gate triples |
-| [`rm_pauli_cancel_inverse_pairs`](#cancel_inverse_pairs) | `ricemath.pauli.cancel_inverse_pairs(n, gates)` | Scalar qubits; flat gate vector | Double column of remaining gate triples |
-| [`rm_pauli_propagate_pauli`](#propagate_pauli) | `ricemath.pauli.propagate_pauli(gates, pauli)` | Flat gate vector; Pauli | Pauli: `n`, `x`, `z`, `phase` |
-| [`rm_pauli_propagate_pauli_back`](#propagate_pauli_back) | `ricemath.pauli.propagate_pauli_back(gates, pauli)` | Flat gate vector; Pauli | Pauli propagated through the inverse circuit |
-| [`rm_pauli_pauli_to_z_circuit`](#pauli_to_z_circuit) | `ricemath.pauli.pauli_to_z_circuit(pauli)` | Pauli | Struct: `gates` (double column), `target` (zero-based qubit) |
-| [`rm_pauli_random_clifford`](#random_clifford) | `ricemath.pauli.random_clifford(n, rng)` | Scalar qubits; zero-argument callback | Tableau: `n`, `bits`, `signs` |
-| [`rm_pauli_random_pauli`](#random_pauli) | `ricemath.pauli.random_pauli(n, rng)` | Scalar qubits; zero-argument callback | Pauli: `n`, `x`, `z`, `phase` |
-| [`rm_pauli_random_pauli_nonidentity`](#random_pauli_nonidentity) | `ricemath.pauli.random_pauli_nonidentity(n, rng)` | Scalar qubits; zero-argument callback | Nonidentity Pauli: `n`, `x`, `z`, `phase` |
-| [`rm_pauli_error_kind`](#error_kind) | `ricemath.pauli.error_kind(code)` | Signed 32-bit C status codes | Double kind codes, same shape |
-| [`rm_pauli_error_kind_name`](#error_kind_name) | `ricemath.pauli.error_kind_name(code)` | Signed 32-bit C status codes | Character vector for a scalar; cell array of text otherwise, same shape |
-| [`rm_pauli_version`](#version) | `ricemath.pauli.version()` | None | Character vector |
+| [`rm_pauli_words`](#words) | [`ricemath.pauli.words(n)`](#words) | Bit counts | Double word counts, same shape |
+| [`rm_pauli_tableau_bits_len`](#tableau_bits_len) | [`ricemath.pauli.tableau_bits_len(n)`](#tableau_bits_len) | Qubit counts | Double bit-storage word counts, same shape |
+| [`rm_pauli_tableau_signs_len`](#tableau_signs_len) | [`ricemath.pauli.tableau_signs_len(n)`](#tableau_signs_len) | Qubit counts | Double sign-storage word counts, same shape |
+| [`rm_pauli_synthesis_bound`](#synthesis_bound) | [`ricemath.pauli.synthesis_bound(n)`](#synthesis_bound) | Qubit counts | Double gate capacities, same shape |
+| [`rm_pauli_pauli_to_z_bound`](#pauli_to_z_bound) | [`ricemath.pauli.pauli_to_z_bound(n)`](#pauli_to_z_bound) | Qubit counts | Double gate capacities, same shape |
+| [`rm_pauli_is_symplectic`](#is_symplectic) | [`ricemath.pauli.is_symplectic(n, bits)`](#is_symplectic) | Scalar qubits; word vector | Double 0 or 1 |
+| [`rm_pauli_apply_circuit`](#apply_circuit) | [`ricemath.pauli.apply_circuit(tableau, gates)`](#apply_circuit) | Tableau; flat gate vector | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_conjugate_inverse`](#conjugate_inverse) | [`ricemath.pauli.conjugate_inverse(tableau, pauli)`](#conjugate_inverse) | Tableau of C; Pauli P | Pauli for C adjoint P C: `n`, `x`, `z`, `phase` |
+| [`rm_pauli_synthesize`](#synthesize) | [`ricemath.pauli.synthesize(tableau)`](#synthesize) | Tableau | Double column of gate triples |
+| [`rm_pauli_invert_circuit`](#invert_circuit) | [`ricemath.pauli.invert_circuit(n, gates)`](#invert_circuit) | Scalar qubits; flat gate vector | Double column of inverse gate triples |
+| [`rm_pauli_cancel_inverse_pairs`](#cancel_inverse_pairs) | [`ricemath.pauli.cancel_inverse_pairs(n, gates)`](#cancel_inverse_pairs) | Scalar qubits; flat gate vector | Double column of remaining gate triples |
+| [`rm_pauli_propagate_pauli`](#propagate_pauli) | [`ricemath.pauli.propagate_pauli(gates, pauli)`](#propagate_pauli) | Flat gate vector; Pauli | Pauli: `n`, `x`, `z`, `phase` |
+| [`rm_pauli_propagate_pauli_back`](#propagate_pauli_back) | [`ricemath.pauli.propagate_pauli_back(gates, pauli)`](#propagate_pauli_back) | Flat gate vector; Pauli | Pauli propagated through the inverse circuit |
+| [`rm_pauli_pauli_to_z_circuit`](#pauli_to_z_circuit) | [`ricemath.pauli.pauli_to_z_circuit(pauli)`](#pauli_to_z_circuit) | Pauli | Struct: `gates` (double column), `target` (zero-based qubit) |
+| [`rm_pauli_random_clifford`](#random_clifford) | [`ricemath.pauli.random_clifford(n, rng)`](#random_clifford) | Scalar qubits; zero-argument callback | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_random_pauli`](#random_pauli) | [`ricemath.pauli.random_pauli(n, rng)`](#random_pauli) | Scalar qubits; zero-argument callback | Pauli: `n`, `x`, `z`, `phase` |
+| [`rm_pauli_random_pauli_nonidentity`](#random_pauli_nonidentity) | [`ricemath.pauli.random_pauli_nonidentity(n, rng)`](#random_pauli_nonidentity) | Scalar qubits; zero-argument callback | Nonidentity Pauli: `n`, `x`, `z`, `phase` |
+| [`rm_pauli_error_kind`](#error_kind) | [`ricemath.pauli.error_kind(code)`](#error_kind) | Signed 32-bit C status codes | Double kind codes, same shape |
+| [`rm_pauli_error_kind_name`](#error_kind_name) | [`ricemath.pauli.error_kind_name(code)`](#error_kind_name) | Signed 32-bit C status codes | Character vector for a scalar; cell array of text otherwise, same shape |
+| [`rm_pauli_version`](#version) | [`ricemath.pauli.version()`](#version) | None | Character vector |
 
 Not in this language: apply_gate, compose, conjugate, inverse, commutes, product, support, symplectic_inner_product, weight, apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z, parse_tableau, write_tableau, parse_pauli, write_pauli, apply_cx, apply_cz, apply_swap
 
