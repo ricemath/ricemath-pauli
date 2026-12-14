@@ -1,5 +1,7 @@
 # ricemath-pauli, for Go
 
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/pauli.svg)](https://pkg.go.dev/ricemath.com/pauli)
+
 **Languages:** [Rust](https://github.com/ricemath/ricemath-pauli/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-pauli/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-pauli/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-pauli/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-pauli/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-pauli/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-pauli/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-pauli/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#vb)
 
 `ricemath-pauli` is a library for the building blocks of quantum computers. A quantum computer has parts called qubits. A qubit is the quantum version of a bit. Engineers must often check what a circuit of simple steps does to a qubit. This library gives the exact answer for a large family of such circuits. It uses only whole numbers and bits, so the answers have no rounding errors. Researchers and software teams use it to test quantum error correction and to build simulators.
@@ -1514,6 +1516,8 @@ Newest first. This list shows only what a Go user can see. The full list is in [
 ## Help
 
 Questions and faults: [the issues page](https://github.com/ricemath/ricemath-pauli/issues).
+
+Documentation: [pkg.go.dev/ricemath.com/pauli](https://pkg.go.dev/ricemath.com/pauli) and [docs/go.md](https://github.com/ricemath/ricemath-pauli/blob/HEAD/docs/go.md). Licence files: [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE). Other files: [INSTALL.md](INSTALL.md), [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Technical notes
 
