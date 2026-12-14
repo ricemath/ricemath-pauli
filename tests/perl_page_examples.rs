@@ -2,7 +2,7 @@
 //! page by its id; the printed result of the page must equal the result of the Rust call.
 //! The ignored test `print_perl_page_results` prints all results, to write the page.
 use ricemath_pauli::text::{parse_pauli, write_pauli};
-use ricemath_pauli::{parse_tableau, write_tableau, Gate};
+use ricemath_pauli::{Gate, parse_tableau, write_tableau};
 
 macro_rules! tt {
     ($t:ident, $s:expr, $n:expr) => {
