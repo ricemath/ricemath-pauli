@@ -41,7 +41,10 @@ sub alien_candidate {
 }
 
 sub checklib_candidate {
-    my $found = eval { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_pauli_capi' ) };
+    my $found = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_pauli_capi' );
+    };
     return defined $found && -f $found ? $found : undef;
 }
 
@@ -59,17 +62,14 @@ sub find_library {
     return $found if defined $found;
     my @share = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Pauli' ) }
         grep { !ref } @INC;
-    $found = first_in_dirs( \@share, \@names );
-    return $found if defined $found;
-    $found = checklib_candidate();
-    return $found if defined $found;
     my $sep = $os eq 'MSWin32' ? q{;} : q{:};
     my @env_dirs = map { split /\Q$sep\E/x, $_ }
         grep { defined && length } @ENV{ 'LD_LIBRARY_PATH', 'DYLD_LIBRARY_PATH' },
         ( $os eq 'MSWin32' ? $ENV{PATH} : () );
-    $found = first_in_dirs( [ @env_dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) ], \@names );
-    return $found if defined $found;
-    $found = first_in_dirs( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+    my @sys = qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
+    $found = first_in_dirs( \@share, \@names ) // checklib_candidate()
+        // first_in_dirs( [ @env_dirs, @sys ], \@names )
+        // first_in_dirs( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
     return $found if defined $found;
     Math::RiceMath::Pauli::Error::LibraryNotFound->throw( message =>
             "C library not found: set RICEMATH_PAULI_LIB to $names[0] or install it; prebuilt archives: $releases"
