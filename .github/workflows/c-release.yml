@@ -1,0 +1,133 @@
+name: c-release
+
+on:
+  push:
+    tags: ['v*', 'c-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: libricemath_pauli_capi.so
+            static: libricemath_pauli_capi.a
+            ext: tar.gz
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            shared: libricemath_pauli_capi.so
+            static: libricemath_pauli_capi.a
+            ext: tar.gz
+          - target: x86_64-apple-darwin
+            os: macos-14
+            shared: libricemath_pauli_capi.dylib
+            static: libricemath_pauli_capi.a
+            ext: tar.gz
+          - target: aarch64-apple-darwin
+            os: macos-14
+            shared: libricemath_pauli_capi.dylib
+            static: libricemath_pauli_capi.a
+            ext: tar.gz
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            shared: ricemath_pauli_capi.dll
+            static: ricemath_pauli_capi.dll.lib
+            ext: zip
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Add Rust target
+        shell: bash
+        run: rustup target add ${{ matrix.target }}
+      - name: Build
+        shell: bash
+        run: cargo build --locked --release --target ${{ matrix.target }} -p ricemath-pauli-capi
+      - name: Stage and pack
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+          SHARED: ${{ matrix.shared }}
+          STATIC: ${{ matrix.static }}
+          EXT: ${{ matrix.ext }}
+        run: |
+          set -euo pipefail
+          VER=$(sed -n 's/^version = "\(.*\)"/\1/p' capi/Cargo.toml | head -n 1)
+          NAME="ricemath-pauli-capi-${VER}-${TARGET}"
+          OUT="target/${TARGET}/release"
+          mkdir -p "dist/${NAME}/include" "dist/${NAME}/lib"
+          cp capi/include/ricemath_pauli.h "dist/${NAME}/include/"
+          cp "${OUT}/${SHARED}" "dist/${NAME}/lib/"
+          cp "${OUT}/${STATIC}" "dist/${NAME}/lib/"
+          if [ -f "${OUT}/ricemath_pauli_capi.lib" ]; then cp "${OUT}/ricemath_pauli_capi.lib" "dist/${NAME}/lib/"; fi
+          cp LICENSE-MIT LICENSE-APACHE NOTICE "dist/${NAME}/"
+          cd dist
+          if [ "${EXT}" = "zip" ]; then
+            7z a "${NAME}.zip" "${NAME}"
+          else
+            tar -czf "${NAME}.tar.gz" "${NAME}"
+          fi
+      - name: Smoke compile and link
+        if: matrix.target == 'x86_64-unknown-linux-gnu' || matrix.target == 'aarch64-apple-darwin'
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          DIR=$(ls -d dist/ricemath-pauli-capi-*-"${TARGET}")
+          cc -std=c99 -I "${DIR}/include" capi/tests/smoke.c "${DIR}"/lib/libricemath_pauli_capi.a -lpthread -lm -o smoke
+          ./smoke
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archive-${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: archives
+          merge-multiple: true
+      - name: Check tag version
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          TAG_VER=${TAG#c-}
+          TAG_VER=${TAG_VER#v}
+          CARGO_VER=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          test "${TAG_VER}" = "${CARGO_VER}"
+      - name: Write SHA256SUMS.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd archives
+          sha256sum ricemath-pauli-capi-* > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Upload to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if ! gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release create "${TAG}" --title "${TAG}" --notes "Prebuilt C archives."
+          fi
+          gh release upload "${TAG}" archives/* --clobber
