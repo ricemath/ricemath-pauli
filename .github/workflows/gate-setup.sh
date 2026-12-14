@@ -4,10 +4,11 @@ set -euo pipefail
 sudo apt-get update
 sudo apt-get install -y build-essential clang-tidy cppcheck gcc-mingw-w64-x86-64 \
   libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl \
-  octave perltidy wine wine64
+  octave perltidy wine wine64 python3-venv python3-pip perl-doc
 rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
-python3 -m pip install --user --break-system-packages ruff==0.17.6 miss_hit==0.9.44
+python3 -m pip install --user --break-system-packages ruff==0.17.6 miss_hit==0.9.44 \
+  pytest==9.0.2 maturin==1.9.0
 go install mvdan.cc/gofumpt@v0.8.0
 go install golang.org/x/tools/cmd/goimports@v0.31.0
 go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
