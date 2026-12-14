@@ -216,7 +216,7 @@ func TestGoDocumentLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(string(must(fs.ReadFile(os.DirFS("."), name))), -1) {
 			target, _, _ := strings.Cut(m[1], "#")
-			if strings.HasPrefix(target, "https://") {
+			if target == "" || strings.HasPrefix(target, "https://") {
 				continue
 			}
 			if strings.Contains(target, ":") {
