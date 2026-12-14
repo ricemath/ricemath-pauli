@@ -525,6 +525,7 @@ RICEMATH_PAULI_LIB="$PWD/target/release/libricemath_pauli_capi.so" RICEMATH_PAUL
 step "Perl: standalone CPAN tarball test outside the repository"
 CPAN_SRC="$(mktemp -d)"
 CPAN_OUT="$(mktemp -d)"
+PWD_REPO="$PWD"
 cp -R perl/. "$CPAN_SRC/"
 (cd "$CPAN_SRC" && perl Makefile.PL >/dev/null && make distcheck && make dist >/dev/null) || fail "CPAN make dist failed"
 tar -xzf "$CPAN_SRC/Math-RiceMath-Pauli-v0.1.1.tar.gz" -C "$CPAN_OUT"
