@@ -1647,3 +1647,41 @@ all doctests ran in 1.05s; merged doctests compilation took 1.02s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-pauli-rust/go	11.308s
+ok  	github.com/ricemath/ricemath-pauli-rust/go/cgo	7.849s
+?   	github.com/ricemath/ricemath-pauli-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-pauli-rust/go	0.005s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-pauli-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkApplyGateGo-88     	       1	      1808 ns/op
+BenchmarkApplyGateCgo-88    	       1	     83317 ns/op
+BenchmarkWordsGo-88         	       1	       844.0 ns/op
+BenchmarkWordsCgo-88        	       1	      4875 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-pauli-rust/go/cgo	0.052s
+?   	github.com/ricemath/ricemath-pauli-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+139 checks
+
+== Python: binding tests under pytest against the generated tables (python/tests)
+........................................................................ [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 31%]
+........................................................................ [ 42%]
+........................................................................ [ 52%]
+........................................................................ [ 63%]
+........................................................................ [ 73%]
+........................................................................ [ 84%]
+........................................................................ [ 94%]
+.....s.ss..................
