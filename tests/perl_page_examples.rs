@@ -455,15 +455,13 @@ fn examples() -> Vec<(&'static str, String)> {
     }));
     all.push(("random_clifford", {
         let mut o = String::new();
-        let mut s = 1u64;
-        let mut next = || {
-            s = (s * 1103515245 + 12345) % 2147483648;
-            s
-        };
+        // xorshift64: the Perl page example uses the same three shifts.
+        let mut s = 88172645463325252u64;
         let mut rng = || {
-            let hi = next();
-            let lo = next();
-            (hi << 32) | lo
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            s
         };
         tt!(out, "+X,+Z", 1);
         ricemath_pauli::random_clifford(&mut out, &mut rng).unwrap();
@@ -473,15 +471,13 @@ fn examples() -> Vec<(&'static str, String)> {
     }));
     all.push(("random_pauli", {
         let mut o = String::new();
-        let mut s = 1u64;
-        let mut next = || {
-            s = (s * 1103515245 + 12345) % 2147483648;
-            s
-        };
+        // xorshift64: the Perl page example uses the same three shifts.
+        let mut s = 88172645463325252u64;
         let mut rng = || {
-            let hi = next();
-            let lo = next();
-            (hi << 32) | lo
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            s
         };
         ppm!(out, "+III");
         ricemath_pauli::random::random_pauli(&mut out, &mut rng).unwrap();
@@ -491,15 +487,13 @@ fn examples() -> Vec<(&'static str, String)> {
     }));
     all.push(("random_pauli_nonidentity", {
         let mut o = String::new();
-        let mut s = 1u64;
-        let mut next = || {
-            s = (s * 1103515245 + 12345) % 2147483648;
-            s
-        };
+        // xorshift64: the Perl page example uses the same three shifts.
+        let mut s = 88172645463325252u64;
         let mut rng = || {
-            let hi = next();
-            let lo = next();
-            (hi << 32) | lo
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            s
         };
         ppm!(out, "+III");
         ricemath_pauli::random::random_pauli_nonidentity(&mut out, &mut rng).unwrap();
