@@ -3156,6 +3156,28 @@ The library uses only whole numbers and bits. It does no rounding. Each result i
 
 The results were compared with three other methods: numpy matrices, exact sympy values and a bit-level model of the same operations. The comparisons are exact text comparisons with no tolerance. The C library has no formula of its own: a test checks that each C result has the same text as the result of the Rust library for the same input.
 
+## Prebuilt archives
+
+Prebuilt archives are on the releases page: <https://github.com/ricemath/ricemath-pauli/releases>.
+
+Each archive is named `ricemath-pauli-capi-<version>-<target>.tar.gz`. On Windows, the name ends in `.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds `include/ricemath_pauli.h`, the shared and static libraries in `lib/`, and the license files.
+
+Each release has a file named `SHA256SUMS.txt`. Download it with the archives. Then verify the archives:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-pauli/blob/main/CHANGELOG.md).

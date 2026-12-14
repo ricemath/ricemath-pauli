@@ -47,6 +47,8 @@ function checkWorkflowPins(folder) {
 if (process.argv[2] === "--check-workflows") {
   checkWorkflowPins(process.argv[3]);
 } else {
+  await import("./gate-setup-needs.mjs");
+
   function runGate(options = {}) {
     const home = mkdtempSync(join(tmpdir(), "gate-prerequisites-"));
     const bin = join(home, "bin");
