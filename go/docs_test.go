@@ -119,3 +119,131 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		}
 	}
 }
+
+// Given go/README.md, when read, then its sections come in the order of the page standard.
+func TestReadmeSectionsInOrder(t *testing.T) {
+	page := string(must(os.ReadFile("README.md")))
+	if !strings.HasPrefix(page, "# ") || !strings.Contains(page, "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/pauli.svg)](https://pkg.go.dev/ricemath.com/pauli)") {
+		t.Error("missing title or Go Reference badge")
+	}
+	at := 0
+	for _, heading := range []string{"Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy", "Release notes", "Help", "Technical notes"} {
+		index := strings.Index(page[at:], "\n## "+heading+"\n")
+		if index < 0 {
+			t.Fatalf("section %q is missing or out of order", heading)
+		}
+		at += index + 1
+	}
+}
+
+// firstMarkedExample gives the code and output lines of the first docs:start part of example_test.go.
+func firstMarkedExample(t *testing.T) (code, output string) {
+	t.Helper()
+	source := string(must(os.ReadFile("example_test.go")))
+	_, part, ok := strings.Cut(source, "\t// docs:start\n")
+	if !ok {
+		t.Fatal("no docs:start marker")
+	}
+	code, rest, ok := strings.Cut(part, "\t// docs:end\n")
+	if !ok {
+		t.Fatal("no docs:end marker")
+	}
+	code = strings.TrimPrefix(strings.ReplaceAll(code, "\n\t", "\n"), "\t")
+	body, _, _ := strings.Cut(strings.TrimPrefix(rest, "\n"), "\n}")
+	body = strings.TrimPrefix(body, "\t// Output:\n")
+	var lines []string
+	for _, line := range strings.Split(body, "\n") {
+		lines = append(lines, strings.TrimPrefix(line, "\t// "))
+	}
+	return code, strings.Join(lines, "\n") + "\n"
+}
+
+// checkReadmeExample reports the first difference between the README and the example.
+func checkReadmeExample(page, code, output string) error {
+	re := regexp.MustCompile("(?s)```go\n(package main\n.*?)```\n\n```text\n(.*?)```")
+	for _, m := range re.FindAllStringSubmatch(page, -1) {
+		program, text := m[1], m[2]
+		_, inner, ok := strings.Cut(program, "func main() {\n")
+		if !ok {
+			continue
+		}
+		inner = strings.TrimSuffix(inner, "}\n")
+		inner = strings.TrimPrefix(strings.ReplaceAll(inner, "\n\t", "\n"), "\t")
+		if inner != code {
+			continue
+		}
+		have, want := strings.Split(text, "\n"), strings.Split(output, "\n")
+		for i := 0; i < max(len(have), len(want)); i++ {
+			got, exp := "<missing>", "<missing>"
+			if i < len(have) {
+				got = have[i]
+			}
+			if i < len(want) {
+				exp = want[i]
+			}
+			if got != exp {
+				line := strings.Count(page[:strings.Index(page, text)], "\n") + i + 1
+				return fmt.Errorf("go/README.md:%d: output got %q, want %q", line, got, exp)
+			}
+		}
+		return nil
+	}
+	return fmt.Errorf("go/README.md has no program with the first marked example")
+}
+
+// Given go/README.md, when read, then it holds the first marked example and its output.
+func TestReadmeHoldsTheFirstExample(t *testing.T) {
+	page := string(must(os.ReadFile("README.md")))
+	code, output := firstMarkedExample(t)
+	if err := checkReadmeExample(page, code, output); err != nil {
+		t.Fatal(err)
+	}
+	// Given a changed output line, the check must fail and name the line.
+	changed := strings.Replace(page, output, "changed\n", 1)
+	err := checkReadmeExample(changed, code, output)
+	line := strings.Count(page[:strings.Index(page, output)], "\n") + 1
+	if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("go/README.md:%d:", line)) {
+		t.Fatalf("changed output must name line %d: %v", line, err)
+	}
+}
+
+// Given the documents of go/, when read, then each link is a file of go/ or starts with https://.
+func TestGoDocumentLinks(t *testing.T) {
+	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		for _, m := range link.FindAllStringSubmatch(string(must(os.ReadFile(name))), -1) {
+			target, _, _ := strings.Cut(m[1], "#")
+			if strings.HasPrefix(target, "https://") {
+				continue
+			}
+			if strings.Contains(target, ":") {
+				t.Errorf("%s: link %q is neither relative nor https", name, m[1])
+			} else if _, err := os.Stat(target); err != nil {
+				t.Errorf("%s: link %q names no file in go/", name, m[1])
+			}
+		}
+	}
+}
+
+// Given go/CHANGELOG.md, when read, then its top version equals Version and it names the tag form.
+func TestChangelogTopVersion(t *testing.T) {
+	log := string(must(os.ReadFile("CHANGELOG.md")))
+	top := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(log)
+	if top == nil || top[1] != Version {
+		t.Errorf("top version %v, want %s", top, Version)
+	}
+	if !strings.Contains(log, "`go/v"+Version+"`") {
+		t.Error("changelog does not name the tag go/v" + Version)
+	}
+}
+
+// Given the documents and go.mod of go/, when read, then none names a replace line for this module.
+func TestNoReplaceText(t *testing.T) {
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md", "CHANGELOG.md", "go.mod", "doc.go"} {
+		text := string(must(os.ReadFile(name)))
+		if regexp.MustCompile(`replace\s+ricemath\.com/pauli`).MatchString(text) ||
+			strings.Contains(text, "github.com/ricemath/ricemath-pauli-rust/go") {
+			t.Errorf("%s names a replace line", name)
+		}
+	}
+}
