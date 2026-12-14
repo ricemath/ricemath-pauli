@@ -5,6 +5,7 @@ import (
 	exampledoc "go/doc"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"regexp"
 	"strings"
@@ -151,9 +152,9 @@ func firstMarkedExample(t *testing.T) (code, output string) {
 	code = strings.TrimPrefix(strings.ReplaceAll(code, "\n\t", "\n"), "\t")
 	body, _, _ := strings.Cut(strings.TrimPrefix(rest, "\n"), "\n}")
 	body = strings.TrimPrefix(body, "\t// Output:\n")
-	var lines []string
-	for _, line := range strings.Split(body, "\n") {
-		lines = append(lines, strings.TrimPrefix(line, "\t// "))
+	lines := strings.Split(body, "\n")
+	for i, line := range lines {
+		lines[i] = strings.TrimPrefix(line, "\t// ")
 	}
 	return code, strings.Join(lines, "\n") + "\n"
 }
@@ -182,7 +183,8 @@ func checkReadmeExample(page, code, output string) error {
 				exp = want[i]
 			}
 			if got != exp {
-				line := strings.Count(page[:strings.Index(page, text)], "\n") + i + 1
+				before, _, _ := strings.Cut(page, text)
+				line := strings.Count(before, "\n") + i + 1
 				return fmt.Errorf("go/README.md:%d: output got %q, want %q", line, got, exp)
 			}
 		}
@@ -201,7 +203,8 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 	// Given a changed output line, the check must fail and name the line.
 	changed := strings.Replace(page, output, "changed\n", 1)
 	err := checkReadmeExample(changed, code, output)
-	line := strings.Count(page[:strings.Index(page, output)], "\n") + 1
+	before, _, _ := strings.Cut(page, output)
+	line := strings.Count(before, "\n") + 1
 	if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("go/README.md:%d:", line)) {
 		t.Fatalf("changed output must name line %d: %v", line, err)
 	}
@@ -211,14 +214,14 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 func TestGoDocumentLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(string(must(os.ReadFile(name))), -1) {
+		for _, m := range link.FindAllStringSubmatch(string(must(fs.ReadFile(os.DirFS("."), name))), -1) {
 			target, _, _ := strings.Cut(m[1], "#")
 			if strings.HasPrefix(target, "https://") {
 				continue
 			}
 			if strings.Contains(target, ":") {
 				t.Errorf("%s: link %q is neither relative nor https", name, m[1])
-			} else if _, err := os.Stat(target); err != nil {
+			} else if _, err := fs.Stat(os.DirFS("."), target); err != nil {
 				t.Errorf("%s: link %q names no file in go/", name, m[1])
 			}
 		}
@@ -240,7 +243,7 @@ func TestChangelogTopVersion(t *testing.T) {
 // Given the documents and go.mod of go/, when read, then none names a replace line for this module.
 func TestNoReplaceText(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md", "CHANGELOG.md", "go.mod", "doc.go"} {
-		text := string(must(os.ReadFile(name)))
+		text := string(must(fs.ReadFile(os.DirFS("."), name)))
 		if regexp.MustCompile(`replace\s+ricemath\.com/pauli`).MatchString(text) ||
 			strings.Contains(text, "github.com/ricemath/ricemath-pauli-rust/go") {
 			t.Errorf("%s names a replace line", name)
