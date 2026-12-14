@@ -61,6 +61,7 @@ sub find_library {
     Math::RiceMath::Pauli::Error::LibraryNotFound->throw( message =>
             "C library not found: set RICEMATH_PAULI_LIB to $names[0] or install it; prebuilt archives: $releases"
     );
+    return;
 }
 
 sub initialize {
