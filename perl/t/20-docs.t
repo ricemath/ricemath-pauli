@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use autodie;
 use File::Spec;
-use File::Temp ();
+use File::Temp            ();
 use FindBin               qw($RealBin);
 use Math::RiceMath::Pauli ();
 require Test2::V0;
@@ -48,11 +48,11 @@ for my $i ( 0 .. $#expected ) {
 my ($index) = $doc =~ /\n\#\#[ ]Functions\n(.*?)(?=\n\#\#\#[ ]|\z)/sx;
 for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
     like( $index // q{}, qr/\[`\Q$name\E`\]\(\#\Q$name\E\)/x, "index links $name" );
-    like( $doc, qr/\n\#\#\#[ ]`\Q$name\E`\n/x, "section for $name" );
+    like( $doc,          qr/\n\#\#\#[ ]`\Q$name\E`\n/x,       "section for $name" );
 }
 
 # Given each page example, when its code runs, then the printed text equals the block after it.
-my $lib = File::Spec->catdir( $root, 'perl', 'lib' );
+my $lib  = File::Spec->catdir( $root, 'perl', 'lib' );
 my $seen = 0;
 my $head = qr/<!--[ ]example:[ ](\S+)[ ]-->\n\n/x;
 my $perl = qr/```perl\n(.*?)```\n\n/sx;

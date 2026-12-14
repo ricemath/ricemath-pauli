@@ -1785,3 +1785,28 @@ perl/t/21-dist.t source OK
 perl/t/lib/Replay.pm source OK
 
 == Perl: perltidy -st shows no change
+--- perl/t/20-docs.t	2026-12-13 20:09:53.012069702 -0600
++++ -	2026-12-13 20:16:39.026419100 -0600
+@@ -4,7 +4,7 @@
+ use warnings;
+ use autodie;
+ use File::Spec;
+-use File::Temp ();
++use File::Temp            ();
+ use FindBin               qw($RealBin);
+ use Math::RiceMath::Pauli ();
+ require Test2::V0;
+@@ -48,11 +48,11 @@
+ my ($index) = $doc =~ /\n\#\#[ ]Functions\n(.*?)(?=\n\#\#\#[ ]|\z)/sx;
+ for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
+     like( $index // q{}, qr/\[`\Q$name\E`\]\(\#\Q$name\E\)/x, "index links $name" );
+-    like( $doc, qr/\n\#\#\#[ ]`\Q$name\E`\n/x, "section for $name" );
++    like( $doc,          qr/\n\#\#\#[ ]`\Q$name\E`\n/x,       "section for $name" );
+ }
+ 
+ # Given each page example, when its code runs, then the printed text equals the block after it.
+-my $lib = File::Spec->catdir( $root, 'perl', 'lib' );
++my $lib  = File::Spec->catdir( $root, 'perl', 'lib' );
+ my $seen = 0;
+ my $head = qr/<!--[ ]example:[ ](\S+)[ ]-->\n\n/x;
+ my $perl = qr/```perl\n(.*?)```\n\n/sx;
