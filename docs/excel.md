@@ -606,7 +606,7 @@ How to read the sections:
 
 ### `CONJUGATE_INVERSE`
 
-**In plain words:** Tells you what the inverse of a Clifford operation does to a Pauli string. Use it to follow an error backward through a circuit.
+**In plain words:** Tells you how a Pauli string changes when you undo a Clifford operation.
 
 - **Call:** `=PAULI.CONJUGATE_INVERSE(t, p, out, work)`
 - **Inputs:**
@@ -1223,7 +1223,7 @@ How to read the sections:
 
 ### `INVERT_CIRCUIT`
 
-**In plain words:** Gives the circuit that undoes a list of gates. It has the inverse gates in the opposite order.
+**In plain words:** Gives you the circuit that undoes a list of gates.
 
 - **Call:** `=PAULI.INVERT_CIRCUIT(n, gates, out)`
 - **Inputs:**
@@ -1248,7 +1248,7 @@ How to read the sections:
 
 ### `CANCEL_INVERSE_PAIRS`
 
-**In plain words:** Removes pairs of gates that undo each other, such as two `H` gates in a row on the same qubit. Use it to make a circuit shorter.
+**In plain words:** Removes adjacent gates that undo each other. It can find more pairs after a removal.
 
 - **Call:** `=PAULI.CANCEL_INVERSE_PAIRS(n, gates)`
 - **Inputs:**
@@ -1271,7 +1271,7 @@ How to read the sections:
 
 ### `PROPAGATE_PAULI`
 
-**In plain words:** Tells you what a circuit of gates does to a Pauli string. Use it to follow an error through the circuit.
+**In plain words:** Follows a Pauli string forward through a circuit.
 
 - **Call:** `=PAULI.PROPAGATE_PAULI(gates, p)`
 - **Inputs:**
@@ -1294,7 +1294,7 @@ How to read the sections:
 
 ### `PROPAGATE_PAULI_BACK`
 
-**In plain words:** Tells you what the inverse of a circuit does to a Pauli string. Use it to follow an error backward through the circuit.
+**In plain words:** Follows a Pauli string backward through a circuit.
 
 - **Call:** `=PAULI.PROPAGATE_PAULI_BACK(gates, p)`
 - **Inputs:**
@@ -1339,7 +1339,7 @@ How to read the sections:
 
 ### `PAULI_TO_Z_BOUND`
 
-**In plain words:** Tells you how many gates you must make room for before you ask for a circuit that maps a Pauli string to `Z`. It is an upper limit.
+**In plain words:** Tells you the largest number of gates needed to turn a nonidentity Pauli string into one Z letter.
 
 - **Call:** `=PAULI.PAULI_TO_Z_BOUND(n)`
 - **Inputs:**
@@ -1386,7 +1386,7 @@ How to read the sections:
 
 ### `PAULI_TO_Z_CIRCUIT`
 
-**In plain words:** Builds a circuit of gates that turns a Pauli string with weight 1 or more into `Z` on one qubit.
+**In plain words:** Builds gates that turn a nonidentity Pauli string into one positive Z letter.
 
 - **Call:** `=PAULI.PAULI_TO_Z_CIRCUIT(p, gates)`
 - **Inputs:**
