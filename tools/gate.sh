@@ -427,7 +427,6 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go mod tidy -diff
 )
 
-
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
 step "C library: release build"
