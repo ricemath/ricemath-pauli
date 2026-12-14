@@ -1949,3 +1949,15 @@ ok 16 - Given native results, when bound Excel functions replay, then bits and m
 # duration_ms 24438.971196
 
 == Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling ricemath-pauli v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-123848-ead6880b14db449a9dcbef0221c8d921/demand-609996dc7c6945538b0418c6bf825c8a-20261213-192727/work)
+   Compiling ricemath-pauli-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-123848-ead6880b14db449a9dcbef0221c8d921/demand-609996dc7c6945538b0418c6bf825c8a-20261213-192727/work/capi)
+    Finished `release` profile [optimized] target(s) in 4.92s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-123848-ead6880b14db449a9dcbef0221c8d921/demand-609996dc7c6945538b0418c6bf825c8a-20261213-192727/work/excel-xll/src/xll.c.
+78391 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-123848-ead6880b14db449a9dcbef0221c8d921/demand-609996dc7c6945538b0418c6bf825c8a-20261213-192727/work/excel-xll/tests/harness.c.
