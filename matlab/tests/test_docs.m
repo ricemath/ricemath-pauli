@@ -23,7 +23,9 @@ end
 %! example = fullfile(root, 'matlab', 'examples', 'example.m');
 %! snippets = regexp(document, '```matlab\n([^`]+)```', 'tokens');
 %! assert(~isempty(snippets), 'Missing MATLAB example block');
-%! check_lines(fileread(example), snippets{end}{1}, 'Example source');
+%! source = regexp(document, '```matlab\n(% EXAMPLE[^`]+)```', 'tokens', 'once');
+%! assert(~isempty(source), 'Missing complete example');
+%! check_lines(fileread(example), source{1}, 'Example source');
 %! block = regexp(document, ...
 %!     '<!-- expected output of matlab/examples/example.m -->\s*```text\n([^`]+)```', ...
 %!     'tokens', 'once');
@@ -46,4 +48,55 @@ end
 %! for name = strsplit(strtrim(names))
 %!     assert(~isempty(strfind(document, ['`rm_pauli_', name{1}, '`'])), name{1});
 %!     assert(~isempty(strfind(document, ['`ricemath.pauli.', name{1}, '('])), name{1});
+%! end
+
+%!test
+%! % Given page examples, when each runs, then its complete printed output matches.
+%! location = make_absolute_filename(which('test_docs'));
+%! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
+%! document = fileread(fullfile(root, 'docs', 'matlab.md'));
+%! blocks = regexp(document, ...
+%!     '```matlab\n([^`]+)```\s*(?:<!--[^>]*-->\s*)?```text\n([^`]+)```', 'tokens');
+%! sources = regexp(document, '```matlab\n', 'match');
+%! assert(numel(blocks), numel(sources), 'Every example needs captured output');
+%! assert(numel(blocks) >= 22, 'Quick starts and all 20 functions need examples');
+%! for index = 1:numel(blocks)
+%!     actual = evalc(blocks{index}{1});
+%!     check_lines(actual, blocks{index}{2}, sprintf('Page example %.12g', index));
+%! end
+
+%!test
+%! % Given public functions, when reading the page, then each has all user fields.
+%! location = make_absolute_filename(which('test_docs'));
+%! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
+%! document = fileread(fullfile(root, 'docs', 'matlab.md'));
+%! names = ricemath_pauli_mex('functions');
+%! labels = {'**In plain words:**', '**Call:**', '**Inputs:**', ...
+%!           '| Name | Type and size | Unit | Meaning | Limits |', ...
+%!           '**Result:**', '**Errors:**', '**Example:**', '**Method:**'};
+%! for index = 1:numel(names)
+%!     section = regexp(document, ['### ', names{index}, '\n(.*?)(?=\n##|$)'], ...
+%!                      'tokens', 'once');
+%!     assert(~isempty(section), ['Missing function section: ', names{index}]);
+%!     for label = labels
+%!         assert(~isempty(strfind(section{1}, label{1})), [names{index}, ': ', label{1}]);
+%!     end
+%!     assert(~isempty(strfind(document, ['](#', strrep(names{index}, '_', '-'), ')'])), ...
+%!            ['Missing index link: ', names{index}]);
+%! end
+%! % Given a new reader, when scanning headings, then the user sections come first.
+%! headings = {'## Install', '## Quick start', '## Functions', '## Errors', ...
+%!             '## Number types', '## Accuracy', '## Release notes', '## Help', ...
+%!             '## Technical notes'};
+%! position = 0;
+%! for heading = headings
+%!     found = strfind(document, [heading{1}, char(10)]);
+%!     assert(numel(found), 1);
+%!     assert(found > position, ['Out of order: ', heading{1}]);
+%!     position = found;
+%! end
+%! assert(~isempty(regexp(document, '<!-- user-page -->\s*$', 'once')));
+%! links = regexp(document, '\]\(([^)]+)\)', 'tokens');
+%! for link = links
+%!     assert(strncmp(link{1}{1}, 'https://', 8) || strncmp(link{1}{1}, '#', 1));
 %! end
