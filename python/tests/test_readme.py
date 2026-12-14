@@ -69,7 +69,7 @@ def test_each_public_function_has_a_full_section() -> None:
         match = re.search(rf"^### `{name}`\n(.*?)(?=^##+ |\Z)", README, re.M | re.S)
         assert match, name
         for part in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
-            assert f"- **{part}:**" in match.group(1), (name, part)
+            assert f"**{part}:**" in match.group(1), (name, part)
 
 
 def test_pyproject_names_the_readme_and_the_urls() -> None:

@@ -132,7 +132,7 @@ Each name links to its section. A function that has a number argument for storag
 
 ### `words`
 
-- **In plain words:** Tells you how many 64-bit blocks you need to hold one bit for each of `n` qubits. Use it before you make storage for a Pauli string.
+**In plain words:** Tells you how many 64-bit blocks you need to hold one bit for each of `n` qubits. Use it before you make storage for a Pauli string.
 - **Call:** `def words(n: int) -> int`
 - **Inputs:**
 
@@ -160,7 +160,7 @@ Output:
 
 ### `tableau_bits_len`
 
-- **In plain words:** Tells you how long the `bits` storage of a tableau must be. Use it before you make a tableau.
+**In plain words:** Tells you how long the `bits` storage of a tableau must be. Use it before you make a tableau.
 - **Call:** `def tableau_bits_len(n: int) -> int`
 - **Inputs:**
 
@@ -190,7 +190,7 @@ Output:
 
 ### `tableau_signs_len`
 
-- **In plain words:** Tells you how long the `signs` storage of a tableau must be. There is one sign for each of the `2n` rows.
+**In plain words:** Tells you how long the `signs` storage of a tableau must be. There is one sign for each of the `2n` rows.
 - **Call:** `def tableau_signs_len(n: int) -> int`
 - **Inputs:**
 
@@ -220,7 +220,7 @@ Output:
 
 ### `is_symplectic`
 
-- **In plain words:** Tells you if the bits of a table can come from a real Clifford operation. Use it to check data that you read from a file or from a user.
+**In plain words:** Tells you if the bits of a table can come from a real Clifford operation. Use it to check data that you read from a file or from a user.
 - **Call:** `def is_symplectic(n: int, bits: Sequence[int]) -> bool`
 - **Inputs:**
 
@@ -252,7 +252,7 @@ True
 
 ### `weight`
 
-- **In plain words:** Tells you how many qubits a Pauli string changes. Use it to measure how large an error is.
+**In plain words:** Tells you how many qubits a Pauli string changes. Use it to measure how large an error is.
 - **Call:** `def weight(p: PauliString) -> int`
 - **Inputs:**
 
@@ -290,7 +290,7 @@ Output:
 
 ### `support`
 
-- **In plain words:** Gives you the list of qubits that a Pauli string changes. Use it to find where an error sits.
+**In plain words:** Gives you the list of qubits that a Pauli string changes. Use it to find where an error sits.
 - **Call:** `def support(p: PauliString) -> tuple[int, ...]`
 - **Inputs:**
 
@@ -319,7 +319,7 @@ Output:
 
 ### `product`
 
-- **In plain words:** Multiplies two Pauli strings and gives the exact phase of the result. Use it when you join two errors or two checks.
+**In plain words:** Multiplies two Pauli strings and gives the exact phase of the result. Use it when you join two errors or two checks.
 - **Call:** `def product(a: PauliString, b: PauliString, out: int) -> PauliString`
 - **Inputs:**
 
@@ -355,7 +355,7 @@ Output:
 
 ### `commutes`
 
-- **In plain words:** Tells you if two Pauli strings can swap places without a sign change. Use it to test if two checks can be measured together.
+**In plain words:** Tells you if two Pauli strings can swap places without a sign change. Use it to test if two checks can be measured together.
 - **Call:** `def commutes(a: PauliString, b: PauliString) -> bool`
 - **Inputs:**
 
@@ -388,7 +388,7 @@ True
 
 ### `symplectic_inner_product`
 
-- **In plain words:** Gives 0 when two Pauli strings commute and 1 when they anticommute. Use it when you want a number, for example to fill a matrix.
+**In plain words:** Gives 0 when two Pauli strings commute and 1 when they anticommute. Use it when you want a number, for example to fill a matrix.
 - **Call:** `def symplectic_inner_product(a: PauliString, b: PauliString) -> int`
 - **Inputs:**
 
@@ -421,7 +421,7 @@ Output:
 
 ### `parse_pauli`
 
-- **In plain words:** Reads a Pauli string from text such as `-XZI`. Use it to take input from a file or a person.
+**In plain words:** Reads a Pauli string from text such as `-XZI`. Use it to take input from a file or a person.
 - **Call:** `def parse_pauli(s: str, x: int, z: int) -> PauliString`
 - **Inputs:**
 
@@ -455,7 +455,7 @@ PauliString(n=4, x=(3,), z=(6,), phase=1)
 
 ### `write_pauli`
 
-- **In plain words:** Writes a Pauli string as text, such as `+iXYZI`. Use it to show a result or to save it.
+**In plain words:** Writes a Pauli string as text, such as `+iXYZI`. Use it to show a result or to save it.
 - **Call:** `def write_pauli(p: PauliString, w: int) -> str`
 - **Inputs:**
 
@@ -487,7 +487,7 @@ Output:
 
 ### `parse_pauli_sparse`
 
-- **In plain words:** Reads a Pauli string that names only the qubits that are not `I`. Use it for long strings that have few letters.
+**In plain words:** Reads a Pauli string that names only the qubits that are not `I`. Use it for long strings that have few letters.
 - **Call:** `def parse_pauli_sparse(s: str, n: int, x: int, z: int) -> PauliString`
 - **Inputs:**
 
@@ -522,7 +522,7 @@ Output:
 
 ### `write_pauli_sparse`
 
-- **In plain words:** Writes a Pauli string as text that names only the qubits that are not `I`.
+**In plain words:** Writes a Pauli string as text that names only the qubits that are not `I`.
 - **Call:** `def write_pauli_sparse(p: PauliString, w: int) -> str`
 - **Inputs:**
 
@@ -554,7 +554,7 @@ Output:
 
 ### `parse_pauli_reversed`
 
-- **In plain words:** Reads a Pauli string that is written with the last qubit first.
+**In plain words:** Reads a Pauli string that is written with the last qubit first.
 - **Call:** `def parse_pauli_reversed(s: str, x: int, z: int) -> PauliString`
 - **Inputs:**
 
@@ -588,7 +588,7 @@ Output:
 
 ### `write_pauli_reversed`
 
-- **In plain words:** Writes a Pauli string with the last qubit first.
+**In plain words:** Writes a Pauli string with the last qubit first.
 - **Call:** `def write_pauli_reversed(p: PauliString, w: int) -> str`
 - **Inputs:**
 
@@ -620,7 +620,7 @@ Output:
 
 ### `parse_tableau`
 
-- **In plain words:** Reads a Clifford operation from text such as `+Z,+X`. Use it to load a saved operation.
+**In plain words:** Reads a Clifford operation from text such as `+Z,+X`. Use it to load a saved operation.
 - **Call:** `def parse_tableau(s: str, bits: int, signs: int) -> Tableau`
 - **Inputs:**
 
@@ -661,7 +661,7 @@ Tableau(n=1, bits=(0, 1, 1, 0), signs=(0,))
 
 ### `write_tableau`
 
-- **In plain words:** Writes a tableau as text. Use it to save or to show a Clifford operation.
+**In plain words:** Writes a tableau as text. Use it to save or to show a Clifford operation.
 - **Call:** `def write_tableau(t: Tableau, w: int) -> str`
 - **Inputs:**
 
@@ -693,7 +693,7 @@ Output:
 
 ### `apply_h`
 
-- **In plain words:** Adds the Hadamard gate to a tableau. The Hadamard gate swaps the roles of `X` and `Z` on one qubit.
+**In plain words:** Adds the Hadamard gate to a tableau. The Hadamard gate swaps the roles of `X` and `Z` on one qubit.
 - **Call:** `def apply_h(t: Tableau, q: int) -> Tableau`
 - **Inputs:**
 
@@ -725,7 +725,7 @@ Output:
 
 ### `apply_s`
 
-- **In plain words:** Adds the phase gate S to a tableau. It turns `X` into `Y` on one qubit.
+**In plain words:** Adds the phase gate S to a tableau. It turns `X` into `Y` on one qubit.
 - **Call:** `def apply_s(t: Tableau, q: int) -> Tableau`
 - **Inputs:**
 
@@ -757,7 +757,7 @@ Output:
 
 ### `apply_s_dag`
 
-- **In plain words:** Adds the gate that undoes S. Use it to take back an S gate.
+**In plain words:** Adds the gate that undoes S. Use it to take back an S gate.
 - **Call:** `def apply_s_dag(t: Tableau, q: int) -> Tableau`
 - **Inputs:**
 
@@ -789,7 +789,7 @@ Output:
 
 ### `apply_x`
 
-- **In plain words:** Adds the Pauli `X` gate, the bit flip, to a tableau.
+**In plain words:** Adds the Pauli `X` gate, the bit flip, to a tableau.
 - **Call:** `def apply_x(t: Tableau, q: int) -> Tableau`
 - **Inputs:**
 
@@ -821,7 +821,7 @@ Output:
 
 ### `apply_y`
 
-- **In plain words:** Adds the Pauli `Y` gate to a tableau.
+**In plain words:** Adds the Pauli `Y` gate to a tableau.
 - **Call:** `def apply_y(t: Tableau, q: int) -> Tableau`
 - **Inputs:**
 
@@ -853,7 +853,7 @@ Output:
 
 ### `apply_z`
 
-- **In plain words:** Adds the Pauli `Z` gate, the phase flip, to a tableau.
+**In plain words:** Adds the Pauli `Z` gate, the phase flip, to a tableau.
 - **Call:** `def apply_z(t: Tableau, q: int) -> Tableau`
 - **Inputs:**
 
@@ -885,7 +885,7 @@ Output:
 
 ### `apply_sqrt_x`
 
-- **In plain words:** Adds a gate to a tableau. The square root of the `X` gate.
+**In plain words:** Adds a gate to a tableau. The square root of the `X` gate.
 - **Call:** `def apply_sqrt_x(t: Tableau, q: int) -> Tableau`
 - **Inputs:**
 
@@ -917,7 +917,7 @@ Output:
 
 ### `apply_sqrt_x_dag`
 
-- **In plain words:** Adds a gate to a tableau. The inverse of the square root of the `X` gate.
+**In plain words:** Adds a gate to a tableau. The inverse of the square root of the `X` gate.
 - **Call:** `def apply_sqrt_x_dag(t: Tableau, q: int) -> Tableau`
 - **Inputs:**
 
@@ -949,7 +949,7 @@ Output:
 
 ### `apply_sqrt_y`
 
-- **In plain words:** Adds a gate to a tableau. The square root of the `Y` gate.
+**In plain words:** Adds a gate to a tableau. The square root of the `Y` gate.
 - **Call:** `def apply_sqrt_y(t: Tableau, q: int) -> Tableau`
 - **Inputs:**
 
@@ -981,7 +981,7 @@ Output:
 
 ### `apply_sqrt_y_dag`
 
-- **In plain words:** Adds a gate to a tableau. The inverse of the square root of the `Y` gate.
+**In plain words:** Adds a gate to a tableau. The inverse of the square root of the `Y` gate.
 - **Call:** `def apply_sqrt_y_dag(t: Tableau, q: int) -> Tableau`
 - **Inputs:**
 
@@ -1013,7 +1013,7 @@ Output:
 
 ### `apply_cx`
 
-- **In plain words:** Adds the controlled-NOT gate. It flips the target qubit when the control qubit is set.
+**In plain words:** Adds the controlled-NOT gate. It flips the target qubit when the control qubit is set.
 - **Call:** `def apply_cx(t: Tableau, control: int, target: int) -> Tableau`
 - **Inputs:**
 
@@ -1047,7 +1047,7 @@ Output:
 
 ### `apply_cz`
 
-- **In plain words:** Adds the controlled-Z gate. It flips the phase when both qubits are set. The order of the two qubits does not matter.
+**In plain words:** Adds the controlled-Z gate. It flips the phase when both qubits are set. The order of the two qubits does not matter.
 - **Call:** `def apply_cz(t: Tableau, a: int, b: int) -> Tableau`
 - **Inputs:**
 
@@ -1081,7 +1081,7 @@ Output:
 
 ### `apply_swap`
 
-- **In plain words:** Adds a swap of two qubits. Use it to move the contents of two qubits.
+**In plain words:** Adds a swap of two qubits. Use it to move the contents of two qubits.
 - **Call:** `def apply_swap(t: Tableau, a: int, b: int) -> Tableau`
 - **Inputs:**
 
@@ -1115,7 +1115,7 @@ Output:
 
 ### `apply_gate`
 
-- **In plain words:** Adds one gate of any kind to a tableau. Use it when the gate comes from data.
+**In plain words:** Adds one gate of any kind to a tableau. Use it when the gate comes from data.
 - **Call:** `def apply_gate(t: Tableau, gate: tuple[int, int, int]) -> Tableau`
 - **Inputs:**
 
@@ -1150,7 +1150,7 @@ Output:
 
 ### `apply_circuit`
 
-- **In plain words:** Adds a whole list of gates to a tableau. It checks all gates first, so a bad list changes nothing.
+**In plain words:** Adds a whole list of gates to a tableau. It checks all gates first, so a bad list changes nothing.
 - **Call:** `def apply_circuit(t: Tableau, gates: _Gates) -> Tableau`
 - **Inputs:**
 
@@ -1183,7 +1183,7 @@ Output:
 
 ### `invert_circuit`
 
-- **In plain words:** Gives the circuit that undoes a circuit.
+**In plain words:** Gives the circuit that undoes a circuit.
 - **Call:** `def invert_circuit(n: int, gates: _Gates, out: int) -> _Circuit`
 - **Inputs:**
 
@@ -1217,7 +1217,7 @@ Output:
 
 ### `cancel_inverse_pairs`
 
-- **In plain words:** Removes two gates that follow each other and undo each other. Use it to make a circuit shorter.
+**In plain words:** Removes two gates that follow each other and undo each other. Use it to make a circuit shorter.
 - **Call:** `def cancel_inverse_pairs(n: int, gates: _Gates) -> _Circuit`
 - **Inputs:**
 
@@ -1249,7 +1249,7 @@ Output:
 
 ### `propagate_pauli`
 
-- **In plain words:** Follows a Pauli string through a circuit, gate by gate, from the first gate to the last.
+**In plain words:** Follows a Pauli string through a circuit, gate by gate, from the first gate to the last.
 - **Call:** `def propagate_pauli(gates: _Gates, p: PauliString) -> PauliString`
 - **Inputs:**
 
@@ -1282,7 +1282,7 @@ Output:
 
 ### `propagate_pauli_back`
 
-- **In plain words:** Follows a Pauli string back through a circuit, from the last gate to the first.
+**In plain words:** Follows a Pauli string back through a circuit, from the last gate to the first.
 - **Call:** `def propagate_pauli_back(gates: _Gates, p: PauliString) -> PauliString`
 - **Inputs:**
 
@@ -1315,7 +1315,7 @@ Output:
 
 ### `pauli_to_z_circuit`
 
-- **In plain words:** Builds a circuit that turns a Pauli string into one `Z` on one qubit.
+**In plain words:** Builds a circuit that turns a Pauli string into one `Z` on one qubit.
 - **Call:** `def pauli_to_z_circuit(p: PauliString, gates: int) -> tuple[_Circuit, int]`
 - **Inputs:**
 
@@ -1347,7 +1347,7 @@ Output:
 
 ### `conjugate`
 
-- **In plain words:** Tells you what a Clifford operation does to a Pauli string. Use it to follow an error through a circuit.
+**In plain words:** Tells you what a Clifford operation does to a Pauli string. Use it to follow an error through a circuit.
 - **Call:** `def conjugate(t: Tableau, p: PauliString, out: int) -> PauliString`
 - **Inputs:**
 
@@ -1382,7 +1382,7 @@ Output:
 
 ### `conjugate_inverse`
 
-- **In plain words:** Tells you what a Clifford operation undoes to a Pauli string. It is the reverse of `conjugate`.
+**In plain words:** Tells you what a Clifford operation undoes to a Pauli string. It is the reverse of `conjugate`.
 - **Call:** `def conjugate_inverse(t: Tableau, p: PauliString, out: int, work: int) -> PauliString`
 - **Inputs:**
 
@@ -1419,7 +1419,7 @@ Output:
 
 ### `compose`
 
-- **In plain words:** Joins two Clifford operations into one. The first runs before the second. Use it to merge two circuits into one tableau.
+**In plain words:** Joins two Clifford operations into one. The first runs before the second. Use it to merge two circuits into one tableau.
 - **Call:** `def compose(first: Tableau, second: Tableau, out: int) -> Tableau`
 - **Inputs:**
 
@@ -1453,7 +1453,7 @@ Output:
 
 ### `inverse`
 
-- **In plain words:** Gives the operation that undoes a Clifford operation. Use it to run a circuit backward.
+**In plain words:** Gives the operation that undoes a Clifford operation. Use it to run a circuit backward.
 - **Call:** `def inverse(t: Tableau, out: int) -> Tableau`
 - **Inputs:**
 
@@ -1486,7 +1486,7 @@ Output:
 
 ### `synthesis_bound`
 
-- **In plain words:** Tells you how many gates you must make room for before you ask for a circuit. It is an upper limit.
+**In plain words:** Tells you how many gates you must make room for before you ask for a circuit. It is an upper limit.
 - **Call:** `def synthesis_bound(n: int) -> int`
 - **Inputs:**
 
@@ -1516,7 +1516,7 @@ Output:
 
 ### `synthesize`
 
-- **In plain words:** Builds a circuit of gates for a Clifford operation that you have as a tableau. Use it to turn a table into steps that a machine can run.
+**In plain words:** Builds a circuit of gates for a Clifford operation that you have as a tableau. Use it to turn a table into steps that a machine can run.
 - **Call:** `def synthesize(t: Tableau, gates: int) -> _Circuit`
 - **Inputs:**
 
@@ -1549,7 +1549,7 @@ Output:
 
 ### `random_clifford`
 
-- **In plain words:** Makes a random Clifford operation, where each possible operation is equally likely. Use it to test a program with random circuits.
+**In plain words:** Makes a random Clifford operation, where each possible operation is equally likely. Use it to test a program with random circuits.
 - **Call:** `def random_clifford(out: int, rng: Callable[[], int]) -> Tableau`
 - **Inputs:**
 
@@ -1586,7 +1586,7 @@ An exception from `rng` reaches your code unchanged.
 
 ### `random_pauli`
 
-- **In plain words:** Makes a random Pauli string. Each string is equally likely.
+**In plain words:** Makes a random Pauli string. Each string is equally likely.
 - **Call:** `def random_pauli(out: int, rng: Callable[[], int]) -> PauliString`
 - **Inputs:**
 
@@ -1619,7 +1619,7 @@ Output:
 
 ### `random_pauli_nonidentity`
 
-- **In plain words:** Makes a random Pauli string that has at least one letter that is not `I`.
+**In plain words:** Makes a random Pauli string that has at least one letter that is not `I`.
 - **Call:** `def random_pauli_nonidentity(out: int, rng: Callable[[], int]) -> PauliString`
 - **Inputs:**
 
