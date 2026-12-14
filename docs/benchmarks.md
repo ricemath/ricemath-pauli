@@ -47,7 +47,7 @@ including functions that are not re-exported at the crate root.
 | `random_pauli_nonidentity` | Adds rejection sampling to word draws. The number of attempts depends on the draws. |
 | `parse_pauli`, `parse_pauli_sparse`, `parse_pauli_reversed`, `parse_tableau` | Validate variable-length text and populate packed storage. Parsing and error position depend on the text. |
 | `write_pauli`, `write_pauli_sparse`, `write_pauli_reversed`, `write_tableau` | Traverse letters or support and call a text writer. Their main work is formatting and output. |
-| `words` | Computes a storage size with integer division and a remainder check. This small helper sizes one input buffer; it is not a computational workload with an established batch need. |
+| `words` | Computes a storage size with ceiling integer division. This small helper sizes one input buffer; it is not a computational workload with an established batch need. |
 | `tableau_bits_len`, `tableau_signs_len` | Validate a dimension and compute storage sizes using `words`. These small setup helpers do not supply the requested f32/f64 arithmetic workload. |
 | `synthesis_bound`, `pauli_to_z_bound` | Compute integer capacity bounds after a dimension check. Although the formulas are fixed arithmetic, their role is buffer setup, not repeated numerical evaluation. No batch use or speed benefit is established. |
 | `Pauli::new`, `Pauli::identity` | Check storage sizes and padding or fill caller storage. The work varies with the storage length. |
@@ -70,6 +70,3 @@ No timing benchmark was run. These findings come from the current Rust source,
 not from measured speed. No batch API, BatchError, kernel selector, or simd
 feature is added by this result. The lane-equivalence and length-error criteria
 apply only when functions are selected, so they have no instances here.
-
-The candidate table supplies the reasons for the commit description. The
-launcher creates the commit; this task does not write Git metadata.
