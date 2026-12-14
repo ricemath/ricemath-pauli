@@ -1,2 +1,0 @@
-- Plan: rewrite docs/excel.md with a per-function section for all 53 PAULI functions, made by a generator in /tmp from functions.json, functions.md and real replay output. Add excel/examples/function_examples.ts and a test in excel/tests/docs.test.ts. Move maintainer text under Technical notes. Link docs/excel-xll.md both ways.
-- 2026-12-14T00:30:48Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-17fe70fc76df4791a4e3b659fe9d1fdf.md, excel/examples/function_examples.ts.
