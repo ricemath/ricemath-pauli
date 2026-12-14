@@ -54,7 +54,7 @@ macro_rules! println {
 
 """
 out += "\n".join(fns)
-out += "\ntype Example = fn() -> Result<String, Box<dyn std::error::Error>>;\n\n"
+out += "\nconst BLESS_PLACEHOLDER\ntype Example = fn() -> Result<String, Box<dyn std::error::Error>>;\n\n"
 out += "#[test]\nfn readme_examples_run_and_print_their_results() {\n"
 out += "    // Given each README example, when it runs, then its printed result equals the text block after it.\n"
 out += "    let examples: [Example; %d] = [\n" % len(names) + "".join(f"        {n},\n" for n in names) + "    ];\n"
@@ -79,17 +79,18 @@ out += '''    let source = include_str!("doc_examples.rs");
         let actual = examples[found]().unwrap();
         printed.push_str(&actual);
         printed.push('\\u{1}');
-        if std::env::var_os("README_BLESS").is_none() {
+        if !BLESS {
             assert_eq!(actual, expected, "example {found}");
         }
         found += 1;
     }
     assert_eq!(found, examples.len());
-    if let Some(file) = std::env::var_os("README_BLESS") {
-        std::fs::write(file, printed).unwrap();
+    if BLESS {
+        std::fs::write("docs/worker-notes/outputs.txt", printed).unwrap();
     }
 }
 '''
+out = out.replace('const BLESS_PLACEHOLDER', 'const BLESS: bool = %s;' % ('true' if bless else 'false'))
 src += "\n" + out
 open(path, "w", encoding="utf-8").write(src)
 print(len(blocks), "examples")

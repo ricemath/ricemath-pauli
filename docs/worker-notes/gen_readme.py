@@ -19,8 +19,8 @@ E_Q = [("`InvalidInput`", "`q` is not below the qubit count.", "Use a qubit inde
 E_Q2 = [("`InvalidInput`", "A qubit index is too large, or the two indices are equal.", "Use two different indices from 0 to `n - 1`. The tableau does not change.")]
 E_SIZE = lambda who: [("`SizeMismatch`", f"{who} has another qubit count.", "Make all values use the same qubit count.")]
 TXT = "let mut s = String::new();\nwrite_tableau(&t, &mut s)?;\nprintln!(\"{s}\");"
-TI1 = "let mut t = Tableau::identity(1, [0u64; 4], [0u64; 1])?;"
-TI2 = "let mut t = Tableau::identity(2, [0u64; 8], [0u64; 1])?;"
+TI1 = "let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;"
+TI2 = "let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;"
 
 
 def ex(uses, body):
@@ -71,7 +71,7 @@ F["is_symplectic"] = dict(sig="pub fn is_symplectic(n: usize, bits: &[u64]) -> R
                           result="`bool`. `true` when the rows obey the symplectic rule. `false` when they do not.",
                           errors=[("`InvalidInput`", "`n` is out of range, or a bit at or above `n` is set.", "Use 1 to 16384 qubits and clear the unused bits."),
                                   ("`SizeMismatch`", "`bits` has the wrong length.", "Give exactly `tableau_bits_len(n)` words.")],
-                          ex="use ricemath_pauli::{Tableau, is_symplectic};\nlet t = Tableau::identity(2, [0u64; 8], [0u64; 1])?;\nprintln!(\"{}\", is_symplectic(2, t.bits())?);")
+                          ex="use ricemath_pauli::{Tableau, is_symplectic};\nlet t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;\nprintln!(\"{}\", is_symplectic(2, t.bits())?);")
 F["Pauli::new"] = dict(sig="pub fn new(n: usize, phase: Phase, x: S, z: S) -> Result<Pauli<S>, Error>\nwhere\n    S: AsRef<[u64]>",
                        inputs=[("n", "`usize`", "qubits", "The qubit count.", "1 to 16384."),
                                ("phase", "`Phase`", "none", "The phase `i^k`.", "`Phase::ONE`, `Phase::I`, `Phase::MINUS_ONE` or `Phase::MINUS_I`."),
@@ -161,11 +161,11 @@ F["conjugate"] = dict(sig="pub fn conjugate<A, B, S>(t: &Tableau<A>, p: &Pauli<B
 F["compose"] = dict(sig="pub fn compose<A, B, S>(first: &Tableau<A>, second: &Tableau<B>, out: &mut Tableau<S>) -> Result<(), Error>",
                     inputs=[("first", "`&Tableau<A>`", "none", "The operation that runs first.", "1 to 16384 qubits."), ("second", "`&Tableau<B>`", "none", "The operation that runs second.", "Same qubit count as `first`."), ("out", "`&mut Tableau<S>`", "none", "Where the result goes.", "Same qubit count as `first`.")],
                     result="`()`. `out` holds the operation \"first, then second\".", errors=E_SIZE("`second` or `out`"),
-                    ex="use ricemath_pauli::{Tableau, apply_h, apply_s, compose, write_tableau};\nlet mut first = Tableau::identity(1, [0u64; 4], [0u64; 1])?;\napply_h(&mut first, 0)?;\nlet mut second = Tableau::identity(1, [0u64; 4], [0u64; 1])?;\napply_s(&mut second, 0)?;\nlet mut t = Tableau::identity(1, [0u64; 4], [0u64; 1])?;\ncompose(&first, &second, &mut t)?;\n" + TXT)
+                    ex="use ricemath_pauli::{Tableau, apply_h, apply_s, compose, write_tableau};\nlet mut first = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;\napply_h(&mut first, 0)?;\nlet mut second = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;\napply_s(&mut second, 0)?;\nlet mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;\ncompose(&first, &second, &mut t)?;\n" + TXT)
 F["inverse"] = dict(sig="pub fn inverse<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(t: &Tableau<A>, out: &mut Tableau<S>) -> Result<(), Error>",
                     inputs=[TABR, ("out", "`&mut Tableau<S>`", "none", "Where the result goes.", "Same qubit count as `t`.")],
                     result="`()`. `out` holds the inverse operation, up to a global phase.", errors=E_SIZE("`out`"),
-                    ex="use ricemath_pauli::{Tableau, apply_s, inverse, write_tableau};\nlet mut s_gate = Tableau::identity(1, [0u64; 4], [0u64; 1])?;\napply_s(&mut s_gate, 0)?;\nlet mut t = Tableau::identity(1, [0u64; 4], [0u64; 1])?;\ninverse(&s_gate, &mut t)?;\n" + TXT)
+                    ex="use ricemath_pauli::{Tableau, apply_s, inverse, write_tableau};\nlet mut s_gate = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;\napply_s(&mut s_gate, 0)?;\nlet mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;\ninverse(&s_gate, &mut t)?;\n" + TXT)
 F["synthesis_bound"] = dict(sig="pub fn synthesis_bound(n: usize) -> Result<usize, Error>",
                             inputs=[("n", "`usize`", "qubits", "The qubit count.", "1 to 16384.")],
                             result="`usize`, in gates: `(5 n^2 + 7 n) / 2`.",
@@ -175,7 +175,7 @@ F["synthesize"] = dict(sig="pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> +
                        inputs=[TABR, ("work", "`&mut Tableau<S>`", "none", "Scratch tableau. It ends as the identity.", "Same qubit count as `t`."), ("gates", "`&mut [Gate]`", "gates", "Output list.", "At least `synthesis_bound(n)` entries.")],
                        result="`usize`, in gates. It is the number `m` of gates in `gates[..m]`. Applied in order to the identity, they give `t`.",
                        errors=[("`SizeMismatch`", "`work` has another qubit count than `t`.", "Make `work` use the same qubit count."), ("`BufferTooSmall`", "`gates` has fewer than `synthesis_bound(n)` entries. Nothing is written.", "Make `gates` longer.")],
-                       ex="use ricemath_pauli::{Gate, Tableau, apply_circuit, synthesize};\n" + BUILD + "let mut work = Tableau::identity(2, [0u64; 8], [0u64; 1])?;\nlet mut gates = [Gate::H(0); 17];\nlet m = synthesize(&t, &mut work, &mut gates)?;\nprintln!(\"{m} {:?}\", &gates[..m]);")
+                       ex="use ricemath_pauli::{Gate, Tableau, apply_circuit, synthesize};\n" + BUILD + "let mut work = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;\nlet mut gates = [Gate::H(0); 17];\nlet m = synthesize(&t, &mut work, &mut gates)?;\nprintln!(\"{m} {:?}\", &gates[..m]);")
 F["random_clifford"] = dict(sig="pub fn random_clifford<S, R>(out: &mut Tableau<S>, rng: &mut R) -> Result<(), Error>\nwhere\n    S: AsRef<[u64]> + AsMut<[u64]>,\n    R: FnMut() -> u64",
                             inputs=[("out", "`&mut Tableau<S>`", "none", "Takes the result.", "1 to 16384 qubits."), ("rng", "`&mut R`", "`u64` words", "A function that gives one random word each call.", "Independent, uniform words give a uniform result.")],
                             result="`()`. `out` holds a random Clifford operation. Each operation is equally likely.",

@@ -290,7 +290,7 @@ pub fn is_symplectic(n: usize, bits: &[u64]) -> Result<bool, Error>
 
 ```rust
 use ricemath_pauli::{Tableau, is_symplectic};
-let t = Tableau::identity(2, [0u64; 8], [0u64; 1])?;
+let t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 println!("{}", is_symplectic(2, t.bits())?);
 ```
 
@@ -743,7 +743,7 @@ pub fn write_tableau<S: AsRef<[u64]>, W: core::fmt::Write>(t: &Tableau<S>, w: &m
 
 ```rust
 use ricemath_pauli::{Tableau, write_tableau};
-let mut t = Tableau::identity(2, [0u64; 8], [0u64; 1])?;
+let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
 println!("{s}");
@@ -782,7 +782,7 @@ pub fn apply_h<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 
 ```rust
 use ricemath_pauli::{Tableau, write_tableau, apply_h};
-let mut t = Tableau::identity(1, [0u64; 4], [0u64; 1])?;
+let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_h(&mut t, 0)?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
@@ -822,7 +822,7 @@ pub fn apply_s<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 
 ```rust
 use ricemath_pauli::{Tableau, write_tableau, apply_s};
-let mut t = Tableau::identity(1, [0u64; 4], [0u64; 1])?;
+let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_s(&mut t, 0)?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
@@ -862,7 +862,7 @@ pub fn apply_s_dag<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize)
 
 ```rust
 use ricemath_pauli::{Tableau, write_tableau, apply_s_dag};
-let mut t = Tableau::identity(1, [0u64; 4], [0u64; 1])?;
+let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_s_dag(&mut t, 0)?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
@@ -902,7 +902,7 @@ pub fn apply_x<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 
 ```rust
 use ricemath_pauli::{Tableau, write_tableau, apply_x};
-let mut t = Tableau::identity(1, [0u64; 4], [0u64; 1])?;
+let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_x(&mut t, 0)?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
@@ -942,7 +942,7 @@ pub fn apply_y<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 
 ```rust
 use ricemath_pauli::{Tableau, write_tableau, apply_y};
-let mut t = Tableau::identity(1, [0u64; 4], [0u64; 1])?;
+let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_y(&mut t, 0)?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
@@ -982,7 +982,7 @@ pub fn apply_z<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 
 ```rust
 use ricemath_pauli::{Tableau, write_tableau, apply_z};
-let mut t = Tableau::identity(1, [0u64; 4], [0u64; 1])?;
+let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_z(&mut t, 0)?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
@@ -1023,7 +1023,7 @@ pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, control: usi
 
 ```rust
 use ricemath_pauli::{Tableau, write_tableau, apply_cx};
-let mut t = Tableau::identity(2, [0u64; 8], [0u64; 1])?;
+let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 apply_cx(&mut t, 0, 1)?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
@@ -1064,7 +1064,7 @@ pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b:
 
 ```rust
 use ricemath_pauli::{Tableau, write_tableau, apply_cz};
-let mut t = Tableau::identity(2, [0u64; 8], [0u64; 1])?;
+let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 apply_cz(&mut t, 0, 1)?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
@@ -1105,7 +1105,7 @@ pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, 
 
 ```rust
 use ricemath_pauli::{Tableau, write_tableau, apply_swap};
-let mut t = Tableau::identity(2, [0u64; 8], [0u64; 1])?;
+let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 apply_swap(&mut t, 0, 1)?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
@@ -1146,7 +1146,7 @@ pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, gate: Gate
 
 ```rust
 use ricemath_pauli::{Gate, Tableau, apply_gate, write_tableau};
-let mut t = Tableau::identity(2, [0u64; 8], [0u64; 1])?;
+let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 apply_gate(&mut t, Gate::Cx(0, 1))?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
@@ -1186,7 +1186,7 @@ pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, gates: 
 
 ```rust
 use ricemath_pauli::{Gate, Tableau, apply_circuit, write_tableau};
-let mut t = Tableau::identity(2, [0u64; 8], [0u64; 1])?;
+let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 apply_circuit(&mut t, &[Gate::H(0), Gate::Cx(0, 1)])?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
@@ -1227,7 +1227,7 @@ pub fn conjugate<A, B, S>(t: &Tableau<A>, p: &Pauli<B>, out: &mut Pauli<S>) -> R
 
 ```rust
 use ricemath_pauli::{Gate, Pauli, Tableau, apply_circuit, conjugate, parse_pauli, write_pauli};
-let mut t = Tableau::identity(2, [0u64; 8], [0u64; 1])?;
+let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 apply_circuit(&mut t, &[Gate::H(0), Gate::Cx(0, 1)])?;
 let mut xp = [0u64; 1];
 let mut zp = [0u64; 1];
@@ -1273,11 +1273,11 @@ pub fn compose<A, B, S>(first: &Tableau<A>, second: &Tableau<B>, out: &mut Table
 
 ```rust
 use ricemath_pauli::{Tableau, apply_h, apply_s, compose, write_tableau};
-let mut first = Tableau::identity(1, [0u64; 4], [0u64; 1])?;
+let mut first = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_h(&mut first, 0)?;
-let mut second = Tableau::identity(1, [0u64; 4], [0u64; 1])?;
+let mut second = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_s(&mut second, 0)?;
-let mut t = Tableau::identity(1, [0u64; 4], [0u64; 1])?;
+let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 compose(&first, &second, &mut t)?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
@@ -1317,9 +1317,9 @@ pub fn inverse<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(t: &Tableau<A>, 
 
 ```rust
 use ricemath_pauli::{Tableau, apply_s, inverse, write_tableau};
-let mut s_gate = Tableau::identity(1, [0u64; 4], [0u64; 1])?;
+let mut s_gate = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 apply_s(&mut s_gate, 0)?;
-let mut t = Tableau::identity(1, [0u64; 4], [0u64; 1])?;
+let mut t = Tableau::identity(1, vec![0u64; 4], vec![0u64; 1])?;
 inverse(&s_gate, &mut t)?;
 let mut s = String::new();
 write_tableau(&t, &mut s)?;
@@ -1396,9 +1396,9 @@ pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(t: &Tableau<A
 
 ```rust
 use ricemath_pauli::{Gate, Tableau, apply_circuit, synthesize};
-let mut t = Tableau::identity(2, [0u64; 8], [0u64; 1])?;
+let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 apply_circuit(&mut t, &[Gate::H(0), Gate::Cx(0, 1)])?;
-let mut work = Tableau::identity(2, [0u64; 8], [0u64; 1])?;
+let mut work = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 let mut gates = [Gate::H(0); 17];
 let m = synthesize(&t, &mut work, &mut gates)?;
 println!("{m} {:?}", &gates[..m]);
@@ -1447,7 +1447,7 @@ let mut rng = move || {
     state ^= state << 17;
     state
 };
-let mut t = Tableau::identity(2, [0u64; 8], [0u64; 1])?;
+let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1])?;
 random_clifford(&mut t, &mut rng)?;
 println!("{}", is_symplectic(2, t.bits())?);
 let mut s = String::new();
