@@ -357,7 +357,6 @@ fn sample_uniform_random_clifford_tableaux_block_1() {
 }
 
 // Generated from README.md by the page row; each body below is a copy of one README example.
-#[allow(clippy::unnecessary_wraps, clippy::semicolon_if_nothing_returned)]
 mod readme_examples {
     use core::cell::RefCell;
     use ricemath_pauli::Error;
@@ -393,7 +392,7 @@ mod readme_examples {
         main()
     }
 
-    fn example_1() -> Result<(), Error> {
+    fn example_1() {
         use ricemath_pauli::{Error, Pauli, Phase};
 
         fn main() {
@@ -401,19 +400,17 @@ mod readme_examples {
             match Pauli::new(3, Phase::ONE, [0b1000u64], [0u64]) {
                 Ok(p) => println!("made {p}"),
                 Err(Error::InvalidInput { name, reason }) => {
-                    println!("invalid input {name}: {reason}")
+                    println!("invalid input {name}: {reason}");
                 }
                 Err(other) => println!("other error: {other}"),
             }
         }
         main();
-        Ok(())
     }
 
-    fn example_2() -> Result<(), Error> {
+    fn example_2() {
         use ricemath_pauli::words;
         println!("{} {} {}", words(1), words(64), words(65));
-        Ok(())
     }
 
     fn example_3() -> Result<(), Error> {
@@ -725,8 +722,8 @@ mod readme_examples {
         OUT.with(|out| out.borrow_mut().clear());
         match i {
             0 => example_0()?,
-            1 => example_1()?,
-            2 => example_2()?,
+            1 => example_1(),
+            2 => example_2(),
             3 => example_3()?,
             4 => example_4()?,
             5 => example_5()?,
