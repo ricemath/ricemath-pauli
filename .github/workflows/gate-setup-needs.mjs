@@ -27,7 +27,7 @@ export const setupNeeds = {
   "python3 -m venv": "python3-venv",
   "FFI::Platypus": "libffi-platypus-perl",
   "Test2::V0": "libtest2-suite-perl",
-  eslint: "eslint@",
+  eslint: " eslint@",
   prettier: "prettier@",
   "@types/node": "@types/node@",
   "typescript-eslint": "typescript-eslint@",
