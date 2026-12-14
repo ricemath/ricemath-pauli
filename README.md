@@ -92,7 +92,9 @@ fn main() {
     // Bit 3 is set, but the string has only 3 qubits. This is an error.
     match Pauli::new(3, Phase::ONE, [0b1000u64], [0u64]) {
         Ok(p) => println!("made {p}"),
-        Err(Error::InvalidInput { name, reason }) => println!("invalid input {name}: {reason}"),
+        Err(Error::InvalidInput { name, reason }) => {
+            println!("invalid input {name}: {reason}");
+        }
         Err(other) => println!("other error: {other}"),
     }
 }
