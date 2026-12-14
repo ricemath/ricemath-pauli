@@ -16,7 +16,7 @@
 //
 // # Errors
 //
-// A function gives an error as its last result. Each error has a category that
+// A function that can fail gives an error as its last result. Each error has a category that
 // errors.Is tests: [ErrInvalidInput], [ErrSizeMismatch], [ErrNotSymplectic],
 // [ErrParse] and [ErrBufferTooSmall]. Each category has a type that errors.As
 // reads, for example [ParseError].

@@ -6,7 +6,7 @@
 
 `ricemath-pauli` is a library for the building blocks of quantum computers. A quantum computer has parts called qubits. A qubit is the quantum version of a bit. Engineers must often check what a circuit of simple steps does to a qubit. This library gives the exact answer for a large family of such circuits. It uses only whole numbers and bits, so the answers have no rounding errors. Researchers and software teams use it to test quantum error correction and to build simulators.
 
-This page is for the Go package `pauli`. It is pure Go and uses the standard library only.
+This page is for the Go package `pauli`. It is a port of the Rust crate in this repository. It is pure Go and uses the standard library only.
 
 Words to know:
 
@@ -178,6 +178,61 @@ Each name in the table links to its section. All sizes count qubits, gates or 64
 | [`SynthesisBound`](#synthesisbound) | `synthesis_bound` |
 | [`Synthesize`](#synthesize) | `synthesize` |
 | [`RandomClifford`](#randomclifford) | `random_clifford` |
+
+The table below lists the other exported functions and types. The full API tables are in [docs/go.md](https://github.com/ricemath/ricemath-pauli/blob/HEAD/docs/go.md).
+
+| Go function or type | Result or purpose |
+|---|---|
+| `Pauli` | Pauli string on caller storage |
+| `Tableau` | Clifford generator images and signs |
+| `Phase` | Power of i modulo 4 |
+| `PhaseFromExponent` | Reduce an exponent modulo 4 |
+| `Letter` | One of I, X, Y and Z |
+| `Support` | Iterator of qubit indices |
+| `Gate` | Gate kind and qubit indices |
+| `GateKind` | Kind of Clifford gate |
+| `NewTableau` | Check caller storage and symplectic rows |
+| `TableauIdentity` | Write the identity tableau |
+| `NewH` | Construct an H gate |
+| `NewS` | Construct an S gate |
+| `NewSDag` | Construct an inverse S gate |
+| `NewX` | Construct an X gate |
+| `NewY` | Construct a Y gate |
+| `NewZ` | Construct a Z gate |
+| `NewCX` | Construct a controlled X gate |
+| `NewCZ` | Construct a controlled Z gate |
+| `NewSwap` | Construct a SWAP gate |
+| `ConjugateInverse` | Compute C^dagger P C |
+| `RandomPauli` | Sample a Pauli string from random words |
+| `RandomPauliNonidentity` | Sample a Pauli string other than identity |
+| `ParsePauliReversed` | Parse text with the highest qubit first |
+| `WritePauliReversed` | Write text with the highest qubit first |
+| `ParsePauliSparse` | Parse letters with qubit indices |
+| `WritePauliSparse` | Write letters with qubit indices |
+| `ApplySqrtX` | Apply a square root of X |
+| `ApplySqrtXDag` | Apply the inverse square root of X |
+| `ApplySqrtY` | Apply a square root of Y |
+| `ApplySqrtYDag` | Apply the inverse square root of Y |
+| `ApplyCy` | Apply controlled Y |
+| `ApplyIswap` | Apply iSWAP |
+| `ApplyIswapDag` | Apply inverse iSWAP |
+| `ApplySqrtXx` | Apply a square root of XX |
+| `ApplySqrtXxDag` | Apply the inverse square root of XX |
+| `ApplySqrtYy` | Apply a square root of YY |
+| `ApplySqrtYyDag` | Apply the inverse square root of YY |
+| `ApplySqrtZz` | Apply a square root of ZZ |
+| `ApplySqrtZzDag` | Apply the inverse square root of ZZ |
+| `InvertCircuit` | Write the gates in reverse order with each gate inverted |
+| `CancelInversePairs` | Remove inverse gate pairs across disjoint gates |
+| `PropagatePauli` | Apply a circuit to a Pauli string |
+| `PropagatePauliBack` | Apply the inverse circuit to a Pauli string |
+| `ToZBound` | Bound the gate count for conversion to Z |
+| `ToZCircuit` | Write a circuit that maps a Pauli string to Z |
+| `InvalidInputError` | Invalid input name and reason |
+| `SizeMismatchError` | Input name, expected size and found size |
+| `NotSymplecticError` | Tableau rows are not symplectic |
+| `ParseError` | Invalid text byte position and reason |
+| `BufferTooSmallError` | Needed and found output sizes |
 
 ### `Words`
 

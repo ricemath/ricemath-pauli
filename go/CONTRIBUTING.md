@@ -11,7 +11,7 @@ The behaviour comes from the Rust crate and from `spec/` in this repository. A c
 
 ## Format and lint
 
-`tools/gate.sh` runs `gofmt`, `go vet`, `staticcheck` and `golangci-lint`. The rules of `golangci-lint` are in [.golangci.yml](.golangci.yml).
+`tools/gate.sh` checks formatting with `gofumpt -l go` and `goimports -l go` from the repository root. Both commands must print nothing. It runs `go vet`, `staticcheck` and `golangci-lint` with the `ricemath_capi` build tag. The rules of `golangci-lint` are in [.golangci.yml](.golangci.yml).
 
 The module has no `require` line and no `go.sum`. Use the standard library only.
 

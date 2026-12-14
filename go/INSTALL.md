@@ -30,7 +30,6 @@ package main
 
 import (
 	"fmt"
-
 	"ricemath.com/pauli"
 )
 

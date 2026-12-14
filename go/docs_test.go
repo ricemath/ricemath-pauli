@@ -260,17 +260,26 @@ func TestReadmeTableNamesPublicAPI(t *testing.T) {
 		t.Fatal("missing Functions section")
 	}
 	table, _, _ = strings.Cut(table, "\n### ")
-	files := must(parser.ParseDir(token.NewFileSet(), ".", func(info fs.FileInfo) bool {
-		return !strings.HasSuffix(info.Name(), "_test.go")
-	}, 0))
-	for _, file := range files["pauli"].Files {
-		for name, object := range file.Scope.Objects {
-			if !token.IsExported(name) || (object.Kind != ast.Fun && object.Kind != ast.Typ) {
-				continue
+	files := must(fs.Glob(os.DirFS("."), "*.go"))
+	for _, name := range files {
+		if strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		file := must(parser.ParseFile(token.NewFileSet(), name, nil, parser.SkipObjectResolution))
+		ast.Inspect(file, func(node ast.Node) bool {
+			var name string
+			switch decl := node.(type) {
+			case *ast.FuncDecl:
+				if decl.Recv == nil {
+					name = decl.Name.Name
+				}
+			case *ast.TypeSpec:
+				name = decl.Name.Name
 			}
-			if !strings.Contains(table, "`"+name+"`") {
+			if token.IsExported(name) && !strings.Contains(table, "`"+name+"`") {
 				t.Errorf("README.md: Functions table does not name %s", name)
 			}
-		}
+			return true
+		})
 	}
 }
