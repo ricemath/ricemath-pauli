@@ -91,7 +91,15 @@ await test(
       assert.notEqual(start, -1, `Missing section of ${entry.id}`);
       const next = document.indexOf("\n### ", start + 5);
       const section = document.slice(start, next === -1 ? undefined : next);
-      for (const label of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"])
+      for (const label of [
+        "In plain words",
+        "Call",
+        "Inputs",
+        "Result",
+        "Errors",
+        "Example",
+        "Method",
+      ])
         assert.ok(section.includes(`**${label}:**`), `${entry.id}: missing ${label}`);
     }
     assert.match(document, /Owner steps/);
