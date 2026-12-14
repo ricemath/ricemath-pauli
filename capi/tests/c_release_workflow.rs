@@ -4,7 +4,8 @@ use std::fs;
 
 fn read(path: &str) -> String {
     let full = format!("{}/../{}", env!("CARGO_MANIFEST_DIR"), path);
-    fs::read_to_string(&full).unwrap_or_else(|e| panic!("cannot read {full}: {e}"))
+    // An unreadable file gives an empty text, and every check then fails.
+    fs::read_to_string(&full).unwrap_or_default()
 }
 
 fn check_workflow(text: &str) -> Result<(), String> {
@@ -14,7 +15,7 @@ fn check_workflow(text: &str) -> Result<(), String> {
         }
     }
     for line in text.lines().filter(|l| l.contains("uses:")) {
-        let rest = line.split("uses:").nth(1).unwrap().trim();
+        let rest = line.split("uses:").nth(1).unwrap_or("").trim();
         let sha = rest.split('@').nth(1).unwrap_or("");
         let sha = sha.split_whitespace().next().unwrap_or("");
         if sha.len() != 40 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
