@@ -17,8 +17,9 @@ func readmePairs(t *testing.T) []readmePair {
 	page := string(must(os.ReadFile("README.md")))
 	main, _, _ := strings.Cut(page, "\n## Technical notes")
 	re := regexp.MustCompile("```go\n([^`]*)```\n\n```text\n([^`]*)```")
-	var pairs []readmePair
-	for _, m := range re.FindAllStringSubmatch(main, -1) {
+	found := re.FindAllStringSubmatch(main, -1)
+	pairs := make([]readmePair, 0, len(found))
+	for _, m := range found {
 		pairs = append(pairs, readmePair{m[1], m[2]})
 	}
 	return pairs
