@@ -26,7 +26,9 @@ close $manifest;
 chomp @files;
 
 # Given the manifest, when packaging, then the example and both new tests are included.
-for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t t/01-smoke.t Changes LICENSE README.md)) {
+for my $required (
+    qw(examples/example.pl t/20-docs.t t/21-dist.t t/01-smoke.t Changes LICENSE README.md))
+{
     ok( scalar( grep { $_ eq $required } @files ), "MANIFEST includes $required" );
 }
 for my $file (@files) {

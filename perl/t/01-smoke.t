@@ -8,15 +8,18 @@ require Test2::V0;
 Test2::V0->import();
 
 # Given each platform, when names are listed, then the filename matches it.
-is(
-    [ Math::RiceMath::Pauli::FFI::library_names('MSWin32') ],
+is( [ Math::RiceMath::Pauli::FFI::library_names('MSWin32') ],
     [qw(ricemath_pauli_capi.dll libricemath_pauli_capi.dll)],
     'MSWin32 names'
 );
 is( [ Math::RiceMath::Pauli::FFI::library_names('darwin') ],
-    ['libricemath_pauli_capi.dylib'], 'darwin name' );
+    ['libricemath_pauli_capi.dylib'],
+    'darwin name'
+);
 is( [ Math::RiceMath::Pauli::FFI::library_names('linux') ],
-    ['libricemath_pauli_capi.so'], 'linux name' );
+    ['libricemath_pauli_capi.so'],
+    'linux name'
+);
 
 # Given a missing RICEMATH_PAULI_LIB, when searching, then LibraryNotFound names it.
 {
