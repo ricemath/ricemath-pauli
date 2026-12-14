@@ -33,21 +33,6 @@ sub first_in_dirs {
     return;
 }
 
-sub alien_candidate {
-    my ($names) = @_;
-    my @libs = eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs };
-    my ($hit) = grep { defined && -f } @libs;
-    return $hit // first_in_dirs( [ eval { Alien::RiceMath->rpath } ], $names );
-}
-
-sub checklib_candidate {
-    my $found = eval {
-        require FFI::CheckLib;
-        FFI::CheckLib::find_lib( lib => 'ricemath_pauli_capi' );
-    };
-    return defined $found && -f $found ? $found : undef;
-}
-
 sub find_library {
     my ($os) = @_;
     $os //= $^O;
@@ -58,7 +43,8 @@ sub find_library {
         Math::RiceMath::Pauli::Error::LibraryNotFound->throw(
             message => "C library not found: RICEMATH_PAULI_LIB is set to a missing path ($env)" );
     }
-    my $found = alien_candidate( \@names );
+    my ($found) = grep { defined && -f }
+        eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs };
     return $found if defined $found;
     my @share = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Pauli' ) }
         grep { !ref } @INC;
@@ -66,9 +52,10 @@ sub find_library {
     my @env_dirs = map { split /\Q$sep\E/x, $_ }
         grep { defined && length } @ENV{ 'LD_LIBRARY_PATH', 'DYLD_LIBRARY_PATH' },
         ( $os eq 'MSWin32' ? $ENV{PATH} : () );
-    my @sys = qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
-    $found = first_in_dirs( \@share, \@names ) // checklib_candidate()
-        // first_in_dirs( [ @env_dirs, @sys ], \@names )
+    my $check
+        = eval { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_pauli_capi' ) };
+    $found = first_in_dirs( \@share, \@names ) // ( $check && -f $check ? $check : undef )
+        // first_in_dirs( [ @env_dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) ], \@names )
         // first_in_dirs( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
     return $found if defined $found;
     Math::RiceMath::Pauli::Error::LibraryNotFound->throw( message =>
