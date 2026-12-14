@@ -2,6 +2,7 @@ package pauli
 
 import (
 	"fmt"
+	"go/ast"
 	exampledoc "go/doc"
 	"go/parser"
 	"go/token"
@@ -247,6 +248,29 @@ func TestNoReplaceText(t *testing.T) {
 		if regexp.MustCompile(`replace\s+ricemath\.com/pauli`).MatchString(text) ||
 			strings.Contains(text, "github.com/ricemath/ricemath-pauli-rust/go") {
 			t.Errorf("%s names a replace line", name)
+		}
+	}
+}
+
+// Given the public API, when the README is read, then its table names each exported function and type.
+func TestReadmeTableNamesPublicAPI(t *testing.T) {
+	page := string(must(os.ReadFile("README.md")))
+	_, table, ok := strings.Cut(page, "\n## Functions\n")
+	if !ok {
+		t.Fatal("missing Functions section")
+	}
+	table, _, _ = strings.Cut(table, "\n### ")
+	files := must(parser.ParseDir(token.NewFileSet(), ".", func(info fs.FileInfo) bool {
+		return !strings.HasSuffix(info.Name(), "_test.go")
+	}, 0))
+	for _, file := range files["pauli"].Files {
+		for name, object := range file.Scope.Objects {
+			if !token.IsExported(name) || (object.Kind != ast.Fun && object.Kind != ast.Typ) {
+				continue
+			}
+			if !strings.Contains(table, "`"+name+"`") {
+				t.Errorf("README.md: Functions table does not name %s", name)
+			}
 		}
 	}
 }
