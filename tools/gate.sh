@@ -522,6 +522,14 @@ cargo build --offline --locked $J --release -p ricemath-pauli-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-pauli-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_PAULI_LIB="$PWD/target/release/libricemath_pauli_capi.so" RICEMATH_PAULI_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+step "Perl: standalone CPAN tarball test outside the repository"
+CPAN_SRC="$(mktemp -d)"
+CPAN_OUT="$(mktemp -d)"
+cp -R perl/. "$CPAN_SRC/"
+(cd "$CPAN_SRC" && perl Makefile.PL >/dev/null && make distcheck && make dist >/dev/null) || fail "CPAN make dist failed"
+tar -xzf "$CPAN_SRC/Math-RiceMath-Pauli-v0.1.1.tar.gz" -C "$CPAN_OUT"
+(cd "$CPAN_OUT/Math-RiceMath-Pauli-v0.1.1" && perl Makefile.PL >/dev/null \
+  && RICEMATH_PAULI_LIB="$PWD_REPO/target/release/libricemath_pauli_capi.so" make test) || fail "standalone CPAN tarball test failed"
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"

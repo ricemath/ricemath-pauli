@@ -9,6 +9,10 @@ require Test2::V0;
 Test2::V0->import();
 use Replay;
 
+plan( skip_all => 'repository checkout required for replay results' )
+    if !defined $ENV{RICEMATH_PAULI_RESULTS}
+    && !-e "$Bin/../../.git";
+
 # Given no results variable, when reading, then the failure names the variable.
 {
     local $ENV{RICEMATH_PAULI_RESULTS} = undef;

@@ -9,6 +9,7 @@ use File::Find qw(find);
 use File::Spec;
 use FindBin               qw($RealBin);
 use Math::RiceMath::Pauli ();
+use version ();
 
 # Load test tools at run time so perl -c also works without Test2::V0.
 require Test2::V0;
@@ -32,6 +33,7 @@ find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
+            return if $File::Find::name =~ m{/(?:META[.](?:yml|json)|MYMETA[.][^/]+|Makefile|pm_to_blib|MANIFEST[.]bak)\z}x;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
             return;
         },
@@ -44,10 +46,15 @@ for my $file (@manifest) {
 }
 
 # Given Cargo.toml, when the module loads, then the distribution versions agree.
-my @cargo = read_lines( File::Spec->catfile( $dist, '..', 'Cargo.toml' ) );
-my ($version) = map { /^version\s*=\s*"([^"]+)"/x ? $1 : () } @cargo;
-ok( defined $version, 'Cargo.toml declares a version' );
-is( $Math::RiceMath::Pauli::VERSION, $version, 'Perl and Rust versions agree' );
+my $cargo_path = File::Spec->catfile( $dist, '..', 'Cargo.toml' );
+if ( -f $cargo_path ) {
+    my @cargo = read_lines($cargo_path);
+    my ($version) = map { /^version\s*=\s*"([^"]+)"/x ? $1 : () } @cargo;
+    ok( defined $version, 'Cargo.toml declares a version' );
+    ( my $perl_version = $Math::RiceMath::Pauli::VERSION ) =~ s/\Av//x;
+    is( $perl_version, $version, 'Perl and Rust versions agree' );
+}
+ok( version::is_strict($Math::RiceMath::Pauli::VERSION), 'VERSION is strict' );
 ok( Math::RiceMath::Pauli->can('VERSION'), 'module loads' );
 
 done_testing();
