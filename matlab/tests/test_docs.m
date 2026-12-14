@@ -71,6 +71,7 @@ end
 %! root = canonicalize_file_name(fileparts(fileparts(fileparts(location))));
 %! document = fileread(fullfile(root, 'docs', 'matlab.md'));
 %! names = ricemath_pauli_mex('functions');
+%! master = fileread(fullfile(root, 'docs', 'pages', 'functions.md'));
 %! labels = {'**In plain words:**', '**Call:**', '**Inputs:**', ...
 %!           '| Name | Type and size | Unit | Meaning | Limits |', ...
 %!           '**Result:**', '**Errors:**', '**Example:**', '**Method:**'};
@@ -78,10 +79,14 @@ end
 %!     section = regexp(document, ['### ', names{index}, '\n(.*?)(?=\n##|$)'], ...
 %!                      'tokens', 'once');
 %!     assert(~isempty(section), ['Missing function section: ', names{index}]);
+%!     canonical = regexp(master, ['### ', names{index}, ...
+%!         '\n\*\*In plain words:\*\* ([^\n]+)'], 'tokens', 'once');
+%!     assert(~isempty(canonical), ['Missing shared description: ', names{index}]);
+%!     assert(~isempty(strfind(section{1}, ['**In plain words:** ', canonical{1}])));
 %!     for label = labels
 %!         assert(~isempty(strfind(section{1}, label{1})), [names{index}, ': ', label{1}]);
 %!     end
-%!     assert(~isempty(strfind(document, ['](#', strrep(names{index}, '_', '-'), ')'])), ...
+%!     assert(~isempty(strfind(document, ['](#', names{index}, ')'])), ...
 %!            ['Missing index link: ', names{index}]);
 %! end
 %! % Given a new reader, when scanning headings, then the user sections come first.

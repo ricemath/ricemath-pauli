@@ -10,7 +10,6 @@ It uses only whole numbers and bits, so the answers have no rounding errors.
 Researchers and software teams use it to test quantum error correction and to build simulators.
 Example: you write a circuit of 3 qubits with 10 steps. You ask what the circuit does to the string `XZI`. The library gives the new string, for example `-YZZ`, at once.
 
-
 - **Qubit:** the quantum version of a bit. The library counts qubits from 0.
 - **Pauli string:** one letter for each qubit. The letters are `I` (do nothing), `X`, `Y` and `Z`. Example: `XZI`.
 - **Phase:** a sign that goes with a Pauli string. It is `+1`, `+i`, `-1` or `-i`. In text it is `+`, `+i`, `-` or `-i`.
@@ -24,7 +23,7 @@ Example: you write a circuit of 3 qubits with 10 steps. You ask what the circuit
 - **Commute:** two Pauli strings commute when the order of their product does not matter. Otherwise they anticommute.
 - **Symplectic:** a rule for the bits of a tableau. A tableau from a real Clifford operation obeys it.
 - **Word:** a block of 64 bits. You give the library storage made of words.
-- **Storage:** the memory that you own. The library writes its results into it. The library never allocates memory.
+- **Storage:** the memory that you own. The library writes its results into it. The Rust core never allocates memory. The MATLAB and Octave gateway allocates the result arrays.
 
 In every function, a qubit count `n` is from 1 to 16384 unless a line says more. A size error means that your storage has the wrong length.
 
@@ -81,9 +80,8 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
 ```
 
 Library suffixes and system link flags vary by platform. MATLAB execution has not been checked.
-Use MATLAB R2018a or later for this MEX interface. Run MATLAB `checkcode` and the example
+The build command selects the R2018a MEX interface. MATLAB R2018a or later is required for that command; compatibility is unverified. Run MATLAB `checkcode` and the example
 on your installation before use. `build_pkg` targets Octave only.
-
 
 ## Quick start
 
@@ -140,26 +138,25 @@ The table lists all 20 public functions in this binding.
 | C export | MATLAB call | Arguments | Result / fields |
 |---|---|---|---|
 | [`rm_pauli_words`](#words) | `ricemath.pauli.words(n)` | Bit counts | Double word counts, same shape |
-| [`rm_pauli_tableau_bits_len`](#tableau-bits-len) | `ricemath.pauli.tableau_bits_len(n)` | Qubit counts | Double bit-storage word counts, same shape |
-| [`rm_pauli_tableau_signs_len`](#tableau-signs-len) | `ricemath.pauli.tableau_signs_len(n)` | Qubit counts | Double sign-storage word counts, same shape |
-| [`rm_pauli_synthesis_bound`](#synthesis-bound) | `ricemath.pauli.synthesis_bound(n)` | Qubit counts | Double gate capacities, same shape |
-| [`rm_pauli_pauli_to_z_bound`](#pauli-to-z-bound) | `ricemath.pauli.pauli_to_z_bound(n)` | Qubit counts | Double gate capacities, same shape |
-| [`rm_pauli_is_symplectic`](#is-symplectic) | `ricemath.pauli.is_symplectic(n, bits)` | Scalar qubits; word vector | Double 0 or 1 |
-| [`rm_pauli_apply_circuit`](#apply-circuit) | `ricemath.pauli.apply_circuit(tableau, gates)` | Tableau; flat gate vector | Tableau: `n`, `bits`, `signs` |
-| [`rm_pauli_conjugate_inverse`](#conjugate-inverse) | `ricemath.pauli.conjugate_inverse(tableau, pauli)` | Tableau of C; Pauli P | Pauli for C adjoint P C: `n`, `x`, `z`, `phase` |
+| [`rm_pauli_tableau_bits_len`](#tableau_bits_len) | `ricemath.pauli.tableau_bits_len(n)` | Qubit counts | Double bit-storage word counts, same shape |
+| [`rm_pauli_tableau_signs_len`](#tableau_signs_len) | `ricemath.pauli.tableau_signs_len(n)` | Qubit counts | Double sign-storage word counts, same shape |
+| [`rm_pauli_synthesis_bound`](#synthesis_bound) | `ricemath.pauli.synthesis_bound(n)` | Qubit counts | Double gate capacities, same shape |
+| [`rm_pauli_pauli_to_z_bound`](#pauli_to_z_bound) | `ricemath.pauli.pauli_to_z_bound(n)` | Qubit counts | Double gate capacities, same shape |
+| [`rm_pauli_is_symplectic`](#is_symplectic) | `ricemath.pauli.is_symplectic(n, bits)` | Scalar qubits; word vector | Double 0 or 1 |
+| [`rm_pauli_apply_circuit`](#apply_circuit) | `ricemath.pauli.apply_circuit(tableau, gates)` | Tableau; flat gate vector | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_conjugate_inverse`](#conjugate_inverse) | `ricemath.pauli.conjugate_inverse(tableau, pauli)` | Tableau of C; Pauli P | Pauli for C adjoint P C: `n`, `x`, `z`, `phase` |
 | [`rm_pauli_synthesize`](#synthesize) | `ricemath.pauli.synthesize(tableau)` | Tableau | Double column of gate triples |
-| [`rm_pauli_invert_circuit`](#invert-circuit) | `ricemath.pauli.invert_circuit(n, gates)` | Scalar qubits; flat gate vector | Double column of inverse gate triples |
-| [`rm_pauli_cancel_inverse_pairs`](#cancel-inverse-pairs) | `ricemath.pauli.cancel_inverse_pairs(n, gates)` | Scalar qubits; flat gate vector | Double column of remaining gate triples |
-| [`rm_pauli_propagate_pauli`](#propagate-pauli) | `ricemath.pauli.propagate_pauli(gates, pauli)` | Flat gate vector; Pauli | Pauli: `n`, `x`, `z`, `phase` |
-| [`rm_pauli_propagate_pauli_back`](#propagate-pauli-back) | `ricemath.pauli.propagate_pauli_back(gates, pauli)` | Flat gate vector; Pauli | Pauli propagated through the inverse circuit |
-| [`rm_pauli_pauli_to_z_circuit`](#pauli-to-z-circuit) | `ricemath.pauli.pauli_to_z_circuit(pauli)` | Pauli | Struct: `gates` (double column), `target` (zero-based qubit) |
-| [`rm_pauli_random_clifford`](#random-clifford) | `ricemath.pauli.random_clifford(n, rng)` | Scalar qubits; zero-argument callback | Tableau: `n`, `bits`, `signs` |
-| [`rm_pauli_random_pauli`](#random-pauli) | `ricemath.pauli.random_pauli(n, rng)` | Scalar qubits; zero-argument callback | Pauli: `n`, `x`, `z`, `phase` |
-| [`rm_pauli_random_pauli_nonidentity`](#random-pauli-nonidentity) | `ricemath.pauli.random_pauli_nonidentity(n, rng)` | Scalar qubits; zero-argument callback | Nonidentity Pauli: `n`, `x`, `z`, `phase` |
-| [`rm_pauli_error_kind`](#error-kind) | `ricemath.pauli.error_kind(code)` | Signed 32-bit C status codes | Double kind codes, same shape |
-| [`rm_pauli_error_kind_name`](#error-kind-name) | `ricemath.pauli.error_kind_name(code)` | Signed 32-bit C status codes | Character vector for a scalar; cell array of text otherwise, same shape |
+| [`rm_pauli_invert_circuit`](#invert_circuit) | `ricemath.pauli.invert_circuit(n, gates)` | Scalar qubits; flat gate vector | Double column of inverse gate triples |
+| [`rm_pauli_cancel_inverse_pairs`](#cancel_inverse_pairs) | `ricemath.pauli.cancel_inverse_pairs(n, gates)` | Scalar qubits; flat gate vector | Double column of remaining gate triples |
+| [`rm_pauli_propagate_pauli`](#propagate_pauli) | `ricemath.pauli.propagate_pauli(gates, pauli)` | Flat gate vector; Pauli | Pauli: `n`, `x`, `z`, `phase` |
+| [`rm_pauli_propagate_pauli_back`](#propagate_pauli_back) | `ricemath.pauli.propagate_pauli_back(gates, pauli)` | Flat gate vector; Pauli | Pauli propagated through the inverse circuit |
+| [`rm_pauli_pauli_to_z_circuit`](#pauli_to_z_circuit) | `ricemath.pauli.pauli_to_z_circuit(pauli)` | Pauli | Struct: `gates` (double column), `target` (zero-based qubit) |
+| [`rm_pauli_random_clifford`](#random_clifford) | `ricemath.pauli.random_clifford(n, rng)` | Scalar qubits; zero-argument callback | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_random_pauli`](#random_pauli) | `ricemath.pauli.random_pauli(n, rng)` | Scalar qubits; zero-argument callback | Pauli: `n`, `x`, `z`, `phase` |
+| [`rm_pauli_random_pauli_nonidentity`](#random_pauli_nonidentity) | `ricemath.pauli.random_pauli_nonidentity(n, rng)` | Scalar qubits; zero-argument callback | Nonidentity Pauli: `n`, `x`, `z`, `phase` |
+| [`rm_pauli_error_kind`](#error_kind) | `ricemath.pauli.error_kind(code)` | Signed 32-bit C status codes | Double kind codes, same shape |
+| [`rm_pauli_error_kind_name`](#error_kind_name) | `ricemath.pauli.error_kind_name(code)` | Signed 32-bit C status codes | Character vector for a scalar; cell array of text otherwise, same shape |
 | [`rm_pauli_version`](#version) | `ricemath.pauli.version()` | None | Character vector |
-
 
 Not in this language: apply_gate, compose, conjugate, inverse, commutes, product, support, symplectic_inner_product, weight, apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z, parse_tableau, write_tableau, parse_pauli, write_pauli, apply_cx, apply_cz, apply_swap
 
@@ -175,6 +172,8 @@ Not in this language: apply_gate, compose, conjugate, inverse, commutes, product
 |---|---|---|---|---|
 | n | double array, any size | qubits | Counts to measure | Integers, 0 to min(2^53-1, platform size_t maximum); empty arrays allowed |
 
+Single numeric inputs are converted to double. All values must still be exact integers.
+
 **Result:** Double array of 64-bit words, with the same size as n. Each value is the required storage count or gate capacity.
 
 **Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits.
@@ -182,12 +181,11 @@ Not in this language: apply_gate, compose, conjugate, inverse, commutes, product
 **Example:**
 
 ```matlab
-fprintf('%g ', ricemath.pauli.words([1, 65]));
-fprintf('\n');
+fprintf('%g %g\n', ricemath.pauli.words([1, 65]));
 ```
 
 ```text
-1 2 
+1 2
 ```
 
 **Method:** It divides n by 64 and rounds up.
@@ -204,6 +202,8 @@ fprintf('\n');
 |---|---|---|---|---|
 | n | double array, any size | qubits | Counts to measure | Integers, 1 to 16384; empty arrays allowed |
 
+Single numeric inputs are converted to double. All values must still be exact integers.
+
 **Result:** Double array of 64-bit words, with the same size as n. Each value is the required storage count or gate capacity.
 
 **Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits.
@@ -211,12 +211,11 @@ fprintf('\n');
 **Example:**
 
 ```matlab
-fprintf('%g ', ricemath.pauli.tableau_bits_len([1, 65]));
-fprintf('\n');
+fprintf('%g %g\n', ricemath.pauli.tableau_bits_len([1, 65]));
 ```
 
 ```text
-4 520 
+4 520
 ```
 
 **Method:** It computes 4*n*ceil(n/64).
@@ -233,6 +232,8 @@ fprintf('\n');
 |---|---|---|---|---|
 | n | double array, any size | qubits | Counts to measure | Integers, 1 to 16384; empty arrays allowed |
 
+Single numeric inputs are converted to double. All values must still be exact integers.
+
 **Result:** Double array of 64-bit words, with the same size as n. Each value is the required storage count or gate capacity.
 
 **Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits.
@@ -240,12 +241,11 @@ fprintf('\n');
 **Example:**
 
 ```matlab
-fprintf('%g ', ricemath.pauli.tableau_signs_len([1, 65]));
-fprintf('\n');
+fprintf('%g %g\n', ricemath.pauli.tableau_signs_len([1, 65]));
 ```
 
 ```text
-1 3 
+1 3
 ```
 
 **Method:** It computes ceil(2*n/64).
@@ -262,6 +262,8 @@ fprintf('\n');
 |---|---|---|---|---|
 | n | double array, any size | qubits | Counts to measure | Integers, 1 to 16384; empty arrays allowed |
 
+Single numeric inputs are converted to double. All values must still be exact integers.
+
 **Result:** Double array of gates, with the same size as n. Each value is the required storage count or gate capacity.
 
 **Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits.
@@ -269,12 +271,11 @@ fprintf('\n');
 **Example:**
 
 ```matlab
-fprintf('%g ', ricemath.pauli.synthesis_bound([1, 65]));
-fprintf('\n');
+fprintf('%g %g\n', ricemath.pauli.synthesis_bound([1, 65]));
 ```
 
 ```text
-6 10790 
+6 10790
 ```
 
 **Method:** It computes (5*n^2 + 7*n)/2.
@@ -291,6 +292,8 @@ fprintf('\n');
 |---|---|---|---|---|
 | n | double array, any size | qubits | Counts to measure | Integers, 1 to 16384; empty arrays allowed |
 
+Single numeric inputs are converted to double. All values must still be exact integers.
+
 **Result:** Double array of gates, with the same size as n. Each value is the required storage count or gate capacity.
 
 **Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits.
@@ -298,12 +301,11 @@ fprintf('\n');
 **Example:**
 
 ```matlab
-fprintf('%g ', ricemath.pauli.pauli_to_z_bound([1, 65]));
-fprintf('\n');
+fprintf('%g %g\n', ricemath.pauli.pauli_to_z_bound([1, 65]));
 ```
 
 ```text
-3 195 
+3 195
 ```
 
 **Method:** It computes 3*n.
@@ -312,7 +314,7 @@ fprintf('\n');
 
 **In plain words:** Tells you if the bits of a table can come from a real Clifford operation. Use it to check data that you read from a file or from a user.
 
-**Call:** `result = ricemath.pauli.is_symplectic(n)`
+**Call:** `result = ricemath.pauli.is_symplectic(n, bits)`
 
 **Inputs:**
 
@@ -320,6 +322,8 @@ fprintf('\n');
 |---|---|---|---|---|
 | n | double scalar | qubits | Number of qubits | Integer, 1 to 16384 |
 | bits | uint64 row or column vector | words | Tableau row bits | Exactly 4*n*ceil(n/64) words; zero padding |
+
+Use uint64 for word fields; single word vectors are not accepted.
 
 **Result:** Double scalar, 1 for valid symplectic rows and 0 otherwise; no unit.
 
@@ -351,6 +355,8 @@ fprintf('%g\n', ricemath.pauli.is_symplectic(t.n, t.bits));
 | tableau | scalar struct | none | Clifford operation | n: double scalar, 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; zero padding and valid symplectic rows |
 | gates | double row or column vector, length 3*m | gates | m triples (kind, a, b), in time order | Kinds 0 to 8; indices 0 to n-1; distinct qubits for two-qubit gates; unused b is 0; [] is allowed |
 
+Use uint64 for word fields; single word vectors are not accepted. Numeric single gate entries are converted to double.
+
 **Result:** Scalar struct: `n` (double, qubits), `bits` (uint64 column of `4*n*ceil(n/64)` words), and `signs` (uint64 column of `ceil(2*n/64)` words). It holds the resulting Clifford operation.
 
 **Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length. Use the lengths in the input table. `ricemath:pauli:invalid_input` also reports nonzero padding. Clear the unused high bits. `ricemath:pauli:not_symplectic`: rows do not describe a Clifford operation. Supply a valid tableau. `ricemath:pauli:invalid_input` also reports an unknown gate, an out-of-range index or equal two-qubit indices. Correct the gate triple.
@@ -360,12 +366,11 @@ fprintf('%g\n', ricemath.pauli.is_symplectic(t.n, t.bits));
 ```matlab
 t = struct('n', 1, 'bits', uint64([1; 0; 0; 1]), 'signs', uint64(0));
 r = ricemath.pauli.apply_circuit(t, [0; 0; 0]);
-fprintf('%g ', double(r.bits));
-fprintf('\n');
+fprintf('%g %g %g %g\n', double(r.bits));
 ```
 
 ```text
-0 1 1 0 
+0 1 1 0
 ```
 
 **Method:** It checks the full circuit and applies each gate to the tableau rows.
@@ -382,6 +387,8 @@ fprintf('\n');
 |---|---|---|---|---|
 | tableau | scalar struct | none | Clifford operation | n: double scalar, 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; zero padding and valid symplectic rows |
 | pauli | scalar struct | none | Pauli string | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 to 3; zero padding |
+
+Use uint64 for word fields; single word vectors are not accepted.
 
 **Result:** Scalar struct: `n` (double, qubits), `x` and `z` (uint64 word columns of length `ceil(n/64)`), and `phase` (double exponent of i, 0 to 3). It holds the resulting Pauli string.
 
@@ -415,6 +422,8 @@ x 0 z 1 phase 0
 |---|---|---|---|---|
 | tableau | scalar struct | none | Clifford operation | n: double scalar, 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; zero padding and valid symplectic rows |
 
+Use uint64 for word fields; single word vectors are not accepted. Numeric single gate entries are converted to double.
+
 **Result:** Double column of `3*m` entries, with `m` gate triples in execution order. Indices have no unit. An empty result has size 0 by 1.
 
 **Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length. Use the lengths in the input table. `ricemath:pauli:invalid_input` also reports nonzero padding. Clear the unused high bits. `ricemath:pauli:not_symplectic`: rows do not describe a Clifford operation. Supply a valid tableau.
@@ -425,12 +434,11 @@ x 0 z 1 phase 0
 t = struct('n', 1, 'bits', uint64([1; 0; 0; 1]), 'signs', uint64(0));
 t = ricemath.pauli.apply_circuit(t, [0; 0; 0]);
 g = ricemath.pauli.synthesize(t);
-fprintf('%g ', g);
-fprintf('\n');
+fprintf('%g %g %g\n', g);
 ```
 
 ```text
-0 0 0 
+0 0 0
 ```
 
 **Method:** It eliminates tableau rows, then reverses and inverts the elimination gates.
@@ -448,6 +456,8 @@ fprintf('\n');
 | n | double scalar | qubits | Number of qubits | Integer, 1 to 16384 |
 | gates | double row or column vector, length 3*m | gates | m triples (kind, a, b), in time order | Kinds 0 to 8; indices 0 to n-1; distinct qubits for two-qubit gates; unused b is 0; [] is allowed |
 
+Single numeric counts and gate entries are converted to double. All values must still be exact integers.
+
 **Result:** Double column of `3*m` entries, with `m` gate triples in execution order. Indices have no unit. An empty result has size 0 by 1.
 
 **Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:invalid_input` also reports an unknown gate, an out-of-range index or equal two-qubit indices. Correct the gate triple.
@@ -456,12 +466,11 @@ fprintf('\n');
 
 ```matlab
 g = ricemath.pauli.invert_circuit(1, [1; 0; 0]);
-fprintf('%g ', g);
-fprintf('\n');
+fprintf('%g %g %g\n', g);
 ```
 
 ```text
-2 0 0 
+2 0 0
 ```
 
 **Method:** It reverses gate order and replaces each gate with its inverse.
@@ -478,6 +487,8 @@ fprintf('\n');
 |---|---|---|---|---|
 | n | double scalar | qubits | Number of qubits | Integer, 1 to 16384 |
 | gates | double row or column vector, length 3*m | gates | m triples (kind, a, b), in time order | Kinds 0 to 8; indices 0 to n-1; distinct qubits for two-qubit gates; unused b is 0; [] is allowed |
+
+Single numeric counts and gate entries are converted to double. All values must still be exact integers.
 
 **Result:** Double column of `3*m` entries, with `m` gate triples in execution order. Indices have no unit. An empty result has size 0 by 1.
 
@@ -508,6 +519,8 @@ fprintf('%g gates\n', numel(g)/3);
 |---|---|---|---|---|
 | gates | double row or column vector, length 3*m | gates | m triples (kind, a, b), in time order | Kinds 0 to 8; indices 0 to n-1; distinct qubits for two-qubit gates; unused b is 0; [] is allowed |
 | pauli | scalar struct | none | Pauli string | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 to 3; zero padding |
+
+Use uint64 for word fields; single word vectors are not accepted. Numeric single gate entries are converted to double.
 
 **Result:** Scalar struct: `n` (double, qubits), `x` and `z` (uint64 word columns of length `ceil(n/64)`), and `phase` (double exponent of i, 0 to 3). It holds the resulting Pauli string.
 
@@ -540,6 +553,8 @@ x 0 z 1 phase 0
 | gates | double row or column vector, length 3*m | gates | m triples (kind, a, b), in time order | Kinds 0 to 8; indices 0 to n-1; distinct qubits for two-qubit gates; unused b is 0; [] is allowed |
 | pauli | scalar struct | none | Pauli string | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 to 3; zero padding |
 
+Use uint64 for word fields; single word vectors are not accepted. Numeric single gate entries are converted to double.
+
 **Result:** Scalar struct: `n` (double, qubits), `x` and `z` (uint64 word columns of length `ceil(n/64)`), and `phase` (double exponent of i, 0 to 3). It holds the resulting Pauli string.
 
 **Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length. Use the lengths in the input table. `ricemath:pauli:invalid_input` also reports nonzero padding. Clear the unused high bits. `ricemath:pauli:invalid_input` also reports an unknown gate, an out-of-range index or equal two-qubit indices. Correct the gate triple.
@@ -560,7 +575,7 @@ x 0 z 1 phase 0
 
 ### pauli_to_z_circuit
 
-**In plain words:** Builds gates that turn a nonidentity Pauli string into one Z letter, with its sign.
+**In plain words:** Builds gates that turn a nonidentity Pauli string into one positive Z letter.
 
 **Call:** `result = ricemath.pauli.pauli_to_z_circuit(pauli)`
 
@@ -568,9 +583,11 @@ x 0 z 1 phase 0
 
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| pauli | scalar struct | none | Pauli string | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 to 3; zero padding |
+| pauli | scalar struct | none | Pauli string | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 or 2; nonidentity letters; zero padding |
 
-**Result:** Scalar struct: `gates`, a double column of `3*m` gate entries; `target`, a double scalar zero-based qubit index from 0 to n-1. Applying the gates leaves only Z at target. The sign is kept.
+Use uint64 for word fields; single word vectors are not accepted. Numeric single gate entries are converted to double.
+
+**Result:** Scalar struct: `gates`, a double column of `3*m` gate entries; `target`, a double scalar zero-based qubit index from 0 to n-1. Applying the gates leaves only Z at target. The circuit also corrects a negative sign.
 
 **Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length. Use the lengths in the input table. `ricemath:pauli:invalid_input` also reports nonzero padding. Clear the unused high bits. `ricemath:pauli:invalid_input` also reports identity letters or an imaginary phase. Supply a nonidentity string with phase 0 or 2.
 
@@ -579,16 +596,14 @@ x 0 z 1 phase 0
 ```matlab
 p = struct('n', 1, 'x', uint64(1), 'z', uint64(0), 'phase', 0);
 r = ricemath.pauli.pauli_to_z_circuit(p);
-fprintf('target %g gates ', r.target);
-fprintf('%g ', r.gates);
-fprintf('\n');
+fprintf('target %g gates %g %g %g\n', r.target, r.gates);
 ```
 
 ```text
-target 0 gates 0 0 0 
+target 0 gates 0 0 0
 ```
 
-**Method:** It converts nonidentity letters to Z, then removes all but one Z with controlled gates.
+**Method:** It converts nonidentity letters to Z, removes all but the lowest Z with controlled gates, and corrects the sign with X.
 
 ### random_clifford
 
@@ -602,6 +617,8 @@ target 0 gates 0 0 0
 |---|---|---|---|---|
 | n | double scalar | qubits | Number of qubits | Integer, 1 to 16384 |
 | rng | scalar function_handle | words | Zero-argument function, one uint64 scalar per call | Independent uniform 64-bit words; exact nonnegative numeric integer scalars up to 2^53 also accepted |
+
+Use double for n and uint64 for callback words. A single callback result is accepted only when it is an exact nonnegative integer.
 
 **Result:** Scalar struct: `n` (double, qubits), `bits` (uint64 column of `4*n*ceil(n/64)` words), and `signs` (uint64 column of `ceil(2*n/64)` words). It holds the resulting Clifford operation.
 
@@ -636,6 +653,8 @@ valid 1
 | n | double scalar | qubits | Number of qubits | Integer, 1 to 16384 |
 | rng | scalar function_handle | words | Zero-argument function, one uint64 scalar per call | Independent uniform 64-bit words; exact nonnegative numeric integer scalars up to 2^53 also accepted |
 
+Use double for n and uint64 for callback words. A single callback result is accepted only when it is an exact nonnegative integer.
+
 **Result:** Scalar struct: `n` (double, qubits), `x` and `z` (uint64 word columns of length `ceil(n/64)`), and `phase` (double exponent of i, 0 to 3). It holds the resulting Pauli string.
 
 **Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:callback`: the callback returned a fraction, negative value, complex value or nonscalar. Return one unsigned integer word. Callback exceptions keep their original identifier; correct the callback.
@@ -668,6 +687,8 @@ The constant callback makes this example repeatable. Use independent uniform wor
 | n | double scalar | qubits | Number of qubits | Integer, 1 to 16384 |
 | rng | scalar function_handle | words | Zero-argument function, one uint64 scalar per call | Independent uniform 64-bit words; exact nonnegative numeric integer scalars up to 2^53 also accepted |
 
+Use double for n and uint64 for callback words. A single callback result is accepted only when it is an exact nonnegative integer.
+
 **Result:** Scalar struct: `n` (double, qubits), `x` and `z` (uint64 word columns of length `ceil(n/64)`), and `phase` (double exponent of i, 0 to 3). It holds the resulting Pauli string.
 
 **Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:callback`: the callback returned a fraction, negative value, complex value or nonscalar. Return one unsigned integer word. Callback exceptions keep their original identifier; correct the callback. `ricemath:pauli:invalid_input` with field rng: 1000 attempts found no allowed row or only identity letters. Supply independent uniform words.
@@ -699,19 +720,20 @@ The constant callback makes this example repeatable. Use independent uniform wor
 |---|---|---|---|---|
 | code | double array, any size | none | Encoded C status codes | Integers from -2^31 to 2^31-1; empty arrays allowed |
 
-**Result:** Double array, same size as code; no unit. Categories are 0 success, 1 invalid input, 2 size mismatch, 3 not symplectic, 4 parse, 5 buffer too small, 6 null pointer, 7 panic and 255 unknown error.
+Single numeric inputs are converted to double. All values must still be exact integers.
+
+**Result:** Double array, same size as code; no unit. Categories are 0 success, 1 invalid input, 2 size mismatch, 3 not symplectic, 4 parse, 5 buffer too small, 6 null pointer, 7 panic and 8 unknown error. Other codes return their low 8 bits (0 to 255).
 
 **Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits.
 
 **Example:**
 
 ```matlab
-fprintf('%g ', ricemath.pauli.error_kind([0, 257, 514]));
-fprintf('\n');
+fprintf('%g %g %g\n', ricemath.pauli.error_kind([0, 257, 514]));
 ```
 
 ```text
-0 1 2 
+0 1 2
 ```
 
 **Method:** It decodes the error category in the C status code.
@@ -727,6 +749,8 @@ fprintf('\n');
 | Name | Type and size | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | code | double array, any size | none | Encoded C status codes | Integers from -2^31 to 2^31-1; empty arrays allowed |
+
+Single numeric inputs are converted to double. All values must still be exact integers.
 
 **Result:** Character row vector for one code. Otherwise a cell array of character vectors, with the same size as code. Names have no unit; see Errors.
 
@@ -786,8 +810,7 @@ with two outputs, using `ricemath:pauli:invalid_input` or `ricemath:pauli:size_m
 An invalid random return uses `ricemath:pauli:callback`; an exception thrown by the caller's
 callback is rethrown with its original identifier and message in both output forms.
 
-
-The name `ok` means success. An unknown code gives `unknown_error`.
+The name `ok` means success. Category 8 gives `unknown_error`. Unrecognised categories give `unknown`.
 Parse errors concern text parsing; this binding has no text parser. The gateway supplies buffers and pointers.
 A `buffer_too_small`, `null_pointer` or `panic` error in a valid call needs a library fix. Report it with the inputs and version.
 
@@ -812,7 +835,6 @@ For single-qubit gates, set the unused b index to zero.
 The callback `rng` returns one unsigned random word per call, preferably a `uint64` scalar;
 sampling requires independent uniform words. It must not be a floating-point random fraction.
 
-
 Counts, indices, phases, gate triples and status codes are double integers.
 Size functions preserve any input array shape, including empty arrays.
 Other qubit-count arguments are scalars.
@@ -826,7 +848,7 @@ MATLAB and Octave use the same calls and result classes. The pkg commands work o
 The calculations use bits and whole numbers. They have no rounding error.
 Tests compare the exact results with dense numpy matrices, exact sympy values and an independent bit model.
 The Octave binding also compares its results with the native library results.
-The largest permitted error in these comparisons is zero: each bit and each error field must match.
+The largest observed difference in these comparisons is zero. Each bit and each error field must match.
 This is exact arithmetic for the stated operations, not a model of physical noise.
 No MATLAB execution comparison has been made.
 
@@ -865,7 +887,6 @@ fields with the native fixture results; excluded exports and WASM index-limit ro
 `test_pkg.m` builds and installs into a temporary prefix and package list, removes repository paths,
 loads the installed package and calls it in a separate Octave process. `onCleanup` uninstalls
 and removes temporary files; the parent process retains its package settings.
-
 
 The Octave package builder copies the helpers, generated namespace, MEX, DESCRIPTION, generated INDEX and both licence files into temporary staging under the output directory. It removes staging when done. It never writes into the checkout.
 The package test uses temporary prefixes and package lists, then uninstalls and removes them.

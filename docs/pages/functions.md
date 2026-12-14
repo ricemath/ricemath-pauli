@@ -142,6 +142,44 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 **In plain words:** Makes a random Clifford operation, where each possible operation is equally likely. Use it to test a program with random circuits.
 **Inputs:** `out`, a tableau of 1 to 16384 qubits that takes the result; `rng`, a function that gives a random 64-bit word each time that you call it. **Result:** `out` holds a random operation. **It fails when:** a row is still not allowed after 1000 draws (invalid input `rng`); then `out` is the identity. A good random source almost never does this. **Method:** It draws each row at random until it has the correct commutation with the rows before it.
 
+## Additional operations and binding helpers
+
+### pauli_to_z_bound
+**In plain words:** Tells you the largest number of gates needed to turn a nonidentity Pauli string into one Z letter.
+
+### conjugate_inverse
+**In plain words:** Tells you how a Pauli string changes when you undo a Clifford operation.
+
+### invert_circuit
+**In plain words:** Gives you the circuit that undoes a list of gates.
+
+### cancel_inverse_pairs
+**In plain words:** Removes adjacent gates that undo each other. It can find more pairs after a removal.
+
+### propagate_pauli
+**In plain words:** Follows a Pauli string forward through a circuit.
+
+### propagate_pauli_back
+**In plain words:** Follows a Pauli string backward through a circuit.
+
+### pauli_to_z_circuit
+**In plain words:** Builds gates that turn a nonidentity Pauli string into one positive Z letter.
+
+### random_pauli
+**In plain words:** Makes a random Pauli string with a real sign. Each string, including the identity, is equally likely.
+
+### random_pauli_nonidentity
+**In plain words:** Makes a random Pauli string with a real sign and at least one letter other than I.
+
+### error_kind
+**In plain words:** Gives the error category number from an encoded C status code.
+
+### error_kind_name
+**In plain words:** Gives the error category as text from an encoded C status code.
+
+### version
+**In plain words:** Gives the version of the C library that the gateway uses.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
