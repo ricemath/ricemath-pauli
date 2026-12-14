@@ -619,3 +619,34 @@ replay sizes.tsv: 13 rows, 0 error rows, 0 failed
 test common::fixture_helpers_round_trip_and_select_rows ... ok
 test larger_n_are_symplectic ... ok
 test uniform_one_qubit ... ok
+test uniform_two_qubits ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.63s
+
+     Running tests/random_pauli.rs (target/debug/build/ricemath-pauli/9874f2a4559002c5/out/random_pauli-9874f2a4559002c5)
+
+running 3 tests
+test fixture_contains_each_size_and_both_modes ... ok
+test reference_rows_and_failure_reset ... ok
+test splitmix_samples_pass_chi_squared_limits ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-pauli/847d57ce5145b0de/out/readme_for_users-847d57ce5145b0de)
+
+running 4 tests
+test readme_starts_with_the_crate_and_a_description ... ok
+test readme_has_no_repository_work_text ... ok
+test readme_has_user_sections_in_order ... ok
+test readme_has_a_header_status_and_link_per_language ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-pauli/97bd22eea4afcfc2/out/replay_guard-97bd22eea4afcfc2)
+
+running 9 tests
+replay paulis.tsv: 3464 rows, 9 error rows, 0 failed
+replay sizes.tsv: 43 rows, 6 error rows, 0 failed
+replay text.tsv: 109 rows, 31 error rows, 0 failed
+replay paulis.tsv: 666 rows, 3 error rows, 331 failed
+test replay_rejects_a_conjugated_phase - should panic ... ok
