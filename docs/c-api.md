@@ -270,7 +270,7 @@ Each example below is one block of statements. It uses the setup and keeps its o
 
 ### `words`
 
-- **In plain words:** Tells you how many 64-bit blocks you need to hold one bit for each of `n` qubits. Use it before you make storage for a Pauli string.
+**In plain words:** Tells you how many 64-bit blocks you need to hold one bit for each of `n` qubits. Use it before you make storage for a Pauli string.
 - **Call:**
 
 ```c
@@ -309,7 +309,7 @@ Printed result:
 
 ### `tableau_bits_len`
 
-- **In plain words:** Tells you how long the `bits` storage of a tableau must be. Use it before you make a tableau.
+**In plain words:** Tells you how long the `bits` storage of a tableau must be. Use it before you make a tableau.
 - **Call:**
 
 ```c
@@ -349,7 +349,7 @@ Printed result:
 
 ### `tableau_signs_len`
 
-- **In plain words:** Tells you how long the `signs` storage of a tableau must be. There is one sign for each of the `2n` rows.
+**In plain words:** Tells you how long the `signs` storage of a tableau must be. There is one sign for each of the `2n` rows.
 - **Call:**
 
 ```c
@@ -389,7 +389,7 @@ Printed result:
 
 ### `synthesis_bound`
 
-- **In plain words:** Tells you how many gates you must make room for before you ask for a circuit. It is an upper limit.
+**In plain words:** Tells you how many gates you must make room for before you ask for a circuit. It is an upper limit.
 - **Call:**
 
 ```c
@@ -429,7 +429,7 @@ Printed result:
 
 ### `rm_pauli_identity`
 
-- **In plain words:** Makes the string of all `I` letters with phase `+1`. Use it to get a clean string to write a result into.
+**In plain words:** Makes the string of all `I` letters with phase `+1`. Use it to get a clean string to write a result into.
 - **Call:**
 
 ```c
@@ -470,7 +470,7 @@ Printed result:
 
 ### `rm_pauli_letter`
 
-- **In plain words:** Tells you which letter a Pauli string has on one qubit. Use it to read a string letter by letter.
+**In plain words:** Tells you which letter a Pauli string has on one qubit. Use it to read a string letter by letter.
 - **Call:**
 
 ```c
@@ -513,7 +513,7 @@ Printed result:
 
 ### `rm_pauli_set_letter`
 
-- **In plain words:** Changes the letter of a Pauli string on one qubit. The phase stays as it was.
+**In plain words:** Changes the letter of a Pauli string on one qubit. The phase stays as it was.
 - **Call:**
 
 ```c
@@ -556,7 +556,7 @@ Printed result:
 
 ### `weight`
 
-- **In plain words:** Tells you how many qubits a Pauli string changes. Use it to measure how large an error is.
+**In plain words:** Tells you how many qubits a Pauli string changes. Use it to measure how large an error is.
 - **Call:**
 
 ```c
@@ -598,7 +598,7 @@ Printed result:
 
 ### `support`
 
-- **In plain words:** Gives you the list of qubits that a Pauli string changes. Use it to find where an error sits.
+**In plain words:** Gives you the list of qubits that a Pauli string changes. Use it to find where an error sits.
 - **Call:**
 
 ```c
@@ -642,7 +642,7 @@ Printed result:
 
 ### `product`
 
-- **In plain words:** Multiplies two Pauli strings and gives the exact phase of the result. Use it when you join two errors or two checks.
+**In plain words:** Multiplies two Pauli strings and gives the exact phase of the result. Use it when you join two errors or two checks.
 - **Call:**
 
 ```c
@@ -691,7 +691,7 @@ Printed result:
 
 ### `symplectic_inner_product`
 
-- **In plain words:** Gives 0 when two Pauli strings commute and 1 when they anticommute. Use it when you want a number, for example to fill a matrix.
+**In plain words:** Gives 0 when two Pauli strings commute and 1 when they anticommute. Use it when you want a number, for example to fill a matrix.
 - **Call:**
 
 ```c
@@ -738,7 +738,7 @@ Printed result:
 
 ### `commutes`
 
-- **In plain words:** Tells you if two Pauli strings can swap places without a sign change. Use it to test if two checks can be measured together.
+**In plain words:** Tells you if two Pauli strings can swap places without a sign change. Use it to test if two checks can be measured together.
 - **Call:**
 
 ```c
@@ -785,7 +785,7 @@ Printed result:
 
 ### `apply_h`
 
-- **In plain words:** Adds the Hadamard gate to a tableau. The Hadamard gate swaps the roles of `X` and `Z` on one qubit.
+**In plain words:** Adds the Hadamard gate to a tableau. The Hadamard gate swaps the roles of `X` and `Z` on one qubit.
 - **Call:**
 
 ```c
@@ -829,7 +829,7 @@ Printed result:
 
 ### `apply_s`
 
-- **In plain words:** Adds the phase gate S to a tableau. It turns `X` into `Y` on one qubit.
+**In plain words:** Adds the phase gate S to a tableau. It turns `X` into `Y` on one qubit.
 - **Call:**
 
 ```c
@@ -873,7 +873,7 @@ Printed result:
 
 ### `apply_s_dag`
 
-- **In plain words:** Adds the gate that undoes S. Use it to take back an S gate.
+**In plain words:** Adds the gate that undoes S. Use it to take back an S gate.
 - **Call:**
 
 ```c
@@ -917,7 +917,7 @@ Printed result:
 
 ### `apply_x`
 
-- **In plain words:** Adds the Pauli `X` gate, the bit flip, to a tableau.
+**In plain words:** Adds the Pauli `X` gate, the bit flip, to a tableau.
 - **Call:**
 
 ```c
@@ -961,7 +961,7 @@ Printed result:
 
 ### `apply_y`
 
-- **In plain words:** Adds the Pauli `Y` gate to a tableau.
+**In plain words:** Adds the Pauli `Y` gate to a tableau.
 - **Call:**
 
 ```c
@@ -1005,7 +1005,7 @@ Printed result:
 
 ### `apply_z`
 
-- **In plain words:** Adds the Pauli `Z` gate, the phase flip, to a tableau.
+**In plain words:** Adds the Pauli `Z` gate, the phase flip, to a tableau.
 - **Call:**
 
 ```c
@@ -1049,7 +1049,7 @@ Printed result:
 
 ### `apply_cx`
 
-- **In plain words:** Adds the controlled-NOT gate. It flips the target qubit when the control qubit is set.
+**In plain words:** Adds the controlled-NOT gate. It flips the target qubit when the control qubit is set.
 - **Call:**
 
 ```c
@@ -1095,7 +1095,7 @@ Printed result:
 
 ### `apply_cz`
 
-- **In plain words:** Adds the controlled-Z gate. It flips the phase when both qubits are set. The order of the two qubits does not matter.
+**In plain words:** Adds the controlled-Z gate. It flips the phase when both qubits are set. The order of the two qubits does not matter.
 - **Call:**
 
 ```c
@@ -1141,7 +1141,7 @@ Printed result:
 
 ### `apply_swap`
 
-- **In plain words:** Adds a swap of two qubits. Use it to move the contents of two qubits.
+**In plain words:** Adds a swap of two qubits. Use it to move the contents of two qubits.
 - **Call:**
 
 ```c
@@ -1187,7 +1187,7 @@ Printed result:
 
 ### `rm_pauli_tableau_identity`
 
-- **In plain words:** Fills a tableau with the identity operation, which changes no Pauli string. Use it as the start of a circuit.
+**In plain words:** Fills a tableau with the identity operation, which changes no Pauli string. Use it as the start of a circuit.
 - **Call:**
 
 ```c
@@ -1227,7 +1227,7 @@ Printed result:
 
 ### `is_symplectic`
 
-- **In plain words:** Tells you if the bits of a table can come from a real Clifford operation. Use it to check data that you read from a file or from a user.
+**In plain words:** Tells you if the bits of a table can come from a real Clifford operation. Use it to check data that you read from a file or from a user.
 - **Call:**
 
 ```c
@@ -1272,7 +1272,7 @@ Printed result:
 
 ### `rm_pauli_tableau_row`
 
-- **In plain words:** Gives you one row of a tableau as a Pauli string. Row `j` is the image of `X` on qubit `j`; row `n + j` is the image of `Z` on qubit `j`.
+**In plain words:** Gives you one row of a tableau as a Pauli string. Row `j` is the image of `X` on qubit `j`; row `n + j` is the image of `Z` on qubit `j`.
 - **Call:**
 
 ```c
@@ -1319,7 +1319,7 @@ Printed result:
 
 ### `apply_gate`
 
-- **In plain words:** Adds one gate of any kind to a tableau. Use it when the gate comes from data.
+**In plain words:** Adds one gate of any kind to a tableau. Use it when the gate comes from data.
 - **Call:**
 
 ```c
@@ -1364,7 +1364,7 @@ Printed result:
 
 ### `apply_circuit`
 
-- **In plain words:** Adds a whole list of gates to a tableau. It checks all gates first, so a bad list changes nothing.
+**In plain words:** Adds a whole list of gates to a tableau. It checks all gates first, so a bad list changes nothing.
 - **Call:**
 
 ```c
@@ -1410,7 +1410,7 @@ Printed result:
 
 ### `conjugate`
 
-- **In plain words:** Tells you what a Clifford operation does to a Pauli string. Use it to follow an error through a circuit.
+**In plain words:** Tells you what a Clifford operation does to a Pauli string. Use it to follow an error through a circuit.
 - **Call:**
 
 ```c
@@ -1461,7 +1461,7 @@ Printed result:
 
 ### `compose`
 
-- **In plain words:** Joins two Clifford operations into one. The first runs before the second. Use it to merge two circuits into one tableau.
+**In plain words:** Joins two Clifford operations into one. The first runs before the second. Use it to merge two circuits into one tableau.
 - **Call:**
 
 ```c
@@ -1513,7 +1513,7 @@ Printed result:
 
 ### `inverse`
 
-- **In plain words:** Gives the operation that undoes a Clifford operation. Use it to run a circuit backward.
+**In plain words:** Gives the operation that undoes a Clifford operation. Use it to run a circuit backward.
 - **Call:**
 
 ```c
@@ -1560,7 +1560,7 @@ Printed result:
 
 ### `random_clifford`
 
-- **In plain words:** Makes a random Clifford operation, where each possible operation is equally likely. Use it to test a program with random circuits.
+**In plain words:** Makes a random Clifford operation, where each possible operation is equally likely. Use it to test a program with random circuits.
 - **Call:**
 
 ```c
@@ -1605,7 +1605,7 @@ Printed result:
 
 ### `synthesize`
 
-- **In plain words:** Builds a circuit of gates for a Clifford operation that you have as a tableau. Use it to turn a table into steps that a machine can run.
+**In plain words:** Builds a circuit of gates for a Clifford operation that you have as a tableau. Use it to turn a table into steps that a machine can run.
 - **Call:**
 
 ```c
@@ -1656,7 +1656,7 @@ Printed result:
 
 ### `parse_pauli`
 
-- **In plain words:** Reads a Pauli string from text such as `-XZI`. Use it to take input from a file or a person.
+**In plain words:** Reads a Pauli string from text such as `-XZI`. Use it to take input from a file or a person.
 - **Call:**
 
 ```c
@@ -1699,7 +1699,7 @@ Printed result:
 
 ### `write_pauli`
 
-- **In plain words:** Writes a Pauli string as text, such as `+iXYZI`. Use it to show a result or to save it.
+**In plain words:** Writes a Pauli string as text, such as `+iXYZI`. Use it to show a result or to save it.
 - **Call:**
 
 ```c
@@ -1745,7 +1745,7 @@ Printed result:
 
 ### `parse_tableau`
 
-- **In plain words:** Reads a Clifford operation from text such as `+Z,+X`. Use it to load a saved operation.
+**In plain words:** Reads a Clifford operation from text such as `+Z,+X`. Use it to load a saved operation.
 - **Call:**
 
 ```c
@@ -1789,7 +1789,7 @@ Printed result:
 
 ### `write_tableau`
 
-- **In plain words:** Writes a tableau as text. Use it to save or to show a Clifford operation.
+**In plain words:** Writes a tableau as text. Use it to save or to show a Clifford operation.
 - **Call:**
 
 ```c
@@ -1837,7 +1837,7 @@ Printed result:
 
 ### `rm_pauli_error_kind`
 
-- **In plain words:** Gives the error kind of a status code. The kind is the low byte of the code.
+**In plain words:** Gives the error kind of a status code. The kind is the low byte of the code.
 - **Call:**
 
 ```c
@@ -1872,7 +1872,7 @@ Printed result:
 
 ### `rm_pauli_error_kind_name`
 
-- **In plain words:** Gives the name of the error kind of a status code, as a fixed text such as `invalid_input`. Use it in a message.
+**In plain words:** Gives the name of the error kind of a status code, as a fixed text such as `invalid_input`. Use it in a message.
 - **Call:**
 
 ```c
@@ -1907,7 +1907,7 @@ invalid_input
 
 ### `rm_pauli_version`
 
-- **In plain words:** Gives the version of the library as a fixed text. Use it to check which build you use.
+**In plain words:** Gives the version of the library as a fixed text. Use it to check which build you use.
 - **Call:**
 
 ```c
@@ -1941,7 +1941,7 @@ Printed result:
 
 ### `rm_pauli_apply_sqrt_x`
 
-- **In plain words:** Adds the square root of the Pauli `X` gate to a tableau. Two of them make one `X` gate.
+**In plain words:** Adds the square root of the Pauli `X` gate to a tableau. Two of them make one `X` gate.
 - **Call:**
 
 ```c
@@ -1984,7 +1984,7 @@ Printed result:
 
 ### `rm_pauli_apply_sqrt_x_dag`
 
-- **In plain words:** Adds the gate that undoes the square root of the Pauli `X` gate. Use it to take back the gate.
+**In plain words:** Adds the gate that undoes the square root of the Pauli `X` gate. Use it to take back the gate.
 - **Call:**
 
 ```c
@@ -2027,7 +2027,7 @@ Printed result:
 
 ### `rm_pauli_apply_sqrt_y`
 
-- **In plain words:** Adds the square root of the Pauli `Y` gate to a tableau. Two of them make one `Y` gate.
+**In plain words:** Adds the square root of the Pauli `Y` gate to a tableau. Two of them make one `Y` gate.
 - **Call:**
 
 ```c
@@ -2070,7 +2070,7 @@ Printed result:
 
 ### `rm_pauli_apply_sqrt_y_dag`
 
-- **In plain words:** Adds the gate that undoes the square root of the Pauli `Y` gate. Use it to take back the gate.
+**In plain words:** Adds the gate that undoes the square root of the Pauli `Y` gate. Use it to take back the gate.
 - **Call:**
 
 ```c
@@ -2113,7 +2113,7 @@ Printed result:
 
 ### `rm_pauli_conjugate_inverse`
 
-- **In plain words:** Gives the Pauli string that a Clifford operation turns into your string. It is the reverse of `conjugate`.
+**In plain words:** Gives the Pauli string that a Clifford operation turns into your string. It is the reverse of `conjugate`.
 - **Call:**
 
 ```c
@@ -2166,7 +2166,7 @@ Printed result:
 
 ### `rm_pauli_random_pauli`
 
-- **In plain words:** Makes a random Pauli string, where each string and each phase is equally likely. Use it to test a program.
+**In plain words:** Makes a random Pauli string, where each string and each phase is equally likely. Use it to test a program.
 - **Call:**
 
 ```c
@@ -2209,7 +2209,7 @@ Printed result:
 
 ### `rm_pauli_random_pauli_nonidentity`
 
-- **In plain words:** Makes a random Pauli string that is not the identity. Use it to test a program with random errors.
+**In plain words:** Makes a random Pauli string that is not the identity. Use it to test a program with random errors.
 - **Call:**
 
 ```c
@@ -2253,7 +2253,7 @@ Printed result:
 
 ### `rm_pauli_apply_cy`
 
-- **In plain words:** Adds the controlled-`Y` gate. It applies `Y` to the target qubit when the control qubit is set.
+**In plain words:** Adds the controlled-`Y` gate. It applies `Y` to the target qubit when the control qubit is set.
 - **Call:**
 
 ```c
@@ -2298,7 +2298,7 @@ Printed result:
 
 ### `rm_pauli_apply_iswap`
 
-- **In plain words:** Adds the iSWAP gate. It swaps two qubits and adds a phase of `i` when the qubits differ.
+**In plain words:** Adds the iSWAP gate. It swaps two qubits and adds a phase of `i` when the qubits differ.
 - **Call:**
 
 ```c
@@ -2343,7 +2343,7 @@ Printed result:
 
 ### `rm_pauli_apply_iswap_dag`
 
-- **In plain words:** Adds the gate that undoes iSWAP.
+**In plain words:** Adds the gate that undoes iSWAP.
 - **Call:**
 
 ```c
@@ -2388,7 +2388,7 @@ Printed result:
 
 ### `rm_pauli_apply_sqrt_xx`
 
-- **In plain words:** Adds the two-qubit gate that is the square root of `XX`. The order of the two qubits does not matter.
+**In plain words:** Adds the two-qubit gate that is the square root of `XX`. The order of the two qubits does not matter.
 - **Call:**
 
 ```c
@@ -2433,7 +2433,7 @@ Printed result:
 
 ### `rm_pauli_apply_sqrt_xx_dag`
 
-- **In plain words:** Adds the gate that undoes the square root of `XX`. The order of the two qubits does not matter.
+**In plain words:** Adds the gate that undoes the square root of `XX`. The order of the two qubits does not matter.
 - **Call:**
 
 ```c
@@ -2478,7 +2478,7 @@ Printed result:
 
 ### `rm_pauli_apply_sqrt_yy`
 
-- **In plain words:** Adds the two-qubit gate that is the square root of `YY`. The order of the two qubits does not matter.
+**In plain words:** Adds the two-qubit gate that is the square root of `YY`. The order of the two qubits does not matter.
 - **Call:**
 
 ```c
@@ -2523,7 +2523,7 @@ Printed result:
 
 ### `rm_pauli_apply_sqrt_yy_dag`
 
-- **In plain words:** Adds the gate that undoes the square root of `YY`. The order of the two qubits does not matter.
+**In plain words:** Adds the gate that undoes the square root of `YY`. The order of the two qubits does not matter.
 - **Call:**
 
 ```c
@@ -2568,7 +2568,7 @@ Printed result:
 
 ### `rm_pauli_apply_sqrt_zz`
 
-- **In plain words:** Adds the two-qubit gate that is the square root of `ZZ`. The order of the two qubits does not matter.
+**In plain words:** Adds the two-qubit gate that is the square root of `ZZ`. The order of the two qubits does not matter.
 - **Call:**
 
 ```c
@@ -2613,7 +2613,7 @@ Printed result:
 
 ### `rm_pauli_apply_sqrt_zz_dag`
 
-- **In plain words:** Adds the gate that undoes the square root of `ZZ`. The order of the two qubits does not matter.
+**In plain words:** Adds the gate that undoes the square root of `ZZ`. The order of the two qubits does not matter.
 - **Call:**
 
 ```c
@@ -2658,7 +2658,7 @@ Printed result:
 
 ### `rm_pauli_pauli_to_z_bound`
 
-- **In plain words:** Tells you how many gates `rm_pauli_pauli_to_z_circuit` needs at most. Use it to size the gate buffer.
+**In plain words:** Tells you how many gates `rm_pauli_pauli_to_z_circuit` needs at most. Use it to size the gate buffer.
 - **Call:**
 
 ```c
@@ -2697,7 +2697,7 @@ Printed result:
 
 ### `rm_pauli_parse_pauli_sparse`
 
-- **In plain words:** Reads a Pauli string from text such as `-iX0*Y64`. Each term is a letter and a qubit number. Use it for strings with many `I` letters.
+**In plain words:** Reads a Pauli string from text such as `-iX0*Y64`. Each term is a letter and a qubit number. Use it for strings with many `I` letters.
 - **Call:**
 
 ```c
@@ -2740,7 +2740,7 @@ Printed result:
 
 ### `rm_pauli_parse_pauli_reversed`
 
-- **In plain words:** Reads a Pauli string from text where the last letter is qubit 0, such as `iIZYX`. Use it for text from tools that write qubit 0 last.
+**In plain words:** Reads a Pauli string from text where the last letter is qubit 0, such as `iIZYX`. Use it for text from tools that write qubit 0 last.
 - **Call:**
 
 ```c
@@ -2783,7 +2783,7 @@ Printed result:
 
 ### `rm_pauli_write_pauli_sparse`
 
-- **In plain words:** Writes a Pauli string as text such as `+iX0*Y2`. Only the letters that are not `I` appear.
+**In plain words:** Writes a Pauli string as text such as `+iX0*Y2`. Only the letters that are not `I` appear.
 - **Call:**
 
 ```c
@@ -2829,7 +2829,7 @@ Printed result:
 
 ### `rm_pauli_write_pauli_reversed`
 
-- **In plain words:** Writes a Pauli string as text where the last letter is qubit 0. It is the reverse order of `rm_pauli_write_pauli`.
+**In plain words:** Writes a Pauli string as text where the last letter is qubit 0. It is the reverse order of `rm_pauli_write_pauli`.
 - **Call:**
 
 ```c
@@ -2875,7 +2875,7 @@ Printed result:
 
 ### `rm_pauli_invert_circuit`
 
-- **In plain words:** Writes the inverse of a circuit: the gates in reverse order, each one undone. Use it to undo a circuit.
+**In plain words:** Writes the inverse of a circuit: the gates in reverse order, each one undone. Use it to undo a circuit.
 - **Call:**
 
 ```c
@@ -2918,7 +2918,7 @@ Printed result:
 
 ### `rm_pauli_cancel_inverse_pairs`
 
-- **In plain words:** Removes pairs of gates that undo each other, in place. Use it to make a circuit shorter.
+**In plain words:** Removes pairs of gates that undo each other, in place. Use it to make a circuit shorter.
 - **Call:**
 
 ```c
@@ -2960,7 +2960,7 @@ Printed result:
 
 ### `rm_pauli_propagate_pauli`
 
-- **In plain words:** Runs a Pauli string through a circuit, gate by gate. The string changes in place.
+**In plain words:** Runs a Pauli string through a circuit, gate by gate. The string changes in place.
 - **Call:**
 
 ```c
@@ -3004,7 +3004,7 @@ Printed result:
 
 ### `rm_pauli_propagate_pauli_back`
 
-- **In plain words:** Runs a Pauli string backward through a circuit, from the last gate to the first. The string changes in place.
+**In plain words:** Runs a Pauli string backward through a circuit, from the last gate to the first. The string changes in place.
 - **Call:**
 
 ```c
@@ -3048,7 +3048,7 @@ Printed result:
 
 ### `rm_pauli_pauli_to_z_circuit`
 
-- **In plain words:** Writes a circuit that turns a Pauli string into a single `Z` on one qubit. It also tells you which qubit that is.
+**In plain words:** Writes a circuit that turns a Pauli string into a single `Z` on one qubit. It also tells you which qubit that is.
 - **Call:**
 
 ```c
