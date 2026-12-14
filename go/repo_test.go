@@ -11,7 +11,7 @@ import (
 )
 
 // repoPath finds the repository relative to the module, including from subpackages.
-func repoPath(t testing.TB, rel string) string {
+func repoPath(t *testing.T, rel string) string {
 	t.Helper()
 	dir, err := os.Getwd()
 	if err != nil {
@@ -31,7 +31,7 @@ func repoPath(t testing.TB, rel string) string {
 	}
 }
 
-func repoError(t testing.TB, rel string, err error) {
+func repoError(t *testing.T, rel string, err error) {
 	t.Helper()
 	if errors.Is(err, os.ErrNotExist) && os.Getenv("RICEMATH_REPO_TESTS") != "1" {
 		t.Skipf("%s: not in a clone of the repository", rel)
@@ -39,7 +39,7 @@ func repoError(t testing.TB, rel string, err error) {
 	t.Fatalf("%s: %v", rel, err)
 }
 
-func repoFile(t testing.TB, rel string) []byte {
+func repoFile(t *testing.T, rel string) []byte {
 	t.Helper()
 	data, err := os.ReadFile(repoPath(t, rel))
 	if err != nil {
@@ -116,19 +116,19 @@ func TestGateRejectsFixtureDrift(t *testing.T) {
 		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(path, data, 0o600); err != nil {
+		if err := os.WriteFile(path, data, 0o600); err != nil { //nolint:gosec // Both paths are fixed fixture names under the test temporary directory.
 			t.Fatal(err)
 		}
 	}
 	run := func() ([]byte, error) {
-		cmd := exec.Command("bash", "-c", script)
+		cmd := exec.Command("bash", "-c", script) //nolint:gosec // Run only the fixture comparison block from the repository gate.
 		cmd.Dir = dir
 		return cmd.CombinedOutput()
 	}
 	if out, err := run(); err != nil {
 		t.Fatalf("equal copies rejected: %v\n%s", err, out)
 	}
-	if err := os.WriteFile(filepath.Join(dir, copyPath), append(data, '\n'), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, copyPath), append(data, '\n'), 0o600); err != nil { //nolint:gosec // The fixture copy path is fixed under the test temporary directory.
 		t.Fatal(err)
 	}
 	out, err := run()
