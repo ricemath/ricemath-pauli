@@ -1,10 +1,12 @@
 # ricemath-pauli, for Go
 
+[![Go Reference](https://pkg.go.dev/badge/ricemath.com/pauli.svg)](https://pkg.go.dev/ricemath.com/pauli)
+
 **Languages:** [Rust](https://github.com/ricemath/ricemath-pauli/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-pauli/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-pauli/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-pauli/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-pauli/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-pauli/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-pauli/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-pauli/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-pauli/blob/main/docs/pages/under-construction.md#vb)
 
 `ricemath-pauli` is a library for the building blocks of quantum computers. A quantum computer has parts called qubits. A qubit is the quantum version of a bit. Engineers must often check what a circuit of simple steps does to a qubit. This library gives the exact answer for a large family of such circuits. It uses only whole numbers and bits, so the answers have no rounding errors. Researchers and software teams use it to test quantum error correction and to build simulators.
 
-This page is for the Go package `pauli`. It is pure Go and uses the standard library only.
+This page is for the Go package `pauli`. It is a port of the Rust crate in this repository. It is pure Go and uses the standard library only.
 
 Words to know:
 
@@ -19,23 +21,16 @@ Words to know:
 
 ## Install
 
-The Go package is not released yet, so `go get` does not work. Build it from a checkout of the repository.
+Run this command in your module:
+
+```sh
+go get ricemath.com/pauli@latest
+```
 
 - **Go version:** Go 1.24 or newer.
 - **Platforms:** any platform that Go supports. The checks build it for linux/arm64, darwin/arm64, windows/amd64, js/wasm and linux/s390x.
-- **Dependencies:** none. The package uses the standard library only.
-
-Get the repository, then add a `replace` line to the `go.mod` file of your program. Change the path to your checkout.
-
-```go
-module example.com/myapp
-
-go 1.24
-
-require ricemath.com/pauli v0.0.0
-
-replace ricemath.com/pauli => ../ricemath-pauli-rust/go
-```
+- **Dependencies:** none. No cgo and no other module are needed. The package uses the standard library only.
+- **More steps:** see [INSTALL.md](INSTALL.md).
 
 Import line:
 
@@ -49,7 +44,27 @@ An optional package, `paulicgo` (import path `ricemath.com/pauli/cgo`), calls th
 
 ## Quick start
 
-Storage is yours. You give slices of `uint64`. Qubit `q` is bit `q%64` of word `q/64`. The first program multiplies two Pauli strings and tests if they commute.
+Storage is yours. You give slices of `uint64`. Qubit `q` is bit `q%64` of word `q/64`. The shortest program counts the words that 0 bits need.
+
+```go
+package main
+
+import (
+	"fmt"
+
+	pauli "ricemath.com/pauli"
+)
+
+func main() {
+	fmt.Printf("words for 0 bits: %d\n", pauli.Words(0))
+}
+```
+
+```text
+words for 0 bits: 0
+```
+
+The next program multiplies two Pauli strings and tests if they commute.
 
 ```go
 package main
@@ -163,6 +178,61 @@ Each name in the table links to its section. All sizes count qubits, gates or 64
 | [`SynthesisBound`](#synthesisbound) | `synthesis_bound` |
 | [`Synthesize`](#synthesize) | `synthesize` |
 | [`RandomClifford`](#randomclifford) | `random_clifford` |
+
+The table below lists the other exported functions and types. The full API tables are in [docs/go.md](https://github.com/ricemath/ricemath-pauli/blob/HEAD/docs/go.md).
+
+| Go function or type | Result or purpose |
+|---|---|
+| `Pauli` | Pauli string on caller storage |
+| `Tableau` | Clifford generator images and signs |
+| `Phase` | Power of i modulo 4 |
+| `PhaseFromExponent` | Reduce an exponent modulo 4 |
+| `Letter` | One of I, X, Y and Z |
+| `Support` | Iterator of qubit indices |
+| `Gate` | Gate kind and qubit indices |
+| `GateKind` | Kind of Clifford gate |
+| `NewTableau` | Check caller storage and symplectic rows |
+| `TableauIdentity` | Write the identity tableau |
+| `NewH` | Construct an H gate |
+| `NewS` | Construct an S gate |
+| `NewSDag` | Construct an inverse S gate |
+| `NewX` | Construct an X gate |
+| `NewY` | Construct a Y gate |
+| `NewZ` | Construct a Z gate |
+| `NewCX` | Construct a controlled X gate |
+| `NewCZ` | Construct a controlled Z gate |
+| `NewSwap` | Construct a SWAP gate |
+| `ConjugateInverse` | Compute C^dagger P C |
+| `RandomPauli` | Sample a Pauli string from random words |
+| `RandomPauliNonidentity` | Sample a Pauli string other than identity |
+| `ParsePauliReversed` | Parse text with the highest qubit first |
+| `WritePauliReversed` | Write text with the highest qubit first |
+| `ParsePauliSparse` | Parse letters with qubit indices |
+| `WritePauliSparse` | Write letters with qubit indices |
+| `ApplySqrtX` | Apply a square root of X |
+| `ApplySqrtXDag` | Apply the inverse square root of X |
+| `ApplySqrtY` | Apply a square root of Y |
+| `ApplySqrtYDag` | Apply the inverse square root of Y |
+| `ApplyCy` | Apply controlled Y |
+| `ApplyIswap` | Apply iSWAP |
+| `ApplyIswapDag` | Apply inverse iSWAP |
+| `ApplySqrtXx` | Apply a square root of XX |
+| `ApplySqrtXxDag` | Apply the inverse square root of XX |
+| `ApplySqrtYy` | Apply a square root of YY |
+| `ApplySqrtYyDag` | Apply the inverse square root of YY |
+| `ApplySqrtZz` | Apply a square root of ZZ |
+| `ApplySqrtZzDag` | Apply the inverse square root of ZZ |
+| `InvertCircuit` | Write the gates in reverse order with each gate inverted |
+| `CancelInversePairs` | Remove inverse gate pairs across disjoint gates |
+| `PropagatePauli` | Apply a circuit to a Pauli string |
+| `PropagatePauliBack` | Apply the inverse circuit to a Pauli string |
+| `ToZBound` | Bound the gate count for conversion to Z |
+| `ToZCircuit` | Write a circuit that maps a Pauli string to Z |
+| `InvalidInputError` | Invalid input name and reason |
+| `SizeMismatchError` | Input name, expected size and found size |
+| `NotSymplecticError` | Tableau rows are not symplectic |
+| `ParseError` | Invalid text byte position and reason |
+| `BufferTooSmallError` | Needed and found output sizes |
 
 ### `Words`
 
@@ -1494,12 +1564,15 @@ The library uses only whole numbers and bits, so there is no rounding. The large
 
 Newest first. This list shows only what a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-pauli/blob/main/CHANGELOG.md).
 
-- **Unreleased:** the Go package is not released yet. The guides list the five error kinds of the library and say which functions each language has.
+- **Tags:** each Go release is the git tag `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate. Version 0 makes no stability promise. See [go/CHANGELOG.md](CHANGELOG.md).
+- **Unreleased:** the guides list the five error kinds of the library and say which functions each language has.
 - **Rust 0.1.1 and 0.1.0 (2026-12-08):** the Go package follows the functions of these releases. `pauli.Version` is `"0.1.1"`.
 
 ## Help
 
 Questions and faults: [the issues page](https://github.com/ricemath/ricemath-pauli/issues).
+
+Documentation: [pkg.go.dev/ricemath.com/pauli](https://pkg.go.dev/ricemath.com/pauli) and [docs/go.md](https://github.com/ricemath/ricemath-pauli/blob/HEAD/docs/go.md). Licence files: [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE). Other files: [INSTALL.md](INSTALL.md), [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Technical notes
 

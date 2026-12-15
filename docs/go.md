@@ -16,17 +16,13 @@
 
 ## Use
 
-The module path is `ricemath.com/pauli`; its package is `pauli`. It requires Go 1.24 or newer and uses the standard library only. It is not published. Use a local clone and a `replace` line in your application's `go.mod`, adjusting the path to your clone:
+The module path is `ricemath.com/pauli`; its package is `pauli`. It requires Go 1.24 or newer and uses the standard library only. Install it from the module proxy:
 
-```go
-module example.com/myapp
-
-go 1.24
-
-require ricemath.com/pauli v0.0.0
-
-replace ricemath.com/pauli => ../ricemath-pauli-rust/go
+```sh
+go get ricemath.com/pauli@latest
 ```
+
+The user page is [go/README.md](https://github.com/ricemath/ricemath-pauli/blob/HEAD/go/README.md). The install steps are in [go/INSTALL.md](https://github.com/ricemath/ricemath-pauli/blob/HEAD/go/INSTALL.md).
 
 Import it in Go source with:
 
