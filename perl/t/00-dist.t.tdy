@@ -44,6 +44,7 @@ find(
             return if $File::Find::name =~ m{/(?:$generated|$build)\z}x;
             return if $File::Find::name =~ m{/00-dist[.]t[.]tdy\z}x;
             return if $File::Find::name =~ m{/blib/}x;
+            return if $File::Find::name =~ m{/00-dist[.]t[.]tdy\z}x;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
             return;
         },
@@ -88,7 +89,7 @@ if ( -f $workflow_path ) {
         'workflow checks MetaCPAN for duplicates' );
     like(
         $workflow,
-        qr/github\.event_name == 'push' && .*refs\/tags/s,
+        qr/github\.event_name == 'push' && .*refs\/tags/sx,
         'publish is gated on tag pushes'
     );
 }
