@@ -24,7 +24,7 @@ fn readme_indexes_every_root_function() {
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
             if name.starts_with(char::is_lowercase) {
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    readme.contains(&format!("- [`{name}`](#{name}): returns ")),
                     "missing {name}"
                 );
                 assert!(
