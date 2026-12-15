@@ -120,9 +120,17 @@ Nothing is exported by default. C<@Math::RiceMath::Pauli::EXPORT_OK> lists the f
 
 =head1 FUNCTIONS
 
-Arguments are positional. A quantum value has C<n> from 1 to 16384. A qubit index is an integer from 0 to C<n - 1>. A word is an unsigned 64-bit integer. Qubit 0 is the lowest bit. Normal Pauli text has an optional phase and uppercase letters I, X, Y and Z. Phases are C<+>, C<->, C<+i>, C<-i> or C<i>. No phase means C<+>. Normal text puts qubit 0 first. Reversed text puts it last. Sparse text names nonidentity letters and indices, as in C<-iX0*Y64>. Tableau text has C<2n> comma-separated rows of the same length. Each row has a real sign and C<n> letters. A Pauli is a hash reference C<{n =E<gt> ..., x =E<gt> [...], z =E<gt> [...], phase =E<gt> ...}>. Each of C<x> and C<z> has exactly C<words(n)> words with unused bits clear. The phase is the exponent of C<i>, from 0 through 3. Bits C<(1,1)> mean Y. A tableau is a hash reference C<{n =E<gt> ..., bits =E<gt> [...], signs =E<gt> [...]}>. Its arrays have C<tableau_bits_len(n)> and C<tableau_signs_len(n)> words. These sizes are C<4 * n * words(n)> and C<words(2 * n)>. Rows hold X generator images first, then Z generator images. Signs are separate bits. The rows must form a symplectic basis. A gate is C<{kind =E<gt> ..., a =E<gt> ..., b =E<gt> ...}>. Kinds 0 through 8 are H, S, S adjoint, X, Y, Z, CX, CZ and SWAP. Omitted indices are 0. A gate list is an array reference in time order. Empty circuits are accepted. Output gate arrays start with C<undef> entries. Only the returned count of output gates is valid. Do not share storage between distinct input and output arguments. C<rng> is a code reference that returns independent uniform unsigned 64-bit words.
+Arguments are positional. A quantum value has C<n> from 1 to 16384. A qubit index is an integer from 0 to C<n - 1>. A word is an unsigned 64-bit integer. Qubit 0 is the lowest bit. Normal Pauli text has an optional phase and uppercase letters I, X, Y and Z. Phases are C<+>, C<->, C<+i>, C<-i> or C<i>. No phase means C<+>. Normal text puts qubit 0 first. Reversed text puts it last. Sparse text names nonidentity letters and indices, as in C<-iX0*Y64>. Tableau text has C<2n> comma-separated rows of the same length. Each row has a real sign and C<n> letters. 
 
-The example calls below use valid Pauli hashes C<$p>, C<$a> and C<$b>, valid tableaux C<$t>, C<$first> and C<$second>, and separate output storage. Create these with the parsers, as in the SYNOPSIS. C<$work> is separate scratch storage of the type stated in the function note. C<$gates> is a gate array and C<$rng> is a random source as defined above. All functions can fail while loading the native library. Record arguments with wrong array lengths throw C<SizeMismatch>. Invalid Pauli records can throw C<InvalidInput>. Invalid tableau rows can throw C<NotSymplectic>. The other errors below are core errors for the stated input types. See L</ERRORS> for the full exception names and details.
+A Pauli is a hash reference C<{n =E<gt> ..., x =E<gt> [...], z =E<gt> [...], phase =E<gt> ...}>. Each of C<x> and C<z> has exactly C<words(n)> words with unused bits clear. The phase is the exponent of C<i>, from 0 through 3. Bits C<(1,1)> mean Y. 
+
+A tableau is a hash reference C<{n =E<gt> ..., bits =E<gt> [...], signs =E<gt> [...]}>. Its arrays have C<tableau_bits_len(n)> and C<tableau_signs_len(n)> words. These sizes are C<4 * n * words(n)> and C<words(2 * n)>. Rows hold X generator images first, then Z generator images. Signs are separate bits. The rows must form a symplectic basis. 
+
+A gate is C<{kind =E<gt> ..., a =E<gt> ..., b =E<gt> ...}>. Kinds 0 through 8 are H, S, S adjoint, X, Y, Z, CX, CZ and SWAP. Omitted indices are 0. A gate list is an array reference in time order. Empty circuits are accepted. Output gate arrays start with C<undef> entries. Only the returned count of output gates is valid. Do not share storage between distinct input and output arguments. C<rng> is a code reference that returns independent uniform unsigned 64-bit words.
+
+The example calls below use valid Pauli hashes C<$p>, C<$a> and C<$b>, valid tableaux C<$t>, C<$first> and C<$second>, and separate output storage. Create these with the parsers, as in the SYNOPSIS. C<$work> is separate scratch storage of the type stated in the function note. C<$gates> is a gate array and C<$rng> is a random source as defined above. 
+
+All functions can fail while loading the native library. Record arguments with wrong array lengths throw C<SizeMismatch>. Invalid Pauli records can throw C<InvalidInput>. Invalid tableau rows can throw C<NotSymplectic>. The other errors below are core errors for the stated input types. See L</ERRORS> for the full exception names and details.
 
 =head2 words
 
@@ -150,23 +158,23 @@ Tells you the largest number of gates needed to turn a nonidentity Pauli string 
 
 =head2 weight
 
-Tells you how many qubits a Pauli string changes. Call: C<weight( $p )>. Inputs: Pauli C<$p>. Returns: Integer, in qubits. Errors: No core error for valid inputs. Example: C<print weight($p), "\n";>.
+Counts the nonidentity letters of a Pauli string. Call: C<weight( $p )>. Inputs: Pauli C<$p>. Returns: Integer, in qubits. Errors: No core error for valid inputs. Example: C<print weight($p), "\n";>.
 
 =head2 support
 
-Gives you the list of qubits that a Pauli string changes. Call: C<support( $p )>. Inputs: Pauli C<$p>. Returns: Array reference of qubit indexes, ascending. Errors: No core error for valid inputs. Example: C<print join( q{ }, @{ support($p) } ), "\n";>.
+Lists the qubits with nonidentity letters. Call: C<support( $p )>. Inputs: Pauli C<$p>. Returns: Array reference of qubit indexes, ascending. Errors: No core error for valid inputs. Example: C<print join( q{ }, @{ support($p) } ), "\n";>.
 
 =head2 product
 
-Multiplies two Pauli strings and gives the exact phase of the result. Call: C<product( $a, $b, $out )>. Inputs: C<$a> (hash reference): A Pauli string. Same C<n> as C<b>. C<$b> (hash reference): A Pauli string. Same C<n> as C<a>. C<$out> (hash reference): Storage for the result. Do not share it with an input. Same C<n> as the inputs. Returns: The updated C<$out> Pauli hash reference. Errors: Throws when C<b> or C<out> has a different number of qubits than C<a> (SizeMismatch). Example: C<product( $a, $b, $out );>.
+Multiplies two Pauli strings and gives the exact phase of the result. Call: C<product( $a, $b, $out )>. Inputs: Pauli hashes C<$a> and C<$b> with equal C<n>. Separate output hash C<$out> with the same C<n>. Returns: The updated C<$out> Pauli hash reference. Errors: Throws when C<b> or C<out> has a different number of qubits than C<a> (SizeMismatch). Example: C<product( $a, $b, $out );>.
 
 =head2 commutes
 
-Tells you if two Pauli strings can swap places without a sign change. Call: C<commutes( $a, $b )>. Inputs: C<$a> (hash reference): A Pauli string. Same C<n> as C<b>. C<$b> (hash reference): A Pauli string. Same C<n> as C<a>. Returns: Integer, 1 when the strings commute, else 0. Errors: Throws when C<b> has a different number of qubits than C<a> (SizeMismatch). Example: C<print commutes( $a, $b ), "\n";>.
+Tells you if two Pauli strings can swap places without a sign change. Call: C<commutes( $a, $b )>. Inputs: Pauli hashes C<$a> and C<$b> with equal C<n>. Returns: Integer, 1 when the strings commute, else 0. Errors: Throws when C<b> has a different number of qubits than C<a> (SizeMismatch). Example: C<print commutes( $a, $b ), "\n";>.
 
 =head2 symplectic_inner_product
 
-Gives 0 when two Pauli strings commute and 1 when they anticommute. Call: C<symplectic_inner_product( $a, $b )>. Inputs: C<$a> (hash reference): A Pauli string. Same C<n> as C<b>. C<$b> (hash reference): A Pauli string. Same C<n> as C<a>. Returns: Integer, the bit 0 or 1. It is 0 when the strings commute. Errors: Throws when C<b> has a different number of qubits than C<a> (SizeMismatch). Example: C<print symplectic_inner_product( $a, $b ), "\n";>.
+Gives 0 when two Pauli strings commute and 1 when they anticommute. Call: C<symplectic_inner_product( $a, $b )>. Inputs: Pauli hashes C<$a> and C<$b> with equal C<n>. Returns: Integer, the bit 0 or 1. It is 0 when the strings commute. Errors: Throws when C<b> has a different number of qubits than C<a> (SizeMismatch). Example: C<print symplectic_inner_product( $a, $b ), "\n";>.
 
 =head2 parse_pauli
 
@@ -202,91 +210,91 @@ Writes a tableau as text. Call: C<write_tableau( $t, $w )>. Inputs: tableau C<$t
 
 =head2 apply_h
 
-Adds the Hadamard gate to a tableau. The Hadamard gate swaps the roles of C<X> and C<Z> on one qubit. Call: C<apply_h( $t, $q )>. Inputs: tableau C<$t>. C<$q> (integer): The qubit that the gate acts on. 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_h( $t, 0 );>.
+Adds the Hadamard gate to a tableau. The Hadamard gate swaps the roles of C<X> and C<Z> on one qubit. Call: C<apply_h( $t, $q )>. Inputs: tableau C<$t> and integer qubit C<$q> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_h( $t, 0 );>.
 
 =head2 apply_s
 
-Adds the phase gate S to a tableau. It turns C<X> into C<Y> on one qubit. Call: C<apply_s( $t, $q )>. Inputs: tableau C<$t>. C<$q> (integer): The qubit that the gate acts on. 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_s( $t, 0 );>.
+Adds the phase gate S to a tableau. It turns C<X> into C<Y> on one qubit. Call: C<apply_s( $t, $q )>. Inputs: tableau C<$t> and integer qubit C<$q> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_s( $t, 0 );>.
 
 =head2 apply_s_dag
 
-Adds the gate that undoes S. Call: C<apply_s_dag( $t, $q )>. Inputs: tableau C<$t>. C<$q> (integer): The qubit that the gate acts on. 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_s_dag( $t, 0 );>.
+Adds the gate that undoes S. Call: C<apply_s_dag( $t, $q )>. Inputs: tableau C<$t> and integer qubit C<$q> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_s_dag( $t, 0 );>.
 
 =head2 apply_x
 
-Adds the Pauli C<X> gate, the bit flip, to a tableau. Call: C<apply_x( $t, $q )>. Inputs: tableau C<$t>. C<$q> (integer): The qubit that the gate acts on. 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_x( $t, 0 );>.
+Adds the Pauli C<X> gate, the bit flip, to a tableau. Call: C<apply_x( $t, $q )>. Inputs: tableau C<$t> and integer qubit C<$q> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_x( $t, 0 );>.
 
 =head2 apply_y
 
-Adds the Pauli C<Y> gate to a tableau. Call: C<apply_y( $t, $q )>. Inputs: tableau C<$t>. C<$q> (integer): The qubit that the gate acts on. 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_y( $t, 0 );>.
+Adds the Pauli C<Y> gate to a tableau. Call: C<apply_y( $t, $q )>. Inputs: tableau C<$t> and integer qubit C<$q> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_y( $t, 0 );>.
 
 =head2 apply_z
 
-Adds the Pauli C<Z> gate, the phase flip, to a tableau. Call: C<apply_z( $t, $q )>. Inputs: tableau C<$t>. C<$q> (integer): The qubit that the gate acts on. 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_z( $t, 0 );>.
+Adds the Pauli C<Z> gate, the phase flip, to a tableau. Call: C<apply_z( $t, $q )>. Inputs: tableau C<$t> and integer qubit C<$q> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_z( $t, 0 );>.
 
 =head2 apply_sqrt_x
 
-Adds the square root of X gate to a tableau. Two of these gates in a row make an X gate. Call: C<apply_sqrt_x( $t, $q )>. Inputs: tableau C<$t>. C<$q> (integer): The qubit that the gate acts on. 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_sqrt_x( $t, 0 );>.
+Adds the square root of X gate to a tableau. Two of these gates in a row make an X gate. Call: C<apply_sqrt_x( $t, $q )>. Inputs: tableau C<$t> and integer qubit C<$q> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_sqrt_x( $t, 0 );>.
 
 =head2 apply_sqrt_x_dag
 
-Adds the inverse of the square root of X gate. It undoes C<apply_sqrt_x>. Call: C<apply_sqrt_x_dag( $t, $q )>. Inputs: tableau C<$t>. C<$q> (integer): The qubit that the gate acts on. 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_sqrt_x_dag( $t, 0 );>.
+Adds the inverse of the square root of X gate. It undoes C<apply_sqrt_x>. Call: C<apply_sqrt_x_dag( $t, $q )>. Inputs: tableau C<$t> and integer qubit C<$q> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_sqrt_x_dag( $t, 0 );>.
 
 =head2 apply_sqrt_y
 
-Adds the square root of Y gate to a tableau. Two of these gates in a row make a Y gate. Call: C<apply_sqrt_y( $t, $q )>. Inputs: tableau C<$t>. C<$q> (integer): The qubit that the gate acts on. 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_sqrt_y( $t, 0 );>.
+Adds the square root of Y gate to a tableau. Two of these gates in a row make a Y gate. Call: C<apply_sqrt_y( $t, $q )>. Inputs: tableau C<$t> and integer qubit C<$q> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_sqrt_y( $t, 0 );>.
 
 =head2 apply_sqrt_y_dag
 
-Adds the inverse of the square root of Y gate. It undoes C<apply_sqrt_y>. Call: C<apply_sqrt_y_dag( $t, $q )>. Inputs: tableau C<$t>. C<$q> (integer): The qubit that the gate acts on. 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_sqrt_y_dag( $t, 0 );>.
+Adds the inverse of the square root of Y gate. It undoes C<apply_sqrt_y>. Call: C<apply_sqrt_y_dag( $t, $q )>. Inputs: tableau C<$t> and integer qubit C<$q> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau. Example: C<apply_sqrt_y_dag( $t, 0 );>.
 
 =head2 apply_cx
 
-Adds the controlled-NOT gate. It flips the target qubit when the control qubit is set. Call: C<apply_cx( $t, $control, $target )>. Inputs: tableau C<$t>. C<$control> (integer): The control qubit. 0 to C<n - 1>; C<control> and C<target> differ. C<$target> (integer): The target qubit. 0 to C<n - 1>; C<control> and C<target> differ. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_cx( $t, 0, 1 );>.
+Adds the controlled-NOT gate. It flips the target qubit when the control qubit is set. Call: C<apply_cx( $t, $control, $target )>. Inputs: tableau C<$t>. Distinct integer qubits C<$control> and C<$target> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_cx( $t, 0, 1 );>.
 
 =head2 apply_cz
 
-Adds the controlled-Z gate. It flips the phase when both qubits are set. The order of the two qubits does not matter. Call: C<apply_cz( $t, $a, $b )>. Inputs: tableau C<$t>. C<$a> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. C<$b> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_cz( $t, 0, 1 );>.
+Adds the controlled-Z gate. It flips the phase when both qubits are set. The order of the two qubits does not matter. Call: C<apply_cz( $t, $a, $b )>. Inputs: tableau C<$t>. Distinct integer qubits C<$a> and C<$b> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_cz( $t, 0, 1 );>.
 
 =head2 apply_swap
 
-Adds a swap of two qubits. Call: C<apply_swap( $t, $a, $b )>. Inputs: tableau C<$t>. C<$a> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. C<$b> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_swap( $t, 0, 1 );>.
+Adds a swap of two qubits. Call: C<apply_swap( $t, $a, $b )>. Inputs: tableau C<$t>. Distinct integer qubits C<$a> and C<$b> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_swap( $t, 0, 1 );>.
 
 =head2 apply_cy
 
-Adds the controlled-Y gate. It applies Y to the target qubit when the control qubit is set. Call: C<apply_cy( $t, $control, $target )>. Inputs: tableau C<$t>. C<$control> (integer): The control qubit. 0 to C<n - 1>; C<control> and C<target> differ. C<$target> (integer): The target qubit. 0 to C<n - 1>; C<control> and C<target> differ. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_cy( $t, 0, 1 );>.
+Adds the controlled-Y gate. It applies Y to the target qubit when the control qubit is set. Call: C<apply_cy( $t, $control, $target )>. Inputs: tableau C<$t>. Distinct integer qubits C<$control> and C<$target> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_cy( $t, 0, 1 );>.
 
 =head2 apply_iswap
 
-Adds the iSWAP gate. It swaps two qubits and adds a phase of C<i> when the two differ. Call: C<apply_iswap( $t, $a, $b )>. Inputs: tableau C<$t>. C<$a> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. C<$b> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_iswap( $t, 0, 1 );>.
+Adds the iSWAP gate. It swaps two qubits and adds a phase of C<i> when the two differ. Call: C<apply_iswap( $t, $a, $b )>. Inputs: tableau C<$t>. Distinct integer qubits C<$a> and C<$b> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_iswap( $t, 0, 1 );>.
 
 =head2 apply_iswap_dag
 
-Adds the inverse of the iSWAP gate. It undoes C<apply_iswap>. Call: C<apply_iswap_dag( $t, $a, $b )>. Inputs: tableau C<$t>. C<$a> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. C<$b> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_iswap_dag( $t, 0, 1 );>.
+Adds the inverse of the iSWAP gate. It undoes C<apply_iswap>. Call: C<apply_iswap_dag( $t, $a, $b )>. Inputs: tableau C<$t>. Distinct integer qubits C<$a> and C<$b> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_iswap_dag( $t, 0, 1 );>.
 
 =head2 apply_sqrt_xx
 
-Adds the square root of the XX gate to a tableau. Two of these gates in a row make a XX gate. Call: C<apply_sqrt_xx( $t, $a, $b )>. Inputs: tableau C<$t>. C<$a> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. C<$b> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_sqrt_xx( $t, 0, 1 );>.
+Adds the square root of the XX gate to a tableau. Two of these gates in a row make a XX gate. Call: C<apply_sqrt_xx( $t, $a, $b )>. Inputs: tableau C<$t>. Distinct integer qubits C<$a> and C<$b> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_sqrt_xx( $t, 0, 1 );>.
 
 =head2 apply_sqrt_xx_dag
 
-Adds the inverse of the square root of the XX gate. It undoes C<apply_sqrt_xx>. Call: C<apply_sqrt_xx_dag( $t, $a, $b )>. Inputs: tableau C<$t>. C<$a> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. C<$b> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_sqrt_xx_dag( $t, 0, 1 );>.
+Adds the inverse of the square root of the XX gate. It undoes C<apply_sqrt_xx>. Call: C<apply_sqrt_xx_dag( $t, $a, $b )>. Inputs: tableau C<$t>. Distinct integer qubits C<$a> and C<$b> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_sqrt_xx_dag( $t, 0, 1 );>.
 
 =head2 apply_sqrt_yy
 
-Adds the square root of the YY gate to a tableau. Two of these gates in a row make a YY gate. Call: C<apply_sqrt_yy( $t, $a, $b )>. Inputs: tableau C<$t>. C<$a> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. C<$b> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_sqrt_yy( $t, 0, 1 );>.
+Adds the square root of the YY gate to a tableau. Two of these gates in a row make a YY gate. Call: C<apply_sqrt_yy( $t, $a, $b )>. Inputs: tableau C<$t>. Distinct integer qubits C<$a> and C<$b> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_sqrt_yy( $t, 0, 1 );>.
 
 =head2 apply_sqrt_yy_dag
 
-Adds the inverse of the square root of the YY gate. It undoes C<apply_sqrt_yy>. Call: C<apply_sqrt_yy_dag( $t, $a, $b )>. Inputs: tableau C<$t>. C<$a> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. C<$b> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_sqrt_yy_dag( $t, 0, 1 );>.
+Adds the inverse of the square root of the YY gate. It undoes C<apply_sqrt_yy>. Call: C<apply_sqrt_yy_dag( $t, $a, $b )>. Inputs: tableau C<$t>. Distinct integer qubits C<$a> and C<$b> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_sqrt_yy_dag( $t, 0, 1 );>.
 
 =head2 apply_sqrt_zz
 
-Adds the square root of the ZZ gate to a tableau. Two of these gates in a row make a ZZ gate. Call: C<apply_sqrt_zz( $t, $a, $b )>. Inputs: tableau C<$t>. C<$a> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. C<$b> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_sqrt_zz( $t, 0, 1 );>.
+Adds the square root of the ZZ gate to a tableau. Two of these gates in a row make a ZZ gate. Call: C<apply_sqrt_zz( $t, $a, $b )>. Inputs: tableau C<$t>. Distinct integer qubits C<$a> and C<$b> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_sqrt_zz( $t, 0, 1 );>.
 
 =head2 apply_sqrt_zz_dag
 
-Adds the inverse of the square root of the ZZ gate. It undoes C<apply_sqrt_zz>. Call: C<apply_sqrt_zz_dag( $t, $a, $b )>. Inputs: tableau C<$t>. C<$a> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. C<$b> (integer): A qubit that the gate acts on. 0 to C<n - 1>; C<a> and C<b> differ. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_sqrt_zz_dag( $t, 0, 1 );>.
+Adds the inverse of the square root of the ZZ gate. It undoes C<apply_sqrt_zz>. Call: C<apply_sqrt_zz_dag( $t, $a, $b )>. Inputs: tableau C<$t>. Distinct integer qubits C<$a> and C<$b> from 0 to C<n - 1>. Returns: updated C<$t>, including its bits and signs. Errors: Throws InvalidInput for an index outside the tableau or two equal indices. Example: C<apply_sqrt_zz_dag( $t, 0, 1 );>.
 
 =head2 apply_gate
 
@@ -322,19 +330,19 @@ Builds gates that turn a nonidentity Pauli string into one positive Z letter. Ca
 
 =head2 conjugate
 
-Tells you what a Clifford operation does to a Pauli string. Call: C<conjugate( $t, $p, $out )>. Inputs: tableau C<$t>. C<$p> (hash reference): A Pauli string C<{n, x, z, phase}>. C<n> from 1 to 16384. C<$out> (hash reference): Storage for the result. Do not share it with an input. Same C<n> as the inputs. Returns: The updated C<$out> Pauli hash reference. Errors: Throws when C<p> or C<out> has a different number of qubits than C<t> (SizeMismatch); C<out> does not change. Example: C<conjugate( $t, $p, $out );>.
+Tells you what a Clifford operation does to a Pauli string. Call: C<conjugate( $t, $p, $out )>. Inputs: tableau C<$t>. C<$p> (hash reference): A Pauli string C<{n, x, z, phase}>. C<n> from 1 to 16384. Separate output hash C<$out> with the same C<n>. Returns: The updated C<$out> Pauli hash reference. Errors: Throws when C<p> or C<out> has a different number of qubits than C<t> (SizeMismatch); C<out> does not change. Example: C<conjugate( $t, $p, $out );>.
 
 =head2 compose
 
-Joins two Clifford operations into one. The first runs before the second. Call: C<compose( $first, $second, $out )>. Inputs: C<$first> (hash reference): A tableau. It runs first. Same C<n> as C<second>. C<$second> (hash reference): A tableau. It runs second. Same C<n> as C<first>. C<$out> (hash reference): Storage for the result. Do not share it with an input. Same C<n> as the inputs. Returns: The updated C<$out> tableau hash reference. Errors: Throws when C<second> or C<out> has a different number of qubits than C<first> (SizeMismatch); C<out> does not change. Example: C<compose( $first, $second, $out );>.
+Joins two Clifford operations into one. The first runs before the second. Call: C<compose( $first, $second, $out )>. Inputs: C<$first> (hash reference): A tableau. It runs first. Same C<n> as C<second>. C<$second> (hash reference): A tableau. It runs second. Same C<n> as C<first>. Separate output hash C<$out> with the same C<n>. Returns: The updated C<$out> tableau hash reference. Errors: Throws when C<second> or C<out> has a different number of qubits than C<first> (SizeMismatch); C<out> does not change. Example: C<compose( $first, $second, $out );>.
 
 =head2 inverse
 
-Gives the operation that undoes a Clifford operation. Call: C<inverse( $t, $out )>. Inputs: tableau C<$t>. C<$out> (hash reference): Storage for the result. Do not share it with an input. Same C<n> as the inputs. Returns: The updated C<$out> tableau hash reference. Errors: Throws when C<out> has a different number of qubits than C<t> (SizeMismatch); C<out> does not change. Example: C<inverse( $t, $out );>.
+Gives the operation that undoes a Clifford operation. Call: C<inverse( $t, $out )>. Inputs: tableau C<$t>. Separate output hash C<$out> with the same C<n>. Returns: The updated C<$out> tableau hash reference. Errors: Throws when C<out> has a different number of qubits than C<t> (SizeMismatch); C<out> does not change. Example: C<inverse( $t, $out );>.
 
 =head2 conjugate_inverse
 
-Tells you how a Pauli string changes when you undo a Clifford operation. Call: C<conjugate_inverse( $t, $p, $out, $work )>. Inputs: tableau C<$t>. C<$p> (hash reference): A Pauli string C<{n, x, z, phase}>. C<n> from 1 to 16384. C<$out> (hash reference): Storage for the result. Do not share it with an input. Same C<n> as the inputs. C<$work> (array reference): Scratch words. At least C<2 * words(n)> words. Returns: The updated C<$out> Pauli hash reference. Errors: Throws when C<p> or C<out> has a different number of qubits than C<t> (SizeMismatch), or C<work> is too short (BufferTooSmall). Example: C<conjugate_inverse( $t, $p, $out, [ 0, 0 ] );>.
+Tells you how a Pauli string changes when you undo a Clifford operation. Call: C<conjugate_inverse( $t, $p, $out, $work )>. Inputs: tableau C<$t>. C<$p> (hash reference): A Pauli string C<{n, x, z, phase}>. C<n> from 1 to 16384. Separate output hash C<$out> with the same C<n>. C<$work> (array reference): Scratch words. At least C<2 * words(n)> words. Returns: The updated C<$out> Pauli hash reference. Errors: Throws when C<p> or C<out> has a different number of qubits than C<t> (SizeMismatch), or C<work> is too short (BufferTooSmall). Example: C<conjugate_inverse( $t, $p, $out, [ 0, 0 ] );>.
 
 =head2 random_clifford
 
