@@ -358,7 +358,7 @@ Makes a random Pauli string with a real sign and at least one letter other than 
 
 =head1 ERRORS
 
-C failures throw subclasses of L<Math::RiceMath::Pauli::Error>. The names below have the prefix C<Math::RiceMath::Pauli::Error::>.
+C failures throw subclasses of L<Math::RiceMath::Pauli::Error>. The names below have the prefix C<Math::RiceMath::Pauli::Error::>. C<Ok> (kind 0) exists for the status table. Successful calls do not throw it.
 
 C<InvalidInput> (kind 1): An argument is out of range, padding is set, a gate is invalid, or a random source exceeds its draw limit.
 
@@ -370,15 +370,9 @@ C<Parse> (kind 4): Text is invalid. C<index> is the byte offset.
 
 C<BufferTooSmall> (kind 5): Caller storage has too few entries.
 
-C<NullPointer> (kind 6): A null pointer reached the C library.
-
-C<Panic> (kind 7): The core stopped on an internal fault.
-
-C<UnknownError> (kind 8): The C library returned an unknown error status.
+C<NullPointer> (kind 6): A null pointer reached the C library. C<Panic> (kind 7): The core stopped on an internal fault. C<UnknownError> (kind 8): The C library returned an unknown error status.
 
 C<LibraryNotFound>: The native shared library is missing. The exception text names the search locations or the missing C<RICEMATH_PAULI_LIB> path and the release URL. This exception has no C detail fields.
-
-C<Ok> (kind 0): This class exists for the status table. Successful calls do not throw it.
 
 C<status> returns the C status code. C<kind> and C<kind_name> return its error number and name. C<field> returns the core input name. C<reason> returns the cause in words. C<position> returns the zero-based C argument number, or C<undef> when absent. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return optional details. They are C<undef> when C supplies no value. C<index> is distinct from C<position>. String conversion gives the kind name, field and reason for a C failure. The internal C<throw> method throws an object with the supplied fields. The internal C<from_detail> method maps a C detail record to its subclass. When a call fails, output storage may have changed.
 
