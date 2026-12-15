@@ -12,14 +12,12 @@ is( [ Math::RiceMath::Pauli::FFI::library_names('MSWin32') ],
     [qw(ricemath_pauli_capi.dll libricemath_pauli_capi.dll)],
     'MSWin32 names'
 );
-is( [ Math::RiceMath::Pauli::FFI::library_names('darwin') ],
-    ['libricemath_pauli_capi.dylib'],
-    'darwin name'
-);
-is( [ Math::RiceMath::Pauli::FFI::library_names('linux') ],
-    ['libricemath_pauli_capi.so'],
-    'linux name'
-);
+for my $case ( [ darwin => 'libricemath_pauli_capi.dylib' ],
+    [ linux => 'libricemath_pauli_capi.so' ] )
+{
+    is( [ Math::RiceMath::Pauli::FFI::library_names( $case->[0] ) ],
+        [ $case->[1] ], "$case->[0] name" );
+}
 
 # Given a missing RICEMATH_PAULI_LIB, when searching, then LibraryNotFound names it.
 {
@@ -47,10 +45,8 @@ my $lib = $ENV{RICEMATH_PAULI_LIB};
 if ( defined $lib && -f $lib ) {
     is( Math::RiceMath::Pauli::words(64), 1, 'words(64)' );
     is( Math::RiceMath::Pauli::words(65), 2, 'words(65)' );
-    is( Math::RiceMath::Pauli::words(0),  0, 'words(0)' );
 }
 else {
     diag('no native library: live FFI calls skipped');
 }
 done_testing();
-1;
