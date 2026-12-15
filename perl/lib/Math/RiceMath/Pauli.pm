@@ -623,15 +623,13 @@ Returns: The updated C<$out> Pauli hash reference. Errors: Throws when C<out> is
 
 =head1 ERRORS
 
-C failures throw subclasses of L<Math::RiceMath::Pauli::Error>.
-The names below have the prefix C<Math::RiceMath::Pauli::Error::>.
+C failures throw subclasses of L<Math::RiceMath::Pauli::Error>. The names below have the prefix C<Math::RiceMath::Pauli::Error::>.
 
 =over 4
 
 =item C<InvalidInput> (kind 1)
 
-An argument is out of range, padding is set, a gate is invalid,
-or a random source exceeds its draw limit.
+An argument is out of range, padding is set, a gate is invalid, or a random source exceeds its draw limit.
 
 =item C<SizeMismatch> (kind 2)
 
@@ -639,8 +637,7 @@ Qubit counts differ or a word array has the wrong length.
 
 =item C<NotSymplectic> (kind 3)
 
-Tableau rows do not form a symplectic basis.
-C<is_symplectic> instead returns 0 for such rows.
+Tableau rows do not form a symplectic basis. C<is_symplectic> instead returns 0 for such rows.
 
 =item C<Parse> (kind 4)
 
@@ -664,9 +661,7 @@ The C library returned an unknown error status.
 
 =item C<LibraryNotFound>
 
-The native shared library is missing. The exception text names the search
-locations or the missing C<RICEMATH_PAULI_LIB> path and the release URL.
-This exception has no C detail fields.
+The native shared library is missing. The exception text names the search locations or the missing C<RICEMATH_PAULI_LIB> path and the release URL. This exception has no C detail fields.
 
 =item C<Ok> (kind 0)
 
@@ -674,20 +669,9 @@ This class exists for the status table. Successful calls do not throw it.
 
 =back
 
-C<status> returns the C status code.
-C<kind> and C<kind_name> return its error number and name.
-C<field> returns the core input name. C<reason> returns the cause in words.
-C<position> returns the zero-based C argument number, or C<undef> when absent.
-C<expected>, C<found>, C<index>, C<expected_value> and C<found_value>
-return optional details. They are C<undef> when C supplies no value.
-C<index> is distinct from C<position>.
-String conversion gives the kind name, field and reason for a C failure.
-The internal C<throw> method throws an object with the supplied fields.
-The internal C<from_detail> method maps a C detail record to its subclass.
-When a call fails, output storage may have changed.
+C<status> returns the C status code. C<kind> and C<kind_name> return its error number and name. C<field> returns the core input name. C<reason> returns the cause in words. C<position> returns the zero-based C argument number, or C<undef> when absent. C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return optional details. They are C<undef> when C supplies no value. C<index> is distinct from C<position>. String conversion gives the kind name, field and reason for a C failure. The internal C<throw> method throws an object with the supplied fields. The internal C<from_detail> method maps a C detail record to its subclass. When a call fails, output storage may have changed.
 
-Catch an exception with C<eval>. Save C<$@> at once.
-Check its class before you call an accessor:
+Catch an exception with C<eval>. Save C<$@> at once. Check its class before you call an accessor:
 
     my $ok = eval { apply_h( $t, 1 ); 1 };
     if ( !$ok ) {
@@ -696,20 +680,11 @@ Check its class before you call an accessor:
         print $error->field, "\n";
     }
 
-If a random callback throws, further user callbacks are skipped.
-The original exception is rethrown unchanged after C returns.
+If a random callback throws, further user callbacks are skipped. The original exception is rethrown unchanged after C returns.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Counts and indices are whole numbers. Quantum values have 1 to 16384 qubits.
-Words are unsigned 64-bit integers. Use a 64-bit Perl build.
-Phases are integers from 0 through 3, the exponent of C<i>.
-Predicates return the integers 0 and 1. Text values are strings.
-No function takes or returns a floating-point number.
-There is no single-precision form.
-Results use whole numbers and bits only. They are exact, with no rounding
-and no tolerance. Tests compare the Perl results with Rust results word by
-word and check the generated reference fixtures.
+Counts and indices are whole numbers. Quantum values have 1 to 16384 qubits. Words are unsigned 64-bit integers. Use a 64-bit Perl build. Phases are integers from 0 through 3, the exponent of C<i>. Predicates return the integers 0 and 1. Text values are strings. No function takes or returns a floating-point number. There is no single-precision form. Results use whole numbers and bits only. They are exact, with no rounding and no tolerance. Tests compare the Perl results with Rust results word by word and check the generated reference fixtures.
 
 =head1 SEE ALSO
 
