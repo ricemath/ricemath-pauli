@@ -53,17 +53,21 @@ for my $case ( [ darwin => 'libricemath_pauli_capi.dylib' ],
             }
         }
     }
-    local @INC                      = ( @inc, @INC );
-    local $ENV{RICEMATH_PAULI_LIB}  = q{};
-    local $INC{'Alien/RiceMath.pm'} = __FILE__;
-    local *Alien::RiceMath::dynamic_libs;
-    *Alien::RiceMath::dynamic_libs = sub { return; };
+    local @INC                           = ( @inc, @INC );
+    local $ENV{RICEMATH_PAULI_LIB}       = q{};
+    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
+    local *Alien::RiceMath::dynamic_libs = sub { return; };
     for my $os (qw(linux darwin MSWin32)) {
         my ($name) = Math::RiceMath::Pauli::FFI::library_names($os);
         my $expected
             = File::Spec->catfile( $inc[0], qw(auto share dist Math-RiceMath-Pauli), $name );
         is( Math::RiceMath::Pauli::FFI::find_library($os), $expected, "$os first share file" );
         {
+            my $alien
+                = File::Spec->catfile( $inc[1], qw(auto share dist Math-RiceMath-Pauli), $name );
+            local *Alien::RiceMath::dynamic_libs = sub { return $alien; };
+            is( Math::RiceMath::Pauli::FFI::find_library($os),
+                $alien, 'Alien precedes share files' );
             local $ENV{RICEMATH_PAULI_LIB} = $expected;
             is( Math::RiceMath::Pauli::FFI::find_library($os), $expected, 'explicit file wins' );
         }
