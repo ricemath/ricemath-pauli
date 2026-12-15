@@ -81,7 +81,7 @@ if ( -f $workflow_path ) {
     like( $workflow, qr/fastapi\.metacpan\.org/x, 'workflow checks MetaCPAN for duplicates' );
     like(
         $workflow,
-        qr/github\.event_name == 'push' && .*refs\/tags/sx,
+        qr/github\.event_name\s*==\s*'push'\s*&&.*refs\/tags/sx,
         'publish is gated on tag pushes'
     );
 }
