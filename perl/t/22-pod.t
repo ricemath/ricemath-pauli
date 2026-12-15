@@ -37,13 +37,9 @@ find(
 # Given every module, when Pod::Checker runs, then no errors or warnings occur.
 ok( scalar @modules, 'distribution contains modules' );
 for my $path ( sort @modules ) {
-    my $diagnostics = q{};
-    open my $output, '>', \$diagnostics;
     my $checker = Pod::Checker->new( -warnings => 2 );
-    $checker->parse_from_file( $path, $output );
-    close $output;
+    $checker->parse_from_file($path);
     is( [ $checker->num_errors, $checker->num_warnings ], [ 0, 0 ], "$path has clean POD" );
-    diag($diagnostics) if $checker->num_errors || $checker->num_warnings;
 }
 my $module = read_text( File::Spec->catfile( $lib, 'Math', 'RiceMath', 'Pauli.pm' ) );
 my ($pod) = $module =~ /\n__END__\n(.*)/sx;
