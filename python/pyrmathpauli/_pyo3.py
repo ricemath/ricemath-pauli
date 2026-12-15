@@ -30,12 +30,12 @@ def translate(error: BaseException) -> _errors.PauliError:
 
 
 def wrap(
-    function: Callable[..., Any], base: type[BaseException], public: Callable[..., Any]
-) -> Callable[..., Any]:
+    function: Callable[..., object], base: type[BaseException], public: Callable[..., object]
+) -> Callable[..., object]:
     """Call the pyo3 `function`; raise a pyo3 error as the public `_errors` class."""
 
     @functools.wraps(public)
-    def call(*args: Any, **kwargs: Any) -> Any:
+    def call(*args: object, **kwargs: object) -> object:
         try:
             return function(*args, **kwargs)
         except base as error:

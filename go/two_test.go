@@ -26,12 +26,12 @@ func applyTextGate(tab *Tableau[[]uint64], text string) error {
 }
 
 func TestApplyCxApplyCzApplySwapApplyCyApplyIswapApplyIswapDagApplySqrtXxApplySqrtXxDagApplySqrtYyReplay(t *testing.T) {
-	for _, file := range []string{"gates.tsv", "../data/two_more.tsv", "../data/sqrt_pp.tsv"} {
+	for _, file := range []string{"gates.tsv", "tests/data/two_more.tsv", "tests/data/sqrt_pp.tsv"} {
 		keep := all
 		if file == "gates.tsv" {
 			keep = gateNamed("CX", "CZ", "SWAP")
 		}
-		t.Logf("%s: %+v", file, replay(t.Errorf, file, keep, "o", func(r replayRow) (string, error) {
+		t.Logf("%s: %+v", file, replay(t, t.Errorf, file, keep, "o", func(r replayRow) (string, error) {
 			tab := parsedTableau(r.get("tableau"))
 			var err error
 			if file == "gates.tsv" {
@@ -42,7 +42,7 @@ func TestApplyCxApplyCzApplySwapApplyCyApplyIswapApplyIswapDagApplySqrtXxApplySq
 			return textTableau(tab), err
 		}))
 	}
-	t.Logf("tableaux exact circuits: %+v", replay(t.Errorf, "tableaux.tsv", func(r replayRow) bool {
+	t.Logf("tableaux exact circuits: %+v", replay(t, t.Errorf, "tableaux.tsv", func(r replayRow) bool {
 		return strings.Contains(r.get("route"), "S") && r.get("symplectic") == "true" && mustInt(r.get("n")) >= 2 && strings.ContainsAny(r.get("circuit"), "CW")
 	}, "tableau", func(r replayRow) (string, error) {
 		tab := identityTableau(mustInt(r.get("n")))

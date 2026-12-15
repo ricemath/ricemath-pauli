@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package paulicgo
 
@@ -26,7 +26,7 @@ import (
 	"runtime/cgo"
 	"unsafe"
 
-	pauli "github.com/ricemath/ricemath-pauli-rust/go"
+	pauli "ricemath.com/pauli"
 )
 
 type (

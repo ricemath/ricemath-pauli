@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-pauli"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.85"
 description = "Exact Pauli string products, commutation and Clifford tableaux in Rust: gates, circuit synthesis and uniform random Cliffords on caller storage; no_std, no allocation, no dependencies."
@@ -22,8 +22,6 @@ include = [
     "/tools/sverif/generated/surface_matrix.tsv", "/tools/lint/check_fn_docs.py",
     "/tools/lint/check_lints.py", "/tools/lint/baseline.txt",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
 
 [lib]
 name = "ricemath_pauli"

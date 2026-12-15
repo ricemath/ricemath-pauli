@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package paulicgo
 
@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	pauli "github.com/ricemath/ricemath-pauli-rust/go"
-	"github.com/ricemath/ricemath-pauli-rust/go/internal/fixture"
+	pauli "ricemath.com/pauli"
+	"ricemath.com/pauli/internal/fixture"
 )
 
 type (
@@ -98,7 +98,16 @@ func must[V any](v V, err error) V {
 
 func fixtureRows(t testing.TB, file string, keep func(row) bool) []row {
 	t.Helper()
-	table, err := fixture.Read("../../tests/fixtures/" + file)
+	var table *fixture.Table
+	var err error
+	if file == "gates.tsv" || file == "paulis.tsv" {
+		table, err = fixture.Read("../testdata/fixtures/" + file)
+	} else {
+		if !strings.HasPrefix(file, "tests/data/") {
+			file = "tests/fixtures/" + file
+		}
+		table, err = fixture.Parse(repoFile(t, file))
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -473,7 +482,7 @@ func TestAddedGateFixtures(t *testing.T) {
 	single := map[string]func(*tableau, int) error{"apply_sqrt_x": ApplySqrtX[[]uint64], "apply_sqrt_x_dag": ApplySqrtXDag[[]uint64], "apply_sqrt_y": ApplySqrtY[[]uint64], "apply_sqrt_y_dag": ApplySqrtYDag[[]uint64]}
 	pair := map[string]func(*tableau, int, int) error{"apply_cy": ApplyCy[[]uint64], "apply_iswap": ApplyIswap[[]uint64], "apply_iswap_dag": ApplyIswapDag[[]uint64], "apply_sqrt_xx": ApplySqrtXx[[]uint64], "apply_sqrt_xx_dag": ApplySqrtXxDag[[]uint64], "apply_sqrt_yy": ApplySqrtYy[[]uint64], "apply_sqrt_yy_dag": ApplySqrtYyDag[[]uint64], "apply_sqrt_zz": ApplySqrtZz[[]uint64], "apply_sqrt_zz_dag": ApplySqrtZzDag[[]uint64]}
 	for _, file := range []string{"sqrt_gates", "sqrt_pp", "two_more"} {
-		for _, r := range fixtureRows(t, "../data/"+file+".tsv", func(row) bool { return true }) {
+		for _, r := range fixtureRows(t, "tests/data/"+file+".tsv", func(row) bool { return true }) {
 			v := parseTableau(r.get("tableau"))
 			before := tableauText(v)
 			var err error
@@ -506,7 +515,7 @@ func circuit(s string) []pauli.Gate {
 // Given circuit and conjugation fixtures, when cgo transforms them, then gates, phases and errors match exactly.
 func TestAddedCircuitFixtures(t *testing.T) {
 	for _, file := range []string{"circuit_ops", "propagate", "pauli_to_z", "conjugate_inverse"} {
-		for _, r := range fixtureRows(t, "../data/"+file+".tsv", func(row) bool { return true }) {
+		for _, r := range fixtureRows(t, "tests/data/"+file+".tsv", func(row) bool { return true }) {
 			n := must(strconv.Atoi(r.get("n")))
 			var err error
 			expected := r.get("function")
@@ -552,7 +561,7 @@ func TestAddedCircuitFixtures(t *testing.T) {
 // Given sparse/reversed fixtures, when both parser and writer wrappers run, then their canonical text is exact.
 func TestAddedTextVariants(t *testing.T) {
 	for _, file := range []string{"sparse_text", "reversed_text"} {
-		for _, r := range fixtureRows(t, "../data/"+file+".tsv", func(row) bool { return true }) {
+		for _, r := range fixtureRows(t, "tests/data/"+file+".tsv", func(row) bool { return true }) {
 			x, z := make([]uint64, 257), make([]uint64, 257)
 			n := must(strconv.Atoi(r.get("n")))
 			var p pstring
@@ -591,7 +600,7 @@ func TestAddedTextVariants(t *testing.T) {
 
 // Given recorded random words, when C requests them through cgo, then draw order and exact output agree.
 func TestAddedRandom(t *testing.T) {
-	for _, r := range fixtureRows(t, "../data/random_pauli.tsv", func(row) bool { return true }) {
+	for _, r := range fixtureRows(t, "tests/data/random_pauli.tsv", func(row) bool { return true }) {
 		p := emptyPauli(must(strconv.Atoi(r.get("n"))))
 		before := pauliText(p)
 		fields := strings.Split(r.get("words_hex"), ",")

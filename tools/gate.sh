@@ -323,6 +323,10 @@ python3 -I tools/check_specs.py
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
+step "user pages: plain words, Languages line, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -378,7 +382,8 @@ RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
 cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
 
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 # Tool caches live under target/ so a read-only home cache does not fail the gate.
 export GOCACHE="$PWD/target/go-build-cache"
 export STATICCHECK_CACHE="$PWD/target/staticcheck-cache"
@@ -387,22 +392,40 @@ mkdir -p "$GOCACHE" "$STATICCHECK_CACHE" "$GOLANGCI_LINT_CACHE"
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod
-(cd go && go build ./... && go vet ./...)
+for copy in go/testdata/fixtures/*; do
+  original="tests/fixtures/${copy##*/}"
+  cmp -s "$copy" "$original" || fail "fixture copies differ: $copy and $original"
+done
+(cd go && go build ./... && go vet -tags ricemath_capi ./...)
 step "Go: gofumpt -l and goimports -l print nothing"
 for tool in gofumpt goimports; do
   out=$("$tool" -l go)
   if [ -n "$out" ]; then printf '%s\n' "$out"; exit 1; fi
 done
 step "Go: staticcheck and golangci-lint"
-(cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && staticcheck -tags ricemath_capi ./...)
+(cd go && golangci-lint run --build-tags ricemath_capi ./...)
 step "Go: tests with the race detector, benchmarks once"
-(cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+(cd go && CGO_ENABLED=1 go test -race -tags ricemath_capi -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -tags ricemath_capi -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
   (cd go && CGO_ENABLED=0 GOOS=${pair%/*} GOARCH=${pair#*/} go build ./...)
 done
 (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+step "Go: the module alone (a copy of go/ outside the repository)"
+(
+  tmp=$(mktemp -d)
+  trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$tmp"' EXIT
+  git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+  cd "$tmp/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/pauli
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
+)
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
@@ -430,7 +453,7 @@ WHEELS=(target/wheels/*.whl)
 if [ "${#WHEELS[@]}" -ne 1 ]; then echo "wheel: expected exactly one wheel, found ${WHEELS[*]}"; exit 1; fi
 WHEEL="${WHEELS[0]}"
 case "$(basename "$WHEEL")" in
-  pyrmathpauli-0.1.1-cp311-abi3-*.whl) ;;
+  pyrmathpauli-0.1.2-cp311-abi3-*.whl) ;;
   *) echo "wheel: $WHEEL is not a pyrmathpauli cp311-abi3 wheel"; exit 1 ;;
 esac
 WHEEL_FILES=$(python3 -I -m zipfile -l "$WHEEL")

@@ -7,8 +7,8 @@ from __future__ import annotations
 import ast
 from typing import TYPE_CHECKING
 
-import pytest
 import pyrmathpauli as rp
+import pytest
 from test_part1 import PART2, SMOKE, expect, fixture_rows, pauli_of_text, text_of_pauli, value
 
 if TYPE_CHECKING:

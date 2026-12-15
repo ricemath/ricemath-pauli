@@ -14,12 +14,12 @@ var singleFuncs = map[string]func(*Tableau[[]uint64], int) error{
 }
 
 func TestApplyHApplySApplySDagApplyXApplySqrtXApplySqrtXDagApplySqrtYApplySqrtYDagReplay(t *testing.T) {
-	for _, file := range []string{"gates.tsv", "../data/sqrt_gates.tsv"} {
+	for _, file := range []string{"gates.tsv", "tests/data/sqrt_gates.tsv"} {
 		keep := all
 		if file == "gates.tsv" {
 			keep = gateNamed("H", "S", "SDG", "X", "Y", "Z")
 		}
-		t.Logf("%s: %+v", file, replay(t.Errorf, file, keep, "o", func(r replayRow) (string, error) {
+		t.Logf("%s: %+v", file, replay(t, t.Errorf, file, keep, "o", func(r replayRow) (string, error) {
 			tab := parsedTableau(r.get("tableau"))
 			var name, q string
 			if file == "gates.tsv" {

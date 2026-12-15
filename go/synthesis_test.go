@@ -1,8 +1,7 @@
 package pauli
 
 import (
-	"io"
-	"os"
+	"io/fs"
 	"regexp"
 	"strings"
 	"testing"
@@ -18,7 +17,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	check(t, work.String() == src.String(), err)
 	gates := [6]Gate{NewZ(0)}
 	check(t, ApplyGate(&work, NewH(0)) == nil && must(Synthesize(&src, &work, gates[:])) == 0 && work.String() == src.String() && gates == [6]Gate{NewZ(0)}, "identity scratch and gates")
-	t.Logf("sizes: %+v", replay(t.Errorf, "sizes.tsv", function("synthesis_bound"), "o", func(r replayRow) (int, error) { return SynthesisBound(mustInt(r.get("n"))) }))
+	t.Logf("sizes: %+v", replay(t, t.Errorf, "sizes.tsv", function("synthesis_bound"), "o", func(r replayRow) (int, error) { return SynthesisBound(mustInt(r.get("n"))) }))
 	ports := map[string]any{
 		"words": Words, "weight": Weight[[]uint64], "support": NewSupport[[]uint64], "product": Product[[]uint64, []uint64, []uint64], "symplectic_inner_product": SymplecticInnerProduct[[]uint64, []uint64], "commutes": Commutes[[]uint64, []uint64],
 		"tableau_bits_len": TableauBitsLen, "tableau_signs_len": TableauSignsLen, "is_symplectic": IsSymplectic,
@@ -29,14 +28,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"apply_cx": ApplyCx[[]uint64], "apply_cz": ApplyCz[[]uint64], "apply_swap": ApplySwap[[]uint64], "apply_cy": ApplyCy[[]uint64], "apply_iswap": ApplyIswap[[]uint64], "apply_iswap_dag": ApplyIswapDag[[]uint64], "apply_sqrt_xx": ApplySqrtXx[[]uint64], "apply_sqrt_xx_dag": ApplySqrtXxDag[[]uint64], "apply_sqrt_yy": ApplySqrtYy[[]uint64], "apply_sqrt_yy_dag": ApplySqrtYyDag[[]uint64], "apply_sqrt_zz": ApplySqrtZz[[]uint64], "apply_sqrt_zz_dag": ApplySqrtZzDag[[]uint64],
 		"apply_gate": ApplyGate[[]uint64], "apply_circuit": ApplyCircuit[[]uint64], "invert_circuit": InvertCircuit, "cancel_inverse_pairs": CancelInversePairs, "propagate_pauli": PropagatePauli[[]uint64], "propagate_pauli_back": PropagatePauliBack[[]uint64], "synthesis_bound": SynthesisBound, "synthesize": Synthesize[[]uint64, []uint64], "pauli_to_z_bound": ToZBound, "pauli_to_z_circuit": ToZCircuit[[]uint64],
 	}
-	root := must(os.OpenRoot("../src"))
-	defer func() { check(t, root.Close() == nil, "close source root") }()
+	root := repoDir(t, "src")
 	seen := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub (?:const )?fn ([a-z_]+)`)
 	for _, name := range []string{"circuit", "compose", "inverse", "pauli", "random", "single", "synthesis", "tableau", "tableau_text", "text", "two"} {
-		source := must(root.Open(name + ".rs"))
-		data := must(io.ReadAll(source))
-		check(t, source.Close() == nil, name)
+		data := must(fs.ReadFile(root, name+".rs"))
 		for _, match := range pattern.FindAllStringSubmatch(strings.SplitN(string(data), "#[cfg(test)]", 2)[0], -1) {
 			seen[match[1]] = true
 			check(t, ports[match[1]] != nil, match[1])

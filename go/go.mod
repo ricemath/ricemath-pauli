@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-pauli-rust/go
+module ricemath.com/pauli
 
 go 1.24

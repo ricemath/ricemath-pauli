@@ -557,23 +557,23 @@ def _parse_exception_baseline(
 
 
 
-def _run_checked(command: list[str], cwd: Path) -> subprocess.CompletedProcess:
-    """Run a locally selected tool with fixed arguments and repository paths."""
-    return subprocess.run(
-        command, cwd=cwd, capture_output=True, text=True, check=False
-    )
-
 def _ruff_report(
-    root: Path, relative: str, py_files: list[str], faults: list[str]
+    root: Path, relative: str, faults: list[str]
 ) -> list:
     """Run configured Ruff and decode its finding report."""
     ruff = shutil.which("ruff")
     if ruff is None:
         return []
-    command = [ruff, "check", "--config", "tools/lint/ruff.toml",
-               "--output-format", "json", *py_files]
-    # Ruff path and file arguments come from controlled local tool and repo discovery.
-    completed = _run_checked(command, root)
+    # The gate runs on Unix. env resolves the same local Ruff checked above;
+    # all arguments are fixed, and no shell interprets repository path names.
+    # Match iter_files: only .py files, the same skipped directories, no Git ignores.
+    completed = subprocess.run(
+        ["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
+         "--config", 'include = ["*.py"]',
+         "--config", 'exclude = ["target", ".git", "node_modules", "__pycache__", ".codegraph"]',
+         "--no-respect-gitignore", "--output-format", "json", "tools", "tests"],
+        cwd=root, capture_output=True, text=True, check=False,
+    )
     if completed.returncode not in (0, 1):
         faults.append(
             f"check_lints: {relative}: ruff exited {completed.returncode}: "
@@ -651,7 +651,7 @@ def check_ruff_baseline(root: Path, faults: list[str]) -> None:
         if listed:
             faults.append(f"check_lints: {relative}: ignores set but no Python files")
         return
-    reported = _ruff_report(root, relative, py_files, faults)
+    reported = _ruff_report(root, relative, faults)
     found = {_ruff_finding(item, root) for item in reported}
     _compare_ruff_findings(found, listed, relative, faults)
 
@@ -675,9 +675,11 @@ def _copy_repo(src: Path, dst: Path) -> None:
 
 
 def _run_copy(copy: Path) -> tuple[int, str]:
-    script = copy / "tools" / "lint" / "check_lints.py"
-    # Run this checker's isolated copy with a fixed interpreter and script path.
-    completed = _run_checked([sys.executable, "-I", str(script)], copy)
+    # The fixed relative path selects this checker's isolated copy in cwd.
+    completed = subprocess.run(
+        [sys.executable, "-I", "tools/lint/check_lints.py"],
+        cwd=copy, capture_output=True, text=True, check=False,
+    )
     output = (completed.stdout or "") + (completed.stderr or "")
     return completed.returncode, output
 

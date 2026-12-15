@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-pauli-rust/go/internal/fixture"
+	"ricemath.com/pauli/internal/fixture"
 )
 
 // Given all four phases, when multiplied and conjugated, then the Rust group laws hold.
@@ -52,7 +52,7 @@ func TestPhaseSharedChecks(t *testing.T) {
 
 // Given oracle products, when their phase factors are combined, then the exact output sign agrees.
 func TestPhaseFixtureReplay(t *testing.T) {
-	table, err := fixture.Read("../tests/fixtures/paulis.tsv")
+	table, err := fixture.Read("testdata/fixtures/paulis.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +92,7 @@ func phaseText(text string) (string, Phase) {
 	panic("invalid fixture sign")
 }
 
-func phaseBits(letter byte) (uint32, uint32) {
+func phaseBits(letter byte) (x, z uint32) {
 	switch letter {
 	case 'I':
 		return 0, 0

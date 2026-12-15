@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib
 import os
 import struct
 from dataclasses import dataclass
@@ -347,10 +348,10 @@ def test_fixture_rows_replay() -> None:
 
 
 def test_replay_backend() -> None:
-    """With `RICEMATH_PAULI_EXPECT_PYO3=1` (installed wheel), the replay runs through the pyo3 module."""
+    """With `RICEMATH_PAULI_EXPECT_PYO3=1` (installed wheel), the replay uses the pyo3 module."""
     if os.environ.get("RICEMATH_PAULI_EXPECT_PYO3") == "1":
         assert rp.BACKEND == "pyo3"
-        assert rp.weight.native is rp._native_pyo3.weight
+        assert rp.weight.native is importlib.import_module("pyrmathpauli._native_pyo3").weight
     else:
         assert rp.BACKEND in {"pyo3", "ctypes"}
 

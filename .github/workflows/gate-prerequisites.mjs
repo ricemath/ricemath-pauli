@@ -47,6 +47,8 @@ function checkWorkflowPins(folder) {
 if (process.argv[2] === "--check-workflows") {
   checkWorkflowPins(process.argv[3]);
 } else {
+  await import("./gate-setup-needs.mjs");
+
   function runGate(options = {}) {
     const home = mkdtempSync(join(tmpdir(), "gate-prerequisites-"));
     const bin = join(home, "bin");
@@ -299,32 +301,28 @@ if (process.argv[2] === "--check-workflows") {
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /cargo package --list failed/);
   });
-  test("Given the release workflow, when read, then it publishes from a v tag through trusted publishing only", () => {
+  test("Given the release workflow, when read, then it publishes from a v tag with the organization token only", () => {
     const text = readFileSync(".github/workflows/release.yml", "utf8");
     assert.match(text, /^name: release$/m);
     assert.match(text, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:/m);
     assert.equal(text.match(/^on:/gm).length, 1);
     assert.doesNotMatch(text, /pull_request|workflow_dispatch|schedule|release:/);
-    assert.doesNotMatch(text, /secrets\./);
-    assert.equal(text.match(/id-token: write/g).length, 1);
+    assert.deepEqual(text.match(/secrets\.\w+/g), ["secrets.CARGO_REGISTRY_TOKEN"]);
+    assert.doesNotMatch(text, /id-token|crates-io-auth-action/);
     const [check, publish] = text.split(/^  publish-crate:$/m);
     assert.ok(publish, "job publish-crate is present");
-    assert.doesNotMatch(check, /id-token/);
+    assert.doesNotMatch(check, /secrets\./);
     assert.match(check, /^  check:$/m);
     assert.match(check, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*nice -n 10 tools\/gate\.sh/);
     assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
     assert.match(check, /cargo publish --dry-run --locked/);
     assert.match(publish, /^    needs: check$/m);
     assert.match(publish, /^    environment: crates-io$/m);
-    assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+    assert.match(publish, /^    permissions:\n      contents: read\n    steps:$/m);
     assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-pauli/);
     assert.match(
       publish,
-      /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+id: auth\n\s+if: steps\.exists\.outputs\.found == 'false'/,
-    );
-    assert.match(
-      publish,
-      /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/,
+      /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/,
     );
     for (const line of text.split("\n").filter((l) => /^\s*(?:-\s*)?uses:/.test(l)))
       assert.match(line, /@[a-f0-9]{40} # v\S+$/);

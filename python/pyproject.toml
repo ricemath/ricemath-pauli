@@ -7,9 +7,10 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathpauli"
-version = "0.1.1"
+version = "0.1.2"
 description = "Exact Pauli string products, commutation and Clifford tableaux for quantum information work."
 readme = "README.md"
+keywords = ["pauli", "clifford", "stabilizer", "quantum", "qubit", "tableau", "quantum-error-correction"]
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
@@ -22,7 +23,11 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Mathematics",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]

@@ -13,7 +13,7 @@ func requireError[E error](t *testing.T, err error, want E) {
 }
 
 func operationReplay(t *testing.T, name string) {
-	report := replay(t.Errorf, "ops.tsv", function(name), "o", func(r replayRow) (string, error) {
+	report := replay(t, t.Errorf, "ops.tsv", function(name), "o", func(r replayRow) (string, error) {
 		a := parsedTableau(r.get("a"))
 		if name == "conjugate" {
 			p := parsePauli(r.get("b"))
