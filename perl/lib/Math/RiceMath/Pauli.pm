@@ -150,6 +150,7 @@ Each of C<x> and C<z> has exactly C<words(n)> words with unused bits clear.
 The phase is the exponent of C<i>, from 0 through 3. Bits C<(1,1)> mean Y.
 A tableau is a hash reference C<{n =E<gt> ..., bits =E<gt> [...], signs =E<gt> [...]}>.
 Its arrays have C<tableau_bits_len(n)> and C<tableau_signs_len(n)> words.
+These sizes are C<4 * n * words(n)> and C<words(2 * n)>.
 Rows hold X generator images first, then Z generator images.
 Signs are separate bits. The rows must form a symplectic basis.
 A gate is C<{kind =E<gt> ..., a =E<gt> ..., b =E<gt> ...}>.
@@ -167,12 +168,14 @@ C<$work> is separate scratch storage of the type stated in the function note.
 C<$gates> is a gate array and C<$rng> is a random source as defined above.
 All functions can fail while loading the native library.
 Record arguments with wrong array lengths throw C<SizeMismatch>.
+Invalid Pauli records can throw C<InvalidInput>.
+Invalid tableau rows can throw C<NotSymplectic>.
 The other errors below are core errors for the stated input types.
 See L</ERRORS> for the full exception names and details.
 
 =head2 words
 
-Tells you how many 64-bit blocks you need to hold one bit for each of C<n> qubits. Call: C<words( $n )>.
+Gives C<ceil(n / 64)>, the number of 64-bit blocks for C<n> bits. Call: C<words( $n )>.
 Inputs: C<$n> (integer): Number of qubits. 0 or more.
 Returns: Integer, in 64-bit words. Errors: No core error for valid inputs.
 
@@ -204,7 +207,7 @@ Returns: Integer, 1 when the rows obey the symplectic rule, else 0. Errors: Thro
 
 =head2 synthesis_bound
 
-Tells you how many gates you must make room for before you ask for a circuit. It is an upper limit. Call: C<synthesis_bound( $n )>.
+Tells you how many gates you must make room for before you ask for a circuit. It is an upper limit of C<(5 * n * n + 7 * n) / 2>. Call: C<synthesis_bound( $n )>.
 Inputs: C<$n> (integer): Number of qubits. 1 to 16384.
 Returns: Integer, in gates. Errors: Throws when C<n> is 0 or more than 16384 (InvalidInput C<n>).
 
