@@ -37,7 +37,8 @@ for my $line ( read_lines( File::Spec->catfile( $dist, 'MANIFEST' ) ) ) {
 }
 my @files;
 find(
-    {   no_chdir => 1,
+    {
+        no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
             return if $File::Find::name =~ m{/(?:$generated|$build)\z}x;
@@ -50,7 +51,11 @@ find(
     },
     $dist
 );
-is( [ sort @manifest ], [ sort @files ], 'MANIFEST lists every dist file exactly once' );
+is(
+    [ sort @manifest ],
+    [ sort @files ],
+    'MANIFEST lists every dist file exactly once'
+);
 for my $file (@manifest) {
     ok( -f File::Spec->catfile( $dist, $file ), "manifest file exists: $file" );
 }
@@ -68,18 +73,25 @@ ok( version::is_strict($Math::RiceMath::Pauli::VERSION), 'VERSION is strict' );
 ok( Math::RiceMath::Pauli->can('VERSION'),               'module loads' );
 
 # Given the repository, when the CPAN workflow is read, then publishing is tag-only and duplicate-safe.
-my $workflow_path = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
+my $workflow_path =
+  File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
 ok( -f $workflow_path, 'CPAN workflow exists' );
 if ( -f $workflow_path ) {
     open my $workflow_handle, '<', $workflow_path;
     my $workflow = do { local $/ = undef; <$workflow_handle> };
     close $workflow_handle;
     like( $workflow, qr/tags:\s*\[\"v\*\"/x, 'workflow includes v* tags' );
-    like( $workflow, qr/perl-v\*/x, 'workflow includes perl-v* tags' );
+    like( $workflow, qr/perl-v\*/x,          'workflow includes perl-v* tags' );
     like( $workflow, qr/workflow_dispatch:/x, 'workflow supports manual runs' );
-    like( $workflow, qr/environment:\s*cpan/x, 'publish uses cpan environment' );
-    like( $workflow, qr/fastapi\.metacpan\.org/x, 'workflow checks MetaCPAN for duplicates' );
-    like( $workflow, qr/github\.event_name == 'push' && .*refs\/tags/sx, 'publish is gated on tag pushes' );
+    like( $workflow, qr/environment:\s*cpan/x,
+        'publish uses cpan environment' );
+    like( $workflow, qr/fastapi\.metacpan\.org/x,
+        'workflow checks MetaCPAN for duplicates' );
+    like(
+        $workflow,
+        qr/github\.event_name == 'push' && .*refs\/tags/sx,
+        'publish is gated on tag pushes'
+    );
 }
 
 done_testing();
