@@ -639,7 +639,14 @@ mod readme_examples {
     }
 
     fn example_28() -> Result<(), Error> {
-        use ricemath_pauli::{Gate, Pauli, Phase, Tableau, apply_circuit, conjugate};
+        use ricemath_pauli::{
+            Gate,
+            Pauli,
+            Phase,
+            Tableau,
+            apply_circuit,
+            conjugate,
+        };
         let mut bits = [0u64; 8];
         let mut signs = [0u64; 1];
         let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
@@ -685,7 +692,13 @@ mod readme_examples {
     }
 
     fn example_32() -> Result<(), Error> {
-        use ricemath_pauli::{Gate, Tableau, apply_circuit, synthesis_bound, synthesize};
+        use ricemath_pauli::{
+            Gate,
+            Tableau,
+            apply_circuit,
+            synthesis_bound,
+            synthesize,
+        };
         let mut bits = [0u64; 8];
         let mut signs = [0u64; 1];
         let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
