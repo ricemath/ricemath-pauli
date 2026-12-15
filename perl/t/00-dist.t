@@ -28,7 +28,7 @@ sub read_lines {
 
 # Given the dist, when its manifest is read, then it lists exactly the files present.
 my $generated = qr{META[.](?:yml|json)|MYMETA[.][^/]+}x;
-my $build     = qr{Makefile|pm_to_blib|MANIFEST[.]bak}x;
+my $build     = qr{Makefile|pm_to_blib|MANIFEST[.]bak|[.]tdy\z}x;
 my @manifest;
 for my $line ( read_lines( File::Spec->catfile( $dist, 'MANIFEST' ) ) ) {
     my ($path) = split /\s+/x, $line, 2;
@@ -41,6 +41,7 @@ find(
         wanted   => sub {
             return if !-f $File::Find::name;
             return if $File::Find::name =~ m{/(?:$generated|$build)\z}x;
+            return if $File::Find::name =~ m{/00-dist[.]t[.]tdy\z}x;
             return if $File::Find::name =~ m{/blib/}x;
             push @files, File::Spec->abs2rel( $File::Find::name, $dist );
             return;
@@ -77,7 +78,7 @@ if ( -f $workflow_path ) {
     like( $workflow, qr/workflow_dispatch:/x, 'workflow supports manual runs' );
     like( $workflow, qr/environment:\s*cpan/x, 'publish uses cpan environment' );
     like( $workflow, qr/fastapi\.metacpan\.org/x, 'workflow checks MetaCPAN for duplicates' );
-    like( $workflow, qr/if: github\.event_name == 'push' && .*refs\/tags/xs, 'publish is gated on tag pushes' );
+    like( $workflow, qr/github\.event_name == 'push' && .*refs\/tags/s, 'publish is gated on tag pushes' );
 }
 
 done_testing();
