@@ -69,8 +69,12 @@ ok( Math::RiceMath::Pauli->can('VERSION'),               'module loads' );
 
 # Given the repository, when the CPAN workflow is read, then publishing is tag-only and duplicate-safe.
 my $workflow_path = File::Spec->catfile( $dist, '..', '.github', 'workflows', 'cpan.yml' );
-ok( -f $workflow_path, 'CPAN workflow exists' );
-if ( -f $workflow_path ) {
+# The workflow lives outside the dist, so this check runs only in a repository checkout.
+my $in_checkout = -e File::Spec->catfile( $dist, '..', '.git' );
+if ( !$in_checkout ) {
+    pass('CPAN workflow check skipped outside a repository checkout');
+}
+elsif ( ok( -f $workflow_path, 'CPAN workflow exists' ) ) {
     open my $workflow_handle, '<', $workflow_path;
     my $workflow = do { local $/ = undef; <$workflow_handle> };
     close $workflow_handle;
