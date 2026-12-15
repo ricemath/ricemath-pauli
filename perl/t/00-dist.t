@@ -72,12 +72,12 @@ if ( -f $workflow_path ) {
     open my $workflow_handle, '<', $workflow_path;
     my $workflow = do { local $/ = undef; <$workflow_handle> };
     close $workflow_handle;
-    like( $workflow, qr/\bv\*\b/x, 'workflow includes v* tags' );
+    like( $workflow, qr/tags:\s*\[\"v\*\"/x, 'workflow includes v* tags' );
     like( $workflow, qr/perl-v\*/x, 'workflow includes perl-v* tags' );
     like( $workflow, qr/workflow_dispatch:/x, 'workflow supports manual runs' );
     like( $workflow, qr/environment:\s*cpan/x, 'publish uses cpan environment' );
     like( $workflow, qr/fastapi\.metacpan\.org/x, 'workflow checks MetaCPAN for duplicates' );
-    like( $workflow, qr/if:.*github\.event_name == 'push'.*refs\/tags/xs, 'publish is gated on tag pushes' );
+    like( $workflow, qr/if: github\.event_name == 'push' && .*refs\/tags/xs, 'publish is gated on tag pushes' );
 }
 
 done_testing();
