@@ -90,10 +90,9 @@ ok( scalar @calls >= 2, 'SYNOPSIS calls representative functions' );
 # Given a native library, when the extracted program runs, then it prints results.
 my $native = eval { Math::RiceMath::Pauli::FFI::find_library() };
 my $lookup_error = $@;
-if ( !$native && !length( $ENV{RICEMATH_PAULI_LIB} // q{} ) ) {
-    skip( 'native C library is not installed on this machine', 3 );
-}
-else {
+SKIP: {
+    skip( 'native C library is not installed on this machine', 3 )
+        if !$native && !length( $ENV{RICEMATH_PAULI_LIB} // q{} );
     ok( defined $native, 'native library is available for SYNOPSIS' ) or diag("$lookup_error");
     my ($script, $path) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$script} $code;
