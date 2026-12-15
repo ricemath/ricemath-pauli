@@ -12,6 +12,8 @@ use FindBin    qw($RealBin);
 require Test2::V0;
 Test2::V0->import();
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $RealBin, '..', '..', '.git' );
 my ($make) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, 'make' ) } File::Spec->path();
 plan( skip_all => 'make is not available on PATH' ) if !$make;
@@ -24,7 +26,9 @@ close $manifest;
 chomp @files;
 
 # Given the manifest, when packaging, then the example and both new tests are included.
-for my $required (qw(examples/example.pl t/20-docs.t t/21-dist.t)) {
+for my $required (
+    qw(examples/example.pl t/20-docs.t t/21-dist.t t/01-smoke.t Changes LICENSE README.md))
+{
     ok( scalar( grep { $_ eq $required } @files ), "MANIFEST includes $required" );
 }
 for my $file (@files) {
@@ -46,7 +50,7 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
     diag(@output) if !$success;
 }
 alarm 0;
-my @archives = glob 'Math-RiceMath-Pauli-*.tar.gz';
+my @archives = glob 'Math-RiceMath-Pauli-v0.1.1.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball was made outside the tree' );
 ok( -s $archives[0], 'distribution tarball is nonempty' ) if @archives;
 chdir $dist;

@@ -165,7 +165,7 @@ is( [ $e->field, $e->expected, $e->found ], [ 'out', 1, 0 ], 'short inverse outp
 is( $out,                                   [],              'inverse error preserves output' );
 
 # Given POD, when exports are examined, then every name has a signature.
-open my $pod, '<', 'perl/lib/Math/RiceMath/Pauli.pm';
+open my $pod, '<', $INC{'Math/RiceMath/Pauli.pm'};
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
 $text =~ s/.*__END__//sx;

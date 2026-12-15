@@ -1,9 +1,13 @@
 .perlcriticrc
 .perltidyrc
+Changes
+LICENSE
+README.md
 Makefile.PL
 MANIFEST
 lib/Math/RiceMath/Pauli.pm
 t/00-dist.t
+t/01-smoke.t
 lib/Math/RiceMath/Pauli/FFI.pm
 lib/Math/RiceMath/Pauli/Error.pm
 t/02-part2.t
