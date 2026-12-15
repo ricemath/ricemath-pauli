@@ -139,6 +139,12 @@ Request each function that you need:
 Arguments are positional. A quantum value has C<n> from 1 to 16384.
 A qubit index is an integer from 0 to C<n - 1>.
 A word is an unsigned 64-bit integer. Qubit 0 is the lowest bit.
+Normal Pauli text has an optional phase and uppercase letters I, X, Y and Z.
+Phases are C<+>, C<->, C<+i>, C<-i> or C<i>. No phase means C<+>.
+Normal text puts qubit 0 first. Reversed text puts it last.
+Sparse text names nonidentity letters and indices, as in C<-iX0*Y64>.
+Tableau text has C<2n> comma-separated rows of the same length.
+Each row has a real sign and C<n> letters.
 A Pauli is a hash reference C<{n =E<gt> ..., x =E<gt> [...], z =E<gt> [...], phase =E<gt> ...}>.
 Each of C<x> and C<z> has exactly C<words(n)> words with unused bits clear.
 The phase is the exponent of C<i>, from 0 through 3. Bits C<(1,1)> mean Y.
@@ -154,7 +160,7 @@ Only the returned count of output gates is valid.
 Do not share storage between distinct input and output arguments.
 C<rng> is a code reference that returns independent uniform unsigned 64-bit words.
 
-The examples below use valid Pauli hashes C<$p>, C<$a> and C<$b>,
+The example calls below use valid Pauli hashes C<$p>, C<$a> and C<$b>,
 valid tableaux C<$t>, C<$first> and C<$second>, and separate output storage.
 Create these with the parsers, as in the SYNOPSIS.
 C<$work> is separate scratch storage of the type stated in the function note.
@@ -176,7 +182,7 @@ Returns: Integer, in 64-bit words. Errors: No core error for valid inputs.
 
 Tells you how long the C<bits> storage of a tableau must be. Call: C<tableau_bits_len( $n )>.
 Inputs: C<$n> (integer): Number of qubits. 1 to 16384.
-Returns: Integer, in 64-bit words. Errors: Throws for C<n> is 0 or more than 16384 (InvalidInput C<n>).
+Returns: Integer, in 64-bit words. Errors: Throws when C<n> is 0 or more than 16384 (InvalidInput C<n>).
 
     print tableau_bits_len(3), "\n";
 
@@ -184,7 +190,7 @@ Returns: Integer, in 64-bit words. Errors: Throws for C<n> is 0 or more than 163
 
 Tells you how long the C<signs> storage of a tableau must be. There is one sign for each of the C<2n> rows. Call: C<tableau_signs_len( $n )>.
 Inputs: C<$n> (integer): Number of qubits. 1 to 16384.
-Returns: Integer, in 64-bit words. Errors: Throws for C<n> is 0 or more than 16384 (InvalidInput C<n>).
+Returns: Integer, in 64-bit words. Errors: Throws when C<n> is 0 or more than 16384 (InvalidInput C<n>).
 
     print tableau_signs_len(3), "\n";
 
@@ -200,7 +206,7 @@ Returns: Integer, 1 when the rows obey the symplectic rule, else 0. Errors: Thro
 
 Tells you how many gates you must make room for before you ask for a circuit. It is an upper limit. Call: C<synthesis_bound( $n )>.
 Inputs: C<$n> (integer): Number of qubits. 1 to 16384.
-Returns: Integer, in gates. Errors: Throws for C<n> is 0 or more than 16384 (InvalidInput C<n>).
+Returns: Integer, in gates. Errors: Throws when C<n> is 0 or more than 16384 (InvalidInput C<n>).
 
     print synthesis_bound(3), "\n";
 
@@ -208,7 +214,7 @@ Returns: Integer, in gates. Errors: Throws for C<n> is 0 or more than 16384 (Inv
 
 Tells you the largest number of gates needed to turn a nonidentity Pauli string into one Z letter. Call: C<pauli_to_z_bound( $n )>.
 Inputs: C<$n> (integer): Number of qubits. 1 to 16384.
-Returns: Integer, in gates. Errors: Throws for C<n> is 0 or more than 16384 (InvalidInput, field C<n>).
+Returns: Integer, in gates. Errors: Throws when C<n> is 0 or more than 16384 (InvalidInput, field C<n>).
 
     print pauli_to_z_bound(3), "\n";
 
@@ -232,7 +238,7 @@ Returns: Array reference of qubit indexes, ascending. Errors: No core error for 
 
 Multiplies two Pauli strings and gives the exact phase of the result. Call: C<product( $a, $b, $out )>.
 Inputs: C<$a> (hash reference): A Pauli string. Same C<n> as C<b>. C<$b> (hash reference): A Pauli string. Same C<n> as C<a>. C<$out> (hash reference): Storage for the result. Do not share it with an input. Same C<n> as the inputs.
-Returns: The updated C<$out> Pauli hash reference. Errors: Throws for C<b> or C<out> has a different number of qubits than C<a> (SizeMismatch).
+Returns: The updated C<$out> Pauli hash reference. Errors: Throws when C<b> or C<out> has a different number of qubits than C<a> (SizeMismatch).
 
     product( $a, $b, $out );
 
@@ -240,7 +246,7 @@ Returns: The updated C<$out> Pauli hash reference. Errors: Throws for C<b> or C<
 
 Tells you if two Pauli strings can swap places without a sign change. Call: C<commutes( $a, $b )>.
 Inputs: C<$a> (hash reference): A Pauli string. Same C<n> as C<b>. C<$b> (hash reference): A Pauli string. Same C<n> as C<a>.
-Returns: Integer, 1 when the strings commute, else 0. Errors: Throws for C<b> has a different number of qubits than C<a> (SizeMismatch).
+Returns: Integer, 1 when the strings commute, else 0. Errors: Throws when C<b> has a different number of qubits than C<a> (SizeMismatch).
 
     print commutes( $a, $b ), "\n";
 
@@ -248,15 +254,15 @@ Returns: Integer, 1 when the strings commute, else 0. Errors: Throws for C<b> ha
 
 Gives 0 when two Pauli strings commute and 1 when they anticommute. Call: C<symplectic_inner_product( $a, $b )>.
 Inputs: C<$a> (hash reference): A Pauli string. Same C<n> as C<b>. C<$b> (hash reference): A Pauli string. Same C<n> as C<a>.
-Returns: Integer, the bit 0 or 1. It is 0 when the strings commute. Errors: Throws for C<b> has a different number of qubits than C<a> (SizeMismatch).
+Returns: Integer, the bit 0 or 1. It is 0 when the strings commute. Errors: Throws when C<b> has a different number of qubits than C<a> (SizeMismatch).
 
     print symplectic_inner_product( $a, $b ), "\n";
 
 =head2 parse_pauli
 
 Reads a Pauli string from text such as C<-XZI>. Call: C<parse_pauli( $s, $x, $z )>.
-Inputs: C<$s> (string): The text to read. ASCII text in the form described above. C<$x> (array reference): Storage for the C<x> bits. C<words(n)> words each, equal length. C<$z> (array reference): Storage for the C<z> bits. C<words(n)> words each, equal length.
-Returns: Hash reference C<{n, x, z, phase}>. C<n> is the qubit count, C<x> and C<z> are your arrays, and C<phase> is 0 to 3 (the exponent of C<i>). Errors: Throws for the text has a bad byte or no letter (Parse, with the byte offset in index), it has more than 16384 letters (InvalidInput C<n>), or the storage is too short (BufferTooSmall); nothing is written. Unequal x and z lengths throw SizeMismatch.
+Inputs: C<$s> (string): ASCII text in the form described above. C<$x> (array reference): Storage for the C<x> bits. C<words(n)> words each, equal length. C<$z> (array reference): Storage for the C<z> bits. C<words(n)> words each, equal length.
+Returns: Hash reference C<{n, x, z, phase}>. C<n> is the qubit count, C<x> and C<z> are your arrays, and C<phase> is 0 to 3 (the exponent of C<i>). Errors: Throws when the text has a bad byte or no letter (Parse, with the byte offset in index), it has more than 16384 letters (InvalidInput C<n>), or the storage is too short (BufferTooSmall); nothing is written. Unequal x and z lengths throw SizeMismatch.
 
     my $p = parse_pauli( '-iXYZ', [0], [0] );
 
@@ -271,8 +277,8 @@ Returns: String. A scalar reference C<w> also receives it. Errors: The binding s
 =head2 parse_pauli_sparse
 
 Reads a Pauli string from sparse text such as C<-iX0*Y64>. Sparse text lists only the qubits that are not C<I>. Call: C<parse_pauli_sparse( $s, $n, $x, $z )>.
-Inputs: C<$s> (string): The text to read. ASCII text in the form described above. C<$n> (integer): Number of qubits of the string. 1 to 16384. C<$x> (array reference): Storage for the C<x> bits. C<words(n)> words each, equal length. C<$z> (array reference): Storage for the C<z> bits. C<words(n)> words each, equal length.
-Returns: Hash reference C<{n, x, z, phase}>, as for C<parse_pauli>. Errors: Throws for The text is bad (Parse, with the byte offset in C<index>), C<n> is out of range (InvalidInput), or the storage is too short (BufferTooSmall). Unequal x and z lengths throw SizeMismatch.
+Inputs: C<$s> (string): ASCII text in the form described above. C<$n> (integer): Number of qubits of the string. 1 to 16384. C<$x> (array reference): Storage for the C<x> bits. C<words(n)> words each, equal length. C<$z> (array reference): Storage for the C<z> bits. C<words(n)> words each, equal length.
+Returns: Hash reference C<{n, x, z, phase}>, as for C<parse_pauli>. Errors: Throws when the text is bad (Parse, with the byte offset in C<index>), C<n> is out of range (InvalidInput), or the storage is too short (BufferTooSmall). Unequal x and z lengths throw SizeMismatch.
 
     my $p = parse_pauli_sparse( '-iX0*Y64', 65, [ 0, 0 ], [ 0, 0 ] );
 
@@ -287,8 +293,8 @@ Returns: String. A scalar reference C<w> also receives it. Errors: The binding s
 =head2 parse_pauli_reversed
 
 Reads a Pauli string from text with qubit 0 last, such as C<-XZI>. Call: C<parse_pauli_reversed( $s, $x, $z )>.
-Inputs: C<$s> (string): The text to read. ASCII text in the form described above. C<$x> (array reference): Storage for the C<x> bits. C<words(n)> words each, equal length. C<$z> (array reference): Storage for the C<z> bits. C<words(n)> words each, equal length.
-Returns: Hash reference C<{n, x, z, phase}>, as for C<parse_pauli>. Errors: Throws for The text is bad (Parse), has more than 16384 letters (InvalidInput), or the storage is too short (BufferTooSmall). Unequal x and z lengths throw SizeMismatch.
+Inputs: C<$s> (string): ASCII text in the form described above. C<$x> (array reference): Storage for the C<x> bits. C<words(n)> words each, equal length. C<$z> (array reference): Storage for the C<z> bits. C<words(n)> words each, equal length.
+Returns: Hash reference C<{n, x, z, phase}>, as for C<parse_pauli>. Errors: Throws when the text is bad (Parse), has more than 16384 letters (InvalidInput), or the storage is too short (BufferTooSmall). Unequal x and z lengths throw SizeMismatch.
 
     my $p = parse_pauli_reversed( '-XZI', [0], [0] );
 
@@ -303,8 +309,8 @@ Returns: String. A scalar reference C<w> also receives it. Errors: The binding s
 =head2 parse_tableau
 
 Reads a Clifford operation from text such as C<+Z,+X>. Call: C<parse_tableau( $s, $bits, $signs )>.
-Inputs: C<$s> (string): The text to read. ASCII text in the form described above. C<$bits> (array reference): The tableau bits, or storage for them. C<tableau_bits_len(n)> words. C<$signs> (array reference): Storage for the tableau signs. C<tableau_signs_len(n)> words.
-Returns: Hash reference C<{n, bits, signs}>. C<bits> and C<signs> are your arrays. Errors: Throws for the text is bad (Parse, with the byte offset in index), C<n> is above 16384 (InvalidInput), the storage is too short (BufferTooSmall), or the rows are not symplectic. Nonsymplectic rows throw NotSymplectic after the arrays have been written.
+Inputs: C<$s> (string): ASCII text in the form described above. C<$bits> (array reference): The tableau bits, or storage for them. C<tableau_bits_len(n)> words. C<$signs> (array reference): Storage for the tableau signs. C<tableau_signs_len(n)> words.
+Returns: Hash reference C<{n, bits, signs}>. C<bits> and C<signs> are your arrays. Errors: Throws when the text is bad (Parse, with the byte offset in index), C<n> is above 16384 (InvalidInput), the storage is too short (BufferTooSmall), or the rows are not symplectic. Nonsymplectic rows throw NotSymplectic after the arrays have been written.
 
     my $t = parse_tableau( '+Z,+X', [ 0, 0, 0, 0 ], [0] );
 
@@ -512,7 +518,7 @@ Returns: The updated tableau hash reference C<$t>. Its C<bits> and C<signs> chan
 
 Gives you the circuit that undoes a list of gates. Call: C<invert_circuit( $n, $gates, $out )>.
 Inputs: C<$n> (integer): Number of qubits. 1 to 16384. C<$gates> (array reference): A list of gates. Qubit indexes below C<n>. C<$out> (array reference): Storage for the inverse gates: one C<undef> entry for each gate. At least one slot per input gate.
-Returns: The C<out> array reference, with the inverse gates. Each gate is a hash reference C<{kind, a, b}>. Errors: Throws for A gate is not valid (InvalidInput), or C<out> has too few entries (BufferTooSmall).
+Returns: The C<out> array reference, with the inverse gates. Each gate is a hash reference C<{kind, a, b}>. Errors: Throws when a gate is not valid (InvalidInput), or C<out> has too few entries (BufferTooSmall).
 
     invert_circuit( 2, $gates, $out );
 
@@ -520,7 +526,7 @@ Returns: The C<out> array reference, with the inverse gates. Each gate is a hash
 
 Removes adjacent gates that undo each other. It can find more pairs after a removal. Call: C<cancel_inverse_pairs( $n, $gates )>.
 Inputs: C<$n> (integer): Number of qubits. 1 to 16384. C<$gates> (array reference): A list of gates. Qubit indexes below C<n>.
-Returns: Integer, the number of gates that remain at the start of C<gates>. Errors: Throws for A gate is not valid (InvalidInput).
+Returns: Integer, the number of gates that remain at the start of C<gates>. Errors: Throws when a gate is not valid (InvalidInput).
 
     my $count = cancel_inverse_pairs( 1, $gates );
 
@@ -528,7 +534,7 @@ Returns: Integer, the number of gates that remain at the start of C<gates>. Erro
 
 Follows a Pauli string forward through a circuit. Call: C<propagate_pauli( $gates, $p )>.
 Inputs: C<$gates> (array reference): A list of gates. Qubit indexes below C<n>. C<$p> (hash reference): The Pauli string. It is changed in place. C<n> from 1 to 16384.
-Returns: The updated C<$p> Pauli hash reference. Errors: Throws for A gate is not valid or the qubit count differs (InvalidInput or SizeMismatch).
+Returns: The updated C<$p> Pauli hash reference. Errors: Throws when a gate is not valid or the qubit count differs (InvalidInput or SizeMismatch).
 
     propagate_pauli( [ { kind => 0, a => 0 } ], $p );
 
@@ -536,7 +542,7 @@ Returns: The updated C<$p> Pauli hash reference. Errors: Throws for A gate is no
 
 Follows a Pauli string backward through a circuit. Call: C<propagate_pauli_back( $gates, $p )>.
 Inputs: C<$gates> (array reference): A list of gates. Qubit indexes below C<n>. C<$p> (hash reference): The Pauli string. It is changed in place. C<n> from 1 to 16384.
-Returns: The updated C<$p> Pauli hash reference. Errors: Throws for A gate is not valid or the qubit count differs (InvalidInput or SizeMismatch).
+Returns: The updated C<$p> Pauli hash reference. Errors: Throws when a gate is not valid or the qubit count differs (InvalidInput or SizeMismatch).
 
     propagate_pauli_back( [ { kind => 0, a => 0 } ], $p );
 
@@ -544,7 +550,7 @@ Returns: The updated C<$p> Pauli hash reference. Errors: Throws for A gate is no
 
 Builds a circuit of gates for a Clifford operation that you have as a tableau. Call: C<synthesize( $t, $work, $gates )>.
 Inputs: C<$t> (hash reference): A tableau C<{n, bits, signs}>. C<n> from 1 to 16384. C<$work> (hash reference): A scratch tableau with the same C<n>. It ends as the identity. Same C<n> as C<t>. C<$gates> (array reference): Output list: C<undef> entries that receive gates. At least C<synthesis_bound(n)> entries.
-Returns: Integer, the number of gates written to the start of C<gates>. Errors: Throws for C<work> has a different number of qubits than C<t> (SizeMismatch), or C<gates> is too short (BufferTooSmall); nothing is written.
+Returns: Integer, the number of gates written to the start of C<gates>. Errors: Throws when C<work> has a different number of qubits than C<t> (SizeMismatch), or C<gates> is too short (BufferTooSmall); nothing is written.
 
     my $count = synthesize( $t, $work, $out );
 
@@ -552,7 +558,7 @@ Returns: Integer, the number of gates written to the start of C<gates>. Errors: 
 
 Builds gates that turn a nonidentity Pauli string into one positive Z letter. Call: C<pauli_to_z_circuit( $p, $gates )>.
 Inputs: C<$p> (hash reference): A Pauli string C<{n, x, z, phase}>. C<n> from 1 to 16384. C<$gates> (array reference): Output list: C<undef> entries that receive gates. At least C<pauli_to_z_bound(n)> entries.
-Returns: Array reference C<[count, target]>: C<count> is the number of gates written, and C<target> is the qubit index that holds the C<Z>. Errors: Throws for C<p> is the identity or has an imaginary phase (InvalidInput), or C<gates> is too short (BufferTooSmall).
+Returns: Array reference C<[count, target]>: C<count> is the number of gates written, and C<target> is the qubit index that holds the C<Z>. Errors: Throws when C<p> is the identity or has an imaginary phase (InvalidInput), or C<gates> is too short (BufferTooSmall).
 
     my ( $count, $target ) = @{ pauli_to_z_circuit( $p, $out ) };
 
@@ -560,7 +566,7 @@ Returns: Array reference C<[count, target]>: C<count> is the number of gates wri
 
 Tells you what a Clifford operation does to a Pauli string. Call: C<conjugate( $t, $p, $out )>.
 Inputs: C<$t> (hash reference): A tableau C<{n, bits, signs}>. C<n> from 1 to 16384. C<$p> (hash reference): A Pauli string C<{n, x, z, phase}>. C<n> from 1 to 16384. C<$out> (hash reference): Storage for the result. Do not share it with an input. Same C<n> as the inputs.
-Returns: The updated C<$out> Pauli hash reference. Errors: Throws for C<p> or C<out> has a different number of qubits than C<t> (SizeMismatch); C<out> does not change.
+Returns: The updated C<$out> Pauli hash reference. Errors: Throws when C<p> or C<out> has a different number of qubits than C<t> (SizeMismatch); C<out> does not change.
 
     conjugate( $t, $p, $out );
 
@@ -568,7 +574,7 @@ Returns: The updated C<$out> Pauli hash reference. Errors: Throws for C<p> or C<
 
 Joins two Clifford operations into one. The first runs before the second. Call: C<compose( $first, $second, $out )>.
 Inputs: C<$first> (hash reference): A tableau. It runs first. Same C<n> as C<second>. C<$second> (hash reference): A tableau. It runs second. Same C<n> as C<first>. C<$out> (hash reference): Storage for the result. Do not share it with an input. Same C<n> as the inputs.
-Returns: The updated C<$out> tableau hash reference. Errors: Throws for C<second> or C<out> has a different number of qubits than C<first> (SizeMismatch); C<out> does not change.
+Returns: The updated C<$out> tableau hash reference. Errors: Throws when C<second> or C<out> has a different number of qubits than C<first> (SizeMismatch); C<out> does not change.
 
     compose( $first, $second, $out );
 
@@ -576,7 +582,7 @@ Returns: The updated C<$out> tableau hash reference. Errors: Throws for C<second
 
 Gives the operation that undoes a Clifford operation. Call: C<inverse( $t, $out )>.
 Inputs: C<$t> (hash reference): A tableau C<{n, bits, signs}>. C<n> from 1 to 16384. C<$out> (hash reference): Storage for the result. Do not share it with an input. Same C<n> as the inputs.
-Returns: The updated C<$out> tableau hash reference. Errors: Throws for C<out> has a different number of qubits than C<t> (SizeMismatch); C<out> does not change.
+Returns: The updated C<$out> tableau hash reference. Errors: Throws when C<out> has a different number of qubits than C<t> (SizeMismatch); C<out> does not change.
 
     inverse( $t, $out );
 
@@ -584,31 +590,31 @@ Returns: The updated C<$out> tableau hash reference. Errors: Throws for C<out> h
 
 Tells you how a Pauli string changes when you undo a Clifford operation. Call: C<conjugate_inverse( $t, $p, $out, $work )>.
 Inputs: C<$t> (hash reference): A tableau C<{n, bits, signs}>. C<n> from 1 to 16384. C<$p> (hash reference): A Pauli string C<{n, x, z, phase}>. C<n> from 1 to 16384. C<$out> (hash reference): Storage for the result. Do not share it with an input. Same C<n> as the inputs. C<$work> (array reference): Scratch words. At least C<2 * words(n)> words.
-Returns: The updated C<$out> Pauli hash reference. Errors: Throws for C<p> or C<out> has a different number of qubits than C<t> (SizeMismatch), or C<work> is too short (BufferTooSmall).
+Returns: The updated C<$out> Pauli hash reference. Errors: Throws when C<p> or C<out> has a different number of qubits than C<t> (SizeMismatch), or C<work> is too short (BufferTooSmall).
 
     conjugate_inverse( $t, $p, $out, [ 0, 0 ] );
 
 =head2 random_clifford
 
 Makes a random Clifford operation, where each possible operation is equally likely. Call: C<random_clifford( $out, $rng )>.
-Inputs: C<$out> (hash reference): Output tableau. n from 1 to 16384. C<$rng> (code reference): A function that returns a random unsigned 64-bit word each time. Independent uniform words.
-Returns: The updated C<$out> tableau hash reference. Errors: Throws for a row is still not allowed after 1000 draws (InvalidInput C<rng>); then C<out> is the identity. A good random source almost never does this.
+Inputs: C<$out> (hash reference): Output tableau. n from 1 to 16384. C<$rng> (code reference): Returns independent uniform unsigned 64-bit words.
+Returns: The updated C<$out> tableau hash reference. Errors: Throws when a row is still invalid after 1000 draws (InvalidInput C<rng>); then C<out> is the identity. A good random source almost never does this.
 
     random_clifford( $out, $rng );
 
 =head2 random_pauli
 
 Makes a random Pauli string with a real sign. Each string, including the identity, is equally likely. Call: C<random_pauli( $out, $rng )>.
-Inputs: C<$out> (hash reference): Output Pauli. n from 1 to 16384. C<$rng> (code reference): A function that returns a random unsigned 64-bit word each time. Independent uniform words.
-Returns: The updated C<$out> Pauli hash reference. Errors: Throws for C<out> is not valid (InvalidInput or SizeMismatch). An exception from C<rng> passes through unchanged.
+Inputs: C<$out> (hash reference): Output Pauli. n from 1 to 16384. C<$rng> (code reference): Returns independent uniform unsigned 64-bit words.
+Returns: The updated C<$out> Pauli hash reference. Errors: Throws when C<out> is not valid (InvalidInput or SizeMismatch). An exception from C<rng> passes through unchanged.
 
     random_pauli( $out, $rng );
 
 =head2 random_pauli_nonidentity
 
 Makes a random Pauli string with a real sign and at least one letter other than I. Call: C<random_pauli_nonidentity( $out, $rng )>.
-Inputs: C<$out> (hash reference): Output Pauli. n from 1 to 16384. C<$rng> (code reference): A function that returns a random unsigned 64-bit word each time. Independent uniform words.
-Returns: The updated C<$out> Pauli hash reference. Errors: Throws for C<out> is not valid (InvalidInput or SizeMismatch). An exception from C<rng> passes through unchanged. After 1000 identity draws it throws InvalidInput and leaves the identity.
+Inputs: C<$out> (hash reference): Output Pauli. n from 1 to 16384. C<$rng> (code reference): Returns independent uniform unsigned 64-bit words.
+Returns: The updated C<$out> Pauli hash reference. Errors: Throws when C<out> is not valid (InvalidInput or SizeMismatch). An exception from C<rng> passes through unchanged. After 1000 identity draws it throws InvalidInput and leaves the identity.
 
     random_pauli_nonidentity( $out, $rng );
 
