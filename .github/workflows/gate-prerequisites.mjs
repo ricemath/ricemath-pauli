@@ -301,15 +301,15 @@ if (process.argv[2] === "--check-workflows") {
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /cargo package --list failed/);
   });
-  test("Given the release workflow, when read, then it publishes from a v tag through trusted publishing only", () => {
-    const text = readFileSync(".github/workflows/release.yml", "utf8");
+  function checkReleaseWorkflow(text) {
     assert.match(text, /^name: release$/m);
     assert.match(text, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:/m);
     assert.equal(text.match(/^on:/gm).length, 1);
     assert.doesNotMatch(text, /pull_request|workflow_dispatch|schedule|release:/);
-    assert.doesNotMatch(text, /secrets\./);
-    assert.equal(text.match(/id-token: write/g).length, 1);
-    const [check, publish] = text.split(/^  publish-crate:$/m);
+    assert.doesNotMatch(text, /id-token|crates-io-auth-action/);
+    assert.equal((text.match(/secrets\./g) ?? []).length, 1);
+    const [check, publishJob] = text.split(/^  publish-crate:$/m);
+    const publish = publishJob?.split(/^  \S/m)[0];
     assert.ok(publish, "job publish-crate is present");
     assert.doesNotMatch(check, /id-token/);
     assert.match(check, /^  check:$/m);
@@ -318,19 +318,45 @@ if (process.argv[2] === "--check-workflows") {
     assert.match(check, /cargo publish --dry-run --locked/);
     assert.match(publish, /^    needs: check$/m);
     assert.match(publish, /^    environment: crates-io$/m);
-    assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+    assert.match(publish, /^    permissions:\n      contents: read$/m);
     assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-pauli/);
+    const publishSteps = publish
+      .split(/^      - /m)
+      .slice(1)
+      .filter((step) => /^run: cargo publish --locked$/m.test(step));
+    assert.equal(publishSteps.length, 1, "one cargo publish step is present");
     assert.match(
-      publish,
-      /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+id: auth\n\s+if: steps\.exists\.outputs\.found == 'false'/,
-    );
-    assert.match(
-      publish,
-      /run: cargo publish --locked\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/,
+      publishSteps[0],
+      /^run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/,
+      "publish step has the version condition and the organization token env",
     );
     for (const line of text.split("\n").filter((l) => /^\s*(?:-\s*)?uses:/.test(l)))
       assert.match(line, /@[a-f0-9]{40} # v\S+$/);
+  }
+  test("Given the release workflow, when checked, then only the v tag publish step uses the organization token", () => {
+    checkReleaseWorkflow(readFileSync(".github/workflows/release.yml", "utf8"));
   });
+  for (const location of ["job level", "second step"])
+    test(`Given the registry token at ${location}, when the release workflow is checked, then it fails`, () => {
+      const text = readFileSync(".github/workflows/release.yml", "utf8");
+      checkReleaseWorkflow(text);
+      const tokenEnv =
+        "        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+      assert.ok(text.includes(tokenEnv));
+      const withoutToken = text.replace(tokenEnv, "");
+      const misplaced =
+        location === "job level"
+          ? withoutToken.replace(
+              "  publish-crate:\n",
+              "  publish-crate:\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n",
+            )
+          : `${withoutToken}      - run: echo misplaced\n${tokenEnv}`;
+      assert.equal((misplaced.match(/secrets\./g) ?? []).length, 1);
+      assert.throws(
+        () => checkReleaseWorkflow(misplaced),
+        /publish step has the version condition and the organization token env/,
+      );
+    });
   test("Given the wheels workflow, when read, then the py-v publish job is trusted-publishing only and the gate checks it", () => {
     const text = readFileSync(".github/workflows/wheels.yml", "utf8");
     assert.match(text, /tags: \["py-v\*"\]/);
