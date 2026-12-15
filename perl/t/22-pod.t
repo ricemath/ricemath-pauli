@@ -79,11 +79,8 @@ my ($synopsis) = $pod                 =~ /^=head1[ ]SYNOPSIS\n(.*?)(?=^=head1|\z
 my ($code)     = ( $synopsis // q{} ) =~ /((?:^[ ]{4}[^\n]*\n)+)/mx;
 $code //= q{};
 $code =~ s/^[ ]{4}//mgx;
-unlike(
-    $code,
-    qr/\$VERSION|\$Math::RiceMath::Pauli::VERSION/x,
-    'SYNOPSIS demonstrates calculations rather than VERSION'
-);
+my @calls = grep { $code =~ /\b\Q$_\E\s*\(/x } @Math::RiceMath::Pauli::EXPORT_OK;
+ok( scalar @calls >= 2, 'SYNOPSIS calls functions rather than merely printing VERSION' );
 
 # Given a native library, when the extracted program runs, then it prints results.
 my $native       = eval { Math::RiceMath::Pauli::FFI::find_library() };
