@@ -644,6 +644,5 @@ cargo run --offline --locked $J --quiet -p ricemath-pauli-wasm --example fixture
 XLL_GCC_DIR=$(dirname "$($XLL_CC -print-file-name=libgcc_s_seh-1.dll)")
 XLL_MINGW_LIB=$(dirname "$($XLL_CC -print-file-name=libwinpthread-1.dll)")
 cp "$XLL_GCC_DIR/libgcc_s_seh-1.dll" "$XLL_MINGW_LIB/libwinpthread-1.dll" target/xll/
-mkdir -m 700 -p target/xll/runtime
-XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" WINEPATH="$XLL_GCC_DIR;$XLL_MINGW_LIB" wine target/xll/harness.exe target/xll/ricemath_pauli.xll target/xll/fixture_results.tsv tests/fixtures
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" WINEPATH="$XLL_GCC_DIR;$XLL_MINGW_LIB" wine target/xll/harness.exe target/xll/ricemath_pauli.xll target/xll/fixture_results.tsv tests/fixtures
 printf '\nGATE GREEN\n'
