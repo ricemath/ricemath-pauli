@@ -1,1 +1,2 @@
 Converted summary table to list, broke long Rust lines with a script, updated doc_examples index check. Param tables (5 cols) left as tables.
+- 2026-12-15T21:45:41Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-650af67f3f1c45bd83a597c3d1e1aecf.md, tests/doc_examples.rs.
