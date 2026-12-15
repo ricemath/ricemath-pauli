@@ -638,6 +638,7 @@ mod readme_examples {
         Ok(())
     }
 
+    #[rustfmt::skip]
     fn example_28() -> Result<(), Error> {
         use ricemath_pauli::{
             Gate,
@@ -691,6 +692,7 @@ mod readme_examples {
         Ok(())
     }
 
+    #[rustfmt::skip]
     fn example_32() -> Result<(), Error> {
         use ricemath_pauli::{
             Gate,
