@@ -50,3 +50,4 @@ else {
     diag('no native library: live FFI calls skipped');
 }
 done_testing();
+1;
