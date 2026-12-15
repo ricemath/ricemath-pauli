@@ -53,10 +53,11 @@ for my $case ( [ darwin => 'libricemath_pauli_capi.dylib' ],
             }
         }
     }
-    local @INC                           = ( @inc, @INC );
-    local $ENV{RICEMATH_PAULI_LIB}       = q{};
-    local $INC{'Alien/RiceMath.pm'}      = __FILE__;
-    local *Alien::RiceMath::dynamic_libs = sub { return; };
+    local @INC                      = ( @inc, @INC );
+    local $ENV{RICEMATH_PAULI_LIB}  = q{};
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    local *Alien::RiceMath::dynamic_libs;
+    *Alien::RiceMath::dynamic_libs = sub { return; };
     for my $os (qw(linux darwin MSWin32)) {
         my ($name) = Math::RiceMath::Pauli::FFI::library_names($os);
         my $expected

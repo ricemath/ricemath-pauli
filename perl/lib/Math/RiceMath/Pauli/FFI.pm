@@ -40,8 +40,9 @@ sub find_library {
     my $env   = $ENV{RICEMATH_PAULI_LIB};
     if ( defined $env && length $env ) {
         return $env if -f $env;
-        Math::RiceMath::Pauli::Error::LibraryNotFound->throw(
-            message => "C library not found: RICEMATH_PAULI_LIB is set to a missing path ($env)" );
+        Math::RiceMath::Pauli::Error::LibraryNotFound->throw( message =>
+                "C library not found: RICEMATH_PAULI_LIB is set to a missing path ($env); expected $names[0]; prebuilt archives: $releases"
+        );
     }
     my ($found)
         = grep { defined && -f } eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs };
