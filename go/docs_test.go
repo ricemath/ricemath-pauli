@@ -233,7 +233,7 @@ func TestGoDocumentLinks(t *testing.T) {
 func TestChangelogTopVersion(t *testing.T) {
 	log := string(must(os.ReadFile("CHANGELOG.md")))
 	top := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(log)
-	if top == nil || top[1] != Version {
+	if len(top) < 2 || top[1] != Version {
 		t.Errorf("top version %v, want %s", top, Version)
 	}
 	if !strings.Contains(log, "`go/v"+Version+"`") {
