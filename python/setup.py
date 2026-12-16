@@ -34,9 +34,8 @@ class BuildWithCargo(build_py):
         """Build the C library with cargo and copy it into the build copy."""
         super().run()
         cargo = os.environ.get("CARGO", "cargo")
-        # The tool is the cargo of the packager's own environment, with fixed arguments.
-        subprocess.run(  # noqa: S603
-            [cargo, "build", "--release", "--locked", "-p", CRATE], cwd=REPO, check=True
+        subprocess.run(
+            [cargo, "build", "--release", "--locked", "-p", "ricemath-pauli-capi"], cwd=REPO, check=True
         )
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = REPO / "target" / triple / "release" if triple else REPO / "target" / "release"
