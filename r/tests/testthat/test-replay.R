@@ -66,27 +66,25 @@ for (file in files) {
 test_that("replay the tableaux of the fixtures", {
   skip_if(!nzchar(repo), "RICEMATH_PAULI_REPO is not set")
   rows <- read_table("fixtures/tableaux.tsv")
-  for (i in seq_len(nrow(rows))) {
+  # One expectation for each check: one for each row would make the run slow.
+  check <- function(i) {
     n <- as.integer(rows$n[i])
     tableau <- rows$tableau[i]
     lines <- strsplit(tableau, ",", fixed = TRUE)[[1]]
-    bits <- t(vapply(lines, function(line) {
-      ch <- strsplit(sub("^[+-]", "", line), "")[[1]]
-      as.integer(c(ch %in% c("X", "Y"), ch %in% c("Z", "Y")))
-    }, integer(2 * n)))
+    ch <- matrix(unlist(strsplit(sub("^[+-]", "", lines), "", fixed = TRUE)), 2 * n, n, byrow = TRUE)
+    bits <- cbind(ch == "X" | ch == "Y", ch == "Z" | ch == "Y") + 0L
     ok <- rows$symplectic[i] == "true"
-    expect_identical(is_symplectic(bits), ok, info = rows$id[i])
-    if (ok) {
-      expect_identical(parse_tableau(tableau), tableau)
-      expect_identical(write_tableau(tableau), tableau)
-      expect_identical(apply_circuit(tableau_identity(n), circuit(rows$circuit[i])), tableau, info = rows$id[i])
-      expect_identical(tableau_row(tableau, 2 * n - 1), lines[2 * n])
+    if (!identical(is_symplectic(bits), ok)) return(FALSE)
+    if (!ok) return(inherits(tryCatch(parse_tableau(tableau), pauli_error = identity), "pauli_error"))
+    identical(parse_tableau(tableau), tableau) &&
+      identical(write_tableau(tableau), tableau) &&
+      identical(apply_circuit(tableau_identity(n), circuit(rows$circuit[i])), tableau) &&
+      identical(tableau_row(tableau, 2 * n - 1), lines[2 * n]) &&
       # synthesis gives a circuit for the same tableau
-      expect_identical(apply_circuit(tableau_identity(n), synthesize(tableau)), tableau, info = rows$id[i])
-    } else {
-      expect_error(parse_tableau(tableau), class = "pauli_error")
-    }
+      identical(apply_circuit(tableau_identity(n), synthesize(tableau)), tableau)
   }
+  good <- vapply(seq_len(nrow(rows)), check, logical(1))
+  expect_identical(head(rows$id[!good]), head(rows$id[0]))
 })
 
 test_that("replay the text cases of the fixtures", {
