@@ -19,6 +19,11 @@ plan( skip_all => 'RICEMATH_PAULI_RESULTS does not name a readable results file'
     if !defined $ENV{RICEMATH_PAULI_RESULTS}
     || !-f $ENV{RICEMATH_PAULI_RESULTS};
 
+# Given no native C library, when this file loads, then every test skips with the reason.
+plan( skip_all =>
+        'native C library not found: set RICEMATH_PAULI_LIB to the library file; build it from the capi/ crate (ricemath-pauli-capi) of the ricemath-pauli repository'
+) if !eval { Math::RiceMath::Pauli::words(0); 1 };
+
 # Given no results variable, when reading, then the failure names the variable.
 {
     local $ENV{RICEMATH_PAULI_RESULTS} = undef;
