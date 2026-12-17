@@ -14,7 +14,7 @@ Example: you write a circuit of 3 qubits with 10 steps. You ask what the circuit
 npm install @ricemath/pauli
 ```
 
-- Release: `@ricemath/pauli` 0.1.1 on npm (2026-12-11).
+- Release: `@ricemath/pauli` 0.1.2 on npm.
 - Node: use version 22 or later.
 - Browsers: any browser that runs WebAssembly and ES modules.
 - Platforms: all. The package has no native code and no dependencies.
@@ -41,7 +41,7 @@ const m = await load();
 const a = m.f64.parsePauli('XYZ', 1);
 const b = m.f64.parsePauli('ZZZ', 1);
 console.log(m.version);
-// 0.1.1
+// 0.1.2
 console.log(m.f64.commutes(a, b));
 // true
 console.log(m.f64.writePauli(m.f64.product(a, b)));

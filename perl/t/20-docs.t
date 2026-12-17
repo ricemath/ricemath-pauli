@@ -47,7 +47,7 @@ my $native = eval {
     Math::RiceMath::Pauli::FFI::find_library();
     1;
 } ? 1 : 0;
-my $no_library = 'native C library is not installed on this machine';
+my $no_library = 'native C library not found: set RICEMATH_PAULI_LIB to the library file; build it from the capi/ crate (ricemath-pauli-capi) of the ricemath-pauli repository';
 
 # Given the example, when run, then each output line equals the named document line.
 subtest(
