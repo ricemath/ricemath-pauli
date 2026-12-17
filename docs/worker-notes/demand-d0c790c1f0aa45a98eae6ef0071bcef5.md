@@ -1,2 +1,0 @@
-- plan: make perl tests skip cleanly without the C library or repo files; add NAME/VERSION_FROM to Makefile.PL; keep gate running them unskipped.
-- files: perl/, Makefile.PL, tools/gate.sh
