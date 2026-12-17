@@ -53,9 +53,11 @@ for (file in files) {
     skip_if(!nzchar(repo), "RICEMATH_PAULI_REPO is not set")
     rows <- read_table(file)
     expect_gt(nrow(rows), 0)
+    cols <- as.list(rows)
     got <- vapply(seq_len(nrow(rows)), function(i) {
-      tryCatch(actual(file, rows[i, ]), error = function(e) paste("error", conditionMessage(e)))
+      tryCatch(actual(file, lapply(cols, `[[`, i)), error = function(e) paste("ERROR", conditionMessage(e)))
     }, character(1))
+    got[rows$o == "ERROR" & startsWith(got, "ERROR")] <- "ERROR"
     bad <- which(got != rows$o)
     expect_true(length(bad) == 0, info = paste("rows", toString(head(bad)), "got", toString(head(got[bad])), "want", toString(head(rows$o[bad]))))
   })
