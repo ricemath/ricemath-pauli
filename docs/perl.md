@@ -2387,7 +2387,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 - The guides list the five error kinds of the core library. They also say which functions each language binding has.
 - The C library `capi/` has a static and a shared library with a generated header. The Perl module calls it. It is in this repository and in no package registry. Build it from a checkout.
-- Perl module `Math::RiceMath::Pauli` 0.1.1 is in the folder `perl/`. It is not on CPAN.
+- Perl module `Math::RiceMath::Pauli` 0.1.2 is in the folder `perl/`. It is not on CPAN.
 
 ## Help
 

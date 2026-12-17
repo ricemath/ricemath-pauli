@@ -88,8 +88,10 @@ my $native = eval {
     Math::RiceMath::Pauli::FFI::find_library();
 };
 my $lookup_error = $@;
+my $no_library
+    = 'native C library not found: set RICEMATH_PAULI_LIB to the library file; build it from the capi/ crate (ricemath-pauli-capi) of the ricemath-pauli repository';
 SKIP: {
-    skip( 'native C library is not installed on this machine', 3 ) if !$native;
+    skip( $no_library, 3 ) if !$native;
     ok( defined $native, 'native library is available for SYNOPSIS' ) or diag("$lookup_error");
     my ( $script, $path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$script} $code;

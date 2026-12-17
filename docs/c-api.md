@@ -1920,7 +1920,7 @@ const char *rm_pauli_version(void);
 |---|---|---|---|---|
 | none | | | This function takes no argument. | |
 
-- **Result:** `const char *`: the version, such as `0.1.1`. Do not free it.
+- **Result:** `const char *`: the version, such as `0.1.2`. Do not free it.
 - **Errors:**
 
 - None. This function cannot fail.
@@ -1934,7 +1934,7 @@ puts(rm_pauli_version());
 Printed result:
 
 ```text
-0.1.1
+0.1.2
 ```
 
 - **Method:** It returns the version text of the package at build time.

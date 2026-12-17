@@ -16,7 +16,7 @@ Example: you write a circuit of 3 qubits with 10 steps. You ask what the circuit
 pip install pyrmathpauli
 ```
 
-The newest release is 0.1.1 (2026-12-11).
+The newest release is 0.1.2.
 The package needs Python 3.11 or later (`>=3.11`).
 Wheels are built for these platforms:
 

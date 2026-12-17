@@ -10,8 +10,9 @@ Test2::V0->import();
 require Math::RiceMath::Pauli;
 
 # Given no native C library, when this file loads, then every test skips with the reason.
-plan( skip_all => 'native C library is not installed on this machine' )
-    if !eval { Math::RiceMath::Pauli::words(0); 1 };
+plan( skip_all =>
+        'native C library not found: set RICEMATH_PAULI_LIB to the library file; build it from the capi/ crate (ricemath-pauli-capi) of the ricemath-pauli repository'
+) if !eval { Math::RiceMath::Pauli::words(0); 1 };
 my $LIB_DIR = $INC{'Math/RiceMath/Pauli.pm'};
 $LIB_DIR =~ s{/Math/RiceMath/Pauli[.]pm\z}{}x;
 
