@@ -82,7 +82,11 @@ my @calls = grep { $code =~ /\b\Q$_\E\s*\(/x } @Math::RiceMath::Pauli::EXPORT_OK
 ok( scalar @calls >= 2, 'SYNOPSIS calls functions rather than merely printing VERSION' );
 
 # Given a native library, when the extracted program runs, then it prints results.
-my $native       = eval { require FFI::Platypus; require Math::RiceMath::Pauli::FFI; Math::RiceMath::Pauli::FFI::find_library() };
+my $native = eval {
+    require FFI::Platypus;
+    require Math::RiceMath::Pauli::FFI;
+    Math::RiceMath::Pauli::FFI::find_library();
+};
 my $lookup_error = $@;
 SKIP: {
     skip( 'native C library is not installed on this machine', 3 ) if !$native;
