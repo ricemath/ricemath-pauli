@@ -547,8 +547,8 @@ if ! RICEMATH_PAULI_LIB="$PWD/target/release/libricemath_pauli_capi.so" RICEMATH
 fi
 cat "$perl_log"
 # With the built library every Perl test must run: a skip here means the library was not used.
-if grep -q '# SKIP' "$perl_log"; then
-  grep '# SKIP' "$perl_log" >&2
+if grep -E -q '# SKIP|^t/.* skipped' "$perl_log"; then
+  grep -E '# SKIP|^t/.* skipped' "$perl_log" >&2
   fail "Perl tests skipped although the built library is present"
 fi
 step "Perl: standalone CPAN tarball test outside the repository"
