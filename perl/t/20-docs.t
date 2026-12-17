@@ -22,10 +22,11 @@ my $root = File::Spec->catdir( $RealBin, '..', '..' );
 plan( skip_all => 'repository checkout required' )
     if !-e File::Spec->catfile( $root, '.git' );
 my $doc_path = File::Spec->catfile( $root, 'docs', 'perl.md' );
+
 # docs/perl.md lies outside perl/: without it (for example in an unpacked tarball) this file skips with the reason.
 plan( skip_all => 'docs/perl.md is outside perl/ and is not installed' )
     if !-f $doc_path;
-my $script   = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
+my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 
 # Given the document, when checked, then it exists and contains the checked example.
 if ( !ok( -f $doc_path, 'Perl document exists' ) ) {
