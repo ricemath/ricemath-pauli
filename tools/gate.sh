@@ -453,7 +453,7 @@ WHEELS=(target/wheels/*.whl)
 if [ "${#WHEELS[@]}" -ne 1 ]; then echo "wheel: expected exactly one wheel, found ${WHEELS[*]}"; exit 1; fi
 WHEEL="${WHEELS[0]}"
 case "$(basename "$WHEEL")" in
-  pyrmathpauli-0.1.1-cp311-abi3-*.whl) ;;
+  pyrmathpauli-0.1.2-cp311-abi3-*.whl) ;;
   *) echo "wheel: $WHEEL is not a pyrmathpauli cp311-abi3 wheel"; exit 1 ;;
 esac
 WHEEL_FILES=$(python3 -I -m zipfile -l "$WHEEL")
@@ -557,8 +557,8 @@ CPAN_OUT="$(mktemp -d)"
 PWD_REPO="$PWD"
 cp -R perl/. "$CPAN_SRC/"
 (cd "$CPAN_SRC" && perl Makefile.PL >/dev/null && make distcheck && make dist >/dev/null) || fail "CPAN make dist failed"
-tar -xzf "$CPAN_SRC/Math-RiceMath-Pauli-v0.1.1.tar.gz" -C "$CPAN_OUT"
-(cd "$CPAN_OUT/Math-RiceMath-Pauli-v0.1.1" && perl Makefile.PL >/dev/null \
+tar -xzf "$CPAN_SRC/Math-RiceMath-Pauli-v0.1.2.tar.gz" -C "$CPAN_OUT"
+(cd "$CPAN_OUT/Math-RiceMath-Pauli-v0.1.2" && perl Makefile.PL >/dev/null \
   && RICEMATH_PAULI_LIB="$PWD_REPO/target/release/libricemath_pauli_capi.so" RICEMATH_PAULI_RESULTS="$PWD_REPO/target/perl/fixture_results.tsv" make test) || fail "standalone CPAN tarball test failed"
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
