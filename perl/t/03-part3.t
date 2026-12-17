@@ -9,8 +9,9 @@ Test2::V0->import();
 require Math::RiceMath::Pauli;
 
 # Given no native C library, when this file loads, then every test skips with the reason.
-plan( skip_all => 'native C library not found: set RICEMATH_PAULI_LIB to the library file; build it from the capi/ crate (ricemath-pauli-capi) of the ricemath-pauli repository' )
-    if !eval { Math::RiceMath::Pauli::words(0); 1 };
+plan( skip_all =>
+        'native C library not found: set RICEMATH_PAULI_LIB to the library file; build it from the capi/ crate (ricemath-pauli-capi) of the ricemath-pauli repository'
+) if !eval { Math::RiceMath::Pauli::words(0); 1 };
 
 # Given two valid inputs per binding, when called, then the Rust bits match.
 # Expected values below were emitted by one direct Rust-core run.
