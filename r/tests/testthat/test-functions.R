@@ -1,0 +1,31 @@
+test_that("single functions give the C results", {
+  expect_identical(pauli_identity(3), "+III")
+  expect_identical(letter("+XZ", 1), "Z")
+  expect_identical(set_letter("+XZ", 0, "Y"), "+YZ")
+  expect_identical(write_pauli("XZ"), "+XZ")
+  expect_identical(tableau_identity(1), "+X,+Z")
+  expect_identical(apply_circuit("+X,+Z", character(0)), "+X,+Z")
+  expect_identical(tableau_row("+Z,+X", 0), "+Z")
+  expect_identical(error_kind(514L), 2L)
+  expect_identical(error_kind_name(2L), "size_mismatch")
+  expect_match(version(), "^[0-9]+\\.[0-9]+")
+})
+
+test_that("random operations follow set.seed and are valid", {
+  set.seed(1)
+  a <- random_clifford(4)
+  p <- random_pauli(70)
+  q <- random_pauli_nonidentity(1)
+  set.seed(1)
+  expect_identical(random_clifford(4), a)
+  expect_identical(parse_tableau(a), a)
+  expect_identical(compose(a, inverse(a)), tableau_identity(4))
+  expect_identical(nchar(p), 71L)
+  expect_identical(weight(q), 1L)
+})
+
+test_that("large sizes cross the word boundary", {
+  t <- apply_cx(apply_h(tableau_identity(65), 64), 64, 0)
+  expect_identical(compose(t, inverse(t)), tableau_identity(65))
+  expect_identical(support(set_letter(pauli_identity(65), 64, "X")), 64L)
+})

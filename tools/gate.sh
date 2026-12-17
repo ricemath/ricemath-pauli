@@ -8,7 +8,7 @@ set -euo pipefail
 unset FORCE_COLOR
 export NO_COLOR=1
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -655,4 +655,20 @@ XLL_GCC_DIR=$(dirname "$($XLL_CC -print-file-name=libgcc_s_seh-1.dll)")
 XLL_MINGW_LIB=$(dirname "$($XLL_CC -print-file-name=libwinpthread-1.dll)")
 cp "$XLL_GCC_DIR/libgcc_s_seh-1.dll" "$XLL_MINGW_LIB/libwinpthread-1.dll" target/xll/
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" WINEPATH="$XLL_GCC_DIR;$XLL_MINGW_LIB" wine target/xll/harness.exe target/xll/ricemath_pauli.xll target/xll/fixture_results.tsv tests/fixtures
+step "R: install the package (r/) and run its testthat tests"
+require_tool R
+require_tool Rscript
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+cargo build --offline --locked $J --release -p ricemath-pauli-capi
+rm -rf target/r-build target/r-lib
+mkdir -p target/r-build target/r-lib
+cp -R r/. target/r-build/
+rm -f target/r-build/src/*.o target/r-build/src/*.so
+r_log=target/r-lib/test.log
+RICEMATH_PAULI_INCLUDE="$PWD/capi/include" RICEMATH_PAULI_LIB="$PWD/target/release/libricemath_pauli_capi.a" \
+  R CMD INSTALL -l target/r-lib target/r-build >"$r_log" 2>&1 || { cat "$r_log"; fail "R package install failed"; }
+RICEMATH_PAULI_REPO="$PWD" R_LIBS="$PWD/target/r-lib" Rscript -e 'library(testthat); library(ricemathpauli); test_dir("r/tests/testthat", reporter = "summary", stop_on_failure = TRUE, package = "ricemathpauli", load_package = "installed")' >"$r_log" 2>&1 || { cat "$r_log"; fail "R tests failed"; }
+cat "$r_log"
+# With RICEMATH_PAULI_REPO set every R test must run.
+if grep -q '== Skipped\|══ Skipped' "$r_log"; then fail "R tests skipped"; fi
 printf '\nGATE GREEN\n'

@@ -1,0 +1,3 @@
+# RICEMATH_PAULI_INCLUDE: the folder capi/include. RICEMATH_PAULI_LIB: the file libricemath_pauli_capi.a.
+PKG_CPPFLAGS = -I"$(RICEMATH_PAULI_INCLUDE)"
+PKG_LIBS = "$(RICEMATH_PAULI_LIB)" -lpthread -ldl -lm
