@@ -51,7 +51,7 @@ subtest( 'example script output' => sub {
     for my $i ( 0 .. $#expected ) {
         is( $actual[$i], $expected[$i], 'example output line ' . ( $i + 1 ) . ' in docs/perl.md' );
     }
-};
+} );
 
 # Given the exports, when the function index is read, then every public function links to its section.
 my ($index) = $doc =~ /\n\#\#[ ]Functions\n(.*?)(?=\n\#\#\#[ ]|\z)/sx;
@@ -61,7 +61,7 @@ for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
 }
 
 # Given each page example, when its code runs, then the printed text equals the block after it.
-subtest 'page examples' => sub {
+subtest( 'page examples' => sub {
     skip_all($no_library) if !$native;
     my $lib  = File::Spec->catdir( $root, 'perl', 'lib' );
     my $seen = 0;
@@ -81,6 +81,6 @@ subtest 'page examples' => sub {
         is( $got, $want, "page example $id prints the block after it" );
     }
     ok( $seen >= 50, 'page has its examples' );
-};
+} );
 done_testing();
 1;
