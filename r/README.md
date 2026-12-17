@@ -41,7 +41,10 @@ print(synthesize(bell))
 Output:
 
 ```text
-EXAMPLE_OUTPUT
+[1] "+ZI,+IX,+XX,+ZZ"
+[1] "+XX"
+[1] TRUE
+[1] "H 1"    "CX 1 0" "H 1"    "H 0"   
 ```
 
 ## How to read an error
@@ -57,7 +60,8 @@ print(conditionMessage(e))
 Output:
 
 ```text
-ERROR_OUTPUT
+[1] "size_mismatch"
+[1] "ricemath-pauli: size_mismatch (b)"
 ```
 
 The error holds these parts: `kind_name` (for example `invalid_input`, `size_mismatch`, `not_symplectic` or `parse`),
@@ -94,7 +98,7 @@ An argument of the wrong R type, such as a number where text is needed, gives a 
 
 ### pauli_identity
 
-**In plain words:** Makes the string of all `I` letters.
+**In plain words:** Makes the string of all `I` letters with phase `+1`. Use it to get a clean string to write a result into.
 **Call:** `pauli_identity(n)`. **Inputs:** `n`, the number of qubits (1 to 16384). **Result:** text.
 
 ### letter
