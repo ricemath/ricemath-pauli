@@ -540,7 +540,17 @@ step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-pauli-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-pauli-wasm --example fixture_results > target/perl/fixture_results.tsv
-RICEMATH_PAULI_LIB="$PWD/target/release/libricemath_pauli_capi.so" RICEMATH_PAULI_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+perl_log=target/perl/prove.log
+if ! RICEMATH_PAULI_LIB="$PWD/target/release/libricemath_pauli_capi.so" RICEMATH_PAULI_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -v -I perl/lib -r perl/t >"$perl_log" 2>&1; then
+  cat "$perl_log"
+  fail "Perl tests failed against the built library"
+fi
+cat "$perl_log"
+# With the built library every Perl test must run: a skip here means the library was not used.
+if grep -q '# SKIP' "$perl_log"; then
+  grep '# SKIP' "$perl_log" >&2
+  fail "Perl tests skipped although the built library is present"
+fi
 step "Perl: standalone CPAN tarball test outside the repository"
 CPAN_SRC="$(mktemp -d)"
 CPAN_OUT="$(mktemp -d)"
