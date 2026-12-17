@@ -22,7 +22,7 @@ actual <- function(file, r) {
     "fixtures/sizes.tsv" = text(match.fun(f)(n)),
     "fixtures/paulis.tsv" = switch(f,
       weight = text(weight(r$a)),
-      support = paste(support(r$a), collapse = ","),
+      support = if (length(support(r$a))) paste(support(r$a), collapse = ",") else "-",
       text(match.fun(f)(r$a, r$b))),
     "fixtures/ops.tsv" = switch(f,
       inverse = inverse(r$a),
@@ -78,7 +78,9 @@ test_that("replay the tableaux of the fixtures", {
     if (!ok) return(inherits(tryCatch(parse_tableau(tableau), pauli_error = identity), "pauli_error"))
     identical(parse_tableau(tableau), tableau) &&
       identical(write_tableau(tableau), tableau) &&
-      identical(apply_circuit(tableau_identity(n), circuit(rows$circuit[i])), tableau) &&
+      # "-" with another tableau is a row with no known circuit
+      (rows$circuit[i] == "-" ||
+        identical(apply_circuit(tableau_identity(n), circuit(rows$circuit[i])), tableau)) &&
       identical(tableau_row(tableau, 2 * n - 1), lines[2 * n]) &&
       # synthesis gives a circuit for the same tableau
       identical(apply_circuit(tableau_identity(n), synthesize(tableau)), tableau)
