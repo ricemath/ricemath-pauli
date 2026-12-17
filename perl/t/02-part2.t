@@ -9,10 +9,16 @@ require Test2::V0;
 Test2::V0->import();
 require Math::RiceMath::Pauli;
 
+# Given no native C library, when this file loads, then every test skips with the reason.
+plan( skip_all => 'native C library is not installed on this machine' )
+    if !eval { Math::RiceMath::Pauli::words(0); 1 };
+my $LIB_DIR = $INC{'Math/RiceMath/Pauli.pm'};
+$LIB_DIR =~ s{/Math/RiceMath/Pauli[.]pm\z}{}x;
+
 use JSON::PP qw(decode_json);
 
 # Given unavailable FFI dependencies, when the internal module loads, then it defers them until a call.
-open my $child, '-|', $^X, '-Iperl/lib', '-e',
+open my $child, '-|', $^X, "-I$LIB_DIR", '-e',
     'unshift @INC, sub { die "unexpected FFI load" if $_[1] =~ m{\AFFI/}; return; };'
     . 'eval { require Math::RiceMath::Pauli::FFI }; print $@ ? q{eager} : q{loaded};';
 my @dependency_message = <$child>;
@@ -105,7 +111,7 @@ my @part2 = qw(words tableau_bits_len tableau_signs_len weight support product
 for my $name (@part2) {
     ok( $seen{$name} && $seen{$name} >= 2, "two valid cases for $name" );
 }
-open my $pod, '<', 'perl/lib/Math/RiceMath/Pauli.pm';
+open my $pod, '<', $INC{'Math/RiceMath/Pauli.pm'};
 my $text = do { local $/ = undef; <$pod> };
 close $pod;
 for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
@@ -113,14 +119,14 @@ for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
 }
 {
     local $ENV{RICEMATH_PAULI_LIB} = '/tmp/ricemath-pauli-missing-library';
-    open my $child, '-|', $^X, '-Iperl/lib', '-e',
+    open my $child, '-|', $^X, "-I$LIB_DIR", '-e',
         'eval {require Math::RiceMath::Pauli; Math::RiceMath::Pauli::words(1)}; print ref($@),q{:},$@';
     my @message = <$child>;
     close $child;
     like(
         join( q{}, @message ),
-        qr/LibraryNotFound.*RICEMATH_PAULI_LIB.*repository[ ]default/x,
-        'loader names both locations'
+        qr/LibraryNotFound.*RICEMATH_PAULI_LIB.*missing[ ]path/x,
+        'loader names the variable and the missing path'
     );
 }
 done_testing();

@@ -96,10 +96,6 @@ fn fresh_conjugate_compose_inverse() {
 }
 
 #[test]
-#[expect(
-    clippy::manual_midpoint,
-    reason = "the formula of the spec, not the code under test"
-)]
 fn qubit_range_ends() {
     let words = |n: usize| n.div_ceil(64);
     assert_eq!(MAX_QUBITS, 16384);
@@ -124,7 +120,8 @@ fn qubit_range_ends() {
     assert_eq!(tableau_bits_len(3).unwrap(), 2 * 3 * 2 * words(3));
     assert_eq!(tableau_signs_len(3).unwrap(), words(6));
     for n in [1usize, 2, 7, 64, 65, 1000] {
-        assert_eq!(synthesis_bound(n).unwrap(), (5 * n * n + 7 * n) / 2);
+        let twice_bound = 5 * n * n + 7 * n;
+        assert_eq!(synthesis_bound(n).unwrap(), twice_bound / 2);
     }
 }
 

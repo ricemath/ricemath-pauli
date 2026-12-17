@@ -12,14 +12,62 @@ my %functions;
 my $root = dirname(
     dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
 
+my $releases = 'https://github.com/ricemath/ricemath-pauli/releases';
+
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return qw(ricemath_pauli_capi.dll libricemath_pauli_capi.dll) if $os eq 'MSWin32';
+    return ('libricemath_pauli_capi.dylib')                       if $os eq 'darwin';
+    return ('libricemath_pauli_capi.so');
+}
+
+sub first_in_dirs {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( grep { defined && length } @{$dirs} ) {
+        for my $name ( @{$names} ) {
+            my $file = File::Spec->catfile( $dir, $name );
+            return $file if -f $file;
+        }
+    }
+    return;
+}
+
+sub find_library {
+    my ($os) = @_;
+    $os //= $^O;
+    my @names = library_names($os);
+    my $env   = $ENV{RICEMATH_PAULI_LIB};
+    if ( defined $env && length $env ) {
+        return $env if -f $env;
+        Math::RiceMath::Pauli::Error::LibraryNotFound->throw( message =>
+                "C library not found: RICEMATH_PAULI_LIB is set to a missing path ($env); expected $names[0]; prebuilt archives: $releases"
+        );
+    }
+    my ($found)
+        = grep { defined && -f } eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs };
+    return $found if defined $found;
+    my @share = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Pauli' ) }
+        grep { !ref } @INC;
+    my $sep      = $os eq 'MSWin32' ? q{;} : q{:};
+    my @env_dirs = map { split /\Q$sep\E/x, $_ }
+        grep { defined && length } @ENV{ 'LD_LIBRARY_PATH', 'DYLD_LIBRARY_PATH' },
+        ( $os eq 'MSWin32' ? $ENV{PATH} : () );
+    my $check
+        = eval { require FFI::CheckLib; FFI::CheckLib::find_lib( lib => 'ricemath_pauli_capi' ) };
+    $found = first_in_dirs( \@share, \@names ) // ( $check && -f $check ? $check : undef )
+        // first_in_dirs( [ @env_dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) ], \@names )
+        // first_in_dirs( [ File::Spec->catdir( $root, 'target', 'release' ) ],         \@names );
+    return $found if defined $found;
+    Math::RiceMath::Pauli::Error::LibraryNotFound->throw( message =>
+            "C library not found: set RICEMATH_PAULI_LIB to $names[0] or install it; prebuilt archives: $releases"
+    );
+    return;
+}
+
 sub initialize {
     return if $ffi;
-    my $default = File::Spec->catfile( $root, 'target', 'release',
-        'libricemath_pauli_capi' . ( $^O eq 'darwin' ? '.dylib' : '.so' ) );
-    my $path = $ENV{RICEMATH_PAULI_LIB} // $default;
-    -f $path
-        or Math::RiceMath::Pauli::Error::LibraryNotFound->throw( message =>
-            "C library not found: RICEMATH_PAULI_LIB ($path); repository default ($default)" );
+    my $path = find_library();
     require FFI::Platypus;
     require FFI::Platypus::Buffer;
     {

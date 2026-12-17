@@ -52,6 +52,7 @@ For `no_std`, set `default-features = false` on the dependency.
 - **Latest release:** 0.1.2, on crates.io, 2026-12-14.
 - **Go package:** run `go get ricemath.com/pauli@latest`. The page is [pkg.go.dev/ricemath.com/pauli](https://pkg.go.dev/ricemath.com/pauli).
 - **Python package:** its source is in the folder `python/pyrmathpauli/` of the repository.
+- **Perl package:** install with `cpanm Math::RiceMath::Pauli`. See [the Perl install guide](docs/perl.md).
 - **Rust version:** 1.85 or later. The crate uses edition 2024.
 - **Platforms:** the crate has no platform code. The release check builds and tests it on Linux (x86-64 and aarch64), macOS (arm64) and Windows (x86-64, MSVC). It also runs the tests under emulation on big-endian s390x and on riscv64. See [platform limits](https://github.com/ricemath/ricemath-pauli/blob/main/docs/platforms.md).
 
@@ -124,38 +125,36 @@ In every function, a qubit count `n` is from 1 to 16384 unless a line says more.
 The [guide index](https://github.com/ricemath/ricemath-pauli/blob/main/docs/guide/index.md) has a “Which function do I need?” map.
 The index below lists every function of the crate root. Each name links to its section.
 
-| Function | Returns / output (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`apply_circuit`](#apply_circuit) | `Result<()>`; updated tableau (dimensionless) | Tableau; gates in time order | Checks the whole list before mutation. |
-| [`apply_gate`](#apply_gate) | `Result<()>`; updated tableau (dimensionless) | Tableau; one `Gate`; indices (qubits) | Gate runs after the tableau operation. |
-| [`compose`](#compose) | `Result<()>`; output tableau (dimensionless) | First, second and output tableaux | Computes `second * first`. |
-| [`conjugate`](#conjugate) | `Result<()>`; output Pauli (dimensionless) | Tableau of C; Pauli P; output | Computes `C P C^dagger`, with phase. |
-| [`inverse`](#inverse) | `Result<()>`; inverse tableau (dimensionless) | Input and output tableaux | Represents the inverse Clifford up to global phase. |
-| [`commutes`](#commutes) | `Result<bool>` (dimensionless) | Two Pauli strings | True when their products commute. |
-| [`product`](#product) | `Result<()>`; output Pauli (dimensionless) | Two Pauli strings; output | Ordered product `a b`, including exact phase. |
-| [`support`](#support) | `Support` iterator (qubit indices) | Pauli string | Nonidentity positions in rising order. |
-| [`symplectic_inner_product`](#symplectic_inner_product) | `Result<u8>` (bit) | Two Pauli strings | 0 for commuting, 1 for anticommuting. |
-| [`weight`](#weight) | `usize` (qubits) | Pauli string | Counts nonidentity letters. |
-| [`words`](#words) | `usize` (`u64` words) | `n` (bits) | `ceil(n / 64)`; accepts any `usize`. |
-| [`random_clifford`](#random_clifford) | `Result<()>`; sampled tableau (dimensionless) | Output tableau; `FnMut() -> u64` word source | Uniform when words are independent and uniform. |
-| [`apply_h`](#apply_h) | `Result<()>`; updated tableau (dimensionless) | Tableau; q (qubit index) | Hadamard: exchanges X and Z, negates Y. |
-| [`apply_s`](#apply_s) | `Result<()>`; updated tableau (dimensionless) | Tableau; q (qubit index) | Phase gate: X maps to Y. |
-| [`apply_s_dag`](#apply_s_dag) | `Result<()>`; updated tableau (dimensionless) | Tableau; q (qubit index) | Adjoint phase gate: X maps to -Y. |
-| [`apply_x`](#apply_x) | `Result<()>`; updated tableau (dimensionless) | Tableau; q (qubit index) | Pauli X conjugation. |
-| [`apply_y`](#apply_y) | `Result<()>`; updated tableau (dimensionless) | Tableau; q (qubit index) | Pauli Y conjugation. |
-| [`apply_z`](#apply_z) | `Result<()>`; updated tableau (dimensionless) | Tableau; q (qubit index) | Pauli Z conjugation. |
-| [`synthesis_bound`](#synthesis_bound) | `Result<usize>` (gates) | n (qubits) | Bound `(5 n^2 + 7 n) / 2` for elimination. |
-| [`synthesize`](#synthesize) | `Result<usize>` (gates written) | Tableau; work tableau; gate buffer | Output gate prefix rebuilds the input from identity. |
-| [`is_symplectic`](#is_symplectic) | `Result<bool>` (dimensionless) | n (qubits); tableau bits (`u64` words) | Checks a symplectic basis without signs. |
-| [`tableau_bits_len`](#tableau_bits_len) | `Result<usize>` (`u64` words) | n (qubits) | `4 n words(n)` words for all row bits. |
-| [`tableau_signs_len`](#tableau_signs_len) | `Result<usize>` (`u64` words) | n (qubits) | `words(2 n)` words for row signs. |
-| [`parse_tableau`](#parse_tableau) | `Result<Tableau>` (dimensionless) | Text; bit and sign buffers (`u64` words) | Parses comma-separated Hermitian rows. |
-| [`write_tableau`](#write_tableau) | `core::fmt::Result`; text (characters) | Tableau; `core::fmt::Write` sink | Writes signed rows separated by commas. |
-| [`parse_pauli`](#parse_pauli) | `Result<Pauli>` (dimensionless) | Text; x and z buffers (`u64` words) | Parses optional phase and uppercase I, X, Y, Z. |
-| [`write_pauli`](#write_pauli) | `core::fmt::Result`; text (characters) | Pauli; `core::fmt::Write` sink | Writes phase and letters, qubit 0 first. |
-| [`apply_cx`](#apply_cx) | `Result<()>`; updated tableau (dimensionless) | Tableau; control, target (qubit indices) | Controlled X, also called CNOT. |
-| [`apply_cz`](#apply_cz) | `Result<()>`; updated tableau (dimensionless) | Tableau; a, b (qubit indices) | Controlled Z. |
-| [`apply_swap`](#apply_swap) | `Result<()>`; updated tableau (dimensionless) | Tableau; a, b (qubit indices) | Exchanges two qubits. |
+- [`apply_circuit`](#apply_circuit): returns `Result<()>`; updated tableau (dimensionless); inputs Tableau; gates in time order. Checks the whole list before mutation.
+- [`apply_gate`](#apply_gate): returns `Result<()>`; updated tableau (dimensionless); inputs Tableau; one `Gate`; indices (qubits). Gate runs after the tableau operation.
+- [`compose`](#compose): returns `Result<()>`; output tableau (dimensionless); inputs First, second and output tableaux. Computes `second * first`.
+- [`conjugate`](#conjugate): returns `Result<()>`; output Pauli (dimensionless); inputs Tableau of C; Pauli P; output. Computes `C P C^dagger`, with phase.
+- [`inverse`](#inverse): returns `Result<()>`; inverse tableau (dimensionless); inputs Input and output tableaux. Represents the inverse Clifford up to global phase.
+- [`commutes`](#commutes): returns `Result<bool>` (dimensionless); inputs Two Pauli strings. True when their products commute.
+- [`product`](#product): returns `Result<()>`; output Pauli (dimensionless); inputs Two Pauli strings; output. Ordered product `a b`, including exact phase.
+- [`support`](#support): returns `Support` iterator (qubit indices); inputs Pauli string. Nonidentity positions in rising order.
+- [`symplectic_inner_product`](#symplectic_inner_product): returns `Result<u8>` (bit); inputs Two Pauli strings. 0 for commuting, 1 for anticommuting.
+- [`weight`](#weight): returns `usize` (qubits); inputs Pauli string. Counts nonidentity letters.
+- [`words`](#words): returns `usize` (`u64` words); inputs `n` (bits). `ceil(n / 64)`; accepts any `usize`.
+- [`random_clifford`](#random_clifford): returns `Result<()>`; sampled tableau (dimensionless); inputs Output tableau; `FnMut() -> u64` word source. Uniform when words are independent and uniform.
+- [`apply_h`](#apply_h): returns `Result<()>`; updated tableau (dimensionless); inputs Tableau; q (qubit index). Hadamard: exchanges X and Z, negates Y.
+- [`apply_s`](#apply_s): returns `Result<()>`; updated tableau (dimensionless); inputs Tableau; q (qubit index). Phase gate: X maps to Y.
+- [`apply_s_dag`](#apply_s_dag): returns `Result<()>`; updated tableau (dimensionless); inputs Tableau; q (qubit index). Adjoint phase gate: X maps to -Y.
+- [`apply_x`](#apply_x): returns `Result<()>`; updated tableau (dimensionless); inputs Tableau; q (qubit index). Pauli X conjugation.
+- [`apply_y`](#apply_y): returns `Result<()>`; updated tableau (dimensionless); inputs Tableau; q (qubit index). Pauli Y conjugation.
+- [`apply_z`](#apply_z): returns `Result<()>`; updated tableau (dimensionless); inputs Tableau; q (qubit index). Pauli Z conjugation.
+- [`synthesis_bound`](#synthesis_bound): returns `Result<usize>` (gates); inputs n (qubits). Bound `(5 n^2 + 7 n) / 2` for elimination.
+- [`synthesize`](#synthesize): returns `Result<usize>` (gates written); inputs Tableau; work tableau; gate buffer. Output gate prefix rebuilds the input from identity.
+- [`is_symplectic`](#is_symplectic): returns `Result<bool>` (dimensionless); inputs n (qubits); tableau bits (`u64` words). Checks a symplectic basis without signs.
+- [`tableau_bits_len`](#tableau_bits_len): returns `Result<usize>` (`u64` words); inputs n (qubits). `4 n words(n)` words for all row bits.
+- [`tableau_signs_len`](#tableau_signs_len): returns `Result<usize>` (`u64` words); inputs n (qubits). `words(2 n)` words for row signs.
+- [`parse_tableau`](#parse_tableau): returns `Result<Tableau>` (dimensionless); inputs Text; bit and sign buffers (`u64` words). Parses comma-separated Hermitian rows.
+- [`write_tableau`](#write_tableau): returns `core::fmt::Result`; text (characters); inputs Tableau; `core::fmt::Write` sink. Writes signed rows separated by commas.
+- [`parse_pauli`](#parse_pauli): returns `Result<Pauli>` (dimensionless); inputs Text; x and z buffers (`u64` words). Parses optional phase and uppercase I, X, Y, Z.
+- [`write_pauli`](#write_pauli): returns `core::fmt::Result`; text (characters); inputs Pauli; `core::fmt::Write` sink. Writes phase and letters, qubit 0 first.
+- [`apply_cx`](#apply_cx): returns `Result<()>`; updated tableau (dimensionless); inputs Tableau; control, target (qubit indices). Controlled X, also called CNOT.
+- [`apply_cz`](#apply_cz): returns `Result<()>`; updated tableau (dimensionless); inputs Tableau; a, b (qubit indices). Controlled Z.
+- [`apply_swap`](#apply_swap): returns `Result<()>`; updated tableau (dimensionless); inputs Tableau; a, b (qubit indices). Exchanges two qubits.
 
 Construct values with `Pauli::new`, `Pauli::identity`, `Tableau::new` or `Tableau::identity`.
 `Pauli::letter` gives letters. `Tableau::row` gives generator images.
@@ -330,7 +329,12 @@ false
 
 ```rust,ignore
 impl<S: AsRef<[u64]>> Pauli<S> {
-    pub fn new(n: usize, phase: Phase, x: S, z: S) -> Result<Self, Error>
+    pub fn new(
+        n: usize,
+        phase: Phase,
+        x: S,
+        z: S,
+    ) -> Result<Self, Error>
 }
 ```
 
@@ -496,7 +500,11 @@ qubit 2
 **Call:**
 
 ```rust,ignore
-pub fn product<A, B, S>(a: &Pauli<A>, b: &Pauli<B>, out: &mut Pauli<S>) -> Result<(), Error>
+pub fn product<A, B, S>(
+    a: &Pauli<A>,
+    b: &Pauli<B>,
+    out: &mut Pauli<S>,
+) -> Result<(), Error>
 where
     A: AsRef<[u64]>,
     B: AsRef<[u64]>,
@@ -546,7 +554,10 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn commutes<A: AsRef<[u64]>, B: AsRef<[u64]>>(a: &Pauli<A>, b: &Pauli<B>) -> Result<bool, Error>
+pub fn commutes<A: AsRef<[u64]>, B: AsRef<[u64]>>(
+    a: &Pauli<A>,
+    b: &Pauli<B>,
+) -> Result<bool, Error>
 ```
 
 **Inputs:**
@@ -588,7 +599,10 @@ true
 **Call:**
 
 ```rust,ignore
-pub fn symplectic_inner_product<A: AsRef<[u64]>, B: AsRef<[u64]>>(a: &Pauli<A>, b: &Pauli<B>) -> Result<u8, Error>
+pub fn symplectic_inner_product<A: AsRef<[u64]>, B: AsRef<[u64]>>(
+    a: &Pauli<A>,
+    b: &Pauli<B>,
+) -> Result<u8, Error>
 ```
 
 **Inputs:**
@@ -630,7 +644,11 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn parse_pauli<'a>(s: &str, x: &'a mut [u64], z: &'a mut [u64]) -> Result<Pauli<&'a mut [u64]>, Error>
+pub fn parse_pauli<'a>(
+    s: &str,
+    x: &'a mut [u64],
+    z: &'a mut [u64],
+) -> Result<Pauli<&'a mut [u64]>, Error>
 ```
 
 **Inputs:**
@@ -675,7 +693,10 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn write_pauli<S: AsRef<[u64]>, W: core::fmt::Write>(p: &Pauli<S>, w: &mut W) -> core::fmt::Result
+pub fn write_pauli<S: AsRef<[u64]>, W: core::fmt::Write>(
+    p: &Pauli<S>,
+    w: &mut W,
+) -> core::fmt::Result
 ```
 
 **Inputs:**
@@ -718,7 +739,11 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn parse_tableau<'a>(s: &str, bits: &'a mut [u64], signs: &'a mut [u64]) -> Result<Tableau<&'a mut [u64]>, Error>
+pub fn parse_tableau<'a>(
+    s: &str,
+    bits: &'a mut [u64],
+    signs: &'a mut [u64],
+) -> Result<Tableau<&'a mut [u64]>, Error>
 ```
 
 **Inputs:**
@@ -764,7 +789,10 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn write_tableau<S: AsRef<[u64]>, W: core::fmt::Write>(t: &Tableau<S>, w: &mut W) -> core::fmt::Result
+pub fn write_tableau<S: AsRef<[u64]>, W: core::fmt::Write>(
+    t: &Tableau<S>,
+    w: &mut W,
+) -> core::fmt::Result
 ```
 
 **Inputs:**
@@ -810,7 +838,10 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn apply_h<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+pub fn apply_h<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    q: usize,
+) -> Result<(), Error>
 ```
 
 **Inputs:**
@@ -854,7 +885,10 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn apply_s<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+pub fn apply_s<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    q: usize,
+) -> Result<(), Error>
 ```
 
 **Inputs:**
@@ -898,7 +932,10 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn apply_s_dag<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+pub fn apply_s_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    q: usize,
+) -> Result<(), Error>
 ```
 
 **Inputs:**
@@ -942,7 +979,10 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn apply_x<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+pub fn apply_x<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    q: usize,
+) -> Result<(), Error>
 ```
 
 **Inputs:**
@@ -986,7 +1026,10 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn apply_y<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+pub fn apply_y<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    q: usize,
+) -> Result<(), Error>
 ```
 
 **Inputs:**
@@ -1030,7 +1073,10 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn apply_z<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error>
+pub fn apply_z<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    q: usize,
+) -> Result<(), Error>
 ```
 
 **Inputs:**
@@ -1074,7 +1120,11 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, control: usize, target: usize) -> Result<(), Error>
+pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    control: usize,
+    target: usize,
+) -> Result<(), Error>
 ```
 
 **Inputs:**
@@ -1119,7 +1169,11 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    a: usize,
+    b: usize,
+) -> Result<(), Error>
 ```
 
 **Inputs:**
@@ -1164,7 +1218,11 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize) -> Result<(), Error>
+pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    a: usize,
+    b: usize,
+) -> Result<(), Error>
 ```
 
 **Inputs:**
@@ -1209,7 +1267,10 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, gate: Gate) -> Result<(), Error>
+pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    gate: Gate,
+) -> Result<(), Error>
 ```
 
 **Inputs:**
@@ -1253,7 +1314,10 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, gates: &[Gate]) -> Result<(), Error>
+pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    gates: &[Gate],
+) -> Result<(), Error>
 ```
 
 **Inputs:**
@@ -1297,7 +1361,11 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn conjugate<A, B, S>(t: &Tableau<A>, p: &Pauli<B>, out: &mut Pauli<S>) -> Result<(), Error>
+pub fn conjugate<A, B, S>(
+    t: &Tableau<A>,
+    p: &Pauli<B>,
+    out: &mut Pauli<S>,
+) -> Result<(), Error>
 where
     A: AsRef<[u64]>,
     B: AsRef<[u64]>,
@@ -1323,7 +1391,14 @@ where
 **Example:**
 
 ```rust
-use ricemath_pauli::{Gate, Pauli, Phase, Tableau, apply_circuit, conjugate};
+use ricemath_pauli::{
+    Gate,
+    Pauli,
+    Phase,
+    Tableau,
+    apply_circuit,
+    conjugate,
+};
 let mut bits = [0u64; 8];
 let mut signs = [0u64; 1];
 let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
@@ -1349,7 +1424,11 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn compose<A, B, S>(first: &Tableau<A>, second: &Tableau<B>, out: &mut Tableau<S>) -> Result<(), Error>
+pub fn compose<A, B, S>(
+    first: &Tableau<A>,
+    second: &Tableau<B>,
+    out: &mut Tableau<S>,
+) -> Result<(), Error>
 where
     A: AsRef<[u64]>,
     B: AsRef<[u64]>,
@@ -1403,7 +1482,10 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn inverse<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(t: &Tableau<A>, out: &mut Tableau<S>) -> Result<(), Error>
+pub fn inverse<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &Tableau<A>,
+    out: &mut Tableau<S>,
+) -> Result<(), Error>
 ```
 
 **Inputs:**
@@ -1488,7 +1570,11 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(t: &Tableau<A>, work: &mut Tableau<S>, gates: &mut [Gate]) -> Result<usize, Error>
+pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &Tableau<A>,
+    work: &mut Tableau<S>,
+    gates: &mut [Gate],
+) -> Result<usize, Error>
 ```
 
 **Inputs:**
@@ -1511,7 +1597,13 @@ pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(t: &Tableau<A
 **Example:**
 
 ```rust
-use ricemath_pauli::{Gate, Tableau, apply_circuit, synthesis_bound, synthesize};
+use ricemath_pauli::{
+    Gate,
+    Tableau,
+    apply_circuit,
+    synthesis_bound,
+    synthesize,
+};
 let mut bits = [0u64; 8];
 let mut signs = [0u64; 1];
 let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
@@ -1539,7 +1631,10 @@ Printed result:
 **Call:**
 
 ```rust,ignore
-pub fn random_clifford<S, R>(out: &mut Tableau<S>, rng: &mut R) -> Result<(), Error>
+pub fn random_clifford<S, R>(
+    out: &mut Tableau<S>,
+    rng: &mut R,
+) -> Result<(), Error>
 where
     S: AsRef<[u64]> + AsMut<[u64]>,
     R: FnMut() -> u64,

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import contextlib
+import importlib
 import io
 import re
 import runpy
@@ -39,7 +40,8 @@ def test_every_python_block_has_an_output_block() -> None:
     blocks = BLOCK.findall(README)
     for i, (language, code) in enumerate(blocks):
         if language == "python" and "print(" in code:
-            assert i + 1 < len(blocks) and blocks[i + 1][0] == "text", code
+            assert i + 1 < len(blocks), code
+            assert blocks[i + 1][0] == "text", code
 
 
 def test_headings_are_in_order() -> None:
@@ -61,12 +63,12 @@ def test_headings_are_in_order() -> None:
 
 def test_each_public_function_has_a_full_section() -> None:
     """Check each public function has a section with all parts."""
-    import pyrmathpauli as rp
+    rp = importlib.import_module("pyrmathpauli")
 
     names = [n for n in rp.PUBLIC if callable(getattr(rp, n)) and not n[0].isupper()]
     assert names
     for name in names:
-        match = re.search(rf"^### `{name}`\n(.*?)(?=^##+ |\Z)", README, re.M | re.S)
+        match = re.search(rf"^### `{name}`\n(.*?)(?=^##+ |\Z)", README, re.MULTILINE | re.DOTALL)
         assert match, name
         for part in ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"):
             assert f"**{part}:**" in match.group(1), (name, part)

@@ -3,9 +3,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -34,9 +34,8 @@ class BuildWithCargo(build_py):
         """Build the C library with cargo and copy it into the build copy."""
         super().run()
         cargo = os.environ.get("CARGO", "cargo")
-        subprocess.run(
-            [cargo, "build", "--release", "--locked", "-p", CRATE], cwd=REPO, check=True
-        )
+        with contextlib.chdir(REPO):
+            self.spawn([cargo, "build", "--release", "--locked", "-p", CRATE])
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = REPO / "target" / triple / "release" if triple else REPO / "target" / "release"
         source = release / library_name()

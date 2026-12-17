@@ -12,7 +12,15 @@ Example: you write a circuit of 3 qubits with 10 steps. You ask what the circuit
 
 ## Install
 
-`Math::RiceMath::Pauli` 0.1.2 is in this repository. It is not on CPAN and in no other package registry. You build it from a checkout.
+Install the Perl module from [CPAN](https://metacpan.org/pod/Math::RiceMath::Pauli):
+
+```sh
+cpanm Math::RiceMath::Pauli
+```
+
+Download the prebuilt C library from the [GitHub releases](https://github.com/ricemath/ricemath-pauli/releases). Set `RICEMATH_PAULI_LIB` to its full path. You can also install the C library on your system. The loader can then find the system library.
+
+To build the library from source, use the steps below.
 
 - **Perl:** 5.20 or later.
 - **Perl module:** `FFI::Platypus` 2.00 or later. This is the only module that the library needs when it runs. `Test2::V0` is needed only to run the tests.

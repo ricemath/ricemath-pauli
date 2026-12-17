@@ -24,7 +24,7 @@ fn readme_indexes_every_root_function() {
         for name in names.trim_end_matches('}').split(',').map(str::trim) {
             if name.starts_with(char::is_lowercase) {
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    readme.contains(&format!("- [`{name}`](#{name}): returns ")),
                     "missing {name}"
                 );
                 assert!(
@@ -638,8 +638,16 @@ mod readme_examples {
         Ok(())
     }
 
+    #[rustfmt::skip]
     fn example_28() -> Result<(), Error> {
-        use ricemath_pauli::{Gate, Pauli, Phase, Tableau, apply_circuit, conjugate};
+        use ricemath_pauli::{
+            Gate,
+            Pauli,
+            Phase,
+            Tableau,
+            apply_circuit,
+            conjugate,
+        };
         let mut bits = [0u64; 8];
         let mut signs = [0u64; 1];
         let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;
@@ -684,8 +692,15 @@ mod readme_examples {
         Ok(())
     }
 
+    #[rustfmt::skip]
     fn example_32() -> Result<(), Error> {
-        use ricemath_pauli::{Gate, Tableau, apply_circuit, synthesis_bound, synthesize};
+        use ricemath_pauli::{
+            Gate,
+            Tableau,
+            apply_circuit,
+            synthesis_bound,
+            synthesize,
+        };
         let mut bits = [0u64; 8];
         let mut signs = [0u64; 1];
         let mut t = Tableau::identity(2, &mut bits[..], &mut signs[..])?;

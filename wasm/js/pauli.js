@@ -146,7 +146,7 @@ export async function load(given) {
     module = source;
   } else {
     // WebAssembly.compile requires non-shared storage and validates it at runtime.
-    const bytes = source instanceof ArrayBuffer ? source : viewBytes(/** @type {ArrayBufferView} */ (source));
+    const bytes = /** @type {unknown} */ (source) instanceof ArrayBuffer ? source : viewBytes(/** @type {ArrayBufferView} */ (source));
     module = await WebAssembly.compile(/** @type {BufferSource} */ (bytes));
   }
   const instance = await WebAssembly.instantiate(module, { env: {

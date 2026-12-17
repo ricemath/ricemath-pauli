@@ -2,12 +2,22 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp    qw(croak);
+use Carp qw(croak);
+use File::Spec;
 use FindBin qw($Bin);
 use lib "$Bin/lib";
 require Test2::V0;
 Test2::V0->import();
 use Replay;
+
+# Given the repository data file is outside perl/ and absent, when the test loads, then it skips with the reason.
+plan( skip_all => 'tests/data/random_pauli.tsv is outside perl/ and is not installed' )
+    if !-f File::Spec->catfile( $Bin, '..', '..', 'tests', 'data', 'random_pauli.tsv' );
+
+# Given no results file named by the environment, when the file is needed, then the test skips with the reason.
+plan( skip_all => 'RICEMATH_PAULI_RESULTS does not name a readable results file' )
+    if !defined $ENV{RICEMATH_PAULI_RESULTS}
+    || !-f $ENV{RICEMATH_PAULI_RESULTS};
 
 # Given no results variable, when reading, then the failure names the variable.
 {
