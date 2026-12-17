@@ -58,7 +58,7 @@ cargo_target() {
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 \
-  ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc R Rscript; do
+  ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
@@ -66,7 +66,6 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -657,6 +656,9 @@ XLL_MINGW_LIB=$(dirname "$($XLL_CC -print-file-name=libwinpthread-1.dll)")
 cp "$XLL_GCC_DIR/libgcc_s_seh-1.dll" "$XLL_MINGW_LIB/libwinpthread-1.dll" target/xll/
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" WINEPATH="$XLL_GCC_DIR;$XLL_MINGW_LIB" wine target/xll/harness.exe target/xll/ricemath_pauli.xll target/xll/fixture_results.tsv tests/fixtures
 step "R: install the package (r/) and run its testthat tests"
+require_tool R
+require_tool Rscript
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 cargo build --offline --locked $J --release -p ricemath-pauli-capi
 rm -rf target/r-build target/r-lib
 mkdir -p target/r-build target/r-lib
