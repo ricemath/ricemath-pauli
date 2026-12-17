@@ -7,9 +7,13 @@ use File::Path qw(make_path);
 use File::Spec;
 use File::Temp            qw(tempdir);
 use Math::RiceMath::Pauli ();
-use Math::RiceMath::Pauli::FFI;
 require Test2::V0;
 Test2::V0->import();
+
+# The FFI wrapper needs FFI::Platypus. Without it this file skips with the reason.
+plan( skip_all => 'FFI::Platypus 2.00 is not installed' )
+    if !eval { require FFI::Platypus; FFI::Platypus->VERSION('2.00'); 1 };
+require Math::RiceMath::Pauli::FFI;
 
 # Given each platform, when names are listed, then the filename matches it.
 is( [ Math::RiceMath::Pauli::FFI::library_names('MSWin32') ],

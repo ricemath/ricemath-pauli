@@ -37,7 +37,7 @@ my ($expected) = $doc =~ /\Q$marker\E\s*```text\n(.*?)```/sx;
 ok( defined $expected && length $expected, 'expected output block exists' );
 
 # The examples call the native C library, so they skip with the reason when it is absent.
-my $native = eval { require Math::RiceMath::Pauli::FFI; Math::RiceMath::Pauli::FFI::find_library(); 1 } ? 1 : 0;
+my $native = eval { require FFI::Platypus; require Math::RiceMath::Pauli::FFI; Math::RiceMath::Pauli::FFI::find_library(); 1 } ? 1 : 0;
 my $no_library = 'native C library is not installed on this machine';
 
 # Given the example, when run, then each output line equals the named document line.

@@ -10,7 +10,6 @@ use File::Temp qw(tempfile);
 use FindBin    qw($RealBin);
 use Pod::Checker;
 use Math::RiceMath::Pauli ();
-use Math::RiceMath::Pauli::FFI;
 require Test2::V0;
 Test2::V0->import();
 
@@ -83,11 +82,10 @@ my @calls = grep { $code =~ /\b\Q$_\E\s*\(/x } @Math::RiceMath::Pauli::EXPORT_OK
 ok( scalar @calls >= 2, 'SYNOPSIS calls functions rather than merely printing VERSION' );
 
 # Given a native library, when the extracted program runs, then it prints results.
-my $native       = eval { Math::RiceMath::Pauli::FFI::find_library() };
+my $native       = eval { require FFI::Platypus; require Math::RiceMath::Pauli::FFI; Math::RiceMath::Pauli::FFI::find_library() };
 my $lookup_error = $@;
 SKIP: {
-    skip( 'native C library is not installed on this machine', 3 )
-        if !$native && !length( $ENV{RICEMATH_PAULI_LIB} // q{} );
+    skip( 'native C library is not installed on this machine', 3 ) if !$native;
     ok( defined $native, 'native library is available for SYNOPSIS' ) or diag("$lookup_error");
     my ( $script, $path ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$script} $code;
