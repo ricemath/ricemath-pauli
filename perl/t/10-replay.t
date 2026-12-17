@@ -9,9 +9,10 @@ require Test2::V0;
 Test2::V0->import();
 use Replay;
 
-plan( skip_all => 'repository checkout required for replay results' )
+# Given no results file named by the environment, when the file is needed, then the test skips with the reason.
+plan( skip_all => 'RICEMATH_PAULI_RESULTS does not name a readable results file' )
     if !defined $ENV{RICEMATH_PAULI_RESULTS}
-    && !-e "$Bin/../../.git";
+    || !-f $ENV{RICEMATH_PAULI_RESULTS};
 
 # Given no results variable, when reading, then the failure names the variable.
 {

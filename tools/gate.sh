@@ -549,7 +549,7 @@ cp -R perl/. "$CPAN_SRC/"
 (cd "$CPAN_SRC" && perl Makefile.PL >/dev/null && make distcheck && make dist >/dev/null) || fail "CPAN make dist failed"
 tar -xzf "$CPAN_SRC/Math-RiceMath-Pauli-v0.1.1.tar.gz" -C "$CPAN_OUT"
 (cd "$CPAN_OUT/Math-RiceMath-Pauli-v0.1.1" && perl Makefile.PL >/dev/null \
-  && RICEMATH_PAULI_LIB="$PWD_REPO/target/release/libricemath_pauli_capi.so" make test) || fail "standalone CPAN tarball test failed"
+  && RICEMATH_PAULI_LIB="$PWD_REPO/target/release/libricemath_pauli_capi.so" RICEMATH_PAULI_RESULTS="$PWD_REPO/target/perl/fixture_results.tsv" make test) || fail "standalone CPAN tarball test failed"
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
