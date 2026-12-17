@@ -49,7 +49,7 @@ ricemath-pauli = "0.1"
 
 For `no_std`, set `default-features = false` on the dependency.
 
-- **Latest release:** 0.1.1, on crates.io, 2026-12-08.
+- **Latest release:** 0.1.2, on crates.io.
 - **Go package:** run `go get ricemath.com/pauli@latest`. The page is [pkg.go.dev/ricemath.com/pauli](https://pkg.go.dev/ricemath.com/pauli).
 - **Python package:** its source is in the folder `python/pyrmathpauli/` of the repository.
 - **Perl package:** install with `cpanm Math::RiceMath::Pauli`. See [the Perl install guide](docs/perl.md).

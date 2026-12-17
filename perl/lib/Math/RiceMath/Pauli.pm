@@ -3,7 +3,7 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter qw(import);
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 my @table = map { [ split /\|/x ] } split /\n/x, <<'API';
 words|rm_pauli_words|n|size_t|size_t
@@ -84,7 +84,7 @@ Math::RiceMath::Pauli - Exact Pauli strings, Clifford tableaux and circuits
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

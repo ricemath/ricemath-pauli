@@ -50,7 +50,7 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
     diag(@output) if !$success;
 }
 alarm 0;
-my @archives = glob 'Math-RiceMath-Pauli-v0.1.1.tar.gz';
+my @archives = glob 'Math-RiceMath-Pauli-v0.1.2.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball was made outside the tree' );
 ok( -s $archives[0], 'distribution tarball is nonempty' ) if @archives;
 chdir $dist;
