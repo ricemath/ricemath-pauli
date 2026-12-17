@@ -1,0 +1,8 @@
+parse_pauli <- function(s) .Call(r_parse_pauli, s)
+write_pauli <- function(p) .Call(r_parse_pauli, p)
+parse_pauli_reversed <- function(s) .Call(r_parse_pauli_reversed, s)
+write_pauli_reversed <- function(p) .Call(r_write_pauli_reversed, p)
+parse_pauli_sparse <- function(s, n) .Call(r_parse_pauli_sparse, s, n)
+write_pauli_sparse <- function(p) .Call(r_write_pauli_sparse, p)
+parse_tableau <- function(s) .Call(r_parse_tableau, s)
+write_tableau <- function(t) .Call(r_parse_tableau, t)
