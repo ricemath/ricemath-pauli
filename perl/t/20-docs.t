@@ -36,15 +36,22 @@ my $marker = '<!-- expected output of perl/examples/example.pl -->';
 my ($expected) = $doc =~ /\Q$marker\E\s*```text\n(.*?)```/sx;
 ok( defined $expected && length $expected, 'expected output block exists' );
 
+# The examples call the native C library, so they skip with the reason when it is absent.
+my $native = eval { require Math::RiceMath::Pauli::FFI; Math::RiceMath::Pauli::FFI::find_library(); 1 } ? 1 : 0;
+my $no_library = 'native C library is not installed on this machine';
+
 # Given the example, when run, then each output line equals the named document line.
-open my $child, '-|', $^X, '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), $script;
-my @actual = <$child>;
-close $child;
-my @expected = split /(?<=\n)/x, $expected // q{};
-is( scalar @actual, scalar @expected, 'example output line count' );
-for my $i ( 0 .. $#expected ) {
-    is( $actual[$i], $expected[$i], 'example output line ' . ( $i + 1 ) . ' in docs/perl.md' );
-}
+subtest( 'example script output' => sub {
+    skip_all($no_library) if !$native;
+    open my $child, '-|', $^X, '-I' . File::Spec->catdir( $root, 'perl', 'lib' ), $script;
+    my @actual = <$child>;
+    close $child;
+    my @expected = split /(?<=\n)/x, $expected // q{};
+    is( scalar @actual, scalar @expected, 'example output line count' );
+    for my $i ( 0 .. $#expected ) {
+        is( $actual[$i], $expected[$i], 'example output line ' . ( $i + 1 ) . ' in docs/perl.md' );
+    }
+};
 
 # Given the exports, when the function index is read, then every public function links to its section.
 my ($index) = $doc =~ /\n\#\#[ ]Functions\n(.*?)(?=\n\#\#\#[ ]|\z)/sx;
@@ -54,23 +61,26 @@ for my $name (@Math::RiceMath::Pauli::EXPORT_OK) {
 }
 
 # Given each page example, when its code runs, then the printed text equals the block after it.
-my $lib  = File::Spec->catdir( $root, 'perl', 'lib' );
-my $seen = 0;
-my $head = qr/<!--[ ]example:[ ](\S+)[ ]-->\n\n/x;
-my $perl = qr/```perl\n(.*?)```\n\n/sx;
-my $text = qr/```text\n(.*?)```/sx;
-while ( $doc =~ /$head$perl$text/gx ) {
-    my ( $id, $code, $want ) = ( $1, $2, $3 );
-    $seen++;
-    my $file = File::Spec->catfile( File::Temp::tempdir( CLEANUP => 1 ), 'example.pl' );
-    open my $out, '>', $file;
-    print {$out} $code;
-    close $out;
-    open my $run, '-|', $^X, "-I$lib", $file;
-    my $got = do { local $/ = undef; <$run> };
-    close $run;
-    is( $got, $want, "page example $id prints the block after it" );
-}
-ok( $seen >= 50, 'page has its examples' );
+subtest 'page examples' => sub {
+    skip_all($no_library) if !$native;
+    my $lib  = File::Spec->catdir( $root, 'perl', 'lib' );
+    my $seen = 0;
+    my $head = qr/<!--[ ]example:[ ](\S+)[ ]-->\n\n/x;
+    my $perl = qr/```perl\n(.*?)```\n\n/sx;
+    my $text = qr/```text\n(.*?)```/sx;
+    while ( $doc =~ /$head$perl$text/gx ) {
+        my ( $id, $code, $want ) = ( $1, $2, $3 );
+        $seen++;
+        my $file = File::Spec->catfile( File::Temp::tempdir( CLEANUP => 1 ), 'example.pl' );
+        open my $out, '>', $file;
+        print {$out} $code;
+        close $out;
+        open my $run, '-|', $^X, "-I$lib", $file;
+        my $got = do { local $/ = undef; <$run> };
+        close $run;
+        is( $got, $want, "page example $id prints the block after it" );
+    }
+    ok( $seen >= 50, 'page has its examples' );
+};
 done_testing();
 1;
