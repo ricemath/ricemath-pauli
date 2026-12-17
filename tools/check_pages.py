@@ -111,14 +111,10 @@ def run() -> int:
     master_text = read("docs/pages/functions.md")
     faults = [("docs/pages/functions.md", m) for m in check_master(master_text, funcs)]
     master = sections(master_text)
-<<<<<<< HEAD
     paths = [
         "README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-        "fortran/README.md",
+        "fortran/README.md", "r/README.md",
     ]
-=======
-    paths = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
->>>>>>> origin/dev-001
     paths += sorted(str(p) for p in [*Path("docs").glob("*.md"), *Path("docs/pages").glob("*.md")])
     for path in dict.fromkeys(paths):
         try:
