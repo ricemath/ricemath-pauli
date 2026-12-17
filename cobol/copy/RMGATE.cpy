@@ -1,0 +1,5 @@
+*> struct rm_pauli_gate (24 bytes). Use: 01 MY-GATE. COPY RMGATE.
+05 RM-GT-KIND    BINARY-LONG.
+05 FILLER        PIC X(4).
+05 RM-GT-A       BINARY-C-LONG UNSIGNED.
+05 RM-GT-B       BINARY-C-LONG UNSIGNED.
