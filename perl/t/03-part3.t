@@ -7,6 +7,7 @@ use JSON::PP qw(decode_json);
 require Test2::V0;
 Test2::V0->import();
 require Math::RiceMath::Pauli;
+
 # Given no native C library, when this file loads, then every test skips with the reason.
 plan( skip_all => 'native C library is not installed on this machine' )
     if !eval { Math::RiceMath::Pauli::words(0); 1 };
