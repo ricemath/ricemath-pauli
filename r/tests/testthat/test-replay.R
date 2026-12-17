@@ -36,7 +36,7 @@ actual <- function(file, r) {
       paste0(joined(out$gates), "|", out$target)
     },
     "data/propagate.tsv" = match.fun(f)(circuit(r$circuit), r$pauli),
-    "data/reversed_text.tsv" = if (f == "parse_pauli_reversed") parse_pauli_reversed(r$input) else write_pauli_reversed(r$input),
+    "data/reversed_text.tsv" = sub("^i", "+i", write_pauli_reversed(parse_pauli_reversed(r$input))),
     "data/sparse_text.tsv" = if (f == "parse_pauli_sparse") parse_pauli_sparse(r$input, n) else write_pauli_sparse(r$input),
     "data/sqrt_gates.tsv" = match.fun(f)(r$tableau, as.numeric(r$q)),
     "data/sqrt_pp.tsv" = ,
