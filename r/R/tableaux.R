@@ -1,0 +1,8 @@
+tableau_identity <- function(n) .Call(r_tableau_identity, n)
+tableau_row <- function(t, r) .Call(r_tableau_row, t, r)
+conjugate <- function(t, p) .Call(r_conjugate, t, p)
+conjugate_inverse <- function(t, p) .Call(r_conjugate_inverse, t, p)
+compose <- function(first, second) .Call(r_compose, first, second)
+inverse <- function(t) .Call(r_inverse, t)
+random_clifford <- function(n) .Call(r_random_clifford, n)
+is_symplectic <- function(bits) .is_symplectic(bits)

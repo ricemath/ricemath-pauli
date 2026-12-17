@@ -1,0 +1,5 @@
+words <- function(n) .Call(r_words, n)
+tableau_bits_len <- function(n) .Call(r_tableau_bits_len, n)
+tableau_signs_len <- function(n) .Call(r_tableau_signs_len, n)
+synthesis_bound <- function(n) .Call(r_synthesis_bound, n)
+pauli_to_z_bound <- function(n) .Call(r_pauli_to_z_bound, n)

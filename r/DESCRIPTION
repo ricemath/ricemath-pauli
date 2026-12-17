@@ -1,0 +1,12 @@
+Package: ricemathpauli
+Title: Pauli Strings and Clifford Tableaux
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "justanyone@gmail.com")
+Description: R functions over the C library of 'ricemath-pauli' for Pauli strings,
+    Clifford tableaux, gates and circuits, with exact results.
+License: Apache License 2.0 | MIT + file LICENSE
+URL: https://github.com/ricemath/ricemath-pauli/tree/main/r
+Encoding: UTF-8
+Depends: R (>= 4.0)
+Suggests: testthat (>= 3.0.0)
+SystemRequirements: the ricemath-pauli C library (built with Cargo)

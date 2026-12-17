@@ -13,7 +13,7 @@ LANGS = [
     ("Rust", BASE + "README.md"), ("Go", BASE + "go/README.md"),
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
-    ("C", BASE + "docs/c-api.md"), ("R (under construction)", UC + "r"),
+    ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"), ("Java (under construction)", UC + "java"),
     ("Ada (under construction)", UC + "ada"), ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran (under construction)", UC + "fortran"),
@@ -111,7 +111,7 @@ def run() -> int:
     master_text = read("docs/pages/functions.md")
     faults = [("docs/pages/functions.md", m) for m in check_master(master_text, funcs)]
     master = sections(master_text)
-    paths = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+    paths = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
     paths += sorted(str(p) for p in [*Path("docs").glob("*.md"), *Path("docs/pages").glob("*.md")])
     for path in dict.fromkeys(paths):
         try:
