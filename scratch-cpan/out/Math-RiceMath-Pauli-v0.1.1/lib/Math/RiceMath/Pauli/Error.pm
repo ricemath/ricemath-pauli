@@ -1,0 +1,49 @@
+package Math::RiceMath::Pauli::Error;
+use 5.020;
+use strict;
+use warnings;
+use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
+my @kinds
+    = qw(Ok InvalidInput SizeMismatch NotSymplectic Parse BufferTooSmall NullPointer Panic UnknownError LibraryNotFound);
+
+sub throw {
+    my ( $class, %fields ) = @_;
+    ## no critic (ErrorHandling::RequireCarping) -- Throw a structured exception object.
+    die bless \%fields, $class;
+}
+
+sub from_detail {
+    my ( $class, $d, $kind_name ) = @_;
+    my $status = $d->code;
+    my ( $field, $reason ) = map { ( split /\0/x, $_, 2 )[0] // q{} } ( $d->field, $d->reason );
+    my %fields;
+    @fields{qw(status kind kind_name field reason position)} = (
+        $status,    $status & 255,
+        $kind_name, $field, $reason, ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef
+    );
+    my $bit = 1;
+    for my $name (qw(expected found index expected_value found_value)) {
+        $fields{$name} = $d->$name if $d->set & $bit;
+        $bit *= 2;
+    }
+    $fields{message} = "$kind_name: $fields{field}: $fields{reason}";
+    my $target = __PACKAGE__ . '::' . $kinds[ $status & 255 ];
+    return $target->throw(%fields);
+}
+{
+    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install table-driven accessors and subclasses.
+    no strict 'refs';
+    my @accessors
+        = qw(status kind kind_name field reason position expected found index expected_value found_value);
+    for my $name (@accessors) {
+        *{$name} = sub { return $_[0]->{$name}; };
+    }
+    for my $kind (@kinds) { @{ __PACKAGE__ . "::${kind}::ISA" } = (__PACKAGE__); }
+}
+1;
+__END__
+=head1 NAME
+
+Math::RiceMath::Pauli::Error - Internal Error support
+
+=cut
