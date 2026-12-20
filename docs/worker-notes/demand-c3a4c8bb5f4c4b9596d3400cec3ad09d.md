@@ -6,3 +6,4 @@ Removed the three markers first; running clang-tidy to expose the underlying inc
 Clang-tidy failed on exactly the three exposed markers. Removed unused corecrt includes, renamed included test helpers to headers, and removed the clang-only docs stub so lint checks the real helper.
 Focused GCC and cppcheck passed. Exposing the existing docs stub triggered unrelated recursive-formatting lint errors; retained its compiler selection and limited the rename to replay.c -> replay.h.
 Full gate passed prerequisite tests, fixture manifest checks, specs and formatting; cargo/clippy checks are running. API declarations and fixtures have no diff against base 3c4cd541.
+Verified replay.h and docs.c against base Git blob hashes: both helper bodies are byte-identical. Rust fixture replay tests so far pass; full gate continues.
