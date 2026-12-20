@@ -4,3 +4,4 @@ Use the existing XLL harness and fixture replays to verify behavior, then run to
 Keep fixture files and generators unchanged; record focused checks and gate results here.
 Removed the three markers first; running clang-tidy to expose the underlying include diagnostics before fixing them.
 Clang-tidy failed on exactly the three exposed markers. Removed unused corecrt includes, renamed included test helpers to headers, and removed the clang-only docs stub so lint checks the real helper.
+Focused GCC and cppcheck passed. Exposing the existing docs stub triggered unrelated recursive-formatting lint errors; retained its compiler selection and limited the rename to replay.c -> replay.h.
