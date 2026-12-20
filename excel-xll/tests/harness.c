@@ -90,7 +90,7 @@ static void edges(unary_fn weight, unary_fn support, product_fn product) {
     r = weight(&identity); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
 }
 #include "replay.h"
-/* Keep the existing compiler-specific document check selection. */
+/* docs.c shares this translation unit; preserve its existing clang-only stub. */
 #if defined(__clang__) && !defined(__CPPCHECK__)
 static int docs_check(HMODULE dll) { (void)dll; return 0; }
 #else
