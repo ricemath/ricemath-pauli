@@ -7,3 +7,4 @@ Clang-tidy failed on exactly the three exposed markers. Removed unused corecrt i
 Focused GCC and cppcheck passed. Exposing the existing docs stub triggered unrelated recursive-formatting lint errors; retained its compiler selection and limited the rename to replay.c -> replay.h.
 Full gate passed prerequisite tests, fixture manifest checks, specs and formatting; cargo/clippy checks are running. API declarations and fixtures have no diff against base 3c4cd541.
 Verified replay.h and docs.c against base Git blob hashes: both helper bodies are byte-identical. Rust fixture replay tests so far pass; full gate continues.
+- 2026-12-20T16:54:46Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-c3a4c8bb5f4c4b9596d3400cec3ad09d.md, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.h, tools/lint/baseline.txt.
