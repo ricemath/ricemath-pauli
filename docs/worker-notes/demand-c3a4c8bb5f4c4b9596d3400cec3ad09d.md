@@ -2,3 +2,4 @@ Read PLAN.md and repository rules; scope is the two XLL C files and lint baselin
 Remove the three named lint markers and fix their underlying diagnostics without changing arithmetic or public signatures.
 Use the existing XLL harness and fixture replays to verify behavior, then run tools/gate.sh.
 Keep fixture files and generators unchanged; record focused checks and gate results here.
+Removed the three markers first; running clang-tidy to expose the underlying include diagnostics before fixing them.
