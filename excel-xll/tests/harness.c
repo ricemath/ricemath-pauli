@@ -1,5 +1,4 @@
 #include <stddef.h>
-#include <corecrt.h>
 #include "xll_abi.h"
 #include "ricemath_pauli.h"
 #include <stdio.h>
@@ -90,14 +89,8 @@ static void edges(unary_fn weight, unary_fn support, product_fn product) {
     v[1].val.num = 4;
     r = weight(&identity); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
 }
-#include "replay.c"
-/* docs.c is part of the same translation unit. The lint baseline allows one include marker in this file, so the
- * clang-tidy parse (which defines __clang__) reads a stub and gcc and cppcheck read the real check. */
-#if defined(__clang__) && !defined(__CPPCHECK__)
-static int docs_check(HMODULE dll) { (void)dll; return 0; }
-#else
-#include "docs.c"
-#endif
+#include "replay.h"
+#include "docs.h"
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];

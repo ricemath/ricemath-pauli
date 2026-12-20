@@ -3,3 +3,4 @@ Remove the three named lint markers and fix their underlying diagnostics without
 Use the existing XLL harness and fixture replays to verify behavior, then run tools/gate.sh.
 Keep fixture files and generators unchanged; record focused checks and gate results here.
 Removed the three markers first; running clang-tidy to expose the underlying include diagnostics before fixing them.
+Clang-tidy failed on exactly the three exposed markers. Removed unused corecrt includes, renamed included test helpers to headers, and removed the clang-only docs stub so lint checks the real helper.
