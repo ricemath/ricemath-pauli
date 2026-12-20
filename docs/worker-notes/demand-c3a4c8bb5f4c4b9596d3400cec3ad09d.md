@@ -24,3 +24,4 @@ Full gate continues; latest gate output inspected for failures. No further imple
 Full gate continues; latest gate output inspected for failures. No further implementation changes.
 Full gate continues; latest gate output inspected for failures. No further implementation changes.
 Full gate continues; latest gate output inspected for failures. No further implementation changes.
+Final verification: tools/gate.sh exited 0 with GATE GREEN; XLL replayed 41507 rows with 0 differences and registration/UDF checks had 0 failures. All three markers are gone, baseline is zero, and public declarations and fixtures are unchanged.
