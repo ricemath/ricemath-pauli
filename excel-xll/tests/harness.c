@@ -1,5 +1,5 @@
 #include <stddef.h>
-#include <corecrt.h> // NOLINT(misc-include-cleaner): MinGW declares size_t in this header, which stddef.h includes before its own typedef.
+#include <corecrt.h>
 #include "xll_abi.h"
 #include "ricemath_pauli.h"
 #include <stdio.h>
@@ -90,7 +90,7 @@ static void edges(unary_fn weight, unary_fn support, product_fn product) {
     v[1].val.num = 4;
     r = weight(&identity); check(r->xltype == xltypeErr && r->val.err == xlerrNum);
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate compiles one harness translation unit.
+#include "replay.c"
 /* docs.c is part of the same translation unit. The lint baseline allows one include marker in this file, so the
  * clang-tidy parse (which defines __clang__) reads a stub and gcc and cppcheck read the real check. */
 #if defined(__clang__) && !defined(__CPPCHECK__)
