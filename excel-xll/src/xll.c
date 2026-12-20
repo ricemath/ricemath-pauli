@@ -1,5 +1,4 @@
 #include <stddef.h>
-#include <corecrt.h> // NOLINT(misc-include-cleaner): MinGW declares size_t in this header, which stddef.h includes before its own typedef.
 #include "xll_abi.h"
 #include "ricemath_pauli.h"
 #include <math.h>
