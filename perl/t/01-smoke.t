@@ -80,9 +80,8 @@ for my $case ( [ darwin => 'libricemath_pauli_capi.dylib' ],
 
 # Given a made-up Alien::RiceMath, when searching, then only this module's library is taken.
 {
-    no warnings 'once';
     my $temp     = tempdir( CLEANUP => 1 );
-    my ($name)   =Math::RiceMath::Pauli::FFI::library_names('linux');
+    my ($name)   = Math::RiceMath::Pauli::FFI::library_names('linux');
     my $other    = File::Spec->catfile( $temp, 'libricemath_other_capi.so' );
     my $mine_dir = File::Spec->catdir( $temp, 'mine' );
     make_path($mine_dir);
@@ -105,17 +104,29 @@ for my $case ( [ darwin => 'libricemath_pauli_capi.dylib' ],
         is( Math::RiceMath::Pauli::FFI::alien_library( [$name] ), $mine, 'library_for is used' );
     }
     {
+        local *Alien::RiceMath::library_for = sub { return $other; };
+        is( Math::RiceMath::Pauli::FFI::alien_library( [$name] ),
+            undef, 'library_for cannot select another module' );
+    }
+    {
+        local *Alien::RiceMath::library_for = sub { die "alien failed\n"; };
+        is( Math::RiceMath::Pauli::FFI::alien_library( [$name] ),
+            undef, 'dying library_for gives undef' );
+    }
+    {
         local *Alien::RiceMath::dynamic_libs = sub { die "alien failed\n"; };
-        is( Math::RiceMath::Pauli::FFI::alien_library( [$name] ), undef, 'dying Alien gives undef' );
+        is( Math::RiceMath::Pauli::FFI::alien_library( [$name] ), undef,
+            'dying Alien gives undef' );
     }
 }
 
 # Given perl/Makefile.PL, then Alien::RiceMath is a runtime prerequisite.
 {
     my $path = -f 'Makefile.PL' ? 'Makefile.PL' : 'perl/Makefile.PL';
-    open my $fh, '<', $path or die $!;
-    local $/ = undef;
-    like( <$fh>, qr/PREREQ_PM[^}]*Alien::RiceMath/x, 'Alien::RiceMath in PREREQ_PM' );
+    open my $fh, '<', $path;
+    my $source = do { local $/ = undef; <$fh> };
+    close $fh;
+    like( $source, qr/PREREQ_PM[^}]*Alien::RiceMath/x, 'Alien::RiceMath in PREREQ_PM' );
 }
 
 # Given a native library, when core functions run, then sizes and Pauli text agree.
