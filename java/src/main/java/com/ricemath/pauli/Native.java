@@ -73,15 +73,28 @@ final class Native {
                 return l;
             }
         }
-        try (InputStream in = Native.class.getResourceAsStream("native/" + fileName())) {
+        String platform = platform();
+        String resource = "/native/" + platform + "/" + fileName();
+        try (InputStream in = Native.class.getResourceAsStream(resource)) {
             if (in != null) {
-                Path temp = Files.createTempFile("ricemath_pauli", fileName());
-                temp.toFile().deleteOnExit();
-                Files.copy(in, temp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                SymbolLookup l = tryPath(temp, tried);
-                if (l != null) {
-                    return l;
+                Path folder = Files.createTempDirectory("ricemath-pauli-");
+                Path library = folder.resolve(fileName());
+                Arena arena = Arena.ofShared();
+                try {
+                    Files.copy(in, library);
+                    SymbolLookup packed = SymbolLookup.libraryLookup(library, arena);
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                        arena.close(); // Release the Windows DLL before deleting it.
+                        cleanup(library, folder);
+                    }, "ricemath-pauli-cleanup"));
+                    return packed;
+                } catch (IOException | IllegalArgumentException | IllegalStateException e) {
+                    arena.close();
+                    cleanup(library, folder);
+                    tried.add(resource + ": " + e.getMessage());
                 }
+            } else {
+                tried.add("jar has no " + resource);
             }
         } catch (IOException e) {
             tried.add("packed library: " + e.getMessage());
@@ -91,9 +104,34 @@ final class Native {
         } catch (IllegalArgumentException e) {
             tried.add("system library path: " + e.getMessage());
         }
-        throw new UnsatisfiedLinkError("cannot load the library " + fileName() + ". Set the system property "
+        throw new UnsatisfiedLinkError("cannot load the library for " + platform + ": " + fileName() + ". Set the system property "
                 + PROPERTY + " or the environment variable " + ENVIRONMENT + " to the file " + fileName()
                 + ". Tried: " + tried);
+    }
+
+    /** Returns the normalized jar resource platform. */
+    static String platform() {
+        String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos"
+                : os.equals("linux") ? "linux" : os;
+        String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        arch = switch (arch) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> arch;
+        };
+        return os + "-" + arch;
+    }
+
+    private static void cleanup(Path library, Path folder) {
+        try {
+            Files.deleteIfExists(library);
+            Files.deleteIfExists(folder);
+        } catch (IOException e) {
+            // A security policy may prevent deletion; retry when the VM exits.
+            folder.toFile().deleteOnExit();
+            library.toFile().deleteOnExit();
+        }
     }
 
     private static SymbolLookup tryPath(Path path, List<String> tried) {

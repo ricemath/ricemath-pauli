@@ -6,6 +6,9 @@ public final class LoaderTest {
     }
 
     public static void main(String[] args) {
+        Native.fileName(); // Initialize the native linker before changing platform properties.
+        System.setProperty("os.name", "unsupported-test");
+        System.setProperty("os.arch", "unknown-test");
         try {
             Pauli.version();
             throw new AssertionError("unsupported platform loaded a library");
