@@ -40,8 +40,20 @@ impl Drop for Source {
     }
 }
 
+/// False, with a SKIP reason on stdout, when the program python3 cannot start.
+fn python_available() -> bool {
+    if Command::new("python3").arg("-V").output().is_ok() {
+        return true;
+    }
+    println!("SKIP: python3 cannot start");
+    false
+}
+
 #[test]
 fn missing_sections_fail_with_location_and_name() {
+    if !python_available() {
+        return;
+    }
     // Given each required section is absent, when checked, then name it and fail.
     for section in ["Usage", "Examples", "See also", "Errors"] {
         let docs = format!("{DOCS}/// # Errors\n/// On invalid input.\n")
@@ -64,6 +76,9 @@ fn missing_sections_fail_with_location_and_name() {
 
 #[test]
 fn documented_functions_pass_and_non_items_are_ignored() {
+    if !python_available() {
+        return;
+    }
     // Given complete docs and non-public lookalikes, when checked, then pass.
     let text = format!(
         "{DOCS}#[must_use]\npub const fn sample() -> usize {{ 1 }}\n\
@@ -79,6 +94,9 @@ fn documented_functions_pass_and_non_items_are_ignored() {
 
 #[test]
 fn code_examples_and_previous_items_do_not_supply_sections() {
+    if !python_available() {
+        return;
+    }
     // Given headings in a code fence or previous item, when checked, then fail.
     let text = format!(
         "{DOCS}pub fn first() {{}}\n\
