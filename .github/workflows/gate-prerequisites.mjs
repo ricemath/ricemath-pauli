@@ -429,3 +429,48 @@ if (process.argv[2] !== "--check-workflows") {
     assert.match(text, /test "\$GITHUB_REF_NAME" = "v\$version"/);
   });
 }
+
+if (process.argv[2] !== "--check-workflows") {
+  test("Given Central responses, when the version check runs, then 200 skips, 404 publishes and other failures stop", () => {
+    const source = String.raw`
+import contextlib
+import io
+import os
+import runpy
+import tempfile
+import urllib.error
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+for status in (200, 404, 403, 500):
+    with tempfile.TemporaryDirectory() as folder:
+        output = Path(folder) / "output"
+        error = urllib.error.HTTPError("https://example.invalid", status, "test", None, None)
+        with patch.dict(os.environ, {"GITHUB_OUTPUT": str(output)}), patch(
+            "urllib.request.urlopen", return_value=MagicMock(),
+            side_effect=None if status == 200 else error
+        ), contextlib.redirect_stdout(io.StringIO()):
+            try:
+                runpy.run_path("java/central-exists.py", run_name="__main__")
+            except urllib.error.HTTPError:
+                assert status not in (200, 404)
+                assert not output.exists()
+            else:
+                assert status in (200, 404)
+                assert output.read_text() == ("exists=true\n" if status == 200 else "exists=false\n")
+`;
+    const result = spawnSync("python3", ["-I", "-c", source], { encoding: "utf8", timeout: 2000 });
+    assert.equal(result.status, 0, result.stderr);
+  });
+
+  test("Given no publish secrets, when the workflow checks them, then it fails clearly without printing values", () => {
+    const text = readFileSync(".github/workflows/maven.yml", "utf8");
+    const check = text.match(/          for name in MAVEN_CENTRAL_USERNAME[^]*?          done/)[0];
+    const result = spawnSync("bash", ["-c", check], {
+      env: {}, encoding: "utf8", timeout: 1000,
+    });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Missing Maven Central secret: MAVEN_CENTRAL_USERNAME/);
+    assert.match(text, /cmp "tested\/ricemath-pauli-\$version.jar" "java\/target\/ricemath-pauli-\$version.jar"/);
+  });
+}
