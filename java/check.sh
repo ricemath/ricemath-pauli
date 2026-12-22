@@ -13,8 +13,8 @@ test_files=$(find java/src/test/java -name '*.java' | sort)
 # shellcheck disable=SC2086
 native_flag=""
 # JDK 24 and later warn on each restricted method unless native access is declared.
-if javac --enable-native-access=ALL-UNNAMED -version >/dev/null 2>&1; then
-  native_flag="--enable-native-access=ALL-UNNAMED"
+if javac --help-lint 2>&1 | grep -q '^ *restricted '; then
+  native_flag="-Xlint:-restricted"
 fi
 javac --release 22 -Xlint:all -Werror $native_flag -d "$out/main" $main_files
 # shellcheck disable=SC2086
