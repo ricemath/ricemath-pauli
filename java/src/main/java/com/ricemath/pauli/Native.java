@@ -28,7 +28,6 @@ final class Native {
     static final String PROPERTY = "ricemath.pauli.lib";
     static final String ENVIRONMENT = "RICEMATH_PAULI_LIB";
     private static final long DETAIL_SIZE = 208;
-    private static final Linker LINKER = Linker.nativeLinker();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private static volatile SymbolLookup lookup;
 
@@ -160,7 +159,7 @@ final class Native {
             }
             args[sig.length()] = ValueLayout.ADDRESS;
             MemorySegment symbol = lookup().find(name).orElseThrow(() -> new UnsatisfiedLinkError("no symbol " + name));
-            return LINKER.downcallHandle(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, args));
+            return Linker.nativeLinker().downcallHandle(symbol, FunctionDescriptor.of(ValueLayout.JAVA_INT, args));
         });
     }
 
@@ -205,7 +204,7 @@ final class Native {
     static String version() {
         try {
             MemorySegment symbol = lookup().find("rm_pauli_version").orElseThrow();
-            MethodHandle h = LINKER.downcallHandle(symbol, FunctionDescriptor.of(ValueLayout.ADDRESS));
+            MethodHandle h = Linker.nativeLinker().downcallHandle(symbol, FunctionDescriptor.of(ValueLayout.ADDRESS));
             return ((MemorySegment) h.invokeExact()).reinterpret(256).getString(0);
         } catch (RuntimeException | Error e) {
             throw e;
@@ -330,7 +329,7 @@ final class Native {
                 MethodHandle h = MethodHandles.lookup()
                         .findVirtual(Rng.class, "next", MethodType.methodType(long.class, MemorySegment.class))
                         .bindTo(this);
-                stub = LINKER.upcallStub(h, FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS), a);
+                stub = Linker.nativeLinker().upcallStub(h, FunctionDescriptor.of(ValueLayout.JAVA_LONG, ValueLayout.ADDRESS), a);
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException(e);
             }

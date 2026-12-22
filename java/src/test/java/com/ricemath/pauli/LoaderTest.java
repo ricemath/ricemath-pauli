@@ -10,6 +10,10 @@ public final class LoaderTest {
     }
 
     public static void main(String[] args) throws Exception {
+        if (args.length > 0 && args[0].equals("missing")) {
+            expectMissing();
+            return;
+        }
         if (args.length > 0) {
             Support.check(!Pauli.version().isEmpty(), "bundled library loaded");
             Path root = Path.of(System.getProperty("java.io.tmpdir"));
@@ -40,7 +44,13 @@ public final class LoaderTest {
             Files.delete(root);
         }
         System.out.println("Java jar extraction and cleanup: PASS");
-        Native.fileName(); // Initialize the native linker before changing platform properties.
+        Process missing = new ProcessBuilder(System.getProperty("java.home") + "/bin/java",
+                "--enable-native-access=ALL-UNNAMED", "-Dos.name=unsupported-test", "-Dos.arch=unknown-test",
+                "-Djava.library.path=", "-cp", System.getProperty("java.class.path"),
+                LoaderTest.class.getName(), "missing").redirectErrorStream(true).start();
+        String missingOutput = new String(missing.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        Support.check(missing.waitFor() == 0, missingOutput);
+        Native.fileName();
         String originalOs = System.getProperty("os.name");
         String originalArch = System.getProperty("os.arch");
         for (String os : new String[] {"Linux", "Mac OS X", "Windows 11"}) {
@@ -56,6 +66,11 @@ public final class LoaderTest {
         System.setProperty("os.arch", originalArch);
         System.setProperty("os.name", "unsupported-test");
         System.setProperty("os.arch", "unknown-test");
+        expectMissing();
+        System.out.println("Java unsupported platform: PASS");
+    }
+
+    private static void expectMissing() {
         try {
             Pauli.version();
             throw new AssertionError("unsupported platform loaded a library");
@@ -63,6 +78,5 @@ public final class LoaderTest {
             Support.check(e.getMessage().contains("unsupported-test-unknown-test"), e.getMessage());
             Support.check(e.getMessage().contains("ricemath.pauli.lib"), e.getMessage());
         }
-        System.out.println("Java unsupported platform: PASS");
     }
 }
