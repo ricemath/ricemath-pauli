@@ -15,3 +15,4 @@ Waiting for the full gate; focused Java, POM and workflow checks are green, with
 The full gate is now running the existing language binding suites; no new failures have appeared.
 The gate passed Python and wheel checks and has reached Perl distribution checks; focused Java coverage remains green.
 The full gate has passed MATLAB/Octave and Excel checks and reached the Windows XLL harness; R and the final Java checks remain.
+Completed: tools/gate.sh exited 0 with final line GATE GREEN; 97 workflow tests and all Java jar checks pass. Offline Maven packaging could not resolve uncached plugins; no publish, tag or push was performed.
