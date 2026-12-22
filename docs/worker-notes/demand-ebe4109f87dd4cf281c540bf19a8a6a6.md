@@ -14,3 +14,4 @@ Fresh-JVM unsupported-platform coverage is in the focused run. Full gate has pas
 Waiting for the full gate; focused Java, POM and workflow checks are green, with no network access or publication.
 The full gate is now running the existing language binding suites; no new failures have appeared.
 The gate passed Python and wheel checks and has reached Perl distribution checks; focused Java coverage remains green.
+The full gate has passed MATLAB/Octave and Excel checks and reached the Windows XLL harness; R and the final Java checks remain.
