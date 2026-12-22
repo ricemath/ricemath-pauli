@@ -18,6 +18,8 @@ Install the Perl module from [CPAN](https://metacpan.org/pod/Math::RiceMath::Pau
 cpanm Math::RiceMath::Pauli
 ```
 
+`cpanm` also installs the C library through the dist [Alien::RiceMath](https://metacpan.org/pod/Alien::RiceMath). The loader takes from it only the file for this module.
+
 Download the prebuilt C library from the [GitHub releases](https://github.com/ricemath/ricemath-pauli/releases). Set `RICEMATH_PAULI_LIB` to its full path. You can also install the C library on your system. The loader can then find the system library.
 
 To build the library from source, use the steps below.

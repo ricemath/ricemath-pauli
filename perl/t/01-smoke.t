@@ -78,6 +78,45 @@ for my $case ( [ darwin => 'libricemath_pauli_capi.dylib' ],
     }
 }
 
+# Given a made-up Alien::RiceMath, when searching, then only this module's library is taken.
+{
+    my $temp     = tempdir( CLEANUP => 1 );
+    my ($name)   = Math::RiceMath::Pauli::FFI::library_names('linux');
+    my $other    = File::Spec->catfile( $temp, 'libricemath_other_capi.so' );
+    my $mine_dir = File::Spec->catdir( $temp, 'mine' );
+    make_path($mine_dir);
+    my $mine = File::Spec->catfile( $mine_dir, $name );
+    for my $f ( $other, $mine ) { open my $fh, '>', $f; close $fh; }
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    {
+        local *Alien::RiceMath::dynamic_libs = sub { return ( $other, $mine ); };
+        is( Math::RiceMath::Pauli::FFI::alien_library( [$name] ),
+            $mine, 'other module library listed first is skipped' );
+    }
+    {
+        local *Alien::RiceMath::dynamic_libs = sub { return ($other); };
+        is( Math::RiceMath::Pauli::FFI::alien_library( [$name] ),
+            undef, 'only another module library: nothing returned' );
+    }
+    {
+        local *Alien::RiceMath::dynamic_libs = sub { return ($other); };
+        local *Alien::RiceMath::library_for  = sub { return $mine; };
+        is( Math::RiceMath::Pauli::FFI::alien_library( [$name] ), $mine, 'library_for is used' );
+    }
+    {
+        local *Alien::RiceMath::dynamic_libs = sub { die "alien failed\n"; };
+        is( Math::RiceMath::Pauli::FFI::alien_library( [$name] ), undef, 'dying Alien gives undef' );
+    }
+}
+
+# Given perl/Makefile.PL, then Alien::RiceMath is a runtime prerequisite.
+{
+    my $path = -f 'Makefile.PL' ? 'Makefile.PL' : 'perl/Makefile.PL';
+    open my $fh, '<', $path or die $!;
+    local $/ = undef;
+    like( <$fh>, qr/PREREQ_PM[^}]*Alien::RiceMath/x, 'Alien::RiceMath in PREREQ_PM' );
+}
+
 # Given a native library, when core functions run, then sizes and Pauli text agree.
 my $lib = eval { Math::RiceMath::Pauli::FFI::find_library() };
 if ($lib) {
