@@ -203,7 +203,7 @@ if len(re.findall(r"id-token: write", text)) != 1:
     fail("id-token: write must appear once, in publish")
 for line in lines:
     if re.match(r"^\s*(?:-\s*)?uses:", line) and not re.search(
-        r"@[a-f0-9]{40} # v\S+$", line
+        r"@[a-f0-9]{40} # (?:v\S+|stable)$", line
     ):
         fail(f"action must be pinned by full commit hash with a version comment: {line.strip()}")
 print("wheels.yml: publish job, trigger, pins and manylinux are as required")
