@@ -11,3 +11,4 @@ Offline Maven reaches the POM but cannot resolve uncached maven-source-plugin 3.
 Added tests for Central existing/missing/error responses and missing-secret diagnostics; publication now compares the rebuilt deterministic jar with the jar replayed on all runners.
 All 97 workflow tests pass. Deferred linker creation until after library lookup so unsupported-platform diagnostics also work in a fresh JVM.
 Fresh-JVM unsupported-platform coverage is in the focused run. Full gate has passed Rust, C and Go tests and is continuing through the binding checks.
+Waiting for the full gate; focused Java, POM and workflow checks are green, with no network access or publication.
