@@ -110,7 +110,7 @@ Use Perl 5.20 or later with L<FFI::Platypus> 2.00 or later. Use a 64-bit Perl bu
 
     cpanm Math::RiceMath::Pauli
 
-The Perl distribution does not include the native C library. See L<https://github.com/ricemath/ricemath-pauli/blob/HEAD/docs/perl.md> for the source build steps.
+C<cpanm> installs the native C library through L<Alien::RiceMath>. The loader takes from that dist only the file for this module. The Perl distribution does not include the native C library itself. See L<https://github.com/ricemath/ricemath-pauli/blob/HEAD/docs/perl.md> for the source build steps.
 
 =head1 EXPORTS
 

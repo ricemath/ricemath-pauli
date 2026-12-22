@@ -9,6 +9,7 @@ use File::Path qw(make_path);
 use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($RealBin);
+use JSON::PP   qw(decode_json);
 require Test2::V0;
 Test2::V0->import();
 
@@ -50,6 +51,13 @@ for my $command ( [ $^X, 'Makefile.PL' ], [ $make, 'distcheck' ], [ $make, 'dist
     diag(@output) if !$success;
 }
 alarm 0;
+
+# Given the dist, when metadata is generated, then Alien is a runtime prerequisite.
+open my $metadata, '<', 'MYMETA.json';
+my $json = do { local $/ = undef; <$metadata> };
+close $metadata;
+my $prereqs = decode_json($json)->{prereqs}{runtime}{requires};
+ok( exists $prereqs->{'Alien::RiceMath'}, 'generated metadata requires Alien::RiceMath' );
 my @archives = glob 'Math-RiceMath-Pauli-v0.1.2.tar.gz';
 is( scalar @archives, 1, 'one distribution tarball was made outside the tree' );
 ok( -s $archives[0], 'distribution tarball is nonempty' ) if @archives;

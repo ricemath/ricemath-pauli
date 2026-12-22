@@ -33,6 +33,25 @@ sub first_in_dirs {
     return;
 }
 
+sub alien_library {
+    my ($names) = @_;
+    my %wanted  = map { $_ => 1 } @{$names};
+    my @files   = eval {
+        require Alien::RiceMath;
+        my @list;
+        if ( Alien::RiceMath->can('library_for') ) {
+            push @list, Alien::RiceMath->library_for('ricemath_pauli_capi');
+        }
+        if ( !grep { defined && length } @list ) {
+            @list = Alien::RiceMath->dynamic_libs;
+        }
+        @list;
+    };
+    my ($hit)
+        = grep { defined && length && $wanted{ ( File::Spec->splitpath($_) )[2] } && -f $_ } @files;
+    return $hit;
+}
+
 sub find_library {
     my ($os) = @_;
     $os //= $^O;
@@ -44,8 +63,7 @@ sub find_library {
                 "C library not found: RICEMATH_PAULI_LIB is set to a missing path ($env); expected $names[0]; prebuilt archives: $releases"
         );
     }
-    my ($found)
-        = grep { defined && -f } eval { require Alien::RiceMath; Alien::RiceMath->dynamic_libs };
+    my $found = alien_library( \@names );
     return $found if defined $found;
     my @share = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Pauli' ) }
         grep { !ref } @INC;
