@@ -3,3 +3,4 @@ Read the repository plan and existing Java binding before changing code.
 Add focused loader, metadata and workflow checks, then run the offline project gate.
 The baseline loader test fails because its error omits the platform; implement platform resources and cleanup next.
 Implemented native extraction with an unload-before-delete shutdown hook; added Maven metadata and offline jar replay scripts.
+- 2026-12-22T20:58:05Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-ebe4109f87dd4cf281c540bf19a8a6a6.md, java/check-pom.py, java/check.sh, java/pom.xml, java/replay-jar.sh, java/src/main/java/com/ricemath/pauli/Native.java, java/src/test/java/com/ricemath/pauli/LoaderTest.java, tools/gate.sh.
