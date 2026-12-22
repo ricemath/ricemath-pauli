@@ -6,3 +6,4 @@ Implemented native extraction with an unload-before-delete shutdown hook; added 
 - 2026-12-22T20:58:05Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-ebe4109f87dd4cf281c540bf19a8a6a6.md, java/check-pom.py, java/check.sh, java/pom.xml, java/replay-jar.sh, java/src/main/java/com/ricemath/pauli/Native.java, java/src/test/java/com/ricemath/pauli/LoaderTest.java, tools/gate.sh.
 Focused Java tests pass, including jar replay and unsupported-platform diagnostics. Added five-platform assembly/replay and tag-only Maven Central publication guards.
 Workflow guard tests pass (95 tests); full offline gate is running. Added process-exit cleanup, private-folder permissions and platform-alias checks.
+The loader cleanup and alias tests pass. Offline Maven cannot use the default read-only repository; retrying with a workspace-local cache, without downloads.
