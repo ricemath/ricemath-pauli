@@ -35,8 +35,8 @@ sub first_in_dirs {
 
 sub alien_library {
     my ($names) = @_;
-    my %wanted = map { $_ => 1 } @{$names};
-    my @files  = eval {
+    my %wanted  = map { $_ => 1 } @{$names};
+    my @files   = eval {
         require Alien::RiceMath;
         my @list;
         if ( Alien::RiceMath->can('library_for') ) {
@@ -47,8 +47,8 @@ sub alien_library {
         }
         @list;
     };
-    my ($hit) = grep { defined && length && $wanted{ ( File::Spec->splitpath($_) )[2] } && -f $_ }
-        @files;
+    my ($hit)
+        = grep { defined && length && $wanted{ ( File::Spec->splitpath($_) )[2] } && -f $_ } @files;
     return $hit;
 }
 
