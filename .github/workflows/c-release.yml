@@ -10,9 +10,9 @@ permissions:
 
 # Library-specific names: only the env block below. See docs/ci-template.md.
 env:
-  LIB_CAPI_PACKAGE: ricemath-roots-capi
-  LIB_CAPI_FILE: ricemath_roots_capi
-  LIB_HEADER: ricemath_roots.h
+  LIB_CAPI_PACKAGE: ricemath-pauli-capi
+  LIB_CAPI_FILE: ricemath_pauli_capi
+  LIB_HEADER: ricemath_pauli.h
   CARGO_BUILD_JOBS: '2'
   # LF line ends on every runner: git reads these before the checkout step.
   GIT_CONFIG_COUNT: '2'
