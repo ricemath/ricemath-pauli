@@ -7,3 +7,4 @@ Implemented native extraction with an unload-before-delete shutdown hook; added 
 Focused Java tests pass, including jar replay and unsupported-platform diagnostics. Added five-platform assembly/replay and tag-only Maven Central publication guards.
 Workflow guard tests pass (95 tests); full offline gate is running. Added process-exit cleanup, private-folder permissions and platform-alias checks.
 The loader cleanup and alias tests pass. Offline Maven cannot use the default read-only repository; retrying with a workspace-local cache, without downloads.
+Offline Maven reaches the POM but cannot resolve uncached maven-source-plugin 3.3.1; no downloads attempted. The JDK-only gate packaging route and jar replay pass.

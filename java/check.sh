@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compile, document and test the Java binding. Run from the repository root.
-# Needs javac and javadoc (Java 22 or later) and the built C library in target/release.
+# Needs JDK tools (Java 22 or later) and the built C library in target/release.
 set -euo pipefail
 for tool in javac java javadoc jar; do
   command -v "$tool" >/dev/null 2>&1 || { echo "required tool $tool is not installed" >&2; exit 1; }
