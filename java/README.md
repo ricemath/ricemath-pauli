@@ -14,6 +14,31 @@ There are no `float` or `double` forms, because no function of the library uses 
 
 You need Java 22 or later, because the package uses the Foreign Function and Memory API.
 The package is `com.ricemath.pauli`. It has no other package to install.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-pauli</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```kotlin
+implementation("com.ricemath:ricemath-pauli:0.1.2")
+```
+
+The jar includes Linux (x86_64 and aarch64, glibc), macOS (x86_64 and aarch64),
+and Windows (x86_64). No separate C library installation is needed on these
+platforms. Windows aarch64 is not bundled.
+The loader extracts `native/<os>-<arch>/<file>` to a private process temporary
+folder. At shutdown it unloads the library and deletes the file and folder.
+An unsupported platform error names the platform and `ricemath.pauli.lib`, which
+can point to a compatible library built separately.
+
 The package calls the C library `ricemath_pauli_capi` (the file is `libricemath_pauli_capi.so` on Linux, `libricemath_pauli_capi.dylib` on macOS and `ricemath_pauli_capi.dll` on Windows).
 The package looks for the library in this order:
 1. the file named by the system property `ricemath.pauli.lib`;
@@ -521,3 +546,17 @@ Source: https://github.com/ricemath/ricemath-pauli/tree/main/java
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Maven Central workflow
+
+`.github/workflows/maven.yml` builds the native libraries on their own runners,
+assembles one jar, and replays that jar on all five platforms. A manual run builds
+and tests only. Publishing requires a `v*` tag matching the package version and
+the `maven-central` environment. The owner supplies `MAVEN_CENTRAL_USERNAME` and
+`MAVEN_CENTRAL_PASSWORD` (Central user token credentials), `MAVEN_GPG_PRIVATE_KEY`
+(an ASCII armored signing key), and `MAVEN_GPG_PASSPHRASE`. A missing secret stops
+the job with its name; a version already in Central is skipped. No credentials
+are part of the repository.
+
+The offline project gate uses `javac`, `javadoc` and `jar`, without Maven downloads.
+It checks the POM against Cargo.toml and replays a jar containing the host library.

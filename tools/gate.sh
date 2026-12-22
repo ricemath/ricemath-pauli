@@ -673,5 +673,6 @@ cat "$r_log"
 if grep -q '== Skipped\|══ Skipped' "$r_log"; then fail "R tests skipped"; fi
 step "Java: javac -Xlint:all -Werror, javadoc -Xdoclint:all, tests (java/)"
 cargo build --offline --locked $J --release -p ricemath-pauli-capi
+node --test java/workflow-test.mjs
 bash java/check.sh
 printf '\nGATE GREEN\n'
