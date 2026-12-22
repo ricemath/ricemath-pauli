@@ -1,85 +1,124 @@
-# Builds the `pyrmathpauli` abi3 wheels (cp311-abi3-<platform>) with maturin: the pyo3 module
-# `pyrmathpauli._native_pyo3` (python/pyo3), the ctypes layer, and the C library in pyrmathpauli/_lib/.
-# It then runs python/tests/test_replay.py against each installed wheel. On a `py-v*` tag it builds
-# the wheels and publishes them to PyPI with trusted publishing (the `publish` job, no token, no secret).
-# A manual run (workflow_dispatch) builds and tests the wheels and uploads them as artifacts only.
+# Builds the pyrmathroots wheels and publishes them on a py-v* tag (PyPI trusted publishing).
+# The publish job needs no token and no secret: PyPI trusts this workflow, environment pypi.
+# Library-specific names: only the env block below (the publish job keeps its fixed text).
 name: wheels
+
 on:
   push:
     tags: ["py-v*"]
   workflow_dispatch:
+
 permissions:
   contents: read
+
+env:
+  LIB_CAPI_PACKAGE: ricemath-roots-capi
+  LIB_WASM_PACKAGE: ricemath-roots-wasm
+  LIB_PYTHON_PACKAGE: pyrmathroots
+  LIB_REPLAY_EXAMPLE: catalog_results
+  # LF line ends on every runner: git reads these before the checkout step.
+  GIT_CONFIG_COUNT: "2"
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: "false"
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
 jobs:
   wheels:
-    name: wheel ${{ matrix.name }}
+    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: linux-x86_64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, lib: libricemath_pauli_capi.so }
-          - { name: linux-aarch64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, lib: libricemath_pauli_capi.so }
-          - { name: macos-x86_64, os: macos-15-intel, target: x86_64-apple-darwin, lib: libricemath_pauli_capi.dylib }
-          - { name: macos-arm64, os: macos-15, target: aarch64-apple-darwin, lib: libricemath_pauli_capi.dylib }
-          - { name: windows-amd64, os: windows-2022, target: x86_64-pc-windows-msvc, lib: ricemath_pauli_capi.dll }
-    env:
-      MACOSX_DEPLOYMENT_TARGET: "11.0"
-      RICEMATH_PAULI_RESULTS: ${{ github.workspace }}/target/fixture_results.tsv
-      RICEMATH_PAULI_EXPECT_PYO3: "1"
+          - { name: linux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_x86_64", pre: "" }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/manylinux2014_aarch64", pre: "" }
+          - { name: linux-i686, os: ubuntu-24.04, image: "quay.io/pypa/manylinux2014_i686", pre: "linux32" }
+          - { name: musllinux-x86_64, os: ubuntu-24.04, image: "quay.io/pypa/musllinux_1_2_x86_64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: musllinux-aarch64, os: ubuntu-24.04-arm, image: "quay.io/pypa/musllinux_1_2_aarch64", pre: "", rustflags: "-C target-feature=-crt-static" }
+          - { name: macos-x86_64, os: macos-15-intel, arch: x64, deployment: "10.12" }
+          - { name: macos-arm64, os: macos-15, arch: arm64, deployment: "11.0" }
+          - { name: windows-x64, os: windows-2025, arch: x64 }
+          - { name: windows-arm64, os: windows-11-arm, arch: arm64 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Linux: build and test inside the manylinux or musllinux image, so the wheel tag is true.
+      - name: Build and test the wheel in the image
+        if: matrix.image != ''
+        shell: bash
+        env:
+          IMAGE: ${{ matrix.image }}
+          PRE: ${{ matrix.pre }}
+          IMAGE_RUSTFLAGS: ${{ matrix.rustflags }}
+        run: |
+          script="$RUNNER_TEMP/wheel-in-image.sh"
+          cat > "$script" <<'SH'
+          set -euxo pipefail
+          py=/opt/python/cp312-cp312/bin
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          . "$HOME/.cargo/env"
+          export RUSTUP_TOOLCHAIN=stable
+          export RUSTFLAGS="$IMAGE_RUSTFLAGS"
+          "$py/python" -m pip install "maturin>=1.7,<2" pytest
+          cd python
+          "$py/python" -m maturin build --release --locked --out ../wheelhouse
+          cd ..
+          "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --features catalog --target-dir target/catalog
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --features catalog --example "$LIB_REPLAY_EXAMPLE" > catalog_results.tsv
+          lib=$(find target/catalog/release -maxdepth 1 -name 'lib*.so' | head -n 1)
+          mkdir -p wheel-run && cd wheel-run
+          "$py/python" /w/python/tests/wheel_replay.py /w ../catalog_results.tsv "../$lib"
+          SH
+          docker run --rm -v "$PWD:/w" -v "$script:/wheel-in-image.sh:ro" -w /w \
+            -e IMAGE_RUSTFLAGS -e LIB_CAPI_PACKAGE -e LIB_WASM_PACKAGE -e LIB_PYTHON_PACKAGE -e LIB_REPLAY_EXAMPLE \
+            "$IMAGE" $PRE bash /wheel-in-image.sh
+      # macOS and Windows: build on the runner with the maturin module, no maturin-action.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: matrix.image == ''
         with:
           python-version: "3.12"
-      # The Linux build container runs as root. Make target/ first, so that the runner owns it and
-      # the replay step can write there.
-      - run: mkdir -p target
-        shell: bash
-      # The ctypes layer goes in the wheel with its C library. On Linux the C library is built in the
-      # manylinux container (before-script-linux below), against the same glibc as the pyo3 module.
-      - name: C library into pyrmathpauli/_lib/
-        if: runner.os != 'Linux'
-        shell: bash
-        run: |
-          cargo build --release --locked -p ricemath-pauli-capi --target ${{ matrix.target }}
-          mkdir -p python/pyrmathpauli/_lib
-          cp target/${{ matrix.target }}/release/${{ matrix.lib }} python/pyrmathpauli/_lib/
-      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+          architecture: ${{ matrix.arch }}
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        if: matrix.image == ''
         with:
-          working-directory: python
-          target: ${{ matrix.target }}
-          manylinux: auto
-          args: --release --locked --out ../wheelhouse
-          before-script-linux: |
-            set -e
-            cargo build --release --locked --manifest-path ../Cargo.toml -p ricemath-pauli-capi --target ${{ matrix.target }}
-            mkdir -p pyrmathpauli/_lib
-            cp ../target/${{ matrix.target }}/release/${{ matrix.lib }} pyrmathpauli/_lib/
-      # The Rust fixture result words that the replay test compares with.
-      - name: Replay through the installed wheel
+          toolchain: stable
+      - name: Build the wheel
+        if: matrix.image == ''
         shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
+          RUSTUP_TOOLCHAIN: stable
         run: |
-          cargo run --locked --quiet -p ricemath-pauli-wasm --example fixture_results > target/fixture_results.tsv
-          python -m venv "$RUNNER_TEMP/venv"
-          if [ -x "$RUNNER_TEMP/venv/Scripts/python" ]; then PY="$RUNNER_TEMP/venv/Scripts/python"; else PY="$RUNNER_TEMP/venv/bin/python"; fi
-          "$PY" -m pip install pytest wheelhouse/*.whl
-          cd "$RUNNER_TEMP"
-          "$PY" -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py" \
-            "$GITHUB_WORKSPACE/python/tests/test_replay.py"
+          python -m pip install "maturin>=1.7,<2" pytest
+          cd python
+          python -m maturin build --release --locked --out ../wheelhouse
+      - name: Test the wheel with the fixture replay
+        if: matrix.image == ''
+        shell: bash
+        env:
+          MACOSX_DEPLOYMENT_TARGET: ${{ matrix.deployment }}
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          python -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          cargo build --locked --release -p "$LIB_CAPI_PACKAGE" --features catalog --target-dir target/catalog
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --features catalog --example "$LIB_REPLAY_EXAMPLE" > catalog_results.tsv
+          lib=$(find target/catalog/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) | head -n 1)
+          mkdir -p wheel-run && cd wheel-run
+          python "$GITHUB_WORKSPACE/python/tests/wheel_replay.py" "$GITHUB_WORKSPACE" ../catalog_results.tsv "../$lib"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.name }}
           path: wheelhouse/*.whl
-          if-no-files-found: error
+
   publish:
-    name: publish pyrmathpauli to PyPI
+    name: publish to PyPI
     needs: wheels
     if: startsWith(github.ref, 'refs/tags/py-v')
     runs-on: ubuntu-24.04
     environment:
       name: pypi
-      url: https://pypi.org/p/pyrmathpauli
+      url: https://pypi.org/p/pyrmathroots
     permissions:
       id-token: write
       contents: read
@@ -90,27 +129,26 @@ jobs:
           pattern: wheels-*
           merge-multiple: true
           path: dist
-      - name: version of python/pyproject.toml equals the tag
+      - name: Check the version against the tag
         shell: bash
         run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')
           tag="${GITHUB_REF_NAME#py-v}"
-          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' python/pyproject.toml | head -n 1)
           if [ "$version" != "$tag" ]; then
-            echo "publish: pyproject version '$version' is not the tag version '$tag'" >&2
+            echo "ERROR: python/pyproject.toml version $version does not match tag py-v$tag" >&2
             exit 1
           fi
-      - name: every file in dist is a pyrmathpauli package
+      - name: Check the file names
         shell: bash
         run: |
           count=0
-          for file in dist/*; do
-            count=$((count + 1))
-            case "$(basename "$file")" in
-              pyrmathpauli-*) ;;
-              *) echo "publish: $file does not start with pyrmathpauli-" >&2; exit 1 ;;
+          for f in dist/*; do
+            case "$(basename "$f")" in
+              pyrmathroots-*) count=$((count + 1)) ;;
+              *) echo "ERROR: unexpected file in dist: $f" >&2; exit 1 ;;
             esac
           done
-          if [ "$count" -eq 0 ]; then echo "publish: dist is empty" >&2; exit 1; fi
+          [ "$count" -gt 0 ] || { echo "ERROR: no wheels in dist" >&2; exit 1; }
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
