@@ -6,14 +6,23 @@ import java.util.OptionalLong;
 /** An error from the library. It holds the error kind and the fields of the C error detail. */
 public final class PauliException extends RuntimeException {
     private static final long serialVersionUID = 1L;
+    /** Serialized field. */
     private final ErrorKind kind;
+    /** Serialized field. */
     private final int argumentPosition;
+    /** Serialized field. */
     private final String field;
+    /** Serialized field. */
     private final String reason;
+    /** Serialized field. */
     private final transient OptionalLong expected;
+    /** Serialized field. */
     private final transient OptionalLong found;
+    /** Serialized field. */
     private final transient OptionalLong index;
+    /** Serialized field. */
     private final transient OptionalDouble expectedValue;
+    /** Serialized field. */
     private final transient OptionalDouble foundValue;
 
     PauliException(ErrorKind kind, int argumentPosition, String field, String reason, OptionalLong expected,
