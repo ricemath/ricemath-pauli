@@ -57,7 +57,7 @@ cargo_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  jar java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 \
+  java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 \
   ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -673,5 +673,6 @@ cat "$r_log"
 if grep -q '== Skipped\|══ Skipped' "$r_log"; then fail "R tests skipped"; fi
 step "Java: javac -Xlint:all -Werror, javadoc -Xdoclint:all, tests (java/)"
 cargo build --offline --locked $J --release -p ricemath-pauli-capi
+node --test java/workflow-test.mjs
 bash java/check.sh
 printf '\nGATE GREEN\n'
