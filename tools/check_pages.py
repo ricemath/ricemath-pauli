@@ -14,7 +14,7 @@ LANGS = [
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
     ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
-    ("Perl", BASE + "docs/perl.md"), ("Java (under construction)", UC + "java"),
+    ("Perl", BASE + "docs/perl.md"), ("Java", BASE + "java/README.md"),
     ("Ada (under construction)", UC + "ada"), ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran", BASE + "fortran/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),

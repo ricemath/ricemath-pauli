@@ -57,7 +57,7 @@ cargo_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 \
+  java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 \
   ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -671,4 +671,7 @@ RICEMATH_PAULI_REPO="$PWD" R_LIBS="$PWD/target/r-lib" Rscript -e 'library(testth
 cat "$r_log"
 # With RICEMATH_PAULI_REPO set every R test must run.
 if grep -q '== Skipped\|══ Skipped' "$r_log"; then fail "R tests skipped"; fi
+step "Java: javac -Xlint:all -Werror, javadoc -Xdoclint:all, tests (java/)"
+cargo build --offline --locked $J --release -p ricemath-pauli-capi
+bash java/check.sh
 printf '\nGATE GREEN\n'
