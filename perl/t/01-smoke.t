@@ -80,8 +80,9 @@ for my $case ( [ darwin => 'libricemath_pauli_capi.dylib' ],
 
 # Given a made-up Alien::RiceMath, when searching, then only this module's library is taken.
 {
+    no warnings 'once';
     my $temp     = tempdir( CLEANUP => 1 );
-    my ($name)   = Math::RiceMath::Pauli::FFI::library_names('linux');
+    my ($name)   =Math::RiceMath::Pauli::FFI::library_names('linux');
     my $other    = File::Spec->catfile( $temp, 'libricemath_other_capi.so' );
     my $mine_dir = File::Spec->catdir( $temp, 'mine' );
     make_path($mine_dir);
