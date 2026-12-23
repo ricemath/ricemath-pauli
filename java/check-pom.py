@@ -7,7 +7,7 @@ from pathlib import Path
 
 def check() -> None:
     """Fail before packaging if Maven metadata and Cargo disagree."""
-    root = ET.fromstring(Path("java/pom.xml").read_bytes())  # noqa: S314 - local, trusted pom
+    root = ET.fromstring(Path("java/pom.xml").read_bytes())
     assert root.tag.endswith("}project"), root.tag
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
 
