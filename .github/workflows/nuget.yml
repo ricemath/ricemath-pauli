@@ -1,0 +1,170 @@
+name: NuGet
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_TERM_COLOR: never
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix: &platforms
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            rid: linux-x64
+            file: libricemath_pauli_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            rid: linux-arm64
+            file: libricemath_pauli_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            rid: osx-x64
+            file: libricemath_pauli_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            rid: osx-arm64
+            file: libricemath_pauli_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            rid: win-x64
+            file: ricemath_pauli_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Build the C library on its platform
+        run: cargo build --offline --locked -j 2 --release --target '${{ matrix.target }}' -p ricemath-pauli-capi
+      - name: Stage the library
+        run: |
+          mkdir -p 'staged/runtimes/${{ matrix.rid }}/native'
+          cp 'target/${{ matrix.target }}/release/${{ matrix.file }}' 'staged/runtimes/${{ matrix.rid }}/native/'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-native-${{ matrix.rid }}
+          path: staged
+          if-no-files-found: error
+
+  assemble:
+    needs: native
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: nuget-native-*
+          merge-multiple: true
+          path: target/nuget-natives
+      - name: Pack one package with every library
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          mkdir -p target/nuget
+          dotnet pack csharp/src/RiceMath.Pauli.csproj -c Release -nologo -v q -o target/nuget "-p:PauliNatives=$PWD/target/nuget-natives"
+          python3 -I csharp/check-package.py "target/nuget/RiceMath.Pauli.$version.nupkg" "$version"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-distribution
+          path: target/nuget/RiceMath.Pauli.*.nupkg
+          if-no-files-found: error
+
+  replay:
+    needs: assemble
+    strategy:
+      fail-fast: false
+      matrix: *platforms
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nuget-distribution
+          path: dist
+      - name: Replay from the same package on every platform
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          unset RICEMATH_PAULI_LIB
+          dotnet restore csharp/replay/RiceMath.Pauli.Replay.csproj --source "$PWD/dist" --packages "$PWD/target/replay-packages" "-p:PauliVersion=$version"
+          dotnet build csharp/replay/RiceMath.Pauli.Replay.csproj --no-restore -c Release -nologo -v q "-p:PauliVersion=$version"
+          RICEMATH_PAULI_REPO="$PWD" dotnet target/csharp/bin/RiceMath.Pauli.Replay/Release/net10.0/RiceMath.Pauli.Replay.dll
+
+  publish:
+    needs: replay
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    environment: nuget
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the tag and the existing version
+        id: nuget
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          test "$GITHUB_REF_NAME" = "v$version"
+          status=$(python3 -I - "$version" <<'PY'
+          import sys
+          import urllib.error
+          import urllib.request
+
+          url = "https://api.nuget.org/v3-flatcontainer/ricemath.pauli/%s/ricemath.pauli.nuspec" % sys.argv[1].lower()
+          try:
+              urllib.request.urlopen(url, timeout=30)
+              print("200")
+          except urllib.error.HTTPError as error:
+              print(error.code)
+          PY
+          )
+          case "$status" in
+            200) echo "exists=true" >> "$GITHUB_OUTPUT"; echo "Version $version is already on NuGet; nothing to publish." ;;
+            404) echo "exists=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "NuGet answered $status for version $version" >&2; exit 1 ;;
+          esac
+      - name: Check the NuGet secret
+        if: steps.nuget.outputs.exists == 'false'
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [[ -z "$NUGET_API_KEY" ]]; then echo "Missing NuGet secret: NUGET_API_KEY. Add it to the environment nuget." >&2; exit 1; fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.nuget.outputs.exists == 'false'
+        with:
+          name: nuget-distribution
+          path: tested
+      - name: Publish the tested package
+        if: steps.nuget.outputs.exists == 'false'
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push tested/RiceMath.Pauli.*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
