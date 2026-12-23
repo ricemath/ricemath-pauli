@@ -206,17 +206,17 @@ public static unsafe class PauliLibrary
     }
 
     /// <summary>The letter of qubit q.</summary>
-    public static Letter Letter(PauliString p, int q)
+    public static PauliLetter Letter(PauliString p, int q)
     {
         using var ps = new PinS(p);
         int o = 0;
         NDetail d = default;
         Check(Native.rm_pauli_letter(ps.P, U(q), &o, &d), &d);
-        return (Letter)o;
+        return (PauliLetter)o;
     }
 
     /// <summary>Set the letter of qubit q.</summary>
-    public static void SetLetter(PauliString p, int q, Letter letter)
+    public static void SetLetter(PauliString p, int q, PauliLetter letter)
     {
         using var ps = new PinS(p);
         NDetail d = default;

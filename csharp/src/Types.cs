@@ -24,7 +24,7 @@ public enum ErrorKind
 }
 
 /// <summary>A letter of a Pauli string.</summary>
-public enum Letter
+public enum PauliLetter
 {
     /// <summary>Identity.</summary>
     I = 0,
@@ -130,7 +130,7 @@ public sealed class PauliString
     public uint Phase { get; internal set; }
 
     /// <summary>The text form, for example +XIZ.</summary>
-    public override string ToString() => Pauli.WritePauli(this);
+    public override string ToString() => PauliLibrary.WritePauli(this);
 }
 
 /// <summary>A Clifford tableau on N qubits: the bit words and the sign words.</summary>
@@ -154,5 +154,5 @@ public sealed class Tableau
     public ulong[] Signs { get; }
 
     /// <summary>The text form: 2N Pauli texts separated by commas.</summary>
-    public override string ToString() => Pauli.WriteTableau(this);
+    public override string ToString() => PauliLibrary.WriteTableau(this);
 }
