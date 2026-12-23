@@ -10,7 +10,7 @@ with zipfile.ZipFile(pkg) as z:
 
 
 def field(tag):
-    m = re.search(r"<%s[^>]*>([^<]*)</%s>" % (tag, tag), spec)
+    m = re.search(rf"<{tag}[^>]*>([^<]*)</{tag}>", spec)
     return m.group(1) if m else None
 
 
