@@ -1,0 +1,1 @@
+rm_pauli_error_kind rm_pauli_error_kind_name
