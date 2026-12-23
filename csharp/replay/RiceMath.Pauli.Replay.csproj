@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Pauli.Replay</AssemblyName>
+    <RootNamespace>RiceMath.Pauli.Tests</RootNamespace>
+    <UseAppHost>false</UseAppHost>
+    <PauliVersion Condition="'$(PauliVersion)' == ''">0.0.0</PauliVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/Program.cs" />
+    <PackageReference Include="RiceMath.Pauli" Version="$(PauliVersion)" />
+  </ItemGroup>
+</Project>

@@ -3,5 +3,22 @@
     <AssemblyName>RiceMath.Pauli</AssemblyName>
     <RootNamespace>RiceMath.Pauli</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($(CargoText), '(?m)^version = "([^"]+)"').Groups[1].Value)</Version>
+    <PackageId>RiceMath.Pauli</PackageId>
+    <Description>Exact Pauli string products, commutation and Clifford tableaux for .NET, over the ricemath-pauli C library. The package holds the C library for each platform.</Description>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-pauli</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>pauli;clifford;tableau;quantum;stabilizer</PackageTags>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PauliNatives)' != ''">
+    <None Include="$(PauliNatives)/runtimes/**/*" Pack="true" PackagePath="runtimes" />
+  </ItemGroup>
 </Project>
