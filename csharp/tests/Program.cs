@@ -312,10 +312,29 @@ internal static class Program
         }
     }
 
+    // The example of csharp/README.md: its output is checked here.
+    private static void ReadmeExample()
+    {
+        PauliString a = PauliLibrary.ParsePauli("XYZ");
+        PauliString b = PauliLibrary.ParsePauli("ZZI");
+        Expect(PauliLibrary.Product(a, b).ToString() == "+YXZ", "README example product");
+        Expect(PauliLibrary.Commutes(a, b), "README example commutes");
+        try
+        {
+            PauliLibrary.ParsePauli("XQZ");
+            Expect(false, "README example error expected");
+        }
+        catch (PauliException e)
+        {
+            Console.WriteLine("EX kind=" + e.Kind + " pos=" + e.ArgumentPosition + " field=" + e.Field + " reason=" + e.Reason + " index=" + e.Index + " msg=" + e.Message);
+        }
+    }
+
     private static int Main()
     {
         string root = FindRoot();
         TestCoverage(root);
+        ReadmeExample();
         List<string[]> gates = Rows(root, "gates.tsv");
         List<string[]> ops = Rows(root, "ops.tsv");
         ReplayGates(gates);
