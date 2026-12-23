@@ -4,3 +4,4 @@ Plan: run tools/gate.sh to find the failing step (review said node test fails: #
 - 2026-12-23T11:35:39Z launcher: no commit for 60 s; 758 s elapsed. Files changed so far: docs/worker-notes/demand-fc6025c9bf24401fb2a97aaa00eee0b3.md, java/central-exists.py.
 - 2026-12-23T11:36:41Z launcher: no commit for 61 s; 820 s elapsed. Files changed so far: docs/worker-notes/demand-fc6025c9bf24401fb2a97aaa00eee0b3.md, java/central-exists.py.
 - 2026-12-23T11:37:41Z launcher: no commit for 60 s; 880 s elapsed. Files changed so far: docs/worker-notes/demand-fc6025c9bf24401fb2a97aaa00eee0b3.md, java/central-exists.py.
+- 2026-12-23T11:38:42Z launcher: no commit for 60 s; 941 s elapsed. Files changed so far: docs/worker-notes/demand-fc6025c9bf24401fb2a97aaa00eee0b3.md, java/central-exists.py.
