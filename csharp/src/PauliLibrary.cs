@@ -139,6 +139,11 @@ public static unsafe class PauliLibrary
 
     private static int Size(delegate*<nuint, nuint*, NDetail*, int> f, int n)
     {
+        if (n < 0)
+        {
+            throw new PauliException(ErrorKind.InvalidInput, "the number of qubits is negative");
+        }
+
         nuint o = 0;
         NDetail d = default;
         Check(f(U(n), &o, &d), &d);
