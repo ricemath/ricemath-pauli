@@ -70,6 +70,11 @@ use crate::tableau::{Tableau, tableau_bits_len, tableau_signs_len};
 /// assert_eq!(h.n(), 1); // Hadamard gate
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::write_tableau`] is the reverse. Size the storage with [`crate::tableau_bits_len`] and
+/// [`crate::tableau_signs_len`]. The rows must obey the rule of [`crate::is_symplectic`].
+///
 /// # See also
 ///
 /// - [`write_tableau`]: the inverse, tableau to text.
@@ -163,6 +168,10 @@ pub fn parse_tableau<'a>(
 /// write_tableau(&h, &mut text).unwrap();
 /// assert_eq!(text, "+Z,+X"); // Hadamard gate
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::parse_tableau`] reads the text back. [`crate::write_pauli`] writes one string.
 ///
 /// # See also
 ///

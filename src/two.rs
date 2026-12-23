@@ -66,6 +66,9 @@ fn set_bit(words: &mut [u64], q: usize, value: u64) {
     }
 }
 
+/// Adds the controlled-NOT gate to a tableau: it flips the target qubit when the control qubit is
+/// set.
+///
 /// Conjugates every row by CX: `X_c -> X_c X_t`, `Z_t -> Z_c Z_t`;
 /// `Z_c` and `X_t` stay fixed. Makes the tableau of `G C` from that of `C`.
 ///
@@ -92,6 +95,12 @@ fn set_bit(words: &mut [u64], q: usize, value: u64) {
 /// assert_eq!(t.row(0).unwrap().x(), &[3]);
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::apply_cz`] and [`crate::apply_swap`] are the other two-qubit gates.
+/// [`crate::synthesize`] uses CX to clear rows. See the [controlled-NOT
+/// gate](https://en.wikipedia.org/wiki/Controlled_NOT_gate).
+///
 /// # See also
 ///
 /// - [`apply_cz`]: controlled-Z, symmetric in its two qubits.
@@ -116,6 +125,8 @@ pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
     Ok(())
 }
 
+/// Adds the controlled-Z gate to a tableau. The order of the two qubits does not matter.
+///
 /// Conjugates every row by CZ: `X_a -> X_a Z_b`, `X_b -> Z_a X_b`;
 /// the Z generators stay fixed. Makes the tableau of `G C` from that of `C`.
 ///
@@ -141,6 +152,11 @@ pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// assert_eq!(t.row(0).unwrap().z(), &[2]);
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::apply_cx`] is the controlled-NOT gate. [`crate::apply_gate`] applies either from a
+/// [`crate::Gate`] value.
+///
 /// # See also
 ///
 /// - [`apply_cx`]: controlled-X, where the order of qubits matters.
@@ -165,6 +181,8 @@ pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
     Ok(())
 }
 
+/// Adds a swap of two qubits to a tableau.
+///
 /// Conjugates every row by SWAP, exchanging the X and Z bits of qubits `a`
 /// and `b` with no sign change. Makes the tableau of `G C` from that of `C`.
 ///
@@ -189,6 +207,11 @@ pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// apply_swap(&mut t, 0, 1).unwrap();
 /// assert_eq!(t.row(0).unwrap().x(), &[2]);
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::synthesize`] uses swap to move a letter into place. The two qubits must differ, as for
+/// [`crate::apply_cx`].
 ///
 /// # See also
 ///

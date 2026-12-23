@@ -46,6 +46,11 @@ use crate::phase::Phase;
 /// assert_eq!((p.x(), p.z()), (&[0b0011u64][..], &[0b0110u64][..]));
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::write_pauli`] is the reverse. [`crate::parse_tableau`] reads a whole tableau. Use
+/// [`Pauli::identity`] or [`crate::words`] to size `x` and `z`.
+///
 /// # See also
 ///
 /// - [`write_pauli`]: the inverse, Pauli string to text.
@@ -145,6 +150,11 @@ pub fn parse_pauli<'a>(
 /// write_pauli(&p, &mut s).unwrap();
 /// assert_eq!(s, "+iXYZI");
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::parse_pauli`] reads the text back. Use it to show the result of [`crate::product`],
+/// [`crate::conjugate`] or [`crate::circuit::propagate_pauli`].
 ///
 /// # See also
 ///

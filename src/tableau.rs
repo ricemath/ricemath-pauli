@@ -42,6 +42,11 @@ use crate::phase::Phase;
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// Use it with [`crate::tableau_signs_len`] to make the two arrays of a tableau, then call
+/// [`Tableau::identity`]. [`crate::words`] gives the size of one row part.
+///
 /// # See also
 ///
 /// - [`tableau_signs_len`]: the size of the `signs` storage.
@@ -75,6 +80,11 @@ pub fn tableau_bits_len(n: usize) -> Result<usize, Error> {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// Use it with [`crate::tableau_bits_len`] to size the storage of a tableau, then call
+/// [`Tableau::identity`] or [`crate::parse_tableau`].
+///
 /// # See also
 ///
 /// - [`tableau_bits_len`]: the size of the `bits` storage.
@@ -106,6 +116,9 @@ fn check_storage(n: usize, bits: &[u64], signs: Option<&[u64]>) -> Result<(), Er
     Ok(())
 }
 
+/// Tells you if a table of bits can come from a real Clifford operation. Use it to check data that
+/// you read from outside.
+///
 /// True when the rows in `bits` are the images of `X_0 .. X_(n-1), Z_0 .. Z_(n-1)` under a
 /// Clifford operation: for rows `r < s`, the symplectic inner product of rows `r` and `s` is 1
 /// when `s = r + n` and `r < n`, and 0 otherwise. Signs play no part.
@@ -135,6 +148,12 @@ fn check_storage(n: usize, bits: &[u64], signs: Option<&[u64]>) -> Result<(), Er
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::parse_tableau`] and [`Tableau::new`] check the same rule. It applies
+/// [`crate::symplectic_inner_product`] to each pair of rows, as in the
+/// [symplectic](https://en.wikipedia.org/wiki/Symplectic_vector_space) rule.
 ///
 /// # See also
 ///

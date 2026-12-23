@@ -55,6 +55,11 @@ use crate::{Error, Gate, Tableau};
 /// assert_eq!(t.row(1).unwrap().phase(), Phase::ONE);
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::apply_circuit`] applies a whole list. [`invert_circuit`] and [`cancel_inverse_pairs`]
+/// work on lists of the same [`Gate`] values.
+///
 /// # See also
 ///
 /// - [`crate::apply_circuit`] applies a list in time order.
@@ -108,6 +113,12 @@ pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// assert_eq!(t.row(1).unwrap().phase(), Phase::ONE);
 /// ```
 ///
+/// # How it fits
+///
+/// It calls [`crate::apply_gate`] for each gate. [`crate::synthesize`] goes the other way, from a
+/// tableau back to a list of gates. A list is a [quantum
+/// circuit](https://en.wikipedia.org/wiki/Quantum_circuit).
+///
 /// # See also
 ///
 /// - [`crate::apply_gate`] applies one gate.
@@ -127,6 +138,8 @@ pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
     Ok(())
 }
 
+/// Gives the circuit that undoes a list of gates.
+///
 /// Writes the inverse circuit in time order to an output slice of exactly `gates.len()`.
 /// All gates are checked before the output size; neither error changes storage.
 /// # Usage
@@ -141,6 +154,11 @@ pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// invert_circuit(1, &[Gate::H(0), Gate::S(0)], &mut out).unwrap();
 /// assert_eq!(out, [Gate::SDag(0), Gate::H(0)]);
 /// ```
+///
+/// # How it fits
+///
+/// Apply the list and its inverse with [`apply_circuit`] to get the identity.
+/// [`cancel_inverse_pairs`] removes adjacent gates that undo each other.
 ///
 /// # See also
 /// [`apply_circuit`], [`Gate::inverse`].
@@ -158,6 +176,8 @@ fn qubits(gate: Gate) -> (usize, usize) {
         Gate::Cx(a, b) | Gate::Cz(a, b) | Gate::Swap(a, b) => (a, b),
     }
 }
+/// Removes gates that undo each other from a list of gates.
+///
 /// Cancels inverse pairs across disjoint gates and returns the retained prefix length.
 /// For each input gate, find the last retained gate sharing a qubit. Remove that gate if
 /// it is the inverse; otherwise append the input gate. CZ and SWAP accept either qubit order.
@@ -174,6 +194,10 @@ fn qubits(gate: Gate) -> (usize, usize) {
 /// assert_eq!(cancel_inverse_pairs(2, &mut gates), Ok(1));
 /// assert_eq!(gates[0], Gate::S(1));
 /// ```
+///
+/// # How it fits
+///
+/// Run it on a list from [`invert_circuit`] or [`crate::synthesize`] before [`apply_circuit`].
 ///
 /// # See also
 /// [`apply_circuit`], [`invert_circuit`].
@@ -205,6 +229,8 @@ pub fn cancel_inverse_pairs(n: usize, gates: &mut [Gate]) -> Result<usize, Error
     Ok(kept)
 }
 
+/// Follows a Pauli string forward through a circuit, without a tableau.
+///
 /// Conjugates one Pauli as `C p C^dagger`, without a tableau.
 /// # Usage
 /// Gates run in time order in O(gates) time, without allocation; an empty list preserves p.
@@ -217,6 +243,12 @@ pub fn cancel_inverse_pairs(n: usize, gates: &mut [Gate]) -> Result<usize, Error
 /// propagate_pauli(&[Gate::H(0)], &mut p).unwrap();
 /// assert_eq!(p.z(), &[1]);
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::conjugate`] gives the same answer from a tableau, which is faster for many strings.
+/// [`propagate_pauli_back`] goes the other way.
+///
 /// # See also
 /// [`propagate_pauli_back`], [`crate::conjugate()`].
 pub fn propagate_pauli<S: AsRef<[u64]> + AsMut<[u64]>>(
@@ -231,6 +263,8 @@ pub fn propagate_pauli<S: AsRef<[u64]> + AsMut<[u64]>>(
     }
     Ok(())
 }
+/// Follows a Pauli string backward through a circuit, without a tableau.
+///
 /// Conjugates one Pauli as `C^dagger p C`, without a tableau.
 /// # Usage
 /// Applies inverse gates in reverse order in O(gates) time, without allocation.
@@ -244,6 +278,12 @@ pub fn propagate_pauli<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// propagate_pauli_back(&[Gate::H(0)], &mut p).unwrap();
 /// assert_eq!(p.x(), &[1]);
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::inverse::conjugate_inverse`] does the same from a tableau. [`invert_circuit`] builds
+/// the reversed gate list.
+///
 /// # See also
 /// [`propagate_pauli`], [`invert_circuit`].
 pub fn propagate_pauli_back<S: AsRef<[u64]> + AsMut<[u64]>>(
