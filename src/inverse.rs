@@ -99,6 +99,8 @@ where
     }
 }
 
+/// Gives the operation that undoes a Clifford operation.
+///
 /// The tableau of the inverse Clifford operation, written into `out`.
 ///
 /// # Usage
@@ -128,6 +130,13 @@ where
 /// assert_eq!(out.bits(), &[1u64, 1, 0, 1][..]);
 /// assert_eq!(out.signs(), &[1u64][..]);
 /// ```
+///
+/// # How it fits
+///
+/// [`conjugate_inverse`] pulls one Pauli string back without building this tableau.
+/// [`crate::circuit::invert_circuit`] inverts a gate list. The bits use the
+/// [transpose](https://en.wikipedia.org/wiki/Transpose) of a [symplectic
+/// matrix](https://en.wikipedia.org/wiki/Symplectic_matrix).
 ///
 /// # See also
 ///
@@ -194,6 +203,11 @@ pub fn inverse<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
 /// conjugate_inverse(&t, &p, &mut out, &mut [0u64; 2]).unwrap();
 /// assert_eq!(out, p);
 /// ```
+///
+/// # How it fits
+///
+/// Use it in place of [`inverse()`] followed by [`crate::conjugate`] when you have one string to
+/// pull back.
 ///
 /// # See also
 ///

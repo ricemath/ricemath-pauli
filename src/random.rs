@@ -48,6 +48,8 @@ use crate::tableau::Tableau;
 /// Draws used for one row before the source is rejected.
 const ROW_DRAW_LIMIT: usize = 1000;
 
+/// Makes a random Clifford operation, where each possible operation is equally likely.
+///
 /// Draws a Clifford tableau of `n = out.n()` qubits into `out`.
 ///
 /// # Usage
@@ -78,6 +80,12 @@ const ROW_DRAW_LIMIT: usize = 1000;
 /// assert_eq!(t.signs(), &[0]);
 /// ```
 ///
+/// # How it fits
+///
+/// Make the output with [`Tableau::identity`] first. Then use [`crate::synthesize`] to turn it into
+/// gates, or [`crate::conjugate`] to test it on strings. The method is a symplectic form of the
+/// [Gram-Schmidt process](https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process).
+///
 /// # See also
 ///
 /// [`Tableau::identity`] initializes the output storage;
@@ -105,6 +113,9 @@ where
     Ok(())
 }
 
+/// Makes a random Pauli string with a real sign. Each string, including the identity, is equally
+/// likely.
+///
 /// Draws a uniform Hermitian Pauli string into caller-provided storage.
 ///
 /// # Usage
@@ -132,6 +143,11 @@ where
 /// assert_eq!((p.x(), p.z(), p.phase()), (&[1][..], &[1][..], Phase::MINUS_ONE));
 /// ```
 ///
+/// # How it fits
+///
+/// [`random_pauli_nonidentity`] leaves out the identity. [`random_clifford`] makes a random
+/// operation instead.
+///
 /// # See also
 ///
 /// [`random_pauli_nonidentity`] samples from the nonidentity strings;
@@ -153,6 +169,8 @@ where
     Ok(())
 }
 
+/// Makes a random Pauli string with a real sign and at least one letter other than `I`.
+///
 /// Draws a uniform nonidentity Hermitian Pauli string into caller-provided storage.
 ///
 /// # Usage
@@ -179,6 +197,10 @@ where
 /// random_pauli_nonidentity(&mut p, &mut || words.next().unwrap()).unwrap();
 /// assert_eq!((p.x(), p.z(), p.phase()), (&[1][..], &[0][..], Phase::ONE));
 /// ```
+///
+/// # How it fits
+///
+/// Use it to get a random error that does something. [`random_pauli`] allows the identity.
 ///
 /// # See also
 ///

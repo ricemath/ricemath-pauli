@@ -36,6 +36,9 @@ use crate::pauli::{Pauli, mul_words_assign, words};
 use crate::phase::Phase;
 use crate::tableau::Tableau;
 
+/// Tells you what a Clifford operation does to a Pauli string. Use it to follow an error through a
+/// circuit.
+///
 /// Writes `C P C^dagger = i^(k + |x & z|) prod_j row(j)^x_j row(n+j)^z_j`.
 ///
 /// # Usage
@@ -63,6 +66,13 @@ use crate::tableau::Tableau;
 /// assert_eq!(out, x);
 /// ```
 ///
+/// # How it fits
+///
+/// Build the tableau with [`crate::apply_circuit`] or [`crate::parse_tableau`].
+/// [`crate::circuit::propagate_pauli`] gives the same answer from a gate list, and
+/// [`crate::inverse::conjugate_inverse`] goes backward. This is
+/// [conjugation](https://en.wikipedia.org/wiki/Conjugation_(group_theory)).
+///
 /// # See also
 ///
 /// - [`crate::compose()`] transforms every generator row of a tableau.
@@ -82,6 +92,8 @@ where
     Ok(())
 }
 
+/// Joins two Clifford operations into one tableau. The first runs before the second.
+///
 /// Writes the tableau of `D C`, where `first` represents C and `second` represents D.
 ///
 /// # Usage
@@ -109,6 +121,11 @@ where
 /// let x = Pauli::new(1, Phase::ONE, [1u64], [0u64]).unwrap();
 /// assert_eq!(out.row(0).unwrap(), x.view());
 /// ```
+///
+/// # How it fits
+///
+/// It calls [`crate::conjugate`] on each row of `first`. You can also call [`crate::apply_circuit`]
+/// again on the same tableau.
 ///
 /// # See also
 ///

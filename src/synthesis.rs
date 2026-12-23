@@ -159,6 +159,8 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
     }
 }
 
+/// Tells you how many gates to make room for before you call [`synthesize`].
+///
 /// `(5 n^2 + 7 n) / 2`, the most gates [`synthesize`] writes for `n` qubits.
 ///
 /// Step `j` of the elimination uses at most `5 (n - j)` gates, and the final sign fix at most
@@ -186,6 +188,10 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// Call it first to size the `gates` list. [`crate::tableau_bits_len`] sizes the `work` tableau.
+///
 /// # See also
 ///
 /// - [`synthesize`]: writes the gate list that this bounds.
@@ -195,6 +201,8 @@ pub fn synthesis_bound(n: usize) -> Result<usize, Error> {
     Ok(usize::midpoint(5 * n * n, 7 * n))
 }
 
+/// Builds a circuit of gates for a Clifford operation that you hold as a tableau.
+///
 /// A gate list in time order that builds `t` from the identity, and the identity left in `work`.
 ///
 /// Checks first, and writes nothing when a check fails. Copies `t` into `work`, then eliminates
@@ -243,6 +251,12 @@ pub fn synthesis_bound(n: usize) -> Result<usize, Error> {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`synthesis_bound`] first to size `gates`. [`crate::apply_circuit`] is the reverse and
+/// checks the result. The method is [Gaussian
+/// elimination](https://en.wikipedia.org/wiki/Gaussian_elimination) on the rows.
+///
 /// # See also
 ///
 /// - [`synthesis_bound`]: the buffer size to give.
@@ -277,6 +291,8 @@ pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
     Ok(elim.write_time_order())
 }
 
+/// Tells you how many gates to make room for before you call [`pauli_to_z_circuit`].
+///
 /// `3 n`, the buffer bound for [`pauli_to_z_circuit`] on `n` qubits.
 ///
 /// # Usage
@@ -288,6 +304,12 @@ pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
 /// use ricemath_pauli::synthesis::pauli_to_z_bound;
 /// assert_eq!(pauli_to_z_bound(65), Ok(195));
 /// ```
+///
+/// # How it fits
+///
+/// Call it first to size the gate list for [`pauli_to_z_circuit`]. [`synthesis_bound`] does the
+/// same for [`synthesize`].
+///
 /// # See also
 /// [`pauli_to_z_circuit`] writes the circuit.
 pub fn pauli_to_z_bound(n: usize) -> Result<usize, Error> {
@@ -295,6 +317,8 @@ pub fn pauli_to_z_bound(n: usize) -> Result<usize, Error> {
     Ok(3 * n)
 }
 
+/// Builds the gates that turn a nonidentity Pauli string into one positive Z letter.
+///
 /// Write a Clifford circuit mapping `p` to positive Z on its lowest support qubit.
 ///
 /// Returns `(gate_count, target)`. Map X by H and Y by `SDag` then H, in support
@@ -314,6 +338,12 @@ pub fn pauli_to_z_bound(n: usize) -> Result<usize, Error> {
 /// assert_eq!(pauli_to_z_circuit(&p, &mut gates), Ok((3, 0)));
 /// assert_eq!(gates, [Gate::SDag(0), Gate::H(0), Gate::X(0)]);
 /// ```
+///
+/// # How it fits
+///
+/// Size the list with [`pauli_to_z_bound`]. Check the result with
+/// [`crate::circuit::propagate_pauli`].
+///
 /// # See also
 /// [`pauli_to_z_bound`] sizes storage; [`crate::conjugate`] applies a tableau.
 pub fn pauli_to_z_circuit<S: AsRef<[u64]>>(

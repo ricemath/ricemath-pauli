@@ -36,6 +36,12 @@ pub const MAX_QUBITS: usize = 16384;
 /// assert_eq!(words(65), 2);
 /// ```
 ///
+/// # How it fits
+///
+/// Call it first to size the `x` and `z` storage of a [`Pauli`], then use [`Pauli::new`] or
+/// [`Pauli::identity`]. For a tableau use [`crate::tableau_bits_len`] and
+/// [`crate::tableau_signs_len`].
+///
 /// # See also
 ///
 /// [`crate::tableau_bits_len`] sizes tableau rows;
@@ -149,6 +155,8 @@ pub struct Pauli<S> {
 }
 
 impl<S: AsRef<[u64]>> Pauli<S> {
+    /// Makes a Pauli string from bits that you already have.
+    ///
     /// A Pauli string from its parts.
     ///
     /// # Usage
@@ -171,6 +179,11 @@ impl<S: AsRef<[u64]>> Pauli<S> {
     /// assert_eq!(p.letter(1), Ok(Letter::Y));
     /// assert_eq!(p.phase(), Phase::MINUS_ONE);
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// Use [`Pauli::identity`] for a clean string, or [`crate::parse_pauli`] when the data is text.
+    /// Then call [`crate::product`], [`crate::commutes`] or [`crate::weight`].
     ///
     /// # See also
     ///
@@ -361,6 +374,8 @@ impl<S: AsRef<[u64]>> Pauli<S> {
 }
 
 impl<S: AsRef<[u64]> + AsMut<[u64]>> Pauli<S> {
+    /// Makes the string of all `I` letters with phase `+1`.
+    ///
     /// The identity `+I...I` of `n` qubits: sets every word of `x` and `z` to 0.
     ///
     /// # Usage
@@ -382,6 +397,11 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Pauli<S> {
     /// let p = Pauli::identity(3, [u64::MAX], [u64::MAX]).unwrap();
     /// assert_eq!((p.phase(), weight(&p)), (Phase::ONE, 0));
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// It gives a clean string to write a result into, for example for [`crate::product`].
+    /// [`Pauli::new`] builds a string from bits that you have.
     ///
     /// # See also
     ///
@@ -498,6 +518,11 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Pauli<S> {
 /// assert_eq!(weight(&p), 3);
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::support`] lists the same qubits one by one. The weight is the [Hamming
+/// weight](https://en.wikipedia.org/wiki/Hamming_weight) of `x | z`.
+///
 /// # See also
 ///
 /// [`support`] iterates the occupied qubits; [`Pauli::n`] counts all qubits.
@@ -526,6 +551,11 @@ pub fn weight<S: AsRef<[u64]>>(p: &Pauli<S>) -> usize {
 /// let mut s = support(&p);
 /// assert_eq!((s.next(), s.next(), s.next()), (Some(0), Some(66), None));
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::weight`] counts the same qubits. [`crate::synthesis::pauli_to_z_circuit`] uses the
+/// lowest qubit of the support as its target.
 ///
 /// # See also
 ///
@@ -601,6 +631,8 @@ pub(crate) fn symplectic_words(ax: &[u64], az: &[u64], bx: &[u64], bz: &[u64]) -
     s
 }
 
+/// Multiplies two Pauli strings and gives the exact phase of the result.
+///
 /// The product `out = a b` with its phase.
 ///
 /// The phase follows design point D4: `k = ka + kb + |ax & az| + |bx & bz| + 2 |az & bx| -
@@ -636,6 +668,11 @@ pub(crate) fn symplectic_words(ax: &[u64], az: &[u64], bx: &[u64], bz: &[u64]) -
 /// assert_eq!((out.phase(), out.x(), out.z()), (Phase::MINUS_I, &[1u64][..], &[1u64][..]));
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`crate::commutes`] to learn whether the order of the product matters. The phase turns come
+/// from the rules `X Y = iZ`, `Y Z = iX` and `Z X = iY`.
+///
 /// # See also
 ///
 /// [`commutes`] tests whether order matters;
@@ -657,6 +694,8 @@ where
     Ok(())
 }
 
+/// Gives 0 when two Pauli strings commute and 1 when they anticommute.
+///
 /// The symplectic inner product of the letters of `a` and `b`: `|ax & bz| + |az & bx| mod 2`.
 /// It is 0 when `a` and `b` commute and 1 when they anticommute.
 ///
@@ -678,6 +717,12 @@ where
 /// let z = Pauli::new(1, Phase::ONE, [0u64], [1u64]).unwrap();
 /// assert_eq!(symplectic_inner_product(&x, &z), Ok(1));
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::commutes`] gives the same answer as a `bool`. It is the pair rule of the
+/// [symplectic](https://en.wikipedia.org/wiki/Symplectic_vector_space) check in
+/// [`crate::is_symplectic`].
 ///
 /// # See also
 ///
@@ -719,6 +764,11 @@ where
 /// let zz = Pauli::new(2, Phase::ONE, [0u64], [0b11u64]).unwrap();
 /// assert_eq!(commutes(&xx, &zz), Ok(true));
 /// ```
+///
+/// # How it fits
+///
+/// [`crate::symplectic_inner_product`] gives the same test as a bit. Use [`crate::product`] when
+/// you also need the phase of the product.
 ///
 /// # See also
 ///

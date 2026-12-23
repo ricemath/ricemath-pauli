@@ -77,6 +77,8 @@ fn update<S: AsRef<[u64]> + AsMut<[u64]>>(
     Ok(())
 }
 
+/// Adds the Hadamard gate on qubit `q` to a tableau.
+///
 /// Applies H on qubit `q`: `X -> Z, Z -> X, Y -> -Y` under conjugation.
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = H` on `q`.
@@ -107,6 +109,12 @@ fn update<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::apply_s`] is the phase gate and [`crate::apply_cx`] is a two-qubit gate.
+/// [`crate::apply_gate`] picks a gate from data. See the [Hadamard
+/// gate](https://en.wikipedia.org/wiki/Quantum_logic_gate#Hadamard_gate).
+///
 /// # See also
 ///
 /// - [`apply_s`]: maps `X` to `Y` and keeps `Z`.
@@ -116,6 +124,8 @@ pub fn apply_h<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
     update(t, q, |a, b| (b, a, a & b))
 }
 
+/// Adds the phase gate S on qubit `q` to a tableau.
+///
 /// Applies S on qubit `q`: `X -> Y, Y -> -X, Z -> Z` under conjugation.
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = S` on `q`.
@@ -146,6 +156,11 @@ pub fn apply_h<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::apply_s_dag`] undoes it. [`crate::apply_h`] is the Hadamard gate. See the [phase
+/// gate](https://en.wikipedia.org/wiki/Quantum_logic_gate#Phase_shift_gates).
+///
 /// # See also
 ///
 /// - [`apply_s_dag`]: the inverse.
@@ -155,6 +170,8 @@ pub fn apply_s<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
     update(t, q, |a, b| (a, b ^ a, a & b))
 }
 
+/// Adds the gate that undoes S on qubit `q` to a tableau.
+///
 /// Applies S^dagger on qubit `q`: `X -> -Y, Y -> X, Z -> Z` under conjugation.
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = S^dagger` on `q`.
@@ -185,6 +202,10 @@ pub fn apply_s<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It undoes [`crate::apply_s`]. [`crate::circuit::invert_circuit`] uses it to reverse a circuit.
+///
 /// # See also
 ///
 /// - [`apply_s`]: the inverse.
@@ -197,6 +218,8 @@ pub fn apply_s_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     update(t, q, |a, b| (a, b ^ a, a && !b))
 }
 
+/// Adds the Pauli X gate (the bit flip) on qubit `q` to a tableau.
+///
 /// Applies X on qubit `q`: `X -> X, Y -> -Y, Z -> -Z` under conjugation.
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = X` on `q`.
@@ -227,6 +250,10 @@ pub fn apply_s_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// [`crate::apply_y`] and [`crate::apply_z`] are the other Pauli gates. They change signs only.
+///
 /// # See also
 ///
 /// - [`apply_y`]: flips the signs of both the `X` and `Z` images.
@@ -236,6 +263,8 @@ pub fn apply_x<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
     update(t, q, |a, b| (a, b, b))
 }
 
+/// Adds the Pauli Y gate on qubit `q` to a tableau.
+///
 /// Applies Y on qubit `q`: `X -> -X, Y -> Y, Z -> -Z` under conjugation.
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = Y` on `q`.
@@ -266,6 +295,10 @@ pub fn apply_x<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// See [`crate::apply_x`] and [`crate::apply_z`] for the other Pauli gates. They change signs only.
+///
 /// # See also
 ///
 /// - [`apply_x`]: flips the sign of the `Z` image only.
@@ -275,6 +308,8 @@ pub fn apply_y<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
     update(t, q, |a, b| (a, b, a ^ b))
 }
 
+/// Adds the Pauli Z gate (the phase flip) on qubit `q` to a tableau.
+///
 /// Applies Z on qubit `q`: `X -> -X, Y -> -Y, Z -> Z` under conjugation.
 ///
 /// Changes the tableau of `C` into the tableau of `G C`, with `G = Z` on `q`.
@@ -304,6 +339,11 @@ pub fn apply_y<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 ///     Ok(())
 /// }
 /// ```
+///
+/// # How it fits
+///
+/// See [`crate::apply_x`] and [`crate::apply_y`]. Two [`crate::apply_s`] gates in a row make one Z
+/// gate.
 ///
 /// # See also
 ///
