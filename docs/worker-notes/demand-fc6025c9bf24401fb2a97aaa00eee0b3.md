@@ -1,1 +1,2 @@
 Plan: run tools/gate.sh to find the failing step (review said node test fails: # fail 1), fix it, keep lint changes.
+- 2026-12-23T11:33:37Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: docs/worker-notes/demand-fc6025c9bf24401fb2a97aaa00eee0b3.md, java/central-exists.py.
