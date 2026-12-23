@@ -7,12 +7,11 @@ import urllib.request
 from pathlib import Path
 
 version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
-url = (
-    "https://repo.maven.apache.org/maven2/com/ricemath/ricemath-pauli/"
-    f"{version}/ricemath-pauli-{version}.pom"
-)
 try:
-    urllib.request.urlopen(url, timeout=30).close()  # noqa: S310 - https literal
+    urllib.request.urlopen(
+        f"https://repo.maven.apache.org/maven2/com/ricemath/ricemath-pauli/{version}/ricemath-pauli-{version}.pom",
+        timeout=30,
+    ).close()
     exists = True
 except urllib.error.HTTPError as error:
     if error.code != 404:
