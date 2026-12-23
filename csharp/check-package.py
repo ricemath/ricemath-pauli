@@ -23,7 +23,7 @@ if field("license") != "MIT OR Apache-2.0":
     problems.append("license")
 if field("readme") != "README.md":
     problems.append("readme")
-if field("projectUrl") != "https://ricemath.com":
+if (field("projectUrl") or "").rstrip("/") != "https://ricemath.com":
     problems.append("projectUrl")
 if not re.search(r'<repository[^>]*url="https://github.com/ricemath/ricemath-pauli"', spec):
     problems.append("repository")
