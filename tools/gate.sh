@@ -678,5 +678,6 @@ bash java/check.sh
 step "C#: dotnet build (no package source), dotnet format, tests (csharp/)"
 bash csharp/check.sh
 step "C#: pack with the C library, replay from the local package folder"
+node --test csharp/workflow-test.mjs
 bash csharp/pack.sh
 printf '\nGATE GREEN\n'
