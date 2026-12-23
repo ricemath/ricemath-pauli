@@ -15,7 +15,8 @@ try:
 finally:
     connection.close()
 if status not in (200, 404):
-    raise SystemExit(f"Maven Central: unexpected HTTP status {status}")
+    message = f"Maven Central: unexpected HTTP status {status}"
+    raise SystemExit(message)
 exists = status == 200
 with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
     output.write(f"exists={str(exists).lower()}\n")
