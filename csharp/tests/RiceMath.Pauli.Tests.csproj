@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Pauli.Tests</AssemblyName>
+    <RootNamespace>RiceMath.Pauli.Tests</RootNamespace>
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/RiceMath.Pauli.csproj" />
+  </ItemGroup>
+</Project>
