@@ -5,14 +5,16 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
-def check():
+def check() -> None:
     """Fail before packaging if Maven metadata and Cargo disagree."""
-    root = ET.parse("java/pom.xml").getroot()
+    root = ET.parse("java/pom.xml").getroot()  # noqa: S314 - repository file, not untrusted
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
 
-    def value(path):
+    def value(path: str) -> str:
         node = root.find("/".join("m:" + part for part in path.split("/")), ns)
-        assert node is not None and node.text and node.text.strip(), path
+        assert node is not None, path
+        assert node.text, path
+        assert node.text.strip(), path
         return node.text.strip()
 
     assert value("groupId") == "com.ricemath"
@@ -30,8 +32,11 @@ def check():
     plugins = root.findall("m:build/m:plugins/m:plugin", ns)
     for artifact, goal in (("maven-source-plugin", "jar-no-fork"),
                            ("maven-javadoc-plugin", "jar")):
-        assert any(p.findtext("m:artifactId", namespaces=ns) == artifact
-                   and goal in [g.text for g in p.findall(".//m:goal", ns)] for p in plugins), artifact
+        assert any(
+            p.findtext("m:artifactId", namespaces=ns) == artifact
+            and goal in [g.text for g in p.findall(".//m:goal", ns)]
+            for p in plugins
+        ), artifact
     print("Java Maven metadata: PASS (version " + version + ")")
 
 
