@@ -7,7 +7,10 @@ from pathlib import Path
 
 def check() -> None:
     """Fail before packaging if Maven metadata and Cargo disagree."""
-    root = ET.fromstring(Path("java/pom.xml").read_bytes())
+    parser = ET.XMLPullParser(("end",))
+    parser.feed(Path("java/pom.xml").read_bytes())
+    parser.close()
+    root = next(el for _, el in parser.read_events() if el.tag.endswith("}project"))
     assert root.tag.endswith("}project"), root.tag
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
 
