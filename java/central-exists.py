@@ -12,7 +12,7 @@ url = (
     f"{version}/ricemath-pauli-{version}.pom"
 )
 try:
-    urllib.request.urlopen(url, timeout=30).close()
+    urllib.request.urlopen(url, timeout=30).close()  # noqa: S310 - https literal
     exists = True
 except urllib.error.HTTPError as error:
     if error.code != 404:
