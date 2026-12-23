@@ -107,8 +107,11 @@ internal static class Program
             "SWAP" => GateKind.Swap,
             _ => throw new InvalidOperationException("gate name " + f[0]),
         };
-        return new Gate(kind, int.Parse(f[1]), f.Length > 2 ? int.Parse(f[2]) : 0);
+        return new Gate(kind, Index(f[1]), f.Length > 2 ? Index(f[2]) : 0);
     }
+
+    // A qubit index above the range of int is out of range for the library: pass the largest int.
+    private static int Index(string text) => int.TryParse(text, out int v) ? v : int.MaxValue;
 
     private static void CheckRow(string what, string expected, Func<string> run)
     {
