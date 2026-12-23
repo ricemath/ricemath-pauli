@@ -7,7 +7,9 @@ from pathlib import Path
 
 def check() -> None:
     """Fail before packaging if Maven metadata and Cargo disagree."""
-    root = ET.parse("java/pom.xml").getroot()  # noqa: S314 - repository file, not untrusted
+    parser = ET.XMLParser(target=ET.TreeBuilder())
+    parser.feed(Path("java/pom.xml").read_bytes())
+    root = parser.close()
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
 
     def value(path: str) -> str:
@@ -21,8 +23,15 @@ def check() -> None:
     assert value("artifactId") == "ricemath-pauli"
     version = tomllib.loads(Path("Cargo.toml").read_text())["package"]["version"]
     assert value("version") == version, "Maven version must match Cargo.toml"
-    for field in ("name", "description", "url", "developers/developer/name",
-                  "scm/connection", "scm/developerConnection", "scm/url"):
+    for field in (
+        "name",
+        "description",
+        "url",
+        "developers/developer/name",
+        "scm/connection",
+        "scm/developerConnection",
+        "scm/url",
+    ):
         value(field)
     assert value("url") == "https://ricemath.com"
     licenses = {node.text for node in root.findall("m:licenses/m:license/m:name", ns)}
@@ -30,8 +39,7 @@ def check() -> None:
     assert len(root.findall("m:licenses/m:license/m:url", ns)) == 2
     assert not root.findall(".//m:dependency", ns), "no Maven dependencies"
     plugins = root.findall("m:build/m:plugins/m:plugin", ns)
-    for artifact, goal in (("maven-source-plugin", "jar-no-fork"),
-                           ("maven-javadoc-plugin", "jar")):
+    for artifact, goal in (("maven-source-plugin", "jar-no-fork"), ("maven-javadoc-plugin", "jar")):
         assert any(
             p.findtext("m:artifactId", namespaces=ns) == artifact
             and goal in [g.text for g in p.findall(".//m:goal", ns)]
