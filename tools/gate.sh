@@ -740,5 +740,7 @@ if bad := bad_root_paths([p for p in tracked if p]):
         "gate: ERROR: tracked scratch paths at the repository root: " + ", ".join(bad)
     )
 PY_SCRATCH_ROOT
+step "no tracked scratch, temporary or build files (git ls-files; standard-library check)"
+python3 -I tools/check_tracked_scratch.py
 
 printf '\nGATE GREEN\n'
