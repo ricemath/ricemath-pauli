@@ -2,3 +2,4 @@
 - Found: .scratch-cpan absent; gate step tools/check_tracked_scratch.py exists; only tracked bad file was tools/planted_check.o (unreferenced) -> git rm. Running gate.
 - 2026-12-24T20:45:55Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-79e7596cddad4eccb2810b8b4269c9d3.md, tools/planted_check.o.
 - 2026-12-24T20:46:55Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-79e7596cddad4eccb2810b8b4269c9d3.md, tools/planted_check.o.
+- 2026-12-24T20:47:56Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-79e7596cddad4eccb2810b8b4269c9d3.md, tools/planted_check.o.
