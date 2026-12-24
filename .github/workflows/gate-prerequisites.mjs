@@ -354,6 +354,20 @@ if (process.argv[2] === "--check-workflows") {
       assert.ok((misplaced.match(/secrets\./g) ?? []).length >= 1);
       assert.throws(() => checkReleaseWorkflow(misplaced));
     });
+  test("Given id-token write moved to the check job, when the release workflow is checked, then it fails", () => {
+    const text = readFileSync(".github/workflows/release.yml", "utf8");
+    checkReleaseWorkflow(text);
+    const moved = text.replace("  check:\n    runs-on", "  check:\n    permissions:\n      id-token: write\n    runs-on");
+    assert.notEqual(moved, text);
+    assert.throws(() => checkReleaseWorkflow(moved));
+  });
+  test("Given the crates-io environment removed, when the release workflow is checked, then it fails", () => {
+    const text = readFileSync(".github/workflows/release.yml", "utf8");
+    checkReleaseWorkflow(text);
+    const removed = text.replace("    environment: crates-io\n", "");
+    assert.notEqual(removed, text);
+    assert.throws(() => checkReleaseWorkflow(removed));
+  });
   test("Given the wheels workflow, when read, then the py-v publish job is trusted-publishing only and the gate checks it", () => {
     const text = readFileSync(".github/workflows/wheels.yml", "utf8");
     assert.match(text, /tags: \["py-v\*"\]/);
