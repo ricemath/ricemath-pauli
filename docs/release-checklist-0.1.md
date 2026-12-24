@@ -131,7 +131,7 @@ Owner steps for trusted publishing, after the first publish by hand:
    `ricemath/ricemath-pauli-rust`, workflow `release.yml`, environment `crates-io`.
 2. GitHub, repository settings, Environments: add the environment `crates-io` with required reviewers.
 3. A later version: set `version` in `Cargo.toml`, merge, push the tag `v<version>`. The workflow
-   `release.yml` runs the gate, checks the tag against the version, and publishes with a short-lived token.
+   `release.yml` runs `cargo test --workspace --locked --release` and `cargo package --locked`, checks the tag against the version, and publishes by trusted publishing (OpenID Connect, short-lived token, no stored secret). Its check job does not run `tools/gate.sh`.
 
 Proof in a copy of the packed folder (step 7 of the row): not run in this row. The session that wrote this
 section had no approval to run `cargo package --allow-dirty --offline` or `cargo test --offline` outside
