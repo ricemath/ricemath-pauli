@@ -1,4 +1,7 @@
-"""Check the metadata and the contents of the NuGet package: python3 -I check-package.py <nupkg> <version>."""
+"""Check the NuGet package metadata and contents.
+
+Usage: python3 -I check-package.py <nupkg> <version>.
+"""
 import re
 import sys
 import zipfile
@@ -9,7 +12,8 @@ with zipfile.ZipFile(pkg) as z:
     spec = z.read("RiceMath.Pauli.nuspec").decode()
 
 
-def field(tag):
+def field(tag: str) -> str | None:
+    """Return the text of the first nuspec element named tag, or None."""
     m = re.search(rf"<{tag}[^>]*>([^<]*)</{tag}>", spec)
     return m.group(1) if m else None
 
