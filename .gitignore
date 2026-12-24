@@ -14,3 +14,13 @@ __pycache__/
 /wasm/js/NOTICE
 *.tgz
 mutants.out/
+# Scratch and build output a work session or a build leaves behind. Never tracked.
+*.orig
+*.tmp
+.grok-write-*
+.scratch*/
+perl/blib/
+perl/pm_to_blib
+perl/MYMETA.*
+python/build/
+obj/
