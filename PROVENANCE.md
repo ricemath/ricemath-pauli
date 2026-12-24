@@ -48,3 +48,4 @@ Synthesis uses the elimination method of design point D9 of `PLAN.md`. Sampling 
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of a stabilizer package while writing this repository. Nothing was downloaded.
+| https://arxiv.org/pdf/quant-ph/0406196 | 2026-12-24 | ef9e472536b380b60c365ca6a03b92680a43d725cfe5f8189a8325fc16bc11ef | docs/sources/aaronson-gottesman-2004-quant-ph-0406196.pdf |
