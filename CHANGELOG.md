@@ -5,6 +5,8 @@
 - The guides list the five error kinds of the core library. They also say which functions each language binding has.
 - C library `capi/`: a static and a shared library with a generated header, `capi/include/ricemath_pauli.h`. Every function works on storage that you own. It is in this repository and in no package registry. Build it from a checkout.
 
+- Removed the scratch folder `scratch-cpan/` that a task run had left in the repository. `tools/gate.sh` now fails when a tracked path at the root starts with `scratch-` or is `msg.tmp/`.
+
 ## JavaScript 0.1.1 (2026-12-11)
 
 - First release of the npm package `@ricemath/pauli`.
