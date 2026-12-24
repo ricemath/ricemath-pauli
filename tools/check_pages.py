@@ -16,7 +16,7 @@ LANGS = [
     ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"), ("Java", BASE + "java/README.md"),
     ("Ada (under construction)", UC + "ada"), ("Kotlin (under construction)", UC + "kotlin"),
-    ("Fortran", BASE + "fortran/README.md"),
+    ("Fortran", BASE + "fortran/README.md"), ("COBOL", BASE + "cobol/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET", BASE + "csharp/README.md"), ("Excel", BASE + "docs/excel.md"),
     ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
@@ -113,7 +113,7 @@ def run() -> int:
     master = sections(master_text)
     paths = [
         "README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-        "fortran/README.md", "r/README.md",
+        "fortran/README.md", "cobol/README.md", "r/README.md",
     ]
     paths += sorted(str(p) for p in [*Path("docs").glob("*.md"), *Path("docs/pages").glob("*.md")])
     for path in dict.fromkeys(paths):
