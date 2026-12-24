@@ -1,2 +1,3 @@
 - Plan: find tracked scratch/build files, gitignore them, add gate step failing on tracked matches; ~5 min per step.
 - Found: .scratch-cpan absent; gate step tools/check_tracked_scratch.py exists; only tracked bad file was tools/planted_check.o (unreferenced) -> git rm. Running gate.
+- 2026-12-24T20:45:55Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-79e7596cddad4eccb2810b8b4269c9d3.md, tools/planted_check.o.
