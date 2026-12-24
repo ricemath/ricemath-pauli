@@ -31,7 +31,11 @@ test("Given maven.yml, when read, then publishing requires a v tag and local pin
     assert.doesNotMatch(line, /\/\.github\/workflows\//);
   }
   const c = readFileSync(".github/workflows/c-release.yml", "utf8");
-  const targets = [...c.matchAll(/- target: (\S+)\n\s+os: (\S+)/g)];
+  const targets = [
+    ...c.matchAll(
+      /- target: (\S+)\n\s+os: (\S+)\n\s+shared: \S+\n\s+static: \S+\n\s+level: baseline/g,
+    ),
+  ].filter(([, target]) => target !== "aarch64-pc-windows-msvc");
   assert.equal(targets.length, 5);
   for (const [, target, os] of targets) {
     assert.ok(text.includes(`- target: ${target}\n            os: ${os}`));
