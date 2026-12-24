@@ -6,7 +6,6 @@ repository), the list is every file under the copy except target/ and .git/.
 """
 
 import fnmatch
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -66,17 +65,15 @@ def walk_paths() -> list[str]:
 
 def tracked_paths() -> list[str]:
     """Return the git-tracked files, or the files of a copy without git."""
-    git = shutil.which("git")
-    if git is not None:
-        try:
-            # The arguments are fixed literals; no outside text reaches the command.
-            out = subprocess.run(  # noqa: S603
-                [git, "ls-files", "-z"], capture_output=True, check=True
-            ).stdout.decode("utf-8", "surrogateescape")
-            return [p for p in out.split("\x00") if p]
-        except (OSError, subprocess.CalledProcessError):
-            pass
-    return walk_paths()
+    # The arguments are fixed literals; /usr/bin/env resolves git, as in tools/lint.
+    try:
+        out = subprocess.run(
+            ["/usr/bin/env", "git", "ls-files", "-z"],
+            capture_output=True, check=True,
+        ).stdout.decode("utf-8", "surrogateescape")
+    except (OSError, subprocess.CalledProcessError):
+        return walk_paths()
+    return [p for p in out.split("\x00") if p]
 
 
 def self_test() -> None:
