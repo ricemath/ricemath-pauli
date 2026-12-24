@@ -435,6 +435,27 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_pauli_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "Fortran: fpm test over the C library (fortran/): fixture replay, conjugate_inverse data, errors, example"
+command -v fpm >/dev/null || { echo "fortran: fpm is not installed (looked in PATH and \$HOME/.local/rlang/bin)"; exit 1; }
+command -v gfortran >/dev/null || { echo "fortran: gfortran is not installed"; exit 1; }
+(cd fortran && \
+  LIBRARY_PATH="$PWD/../target/release" LD_LIBRARY_PATH="$PWD/../target/release" \
+  RICEMATH_FIXTURES="$PWD/../tests/fixtures" nice -n 10 fpm test --profile release)
+FORTRAN_EXAMPLE=$(cd fortran && LIBRARY_PATH="$PWD/../target/release" LD_LIBRARY_PATH="$PWD/../target/release" \
+  fpm run --example --profile release 2>/dev/null)
+[ "$FORTRAN_EXAMPLE" = "conjugate_inverse(H, +Y) = -Y" ] || { echo "fortran: example output differs: $FORTRAN_EXAMPLE"; exit 1; }
+step "COBOL: cobc builds and runs the tests of cobol/ against the C library"
+command -v cobc >/dev/null || { echo "cobol: cobc (GnuCOBOL 3 or later) is not installed"; exit 1; }
+mkdir -p target/cobol
+for T in replay smoke; do
+  cobc -x -static -Wall -I cobol/copy -o "target/cobol/$T" "cobol/tests/$T.cob" \
+    target/release/libricemath_pauli_capi.a -ldl -lpthread -lm
+done
+target/cobol/replay tests/fixtures | tail -n 2 | grep -qx "REPLAY OK" || { echo "cobol: replay failed"; exit 1; }
+target/cobol/smoke
+cobc -x -static -I cobol/copy -o target/cobol/example cobol/example/example.cob \
+  target/release/libricemath_pauli_capi.a -ldl -lpthread -lm
+[ "$(target/cobol/example)" = "conjugate_inverse(H, +Y) = -Y" ] || { echo "cobol: example output differs"; exit 1; }
 step "Python: binding tests under pytest against the generated tables (python/tests)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-pauli-wasm --example fixture_results > target/python/fixture_results.tsv
