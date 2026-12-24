@@ -680,4 +680,44 @@ bash csharp/check.sh
 step "C#: pack with the C library, replay from the local package folder"
 node --test csharp/workflow-test.mjs
 bash csharp/pack.sh
+step "no scratch leftovers at the repository root"
+python3 -I - <<'PY_SCRATCH_ROOT'
+import subprocess
+import sys
+
+
+def bad_root_paths(paths):
+    # A root path is a tracked path whose first component starts with scratch- or is msg.tmp.
+    bad = []
+    for path in paths:
+        first = path.split("/", 1)[0]
+        if first.startswith("scratch-") or first == "msg.tmp":
+            if first not in bad:
+                bad.append(first)
+    return bad
+
+
+def self_test():
+    cases = (
+        ("scratch file at root", ["scratch-x/a.txt", "src/lib.rs"], ["scratch-x"]),
+        ("msg.tmp at root", ["msg.tmp/log", "README.md"], ["msg.tmp"]),
+        ("clean tree", ["src/lib.rs", "tests/x.rs", "scratchpad.md"], []),
+        ("nested scratch is allowed", ["docs/scratch-notes.md"], []),
+    )
+    for name, paths, expected in cases:
+        got = bad_root_paths(paths)
+        if got != expected:
+            sys.exit(f"gate: ERROR: scratch self-test '{name}': expected {expected}, got {got}")
+
+
+self_test()
+tracked = subprocess.run(
+    ["git", "ls-files", "-z"], capture_output=True, check=True, text=True
+).stdout.split("\x00")
+if bad := bad_root_paths([p for p in tracked if p]):
+    sys.exit(
+        "gate: ERROR: tracked scratch paths at the repository root: " + ", ".join(bad)
+    )
+PY_SCRATCH_ROOT
+
 printf '\nGATE GREEN\n'
