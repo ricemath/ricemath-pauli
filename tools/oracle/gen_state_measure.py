@@ -60,7 +60,7 @@ def gate_matrix(n: int, g: Gate) -> np.ndarray:
         return kron_all([MATS[g[0]] if q == g[1] else I2 for q in range(n)])
     d = 1 << n
     u = np.zeros((d, d), dtype=complex)
-    a, b = g[1], g[2]
+    a, b = int(g[1]), int(g[2])
     for i in range(d):
         ba, bb = (i >> (n - 1 - a)) & 1, (i >> (n - 1 - b)) & 1
         if g[0] == "CX":
@@ -118,7 +118,7 @@ def expect(psi: np.ndarray, text: str) -> float:
     """Return <psi|P|psi> as a real number for a Hermitian string."""
     v = np.vdot(psi, pauli_matrix(text) @ psi)
     assert abs(v.imag) < 1e-9
-    return v.real
+    return float(v.real)
 
 
 def stabilizer_group(n: int, psi: np.ndarray) -> list[str]:
@@ -194,7 +194,7 @@ def build(rng: "Lcg") -> list[str]:
         (3, [("H", 0), ("CX", 0, 1), ("CX", 1, 2)]),
         (4, [("H", 0), ("CX", 0, 1), ("CX", 1, 2), ("CX", 2, 3)]),
     ]
-    cases = list(fixed)
+    cases = fixed.copy()
     for n in (1, 2, 3, 4):
         cases.extend((n, random_gates(rng, n, [0, 1, 3, 6, 10, 14][k % 6])) for k in range(18))
     for n, gates in cases:
