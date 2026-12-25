@@ -14,11 +14,11 @@ const TIME_LIMIT_MS = 120000;
 function stoppedMessage(result: {
   status: number | null;
   signal: string | null;
-  stderr: string;
+  stderr: unknown;
 }): string {
   if (result.status === null && result.signal)
     return `stopped by signal ${result.signal}: the time limit of ${String(TIME_LIMIT_MS)} ms was reached`;
-  return result.stderr;
+  return String(result.stderr);
 }
 
 function block(document: string, language: string, after = ""): string {
