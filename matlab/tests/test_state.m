@@ -21,7 +21,8 @@ end
 %!endfunction
 %!function t = state_from(n, circuit)
 %!    % Build a state from text such as 'H 0;CX 0 1'.
-%!    codes = struct('H', 0, 'S', 1, 'SDG', 2, 'X', 3, 'Y', 4, 'Z', 5, 'CX', 6, 'CZ', 7, 'SWAP', 8);
+%!    codes = struct('H', 0, 'S', 1, 'SDG', 2, 'X', 3, 'Y', 4, 'Z', 5, ...
+                   'CX', 6, 'CZ', 7, 'SWAP', 8);
 %!    gates = zeros(0, 1);
 %!    if ~strcmp(circuit, '-')
 %!        for part = strsplit(circuit, ';')
@@ -36,7 +37,8 @@ end
 %!    t = ricemath.pauli.apply_circuit(ricemath.pauli.zero_state(n), gates);
 %!endfunction
 %!test
-%! % Given the rows of tests/data/state_measure.tsv, when each is replayed, then outcome, randomness and state agree.
+%! % Given the rows of tests/data/state_measure.tsv, when replayed, then outcome, randomness
+%! % and state agree.
 %! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 %! lines = strsplit(fileread(fullfile(root, 'tests', 'data', 'state_measure.tsv')), "\n");
 %! bad = 0; count = 0;
@@ -65,7 +67,7 @@ end
 %! end
 %! assert(count > 1000); assert(bad, 0);
 %!test
-%! % Given a Bell state, when canonical form and equality are called, then they give the fixed form.
+%! % Given a Bell state, when canonical form and equality are called, the form is fixed.
 %! a = state_from(2, 'H 0;CX 0 1'); b = state_from(2, 'H 1;CX 1 0');
 %! r = ricemath.pauli.stabilizer_canonical_form(a);
 %! assert(r.rows, uint64([3; 0; 0; 3])); assert(r.signs, uint64(0));
@@ -76,8 +78,10 @@ end
 %!test
 %! % Given pairs of gates, when applied in turn, then the known identities hold.
 %! t = state_from(2, 'H 0;CX 0 1;S 1');
-%! f = @ricemath.pauli.apply_sqrt_x; assert(f(f(t, 1), 1), ricemath.pauli.apply_circuit(t, [3; 1; 0]));
-%! f = @ricemath.pauli.apply_sqrt_y; assert(f(f(t, 0), 0), ricemath.pauli.apply_circuit(t, [4; 0; 0]));
+%! f = @ricemath.pauli.apply_sqrt_x;
+%! assert(f(f(t, 1), 1), ricemath.pauli.apply_circuit(t, [3; 1; 0]));
+%! f = @ricemath.pauli.apply_sqrt_y;
+%! assert(f(f(t, 0), 0), ricemath.pauli.apply_circuit(t, [4; 0; 0]));
 %! assert(ricemath.pauli.apply_sqrt_y_dag(ricemath.pauli.apply_sqrt_y(t, 0), 0), t);
 %! assert(ricemath.pauli.apply_sqrt_x_dag(ricemath.pauli.apply_sqrt_x(t, 1), 1), t);
 %! pairs = {'iswap', 'sqrt_xx', 'sqrt_yy', 'sqrt_zz'};
@@ -107,7 +111,7 @@ end
 %!     end
 %! end
 %!test
-%! % Given the C header, when compared with the package, then each function is bound or has a reason.
+%! % Given the C header, when compared with the package, each function is bound or listed.
 %! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
 %! header = fileread(fullfile(root, 'capi', 'include', 'ricemath_pauli.h'));
 %! names = regexp(header, 'rm_pauli_(\w+)\(', 'tokens'); names = unique([names{:}]);

@@ -66,8 +66,9 @@ function test_replay()
     end
     assert(numel(oversized), 17);
     over = unique(intersect(oversized, bound));
-    assert(all(ismember({'cancel_inverse_pairs', 'propagate_pauli', 'propagate_pauli_back'}, over)));
-    others = setdiff(over, {'cancel_inverse_pairs', 'propagate_pauli', 'propagate_pauli_back'});
+    base = {'cancel_inverse_pairs', 'propagate_pauli', 'propagate_pauli_back'};
+    assert(all(ismember(base, over)));
+    others = setdiff(over, base);
     assert(all(~cellfun('isempty', regexp(others, '^apply_(sqrt_|cy|iswap)', 'once'))));
     assert(lines{end}, sprintf('END %d', rows));
     assert(sort(unique(seen)), sort(intersect(names, bound)));

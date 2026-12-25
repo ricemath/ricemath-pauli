@@ -85,7 +85,9 @@ end
 %!     if ~isempty(canonical)
 %!         assert(~isempty(strfind(section{1}, ['**In plain words:** ', canonical{1}])));
 %!     else
-%!         assert(~isempty(regexp(names{index}, '^((state_)?apply_|stabilizer_canonical_form)', 'once')), ['Missing shared description: ', names{index}]);
+%!         known = '^((state_)?apply_|stabilizer_canonical_form)';
+%!         assert(~isempty(regexp(names{index}, known, 'once')), ...
+%!                ['Missing shared description: ', names{index}]);
 %!     end
 %!     for label = labels
 %!         assert(~isempty(strfind(section{1}, label{1})), [names{index}, ': ', label{1}]);
