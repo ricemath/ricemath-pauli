@@ -84,8 +84,11 @@ static XLOPER12 *replay_pauli_to_z_circuit(HMODULE dll) { typedef XLOPER12 *(WIN
 static XLOPER12 *replay_tableau_identity(HMODULE dll) { typedef XLOPER12 *(WINAPI *fn)(double); fn call; FARPROC raw = GetProcAddress(dll,"xll_tableau_identity"); memcpy((void *)&call,(const void *)&raw,sizeof(call)); if (call == NULL) { return NULL; } double n = input_count == 0 ? -1 : next_number(); return call(n); }
 static XLOPER12 *replay_tableau_row(HMODULE dll) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_tableau_row"); memcpy((void *)&call,(const void *)&raw,sizeof(call)); if (call == NULL) { return NULL; } static XLOPER12 none; if (input_count == 0) { return call(&none,0); } XLOPER12 *t = replay_table(); double r = next_number(); return call(t,r); }
 static XLOPER12 *replay_set_letter(HMODULE dll) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_set_letter"); memcpy((void *)&call,(const void *)&raw,sizeof(call)); if (call == NULL) { return NULL; } static XLOPER12 none; if (input_count == 0) { return call(&none,0,0); } XLOPER12 *p = replay_pauli(); double q = next_number(); double l = next_number(); return call(p,q,l); }
+static XLOPER12 *replay_identity(HMODULE dll) { typedef XLOPER12 *(WINAPI *fn)(double); fn call; FARPROC raw = GetProcAddress(dll,"xll_identity"); memcpy((void *)&call,(const void *)&raw,sizeof(call)); if (call == NULL) { return NULL; } double n = input_count == 0 ? -1 : next_number(); return call(n); }
+static XLOPER12 *replay_letter(HMODULE dll) { typedef XLOPER12 *(WINAPI *fn)(XLOPER12 *, double); fn call; FARPROC raw = GetProcAddress(dll,"xll_letter"); memcpy((void *)&call,(const void *)&raw,sizeof(call)); if (call == NULL) { return NULL; } static XLOPER12 none; if (input_count == 0) { return call(&none,0); } XLOPER12 *p = replay_pauli(); double q = next_number(); return call(p,q); }
 /* The state functions have no row in the fixture results; states.c compares them with the C library. */
 #define REPLAY_NONE(name) static XLOPER12 *replay_##name(HMODULE dll) { (void)dll; return NULL; }
+REPLAY_NONE(zero_state) REPLAY_NONE(state_work_len) REPLAY_NONE(canonical_rows_len) REPLAY_NONE(state_apply_gate) REPLAY_NONE(state_apply_circuit)
 REPLAY_NONE(expectation) REPLAY_NONE(measure_pauli) REPLAY_NONE(measure_z) REPLAY_NONE(reset_z) REPLAY_NONE(stabilizer_canonical_form) REPLAY_NONE(states_equal)
 static XLOPER12 *invoke(HMODULE dll, unsigned index) { static XLOPER12 *(*const calls[])(HMODULE) = {
 #define UDF(name, id, shape, help) replay_##name,
@@ -110,7 +113,7 @@ static int result_equal(const XLOPER12 *r, size_t count, size_t word_start) { if
     if (r->xltype == xltypeMulti) { if ((size_t)r->val.array.rows * (size_t)r->val.array.columns != count) { return 0; } v = r->val.array.lparray; }
     else if (count != 1) { return 0; }
     for (size_t i = 0; i < count; ++i) { if (!cell_equal(&v[i],expected_bits[i],i >= word_start)) { return 0; } } return 1; }
-static size_t word_offset(unsigned f) { if (f == 6 || f == 23 || f == 9 || f == 26 || f == 31 || f == 39 || f == 48 || f == 49 || f == 52 || f == 54) { return 2; }
+static size_t word_offset(unsigned f) { if (f == 4 || f == 6 || f == 23 || f == 9 || f == 26 || f == 31 || f == 39 || f == 48 || f == 49 || f == 52 || f == 54) { return 2; }
     if (f == 21 || (f >= 12 && f <= 20) || f == 24 || f == 25 || f == 27 || f == 28 || f == 33 || (f >= 35 && f <= 38) || (f >= 42 && f <= 45) || f >= 56) { return 1; } return SIZE_MAX; }
 static unsigned successes[udf_count], rows, replayed, skipped, differences;
 static unsigned udf_index(unsigned f) { unsigned i = 0; while (i < udf_count && strcmp(names[i] + 4,functions[f]) != 0) { ++i; } return i; }

@@ -73,4 +73,16 @@ static int states_check(HMODULE dll) {
     /* states_equal */
     check(st_number(((f_two)st_fn(dll, "xll_states_equal"))(&br, &br), 1)); check(st_number(((f_two)st_fn(dll, "xll_states_equal"))(&br, &zr), 0));
     check(st_error(((f_two)st_fn(dll, "xll_states_equal"))(&br, &wrong)));
+    /* identity, letter, zero_state, state_work_len, canonical_rows_len and the state gate functions */
+    typedef XLOPER12 *(WINAPI *f_size)(double);
+    uint64_t zid[4] = {ST_N, 0, 0, 0}; check(st_same(((f_ident)st_fn(dll, "xll_identity"))(ST_N), zid, 4)); check(st_error(((f_ident)st_fn(dll, "xll_identity"))(0)));
+    check(st_number(((f_row)st_fn(dll, "xll_letter"))(&pr, 0), 0)); check(st_error(((f_row)st_fn(dll, "xll_letter"))(&pr, 2)));
+    check(st_same(((f_ident)st_fn(dll, "xll_zero_state"))(ST_N), fz, ST_LEN)); check(st_error(((f_ident)st_fn(dll, "xll_zero_state"))(-1)));
+    size_t len = 0; check(rm_pauli_state_work_len(ST_N, &len, NULL) == 0); check(st_number(((f_size)st_fn(dll, "xll_state_work_len"))(ST_N), (int32_t)len));
+    check(rm_pauli_canonical_rows_len(ST_N, &len, NULL) == 0); check(st_number(((f_size)st_fn(dll, "xll_canonical_rows_len"))(ST_N), (int32_t)len)); check(st_error(((f_size)st_fn(dll, "xll_canonical_rows_len"))(-1)));
+    { uint64_t g[3] = {RM_PAULI_GATE_H, 0, 0}; XLOPER12 gc[3]; st_cells(gc, g, 3); XLOPER12 gr = st_range(gc, 3); st_state h; st_make(&h, 0); check(rm_pauli_state_apply_gate(&h.t, &(rm_pauli_gate){RM_PAULI_GATE_H, 0, 0}, NULL) == 0);
+      uint64_t fh[ST_LEN]; st_flat(&h, fh); check(st_same(((f_two)st_fn(dll, "xll_state_apply_gate"))(&zr, &gr), fh, ST_LEN));
+      uint64_t cg[6] = {RM_PAULI_GATE_H, 0, 0, RM_PAULI_GATE_CX, 0, 1}; XLOPER12 cc[6]; st_cells(cc, cg, 6); XLOPER12 cr = st_range(cc, 6);
+      check(st_same(((f_two)st_fn(dll, "xll_state_apply_circuit"))(&zr, &cr), fb, ST_LEN)); check(st_error(((f_two)st_fn(dll, "xll_state_apply_gate"))(&zr, &cr))); }
+    check(zero.bits[0] == id.bits[0] && zero.bits[1] == id.bits[1] && zero.signs[0] == id.signs[0]);
     return failures == before ? 0 : 1; }
