@@ -157,7 +157,7 @@ pub fn zero_state<S: AsRef<[u64]> + AsMut<[u64]>>(
     })
 }
 
-/// The length of the work memory of the measurement functions: `2 words(n)` words.
+/// The length of the work memory of the measurement functions: `4 words(n)` words.
 ///
 /// # Usage
 ///
@@ -172,7 +172,7 @@ pub fn zero_state<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// ```
 /// use ricemath_pauli::state::state_work_len;
-/// assert_eq!(state_work_len(65), Ok(4));
+/// assert_eq!(state_work_len(65), Ok(8));
 /// ```
 ///
 /// # See also
@@ -180,7 +180,7 @@ pub fn zero_state<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// - [`measure_z`] uses this memory.
 pub fn state_work_len(n: usize) -> Result<usize, Error> {
     check_qubits(n)?;
-    Ok(2 * words(n))
+    Ok(4 * words(n))
 }
 
 /// The length in words of the stabilizer rows of [`stabilizer_canonical_form`]: `2 n words(n)`.
@@ -281,17 +281,17 @@ pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// The x and z words of row `r` of a tableau.
 fn row_words<S: AsRef<[u64]>>(t: &Tableau<S>, r: usize) -> (&[u64], &[u64]) {
     let w = words(t.n());
-    t.bits()
-        .split_at(2 * w * r)
-        .1
-        .split_at(2 * w)
-        .0
-        .split_at(w)
+    t.bits().split_at(2 * w * r).1.split_at(2 * w).0.split_at(w)
 }
 
 /// Sets row `a` to row `a` times row `b` (`a != b`), with the exact phase; `work` holds a copy
 /// of row `b`.
-fn mul_row<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, a: usize, b: usize, work: &mut [u64]) {
+fn mul_row<S: AsRef<[u64]> + AsMut<[u64]>>(
+    t: &mut Tableau<S>,
+    a: usize,
+    b: usize,
+    work: &mut [u64],
+) {
     let w = words(t.n());
     let k = {
         let (bx, bz) = row_words(t, b);
@@ -315,7 +315,7 @@ fn check_pauli<P: AsRef<[u64]>>(n: usize, pauli: &Pauli<P>, work: &[u64]) -> Res
             reason: "the Pauli string must be Hermitian (phase +1 or -1)",
         });
     }
-    let needed = 2 * words(n);
+    let needed = 4 * words(n);
     if work.len() < needed {
         return Err(Error::BufferTooSmall {
             needed,
@@ -378,15 +378,11 @@ fn measure_words<S: AsRef<[u64]> + AsMut<[u64]>>(
             mul_row(t, r, p, work);
         }
     }
-    let w = words(n);
-    let (sx, sz) = row_words(t, p);
-    let (sx, sz, s) = (sx.to_vec_in(work, 0), sz, t.sign(p));
-    let _ = (sx, sz, s, w);
-    unreachable_copy(t, p, px, pz, p_minus, random_bit, work)
+    replace_pivot(t, p, px, pz, p_minus, random_bit, work)
 }
 
 /// Copies row `p` to its destabilizer and writes the measured Pauli string to row `p`.
-fn unreachable_copy<S: AsRef<[u64]> + AsMut<[u64]>>(
+fn replace_pivot<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     p: usize,
     px: &[u64],
@@ -417,4 +413,366 @@ fn unreachable_copy<S: AsRef<[u64]> + AsMut<[u64]>>(
         outcome: random_bit,
         random: true,
     }
+}
+
+/// Measures `Z` on one qubit of the state.
+///
+/// If a stabilizer has an X part on the qubit, the outcome is random and equal to `random_bit`;
+/// the state collapses to the matching eigenstate. Else the outcome is fixed by the signs and
+/// the state does not change. The result says which case it was.
+///
+/// # Usage
+///
+/// `qubit` is in `0..n`. `random_bit` is the caller's coin: `true` gives the eigenvalue `-1` when
+/// the outcome is random (probability 1/2 each). `work` has at least [`state_work_len`]`(n)`
+/// words; its content is destroyed. A repeated measurement gives the same outcome, not random.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (name `"qubit"`) when `qubit >= n`; [`Error::BufferTooSmall`] for
+/// `work`. The state does not change.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::{Gate, state::{apply_gate, measure_z, zero_state}};
+/// let mut s = zero_state(1, [0u64; 4], [0u64]).unwrap();
+/// let mut work = [0u64; 4];
+/// let m = measure_z(&mut s, 0, true, &mut work).unwrap();
+/// assert!(!m.outcome && !m.random); // |0> gives +1 with certainty
+/// apply_gate(&mut s, Gate::H(0)).unwrap();
+/// let m = measure_z(&mut s, 0, true, &mut work).unwrap();
+/// assert!(m.outcome && m.random);
+/// ```
+///
+/// # See also
+///
+/// - [`measure_pauli`] measures any Hermitian Pauli string.
+/// - [`reset_z`] measures and then sets the qubit to `|0>`.
+pub fn measure_z<S: AsRef<[u64]> + AsMut<[u64]>>(
+    state: &mut State<S>,
+    qubit: usize,
+    random_bit: bool,
+    work: &mut [u64],
+) -> Result<Measurement, Error> {
+    let n = state.n();
+    check_qubit("qubit", qubit, n)?;
+    let w = words(n);
+    check_work(n, work)?;
+    let (scratch, rest) = work.split_at_mut(2 * w);
+    let (px, pz) = rest.split_at_mut(w);
+    let pz = &mut pz[..w];
+    px.fill(0);
+    pz.fill(0);
+    if let Some(word) = pz.get_mut(qubit / 64) {
+        *word = 1 << (qubit % 64);
+    }
+    Ok(measure_words(
+        &mut state.t,
+        px,
+        pz,
+        false,
+        random_bit,
+        scratch,
+    ))
+}
+
+/// Measures a Hermitian Pauli string: outcome `+1` for bit 0, `-1` for bit 1.
+///
+/// The outcome is random (equal to `random_bit`) when some stabilizer does not commute with the
+/// string, else fixed. The state after a random outcome is the eigenstate of the string.
+///
+/// # Usage
+///
+/// `pauli` has `n` qubits and phase `+1` or `-1` (Hermitian). `work` has at least
+/// [`state_work_len`]`(n)` words and is destroyed. The identity string gives the fixed outcome of
+/// its sign.
+///
+/// # Errors
+///
+/// [`Error::SizeMismatch`] (name `"pauli"`) for another qubit count; [`Error::InvalidInput`]
+/// (name `"pauli"`) when the phase is `+i` or `-i`; [`Error::BufferTooSmall`] for `work`. The state
+/// does not change.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::{Gate, Pauli, Phase, state::{apply_circuit, measure_pauli, zero_state}};
+/// let mut s = zero_state(2, [0u64; 8], [0u64]).unwrap();
+/// apply_circuit(&mut s, &[Gate::H(0), Gate::Cx(0, 1)]).unwrap();
+/// let xx = Pauli::new(2, Phase::ONE, [0b11u64], [0u64]).unwrap();
+/// let m = measure_pauli(&mut s, &xx, false, &mut [0u64; 8]).unwrap();
+/// assert!(!m.outcome && !m.random); // XX stabilizes the Bell state
+/// ```
+///
+/// # See also
+///
+/// - [`measure_z`] is the case `Z_q`.
+/// - [`expectation`] reads the value without a change.
+pub fn measure_pauli<S: AsRef<[u64]> + AsMut<[u64]>, P: AsRef<[u64]>>(
+    state: &mut State<S>,
+    pauli: &Pauli<P>,
+    random_bit: bool,
+    work: &mut [u64],
+) -> Result<Measurement, Error> {
+    let minus = check_pauli(state.n(), pauli, work)?;
+    Ok(measure_words(
+        &mut state.t,
+        pauli.x(),
+        pauli.z(),
+        minus,
+        random_bit,
+        work,
+    ))
+}
+
+/// The expectation value of a Hermitian Pauli string: `-1`, `0` or `1`. The state is not changed.
+///
+/// # Usage
+///
+/// `0` when the string does not commute with some stabilizer; else `+1` or `-1`, the fixed
+/// outcome. `pauli` is Hermitian with `n` qubits. `work` has at least [`state_work_len`]`(n)`
+/// words.
+///
+/// # Errors
+///
+/// As [`measure_pauli`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::{Pauli, Phase, state::{expectation, zero_state}};
+/// let s = zero_state(1, [0u64; 4], [0u64]).unwrap();
+/// let z = Pauli::new(1, Phase::MINUS_ONE, [0u64], [1u64]).unwrap(); // -Z
+/// assert_eq!(expectation(&s, &z, &mut [0u64; 4]), Ok(-1));
+/// ```
+///
+/// # See also
+///
+/// - [`measure_pauli`] collapses the state.
+pub fn expectation<S: AsRef<[u64]>, P: AsRef<[u64]>>(
+    state: &State<S>,
+    pauli: &Pauli<P>,
+    work: &mut [u64],
+) -> Result<i8, Error> {
+    let minus = check_pauli(state.n(), pauli, work)?;
+    let n = state.n();
+    if (n..2 * n).any(|r| anticommutes(&state.t, r, pauli.x(), pauli.z())) {
+        return Ok(0);
+    }
+    let minus_one = fixed_outcome(&state.t, pauli.x(), pauli.z(), minus, work);
+    Ok(if minus_one { -1 } else { 1 })
+}
+
+/// Sets a qubit to `|0>`: measures `Z`, then flips the qubit if the outcome was `-1`.
+///
+/// # Usage
+///
+/// As [`measure_z`]. The result is the measurement that was made. Afterwards `Z_qubit` has the
+/// fixed outcome `+1`.
+///
+/// # Errors
+///
+/// As [`measure_z`].
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::{Gate, state::{apply_gate, measure_z, reset_z, zero_state}};
+/// let mut s = zero_state(1, [0u64; 4], [0u64]).unwrap();
+/// apply_gate(&mut s, Gate::X(0)).unwrap();
+/// let mut work = [0u64; 4];
+/// reset_z(&mut s, 0, false, &mut work).unwrap();
+/// assert!(!measure_z(&mut s, 0, true, &mut work).unwrap().outcome);
+/// ```
+///
+/// # See also
+///
+/// - [`measure_z`] measures only.
+pub fn reset_z<S: AsRef<[u64]> + AsMut<[u64]>>(
+    state: &mut State<S>,
+    qubit: usize,
+    random_bit: bool,
+    work: &mut [u64],
+) -> Result<Measurement, Error> {
+    let m = measure_z(state, qubit, random_bit, work)?;
+    if m.outcome {
+        circuit::apply_gate(&mut state.t, Gate::X(qubit))?;
+    }
+    Ok(m)
+}
+
+/// Checks the work length.
+fn check_work(n: usize, work: &[u64]) -> Result<(), Error> {
+    let needed = 4 * words(n);
+    if work.len() < needed {
+        return Err(Error::BufferTooSmall {
+            needed,
+            found: work.len(),
+        });
+    }
+    Ok(())
+}
+
+/// The bit `c` of a row, columns `0..n` are x and `n..2n` are z.
+fn column_bit(rows: &[u64], w: usize, r: usize, c: usize, n: usize) -> bool {
+    let (word, bit) = if c < n {
+        (c / 64, c % 64)
+    } else {
+        (w + (c - n) / 64, (c - n) % 64)
+    };
+    (rows[2 * w * r + word] >> bit) & 1 == 1
+}
+
+/// Writes the stabilizer rows in the reduced row echelon form, the unique form of the group.
+///
+/// Columns are ordered `x_0 .. x_(n-1), z_0 .. z_(n-1)`. Row `i` of the output is a stabilizer
+/// (words: x, then z, as in a tableau); `signs` holds its sign bit. Two states are equal exactly
+/// when their canonical forms are equal. The destabilizers are not part of the result.
+///
+/// # Usage
+///
+/// `rows` has [`canonical_rows_len`]`(n)` words, `signs` has `n.div_ceil(64)` words; both are
+/// overwritten. The state is not changed.
+///
+/// # Errors
+///
+/// [`Error::SizeMismatch`] (names `"rows"`, `"signs"`) for a length.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::{Gate, state::{apply_circuit, stabilizer_canonical_form, zero_state}};
+/// let mut s = zero_state(2, [0u64; 8], [0u64]).unwrap();
+/// apply_circuit(&mut s, &[Gate::H(0), Gate::Cx(0, 1)]).unwrap();
+/// let (mut rows, mut signs) = ([0u64; 4], [0u64; 1]);
+/// stabilizer_canonical_form(&s, &mut rows, &mut signs).unwrap();
+/// assert_eq!(rows, [0b11, 0, 0, 0b11]); // XX, then ZZ
+/// ```
+///
+/// # See also
+///
+/// - [`states_equal`] compares two states.
+pub fn stabilizer_canonical_form<S: AsRef<[u64]>>(
+    state: &State<S>,
+    rows: &mut [u64],
+    signs: &mut [u64],
+) -> Result<(), Error> {
+    let n = state.n();
+    let w = words(n);
+    check_size("rows", 2 * n * w, rows.len())?;
+    check_size("signs", w.min(n.div_ceil(64)), signs.len())?;
+    rows.copy_from_slice(&state.t.bits()[2 * w * n..]);
+    signs.fill(0);
+    for i in 0..n {
+        if state.t.sign(n + i) {
+            signs[i / 64] |= 1 << (i % 64);
+        }
+    }
+    let mut r = 0;
+    for c in 0..2 * n {
+        let Some(p) = (r..n).find(|&i| column_bit(rows, w, i, c, n)) else {
+            continue;
+        };
+        swap_rows(rows, signs, w, r, p);
+        for i in 0..n {
+            if i != r && column_bit(rows, w, i, c, n) {
+                mul_canonical(rows, signs, w, i, r);
+            }
+        }
+        r += 1;
+    }
+    Ok(())
+}
+
+/// Swaps rows `a` and `b` of the canonical storage with their signs.
+fn swap_rows(rows: &mut [u64], signs: &mut [u64], w: usize, a: usize, b: usize) {
+    if a == b {
+        return;
+    }
+    for k in 0..2 * w {
+        rows.swap(2 * w * a + k, 2 * w * b + k);
+    }
+    let (sa, sb) = (
+        (signs[a / 64] >> (a % 64)) & 1,
+        (signs[b / 64] >> (b % 64)) & 1,
+    );
+    if sa != sb {
+        signs[a / 64] ^= 1 << (a % 64);
+        signs[b / 64] ^= 1 << (b % 64);
+    }
+}
+
+/// Row `a` times row `b` (`a != b`) in the canonical storage, with the exact phase.
+fn mul_canonical(rows: &mut [u64], signs: &mut [u64], w: usize, a: usize, b: usize) {
+    let (lo, hi) = (a.min(b), a.max(b));
+    let (head, tail) = rows.split_at_mut(2 * w * hi);
+    let (low_row, high_row) = (&mut head[2 * w * lo..2 * w * (lo + 1)], &mut tail[..2 * w]);
+    let (ra, rb) = if a < b {
+        (low_row, &*high_row)
+    } else {
+        (high_row, &*low_row)
+    };
+    let (ax, az) = ra.split_at_mut(w);
+    let (bx, bz) = rb.split_at(w);
+    let sb = (signs[b / 64] >> (b % 64)) & 1;
+    let sa = (signs[a / 64] >> (a % 64)) & 1;
+    let g = mul_words_assign(ax, az, bx, bz);
+    let k = 2 * (sa + sb) as u32 + g;
+    if (k % 4 >= 2) != (sa == 1) {
+        signs[a / 64] ^= 1 << (a % 64);
+    }
+}
+
+/// True when two states of the same size are the same state (same stabilizer group with signs).
+///
+/// Each stabilizer of `a` must have the expectation `+1` in `b`; the groups then agree because
+/// both have `n` independent generators.
+///
+/// # Usage
+///
+/// Both states have `n` qubits. `work` has at least [`state_work_len`]`(n)` words. The
+/// destabilizers do not take part. Nothing changes.
+///
+/// # Errors
+///
+/// [`Error::SizeMismatch`] (name `"b"`) when the qubit counts differ; [`Error::BufferTooSmall`]
+/// for `work`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_pauli::{Gate, state::{apply_circuit, states_equal, zero_state}};
+/// let mut a = zero_state(1, [0u64; 4], [0u64]).unwrap();
+/// let b = zero_state(1, [0u64; 4], [0u64]).unwrap();
+/// let mut work = [0u64; 4];
+/// assert_eq!(states_equal(&a, &b, &mut work), Ok(true));
+/// apply_circuit(&mut a, &[Gate::X(0)]).unwrap();
+/// assert_eq!(states_equal(&a, &b, &mut work), Ok(false));
+/// ```
+///
+/// # See also
+///
+/// - [`stabilizer_canonical_form`] gives the unique form.
+pub fn states_equal<A: AsRef<[u64]>, B: AsRef<[u64]>>(
+    a: &State<A>,
+    b: &State<B>,
+    work: &mut [u64],
+) -> Result<bool, Error> {
+    let n = a.n();
+    check_size("b", n, b.n())?;
+    check_work(n, work)?;
+    let w = words(n);
+    let (scratch, _) = work.split_at_mut(2 * w);
+    for i in n..2 * n {
+        let (sx, sz) = row_words(&a.t, i);
+        if (n..2 * n).any(|r| anticommutes(&b.t, r, sx, sz)) {
+            return Ok(false);
+        }
+        let minus_one = fixed_outcome(&b.t, sx, sz, a.t.sign(i), scratch);
+        if minus_one {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }

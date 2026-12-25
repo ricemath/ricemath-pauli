@@ -44,6 +44,7 @@ pub mod inverse;
 pub mod pauli;
 pub mod random;
 pub mod single;
+pub mod state;
 pub mod synthesis;
 pub mod tableau;
 pub mod tableau_text;
@@ -62,6 +63,10 @@ pub use inverse::inverse;
 pub use pauli::{commutes, product, support, symplectic_inner_product, weight, words};
 pub use random::random_clifford;
 pub use single::{apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z};
+pub use state::{
+    Measurement, State, expectation, measure_pauli, measure_z, reset_z, stabilizer_canonical_form,
+    states_equal, zero_state,
+};
 pub use synthesis::{synthesis_bound, synthesize};
 pub use tableau::{Tableau, is_symplectic, tableau_bits_len, tableau_signs_len};
 pub use tableau_text::{parse_tableau, write_tableau};
