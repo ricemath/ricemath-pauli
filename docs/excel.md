@@ -116,7 +116,6 @@ Every name below starts with `PAULI.`. The index links to the section of each fu
 | [`PAULI_TO_Z_BOUND`](#pauli_to_z_bound) | Tells you how many gates you must make room for before you ask for a circuit that maps a Pauli string to `Z`. |
 | [`SYNTHESIZE`](#synthesize) | Builds a circuit of gates for a Clifford operation that you have as a tableau. |
 | [`PAULI_TO_Z_CIRCUIT`](#pauli_to_z_circuit) | Builds a circuit of gates that turns a Pauli string with weight 1 or more into `Z` on one qubit. |
-<<<<<<< HEAD
 | [`STATE_WORK_LEN`](#state_work_len) | Tells how many words of work memory the measurement functions need (`4 words(n)`). |
 | [`CANONICAL_ROWS_LEN`](#canonical_rows_len) | Gives the row words of the canonical form. |
 | [`ZERO_STATE`](#zero_state) | Makes the state of `n` qubits that are all `|0>`. |
@@ -128,11 +127,9 @@ Every name below starts with `PAULI.`. The index links to the section of each fu
 | [`RESET_Z`](#reset_z) | Sets a qubit to `|0>`: it measures Z and flips the qubit if the result was -1. |
 | [`STABILIZER_CANONICAL_FORM`](#stabilizer_canonical_form) | Writes a unique form of the stabilizer rows, so that equal states give equal cells. |
 | [`STATES_EQUAL`](#states_equal) | Tells if two states of the same size are the same state. |
-=======
 | [`RANDOM_CLIFFORD`](#random_clifford) | Draws a random Clifford operation as a tableau. |
 | [`RANDOM_PAULI`](#random_pauli) | Draws a random Pauli string with a sign of plus or minus. |
 | [`RANDOM_PAULI_NONIDENTITY`](#random_pauli_nonidentity) | Draws a random Pauli string that is not the identity. |
->>>>>>> 2037173f5e16a775f741bad329d3bb5d56fe05f8
 
 The three random functions draw from the random source of the browser (`crypto.getRandomValues`). They give a new result each time Excel recalculates them. Copy the result and paste it as values to keep it.
 
@@ -1423,24 +1420,15 @@ How to read the sections:
 
 - **Method:** It uses H, S and CX gates to move the Pauli letters onto one qubit and to turn them into `Z`.
 
-<<<<<<< HEAD
 ### `STATE_WORK_LEN`
 
 **In plain words:** Tells how many words of work memory the measurement functions need (`4 words(n)`).
 
 - **Call:** `=PAULI.STATE_WORK_LEN(n)`
-=======
-### `RANDOM_CLIFFORD`
-
-**In plain words:** Makes a random Clifford operation, where each possible operation is equally likely. Use it to test a program with random circuits.
-
-- **Call:** `=PAULI.RANDOM_CLIFFORD(n)`
->>>>>>> 2037173f5e16a775f741bad329d3bb5d56fe05f8
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
   | `n` | number (whole) | count or bit | Qubit count, integer 1 to 16384. | see meaning |
 
 - **Result:** Work words, a whole number.
@@ -1460,31 +1448,10 @@ How to read the sections:
 **In plain words:** Gives the row words of the canonical form.
 
 - **Call:** `=PAULI.CANONICAL_ROWS_LEN(n)`
-=======
-  | `n` | number | qubits | Qubit count, integer 1 to 16384. | 1 to 16384, a whole number |
-
-- **Result:** One row: n qubits, bit words, sign words; wide words as digit text. The result changes at each recalculation.
-- **Errors:**
-  - `#NUM!`: `n` is not a whole number from 1 to 16384. Give a valid qubit count.
-- **Example:**
-
-  ```text
-  =LEN(PAULI.WRITE_TABLEAU(PAULI.RANDOM_CLIFFORD(1),"")) | 5
-  ```
-
-- **Method:** It draws random 64-bit words from the host and builds the tableau from them, as the Rust function `random_clifford` does.
-
-### `RANDOM_PAULI`
-
-**In plain words:** Makes a random Pauli string with a real sign. Each string, including the identity, is equally likely.
-
-- **Call:** `=PAULI.RANDOM_PAULI(n)`
->>>>>>> 2037173f5e16a775f741bad329d3bb5d56fe05f8
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
   | `n` | number (whole) | count or bit | Qubit count, integer 1 to 16384. | see meaning |
 
 - **Result:** Row words, a whole number.
@@ -1504,31 +1471,10 @@ How to read the sections:
 **In plain words:** Makes the state of `n` qubits that are all `|0>`.
 
 - **Call:** `=PAULI.ZERO_STATE(n)`
-=======
-  | `n` | number | qubits | Qubit count, integer 1 to 16384. | 1 to 16384, a whole number |
-
-- **Result:** One row: n qubits, phase 0 or 2, x words, z words; wide words as digit text. The result changes at each recalculation.
-- **Errors:**
-  - `#NUM!`: `n` is not a whole number from 1 to 16384. Give a valid qubit count.
-- **Example:**
-
-  ```text
-  =PAULI.WEIGHT(PAULI.RANDOM_PAULI(3))<=3 | true
-  ```
-
-- **Method:** It draws random 64-bit words from the host for the x bits, the z bits and the sign, as the Rust function `random_pauli` does.
-
-### `RANDOM_PAULI_NONIDENTITY`
-
-**In plain words:** Makes a random Pauli string with a real sign and at least one letter other than I.
-
-- **Call:** `=PAULI.RANDOM_PAULI_NONIDENTITY(n)`
->>>>>>> 2037173f5e16a775f741bad329d3bb5d56fe05f8
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-<<<<<<< HEAD
   | `n` | number (whole) | count or bit | Qubit count, integer 1 to 16384. | see meaning |
 
 - **Result:** One row: n qubits, bit words, sign words.
@@ -1736,7 +1682,60 @@ How to read the sections:
   ```
 
 - **Method:** It tests that each stabilizer of a has value +1 on b, with the same qubit count.
-=======
+
+### `RANDOM_CLIFFORD`
+
+**In plain words:** Makes a random Clifford operation, where each possible operation is equally likely. Use it to test a program with random circuits.
+
+- **Call:** `=PAULI.RANDOM_CLIFFORD(n)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | number | qubits | Qubit count, integer 1 to 16384. | 1 to 16384, a whole number |
+
+- **Result:** One row: n qubits, bit words, sign words; wide words as digit text. The result changes at each recalculation.
+- **Errors:**
+  - `#NUM!`: `n` is not a whole number from 1 to 16384. Give a valid qubit count.
+- **Example:**
+
+  ```text
+  =LEN(PAULI.WRITE_TABLEAU(PAULI.RANDOM_CLIFFORD(1),"")) | 5
+  ```
+
+- **Method:** It draws random 64-bit words from the host and builds the tableau from them, as the Rust function `random_clifford` does.
+
+### `RANDOM_PAULI`
+
+**In plain words:** Makes a random Pauli string with a real sign. Each string, including the identity, is equally likely.
+
+- **Call:** `=PAULI.RANDOM_PAULI(n)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | number | qubits | Qubit count, integer 1 to 16384. | 1 to 16384, a whole number |
+
+- **Result:** One row: n qubits, phase 0 or 2, x words, z words; wide words as digit text. The result changes at each recalculation.
+- **Errors:**
+  - `#NUM!`: `n` is not a whole number from 1 to 16384. Give a valid qubit count.
+- **Example:**
+
+  ```text
+  =PAULI.WEIGHT(PAULI.RANDOM_PAULI(3))<=3 | true
+  ```
+
+- **Method:** It draws random 64-bit words from the host for the x bits, the z bits and the sign, as the Rust function `random_pauli` does.
+
+### `RANDOM_PAULI_NONIDENTITY`
+
+**In plain words:** Makes a random Pauli string with a real sign and at least one letter other than I.
+
+- **Call:** `=PAULI.RANDOM_PAULI_NONIDENTITY(n)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
   | `n` | number | qubits | Qubit count, integer 1 to 16384. | 1 to 16384, a whole number |
 
 - **Result:** One row: n qubits, phase 0 or 2, x words, z words; wide words as digit text. The weight is 1 or more. The result changes at each recalculation.
@@ -1749,7 +1748,6 @@ How to read the sections:
   ```
 
 - **Method:** It draws as `RANDOM_PAULI` does and draws again when the string is the identity, as the Rust function `random_pauli_nonidentity` does.
->>>>>>> 2037173f5e16a775f741bad329d3bb5d56fe05f8
 
 ## Errors
 
