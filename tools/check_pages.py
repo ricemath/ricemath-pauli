@@ -111,7 +111,10 @@ def run() -> int:
     """Check all pages; return the exit code."""
     funcs = root_functions(read("src/lib.rs"))
     master_text = read("docs/pages/functions.md")
-    faults = [("docs/pages/functions.md", m) for m in check_master(master_text, funcs + STATE_FUNCS)]
+    faults = [
+        ("docs/pages/functions.md", m)
+        for m in check_master(master_text, funcs + STATE_FUNCS)
+    ]
     master = sections(master_text)
     paths = [
         "README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
