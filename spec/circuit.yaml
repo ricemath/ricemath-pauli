@@ -15,7 +15,7 @@ citations:
   - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "Aaronson, S. and Gottesman, D. (2004), Improved simulation of stabilizer circuits (named by the plan row QUANTUM-1)"
+  - source: "Aaronson, S. and Gottesman, D. (2004), Improved simulation of stabilizer circuits (not read)"
     locator: "missing"
     read: none
   - source: "numpy (BSD-3-Clause) 2.3.5 and sympy (BSD-3-Clause) 1.14.0"

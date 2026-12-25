@@ -12,7 +12,18 @@ There are no `float` or `double` forms, because no function of the library uses 
 
 ## Install
 
-From NuGet, with the C library inside the package:
+Until then, build it from the source. You need the .NET SDK 10 or later and a Rust toolchain. From the repository root:
+
+```
+cargo build --release -p ricemath-pauli-capi
+dotnet build csharp/src/RiceMath.Pauli.csproj
+dotnet add reference csharp/src/RiceMath.Pauli.csproj
+export RICEMATH_PAULI_LIB=$PWD/target/release/libricemath_pauli_capi.so
+```
+
+The last line names the C library. On macOS the file is `libricemath_pauli_capi.dylib`. On Windows it is `ricemath_pauli_capi.dll`.
+
+When the package is on NuGet, this command installs it:
 
 ```
 dotnet add package RiceMath.Pauli
@@ -22,9 +33,7 @@ The package holds the C library in `runtimes/<rid>/native/` for these platforms:
 The platform win-arm64 is not built, because no workflow of this repository builds the C library for it; there you set `RICEMATH_PAULI_LIB` (see below).
 The package has no package dependency. The workflow `.github/workflows/nuget.yml` builds it and publishes it on a `v*` tag.
 
-To build from this repository instead:
-
-You need the .NET SDK 10 or later. The assembly is `RiceMath.Pauli` (target `net10.0`). It needs no other package.
+The assembly is `RiceMath.Pauli` (target `net10.0`). It needs no other package.
 Add a reference to the assembly, for example `dotnet add reference csharp/src/RiceMath.Pauli.csproj`, and put the C library next to your program or name it as shown below.
 The assembly calls the C library `ricemath_pauli_capi` (the file is `libricemath_pauli_capi.so` on Linux, `libricemath_pauli_capi.dylib` on macOS and `ricemath_pauli_capi.dll` on Windows).
 The assembly looks for the library in this order:
