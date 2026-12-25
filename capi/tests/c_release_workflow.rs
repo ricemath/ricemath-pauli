@@ -84,7 +84,11 @@ fn docs_have_prebuilt_section() {
 fn matrix_has_ten_entries_with_levels() {
     let text = read(".github/workflows/c-release.yml");
     let build = &text[..text.find("\n  release:").unwrap_or(text.len())];
-    let entries: Vec<String> = build.split("\n          - ").skip(1).map(|e| format!("{e}\n")).collect();
+    let entries: Vec<String> = build
+        .split("\n          - ")
+        .skip(1)
+        .map(|e| format!("{e}\n"))
+        .collect();
     assert_eq!(entries.len(), 10);
     let count = |t: &str, l: &str| {
         entries

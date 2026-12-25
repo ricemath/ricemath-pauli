@@ -16,7 +16,11 @@ fn has(level: &str) -> Option<bool> {
         "baseline" => Some(true),
         "x86-64-v3" => Some(v3),
         "x86-64-v4" => Some(
-            v3 && d!("avx512f") && d!("avx512bw") && d!("avx512cd") && d!("avx512dq") && d!("avx512vl"),
+            v3 && d!("avx512f")
+                && d!("avx512bw")
+                && d!("avx512cd")
+                && d!("avx512dq")
+                && d!("avx512vl"),
         ),
         _ => None,
     }
@@ -25,7 +29,11 @@ fn has(level: &str) -> Option<bool> {
 #[cfg(not(any(target_arch = "x86", target_arch = "x86_64")))]
 fn has(level: &str) -> Option<bool> {
     // Only the baseline exists outside x86.
-    if level == "baseline" { Some(true) } else { Some(false) }
+    if level == "baseline" {
+        Some(true)
+    } else {
+        Some(false)
+    }
 }
 
 fn main() {
