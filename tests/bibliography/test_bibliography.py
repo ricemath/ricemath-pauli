@@ -63,7 +63,7 @@ class Sample(unittest.TestCase):
 
     def test_sample_is_green(self) -> None:
         """Case: sample is green."""
-        assert self.errors() == []
+        assert not self.errors()
 
     def test_new_function_without_entry_fails_and_names_it(self) -> None:
         """Case: new function without entry fails and names it."""
@@ -139,7 +139,7 @@ class Sample(unittest.TestCase):
         """Case: wildcard and same as."""
         funcs = FUNCS + '\n["gamma"]\nkind = "same-as"\nof = "alpha"\n'
         errs = self.errors(src=SRC + "pub fn gamma() {}\n", funcs=funcs)
-        assert errs == []
+        assert not errs
 
 
 class Repository(unittest.TestCase):
@@ -147,7 +147,7 @@ class Repository(unittest.TestCase):
 
     def test_repository_register_is_green(self) -> None:
         """Case: repository register is green."""
-        assert B.check(Path(__file__).resolve().parents[2]) == []
+        assert not B.check(Path(__file__).resolve().parents[2])
 
 
 if __name__ == "__main__":
