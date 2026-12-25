@@ -42,13 +42,9 @@ FENCE = re.compile(r"^\s*(```|~~~)")
 
 def problems_in_line(text):
     """Return a list of (kind, matched text) for one line of checked text."""
-    found = []
-    for m in PLAN_ROW.finditer(text):
-        found.append(("plan row", m.group(0)))
-    for m in TASK_NAME.finditer(text):
-        found.append(("task name", m.group(0)))
-    for m in ROW_BEFORE_NAME.finditer(text):
-        found.append(("task name after Row or task", m.group(0)))
+    found = [("plan row", m.group(0)) for m in PLAN_ROW.finditer(text)]
+    found += [("task name", m.group(0)) for m in TASK_NAME.finditer(text)]
+    found += [("task name after Row or task", m.group(0)) for m in ROW_BEFORE_NAME.finditer(text)]
     return found
 
 
