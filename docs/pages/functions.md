@@ -342,6 +342,109 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** Make the output with `Tableau::identity` first. Then use [synthesize](#synthesize) to turn the random tableau into gates, or [conjugate](#conjugate) to test it on strings. [random_pauli](#random_pauli) makes a random string.
 
+## Stabilizer states and measurement
+
+These functions are in the module `ricemath_pauli::state` (not at the crate root). A state of `n` qubits is `n` destabilizer rows and `n` stabilizer rows with signs, in the storage of a tableau. The caller gives all memory. Outcome `false` is the eigenvalue +1; `true` is -1. A measurement is random (probability 1/2 for each outcome) or fixed (probability 1). The crate has no floating point, so there are no `_u`, `_propagate` or `_f32` versions.
+
+### zero_state
+**In plain words:** Makes the state of `n` qubits that are all `|0>`.
+**Inputs:** `n`, 1 to 16384 qubits; `bits` and `signs`, caller storage of `tableau_bits_len(n)` and `tableau_signs_len(n)` words. **Result:** a `State` over that storage. **It fails when:** `n` is out of range or a storage length is wrong.
+```rust
+use ricemath_pauli::state::zero_state;
+let (bits, signs) = (&mut [0u64; 4], &mut [0u64; 1]);
+let s = zero_state(1, &mut bits[..], &mut signs[..]).unwrap();
+assert_eq!(s.tableau().bits(), &[1, 0, 0, 1][..]);
+```
+
+### state_work_len
+**In plain words:** Tells how many words of work memory the measurement functions need (`4 words(n)`).
+**Inputs:** `n`. **Result:** the length. **It fails when:** `n` is out of range.
+```rust
+use ricemath_pauli::state::state_work_len;
+assert_eq!(state_work_len(65), Ok(8));
+```
+
+### apply_gate and apply_circuit (state)
+**In plain words:** Run one gate, or a list of gates in time order, on a state.
+**Inputs:** the state and a `Gate` or a slice of gates. **Result:** the state changes. **It fails when:** a qubit index is not less than `n`, or a two-qubit gate has equal qubits; then nothing changes.
+```rust
+use ricemath_pauli::{Gate, state::{apply_circuit, zero_state}};
+let (bits, signs) = (&mut [0u64; 8], &mut [0u64; 1]);
+let mut s = zero_state(2, &mut bits[..], &mut signs[..]).unwrap();
+apply_circuit(&mut s, &[Gate::H(0), Gate::Cx(0, 1)]).unwrap(); // Bell state
+```
+
+### measure_z
+**In plain words:** Measures one qubit in the Z basis. If the result is not certain, it is the bit that you give, and the state collapses to match.
+**Inputs:** the state; `qubit`, 0 to `n-1`; `random_bit`; `work` of `state_work_len(n)` words. **Result:** `Measurement { outcome, random }`. **It fails when:** `qubit >= n` or `work` is too short.
+```rust
+use ricemath_pauli::state::{measure_z, zero_state};
+let (bits, signs) = (&mut [0u64; 4], &mut [0u64; 1]);
+let mut s = zero_state(1, &mut bits[..], &mut signs[..]).unwrap();
+let m = measure_z(&mut s, 0, true, &mut [0u64; 4]).unwrap();
+assert!(!m.outcome && !m.random);
+```
+
+### measure_pauli
+**In plain words:** Measures any Hermitian Pauli string (phase +1 or -1).
+**Inputs:** the state; `pauli` with `n` qubits; `random_bit`; `work`. **Result:** `Measurement`. **It fails when:** the string has another qubit count or phase `+i`/`-i`, or `work` is too short.
+```rust
+use ricemath_pauli::{Gate, Pauli, Phase, state::{apply_circuit, measure_pauli, zero_state}};
+let (bits, signs) = (&mut [0u64; 8], &mut [0u64; 1]);
+let mut s = zero_state(2, &mut bits[..], &mut signs[..]).unwrap();
+apply_circuit(&mut s, &[Gate::H(0), Gate::Cx(0, 1)]).unwrap();
+let xx = Pauli::new(2, Phase::ONE, &[0b11u64][..], &[0u64][..]).unwrap();
+let m = measure_pauli(&mut s, &xx, false, &mut [0u64; 8]).unwrap();
+assert!(!m.outcome && !m.random);
+```
+
+### expectation
+**In plain words:** Gives the mean value of a Hermitian Pauli string on the state: -1, 0 or 1. The state does not change.
+**Inputs:** the state, `pauli`, `work`. **Result:** `-1`, `0` or `1`. **It fails when:** as `measure_pauli`.
+```rust
+use ricemath_pauli::{Pauli, Phase, state::{expectation, zero_state}};
+let (bits, signs) = (&mut [0u64; 4], &mut [0u64; 1]);
+let s = zero_state(1, &mut bits[..], &mut signs[..]).unwrap();
+let z = Pauli::new(1, Phase::MINUS_ONE, &[0u64][..], &[1u64][..]).unwrap();
+assert_eq!(expectation(&s, &z, &mut [0u64; 4]), Ok(-1));
+```
+
+### reset_z
+**In plain words:** Sets a qubit to `|0>`: it measures Z and flips the qubit if the result was -1.
+**Inputs:** as `measure_z`. **Result:** the measurement that was made. **It fails when:** as `measure_z`.
+```rust
+use ricemath_pauli::{Gate, state::{apply_gate, reset_z, zero_state}};
+let (bits, signs) = (&mut [0u64; 4], &mut [0u64; 1]);
+let mut s = zero_state(1, &mut bits[..], &mut signs[..]).unwrap();
+apply_gate(&mut s, Gate::X(0)).unwrap();
+let m = reset_z(&mut s, 0, false, &mut [0u64; 4]).unwrap();
+assert!(m.outcome && !m.random);
+```
+
+### stabilizer_canonical_form and canonical_rows_len
+**In plain words:** Writes the stabilizer rows in one fixed reduced form, so two equal states give equal output.
+**Inputs:** the state; `rows` of `canonical_rows_len(n)` words; `signs` of `ceil(n/64)` words. **Result:** the rows and signs are written. **It fails when:** a length is wrong.
+```rust
+use ricemath_pauli::{Gate, state::{apply_circuit, stabilizer_canonical_form, zero_state}};
+let (bits, signs) = (&mut [0u64; 8], &mut [0u64; 1]);
+let mut s = zero_state(2, &mut bits[..], &mut signs[..]).unwrap();
+apply_circuit(&mut s, &[Gate::H(0), Gate::Cx(0, 1)]).unwrap();
+let (mut rows, mut sg) = ([0u64; 4], [0u64; 1]);
+stabilizer_canonical_form(&s, &mut rows, &mut sg).unwrap();
+assert_eq!(rows, [0b11, 0, 0, 0b11]); // XX, then ZZ
+```
+
+### states_equal
+**In plain words:** Tells if two states of the same size are the same state.
+**Inputs:** two states, `work`. **Result:** `true` or `false`. **It fails when:** the sizes differ or `work` is too short.
+```rust
+use ricemath_pauli::state::{states_equal, zero_state};
+let (b1, s1, b2, s2) = (&mut [0u64; 4], &mut [0u64; 1], &mut [0u64; 4], &mut [0u64; 1]);
+let a = zero_state(1, &mut b1[..], &mut s1[..]).unwrap();
+let b = zero_state(1, &mut b2[..], &mut s2[..]).unwrap();
+assert_eq!(states_equal(&a, &b, &mut [0u64; 4]), Ok(true));
+```
+
 ## Additional operations and binding helpers
 
 ### pauli_to_z_bound
