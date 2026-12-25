@@ -271,7 +271,8 @@ sub marshal_args {
 }
 
 sub count_args {
-    my ( $result, $c, $ct, $value, $count, $target ) = @_;
+    my ( $result, $c, $ct, $out ) = @_;
+    my ( $value, $count, $target ) = @{$out}{qw(value count target)};
     if ( $result eq 'measure' ) {
         push @{$c},  $value,    $count;
         push @{$ct}, 'sint32*', 'sint32*';
@@ -311,7 +312,7 @@ sub invoke {
         push @{$c},  \$value;
         push @{$ct}, "$result*";
     }
-    count_args( $result, $c, $ct, \$value, \$count, \$target );
+    count_args( $result, $c, $ct, { value => \$value, count => \$count, target => \$target } );
     my $d      = Math::RiceMath::Pauli::FFI::Detail->new;
     my $fn     = $functions{$name} //= $ffi->function( $c_name, [ @{$ct}, 'D' ], 'sint32' );
     my $status = $fn->call( @{$c}, $d );
