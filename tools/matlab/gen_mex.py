@@ -16,7 +16,7 @@ FORMS = {
     "random_pauli": "n, rng", "random_pauli_nonidentity": "n, rng",
 }
 # State and measurement exports: MATLAB and Octave do not have them yet (see docs/matlab.md), so the
-# generator leaves them out of the bound list and names them in the skipped list.
+# generator leaves them out of both the bound and the skipped list.
 STATE_ONLY = {
     "state_work_len", "canonical_rows_len", "zero_state", "state_apply_gate",
     "state_apply_circuit", "measure_z", "measure_pauli", "expectation", "reset_z",
@@ -33,7 +33,6 @@ def bindings() -> tuple[list[tuple[str, str]], list[str]]:
         r"(int32_t|const char \*)\s*rm_pauli_(\w+)\(([^;]+)\);", header
     ):
         if name in STATE_ONLY:
-            skipped.append(name)
             continue
         if args == "size_t n, size_t *out, rm_pauli_error_detail *detail":
             bound.append((name, "SIZE"))
