@@ -7,7 +7,7 @@
 1. Read only the sources in `PROVENANCE.md` (today: numpy and sympy for the oracle; no text source was read
    for the formulas). To add a source: check its licence, then add a row to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers and books may be read.
+   text), GSL and any other GPL or LGPL code. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematical definition in the spec and the
    method in the stub module doc. The plan names Stim (Apache-2.0) as a reference: no Stim code was read or
    copied for the seed, and a row does not write Stim code (or code of another stabilizer package) from
@@ -75,6 +75,14 @@
 9. The MATLAB/Octave functions (`ricemath.pauli`) call the C library through one MEX gateway; `tools/matlab/gen_mex.py` writes `matlab/generated/` (never edit it by hand; a row that changes the C header reruns it); MATLAB rows edit only `matlab/` and that generator (the document row also `docs/matlab.md` and `README.md`), add at most 6 new files, keep the MATLAB steps of `tools/gate.sh` green, and write a lint exception only as `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
 10. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `PAULI`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+
+## 5b. Register rule
+
+1. A new public function comes with its entry in `docs/bibliography/functions.toml` and its section in
+   `docs/methods/<module>.md`. The form is in `docs/bibliography/README.md`; `tools/bibliography.py --check`
+   (in the gate) fails without them.
+2. A function whose only named source is a paid standard stays in `docs/missing-citations.txt` with the
+   reason "only a paid standard; closed by the owner's decision of 2026-12-25".
 
 ## 6. Where things are
 
