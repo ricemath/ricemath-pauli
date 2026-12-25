@@ -67,6 +67,11 @@ impl Gate {
     /// - [`crate::apply_gate`] validates and applies one gate to a tableau.
     /// - [`crate::apply_circuit`] validates and applies a list of gates.
     /// - [`Gate::inverse`] reverses a gate without checking its indices.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/gate.md#gatecheck`.
+    /// Source status: complete.
     pub fn check(self, n: usize) -> Result<(), Error> {
         match self {
             Self::H(q) | Self::S(q) | Self::SDag(q) | Self::X(q) | Self::Y(q) | Self::Z(q) => {
@@ -99,6 +104,11 @@ impl Gate {
     ///
     /// # See also
     /// [`Self::check`], [`crate::circuit::invert_circuit`].
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/gate.md#gateinverse`.
+    /// Source status: complete.
     #[must_use]
     pub const fn inverse(self) -> Self {
         match self {

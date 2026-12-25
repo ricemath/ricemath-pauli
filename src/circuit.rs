@@ -65,6 +65,11 @@ use crate::{Error, Gate, Tableau};
 /// - [`crate::apply_circuit`] applies a list in time order.
 /// - [`crate::apply_h`] applies a Hadamard directly.
 /// - [`crate::compose()`] combines two tableaux.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/circuit.md#circuitapply_gate`.
+/// Source status: complete.
 pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     gate: Gate,
@@ -124,6 +129,11 @@ pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// - [`crate::apply_gate`] applies one gate.
 /// - [`crate::compose()`] combines two tableaux.
 /// - [`crate::synthesize`] produces a gate list from a tableau.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/circuit.md#circuitapply_circuit`.
+/// Source status: complete.
 pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     gates: &[Gate],
@@ -162,6 +172,13 @@ pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// # See also
 /// [`apply_circuit`], [`Gate::inverse`].
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/circuit.md#invert_circuit`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn invert_circuit(n: usize, gates: &[Gate], out: &mut [Gate]) -> Result<(), Error> {
     gates.iter().try_for_each(|gate| gate.check(n))?;
     crate::error::check_size("out", gates.len(), out.len())?;
@@ -201,6 +218,11 @@ fn qubits(gate: Gate) -> (usize, usize) {
 ///
 /// # See also
 /// [`apply_circuit`], [`invert_circuit`].
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/circuit.md#cancel_inverse_pairs`.
+/// Source status: complete.
 pub fn cancel_inverse_pairs(n: usize, gates: &mut [Gate]) -> Result<usize, Error> {
     gates.iter().try_for_each(|gate| gate.check(n))?;
     let mut kept = 0;
@@ -251,6 +273,13 @@ pub fn cancel_inverse_pairs(n: usize, gates: &mut [Gate]) -> Result<usize, Error
 ///
 /// # See also
 /// [`propagate_pauli_back`], [`crate::conjugate()`].
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/circuit.md#propagate_pauli`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn propagate_pauli<S: AsRef<[u64]> + AsMut<[u64]>>(
     gates: &[Gate],
     p: &mut crate::Pauli<S>,
@@ -286,6 +315,13 @@ pub fn propagate_pauli<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// # See also
 /// [`propagate_pauli`], [`invert_circuit`].
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/circuit.md#propagate_pauli_back`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn propagate_pauli_back<S: AsRef<[u64]> + AsMut<[u64]>>(
     gates: &[Gate],
     p: &mut crate::Pauli<S>,

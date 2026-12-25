@@ -1,0 +1,33 @@
+[aaronson2004]
+kind = "paper"
+authors = ["Aaronson, S.", "Gottesman, D."]
+title = "Improved simulation of stabilizer circuits"
+year = 2004
+container = "Physical Review A"
+volume = "70"
+issue = "5"
+doi = "10.1103/physreva.70.052328"
+checked = "Crossref register, 2026-12-25"
+
+[bravyi2021]
+kind = "paper"
+authors = ["Bravyi, S.", "Maslov, D."]
+title = "Hadamard-Free Circuits Expose the Structure of the Clifford Group"
+year = 2021
+container = "IEEE Transactions on Information Theory"
+volume = "67"
+issue = "7"
+pages = "4546-4563"
+doi = "10.1109/tit.2021.3081415"
+checked = "Crossref register, 2026-12-25"
+
+[koenig2014]
+kind = "paper"
+authors = ["Koenig, R.", "Smolin, J. A."]
+title = "How to efficiently select an arbitrary Clifford group element"
+year = 2014
+container = "Journal of Mathematical Physics"
+volume = "55"
+issue = "12"
+doi = "10.1063/1.4903507"
+checked = "Crossref register, 2026-12-25"

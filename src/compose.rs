@@ -78,6 +78,13 @@ use crate::tableau::Tableau;
 /// - [`crate::compose()`] transforms every generator row of a tableau.
 /// - [`crate::inverse()`] reverses the Clifford operation.
 /// - [`crate::product`] multiplies Pauli strings without a Clifford transform.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/compose.md#conjugate`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn conjugate<A, B, S>(t: &Tableau<A>, p: &Pauli<B>, out: &mut Pauli<S>) -> Result<(), Error>
 where
     A: AsRef<[u64]>,
@@ -132,6 +139,13 @@ where
 /// - [`crate::conjugate`] transforms one Pauli string.
 /// - [`crate::apply_circuit`] appends a gate list to a tableau.
 /// - [`crate::inverse()`] constructs the inverse tableau.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/compose.md#compose`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn compose<A, B, S>(
     first: &Tableau<A>,
     second: &Tableau<B>,
