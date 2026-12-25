@@ -439,6 +439,12 @@ fn invalid_inputs() {
             found: 3
         })
     ));
+}
+
+#[test]
+fn invalid_sizes() {
+    let mut o = Owned::zero(2);
+    let mut work = vec![0u64; 4];
     assert!(matches!(
         zero_state(0, &mut [0u64; 4][..], &mut [0u64][..]),
         Err(Error::InvalidInput { name: "n", .. })
