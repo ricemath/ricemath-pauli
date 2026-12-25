@@ -20,3 +20,4 @@ go lint fixed (mask, unused param). rerun gate.
 fixed matlab test_replay to skip state names; rerun gate
 - 2026-12-25T05:24:15Z launcher: no commit for 60 s; 1214 s elapsed. Files changed so far: docs/worker-notes/demand-5be0919cfbf04ee08ef3eb8f4da9e0d4.md, go/state.go, go/state_test.go, matlab/tests/test_replay.m, wasm/src/lib.rs.
 - 2026-12-25T05:25:16Z launcher: no commit for 60 s; 1275 s elapsed. Files changed so far: docs/worker-notes/demand-5be0919cfbf04ee08ef3eb8f4da9e0d4.md, go/state.go, go/state_test.go, matlab/tests/test_replay.m, wasm/src/lib.rs.
+- 2026-12-25T05:26:17Z launcher: no commit for 60 s; 1336 s elapsed. Files changed so far: docs/worker-notes/demand-5be0919cfbf04ee08ef3eb8f4da9e0d4.md, go/state.go, go/state_test.go, matlab/tests/test_replay.m, wasm/src/lib.rs.
