@@ -30,14 +30,20 @@ const STATE_FUNCTION_NAMES: [&CStr; 11] = [
     c"zero_state", c"state_work_len", c"canonical_rows_len", c"state_apply_gate", c"state_apply_circuit",
     c"measure_z", c"measure_pauli", c"expectation", c"reset_z", c"stabilizer_canonical_form", c"states_equal",
 ];
+/// Copy `src` to the front of `dst`.
+const fn copy_names<'a>(mut src: &[&'a CStr], mut dst: &mut [&'a CStr]) {
+    while let ([s, st @ ..], [d, dt @ ..]) = (src, dst) {
+        *d = *s;
+        src = st;
+        dst = dt;
+    }
+}
 /// Names of the functions; the index is the function number.
 pub const FUNCTION_NAMES: [&CStr; 72] = {
     let mut all = [c""; 72];
-    let mut i = 0;
-    while i < 72 {
-        all[i] = if i < 61 { BASE_FUNCTION_NAMES[i] } else { STATE_FUNCTION_NAMES[i - 61] };
-        i += 1;
-    }
+    let (first, second) = all.split_at_mut(61);
+    copy_names(&BASE_FUNCTION_NAMES, first);
+    copy_names(&STATE_FUNCTION_NAMES, second);
     all
 };
 
