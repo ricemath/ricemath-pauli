@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Check that the text a user reads has no words from the work on the library.
+
+Standard library only. Run: python3 -I tools/check_user_text.py
+The script first runs its self-test, then checks the repository.
+
+Checked text:
+  README.md, CHANGELOG.md, */README.md, python/README.md, wasm/js/README.md,
+  docs/*.md, docs/pages/, docs/guide/, docs/validation/,
+  the citation fields of spec/*.yaml (source, via, read, locator, note),
+  and the doc comments (/// and //!) of src/.
+
+Not checked: cobol/, code blocks, PROVENANCE.md, PLAN.md, docs/planning/,
+docs/expansion/, docs/sources/ (COBOL names such as RM-...-OK are real there),
+and the work notes listed in WORK_NOTES below. The key "row:" of a spec file is kept.
+
+Fails, with file and line, on:
+  - "plan row" and "plan rows";
+  - a task name: "PAULI-" followed by at least three more words in capitals joined by "-";
+  - "Row " or "task " before a word in capitals that starts with "PAULI-".
+"""
+
+import os
+import re
+import sys
+import tempfile
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+# Work notes in docs/ that no page links to. Each has a reason.
+WORK_NOTES = {
+    "docs/density-work-note.md": "a work note of one task; no page links to it",
+}
+
+PLAN_ROW = re.compile(r"\bplan rows?\b", re.IGNORECASE)
+TASK_NAME = re.compile(r"\bPAULI-(?:[A-Z0-9]+-){2,}[A-Z0-9]+\b")
+ROW_BEFORE_NAME = re.compile(r"\b(?:Row|task) PAULI-[A-Z0-9][A-Z0-9-]*")
+CITATION = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note):\s*(.*)$")
+FENCE = re.compile(r"^\s*(```|~~~)")
+
+
+def problems_in_line(text):
+    """Return a list of (kind, matched text) for one line of checked text."""
+    found = []
+    for m in PLAN_ROW.finditer(text):
+        found.append(("plan row", m.group(0)))
+    for m in TASK_NAME.finditer(text):
+        found.append(("task name", m.group(0)))
+    for m in ROW_BEFORE_NAME.finditer(text):
+        found.append(("task name after Row or task", m.group(0)))
+    return found
+
+
+def markdown_lines(path):
+    """Yield (line number, text) of a Markdown file, skipping fenced code blocks."""
+    in_fence = False
+    with open(path, encoding="utf-8") as handle:
+        for number, line in enumerate(handle, 1):
+            if FENCE.match(line):
+                in_fence = not in_fence
+                continue
+            if not in_fence:
+                yield number, line
+
+
+def spec_lines(path):
+    """Yield (line number, text) of the citation fields of a spec file."""
+    with open(path, encoding="utf-8") as handle:
+        for number, line in enumerate(handle, 1):
+            m = CITATION.match(line)
+            if m:
+                yield number, m.group(2)
+
+
+def comment_lines(path):
+    """Yield (line number, text) of the doc comments of a Rust file."""
+    with open(path, encoding="utf-8") as handle:
+        for number, line in enumerate(handle, 1):
+            stripped = line.lstrip()
+            if stripped.startswith("///") or stripped.startswith("//!"):
+                yield number, stripped[3:]
+
+
+def files_in(folder, suffix, recursive=False):
+    """List the files of a folder with a suffix, relative to ROOT."""
+    base = os.path.join(ROOT, folder)
+    result = []
+    if not os.path.isdir(base):
+        return result
+    if recursive:
+        for dirpath, _dirs, names in os.walk(base):
+            for name in names:
+                if name.endswith(suffix):
+                    result.append(os.path.relpath(os.path.join(dirpath, name), ROOT))
+    else:
+        for name in os.listdir(base):
+            if name.endswith(suffix) and os.path.isfile(os.path.join(base, name)):
+                result.append(os.path.join(folder, name))
+    return result
+
+
+def checked_files():
+    """Return (relative path, kind) pairs; kind is markdown, spec or rust."""
+    items = []
+    for name in ("README.md", "CHANGELOG.md", "python/README.md", "wasm/js/README.md"):
+        items.append((name, "markdown"))
+    for entry in sorted(os.listdir(ROOT)):
+        candidate = os.path.join(entry, "README.md")
+        if os.path.isfile(os.path.join(ROOT, candidate)) and entry not in ("cobol",):
+            items.append((candidate, "markdown"))
+    for name in files_in("docs", ".md"):
+        items.append((name, "markdown"))
+    for name in files_in("docs/pages", ".md", recursive=True):
+        items.append((name, "markdown"))
+    for name in files_in("docs/guide", ".md", recursive=True):
+        items.append((name, "markdown"))
+    for name in files_in("docs/validation", ".md", recursive=True):
+        items.append((name, "markdown"))
+    for name in files_in("spec", ".yaml"):
+        items.append((name, "spec"))
+    for name in files_in("src", ".rs", recursive=True):
+        items.append((name, "rust"))
+    seen = set()
+    unique = []
+    for name, kind in items:
+        key = name.replace(os.sep, "/")
+        if key in WORK_NOTES or key in seen:
+            continue
+        seen.add(key)
+        unique.append((name, kind))
+    return unique
+
+
+def check_repository():
+    failures = []
+    for name, kind in checked_files():
+        path = os.path.join(ROOT, name)
+        if kind == "markdown":
+            lines = markdown_lines(path)
+        elif kind == "spec":
+            lines = spec_lines(path)
+        else:
+            lines = comment_lines(path)
+        for number, text in lines:
+            for kind_found, matched in problems_in_line(text):
+                failures.append((name, number, kind_found, matched))
+    return failures
+
+
+def self_test():
+    """Check the rules on known text, and on a temporary tree."""
+    assert problems_in_line("see the plan row QUANTUM-1"), "plan row must fail"
+    assert problems_in_line("two plan rows"), "plan rows must fail"
+    assert problems_in_line("a task PAULI-SOME-TASK-NAME here"), "task name must fail"
+    assert problems_in_line("Row PAULI-SOME-TASK-NAME is done"), "Row name must fail"
+    assert problems_in_line("task PAULI-ALPHA-BETA-GAMMA"), "task name must fail"
+    assert not problems_in_line("COBOL name RM-ABC-DEF-OK is real"), "COBOL name must pass"
+    assert not problems_in_line("the Stim reference and PAULI-TEXT"), "one word passes"
+    assert not problems_in_line("(not read)"), "citation text passes"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        spec_dir = os.path.join(tmp, "spec")
+        os.makedirs(spec_dir)
+        with open(os.path.join(spec_dir, "x.yaml"), "w", encoding="utf-8") as handle:
+            handle.write("row: PAULI-SOME-TASK-NAME\n")
+            handle.write('  - source: "Papers (named by the plan row QUANTUM-1)"\n')
+        found = []
+        for _number, text in spec_lines(os.path.join(spec_dir, "x.yaml")):
+            found.extend(problems_in_line(text))
+        assert [kind for kind, _ in found] == ["plan row"], "row key kept, source checked"
+
+
+def main():
+    self_test()
+    print("check_user_text: self-test passed")
+    failures = check_repository()
+    for name, number, kind, matched in failures:
+        print("%s:%d: %s: %s" % (name, number, kind, matched))
+    if failures:
+        print("check_user_text: %d failure(s)" % len(failures))
+        return 1
+    print("check_user_text: OK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
