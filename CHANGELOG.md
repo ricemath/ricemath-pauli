@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fortran and COBOL have user pages (`fortran/README.md`, `cobol/README.md`). The gate builds and runs their tests. COBOL has `conjugate_inverse`; no function of the C library is missing in these two folders.
 - The guides list the five error kinds of the core library. They also say which functions each language binding has.
 - C library `capi/`: a static and a shared library with a generated header, `capi/include/ricemath_pauli.h`. Every function works on storage that you own. It is in this repository and in no package registry. Build it from a checkout.
 
