@@ -24,6 +24,7 @@ import os
 import re
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
@@ -77,7 +78,7 @@ def comment_lines(path):
     with open(path, encoding="utf-8") as handle:
         for number, line in enumerate(handle, 1):
             stripped = line.lstrip()
-            if stripped.startswith("///") or stripped.startswith("//!"):
+            if stripped.startswith(("///", "//!")):
                 yield number, stripped[3:]
 
 
@@ -89,37 +90,45 @@ def files_in(folder, suffix, recursive=False):
         return result
     if recursive:
         for dirpath, _dirs, names in os.walk(base):
-            for name in names:
-                if name.endswith(suffix):
-                    result.append(os.path.relpath(os.path.join(dirpath, name), ROOT))
+            result.extend(
+                os.path.relpath(os.path.join(dirpath, name), ROOT)
+                for name in names
+                if name.endswith(suffix)
+            )
     else:
-        for name in os.listdir(base):
-            if name.endswith(suffix) and os.path.isfile(os.path.join(base, name)):
-                result.append(os.path.join(folder, name))
+        result.extend(
+            os.path.join(folder, name)
+            for name in os.listdir(base)
+            if name.endswith(suffix) and os.path.isfile(os.path.join(base, name))
+        )
     return result
+
+
+def markdown_items():
+    """Return the Markdown files that a user can read, as (path, kind) pairs."""
+    items = [
+        (name, "markdown")
+        for name in ("README.md", "CHANGELOG.md", "python/README.md", "wasm/js/README.md")
+    ]
+    for entry in sorted(os.listdir(ROOT)):
+        candidate = os.path.join(entry, "README.md")
+        if entry != "cobol" and os.path.isfile(os.path.join(ROOT, candidate)):
+            items.append((candidate, "markdown"))
+    for folder, recursive in (
+        ("docs", False),
+        ("docs/pages", True),
+        ("docs/guide", True),
+        ("docs/validation", True),
+    ):
+        items.extend((name, "markdown") for name in files_in(folder, ".md", recursive))
+    return items
 
 
 def checked_files():
     """Return (relative path, kind) pairs; kind is markdown, spec or rust."""
-    items = []
-    for name in ("README.md", "CHANGELOG.md", "python/README.md", "wasm/js/README.md"):
-        items.append((name, "markdown"))
-    for entry in sorted(os.listdir(ROOT)):
-        candidate = os.path.join(entry, "README.md")
-        if os.path.isfile(os.path.join(ROOT, candidate)) and entry not in ("cobol",):
-            items.append((candidate, "markdown"))
-    for name in files_in("docs", ".md"):
-        items.append((name, "markdown"))
-    for name in files_in("docs/pages", ".md", recursive=True):
-        items.append((name, "markdown"))
-    for name in files_in("docs/guide", ".md", recursive=True):
-        items.append((name, "markdown"))
-    for name in files_in("docs/validation", ".md", recursive=True):
-        items.append((name, "markdown"))
-    for name in files_in("spec", ".yaml"):
-        items.append((name, "spec"))
-    for name in files_in("src", ".rs", recursive=True):
-        items.append((name, "rust"))
+    items = markdown_items()
+    items.extend((name, "spec") for name in files_in("spec", ".yaml"))
+    items.extend((name, "rust") for name in files_in("src", ".rs", recursive=True))
     seen = set()
     unique = []
     for name, kind in items:
@@ -160,7 +169,7 @@ def self_test():
 
     with tempfile.TemporaryDirectory() as tmp:
         spec_dir = os.path.join(tmp, "spec")
-        os.makedirs(spec_dir)
+        Path(spec_dir).mkdir(parents=True)
         with open(os.path.join(spec_dir, "x.yaml"), "w", encoding="utf-8") as handle:
             handle.write("row: PAULI-SOME-TASK-NAME\n")
             handle.write('  - source: "Papers (named by the plan row QUANTUM-1)"\n')
@@ -175,9 +184,9 @@ def main():
     print("check_user_text: self-test passed")
     failures = check_repository()
     for name, number, kind, matched in failures:
-        print("%s:%d: %s: %s" % (name, number, kind, matched))
+        print(f"{name}:{number}: {kind}: {matched}")
     if failures:
-        print("check_user_text: %d failure(s)" % len(failures))
+        print(f"check_user_text: {len(failures)} failure(s)")
         return 1
     print("check_user_text: OK")
     return 0
