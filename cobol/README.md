@@ -461,6 +461,8 @@ Use `BINARY-C-LONG UNSIGNED` for sizes and words, `BINARY-LONG` for status codes
 **In plain words:** Builds gates that turn a nonidentity Pauli string into one positive Z letter.
 **Call:** `CALL "rm_pauli_pauli_to_z_circuit" USING p gates gates_len count target NULLPTR RETURNING RC`; pass sizes BY VALUE and groups or tables BY REFERENCE. **Inputs:** `p`, `gates`, `gates_len`, `count`, `target`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `const rm_pauli_string *p, rm_pauli_gate *gates, size_t gates_len, size_t *count, size_t *target`.
 
+Not in this language: `zero_state`, `measure_z`, `measure_pauli`, `expectation`, `reset_z`, `states_equal`.
+
 ## Release notes
 
 ### 0.1.2

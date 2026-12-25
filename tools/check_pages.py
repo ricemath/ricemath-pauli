@@ -31,6 +31,8 @@ FOOTER = (
 )
 BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap"]
+STATE_FUNCS = ["zero_state", "measure_z", "measure_pauli", "expectation", "reset_z", "states_equal"]
+STATE_PAGES = ("python/README.md", "cobol/README.md")
 SKIP_RELEASE = ("functions.md", "under-construction.md")
 
 
@@ -109,7 +111,10 @@ def run() -> int:
     """Check all pages; return the exit code."""
     funcs = root_functions(read("src/lib.rs"))
     master_text = read("docs/pages/functions.md")
-    faults = [("docs/pages/functions.md", m) for m in check_master(master_text, funcs)]
+    faults = [
+        ("docs/pages/functions.md", m)
+        for m in check_master(master_text, funcs + STATE_FUNCS)
+    ]
     master = sections(master_text)
     paths = [
         "README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
@@ -122,7 +127,8 @@ def run() -> int:
         except FileNotFoundError:
             continue
         if MARK in text.split("\n"):
-            faults += [(path, m) for m in check_page(path, text, master, funcs)]
+            need = funcs + STATE_FUNCS if path in STATE_PAGES else funcs
+            faults += [(path, m) for m in check_page(path, text, master, need)]
     for path, msg in faults:
         print(f"{path}: {msg}")
     return 1 if faults else 0
@@ -160,6 +166,12 @@ def self_test() -> int:
     assert check_page("x.md", ok, master, funcs) == []
     tech = page.replace(FOOTER, "## Technical notes\n\nfixture text\n\n" + FOOTER)
     assert check_page("x.md", tech, master, funcs) == []
+    state = ["zero_state", "measure_z"]
+    spage = f"{LANGUAGES_LINE}\n\n{sec('zero_state')}## Release notes\n\nx\n\n{FOOTER}\n"
+    smaster = sections(sec("zero_state") + sec("measure_z"))
+    assert check_page("x.md", spage, smaster, state)
+    assert not check_page("x.md", spage + "Not in this language: `measure_z`.\n", smaster, state)
+    assert check_page("x.md", spage + "Not in this language: `other`.\n", smaster, state)
     print("check_pages self-test: ok")
     return 0
 
