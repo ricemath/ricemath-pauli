@@ -61,6 +61,17 @@ export const registrations = {
   PAULI_TO_Z_BOUND: f.pauli_to_z_bound,
   SYNTHESIZE: f.synthesize,
   PAULI_TO_Z_CIRCUIT: f.pauli_to_z_circuit,
+  ZERO_STATE: f.zero_state,
+  STATE_WORK_LEN: f.state_work_len,
+  CANONICAL_ROWS_LEN: f.canonical_rows_len,
+  STATE_APPLY_GATE: f.state_apply_gate,
+  STATE_APPLY_CIRCUIT: f.state_apply_circuit,
+  MEASURE_Z: f.measure_z,
+  MEASURE_PAULI: f.measure_pauli,
+  EXPECTATION: f.expectation,
+  RESET_Z: f.reset_z,
+  STABILIZER_CANONICAL_FORM: f.stabilizer_canonical_form,
+  STATES_EQUAL: f.states_equal,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./pauli.wasm", import.meta.url));
