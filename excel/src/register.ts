@@ -61,6 +61,9 @@ export const registrations = {
   PAULI_TO_Z_BOUND: f.pauli_to_z_bound,
   SYNTHESIZE: f.synthesize,
   PAULI_TO_Z_CIRCUIT: f.pauli_to_z_circuit,
+  RANDOM_CLIFFORD: f.random_clifford,
+  RANDOM_PAULI: f.random_pauli,
+  RANDOM_PAULI_NONIDENTITY: f.random_pauli_nonidentity,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./pauli.wasm", import.meta.url));
