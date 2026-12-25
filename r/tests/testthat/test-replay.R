@@ -105,7 +105,11 @@ test_that("replay the text cases of the fixtures", {
 
 test_that("replay the state measurements of the fixtures", {
   skip_if(!nzchar(repo), "RICEMATH_PAULI_REPO is not set")
-  rows <- read_table("data/state_measure.tsv")
+  # This file has its column names in a comment line, so read it with fixed names.
+  lines <- readLines(file.path(repo, "tests", "data", "state_measure.tsv"))
+  lines <- lines[!startsWith(lines, "#") & nzchar(lines)]
+  rows <- as.data.frame(do.call(rbind, strsplit(lines, "\t", fixed = TRUE)))
+  names(rows) <- c("kind", "n", "circuit", "arg", "bit", "outcome", "random", "prob", "group")
   check <- function(i) {
     n <- as.integer(rows$n[i])
     t <- apply_circuit(tableau_identity(n), circuit(rows$circuit[i]))
