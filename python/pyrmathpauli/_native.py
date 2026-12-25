@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -64,7 +65,7 @@ FIXED = ("error_kind", "error_kind_name", "version")
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in none of the three places."""
+    """The C library is in none of the four places."""
 
 
 class Detail(ctypes.Structure):
@@ -107,19 +108,35 @@ class TableauStruct(ctypes.Structure):
 RNG = ctypes.CFUNCTYPE(ctypes.c_uint64, ctypes.c_void_p)
 
 
+def module_file() -> Path | None:
+    """Return the file of the pyo3 module (found without an import), or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or not spec.origin:
+        return None
+    return Path(spec.origin)
+
+
 def load() -> ctypes.CDLL:
-    """Return the C library from `RICEMATH_PAULI_LIB`, the wheel's `_lib/` or the release build."""
+    """Return the C library: `RICEMATH_PAULI_LIB`, `_lib/`, the release build, or the module file."""
     given = os.environ.get(ENV)
+    module = module_file()
     if given:
         path = Path(given)
     elif BUNDLED.is_file():
         path = BUNDLED
+    elif DEFAULT.is_file():
+        path = DEFAULT
+    elif module is not None and module.is_file():
+        path = module
     else:
         path = DEFAULT
     if not path.is_file():
         msg = (
             f"C library not found: {ENV}={given!r}; installed path {BUNDLED}; "
-            f"release build {DEFAULT}"
+            f"release build {DEFAULT}; pyo3 module file {module}"
         )
         raise LibraryNotFoundError(msg)
     lib = ctypes.CDLL(str(path))
