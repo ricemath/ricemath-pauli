@@ -43,7 +43,7 @@ function test_replay()
             source = strsplit(random{number + 1}, '\t');
             stream = typecast(decode(source{3}), 'uint64');
         end
-        [actual, err] = invoke(name, args, stream);
+        disp(name); [actual, err] = invoke(name, args, stream);
         code = 0;
         field = '-';
         if ~isempty(err)
