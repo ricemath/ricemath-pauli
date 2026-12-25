@@ -30,17 +30,21 @@ sub missing_names {
 }
 
 # Given a header with a name that the dist has not, when compared, then the check names it.
-is( missing_names( [qw(weight measure_z)], ['weight'] ), ['measure_z'], 'a missing function is named' );
+is( missing_names( [qw(weight measure_z)], ['weight'] ),
+    ['measure_z'], 'a missing function is named' );
 
 # Given the C header, when compared with the exports, then each function is in the dist or has a reason.
 my $path = File::Spec->catfile( $Bin, '..', '..', 'capi', 'include', 'ricemath_pauli.h' );
-plan( skip_all => 'capi/include/ricemath_pauli.h is outside perl/ and is not installed' ) if !-f $path;
+plan( skip_all => 'capi/include/ricemath_pauli.h is outside perl/ and is not installed' )
+    if !-f $path;
 open my $file, '<', $path;
 my $text = do { local $/ = undef; <$file> };
 close $file;
 my %names = map { $_ => 1 } $text =~ /\brm_pauli_([a-z0-9_]+)[ ]*\(/gx;
 ok( keys %names > 70, 'the header has its functions' );
-is( missing_names( [ sort keys %names ], \@Math::RiceMath::Pauli::EXPORT_OK ), [], 'every function is in the dist or has a reason' );
-ok( ( grep { length $exceptions{$_} } keys %exceptions ) == keys %exceptions, 'each exception has a reason' );
+is( missing_names( [ sort keys %names ], \@Math::RiceMath::Pauli::EXPORT_OK ),
+    [], 'every function is in the dist or has a reason' );
+ok( ( grep { length $exceptions{$_} } keys %exceptions ) == keys %exceptions,
+    'each exception has a reason' );
 done_testing();
 1;

@@ -298,7 +298,7 @@ sub invoke {
         push @{$ct}, "$result*";
     }
     if ( $result eq 'measure' ) {
-        push @{$c},  \$value, \$count;
+        push @{$c},  \$value,   \$count;
         push @{$ct}, 'sint32*', 'sint32*';
     }
     if ( $result eq 'count' || $result eq 'target' ) {

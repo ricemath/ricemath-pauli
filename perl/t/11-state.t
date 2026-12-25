@@ -24,9 +24,13 @@ my %kind = ( H => 0, S => 1, SDG => 2, X => 3, Y => 4, Z => 5, CX => 6, CZ => 7,
 sub state_after {
     my ( $n, $text ) = @_;
     my $t = zero_state(
-        { n => $n, bits => [ (0) x tableau_bits_len($n) ], signs => [ (0) x tableau_signs_len($n) ] }
+        {   n     => $n,
+            bits  => [ (0) x tableau_bits_len($n) ],
+            signs => [ (0) x tableau_signs_len($n) ]
+        }
     );
-    my @gates = map { my ( $k, $a, $b ) = split /[ ]/x; { kind => $kind{$k}, a => $a, b => $b // 0 } }
+    my @gates
+        = map { my ( $k, $a, $b ) = split /[ ]/x; { kind => $kind{$k}, a => $a, b => $b // 0 } }
         grep { $_ ne q{-} } split /;/x, $text;
     apply_circuit( $t, \@gates );
     return $t;
@@ -36,7 +40,8 @@ sub pauli { return parse_pauli( $_[0], [0], [0] ); }
 
 # Given the rows of tests/data/state_measure.tsv, when each is replayed, then outcome, randomness and state agree.
 my $path = File::Spec->catfile( $Bin, '..', '..', 'tests', 'data', 'state_measure.tsv' );
-plan( skip_all => 'tests/data/state_measure.tsv is outside perl/ and is not installed' ) if !-f $path;
+plan( skip_all => 'tests/data/state_measure.tsv is outside perl/ and is not installed' )
+    if !-f $path;
 open my $file, '<', $path;
 my @rows = grep { !/\A[#]/x && /\S/x } map { chomp; $_ } <$file>;
 close $file;
@@ -74,17 +79,45 @@ my $work  = [ (0) x state_work_len(2) ];
 my ( $rows, $signs ) = ( [ (0) x canonical_rows_len(2) ], [0] );
 stabilizer_canonical_form( $bell, $rows, $signs );
 is( [ $rows, $signs ], [ [ 3, 0, 0, 3 ], [0] ], 'canonical form of the Bell state is XX then ZZ' );
-is( states_equal( $bell, $other, $work ), 1, 'two circuits of one state are equal' );
+is( states_equal( $bell, $other, $work ),                1, 'two circuits of one state are equal' );
 is( states_equal( $bell, state_after( 2, '-' ), $work ), 0, 'Bell and zero state differ' );
 is( expectation( $bell, pauli('+ZZ'), $work ), 1, 'ZZ has the value 1 on the Bell state' );
 
 # Given an invalid input, when a new function is called, then it throws the error object of the dist.
-isa_ok( dies( sub { measure_z( $bell, 2, 0, $work ) } ), ['Math::RiceMath::Pauli::Error::InvalidInput'], 'qubit out of range' );
-isa_ok( dies( sub { reset_z( $bell, 9, 0, $work ) } ), ['Math::RiceMath::Pauli::Error::InvalidInput'], 'reset qubit out of range' );
-isa_ok( dies( sub { measure_pauli( $bell, pauli('+Z'), 0, $work ) } ), ['Math::RiceMath::Pauli::Error::SizeMismatch'], 'Pauli of the wrong size' );
-isa_ok( dies( sub { expectation( $bell, pauli('+Z'), $work ) } ), ['Math::RiceMath::Pauli::Error::SizeMismatch'], 'expectation size' );
-isa_ok( dies( sub { states_equal( $bell, state_after( 3, '-' ), [ (0) x 12 ] ) } ), ['Math::RiceMath::Pauli::Error::SizeMismatch'], 'states of two sizes' );
-isa_ok( dies( sub { measure_z( $bell, 0, 0, [0] ) } ), ['Math::RiceMath::Pauli::Error::BufferTooSmall'], 'work too short' );
-isa_ok( dies( sub { stabilizer_canonical_form( $bell, [0], [0] ) } ), ['Math::RiceMath::Pauli::Error::SizeMismatch'], 'rows too short' );
+isa_ok(
+    dies( sub { measure_z( $bell, 2, 0, $work ) } ),
+    ['Math::RiceMath::Pauli::Error::InvalidInput'],
+    'qubit out of range'
+);
+isa_ok(
+    dies( sub { reset_z( $bell, 9, 0, $work ) } ),
+    ['Math::RiceMath::Pauli::Error::InvalidInput'],
+    'reset qubit out of range'
+);
+isa_ok(
+    dies( sub { measure_pauli( $bell, pauli('+Z'), 0, $work ) } ),
+    ['Math::RiceMath::Pauli::Error::SizeMismatch'],
+    'Pauli of the wrong size'
+);
+isa_ok(
+    dies( sub { expectation( $bell, pauli('+Z'), $work ) } ),
+    ['Math::RiceMath::Pauli::Error::SizeMismatch'],
+    'expectation size'
+);
+isa_ok(
+    dies( sub { states_equal( $bell, state_after( 3, '-' ), [ (0) x 12 ] ) } ),
+    ['Math::RiceMath::Pauli::Error::SizeMismatch'],
+    'states of two sizes'
+);
+isa_ok(
+    dies( sub { measure_z( $bell, 0, 0, [0] ) } ),
+    ['Math::RiceMath::Pauli::Error::BufferTooSmall'],
+    'work too short'
+);
+isa_ok(
+    dies( sub { stabilizer_canonical_form( $bell, [0], [0] ) } ),
+    ['Math::RiceMath::Pauli::Error::SizeMismatch'],
+    'rows too short'
+);
 done_testing();
 1;
