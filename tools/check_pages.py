@@ -167,7 +167,7 @@ def self_test() -> int:
     spage = f"{LANGUAGES_LINE}\n\n{sec('zero_state')}## Release notes\n\nx\n\n{FOOTER}\n"
     smaster = sections(sec("zero_state") + sec("measure_z"))
     assert check_page("x.md", spage, smaster, state)
-    assert check_page("x.md", spage + "Not in this language: `measure_z`.\n", smaster, state) == []
+    assert not check_page("x.md", spage + "Not in this language: `measure_z`.\n", smaster, state)
     assert check_page("x.md", spage + "Not in this language: `other`.\n", smaster, state)
     print("check_pages self-test: ok")
     return 0
