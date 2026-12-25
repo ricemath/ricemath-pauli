@@ -36,6 +36,13 @@ TEXT_FORMS = {
     "parse_pauli_sparse": "text, n", "parse_pauli_reversed": "text",
     "write_pauli_sparse": "pauli", "write_pauli_reversed": "pauli",
 }
+PAULI_FORMS = {
+    "weight": "pauli", "product": "a, b", "commutes": "a, b",
+    "symplectic_inner_product": "a, b", "apply_cx": "tableau, control, target",
+    "apply_cz": "tableau, a, b", "tableau_identity": "n", "compose": "first, second",
+    "parse_tableau": "text", "write_tableau": "tableau",
+}
+FORMS.update(PAULI_FORMS)
 FORMS.update(STATE_FORMS)
 FORMS.update(TEXT_FORMS)
 # Helper sizes that MATLAB does not offer: the state functions size their own memory.
