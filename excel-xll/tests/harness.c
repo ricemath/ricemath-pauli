@@ -96,6 +96,7 @@ static int docs_check(HMODULE dll) { (void)dll; return 0; }
 #else
 #include "docs.c"
 #endif
+#include "states.c"
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
@@ -148,6 +149,7 @@ int main(int argc, char **argv) {
     check(product(&range, &range, &range)->val.err == xlerrNum);
     check(replay(dll, argv[2]) == 0);
     check(docs_check(dll) == 0);
+    check(states_check(dll) == 0);
     (void)printf("XLL registration and UDFs: %u failures\n", failures);
     (void)FreeLibrary(dll);
     return failures == 0 ? 0 : 1;
