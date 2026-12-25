@@ -60,7 +60,7 @@ def scan(root):
         for i, line in enumerate(lines):
             if line.startswith("#[cfg(test)]"):
                 break
-            m = re.match(r"impl(?:<[^>]*>)?\s+(?:[\w:]+\s+for\s+|(\w+))", line)
+            m = re.match(r"impl(?:<.*>)?\s+(?:[\w:<>']+\s+for\s+|(\w+))", line)
             if line.startswith("impl"):
                 typ = m.group(1) if m else None
                 if " for " in line:

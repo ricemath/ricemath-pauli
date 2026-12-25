@@ -120,6 +120,12 @@ fn update<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// - [`apply_s`]: maps `X` to `Y` and keeps `Z`.
 /// - [`crate::apply_cx`]: the two-qubit controlled-X gate.
 /// - [`crate::apply_gate`]: the same gate chosen by a [`crate::Gate`] value.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/single.md#apply_h`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+/// Source status: complete.
 pub fn apply_h<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
     update(t, q, |a, b| (b, a, a & b))
 }
@@ -166,6 +172,12 @@ pub fn apply_h<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 /// - [`apply_s_dag`]: the inverse.
 /// - [`apply_z`]: equals S applied two times.
 /// - [`crate::apply_gate`]: the same gate chosen by a [`crate::Gate`] value.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/single.md#apply_s`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+/// Source status: complete.
 pub fn apply_s<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
     update(t, q, |a, b| (a, b ^ a, a & b))
 }
@@ -211,6 +223,12 @@ pub fn apply_s<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 /// - [`apply_s`]: the inverse.
 /// - [`apply_z`]: equals this gate applied two times.
 /// - [`crate::apply_gate`]: the same gate chosen by a [`crate::Gate`] value.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/single.md#apply_s_dag`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+/// Source status: complete.
 pub fn apply_s_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     q: usize,
@@ -259,6 +277,12 @@ pub fn apply_s_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// - [`apply_y`]: flips the signs of both the `X` and `Z` images.
 /// - [`apply_z`]: flips the sign of the `X` image.
 /// - [`crate::apply_gate`]: the same gate chosen by a [`crate::Gate`] value.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/single.md#apply_x`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+/// Source status: complete.
 pub fn apply_x<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
     update(t, q, |a, b| (a, b, b))
 }
@@ -304,6 +328,12 @@ pub fn apply_x<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 /// - [`apply_x`]: flips the sign of the `Z` image only.
 /// - [`apply_z`]: flips the sign of the `X` image only.
 /// - [`crate::apply_gate`]: the same gate chosen by a [`crate::Gate`] value.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/single.md#apply_y`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+/// Source status: complete.
 pub fn apply_y<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
     update(t, q, |a, b| (a, b, a ^ b))
 }
@@ -350,6 +380,12 @@ pub fn apply_y<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 /// - [`apply_x`]: flips the sign of the `Z` image only.
 /// - [`apply_s`]: a square root of `Z`.
 /// - [`crate::apply_gate`]: the same gate chosen by a [`crate::Gate`] value.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/single.md#apply_z`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+/// Source status: complete.
 pub fn apply_z<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> Result<(), Error> {
     update(t, q, |a, b| (a, b, a))
 }
@@ -378,6 +414,12 @@ pub fn apply_z<S: AsRef<[u64]> + AsMut<[u64]>>(t: &mut Tableau<S>, q: usize) -> 
 ///
 /// # See also
 /// [`apply_sqrt_x_dag`], [`apply_x`].
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/single.md#apply_sqrt_x`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+/// Source status: complete.
 pub fn apply_sqrt_x<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     q: usize,
@@ -409,6 +451,12 @@ pub fn apply_sqrt_x<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// # See also
 /// [`apply_sqrt_x`], [`apply_x`].
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/single.md#apply_sqrt_x_dag`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+/// Source status: complete.
 pub fn apply_sqrt_x_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     q: usize,
@@ -440,6 +488,12 @@ pub fn apply_sqrt_x_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// # See also
 /// [`apply_sqrt_y_dag`], [`apply_y`].
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/single.md#apply_sqrt_y`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+/// Source status: complete.
 pub fn apply_sqrt_y<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     q: usize,
@@ -471,6 +525,12 @@ pub fn apply_sqrt_y<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// # See also
 /// [`apply_sqrt_y`], [`apply_y`].
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/single.md#apply_sqrt_y_dag`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+/// Source status: complete.
 pub fn apply_sqrt_y_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     q: usize,

@@ -37,6 +37,11 @@ impl Phase {
     ///
     /// # See also
     /// [`Self::exponent`].
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/phase.md#phasefrom_exponent`.
+    /// Source status: complete.
     #[must_use]
     pub const fn from_exponent(k: u32) -> Self {
         Self((k % 4) as u8)
@@ -54,6 +59,11 @@ impl Phase {
     ///
     /// # See also
     /// [`Self::from_exponent`].
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/phase.md#phaseexponent`.
+    /// Source status: complete.
     #[must_use]
     pub const fn exponent(self) -> u8 {
         self.0
@@ -71,6 +81,11 @@ impl Phase {
     ///
     /// # See also
     /// [`Self::conj`].
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/phase.md#phaseis_real`.
+    /// Source status: complete.
     #[must_use]
     pub const fn is_real(self) -> bool {
         self.0 & 1 == 0
@@ -88,6 +103,11 @@ impl Phase {
     ///
     /// # See also
     /// [`Self::is_real`].
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/phase.md#phaseconj`.
+    /// Source status: complete.
     #[must_use]
     pub const fn conj(self) -> Self {
         Self((4 - self.0) % 4)

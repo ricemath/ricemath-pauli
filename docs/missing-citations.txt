@@ -1,3 +1,10 @@
+Tableau::bits	next part
+Tableau::identity	next part
+Tableau::n	next part
+Tableau::new	next part
+Tableau::row	next part
+Tableau::signs	next part
+Tableau::view	next part
 apply_cx	next part
 apply_cy	next part
 apply_cz	next part

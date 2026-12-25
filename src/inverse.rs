@@ -143,6 +143,12 @@ where
 /// - [`crate::compose()`] combines an operation with its inverse to obtain the identity.
 /// - [`crate::conjugate`] transforms a Pauli string by a tableau.
 /// - [`crate::Gate::inverse`] reverses a single gate.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/inverse.md#inverse`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+/// Source status: complete.
 pub fn inverse<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &Tableau<A>,
     out: &mut Tableau<S>,
@@ -212,6 +218,12 @@ pub fn inverse<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
 /// # See also
 ///
 /// [`crate::conjugate`] applies the forward transform; [`inverse`] builds inverse tableau.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/inverse.md#conjugate_inverse`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+/// Source status: complete.
 pub fn conjugate_inverse<A, B, S>(
     t: &Tableau<A>,
     p: &Pauli<B>,
