@@ -29,15 +29,13 @@ refs = [{ work = "paper2000", locator = "missing", read = "none", role = "algori
 METHODS = "## alpha\n\ntext\n\n## beta\n\ntext\n"
 
 
-def build(  # noqa: PLR0913, PLR0917 - one keyword per register file keeps the cases short
-    root: Path,
-    src: str = SRC,
-    funcs: str = FUNCS,
-    gaps: str = "beta\tno locator\n",
-    first: str = "beta\tno locator\n",
-    works: str = WORKS,
-) -> None:
+def build(root: Path, **given: str) -> None:
     """Write a sample repository under root and generate its files."""
+    src = given.get("src", SRC)
+    funcs = given.get("funcs", FUNCS)
+    gaps = given.get("gaps", "beta\tno locator\n")
+    first = given.get("first", "beta\tno locator\n")
+    works = given.get("works", WORKS)
     files = {
         "src/m.rs": src,
         "docs/bibliography/works.toml": works,
