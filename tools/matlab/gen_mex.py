@@ -22,7 +22,7 @@ STATE_ONLY = {
     "state_apply_circuit", "measure_z", "measure_pauli", "expectation", "reset_z",
     "stabilizer_canonical_form", "states_equal",
 }
-COPYRIGHT ="% Copyright (c) 2026 Kevin J. Rice\n"
+COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
 def bindings() -> tuple[list[tuple[str, str]], list[str]]:
