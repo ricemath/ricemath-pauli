@@ -4,3 +4,4 @@ plan: AGENTS.md edit; tools/bibliography.py (check+write); register for 9 module
 committed checker draft; next data files
 register+methods generated and committed; next: tests, gate step, README, run page checks
 tests, gate step, README done; final checks ok
+final: clippy fixed (blank line before status); done
