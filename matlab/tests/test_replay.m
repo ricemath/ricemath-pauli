@@ -115,6 +115,20 @@ function [value, rest] = storage(args, tableau)
     end
 end
 
+function inputs = tableau_inputs(name, args)
+    [t, rest] = storage(args, true);
+    inputs = {t};
+    if strcmp(name, 'conjugate_inverse')
+        inputs{2} = storage(rest, false);
+    elseif strcmp(name, 'compose')
+        inputs{2} = storage(rest, true);
+    elseif strcmp(name, 'apply_circuit')
+        inputs{2} = rest(2:end);
+    elseif ~isempty(regexp(name, '^apply_(sqrt_|cy|iswap|cx|cz)', 'once'))
+        inputs = [inputs, num2cell(rest)];
+    end
+end
+
 function [out, err] = invoke(name, args, stream)
     draw = 0;
     switch name
@@ -139,17 +153,7 @@ function [out, err] = invoke(name, args, stream)
             [first, rest] = storage(args, false);
             inputs = {first, storage(rest, false)};
         otherwise
-            [t, rest] = storage(args, true);
-            inputs = {t};
-            if strcmp(name, 'conjugate_inverse')
-                inputs{2} = storage(rest, false);
-            elseif strcmp(name, 'compose')
-                inputs{2} = storage(rest, true);
-            elseif strcmp(name, 'apply_circuit')
-                inputs{2} = rest(2:end);
-            elseif ~isempty(regexp(name, '^apply_(sqrt_|cy|iswap|cx|cz)', 'once'))
-                inputs = [inputs, num2cell(rest)];
-            end
+            inputs = tableau_inputs(name, args);
     end
     [result, err] = feval(['ricemath.pauli.', name], inputs{:});
     out = [];
