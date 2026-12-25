@@ -224,14 +224,14 @@ static XLOPER12 *put_measured(int32_t outcome, int32_t random, const rm_pauli_ta
     for (size_t i = 0; i < bl; ++i) { output_word(3 + i, t->bits[i]); } for (size_t i = 0; i < sl; ++i) { output_word(3 + bl + i, t->signs[i]); } return array(1, 3 + bl + sl); }
 /* mode 0 measure_z, 1 measure_pauli, 2 reset_z; result row is outcome, random, then the tableau range. */
 static XLOPER12 *measure_call(XLOPER12 *input, XLOPER12 *pin, double q, double bit, int mode) { if (!integer(bit, 1) || (mode != 1 && !integer(q, 16777216))) { return error(RM_PAULI_INVALID_INPUT); }
-    rm_pauli_tableau t = {0}; rm_pauli_string p = {0}; uint64_t sp[512]; int32_t outcome = 0; int32_t random = 0;
+    rm_pauli_tableau t = {0}; rm_pauli_string p = {0}; static _Thread_local uint64_t sp[512]; int32_t outcome = 0; int32_t random = 0;
     int32_t code = table(input, 0, &t); if (code == 0 && mode == 1) { code = pauli(pin, &p, sp); } if (code == 0) { code = work_for(t.n); }
     if (code == 0) { const int32_t b = (int32_t)bit; const size_t k = (size_t)q;
         code = mode == 0 ? rm_pauli_measure_z(&t, k, b, slots[3], lengths[3], &outcome, &random, NULL)
              : mode == 1 ? rm_pauli_measure_pauli(&t, &p, b, slots[3], lengths[3], &outcome, &random, NULL)
              : rm_pauli_reset_z(&t, k, b, slots[3], lengths[3], &outcome, &random, NULL); }
     return code != 0 ? error(code) : put_measured(outcome, random, &t); }
-static XLOPER12 *expect_call(XLOPER12 *input, XLOPER12 *pin) { rm_pauli_tableau t = {0}; rm_pauli_string p = {0}; uint64_t sp[512]; int32_t out = 0;
+static XLOPER12 *expect_call(XLOPER12 *input, XLOPER12 *pin) { rm_pauli_tableau t = {0}; rm_pauli_string p = {0}; static _Thread_local uint64_t sp[512]; int32_t out = 0;
     int32_t code = table(input, 0, &t); if (code == 0) { code = pauli(pin, &p, sp); } if (code == 0) { code = work_for(t.n); }
     if (code == 0) { code = rm_pauli_expectation(&t, &p, slots[3], lengths[3], &out, NULL); } return code != 0 ? error(code) : signed_number(out); }
 static XLOPER12 *canon_call(XLOPER12 *input) { rm_pauli_tableau t = {0}; size_t rl = 0; int32_t code = table(input, 0, &t); if (code == 0) { code = rm_pauli_canonical_rows_len(t.n, &rl, NULL); }
