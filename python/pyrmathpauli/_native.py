@@ -120,7 +120,7 @@ def module_file() -> Path | None:
 
 
 def load() -> ctypes.CDLL:
-    """Return the C library: `RICEMATH_PAULI_LIB`, `_lib/`, the release build, or the module file."""
+    """Return the C library: `RICEMATH_PAULI_LIB`, `_lib/`, the release build or the module."""
     given = os.environ.get(ENV)
     module = module_file()
     if given:

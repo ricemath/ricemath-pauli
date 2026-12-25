@@ -48,11 +48,12 @@ def stabilizer(t: rp.Tableau, i: int) -> str:
 
 
 def rows() -> list[list[str]]:
-    """Data rows of the shared file."""
+    """Return the data rows of the shared file."""
     return [ln.split("\t") for ln in DATA.read_text().splitlines() if not ln.startswith("#")]
 
 
 def test_rows_match_dense_vectors() -> None:
+    """Check every data row against the dense vectors."""
     count = 0
     for f in rows():
         n = int(f[1])
@@ -80,6 +81,7 @@ def test_rows_match_dense_vectors() -> None:
 
 
 def test_invalid_input() -> None:
+    """Check that bad input raises InvalidInputError."""
     t = rp.zero_state(2)
     with pytest.raises(rp.InvalidInputError):
         rp.measure_z(t, 2)
