@@ -4,9 +4,8 @@ This module calculates with Pauli strings and Clifford tableaux. It binds the C 
 
 ## Install
 
-1. Get a prebuilt C archive from <https://github.com/ricemath/ricemath-pauli/releases>.
-2. Set `RICEMATH_PAULI_LIB` to the path of the shared library.
-3. Run `cpanm Math::RiceMath::Pauli`.
+The package is not on CPAN yet. Build it from the source with the steps in [docs/perl.md](https://github.com/ricemath/ricemath-pauli/blob/HEAD/docs/perl.md).
+When the package is on CPAN, `cpanm Math::RiceMath::Pauli` installs it.
 
 ## Example
 

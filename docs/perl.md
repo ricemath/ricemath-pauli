@@ -12,7 +12,17 @@ Example: you write a circuit of 3 qubits with 10 steps. You ask what the circuit
 
 ## Install
 
-Install the Perl module from [CPAN](https://metacpan.org/pod/Math::RiceMath::Pauli):
+Until then, build it from the source. From the repository root:
+
+```sh
+cargo build --release -p ricemath-pauli-capi
+export PERL5LIB=$PWD/perl/lib
+export RICEMATH_PAULI_LIB=$PWD/target/release/libricemath_pauli_capi.so
+```
+
+The variable `RICEMATH_PAULI_LIB` names the C library. On macOS the file is `libricemath_pauli_capi.dylib`.
+
+When the package is on CPAN, this command installs it:
 
 ```sh
 cpanm Math::RiceMath::Pauli
