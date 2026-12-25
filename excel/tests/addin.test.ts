@@ -9,10 +9,24 @@ function sandbox(): string {
   cpSync("excel", join(root, "excel"), { recursive: true });
   return root;
 }
+// Child processes need a busy machine's time: a build can take minutes, not seconds.
+const TIME_LIMIT_MS = 120000;
+
+function stoppedMessage(result: {
+  status: number | null;
+  signal: string | null;
+  stderr: unknown;
+}): string {
+  if (result.status === null && result.signal)
+    return `stopped by signal ${result.signal}: the time limit of ${String(TIME_LIMIT_MS)} ms was reached`;
+  return String(result.stderr);
+}
+
 function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
   return spawnSync(process.execPath, [resolve(root, "excel/tools/addin.mjs"), ...args], {
     cwd: root,
     encoding: "utf8",
+    timeout: TIME_LIMIT_MS,
   });
 }
 await test("Given JSDoc, when metadata is checked, then every callable id is present", (): void => {
@@ -102,7 +116,7 @@ await test("Given Office readiness, when the module loads, then every id is asso
 await test("Given an output directory, when built, then browser imports and resources exist", (): void => {
   const out = mkdtempSync(join(tmpdir(), "pauli-dist-"));
   const result = run(".", "build", out);
-  assert.equal(result.status, 0, String(result.stderr));
+  assert.equal(result.status, 0, stoppedMessage(result));
   for (const path of [
     "excel/src/register.js",
     "excel/src/engine.js",
