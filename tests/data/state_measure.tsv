@@ -1,0 +1,1512 @@
+# generator: tools/oracle/gen_state_measure.py 1.0; python 3.14.6; numpy 2.3.5; date 2026-12-24
+# file: stabilizer states and measurement; 1506 rows; seed 20261224
+# columns: kind(z|pauli|reset|expect|group) n circuit arg bit outcome random prob group
+# route: O dense state vectors in numpy; group = all 2^n signed Pauli strings with <P> = +1
+# after the operation (reset: the state after Z_q measure and X if -1); expect: outcome is -1, 0 or 1
+# circuit: gates in time order, text H 0;CX 0 1; outcome 1 is the eigenvalue -1
+z	2	H 0;CX 0 1	+ZI	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+z	2	H 0;CX 0 1	+ZI	1	1	1	1/2	+II,-IZ,-ZI,+ZZ
+z	2	H 0;CX 0 1	+IZ	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+z	2	H 0;CX 0 1	+IZ	1	1	1	1/2	+II,-IZ,-ZI,+ZZ
+reset	2	H 0;CX 0 1	0	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	H 0;CX 0 1	0	1	1	1	1/2	+II,-IZ,+ZI,-ZZ
+reset	2	H 0;CX 0 1	1	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	H 0;CX 0 1	1	1	1	1	1/2	+II,+IZ,-ZI,-ZZ
+pauli	2	H 0;CX 0 1	-IZ	0	0	1	1/2	+II,-IZ,-ZI,+ZZ
+pauli	2	H 0;CX 0 1	-IZ	1	1	1	1/2	+II,+IZ,+ZI,+ZZ
+expect	2	H 0;CX 0 1	-IZ	0	0	0	-	-
+pauli	2	H 0;CX 0 1	-IZ	0	0	1	1/2	+II,-IZ,-ZI,+ZZ
+pauli	2	H 0;CX 0 1	-IZ	1	1	1	1/2	+II,+IZ,+ZI,+ZZ
+expect	2	H 0;CX 0 1	-IZ	0	0	0	-	-
+pauli	2	H 0;CX 0 1	+XZ	0	0	1	1/2	+II,+XZ,-YY,-ZX
+pauli	2	H 0;CX 0 1	+XZ	1	1	1	1/2	+II,-XZ,-YY,+ZX
+expect	2	H 0;CX 0 1	+XZ	0	0	0	-	-
+group	2	H 0;CX 0 1	-	0	0	0	-	+II,+XX,-YY,+ZZ
+z	3	H 0;CX 0 1;CX 1 2	+ZII	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	H 0;CX 0 1;CX 1 2	+ZII	1	1	1	1/2	+III,-IIZ,-IZI,+IZZ,-ZII,+ZIZ,+ZZI,-ZZZ
+z	3	H 0;CX 0 1;CX 1 2	+IZI	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	H 0;CX 0 1;CX 1 2	+IZI	1	1	1	1/2	+III,-IIZ,-IZI,+IZZ,-ZII,+ZIZ,+ZZI,-ZZZ
+z	3	H 0;CX 0 1;CX 1 2	+IIZ	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	H 0;CX 0 1;CX 1 2	+IIZ	1	1	1	1/2	+III,-IIZ,-IZI,+IZZ,-ZII,+ZIZ,+ZZI,-ZZZ
+reset	3	H 0;CX 0 1;CX 1 2	0	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	H 0;CX 0 1;CX 1 2	0	1	1	1	1/2	+III,-IIZ,-IZI,+IZZ,+ZII,-ZIZ,-ZZI,+ZZZ
+reset	3	H 0;CX 0 1;CX 1 2	1	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	H 0;CX 0 1;CX 1 2	1	1	1	1	1/2	+III,-IIZ,+IZI,-IZZ,-ZII,+ZIZ,-ZZI,+ZZZ
+reset	3	H 0;CX 0 1;CX 1 2	2	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	H 0;CX 0 1;CX 1 2	2	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,-ZII,-ZIZ,+ZZI,+ZZZ
+pauli	3	H 0;CX 0 1;CX 1 2	+YXY	0	1	0	1	+III,+IZZ,+XXX,-XYY,-YXY,-YYX,+ZIZ,+ZZI
+pauli	3	H 0;CX 0 1;CX 1 2	+YXY	1	1	0	1	+III,+IZZ,+XXX,-XYY,-YXY,-YYX,+ZIZ,+ZZI
+expect	3	H 0;CX 0 1;CX 1 2	+YXY	0	-1	0	-	-
+pauli	3	H 0;CX 0 1;CX 1 2	-ZZY	0	0	1	1/2	+III,-IIY,+XYI,-XYY,+YXI,-YXY,+ZZI,-ZZY
+pauli	3	H 0;CX 0 1;CX 1 2	-ZZY	1	1	1	1/2	+III,+IIY,-XYI,-XYY,-YXI,-YXY,+ZZI,+ZZY
+expect	3	H 0;CX 0 1;CX 1 2	-ZZY	0	0	0	-	-
+pauli	3	H 0;CX 0 1;CX 1 2	-YYZ	0	0	1	1/2	+III,-IZX,+XXZ,-XYY,-YXY,-YYZ,-ZIX,+ZZI
+pauli	3	H 0;CX 0 1;CX 1 2	-YYZ	1	1	1	1/2	+III,+IZX,-XXZ,-XYY,-YXY,+YYZ,+ZIX,+ZZI
+expect	3	H 0;CX 0 1;CX 1 2	-YYZ	0	0	0	-	-
+group	3	H 0;CX 0 1;CX 1 2	-	0	0	0	-	+III,+IZZ,+XXX,-XYY,-YXY,-YYX,+ZIZ,+ZZI
+z	4	H 0;CX 0 1;CX 1 2;CX 2 3	+ZIII	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	H 0;CX 0 1;CX 1 2;CX 2 3	+ZIII	1	1	1	1/2	+IIII,-IIIZ,-IIZI,+IIZZ,-IZII,+IZIZ,+IZZI,-IZZZ,-ZIII,+ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,-ZZZI,+ZZZZ
+z	4	H 0;CX 0 1;CX 1 2;CX 2 3	+IZII	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	H 0;CX 0 1;CX 1 2;CX 2 3	+IZII	1	1	1	1/2	+IIII,-IIIZ,-IIZI,+IIZZ,-IZII,+IZIZ,+IZZI,-IZZZ,-ZIII,+ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,-ZZZI,+ZZZZ
+z	4	H 0;CX 0 1;CX 1 2;CX 2 3	+IIZI	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	H 0;CX 0 1;CX 1 2;CX 2 3	+IIZI	1	1	1	1/2	+IIII,-IIIZ,-IIZI,+IIZZ,-IZII,+IZIZ,+IZZI,-IZZZ,-ZIII,+ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,-ZZZI,+ZZZZ
+z	4	H 0;CX 0 1;CX 1 2;CX 2 3	+IIIZ	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	H 0;CX 0 1;CX 1 2;CX 2 3	+IIIZ	1	1	1	1/2	+IIII,-IIIZ,-IIZI,+IIZZ,-IZII,+IZIZ,+IZZI,-IZZZ,-ZIII,+ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,-ZZZI,+ZZZZ
+reset	4	H 0;CX 0 1;CX 1 2;CX 2 3	0	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	H 0;CX 0 1;CX 1 2;CX 2 3	0	1	1	1	1/2	+IIII,-IIIZ,-IIZI,+IIZZ,-IZII,+IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,-ZZII,+ZZIZ,+ZZZI,-ZZZZ
+reset	4	H 0;CX 0 1;CX 1 2;CX 2 3	1	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	H 0;CX 0 1;CX 1 2;CX 2 3	1	1	1	1	1/2	+IIII,-IIIZ,-IIZI,+IIZZ,+IZII,-IZIZ,-IZZI,+IZZZ,-ZIII,+ZIIZ,+ZIZI,-ZIZZ,-ZZII,+ZZIZ,+ZZZI,-ZZZZ
+reset	4	H 0;CX 0 1;CX 1 2;CX 2 3	2	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	H 0;CX 0 1;CX 1 2;CX 2 3	2	1	1	1	1/2	+IIII,-IIIZ,+IIZI,-IIZZ,-IZII,+IZIZ,-IZZI,+IZZZ,-ZIII,+ZIIZ,-ZIZI,+ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+reset	4	H 0;CX 0 1;CX 1 2;CX 2 3	3	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	H 0;CX 0 1;CX 1 2;CX 2 3	3	1	1	1	1/2	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+pauli	4	H 0;CX 0 1;CX 1 2;CX 2 3	-IXZY	0	0	1	1/2	+IIII,-IXZY,-IYZX,+IZIZ,-XIYZ,+XXXX,-XYXY,-XZYI,-YIXZ,-YXYX,+YYYY,-YZXI,+ZIZI,-ZXIY,-ZYIX,+ZZZZ
+pauli	4	H 0;CX 0 1;CX 1 2;CX 2 3	-IXZY	1	1	1	1/2	+IIII,+IXZY,+IYZX,+IZIZ,+XIYZ,+XXXX,-XYXY,+XZYI,+YIXZ,-YXYX,+YYYY,+YZXI,+ZIZI,+ZXIY,+ZYIX,+ZZZZ
+expect	4	H 0;CX 0 1;CX 1 2;CX 2 3	-IXZY	0	0	0	-	-
+pauli	4	H 0;CX 0 1;CX 1 2;CX 2 3	-YYZZ	0	0	1	1/2	+IIII,+IIXX,-IIYY,+IIZZ,+XXII,+XXXX,-XXYY,+XXZZ,-YYII,-YYXX,+YYYY,-YYZZ,+ZZII,+ZZXX,-ZZYY,+ZZZZ
+pauli	4	H 0;CX 0 1;CX 1 2;CX 2 3	-YYZZ	1	1	1	1/2	+IIII,-IIXX,+IIYY,+IIZZ,-XXII,+XXXX,-XXYY,-XXZZ,+YYII,-YYXX,+YYYY,+YYZZ,+ZZII,-ZZXX,+ZZYY,+ZZZZ
+expect	4	H 0;CX 0 1;CX 1 2;CX 2 3	-YYZZ	0	0	0	-	-
+pauli	4	H 0;CX 0 1;CX 1 2;CX 2 3	-YZYX	0	0	1	1/2	+IIII,+IIZZ,-IXIZ,-IXZI,-XYXY,-XYYX,+XZXX,-XZYY,-YYXX,+YYYY,-YZXY,-YZYX,+ZIIZ,+ZIZI,-ZXII,-ZXZZ
+pauli	4	H 0;CX 0 1;CX 1 2;CX 2 3	-YZYX	1	1	1	1/2	+IIII,+IIZZ,+IXIZ,+IXZI,-XYXY,-XYYX,-XZXX,+XZYY,-YYXX,+YYYY,+YZXY,+YZYX,+ZIIZ,+ZIZI,+ZXII,+ZXZZ
+expect	4	H 0;CX 0 1;CX 1 2;CX 2 3	-YZYX	0	0	0	-	-
+group	4	H 0;CX 0 1;CX 1 2;CX 2 3	-	0	0	0	-	+IIII,+IIZZ,+IZIZ,+IZZI,+XXXX,-XXYY,-XYXY,-XYYX,-YXXY,-YXYX,-YYXX,+YYYY,+ZIIZ,+ZIZI,+ZZII,+ZZZZ
+z	1	-	+Z	0	0	0	1	+I,+Z
+z	1	-	+Z	1	0	0	1	+I,+Z
+reset	1	-	0	0	0	0	1	+I,+Z
+reset	1	-	0	1	0	0	1	+I,+Z
+pauli	1	-	+X	0	0	1	1/2	+I,+X
+pauli	1	-	+X	1	1	1	1/2	+I,-X
+expect	1	-	+X	0	0	0	-	-
+pauli	1	-	-I	0	1	0	1	+I,+Z
+pauli	1	-	-I	1	1	0	1	+I,+Z
+expect	1	-	-I	0	-1	0	-	-
+pauli	1	-	+I	0	0	0	1	+I,+Z
+pauli	1	-	+I	1	0	0	1	+I,+Z
+expect	1	-	+I	0	1	0	-	-
+group	1	-	-	0	0	0	-	+I,+Z
+z	1	H 0	+Z	0	0	1	1/2	+I,+Z
+z	1	H 0	+Z	1	1	1	1/2	+I,-Z
+reset	1	H 0	0	0	0	1	1/2	+I,+Z
+reset	1	H 0	0	1	1	1	1/2	+I,+Z
+pauli	1	H 0	+X	0	0	0	1	+I,+X
+pauli	1	H 0	+X	1	0	0	1	+I,+X
+expect	1	H 0	+X	0	1	0	-	-
+pauli	1	H 0	+Z	0	0	1	1/2	+I,+Z
+pauli	1	H 0	+Z	1	1	1	1/2	+I,-Z
+expect	1	H 0	+Z	0	0	0	-	-
+pauli	1	H 0	-I	0	1	0	1	+I,+X
+pauli	1	H 0	-I	1	1	0	1	+I,+X
+expect	1	H 0	-I	0	-1	0	-	-
+group	1	H 0	-	0	0	0	-	+I,+X
+z	1	X 0;H 0;Z 0	+Z	0	0	1	1/2	+I,+Z
+z	1	X 0;H 0;Z 0	+Z	1	1	1	1/2	+I,-Z
+reset	1	X 0;H 0;Z 0	0	0	0	1	1/2	+I,+Z
+reset	1	X 0;H 0;Z 0	0	1	1	1	1/2	+I,+Z
+pauli	1	X 0;H 0;Z 0	-X	0	1	0	1	+I,+X
+pauli	1	X 0;H 0;Z 0	-X	1	1	0	1	+I,+X
+expect	1	X 0;H 0;Z 0	-X	0	-1	0	-	-
+pauli	1	X 0;H 0;Z 0	-X	0	1	0	1	+I,+X
+pauli	1	X 0;H 0;Z 0	-X	1	1	0	1	+I,+X
+expect	1	X 0;H 0;Z 0	-X	0	-1	0	-	-
+pauli	1	X 0;H 0;Z 0	-X	0	1	0	1	+I,+X
+pauli	1	X 0;H 0;Z 0	-X	1	1	0	1	+I,+X
+expect	1	X 0;H 0;Z 0	-X	0	-1	0	-	-
+group	1	X 0;H 0;Z 0	-	0	0	0	-	+I,+X
+z	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	+Z	0	0	1	1/2	+I,+Z
+z	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	+Z	1	1	1	1/2	+I,-Z
+reset	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	0	0	0	1	1/2	+I,+Z
+reset	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	0	1	1	1	1/2	+I,+Z
+pauli	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	+Y	0	0	0	1	+I,+Y
+pauli	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	+Y	1	0	0	1	+I,+Y
+expect	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	+Y	0	1	0	-	-
+pauli	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	-Z	0	0	1	1/2	+I,-Z
+pauli	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	-Z	1	1	1	1/2	+I,+Z
+expect	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	-Z	0	0	0	-	-
+pauli	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	+I	0	0	0	1	+I,+Y
+pauli	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	+I	1	0	0	1	+I,+Y
+expect	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	+I	0	1	0	-	-
+group	1	H 0;S 0;S 0;SDG 0;Z 0;Z 0	-	0	0	0	-	+I,+Y
+z	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	+Z	0	0	0	1	+I,+Z
+z	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	+Z	1	0	0	1	+I,+Z
+reset	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	0	0	0	0	1	+I,+Z
+reset	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	0	1	0	0	1	+I,+Z
+pauli	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	+Y	0	0	1	1/2	+I,+Y
+pauli	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	+Y	1	1	1	1/2	+I,-Y
+expect	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	+Y	0	0	0	-	-
+pauli	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	+X	0	0	1	1/2	+I,+X
+pauli	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	+X	1	1	1	1/2	+I,-X
+expect	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	+X	0	0	0	-	-
+pauli	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	-Z	0	1	0	1	+I,+Z
+pauli	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	-Z	1	1	0	1	+I,+Z
+expect	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	-Z	0	-1	0	-	-
+group	1	X 0;S 0;X 0;S 0;Y 0;S 0;Z 0;X 0;S 0;S 0	-	0	0	0	-	+I,+Z
+z	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	+Z	0	0	1	1/2	+I,+Z
+z	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	+Z	1	1	1	1/2	+I,-Z
+reset	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	0	0	0	1	1/2	+I,+Z
+reset	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	0	1	1	1	1/2	+I,+Z
+pauli	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	-Y	0	1	0	1	+I,+Y
+pauli	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	-Y	1	1	0	1	+I,+Y
+expect	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	-Y	0	-1	0	-	-
+pauli	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	-I	0	1	0	1	+I,+Y
+pauli	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	-I	1	1	0	1	+I,+Y
+expect	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	-I	0	-1	0	-	-
+pauli	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	-Y	0	1	0	1	+I,+Y
+pauli	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	-Y	1	1	0	1	+I,+Y
+expect	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	-Y	0	-1	0	-	-
+group	1	X 0;Z 0;Y 0;X 0;Z 0;S 0;S 0;Z 0;X 0;S 0;X 0;H 0;X 0;SDG 0	-	0	0	0	-	+I,+Y
+z	1	-	+Z	0	0	0	1	+I,+Z
+z	1	-	+Z	1	0	0	1	+I,+Z
+reset	1	-	0	0	0	0	1	+I,+Z
+reset	1	-	0	1	0	0	1	+I,+Z
+pauli	1	-	-Y	0	0	1	1/2	+I,-Y
+pauli	1	-	-Y	1	1	1	1/2	+I,+Y
+expect	1	-	-Y	0	0	0	-	-
+pauli	1	-	+X	0	0	1	1/2	+I,+X
+pauli	1	-	+X	1	1	1	1/2	+I,-X
+expect	1	-	+X	0	0	0	-	-
+pauli	1	-	-I	0	1	0	1	+I,+Z
+pauli	1	-	-I	1	1	0	1	+I,+Z
+expect	1	-	-I	0	-1	0	-	-
+group	1	-	-	0	0	0	-	+I,+Z
+z	1	SDG 0	+Z	0	0	0	1	+I,+Z
+z	1	SDG 0	+Z	1	0	0	1	+I,+Z
+reset	1	SDG 0	0	0	0	0	1	+I,+Z
+reset	1	SDG 0	0	1	0	0	1	+I,+Z
+pauli	1	SDG 0	-Y	0	0	1	1/2	+I,-Y
+pauli	1	SDG 0	-Y	1	1	1	1/2	+I,+Y
+expect	1	SDG 0	-Y	0	0	0	-	-
+pauli	1	SDG 0	-Y	0	0	1	1/2	+I,-Y
+pauli	1	SDG 0	-Y	1	1	1	1/2	+I,+Y
+expect	1	SDG 0	-Y	0	0	0	-	-
+pauli	1	SDG 0	+Y	0	0	1	1/2	+I,+Y
+pauli	1	SDG 0	+Y	1	1	1	1/2	+I,-Y
+expect	1	SDG 0	+Y	0	0	0	-	-
+group	1	SDG 0	-	0	0	0	-	+I,+Z
+z	1	Z 0;S 0;Z 0	+Z	0	0	0	1	+I,+Z
+z	1	Z 0;S 0;Z 0	+Z	1	0	0	1	+I,+Z
+reset	1	Z 0;S 0;Z 0	0	0	0	0	1	+I,+Z
+reset	1	Z 0;S 0;Z 0	0	1	0	0	1	+I,+Z
+pauli	1	Z 0;S 0;Z 0	+Y	0	0	1	1/2	+I,+Y
+pauli	1	Z 0;S 0;Z 0	+Y	1	1	1	1/2	+I,-Y
+expect	1	Z 0;S 0;Z 0	+Y	0	0	0	-	-
+pauli	1	Z 0;S 0;Z 0	-Z	0	1	0	1	+I,+Z
+pauli	1	Z 0;S 0;Z 0	-Z	1	1	0	1	+I,+Z
+expect	1	Z 0;S 0;Z 0	-Z	0	-1	0	-	-
+pauli	1	Z 0;S 0;Z 0	-Z	0	1	0	1	+I,+Z
+pauli	1	Z 0;S 0;Z 0	-Z	1	1	0	1	+I,+Z
+expect	1	Z 0;S 0;Z 0	-Z	0	-1	0	-	-
+group	1	Z 0;S 0;Z 0	-	0	0	0	-	+I,+Z
+z	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	+Z	0	0	1	1/2	+I,+Z
+z	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	+Z	1	1	1	1/2	+I,-Z
+reset	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	0	0	0	1	1/2	+I,+Z
+reset	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	0	1	1	1	1/2	+I,+Z
+pauli	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	+Y	0	1	0	1	+I,-Y
+pauli	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	+Y	1	1	0	1	+I,-Y
+expect	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	+Y	0	-1	0	-	-
+pauli	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	-I	0	1	0	1	+I,-Y
+pauli	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	-I	1	1	0	1	+I,-Y
+expect	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	-I	0	-1	0	-	-
+pauli	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	-I	0	1	0	1	+I,-Y
+pauli	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	-I	1	1	0	1	+I,-Y
+expect	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	-I	0	-1	0	-	-
+group	1	Y 0;Z 0;S 0;SDG 0;H 0;S 0	-	0	0	0	-	+I,-Y
+z	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	+Z	0	0	1	1/2	+I,+Z
+z	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	+Z	1	1	1	1/2	+I,-Z
+reset	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	0	0	0	1	1/2	+I,+Z
+reset	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	0	1	1	1	1/2	+I,+Z
+pauli	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	-X	0	0	1	1/2	+I,-X
+pauli	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	-X	1	1	1	1/2	+I,+X
+expect	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	-X	0	0	0	-	-
+pauli	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	-Z	0	0	1	1/2	+I,-Z
+pauli	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	-Z	1	1	1	1/2	+I,+Z
+expect	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	-Z	0	0	0	-	-
+pauli	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	+I	0	0	0	1	+I,-Y
+pauli	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	+I	1	0	0	1	+I,-Y
+expect	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	+I	0	1	0	-	-
+group	1	Y 0;S 0;Y 0;Z 0;H 0;Z 0;SDG 0;SDG 0;SDG 0;Y 0	-	0	0	0	-	+I,-Y
+z	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	+Z	0	0	1	1/2	+I,+Z
+z	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	+Z	1	1	1	1/2	+I,-Z
+reset	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	0	0	0	1	1/2	+I,+Z
+reset	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	0	1	1	1	1/2	+I,+Z
+pauli	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	+Y	0	1	0	1	+I,-Y
+pauli	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	+Y	1	1	0	1	+I,-Y
+expect	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	+Y	0	-1	0	-	-
+pauli	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	-I	0	1	0	1	+I,-Y
+pauli	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	-I	1	1	0	1	+I,-Y
+expect	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	-I	0	-1	0	-	-
+pauli	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	-I	0	1	0	1	+I,-Y
+pauli	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	-I	1	1	0	1	+I,-Y
+expect	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	-I	0	-1	0	-	-
+group	1	Z 0;SDG 0;S 0;Z 0;SDG 0;Z 0;X 0;SDG 0;S 0;X 0;Z 0;H 0;Z 0;S 0	-	0	0	0	-	+I,-Y
+z	1	-	+Z	0	0	0	1	+I,+Z
+z	1	-	+Z	1	0	0	1	+I,+Z
+reset	1	-	0	0	0	0	1	+I,+Z
+reset	1	-	0	1	0	0	1	+I,+Z
+pauli	1	-	+X	0	0	1	1/2	+I,+X
+pauli	1	-	+X	1	1	1	1/2	+I,-X
+expect	1	-	+X	0	0	0	-	-
+pauli	1	-	-Y	0	0	1	1/2	+I,-Y
+pauli	1	-	-Y	1	1	1	1/2	+I,+Y
+expect	1	-	-Y	0	0	0	-	-
+pauli	1	-	-I	0	1	0	1	+I,+Z
+pauli	1	-	-I	1	1	0	1	+I,+Z
+expect	1	-	-I	0	-1	0	-	-
+group	1	-	-	0	0	0	-	+I,+Z
+z	1	Z 0	+Z	0	0	0	1	+I,+Z
+z	1	Z 0	+Z	1	0	0	1	+I,+Z
+reset	1	Z 0	0	0	0	0	1	+I,+Z
+reset	1	Z 0	0	1	0	0	1	+I,+Z
+pauli	1	Z 0	-X	0	0	1	1/2	+I,-X
+pauli	1	Z 0	-X	1	1	1	1/2	+I,+X
+expect	1	Z 0	-X	0	0	0	-	-
+pauli	1	Z 0	-Y	0	0	1	1/2	+I,-Y
+pauli	1	Z 0	-Y	1	1	1	1/2	+I,+Y
+expect	1	Z 0	-Y	0	0	0	-	-
+pauli	1	Z 0	-Z	0	1	0	1	+I,+Z
+pauli	1	Z 0	-Z	1	1	0	1	+I,+Z
+expect	1	Z 0	-Z	0	-1	0	-	-
+group	1	Z 0	-	0	0	0	-	+I,+Z
+z	1	Z 0;S 0;X 0	+Z	0	1	0	1	+I,-Z
+z	1	Z 0;S 0;X 0	+Z	1	1	0	1	+I,-Z
+reset	1	Z 0;S 0;X 0	0	0	1	0	1	+I,+Z
+reset	1	Z 0;S 0;X 0	0	1	1	0	1	+I,+Z
+pauli	1	Z 0;S 0;X 0	-X	0	0	1	1/2	+I,-X
+pauli	1	Z 0;S 0;X 0	-X	1	1	1	1/2	+I,+X
+expect	1	Z 0;S 0;X 0	-X	0	0	0	-	-
+pauli	1	Z 0;S 0;X 0	-X	0	0	1	1/2	+I,-X
+pauli	1	Z 0;S 0;X 0	-X	1	1	1	1/2	+I,+X
+expect	1	Z 0;S 0;X 0	-X	0	0	0	-	-
+pauli	1	Z 0;S 0;X 0	+X	0	0	1	1/2	+I,+X
+pauli	1	Z 0;S 0;X 0	+X	1	1	1	1/2	+I,-X
+expect	1	Z 0;S 0;X 0	+X	0	0	0	-	-
+group	1	Z 0;S 0;X 0	-	0	0	0	-	+I,-Z
+z	1	H 0;X 0;X 0;H 0;H 0;S 0	+Z	0	0	1	1/2	+I,+Z
+z	1	H 0;X 0;X 0;H 0;H 0;S 0	+Z	1	1	1	1/2	+I,-Z
+reset	1	H 0;X 0;X 0;H 0;H 0;S 0	0	0	0	1	1/2	+I,+Z
+reset	1	H 0;X 0;X 0;H 0;H 0;S 0	0	1	1	1	1/2	+I,+Z
+pauli	1	H 0;X 0;X 0;H 0;H 0;S 0	-X	0	0	1	1/2	+I,-X
+pauli	1	H 0;X 0;X 0;H 0;H 0;S 0	-X	1	1	1	1/2	+I,+X
+expect	1	H 0;X 0;X 0;H 0;H 0;S 0	-X	0	0	0	-	-
+pauli	1	H 0;X 0;X 0;H 0;H 0;S 0	-Y	0	1	0	1	+I,+Y
+pauli	1	H 0;X 0;X 0;H 0;H 0;S 0	-Y	1	1	0	1	+I,+Y
+expect	1	H 0;X 0;X 0;H 0;H 0;S 0	-Y	0	-1	0	-	-
+pauli	1	H 0;X 0;X 0;H 0;H 0;S 0	+I	0	0	0	1	+I,+Y
+pauli	1	H 0;X 0;X 0;H 0;H 0;S 0	+I	1	0	0	1	+I,+Y
+expect	1	H 0;X 0;X 0;H 0;H 0;S 0	+I	0	1	0	-	-
+group	1	H 0;X 0;X 0;H 0;H 0;S 0	-	0	0	0	-	+I,+Y
+z	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	+Z	0	0	1	1/2	+I,+Z
+z	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	+Z	1	1	1	1/2	+I,-Z
+reset	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	0	0	0	1	1/2	+I,+Z
+reset	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	0	1	1	1	1/2	+I,+Z
+pauli	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	-Y	0	0	1	1/2	+I,-Y
+pauli	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	-Y	1	1	1	1/2	+I,+Y
+expect	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	-Y	0	0	0	-	-
+pauli	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	+Z	0	0	1	1/2	+I,+Z
+pauli	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	+Z	1	1	1	1/2	+I,-Z
+expect	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	+Z	0	0	0	-	-
+pauli	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	+X	0	0	0	1	+I,+X
+pauli	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	+X	1	0	0	1	+I,+X
+expect	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	+X	0	1	0	-	-
+group	1	X 0;H 0;SDG 0;S 0;Z 0;SDG 0;SDG 0;SDG 0;X 0;S 0	-	0	0	0	-	+I,+X
+z	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	+Z	0	0	1	1/2	+I,+Z
+z	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	+Z	1	1	1	1/2	+I,-Z
+reset	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	0	0	0	1	1/2	+I,+Z
+reset	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	0	1	1	1	1/2	+I,+Z
+pauli	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	-X	0	0	1	1/2	+I,-X
+pauli	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	-X	1	1	1	1/2	+I,+X
+expect	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	-X	0	0	0	-	-
+pauli	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	+I	0	0	0	1	+I,-Y
+pauli	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	+I	1	0	0	1	+I,-Y
+expect	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	+I	0	1	0	-	-
+pauli	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	-Z	0	0	1	1/2	+I,-Z
+pauli	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	-Z	1	1	1	1/2	+I,+Z
+expect	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	-Z	0	0	0	-	-
+group	1	X 0;Z 0;Y 0;X 0;SDG 0;Y 0;X 0;Z 0;SDG 0;S 0;H 0;Z 0;X 0;SDG 0	-	0	0	0	-	+I,-Y
+z	2	-	+ZI	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	-	+ZI	1	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	-	+IZ	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	-	+IZ	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	-	0	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	-	0	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	-	1	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	-	1	1	0	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	-	+IZ	0	0	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	-	+IZ	1	0	0	1	+II,+IZ,+ZI,+ZZ
+expect	2	-	+IZ	0	1	0	-	-
+pauli	2	-	-YY	0	0	1	1/2	+II,+XX,-YY,+ZZ
+pauli	2	-	-YY	1	1	1	1/2	+II,-XX,+YY,+ZZ
+expect	2	-	-YY	0	0	0	-	-
+pauli	2	-	-YX	0	0	1	1/2	+II,-XY,-YX,+ZZ
+pauli	2	-	-YX	1	1	1	1/2	+II,+XY,+YX,+ZZ
+expect	2	-	-YX	0	0	0	-	-
+group	2	-	-	0	0	0	-	+II,+IZ,+ZI,+ZZ
+z	2	SWAP 1 0	+ZI	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	SWAP 1 0	+ZI	1	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	SWAP 1 0	+IZ	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	SWAP 1 0	+IZ	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	SWAP 1 0	0	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	SWAP 1 0	0	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	SWAP 1 0	1	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	SWAP 1 0	1	1	0	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	SWAP 1 0	-YY	0	0	1	1/2	+II,+XX,-YY,+ZZ
+pauli	2	SWAP 1 0	-YY	1	1	1	1/2	+II,-XX,+YY,+ZZ
+expect	2	SWAP 1 0	-YY	0	0	0	-	-
+pauli	2	SWAP 1 0	-IZ	0	1	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	SWAP 1 0	-IZ	1	1	0	1	+II,+IZ,+ZI,+ZZ
+expect	2	SWAP 1 0	-IZ	0	-1	0	-	-
+pauli	2	SWAP 1 0	-YI	0	0	1	1/2	+II,+IZ,-YI,-YZ
+pauli	2	SWAP 1 0	-YI	1	1	1	1/2	+II,+IZ,+YI,+YZ
+expect	2	SWAP 1 0	-YI	0	0	0	-	-
+group	2	SWAP 1 0	-	0	0	0	-	+II,+IZ,+ZI,+ZZ
+z	2	H 0;S 1;CX 1 0	+ZI	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+z	2	H 0;S 1;CX 1 0	+ZI	1	1	1	1/2	+II,+IZ,-ZI,-ZZ
+z	2	H 0;S 1;CX 1 0	+IZ	0	0	0	1	+II,+IZ,+XI,+XZ
+z	2	H 0;S 1;CX 1 0	+IZ	1	0	0	1	+II,+IZ,+XI,+XZ
+reset	2	H 0;S 1;CX 1 0	0	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	H 0;S 1;CX 1 0	0	1	1	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	H 0;S 1;CX 1 0	1	0	0	0	1	+II,+IZ,+XI,+XZ
+reset	2	H 0;S 1;CX 1 0	1	1	0	0	1	+II,+IZ,+XI,+XZ
+pauli	2	H 0;S 1;CX 1 0	-YX	0	0	1	1/2	+II,+XZ,-YX,+ZY
+pauli	2	H 0;S 1;CX 1 0	-YX	1	1	1	1/2	+II,+XZ,+YX,-ZY
+expect	2	H 0;S 1;CX 1 0	-YX	0	0	0	-	-
+pauli	2	H 0;S 1;CX 1 0	-ZX	0	0	1	1/2	+II,+XZ,-YY,-ZX
+pauli	2	H 0;S 1;CX 1 0	-ZX	1	1	1	1/2	+II,+XZ,+YY,+ZX
+expect	2	H 0;S 1;CX 1 0	-ZX	0	0	0	-	-
+pauli	2	H 0;S 1;CX 1 0	+XY	0	0	1	1/2	+II,+IY,+XI,+XY
+pauli	2	H 0;S 1;CX 1 0	+XY	1	1	1	1/2	+II,-IY,+XI,-XY
+expect	2	H 0;S 1;CX 1 0	+XY	0	0	0	-	-
+group	2	H 0;S 1;CX 1 0	-	0	0	0	-	+II,+IZ,+XI,+XZ
+z	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	+ZI	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	+ZI	1	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	+IZ	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	+IZ	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	0	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	0	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	1	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	1	1	0	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	-XI	0	0	1	1/2	+II,+IZ,-XI,-XZ
+pauli	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	-XI	1	1	1	1/2	+II,+IZ,+XI,+XZ
+expect	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	-XI	0	0	0	-	-
+pauli	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	-ZI	0	1	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	-ZI	1	1	0	1	+II,+IZ,+ZI,+ZZ
+expect	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	-ZI	0	-1	0	-	-
+pauli	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	-YY	0	0	1	1/2	+II,+XX,-YY,+ZZ
+pauli	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	-YY	1	1	1	1/2	+II,-XX,+YY,+ZZ
+expect	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	-YY	0	0	0	-	-
+group	2	SWAP 1 0;S 0;SDG 1;Y 0;S 0;Y 0	-	0	0	0	-	+II,+IZ,+ZI,+ZZ
+z	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	+ZI	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+z	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	+ZI	1	1	1	1/2	+II,-IZ,-ZI,+ZZ
+z	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	+IZ	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+z	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	+IZ	1	1	1	1/2	+II,-IZ,-ZI,+ZZ
+reset	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	0	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	0	1	1	1	1/2	+II,-IZ,+ZI,-ZZ
+reset	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	1	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	1	1	1	1	1/2	+II,+IZ,-ZI,-ZZ
+pauli	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	+YZ	0	0	1	1/2	+II,-XX,+YZ,-ZY
+pauli	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	+YZ	1	1	1	1/2	+II,-XX,-YZ,+ZY
+expect	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	+YZ	0	0	0	-	-
+pauli	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	-ZX	0	0	1	1/2	+II,-XZ,+YY,-ZX
+pauli	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	-ZX	1	1	1	1/2	+II,+XZ,+YY,+ZX
+expect	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	-ZX	0	0	0	-	-
+pauli	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	-II	0	1	0	1	+II,-XX,+YY,+ZZ
+pauli	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	-II	1	1	0	1	+II,-XX,+YY,+ZZ
+expect	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	-II	0	-1	0	-	-
+group	2	H 1;Y 0;CX 1 0;SWAP 1 0;CZ 1 0;CZ 0 1;Z 1;Z 1;Y 0;SWAP 0 1	-	0	0	0	-	+II,-XX,+YY,+ZZ
+z	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	+ZI	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	+ZI	1	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	+IZ	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	+IZ	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	0	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	0	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	1	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	1	1	0	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	+YY	0	0	1	1/2	+II,-XX,+YY,+ZZ
+pauli	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	+YY	1	1	1	1/2	+II,+XX,-YY,+ZZ
+expect	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	+YY	0	0	0	-	-
+pauli	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	-YI	0	0	1	1/2	+II,+IZ,-YI,-YZ
+pauli	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	-YI	1	1	1	1/2	+II,+IZ,+YI,+YZ
+expect	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	-YI	0	0	0	-	-
+pauli	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	-YY	0	0	1	1/2	+II,+XX,-YY,+ZZ
+pauli	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	-YY	1	1	1	1/2	+II,-XX,+YY,+ZZ
+expect	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	-YY	0	0	0	-	-
+group	2	CX 1 0;CZ 1 0;H 0;CZ 1 0;H 0;SWAP 0 1;SWAP 0 1;S 1;SWAP 1 0;SWAP 0 1;SWAP 1 0;Z 0;SWAP 1 0;S 0	-	0	0	0	-	+II,+IZ,+ZI,+ZZ
+z	2	-	+ZI	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	-	+ZI	1	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	-	+IZ	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	-	+IZ	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	-	0	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	-	0	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	-	1	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	-	1	1	0	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	-	+IZ	0	0	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	-	+IZ	1	0	0	1	+II,+IZ,+ZI,+ZZ
+expect	2	-	+IZ	0	1	0	-	-
+pauli	2	-	+YX	0	0	1	1/2	+II,+XY,+YX,+ZZ
+pauli	2	-	+YX	1	1	1	1/2	+II,-XY,-YX,+ZZ
+expect	2	-	+YX	0	0	0	-	-
+pauli	2	-	-ZI	0	1	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	-	-ZI	1	1	0	1	+II,+IZ,+ZI,+ZZ
+expect	2	-	-ZI	0	-1	0	-	-
+group	2	-	-	0	0	0	-	+II,+IZ,+ZI,+ZZ
+z	2	SDG 0	+ZI	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	SDG 0	+ZI	1	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	SDG 0	+IZ	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	SDG 0	+IZ	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	SDG 0	0	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	SDG 0	0	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	SDG 0	1	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	SDG 0	1	1	0	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	SDG 0	+ZZ	0	0	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	SDG 0	+ZZ	1	0	0	1	+II,+IZ,+ZI,+ZZ
+expect	2	SDG 0	+ZZ	0	1	0	-	-
+pauli	2	SDG 0	+ZX	0	0	1	1/2	+II,+IX,+ZI,+ZX
+pauli	2	SDG 0	+ZX	1	1	1	1/2	+II,-IX,+ZI,-ZX
+expect	2	SDG 0	+ZX	0	0	0	-	-
+pauli	2	SDG 0	-ZY	0	0	1	1/2	+II,-IY,+ZI,-ZY
+pauli	2	SDG 0	-ZY	1	1	1	1/2	+II,+IY,+ZI,+ZY
+expect	2	SDG 0	-ZY	0	0	0	-	-
+group	2	SDG 0	-	0	0	0	-	+II,+IZ,+ZI,+ZZ
+z	2	CZ 0 1;SDG 0;X 1	+ZI	0	0	0	1	+II,-IZ,+ZI,-ZZ
+z	2	CZ 0 1;SDG 0;X 1	+ZI	1	0	0	1	+II,-IZ,+ZI,-ZZ
+z	2	CZ 0 1;SDG 0;X 1	+IZ	0	1	0	1	+II,-IZ,+ZI,-ZZ
+z	2	CZ 0 1;SDG 0;X 1	+IZ	1	1	0	1	+II,-IZ,+ZI,-ZZ
+reset	2	CZ 0 1;SDG 0;X 1	0	0	0	0	1	+II,-IZ,+ZI,-ZZ
+reset	2	CZ 0 1;SDG 0;X 1	0	1	0	0	1	+II,-IZ,+ZI,-ZZ
+reset	2	CZ 0 1;SDG 0;X 1	1	0	1	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	CZ 0 1;SDG 0;X 1	1	1	1	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	CZ 0 1;SDG 0;X 1	+XZ	0	0	1	1/2	+II,-IZ,-XI,+XZ
+pauli	2	CZ 0 1;SDG 0;X 1	+XZ	1	1	1	1/2	+II,-IZ,+XI,-XZ
+expect	2	CZ 0 1;SDG 0;X 1	+XZ	0	0	0	-	-
+pauli	2	CZ 0 1;SDG 0;X 1	+XI	0	0	1	1/2	+II,-IZ,+XI,-XZ
+pauli	2	CZ 0 1;SDG 0;X 1	+XI	1	1	1	1/2	+II,-IZ,-XI,+XZ
+expect	2	CZ 0 1;SDG 0;X 1	+XI	0	0	0	-	-
+pauli	2	CZ 0 1;SDG 0;X 1	-YY	0	0	1	1/2	+II,-XX,-YY,-ZZ
+pauli	2	CZ 0 1;SDG 0;X 1	-YY	1	1	1	1/2	+II,+XX,+YY,-ZZ
+expect	2	CZ 0 1;SDG 0;X 1	-YY	0	0	0	-	-
+group	2	CZ 0 1;SDG 0;X 1	-	0	0	0	-	+II,-IZ,+ZI,-ZZ
+z	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	+ZI	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+z	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	+ZI	1	1	1	1/2	+II,+IZ,-ZI,-ZZ
+z	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	+IZ	0	0	0	1	+II,+IZ,-YI,-YZ
+z	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	+IZ	1	0	0	1	+II,+IZ,-YI,-YZ
+reset	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	0	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	0	1	1	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	1	0	0	0	1	+II,+IZ,-YI,-YZ
+reset	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	1	1	0	0	1	+II,+IZ,-YI,-YZ
+pauli	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	-YZ	0	0	0	1	+II,+IZ,-YI,-YZ
+pauli	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	-YZ	1	0	0	1	+II,+IZ,-YI,-YZ
+expect	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	-YZ	0	1	0	-	-
+pauli	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	-XZ	0	0	1	1/2	+II,+IZ,-XI,-XZ
+pauli	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	-XZ	1	1	1	1/2	+II,+IZ,+XI,+XZ
+expect	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	-XZ	0	0	0	-	-
+pauli	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	+YY	0	0	1	1/2	+II,-IY,-YI,+YY
+pauli	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	+YY	1	1	1	1/2	+II,+IY,-YI,-YY
+expect	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	+YY	0	0	0	-	-
+group	2	Z 1;SWAP 1 0;H 0;Z 0;Y 0;SDG 0	-	0	0	0	-	+II,+IZ,-YI,-YZ
+z	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	+ZI	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+z	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	+ZI	1	1	1	1/2	+II,-IZ,-ZI,+ZZ
+z	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	+IZ	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+z	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	+IZ	1	1	1	1/2	+II,-IZ,-ZI,+ZZ
+reset	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	0	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	0	1	1	1	1/2	+II,-IZ,+ZI,-ZZ
+reset	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	1	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	1	1	1	1	1/2	+II,+IZ,-ZI,-ZZ
+pauli	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	+ZI	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+pauli	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	+ZI	1	1	1	1/2	+II,-IZ,-ZI,+ZZ
+expect	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	+ZI	0	0	0	-	-
+pauli	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	-ZY	0	0	1	1/2	+II,+XX,-YZ,-ZY
+pauli	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	-ZY	1	1	1	1/2	+II,+XX,+YZ,+ZY
+expect	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	-ZY	0	0	0	-	-
+pauli	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	-YX	0	0	1	1/2	+II,-XY,-YX,+ZZ
+pauli	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	-YX	1	1	1	1/2	+II,+XY,+YX,+ZZ
+expect	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	-YX	0	0	0	-	-
+group	2	Z 0;H 0;Z 1;SWAP 0 1;SWAP 0 1;X 0;S 0;CX 0 1;SDG 0;SWAP 0 1	-	0	0	0	-	+II,+XX,-YY,+ZZ
+z	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	+ZI	0	0	1	1/2	+II,-IZ,+ZI,-ZZ
+z	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	+ZI	1	1	1	1/2	+II,+IZ,-ZI,-ZZ
+z	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	+IZ	0	0	1	1/2	+II,+IZ,-ZI,-ZZ
+z	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	+IZ	1	1	1	1/2	+II,-IZ,+ZI,-ZZ
+reset	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	0	0	0	1	1/2	+II,-IZ,+ZI,-ZZ
+reset	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	0	1	1	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	1	0	0	1	1/2	+II,+IZ,-ZI,-ZZ
+reset	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	1	1	1	1	1/2	+II,+IZ,+ZI,+ZZ
+pauli	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	-ZZ	0	0	0	1	+II,-XY,+YX,-ZZ
+pauli	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	-ZZ	1	0	0	1	+II,-XY,+YX,-ZZ
+expect	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	-ZZ	0	1	0	-	-
+pauli	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	+ZI	0	0	1	1/2	+II,-IZ,+ZI,-ZZ
+pauli	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	+ZI	1	1	1	1/2	+II,+IZ,-ZI,-ZZ
+expect	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	+ZI	0	0	0	-	-
+pauli	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	-ZI	0	0	1	1/2	+II,+IZ,-ZI,-ZZ
+pauli	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	-ZI	1	1	1	1/2	+II,-IZ,+ZI,-ZZ
+expect	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	-ZI	0	0	0	-	-
+group	2	X 0;SWAP 0 1;Z 1;CZ 0 1;CX 0 1;SWAP 1 0;Z 0;X 1;H 1;CX 1 0;SDG 1;Z 1;X 1;X 1	-	0	0	0	-	+II,-XY,+YX,-ZZ
+z	2	-	+ZI	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	-	+ZI	1	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	-	+IZ	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	-	+IZ	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	-	0	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	-	0	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	-	1	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	-	1	1	0	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	-	+YI	0	0	1	1/2	+II,+IZ,+YI,+YZ
+pauli	2	-	+YI	1	1	1	1/2	+II,+IZ,-YI,-YZ
+expect	2	-	+YI	0	0	0	-	-
+pauli	2	-	-XI	0	0	1	1/2	+II,+IZ,-XI,-XZ
+pauli	2	-	-XI	1	1	1	1/2	+II,+IZ,+XI,+XZ
+expect	2	-	-XI	0	0	0	-	-
+pauli	2	-	+ZI	0	0	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	-	+ZI	1	0	0	1	+II,+IZ,+ZI,+ZZ
+expect	2	-	+ZI	0	1	0	-	-
+group	2	-	-	0	0	0	-	+II,+IZ,+ZI,+ZZ
+z	2	CZ 1 0	+ZI	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	CZ 1 0	+ZI	1	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	CZ 1 0	+IZ	0	0	0	1	+II,+IZ,+ZI,+ZZ
+z	2	CZ 1 0	+IZ	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	CZ 1 0	0	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	CZ 1 0	0	1	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	CZ 1 0	1	0	0	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	CZ 1 0	1	1	0	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	CZ 1 0	-II	0	1	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	CZ 1 0	-II	1	1	0	1	+II,+IZ,+ZI,+ZZ
+expect	2	CZ 1 0	-II	0	-1	0	-	-
+pauli	2	CZ 1 0	-ZI	0	1	0	1	+II,+IZ,+ZI,+ZZ
+pauli	2	CZ 1 0	-ZI	1	1	0	1	+II,+IZ,+ZI,+ZZ
+expect	2	CZ 1 0	-ZI	0	-1	0	-	-
+pauli	2	CZ 1 0	-ZX	0	0	1	1/2	+II,-IX,+ZI,-ZX
+pauli	2	CZ 1 0	-ZX	1	1	1	1/2	+II,+IX,+ZI,+ZX
+expect	2	CZ 1 0	-ZX	0	0	0	-	-
+group	2	CZ 1 0	-	0	0	0	-	+II,+IZ,+ZI,+ZZ
+z	2	X 0;S 0;CZ 1 0	+ZI	0	1	0	1	+II,+IZ,-ZI,-ZZ
+z	2	X 0;S 0;CZ 1 0	+ZI	1	1	0	1	+II,+IZ,-ZI,-ZZ
+z	2	X 0;S 0;CZ 1 0	+IZ	0	0	0	1	+II,+IZ,-ZI,-ZZ
+z	2	X 0;S 0;CZ 1 0	+IZ	1	0	0	1	+II,+IZ,-ZI,-ZZ
+reset	2	X 0;S 0;CZ 1 0	0	0	1	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	X 0;S 0;CZ 1 0	0	1	1	0	1	+II,+IZ,+ZI,+ZZ
+reset	2	X 0;S 0;CZ 1 0	1	0	0	0	1	+II,+IZ,-ZI,-ZZ
+reset	2	X 0;S 0;CZ 1 0	1	1	0	0	1	+II,+IZ,-ZI,-ZZ
+pauli	2	X 0;S 0;CZ 1 0	-IY	0	0	1	1/2	+II,-IY,-ZI,+ZY
+pauli	2	X 0;S 0;CZ 1 0	-IY	1	1	1	1/2	+II,+IY,-ZI,-ZY
+expect	2	X 0;S 0;CZ 1 0	-IY	0	0	0	-	-
+pauli	2	X 0;S 0;CZ 1 0	+XY	0	0	1	1/2	+II,+XY,-YX,-ZZ
+pauli	2	X 0;S 0;CZ 1 0	+XY	1	1	1	1/2	+II,-XY,+YX,-ZZ
+expect	2	X 0;S 0;CZ 1 0	+XY	0	0	0	-	-
+pauli	2	X 0;S 0;CZ 1 0	-YY	0	0	1	1/2	+II,-XX,-YY,-ZZ
+pauli	2	X 0;S 0;CZ 1 0	-YY	1	1	1	1/2	+II,+XX,+YY,-ZZ
+expect	2	X 0;S 0;CZ 1 0	-YY	0	0	0	-	-
+group	2	X 0;S 0;CZ 1 0	-	0	0	0	-	+II,+IZ,-ZI,-ZZ
+z	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	+ZI	0	1	0	1	+II,+IX,-ZI,-ZX
+z	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	+ZI	1	1	0	1	+II,+IX,-ZI,-ZX
+z	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	+IZ	0	0	1	1/2	+II,+IZ,-ZI,-ZZ
+z	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	+IZ	1	1	1	1/2	+II,-IZ,-ZI,+ZZ
+reset	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	0	0	1	0	1	+II,+IX,+ZI,+ZX
+reset	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	0	1	1	0	1	+II,+IX,+ZI,+ZX
+reset	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	1	0	0	1	1/2	+II,+IZ,-ZI,-ZZ
+reset	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	1	1	1	1	1/2	+II,+IZ,-ZI,-ZZ
+pauli	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	-II	0	1	0	1	+II,+IX,-ZI,-ZX
+pauli	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	-II	1	1	0	1	+II,+IX,-ZI,-ZX
+expect	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	-II	0	-1	0	-	-
+pauli	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	-ZI	0	0	0	1	+II,+IX,-ZI,-ZX
+pauli	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	-ZI	1	0	0	1	+II,+IX,-ZI,-ZX
+expect	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	-ZI	0	1	0	-	-
+pauli	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	-YZ	0	0	1	1/2	+II,-XY,-YZ,-ZX
+pauli	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	-YZ	1	1	1	1/2	+II,+XY,+YZ,-ZX
+expect	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	-YZ	0	0	0	-	-
+group	2	S 1;CZ 0 1;H 1;X 0;CZ 0 1;Y 1	-	0	0	0	-	+II,+IX,-ZI,-ZX
+z	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	+ZI	0	0	0	1	+II,-IX,+ZI,-ZX
+z	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	+ZI	1	0	0	1	+II,-IX,+ZI,-ZX
+z	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	+IZ	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+z	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	+IZ	1	1	1	1/2	+II,-IZ,+ZI,-ZZ
+reset	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	0	0	0	0	1	+II,-IX,+ZI,-ZX
+reset	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	0	1	0	0	1	+II,-IX,+ZI,-ZX
+reset	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	1	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	1	1	1	1	1/2	+II,+IZ,+ZI,+ZZ
+pauli	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	-ZZ	0	0	1	1/2	+II,-IZ,+ZI,-ZZ
+pauli	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	-ZZ	1	1	1	1/2	+II,+IZ,+ZI,+ZZ
+expect	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	-ZZ	0	0	0	-	-
+pauli	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	+ZZ	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+pauli	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	+ZZ	1	1	1	1/2	+II,-IZ,+ZI,-ZZ
+expect	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	+ZZ	0	0	0	-	-
+pauli	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	+XX	0	0	1	1/2	+II,-IX,-XI,+XX
+pauli	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	+XX	1	1	1	1/2	+II,-IX,+XI,-XX
+expect	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	+XX	0	0	0	-	-
+group	2	SDG 1;SWAP 0 1;Y 1;S 1;SWAP 0 1;SDG 0;X 1;CZ 1 0;CX 1 0;H 1	-	0	0	0	-	+II,-IX,+ZI,-ZX
+z	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	+ZI	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+z	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	+ZI	1	1	1	1/2	+II,-IZ,-ZI,+ZZ
+z	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	+IZ	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+z	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	+IZ	1	1	1	1/2	+II,-IZ,-ZI,+ZZ
+reset	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	0	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	0	1	1	1	1/2	+II,-IZ,+ZI,-ZZ
+reset	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	1	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
+reset	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	1	1	1	1	1/2	+II,+IZ,-ZI,-ZZ
+pauli	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	+YZ	0	0	1	1/2	+II,+XX,+YZ,+ZY
+pauli	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	+YZ	1	1	1	1/2	+II,+XX,-YZ,-ZY
+expect	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	+YZ	0	0	0	-	-
+pauli	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	+ZZ	0	0	0	1	+II,+XX,-YY,+ZZ
+pauli	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	+ZZ	1	0	0	1	+II,+XX,-YY,+ZZ
+expect	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	+ZZ	0	1	0	-	-
+pauli	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	-IY	0	0	1	1/2	+II,-IY,+YI,-YY
+pauli	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	-IY	1	1	1	1/2	+II,+IY,-YI,-YY
+expect	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	-IY	0	0	0	-	-
+group	2	CX 1 0;Y 0;H 1;CZ 0 1;H 0;CX 0 1;CZ 1 0;H 1;CZ 1 0;CZ 0 1;SDG 0;X 0;CZ 1 0;S 1	-	0	0	0	-	+II,+XX,-YY,+ZZ
+z	3	-	+ZII	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+ZII	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+IZI	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+IZI	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+IIZ	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+IIZ	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	0	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	0	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	1	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	1	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	2	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	2	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	-	-III	0	1	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	-	-III	1	1	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+expect	3	-	-III	0	-1	0	-	-
+pauli	3	-	+IYX	0	0	1	1/2	+III,+IXY,+IYX,+IZZ,+ZII,+ZXY,+ZYX,+ZZZ
+pauli	3	-	+IYX	1	1	1	1/2	+III,-IXY,-IYX,+IZZ,+ZII,-ZXY,-ZYX,+ZZZ
+expect	3	-	+IYX	0	0	0	-	-
+pauli	3	-	+ZZZ	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	-	+ZZZ	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+expect	3	-	+ZZZ	0	1	0	-	-
+group	3	-	-	0	0	0	-	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	CZ 2 1	+ZII	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	CZ 2 1	+ZII	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	CZ 2 1	+IZI	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	CZ 2 1	+IZI	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	CZ 2 1	+IIZ	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	CZ 2 1	+IIZ	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	CZ 2 1	0	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	CZ 2 1	0	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	CZ 2 1	1	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	CZ 2 1	1	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	CZ 2 1	2	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	CZ 2 1	2	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	CZ 2 1	-IXZ	0	0	1	1/2	+III,+IIZ,-IXI,-IXZ,+ZII,+ZIZ,-ZXI,-ZXZ
+pauli	3	CZ 2 1	-IXZ	1	1	1	1/2	+III,+IIZ,+IXI,+IXZ,+ZII,+ZIZ,+ZXI,+ZXZ
+expect	3	CZ 2 1	-IXZ	0	0	0	-	-
+pauli	3	CZ 2 1	+ZZI	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	CZ 2 1	+ZZI	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+expect	3	CZ 2 1	+ZZI	0	1	0	-	-
+pauli	3	CZ 2 1	-ZYI	0	0	1	1/2	+III,+IIZ,-IYI,-IYZ,+ZII,+ZIZ,-ZYI,-ZYZ
+pauli	3	CZ 2 1	-ZYI	1	1	1	1/2	+III,+IIZ,+IYI,+IYZ,+ZII,+ZIZ,+ZYI,+ZYZ
+expect	3	CZ 2 1	-ZYI	0	0	0	-	-
+group	3	CZ 2 1	-	0	0	0	-	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	X 2;SWAP 2 1;H 0	+ZII	0	0	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+z	3	X 2;SWAP 2 1;H 0	+ZII	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,-ZII,-ZIZ,+ZZI,+ZZZ
+z	3	X 2;SWAP 2 1;H 0	+IZI	0	1	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+z	3	X 2;SWAP 2 1;H 0	+IZI	1	1	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+z	3	X 2;SWAP 2 1;H 0	+IIZ	0	0	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+z	3	X 2;SWAP 2 1;H 0	+IIZ	1	0	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+reset	3	X 2;SWAP 2 1;H 0	0	0	0	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+reset	3	X 2;SWAP 2 1;H 0	0	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+reset	3	X 2;SWAP 2 1;H 0	1	0	1	0	1	+III,+IIZ,+IZI,+IZZ,+XII,+XIZ,+XZI,+XZZ
+reset	3	X 2;SWAP 2 1;H 0	1	1	1	0	1	+III,+IIZ,+IZI,+IZZ,+XII,+XIZ,+XZI,+XZZ
+reset	3	X 2;SWAP 2 1;H 0	2	0	0	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+reset	3	X 2;SWAP 2 1;H 0	2	1	0	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+pauli	3	X 2;SWAP 2 1;H 0	-ZZI	0	0	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+pauli	3	X 2;SWAP 2 1;H 0	-ZZI	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,-ZII,-ZIZ,+ZZI,+ZZZ
+expect	3	X 2;SWAP 2 1;H 0	-ZZI	0	0	0	-	-
+pauli	3	X 2;SWAP 2 1;H 0	+YZI	0	0	1	1/2	+III,+IIZ,-IZI,-IZZ,-YII,-YIZ,+YZI,+YZZ
+pauli	3	X 2;SWAP 2 1;H 0	+YZI	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,+YII,+YIZ,-YZI,-YZZ
+expect	3	X 2;SWAP 2 1;H 0	+YZI	0	0	0	-	-
+pauli	3	X 2;SWAP 2 1;H 0	-IZI	0	0	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+pauli	3	X 2;SWAP 2 1;H 0	-IZI	1	0	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+expect	3	X 2;SWAP 2 1;H 0	-IZI	0	1	0	-	-
+group	3	X 2;SWAP 2 1;H 0	-	0	0	0	-	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+z	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	+ZII	0	0	1	1/2	+III,-IIY,+IXI,-IXY,+ZII,-ZIY,+ZXI,-ZXY
+z	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	+ZII	1	1	1	1/2	+III,-IIY,+IXI,-IXY,-ZII,+ZIY,-ZXI,+ZXY
+z	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	+IZI	0	0	1	1/2	+III,-IIY,+IZI,-IZY,-YII,+YIY,-YZI,+YZY
+z	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	+IZI	1	1	1	1/2	+III,-IIY,-IZI,+IZY,-YII,+YIY,+YZI,-YZY
+z	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	+IIZ	0	0	1	1/2	+III,+IIZ,+IXI,+IXZ,-YII,-YIZ,-YXI,-YXZ
+z	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	+IIZ	1	1	1	1/2	+III,-IIZ,+IXI,-IXZ,-YII,+YIZ,-YXI,+YXZ
+reset	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	0	0	0	1	1/2	+III,-IIY,+IXI,-IXY,+ZII,-ZIY,+ZXI,-ZXY
+reset	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	0	1	1	1	1/2	+III,-IIY,+IXI,-IXY,+ZII,-ZIY,+ZXI,-ZXY
+reset	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	1	0	0	1	1/2	+III,-IIY,+IZI,-IZY,-YII,+YIY,-YZI,+YZY
+reset	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	1	1	1	1	1/2	+III,-IIY,+IZI,-IZY,-YII,+YIY,-YZI,+YZY
+reset	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	2	0	0	1	1/2	+III,+IIZ,+IXI,+IXZ,-YII,-YIZ,-YXI,-YXZ
+reset	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	2	1	1	1	1/2	+III,+IIZ,+IXI,+IXZ,-YII,-YIZ,-YXI,-YXZ
+pauli	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	-YIZ	0	0	1	1/2	+III,+IIZ,+IXI,+IXZ,-YII,-YIZ,-YXI,-YXZ
+pauli	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	-YIZ	1	1	1	1/2	+III,-IIZ,+IXI,-IXZ,-YII,+YIZ,-YXI,+YXZ
+expect	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	-YIZ	0	0	0	-	-
+pauli	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	+ZXI	0	0	1	1/2	+III,-IIY,+IXI,-IXY,+ZII,-ZIY,+ZXI,-ZXY
+pauli	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	+ZXI	1	1	1	1/2	+III,-IIY,+IXI,-IXY,-ZII,+ZIY,-ZXI,+ZXY
+expect	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	+ZXI	0	0	0	-	-
+pauli	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	-IZX	0	0	1	1/2	+III,-IXY,-IYZ,-IZX,-YII,+YXY,+YYZ,+YZX
+pauli	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	-IZX	1	1	1	1/2	+III,-IXY,+IYZ,+IZX,-YII,+YXY,-YYZ,-YZX
+expect	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	-IZX	0	0	0	-	-
+group	3	H 0;H 1;H 2;CX 1 2;SDG 2;SDG 0	-	0	0	0	-	+III,-IIY,+IXI,-IXY,-YII,+YIY,-YXI,+YXY
+z	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	+ZII	0	0	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+z	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	+ZII	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,-ZII,-ZIZ,+ZZI,+ZZZ
+z	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	+IZI	0	1	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+z	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	+IZI	1	1	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+z	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	+IIZ	0	0	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+z	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	+IIZ	1	0	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+reset	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	0	0	0	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+reset	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	0	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+reset	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	1	0	1	0	1	+III,+IIZ,+IZI,+IZZ,+XII,+XIZ,+XZI,+XZZ
+reset	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	1	1	1	0	1	+III,+IIZ,+IZI,+IZZ,+XII,+XIZ,+XZI,+XZZ
+reset	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	2	0	0	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+reset	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	2	1	0	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+pauli	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	-XIX	0	0	1	1/2	+III,-IIX,-IZI,+IZX,+XII,-XIX,-XZI,+XZX
+pauli	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	-XIX	1	1	1	1/2	+III,+IIX,-IZI,-IZX,+XII,+XIX,-XZI,-XZX
+expect	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	-XIX	0	0	0	-	-
+pauli	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	+XII	0	0	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+pauli	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	+XII	1	0	0	1	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+expect	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	+XII	0	1	0	-	-
+pauli	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	+YXZ	0	0	1	1/2	+III,+IIZ,-XZI,-XZZ,+YXI,+YXZ,+ZYI,+ZYZ
+pauli	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	+YXZ	1	1	1	1/2	+III,+IIZ,-XZI,-XZZ,-YXI,-YXZ,-ZYI,-ZYZ
+expect	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	+YXZ	0	0	0	-	-
+group	3	X 2;SWAP 0 1;H 0;SWAP 0 2;CX 1 0;H 2;SWAP 1 0;CX 0 2;H 0;CZ 1 2	-	0	0	0	-	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+z	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	+ZII	0	0	0	1	+III,-IIY,-IZI,+IZY,+ZII,-ZIY,-ZZI,+ZZY
+z	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	+ZII	1	0	0	1	+III,-IIY,-IZI,+IZY,+ZII,-ZIY,-ZZI,+ZZY
+z	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	+IZI	0	1	0	1	+III,-IIY,-IZI,+IZY,+ZII,-ZIY,-ZZI,+ZZY
+z	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	+IZI	1	1	0	1	+III,-IIY,-IZI,+IZY,+ZII,-ZIY,-ZZI,+ZZY
+z	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	+IIZ	0	0	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+z	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	+IIZ	1	1	1	1/2	+III,-IIZ,-IZI,+IZZ,+ZII,-ZIZ,-ZZI,+ZZZ
+reset	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	0	0	0	0	1	+III,-IIY,-IZI,+IZY,+ZII,-ZIY,-ZZI,+ZZY
+reset	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	0	1	0	0	1	+III,-IIY,-IZI,+IZY,+ZII,-ZIY,-ZZI,+ZZY
+reset	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	1	0	1	0	1	+III,-IIY,+IZI,-IZY,+ZII,-ZIY,+ZZI,-ZZY
+reset	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	1	1	1	0	1	+III,-IIY,+IZI,-IZY,+ZII,-ZIY,+ZZI,-ZZY
+reset	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	2	0	0	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+reset	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	2	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+pauli	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	-IXI	0	0	1	1/2	+III,-IIY,-IXI,+IXY,+ZII,-ZIY,-ZXI,+ZXY
+pauli	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	-IXI	1	1	1	1/2	+III,-IIY,+IXI,-IXY,+ZII,-ZIY,+ZXI,-ZXY
+expect	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	-IXI	0	0	0	-	-
+pauli	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	-XXX	0	0	1	1/2	+III,+IZY,-XXX,-XYZ,+YXZ,-YYX,-ZIY,-ZZI
+pauli	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	-XXX	1	1	1	1/2	+III,+IZY,+XXX,+XYZ,-YXZ,+YYX,-ZIY,-ZZI
+expect	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	-XXX	0	0	0	-	-
+pauli	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	-XXZ	0	0	1	1/2	+III,+IZY,-XXZ,+XYX,-YXX,-YYZ,-ZIY,-ZZI
+pauli	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	-XXZ	1	1	1	1/2	+III,+IZY,+XXZ,-XYX,+YXX,+YYZ,-ZIY,-ZZI
+expect	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	-XXZ	0	0	0	-	-
+group	3	CZ 2 1;Y 0;X 0;S 2;Z 0;X 2;H 0;Y 2;CX 1 0;S 1;SWAP 0 2;SDG 2;CX 0 2;Y 1	-	0	0	0	-	+III,-IIY,-IZI,+IZY,+ZII,-ZIY,-ZZI,+ZZY
+z	3	-	+ZII	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+ZII	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+IZI	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+IZI	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+IIZ	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+IIZ	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	0	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	0	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	1	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	1	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	2	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	2	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	-	+IXY	0	0	1	1/2	+III,+IXY,+IYX,+IZZ,+ZII,+ZXY,+ZYX,+ZZZ
+pauli	3	-	+IXY	1	1	1	1/2	+III,-IXY,-IYX,+IZZ,+ZII,-ZXY,-ZYX,+ZZZ
+expect	3	-	+IXY	0	0	0	-	-
+pauli	3	-	+XZY	0	0	1	1/2	+III,+IZI,+XIY,+XZY,+YIX,+YZX,+ZIZ,+ZZZ
+pauli	3	-	+XZY	1	1	1	1/2	+III,+IZI,-XIY,-XZY,-YIX,-YZX,+ZIZ,+ZZZ
+expect	3	-	+XZY	0	0	0	-	-
+pauli	3	-	+III	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	-	+III	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+expect	3	-	+III	0	1	0	-	-
+group	3	-	-	0	0	0	-	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	Y 1	+ZII	0	0	0	1	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+z	3	Y 1	+ZII	1	0	0	1	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+z	3	Y 1	+IZI	0	1	0	1	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+z	3	Y 1	+IZI	1	1	0	1	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+z	3	Y 1	+IIZ	0	0	0	1	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+z	3	Y 1	+IIZ	1	0	0	1	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+reset	3	Y 1	0	0	0	0	1	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+reset	3	Y 1	0	1	0	0	1	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+reset	3	Y 1	1	0	1	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	Y 1	1	1	1	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	Y 1	2	0	0	0	1	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+reset	3	Y 1	2	1	0	0	1	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+pauli	3	Y 1	-ZYZ	0	0	1	1/2	+III,+IIZ,-IYI,-IYZ,+ZII,+ZIZ,-ZYI,-ZYZ
+pauli	3	Y 1	-ZYZ	1	1	1	1/2	+III,+IIZ,+IYI,+IYZ,+ZII,+ZIZ,+ZYI,+ZYZ
+expect	3	Y 1	-ZYZ	0	0	0	-	-
+pauli	3	Y 1	+IIZ	0	0	0	1	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+pauli	3	Y 1	+IIZ	1	0	0	1	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+expect	3	Y 1	+IIZ	0	1	0	-	-
+pauli	3	Y 1	-YZZ	0	0	1	1/2	+III,+IIZ,-IZI,-IZZ,+YII,+YIZ,-YZI,-YZZ
+pauli	3	Y 1	-YZZ	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,-YII,-YIZ,+YZI,+YZZ
+expect	3	Y 1	-YZZ	0	0	0	-	-
+group	3	Y 1	-	0	0	0	-	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+z	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	+ZII	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	+ZII	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	+IZI	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	+IZI	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	+IIZ	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	+IIZ	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	0	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	0	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	1	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	1	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	2	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	2	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	+III	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	+III	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+expect	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	+III	0	1	0	-	-
+pauli	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	-ZIZ	0	1	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	-ZIZ	1	1	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+expect	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	-ZIZ	0	-1	0	-	-
+pauli	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	-YXI	0	0	1	1/2	+III,+IIZ,-XYI,-XYZ,-YXI,-YXZ,+ZZI,+ZZZ
+pauli	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	-YXI	1	1	1	1/2	+III,+IIZ,+XYI,+XYZ,+YXI,+YXZ,+ZZI,+ZZZ
+expect	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	-YXI	0	0	0	-	-
+group	3	SWAP 0 2;SWAP 0 2;SWAP 0 1	-	0	0	0	-	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	+ZII	0	0	1	1/2	+III,+IIZ,+IXI,+IXZ,+ZII,+ZIZ,+ZXI,+ZXZ
+z	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	+ZII	1	1	1	1/2	+III,+IIZ,+IXI,+IXZ,-ZII,-ZIZ,-ZXI,-ZXZ
+z	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	+IZI	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+XII,+XIZ,+XZI,+XZZ
+z	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	+IZI	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,+XII,+XIZ,-XZI,-XZZ
+z	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	+IIZ	0	0	0	1	+III,+IIZ,+IXI,+IXZ,+XII,+XIZ,+XXI,+XXZ
+z	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	+IIZ	1	0	0	1	+III,+IIZ,+IXI,+IXZ,+XII,+XIZ,+XXI,+XXZ
+reset	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	0	0	0	1	1/2	+III,+IIZ,+IXI,+IXZ,+ZII,+ZIZ,+ZXI,+ZXZ
+reset	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	0	1	1	1	1/2	+III,+IIZ,+IXI,+IXZ,+ZII,+ZIZ,+ZXI,+ZXZ
+reset	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	1	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+XII,+XIZ,+XZI,+XZZ
+reset	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	1	1	1	1	1/2	+III,+IIZ,+IZI,+IZZ,+XII,+XIZ,+XZI,+XZZ
+reset	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	2	0	0	0	1	+III,+IIZ,+IXI,+IXZ,+XII,+XIZ,+XXI,+XXZ
+reset	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	2	1	0	0	1	+III,+IIZ,+IXI,+IXZ,+XII,+XIZ,+XXI,+XXZ
+pauli	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	+XXI	0	0	0	1	+III,+IIZ,+IXI,+IXZ,+XII,+XIZ,+XXI,+XXZ
+pauli	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	+XXI	1	0	0	1	+III,+IIZ,+IXI,+IXZ,+XII,+XIZ,+XXI,+XXZ
+expect	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	+XXI	0	1	0	-	-
+pauli	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	-YYI	0	0	1	1/2	+III,+IIZ,+XXI,+XXZ,-YYI,-YYZ,+ZZI,+ZZZ
+pauli	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	-YYI	1	1	1	1/2	+III,+IIZ,+XXI,+XXZ,+YYI,+YYZ,-ZZI,-ZZZ
+expect	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	-YYI	0	0	0	-	-
+pauli	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	+XXZ	0	0	0	1	+III,+IIZ,+IXI,+IXZ,+XII,+XIZ,+XXI,+XXZ
+pauli	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	+XXZ	1	0	0	1	+III,+IIZ,+IXI,+IXZ,+XII,+XIZ,+XXI,+XXZ
+expect	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	+XXZ	0	1	0	-	-
+group	3	SDG 0;S 1;CZ 0 2;H 0;X 0;H 1	-	0	0	0	-	+III,+IIZ,+IXI,+IXZ,+XII,+XIZ,+XXI,+XXZ
+z	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	+ZII	0	1	0	1	+III,-IIZ,-IZI,+IZZ,-ZII,+ZIZ,+ZZI,-ZZZ
+z	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	+ZII	1	1	0	1	+III,-IIZ,-IZI,+IZZ,-ZII,+ZIZ,+ZZI,-ZZZ
+z	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	+IZI	0	1	0	1	+III,-IIZ,-IZI,+IZZ,-ZII,+ZIZ,+ZZI,-ZZZ
+z	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	+IZI	1	1	0	1	+III,-IIZ,-IZI,+IZZ,-ZII,+ZIZ,+ZZI,-ZZZ
+z	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	+IIZ	0	1	0	1	+III,-IIZ,-IZI,+IZZ,-ZII,+ZIZ,+ZZI,-ZZZ
+z	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	+IIZ	1	1	0	1	+III,-IIZ,-IZI,+IZZ,-ZII,+ZIZ,+ZZI,-ZZZ
+reset	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	0	0	1	0	1	+III,-IIZ,-IZI,+IZZ,+ZII,-ZIZ,-ZZI,+ZZZ
+reset	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	0	1	1	0	1	+III,-IIZ,-IZI,+IZZ,+ZII,-ZIZ,-ZZI,+ZZZ
+reset	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	1	0	1	0	1	+III,-IIZ,+IZI,-IZZ,-ZII,+ZIZ,-ZZI,+ZZZ
+reset	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	1	1	1	0	1	+III,-IIZ,+IZI,-IZZ,-ZII,+ZIZ,-ZZI,+ZZZ
+reset	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	2	0	1	0	1	+III,+IIZ,-IZI,-IZZ,-ZII,-ZIZ,+ZZI,+ZZZ
+reset	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	2	1	1	0	1	+III,+IIZ,-IZI,-IZZ,-ZII,-ZIZ,+ZZI,+ZZZ
+pauli	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	-YII	0	0	1	1/2	+III,-IIZ,-IZI,+IZZ,-YII,+YIZ,+YZI,-YZZ
+pauli	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	-YII	1	1	1	1/2	+III,-IIZ,-IZI,+IZZ,+YII,-YIZ,-YZI,+YZZ
+expect	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	-YII	0	0	0	-	-
+pauli	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	+XIY	0	0	1	1/2	+III,-IZI,+XIY,-XZY,+YIX,-YZX,+ZIZ,-ZZZ
+pauli	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	+XIY	1	1	1	1/2	+III,-IZI,-XIY,+XZY,-YIX,+YZX,+ZIZ,-ZZZ
+expect	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	+XIY	0	0	0	-	-
+pauli	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	+ZIX	0	0	1	1/2	+III,-IIX,-IZI,+IZX,-ZII,+ZIX,+ZZI,-ZZX
+pauli	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	+ZIX	1	1	1	1/2	+III,+IIX,-IZI,-IZX,-ZII,-ZIX,+ZZI,+ZZX
+expect	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	+ZIX	0	0	0	-	-
+group	3	X 1;X 2;S 0;Y 0;S 2;SDG 0;SWAP 2 1;CZ 2 0;SWAP 2 1;SWAP 0 2	-	0	0	0	-	+III,-IIZ,-IZI,+IZZ,-ZII,+ZIZ,+ZZI,-ZZZ
+z	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	+ZII	0	0	1	1/2	+III,-IIZ,-IZI,+IZZ,+ZII,-ZIZ,-ZZI,+ZZZ
+z	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	+ZII	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,-ZII,-ZIZ,+ZZI,+ZZZ
+z	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	+IZI	0	1	0	1	+III,-IZI,-XIY,+XZY,+YIX,-YZX,-ZIZ,+ZZZ
+z	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	+IZI	1	1	0	1	+III,-IZI,-XIY,+XZY,+YIX,-YZX,-ZIZ,+ZZZ
+z	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	+IIZ	0	0	1	1/2	+III,+IIZ,-IZI,-IZZ,-ZII,-ZIZ,+ZZI,+ZZZ
+z	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	+IIZ	1	1	1	1/2	+III,-IIZ,-IZI,+IZZ,+ZII,-ZIZ,-ZZI,+ZZZ
+reset	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	0	0	0	1	1/2	+III,-IIZ,-IZI,+IZZ,+ZII,-ZIZ,-ZZI,+ZZZ
+reset	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	0	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+reset	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	1	0	1	0	1	+III,+IZI,-XIY,-XZY,+YIX,+YZX,-ZIZ,-ZZZ
+reset	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	1	1	1	0	1	+III,+IZI,-XIY,-XZY,+YIX,+YZX,-ZIZ,-ZZZ
+reset	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	2	0	0	1	1/2	+III,+IIZ,-IZI,-IZZ,-ZII,-ZIZ,+ZZI,+ZZZ
+reset	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	2	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+pauli	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	-YZY	0	0	1	1/2	+III,-IZI,+XIX,-XZX,+YIY,-YZY,-ZIZ,+ZZZ
+pauli	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	-YZY	1	1	1	1/2	+III,-IZI,-XIX,+XZX,-YIY,+YZY,-ZIZ,+ZZZ
+expect	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	-YZY	0	0	0	-	-
+pauli	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	+XIY	0	1	0	1	+III,-IZI,-XIY,+XZY,+YIX,-YZX,-ZIZ,+ZZZ
+pauli	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	+XIY	1	1	0	1	+III,-IZI,-XIY,+XZY,+YIX,-YZX,-ZIZ,+ZZZ
+expect	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	+XIY	0	-1	0	-	-
+pauli	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	+IYI	0	0	1	1/2	+III,+IYI,-XIY,-XYY,+YIX,+YYX,-ZIZ,-ZYZ
+pauli	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	+IYI	1	1	1	1/2	+III,-IYI,-XIY,+XYY,+YIX,-YYX,-ZIZ,+ZYZ
+expect	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	+IYI	0	0	0	-	-
+group	3	X 1;SWAP 0 2;Z 1;SWAP 0 2;SWAP 0 1;SWAP 2 0;Y 1;CZ 2 0;CX 1 0;H 0;CX 0 1;SWAP 1 2;CZ 0 1;S 0	-	0	0	0	-	+III,-IZI,-XIY,+XZY,+YIX,-YZX,-ZIZ,+ZZZ
+z	3	-	+ZII	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+ZII	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+IZI	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+IZI	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+IIZ	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	-	+IIZ	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	0	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	0	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	1	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	1	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	2	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	-	2	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	-	+ZYX	0	0	1	1/2	+III,+IXY,+IYX,+IZZ,+ZII,+ZXY,+ZYX,+ZZZ
+pauli	3	-	+ZYX	1	1	1	1/2	+III,-IXY,-IYX,+IZZ,+ZII,-ZXY,-ZYX,+ZZZ
+expect	3	-	+ZYX	0	0	0	-	-
+pauli	3	-	+XXI	0	0	1	1/2	+III,+IIZ,+XXI,+XXZ,-YYI,-YYZ,+ZZI,+ZZZ
+pauli	3	-	+XXI	1	1	1	1/2	+III,+IIZ,-XXI,-XXZ,+YYI,+YYZ,+ZZI,+ZZZ
+expect	3	-	+XXI	0	0	0	-	-
+pauli	3	-	+XXZ	0	0	1	1/2	+III,+IIZ,+XXI,+XXZ,-YYI,-YYZ,+ZZI,+ZZZ
+pauli	3	-	+XXZ	1	1	1	1/2	+III,+IIZ,-XXI,-XXZ,+YYI,+YYZ,+ZZI,+ZZZ
+expect	3	-	+XXZ	0	0	0	-	-
+group	3	-	-	0	0	0	-	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	Z 0	+ZII	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	Z 0	+ZII	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	Z 0	+IZI	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	Z 0	+IZI	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	Z 0	+IIZ	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	Z 0	+IIZ	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	Z 0	0	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	Z 0	0	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	Z 0	1	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	Z 0	1	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	Z 0	2	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	Z 0	2	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	Z 0	-YYZ	0	0	1	1/2	+III,+IIZ,+XXI,+XXZ,-YYI,-YYZ,+ZZI,+ZZZ
+pauli	3	Z 0	-YYZ	1	1	1	1/2	+III,+IIZ,-XXI,-XXZ,+YYI,+YYZ,+ZZI,+ZZZ
+expect	3	Z 0	-YYZ	0	0	0	-	-
+pauli	3	Z 0	+ZZX	0	0	1	1/2	+III,+IIX,+IZI,+IZX,+ZII,+ZIX,+ZZI,+ZZX
+pauli	3	Z 0	+ZZX	1	1	1	1/2	+III,-IIX,+IZI,-IZX,+ZII,-ZIX,+ZZI,-ZZX
+expect	3	Z 0	+ZZX	0	0	0	-	-
+pauli	3	Z 0	-III	0	1	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	Z 0	-III	1	1	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+expect	3	Z 0	-III	0	-1	0	-	-
+group	3	Z 0	-	0	0	0	-	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	SWAP 0 2;S 0;SDG 1	+ZII	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	SWAP 0 2;S 0;SDG 1	+ZII	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	SWAP 0 2;S 0;SDG 1	+IZI	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	SWAP 0 2;S 0;SDG 1	+IZI	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	SWAP 0 2;S 0;SDG 1	+IIZ	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	SWAP 0 2;S 0;SDG 1	+IIZ	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	SWAP 0 2;S 0;SDG 1	0	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	SWAP 0 2;S 0;SDG 1	0	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	SWAP 0 2;S 0;SDG 1	1	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	SWAP 0 2;S 0;SDG 1	1	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	SWAP 0 2;S 0;SDG 1	2	0	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	SWAP 0 2;S 0;SDG 1	2	1	0	0	1	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+pauli	3	SWAP 0 2;S 0;SDG 1	-ZIX	0	0	1	1/2	+III,-IIX,+IZI,-IZX,+ZII,-ZIX,+ZZI,-ZZX
+pauli	3	SWAP 0 2;S 0;SDG 1	-ZIX	1	1	1	1/2	+III,+IIX,+IZI,+IZX,+ZII,+ZIX,+ZZI,+ZZX
+expect	3	SWAP 0 2;S 0;SDG 1	-ZIX	0	0	0	-	-
+pauli	3	SWAP 0 2;S 0;SDG 1	-IXI	0	0	1	1/2	+III,+IIZ,-IXI,-IXZ,+ZII,+ZIZ,-ZXI,-ZXZ
+pauli	3	SWAP 0 2;S 0;SDG 1	-IXI	1	1	1	1/2	+III,+IIZ,+IXI,+IXZ,+ZII,+ZIZ,+ZXI,+ZXZ
+expect	3	SWAP 0 2;S 0;SDG 1	-IXI	0	0	0	-	-
+pauli	3	SWAP 0 2;S 0;SDG 1	+IXZ	0	0	1	1/2	+III,+IIZ,+IXI,+IXZ,+ZII,+ZIZ,+ZXI,+ZXZ
+pauli	3	SWAP 0 2;S 0;SDG 1	+IXZ	1	1	1	1/2	+III,+IIZ,-IXI,-IXZ,+ZII,+ZIZ,-ZXI,-ZXZ
+expect	3	SWAP 0 2;S 0;SDG 1	+IXZ	0	0	0	-	-
+group	3	SWAP 0 2;S 0;SDG 1	-	0	0	0	-	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	+ZII	0	0	0	1	+III,-IIX,-IZI,+IZX,+ZII,-ZIX,-ZZI,+ZZX
+z	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	+ZII	1	0	0	1	+III,-IIX,-IZI,+IZX,+ZII,-ZIX,-ZZI,+ZZX
+z	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	+IZI	0	1	0	1	+III,-IIX,-IZI,+IZX,+ZII,-ZIX,-ZZI,+ZZX
+z	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	+IZI	1	1	0	1	+III,-IIX,-IZI,+IZX,+ZII,-ZIX,-ZZI,+ZZX
+z	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	+IIZ	0	0	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+z	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	+IIZ	1	1	1	1/2	+III,-IIZ,-IZI,+IZZ,+ZII,-ZIZ,-ZZI,+ZZZ
+reset	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	0	0	0	0	1	+III,-IIX,-IZI,+IZX,+ZII,-ZIX,-ZZI,+ZZX
+reset	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	0	1	0	0	1	+III,-IIX,-IZI,+IZX,+ZII,-ZIX,-ZZI,+ZZX
+reset	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	1	0	1	0	1	+III,-IIX,+IZI,-IZX,+ZII,-ZIX,+ZZI,-ZZX
+reset	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	1	1	1	0	1	+III,-IIX,+IZI,-IZX,+ZII,-ZIX,+ZZI,-ZZX
+reset	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	2	0	0	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+reset	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	2	1	1	1	1/2	+III,+IIZ,-IZI,-IZZ,+ZII,+ZIZ,-ZZI,-ZZZ
+pauli	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	+XXZ	0	0	1	1/2	+III,+IZX,+XXZ,+XYY,-YXY,+YYZ,-ZIX,-ZZI
+pauli	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	+XXZ	1	1	1	1/2	+III,+IZX,-XXZ,-XYY,+YXY,-YYZ,-ZIX,-ZZI
+expect	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	+XXZ	0	0	0	-	-
+pauli	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	-ZZY	0	0	1	1/2	+III,+IIY,-IZI,-IZY,+ZII,+ZIY,-ZZI,-ZZY
+pauli	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	-ZZY	1	1	1	1/2	+III,-IIY,-IZI,+IZY,+ZII,-ZIY,-ZZI,+ZZY
+expect	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	-ZZY	0	0	0	-	-
+pauli	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	+YZY	0	0	1	1/2	+III,-IZI,+XIZ,-XZZ,-YIY,+YZY,-ZIX,+ZZX
+pauli	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	+YZY	1	1	1	1/2	+III,-IZI,-XIZ,+XZZ,+YIY,-YZY,-ZIX,+ZZX
+expect	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	+YZY	0	0	0	-	-
+group	3	CX 2 1;Z 2;X 2;Y 1;H 2;Z 0	-	0	0	0	-	+III,-IIX,-IZI,+IZX,+ZII,-ZIX,-ZZI,+ZZX
+z	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	+ZII	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	+ZII	1	1	1	1/2	+III,-IIZ,+IZI,-IZZ,-ZII,+ZIZ,-ZZI,+ZZZ
+z	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	+IZI	0	0	0	1	+III,+IZI,+XIX,+XZX,-YIY,-YZY,+ZIZ,+ZZZ
+z	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	+IZI	1	0	0	1	+III,+IZI,+XIX,+XZX,-YIY,-YZY,+ZIZ,+ZZZ
+z	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	+IIZ	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+z	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	+IIZ	1	1	1	1/2	+III,-IIZ,+IZI,-IZZ,-ZII,+ZIZ,-ZZI,+ZZZ
+reset	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	0	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	0	1	1	1	1/2	+III,-IIZ,+IZI,-IZZ,+ZII,-ZIZ,+ZZI,-ZZZ
+reset	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	1	0	0	0	1	+III,+IZI,+XIX,+XZX,-YIY,-YZY,+ZIZ,+ZZZ
+reset	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	1	1	0	0	1	+III,+IZI,+XIX,+XZX,-YIY,-YZY,+ZIZ,+ZZZ
+reset	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	2	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+ZII,+ZIZ,+ZZI,+ZZZ
+reset	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	2	1	1	1	1/2	+III,+IIZ,+IZI,+IZZ,-ZII,-ZIZ,-ZZI,-ZZZ
+pauli	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	+IZI	0	0	0	1	+III,+IZI,+XIX,+XZX,-YIY,-YZY,+ZIZ,+ZZZ
+pauli	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	+IZI	1	0	0	1	+III,+IZI,+XIX,+XZX,-YIY,-YZY,+ZIZ,+ZZZ
+expect	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	+IZI	0	1	0	-	-
+pauli	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	-ZZX	0	0	1	1/2	+III,+IZI,+XIZ,+XZZ,-YIY,-YZY,-ZIX,-ZZX
+pauli	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	-ZZX	1	1	1	1/2	+III,+IZI,-XIZ,-XZZ,-YIY,-YZY,+ZIX,+ZZX
+expect	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	-ZZX	0	0	0	-	-
+pauli	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	-ZZX	0	0	1	1/2	+III,+IZI,+XIZ,+XZZ,-YIY,-YZY,-ZIX,-ZZX
+pauli	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	-ZZX	1	1	1	1/2	+III,+IZI,-XIZ,-XZZ,-YIY,-YZY,+ZIX,+ZZX
+expect	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	-ZZX	0	0	0	-	-
+group	3	Z 2;X 1;CZ 2 1;SWAP 1 2;SDG 2;H 1;X 2;CX 1 2;CZ 1 0;SWAP 0 1	-	0	0	0	-	+III,+IZI,+XIX,+XZX,-YIY,-YZY,+ZIZ,+ZZZ
+z	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	+ZII	0	0	1	1/2	+III,-IIX,+IZI,-IZX,+ZII,-ZIX,+ZZI,-ZZX
+z	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	+ZII	1	1	1	1/2	+III,+IIX,+IZI,+IZX,-ZII,-ZIX,-ZZI,-ZZX
+z	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	+IZI	0	0	0	1	+III,+IZI,+XIY,+XZY,+YIZ,+YZZ,-ZIX,-ZZX
+z	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	+IZI	1	0	0	1	+III,+IZI,+XIY,+XZY,+YIZ,+YZZ,-ZIX,-ZZX
+z	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	+IIZ	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+YII,+YIZ,+YZI,+YZZ
+z	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	+IIZ	1	1	1	1/2	+III,-IIZ,+IZI,-IZZ,-YII,+YIZ,-YZI,+YZZ
+reset	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	0	0	0	1	1/2	+III,-IIX,+IZI,-IZX,+ZII,-ZIX,+ZZI,-ZZX
+reset	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	0	1	1	1	1/2	+III,+IIX,+IZI,+IZX,+ZII,+ZIX,+ZZI,+ZZX
+reset	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	1	0	0	0	1	+III,+IZI,+XIY,+XZY,+YIZ,+YZZ,-ZIX,-ZZX
+reset	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	1	1	0	0	1	+III,+IZI,+XIY,+XZY,+YIZ,+YZZ,-ZIX,-ZZX
+reset	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	2	0	0	1	1/2	+III,+IIZ,+IZI,+IZZ,+YII,+YIZ,+YZI,+YZZ
+reset	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	2	1	1	1	1/2	+III,+IIZ,+IZI,+IZZ,-YII,-YIZ,-YZI,-YZZ
+pauli	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	-ZIX	0	0	0	1	+III,+IZI,+XIY,+XZY,+YIZ,+YZZ,-ZIX,-ZZX
+pauli	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	-ZIX	1	0	0	1	+III,+IZI,+XIY,+XZY,+YIZ,+YZZ,-ZIX,-ZZX
+expect	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	-ZIX	0	1	0	-	-
+pauli	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	+ZIY	0	0	1	1/2	+III,+IZI,+XIX,+XZX,+YIZ,+YZZ,+ZIY,+ZZY
+pauli	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	+ZIY	1	1	1	1/2	+III,+IZI,-XIX,-XZX,+YIZ,+YZZ,-ZIY,-ZZY
+expect	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	+ZIY	0	0	0	-	-
+pauli	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	-YZY	0	0	1	1/2	+III,+IZI,+XIZ,+XZZ,-YIY,-YZY,-ZIX,-ZZX
+pauli	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	-YZY	1	1	1	1/2	+III,+IZI,-XIZ,-XZZ,+YIY,+YZY,-ZIX,-ZZX
+expect	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	-YZY	0	0	0	-	-
+group	3	X 1;CZ 1 2;H 2;CZ 0 2;CX 2 0;X 1;X 2;H 2;CX 1 0;Y 2;Z 0;CZ 0 1;Y 2;SDG 0	-	0	0	0	-	+III,+IZI,+XIY,+XZY,+YIZ,+YZZ,-ZIX,-ZZX
+z	4	-	+ZIII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+ZIII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IZII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IZII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IIZI	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IIZI	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IIIZ	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IIIZ	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	0	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	0	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	1	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	1	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	2	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	2	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	3	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	3	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+pauli	4	-	+YXZZ	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+XYII,+XYIZ,+XYZI,+XYZZ,+YXII,+YXIZ,+YXZI,+YXZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+pauli	4	-	+YXZZ	1	1	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,-XYII,-XYIZ,-XYZI,-XYZZ,-YXII,-YXIZ,-YXZI,-YXZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+expect	4	-	+YXZZ	0	0	0	-	-
+pauli	4	-	+ZXIX	0	0	1	1/2	+IIII,+IIZI,+IXIX,+IXZX,-IYIY,-IYZY,+IZIZ,+IZZZ,+ZIII,+ZIZI,+ZXIX,+ZXZX,-ZYIY,-ZYZY,+ZZIZ,+ZZZZ
+pauli	4	-	+ZXIX	1	1	1	1/2	+IIII,+IIZI,-IXIX,-IXZX,+IYIY,+IYZY,+IZIZ,+IZZZ,+ZIII,+ZIZI,-ZXIX,-ZXZX,+ZYIY,+ZYZY,+ZZIZ,+ZZZZ
+expect	4	-	+ZXIX	0	0	0	-	-
+pauli	4	-	+IXYI	0	0	1	1/2	+IIII,+IIIZ,+IXYI,+IXYZ,+IYXI,+IYXZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZXYI,+ZXYZ,+ZYXI,+ZYXZ,+ZZZI,+ZZZZ
+pauli	4	-	+IXYI	1	1	1	1/2	+IIII,+IIIZ,-IXYI,-IXYZ,-IYXI,-IYXZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,-ZXYI,-ZXYZ,-ZYXI,-ZYXZ,+ZZZI,+ZZZZ
+expect	4	-	+IXYI	0	0	0	-	-
+group	4	-	-	0	0	0	-	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	SWAP 1 0	+ZIII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	SWAP 1 0	+ZIII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	SWAP 1 0	+IZII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	SWAP 1 0	+IZII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	SWAP 1 0	+IIZI	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	SWAP 1 0	+IIZI	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	SWAP 1 0	+IIIZ	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	SWAP 1 0	+IIIZ	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	SWAP 1 0	0	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	SWAP 1 0	0	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	SWAP 1 0	1	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	SWAP 1 0	1	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	SWAP 1 0	2	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	SWAP 1 0	2	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	SWAP 1 0	3	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	SWAP 1 0	3	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+pauli	4	SWAP 1 0	+ZXIZ	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IXII,+IXIZ,+IXZI,+IXZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZXII,+ZXIZ,+ZXZI,+ZXZZ
+pauli	4	SWAP 1 0	+ZXIZ	1	1	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,-IXII,-IXIZ,-IXZI,-IXZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,-ZXII,-ZXIZ,-ZXZI,-ZXZZ
+expect	4	SWAP 1 0	+ZXIZ	0	0	0	-	-
+pauli	4	SWAP 1 0	+ZYIX	0	0	1	1/2	+IIII,+IIZI,+IXIY,+IXZY,+IYIX,+IYZX,+IZIZ,+IZZZ,+ZIII,+ZIZI,+ZXIY,+ZXZY,+ZYIX,+ZYZX,+ZZIZ,+ZZZZ
+pauli	4	SWAP 1 0	+ZYIX	1	1	1	1/2	+IIII,+IIZI,-IXIY,-IXZY,-IYIX,-IYZX,+IZIZ,+IZZZ,+ZIII,+ZIZI,-ZXIY,-ZXZY,-ZYIX,-ZYZX,+ZZIZ,+ZZZZ
+expect	4	SWAP 1 0	+ZYIX	0	0	0	-	-
+pauli	4	SWAP 1 0	-XIZI	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-XIII,-XIIZ,-XIZI,-XIZZ,-XZII,-XZIZ,-XZZI,-XZZZ
+pauli	4	SWAP 1 0	-XIZI	1	1	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+XIII,+XIIZ,+XIZI,+XIZZ,+XZII,+XZIZ,+XZZI,+XZZZ
+expect	4	SWAP 1 0	-XIZI	0	0	0	-	-
+group	4	SWAP 1 0	-	0	0	0	-	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	H 3;Y 2;SDG 2	+ZIII	0	0	0	1	+IIII,+IIIX,-IIZI,-IIZX,+IZII,+IZIX,-IZZI,-IZZX,+ZIII,+ZIIX,-ZIZI,-ZIZX,+ZZII,+ZZIX,-ZZZI,-ZZZX
+z	4	H 3;Y 2;SDG 2	+ZIII	1	0	0	1	+IIII,+IIIX,-IIZI,-IIZX,+IZII,+IZIX,-IZZI,-IZZX,+ZIII,+ZIIX,-ZIZI,-ZIZX,+ZZII,+ZZIX,-ZZZI,-ZZZX
+z	4	H 3;Y 2;SDG 2	+IZII	0	0	0	1	+IIII,+IIIX,-IIZI,-IIZX,+IZII,+IZIX,-IZZI,-IZZX,+ZIII,+ZIIX,-ZIZI,-ZIZX,+ZZII,+ZZIX,-ZZZI,-ZZZX
+z	4	H 3;Y 2;SDG 2	+IZII	1	0	0	1	+IIII,+IIIX,-IIZI,-IIZX,+IZII,+IZIX,-IZZI,-IZZX,+ZIII,+ZIIX,-ZIZI,-ZIZX,+ZZII,+ZZIX,-ZZZI,-ZZZX
+z	4	H 3;Y 2;SDG 2	+IIZI	0	1	0	1	+IIII,+IIIX,-IIZI,-IIZX,+IZII,+IZIX,-IZZI,-IZZX,+ZIII,+ZIIX,-ZIZI,-ZIZX,+ZZII,+ZZIX,-ZZZI,-ZZZX
+z	4	H 3;Y 2;SDG 2	+IIZI	1	1	0	1	+IIII,+IIIX,-IIZI,-IIZX,+IZII,+IZIX,-IZZI,-IZZX,+ZIII,+ZIIX,-ZIZI,-ZIZX,+ZZII,+ZZIX,-ZZZI,-ZZZX
+z	4	H 3;Y 2;SDG 2	+IIIZ	0	0	1	1/2	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+z	4	H 3;Y 2;SDG 2	+IIIZ	1	1	1	1/2	+IIII,-IIIZ,-IIZI,+IIZZ,+IZII,-IZIZ,-IZZI,+IZZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,+ZZII,-ZZIZ,-ZZZI,+ZZZZ
+reset	4	H 3;Y 2;SDG 2	0	0	0	0	1	+IIII,+IIIX,-IIZI,-IIZX,+IZII,+IZIX,-IZZI,-IZZX,+ZIII,+ZIIX,-ZIZI,-ZIZX,+ZZII,+ZZIX,-ZZZI,-ZZZX
+reset	4	H 3;Y 2;SDG 2	0	1	0	0	1	+IIII,+IIIX,-IIZI,-IIZX,+IZII,+IZIX,-IZZI,-IZZX,+ZIII,+ZIIX,-ZIZI,-ZIZX,+ZZII,+ZZIX,-ZZZI,-ZZZX
+reset	4	H 3;Y 2;SDG 2	1	0	0	0	1	+IIII,+IIIX,-IIZI,-IIZX,+IZII,+IZIX,-IZZI,-IZZX,+ZIII,+ZIIX,-ZIZI,-ZIZX,+ZZII,+ZZIX,-ZZZI,-ZZZX
+reset	4	H 3;Y 2;SDG 2	1	1	0	0	1	+IIII,+IIIX,-IIZI,-IIZX,+IZII,+IZIX,-IZZI,-IZZX,+ZIII,+ZIIX,-ZIZI,-ZIZX,+ZZII,+ZZIX,-ZZZI,-ZZZX
+reset	4	H 3;Y 2;SDG 2	2	0	1	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+reset	4	H 3;Y 2;SDG 2	2	1	1	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+reset	4	H 3;Y 2;SDG 2	3	0	0	1	1/2	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+reset	4	H 3;Y 2;SDG 2	3	1	1	1	1/2	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+pauli	4	H 3;Y 2;SDG 2	+YXIZ	0	0	1	1/2	+IIII,-IIZI,+IZIX,-IZZX,-XXIY,+XXZY,+XYIZ,-XYZZ,+YXIZ,-YXZZ,+YYIY,-YYZY,+ZIIX,-ZIZX,+ZZII,-ZZZI
+pauli	4	H 3;Y 2;SDG 2	+YXIZ	1	1	1	1/2	+IIII,-IIZI,+IZIX,-IZZX,+XXIY,-XXZY,-XYIZ,+XYZZ,-YXIZ,+YXZZ,-YYIY,+YYZY,+ZIIX,-ZIZX,+ZZII,-ZZZI
+expect	4	H 3;Y 2;SDG 2	+YXIZ	0	0	0	-	-
+pauli	4	H 3;Y 2;SDG 2	-IZYX	0	0	1	1/2	+IIII,+IIIX,-IIYI,-IIYX,+IZII,+IZIX,-IZYI,-IZYX,+ZIII,+ZIIX,-ZIYI,-ZIYX,+ZZII,+ZZIX,-ZZYI,-ZZYX
+pauli	4	H 3;Y 2;SDG 2	-IZYX	1	1	1	1/2	+IIII,+IIIX,+IIYI,+IIYX,+IZII,+IZIX,+IZYI,+IZYX,+ZIII,+ZIIX,+ZIYI,+ZIYX,+ZZII,+ZZIX,+ZZYI,+ZZYX
+expect	4	H 3;Y 2;SDG 2	-IZYX	0	0	0	-	-
+pauli	4	H 3;Y 2;SDG 2	-XYXY	0	0	1	1/2	+IIII,-IIZX,+IZIX,-IZZI,-XXXZ,+XXYY,-XYXY,-XYYZ,-YXXY,-YXYZ,+YYXZ,-YYYY,+ZIIX,-ZIZI,+ZZII,-ZZZX
+pauli	4	H 3;Y 2;SDG 2	-XYXY	1	1	1	1/2	+IIII,-IIZX,+IZIX,-IZZI,+XXXZ,-XXYY,+XYXY,+XYYZ,+YXXY,+YXYZ,-YYXZ,+YYYY,+ZIIX,-ZIZI,+ZZII,-ZZZX
+expect	4	H 3;Y 2;SDG 2	-XYXY	0	0	0	-	-
+group	4	H 3;Y 2;SDG 2	-	0	0	0	-	+IIII,+IIIX,-IIZI,-IIZX,+IZII,+IZIX,-IZZI,-IZZX,+ZIII,+ZIIX,-ZIZI,-ZIZX,+ZZII,+ZZIX,-ZZZI,-ZZZX
+z	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	+ZIII	0	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+z	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	+ZIII	1	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+z	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	+IZII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+z	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	+IZII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+z	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	+IIZI	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+z	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	+IIZI	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+z	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	+IIIZ	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+z	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	+IIIZ	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+reset	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	0	0	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	0	1	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	1	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+reset	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	1	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+reset	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	2	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+reset	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	2	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+reset	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	3	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+reset	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	3	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+pauli	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	-XZYI	0	0	1	1/2	+IIII,+IIIZ,+IZII,+IZIZ,-XIYI,-XIYZ,-XZYI,-XZYZ,+YIXI,+YIXZ,+YZXI,+YZXZ,-ZIZI,-ZIZZ,-ZZZI,-ZZZZ
+pauli	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	-XZYI	1	1	1	1/2	+IIII,+IIIZ,+IZII,+IZIZ,+XIYI,+XIYZ,+XZYI,+XZYZ,-YIXI,-YIXZ,-YZXI,-YZXZ,-ZIZI,-ZIZZ,-ZZZI,-ZZZZ
+expect	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	-XZYI	0	0	0	-	-
+pauli	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	-ZXIX	0	0	1	1/2	+IIII,+IIZI,+IXIX,+IXZX,-IYIY,-IYZY,+IZIZ,+IZZZ,-ZIII,-ZIZI,-ZXIX,-ZXZX,+ZYIY,+ZYZY,-ZZIZ,-ZZZZ
+pauli	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	-ZXIX	1	1	1	1/2	+IIII,+IIZI,-IXIX,-IXZX,+IYIY,+IYZY,+IZIZ,+IZZZ,-ZIII,-ZIZI,+ZXIX,+ZXZX,-ZYIY,-ZYZY,-ZZIZ,-ZZZZ
+expect	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	-ZXIX	0	0	0	-	-
+pauli	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	-XXIX	0	0	1	1/2	+IIII,+IIZI,+IZIZ,+IZZZ,-XXIX,-XXZX,+XYIY,+XYZY,-YXIY,-YXZY,-YYIX,-YYZX,-ZIIZ,-ZIZZ,-ZZII,-ZZZI
+pauli	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	-XXIX	1	1	1	1/2	+IIII,+IIZI,+IZIZ,+IZZZ,+XXIX,+XXZX,-XYIY,-XYZY,+YXIY,+YXZY,+YYIX,+YYZX,-ZIIZ,-ZIZZ,-ZZII,-ZZZI
+expect	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	-XXIX	0	0	0	-	-
+group	4	CZ 0 1;H 3;CZ 0 1;Y 0;CZ 3 2;H 3	-	0	0	0	-	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+z	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	+ZIII	0	0	0	1	+IIII,-IIIZ,-IIZI,+IIZZ,-IXII,+IXIZ,+IXZI,-IXZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,-ZXII,+ZXIZ,+ZXZI,-ZXZZ
+z	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	+ZIII	1	0	0	1	+IIII,-IIIZ,-IIZI,+IIZZ,-IXII,+IXIZ,+IXZI,-IXZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,-ZXII,+ZXIZ,+ZXZI,-ZXZZ
+z	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	+IZII	0	0	1	1/2	+IIII,-IIIZ,-IIZI,+IIZZ,+IZII,-IZIZ,-IZZI,+IZZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,+ZZII,-ZZIZ,-ZZZI,+ZZZZ
+z	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	+IZII	1	1	1	1/2	+IIII,-IIIZ,-IIZI,+IIZZ,-IZII,+IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,-ZZII,+ZZIZ,+ZZZI,-ZZZZ
+z	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	+IIZI	0	1	0	1	+IIII,-IIIZ,-IIZI,+IIZZ,-IXII,+IXIZ,+IXZI,-IXZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,-ZXII,+ZXIZ,+ZXZI,-ZXZZ
+z	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	+IIZI	1	1	0	1	+IIII,-IIIZ,-IIZI,+IIZZ,-IXII,+IXIZ,+IXZI,-IXZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,-ZXII,+ZXIZ,+ZXZI,-ZXZZ
+z	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	+IIIZ	0	1	0	1	+IIII,-IIIZ,-IIZI,+IIZZ,-IXII,+IXIZ,+IXZI,-IXZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,-ZXII,+ZXIZ,+ZXZI,-ZXZZ
+z	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	+IIIZ	1	1	0	1	+IIII,-IIIZ,-IIZI,+IIZZ,-IXII,+IXIZ,+IXZI,-IXZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,-ZXII,+ZXIZ,+ZXZI,-ZXZZ
+reset	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	0	0	0	0	1	+IIII,-IIIZ,-IIZI,+IIZZ,-IXII,+IXIZ,+IXZI,-IXZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,-ZXII,+ZXIZ,+ZXZI,-ZXZZ
+reset	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	0	1	0	0	1	+IIII,-IIIZ,-IIZI,+IIZZ,-IXII,+IXIZ,+IXZI,-IXZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,-ZXII,+ZXIZ,+ZXZI,-ZXZZ
+reset	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	1	0	0	1	1/2	+IIII,-IIIZ,-IIZI,+IIZZ,+IZII,-IZIZ,-IZZI,+IZZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,+ZZII,-ZZIZ,-ZZZI,+ZZZZ
+reset	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	1	1	1	1	1/2	+IIII,-IIIZ,-IIZI,+IIZZ,+IZII,-IZIZ,-IZZI,+IZZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,+ZZII,-ZZIZ,-ZZZI,+ZZZZ
+reset	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	2	0	1	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,-IXII,+IXIZ,-IXZI,+IXZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,-ZXII,+ZXIZ,-ZXZI,+ZXZZ
+reset	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	2	1	1	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,-IXII,+IXIZ,-IXZI,+IXZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,-ZXII,+ZXIZ,-ZXZI,+ZXZZ
+reset	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	3	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IXII,-IXIZ,+IXZI,+IXZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,-ZXII,-ZXIZ,+ZXZI,+ZXZZ
+reset	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	3	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IXII,-IXIZ,+IXZI,+IXZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,-ZXII,-ZXIZ,+ZXZI,+ZXZZ
+pauli	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	+ZZYZ	0	0	1	1/2	+IIII,-IIIZ,+IXZI,-IXZZ,+IYXI,-IYXZ,-IZYI,+IZYZ,+ZIII,-ZIIZ,+ZXZI,-ZXZZ,+ZYXI,-ZYXZ,-ZZYI,+ZZYZ
+pauli	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	+ZZYZ	1	1	1	1/2	+IIII,-IIIZ,+IXZI,-IXZZ,-IYXI,+IYXZ,+IZYI,-IZYZ,+ZIII,-ZIIZ,+ZXZI,-ZXZZ,-ZYXI,+ZYXZ,+ZZYI,-ZZYZ
+expect	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	+ZZYZ	0	0	0	-	-
+pauli	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	-XXZI	0	0	1	1/2	+IIII,-IIIZ,-IIZI,+IIZZ,-IXII,+IXIZ,+IXZI,-IXZZ,-XIII,+XIIZ,+XIZI,-XIZZ,+XXII,-XXIZ,-XXZI,+XXZZ
+pauli	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	-XXZI	1	1	1	1/2	+IIII,-IIIZ,-IIZI,+IIZZ,-IXII,+IXIZ,+IXZI,-IXZZ,+XIII,-XIIZ,-XIZI,+XIZZ,-XXII,+XXIZ,+XXZI,-XXZZ
+expect	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	-XXZI	0	0	0	-	-
+pauli	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	-ZXXY	0	0	1	1/2	+IIII,+IIXY,+IIYX,+IIZZ,-IXII,-IXXY,-IXYX,-IXZZ,+ZIII,+ZIXY,+ZIYX,+ZIZZ,-ZXII,-ZXXY,-ZXYX,-ZXZZ
+pauli	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	-ZXXY	1	1	1	1/2	+IIII,-IIXY,-IIYX,+IIZZ,-IXII,+IXXY,+IXYX,-IXZZ,+ZIII,-ZIXY,-ZIYX,+ZIZZ,-ZXII,+ZXXY,+ZXYX,-ZXZZ
+expect	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	-ZXXY	0	0	0	-	-
+group	4	Z 2;Y 2;CX 1 2;CX 0 2;H 2;X 0;SWAP 1 2;SWAP 0 3;X 2;S 3	-	0	0	0	-	+IIII,-IIIZ,-IIZI,+IIZZ,-IXII,+IXIZ,+IXZI,-IXZZ,+ZIII,-ZIIZ,-ZIZI,+ZIZZ,-ZXII,+ZXIZ,+ZXZI,-ZXZZ
+z	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+ZIII	0	0	0	1	+IIII,+IIIZ,+IXZI,+IXZZ,+IYXI,+IYXZ,-IZYI,-IZYZ,+ZIII,+ZIIZ,+ZXZI,+ZXZZ,+ZYXI,+ZYXZ,-ZZYI,-ZZYZ
+z	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+ZIII	1	0	0	1	+IIII,+IIIZ,+IXZI,+IXZZ,+IYXI,+IYXZ,-IZYI,-IZYZ,+ZIII,+ZIIZ,+ZXZI,+ZXZZ,+ZYXI,+ZYXZ,-ZZYI,-ZZYZ
+z	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+IZII	0	0	1	1/2	+IIII,+IIIZ,-IIYI,-IIYZ,+IZII,+IZIZ,-IZYI,-IZYZ,+ZIII,+ZIIZ,-ZIYI,-ZIYZ,+ZZII,+ZZIZ,-ZZYI,-ZZYZ
+z	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+IZII	1	1	1	1/2	+IIII,+IIIZ,+IIYI,+IIYZ,-IZII,-IZIZ,-IZYI,-IZYZ,+ZIII,+ZIIZ,+ZIYI,+ZIYZ,-ZZII,-ZZIZ,-ZZYI,-ZZYZ
+z	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+IIZI	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IXII,+IXIZ,+IXZI,+IXZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZXII,+ZXIZ,+ZXZI,+ZXZZ
+z	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+IIZI	1	1	1	1/2	+IIII,+IIIZ,-IIZI,-IIZZ,-IXII,-IXIZ,+IXZI,+IXZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,-ZXII,-ZXIZ,+ZXZI,+ZXZZ
+z	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+IIIZ	0	0	0	1	+IIII,+IIIZ,+IXZI,+IXZZ,+IYXI,+IYXZ,-IZYI,-IZYZ,+ZIII,+ZIIZ,+ZXZI,+ZXZZ,+ZYXI,+ZYXZ,-ZZYI,-ZZYZ
+z	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+IIIZ	1	0	0	1	+IIII,+IIIZ,+IXZI,+IXZZ,+IYXI,+IYXZ,-IZYI,-IZYZ,+ZIII,+ZIIZ,+ZXZI,+ZXZZ,+ZYXI,+ZYXZ,-ZZYI,-ZZYZ
+reset	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	0	0	0	0	1	+IIII,+IIIZ,+IXZI,+IXZZ,+IYXI,+IYXZ,-IZYI,-IZYZ,+ZIII,+ZIIZ,+ZXZI,+ZXZZ,+ZYXI,+ZYXZ,-ZZYI,-ZZYZ
+reset	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	0	1	0	0	1	+IIII,+IIIZ,+IXZI,+IXZZ,+IYXI,+IYXZ,-IZYI,-IZYZ,+ZIII,+ZIIZ,+ZXZI,+ZXZZ,+ZYXI,+ZYXZ,-ZZYI,-ZZYZ
+reset	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	1	0	0	1	1/2	+IIII,+IIIZ,-IIYI,-IIYZ,+IZII,+IZIZ,-IZYI,-IZYZ,+ZIII,+ZIIZ,-ZIYI,-ZIYZ,+ZZII,+ZZIZ,-ZZYI,-ZZYZ
+reset	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	1	1	1	1	1/2	+IIII,+IIIZ,+IIYI,+IIYZ,+IZII,+IZIZ,+IZYI,+IZYZ,+ZIII,+ZIIZ,+ZIYI,+ZIYZ,+ZZII,+ZZIZ,+ZZYI,+ZZYZ
+reset	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	2	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IXII,+IXIZ,+IXZI,+IXZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZXII,+ZXIZ,+ZXZI,+ZXZZ
+reset	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	2	1	1	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,-IXII,-IXIZ,-IXZI,-IXZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,-ZXII,-ZXIZ,-ZXZI,-ZXZZ
+reset	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	3	0	0	0	1	+IIII,+IIIZ,+IXZI,+IXZZ,+IYXI,+IYXZ,-IZYI,-IZYZ,+ZIII,+ZIIZ,+ZXZI,+ZXZZ,+ZYXI,+ZYXZ,-ZZYI,-ZZYZ
+reset	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	3	1	0	0	1	+IIII,+IIIZ,+IXZI,+IXZZ,+IYXI,+IYXZ,-IZYI,-IZYZ,+ZIII,+ZIIZ,+ZXZI,+ZXZZ,+ZYXI,+ZYXZ,-ZZYI,-ZZYZ
+pauli	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+YZXI	0	0	1	1/2	+IIII,+IIIZ,+IXZI,+IXZZ,+XIZI,+XIZZ,+XXII,+XXIZ,+YYYI,+YYYZ,+YZXI,+YZXZ,+ZYXI,+ZYXZ,-ZZYI,-ZZYZ
+pauli	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+YZXI	1	1	1	1/2	+IIII,+IIIZ,+IXZI,+IXZZ,-XIZI,-XIZZ,-XXII,-XXIZ,-YYYI,-YYYZ,-YZXI,-YZXZ,+ZYXI,+ZYXZ,-ZZYI,-ZZYZ
+expect	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+YZXI	0	0	0	-	-
+pauli	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+IYZY	0	0	1	1/2	+IIII,-IIYX,-IXXY,+IXZZ,+IYXZ,+IYZY,+IZIX,-IZYI,+ZIII,-ZIYX,-ZXXY,+ZXZZ,+ZYXZ,+ZYZY,+ZZIX,-ZZYI
+pauli	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+IYZY	1	1	1	1/2	+IIII,+IIYX,+IXXY,+IXZZ,+IYXZ,-IYZY,-IZIX,-IZYI,+ZIII,+ZIYX,+ZXXY,+ZXZZ,+ZYXZ,-ZYZY,-ZZIX,-ZZYI
+expect	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+IYZY	0	0	0	-	-
+pauli	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+YIZZ	0	0	1	1/2	+IIII,+IIIZ,+IXZI,+IXZZ,-XYYI,-XYYZ,-XZXI,-XZXZ,+YIZI,+YIZZ,+YXII,+YXIZ,+ZYXI,+ZYXZ,-ZZYI,-ZZYZ
+pauli	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+YIZZ	1	1	1	1/2	+IIII,+IIIZ,+IXZI,+IXZZ,+XYYI,+XYYZ,+XZXI,+XZXZ,-YIZI,-YIZZ,-YXII,-YXIZ,+ZYXI,+ZYXZ,-ZZYI,-ZZYZ
+expect	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	+YIZZ	0	0	0	-	-
+group	4	SWAP 2 3;Z 3;S 0;SWAP 2 1;H 2;CX 2 1;Y 2;H 1;Z 3;S 2;Y 1;Z 2;CZ 0 3;SWAP 0 3	-	0	0	0	-	+IIII,+IIIZ,+IXZI,+IXZZ,+IYXI,+IYXZ,-IZYI,-IZYZ,+ZIII,+ZIIZ,+ZXZI,+ZXZZ,+ZYXI,+ZYXZ,-ZZYI,-ZZYZ
+z	4	-	+ZIII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+ZIII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IZII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IZII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IIZI	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IIZI	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IIIZ	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IIIZ	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	0	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	0	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	1	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	1	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	2	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	2	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	3	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	3	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+pauli	4	-	-ZYZY	0	0	1	1/2	+IIII,+IIZI,+IXIX,+IXZX,-IYIY,-IYZY,+IZIZ,+IZZZ,+ZIII,+ZIZI,+ZXIX,+ZXZX,-ZYIY,-ZYZY,+ZZIZ,+ZZZZ
+pauli	4	-	-ZYZY	1	1	1	1/2	+IIII,+IIZI,-IXIX,-IXZX,+IYIY,+IYZY,+IZIZ,+IZZZ,+ZIII,+ZIZI,-ZXIX,-ZXZX,+ZYIY,+ZYZY,+ZZIZ,+ZZZZ
+expect	4	-	-ZYZY	0	0	0	-	-
+pauli	4	-	+XXXZ	0	0	1	1/2	+IIII,+IIIZ,+IZZI,+IZZZ,+XXXI,+XXXZ,-XYYI,-XYYZ,-YXYI,-YXYZ,-YYXI,-YYXZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ
+pauli	4	-	+XXXZ	1	1	1	1/2	+IIII,+IIIZ,+IZZI,+IZZZ,-XXXI,-XXXZ,+XYYI,+XYYZ,+YXYI,+YXYZ,+YYXI,+YYXZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ
+expect	4	-	+XXXZ	0	0	0	-	-
+pauli	4	-	-ZIXZ	0	0	1	1/2	+IIII,+IIIZ,-IIXI,-IIXZ,+IZII,+IZIZ,-IZXI,-IZXZ,+ZIII,+ZIIZ,-ZIXI,-ZIXZ,+ZZII,+ZZIZ,-ZZXI,-ZZXZ
+pauli	4	-	-ZIXZ	1	1	1	1/2	+IIII,+IIIZ,+IIXI,+IIXZ,+IZII,+IZIZ,+IZXI,+IZXZ,+ZIII,+ZIIZ,+ZIXI,+ZIXZ,+ZZII,+ZZIZ,+ZZXI,+ZZXZ
+expect	4	-	-ZIXZ	0	0	0	-	-
+group	4	-	-	0	0	0	-	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 1 2	+ZIII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 1 2	+ZIII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 1 2	+IZII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 1 2	+IZII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 1 2	+IIZI	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 1 2	+IIZI	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 1 2	+IIIZ	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 1 2	+IIIZ	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 1 2	0	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 1 2	0	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 1 2	1	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 1 2	1	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 1 2	2	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 1 2	2	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 1 2	3	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 1 2	3	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+pauli	4	CX 1 2	+IIXX	0	0	1	1/2	+IIII,+IIXX,-IIYY,+IIZZ,+IZII,+IZXX,-IZYY,+IZZZ,+ZIII,+ZIXX,-ZIYY,+ZIZZ,+ZZII,+ZZXX,-ZZYY,+ZZZZ
+pauli	4	CX 1 2	+IIXX	1	1	1	1/2	+IIII,-IIXX,+IIYY,+IIZZ,+IZII,-IZXX,+IZYY,+IZZZ,+ZIII,-ZIXX,+ZIYY,+ZIZZ,+ZZII,-ZZXX,+ZZYY,+ZZZZ
+expect	4	CX 1 2	+IIXX	0	0	0	-	-
+pauli	4	CX 1 2	+ZXYX	0	0	1	1/2	+IIII,+IIZZ,+IXXY,+IXYX,+IYXX,-IYYY,+IZIZ,+IZZI,+ZIII,+ZIZZ,+ZXXY,+ZXYX,+ZYXX,-ZYYY,+ZZIZ,+ZZZI
+pauli	4	CX 1 2	+ZXYX	1	1	1	1/2	+IIII,+IIZZ,-IXXY,-IXYX,-IYXX,+IYYY,+IZIZ,+IZZI,+ZIII,+ZIZZ,-ZXXY,-ZXYX,-ZYXX,+ZYYY,+ZZIZ,+ZZZI
+expect	4	CX 1 2	+ZXYX	0	0	0	-	-
+pauli	4	CX 1 2	+YIZI	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+YIII,+YIIZ,+YIZI,+YIZZ,+YZII,+YZIZ,+YZZI,+YZZZ
+pauli	4	CX 1 2	+YIZI	1	1	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-YIII,-YIIZ,-YIZI,-YIZZ,-YZII,-YZIZ,-YZZI,-YZZZ
+expect	4	CX 1 2	+YIZI	0	0	0	-	-
+group	4	CX 1 2	-	0	0	0	-	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CZ 1 3;X 1;Y 1	+ZIII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CZ 1 3;X 1;Y 1	+ZIII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CZ 1 3;X 1;Y 1	+IZII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CZ 1 3;X 1;Y 1	+IZII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CZ 1 3;X 1;Y 1	+IIZI	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CZ 1 3;X 1;Y 1	+IIZI	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CZ 1 3;X 1;Y 1	+IIIZ	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CZ 1 3;X 1;Y 1	+IIIZ	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CZ 1 3;X 1;Y 1	0	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CZ 1 3;X 1;Y 1	0	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CZ 1 3;X 1;Y 1	1	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CZ 1 3;X 1;Y 1	1	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CZ 1 3;X 1;Y 1	2	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CZ 1 3;X 1;Y 1	2	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CZ 1 3;X 1;Y 1	3	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CZ 1 3;X 1;Y 1	3	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+pauli	4	CZ 1 3;X 1;Y 1	+XXXX	0	0	1	1/2	+IIII,+IIZZ,+IZIZ,+IZZI,+XXXX,-XXYY,-XYXY,-XYYX,-YXXY,-YXYX,-YYXX,+YYYY,+ZIIZ,+ZIZI,+ZZII,+ZZZZ
+pauli	4	CZ 1 3;X 1;Y 1	+XXXX	1	1	1	1/2	+IIII,+IIZZ,+IZIZ,+IZZI,-XXXX,+XXYY,+XYXY,+XYYX,+YXXY,+YXYX,+YYXX,-YYYY,+ZIIZ,+ZIZI,+ZZII,+ZZZZ
+expect	4	CZ 1 3;X 1;Y 1	+XXXX	0	0	0	-	-
+pauli	4	CZ 1 3;X 1;Y 1	-IYII	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,-IYII,-IYIZ,-IYZI,-IYZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,-ZYII,-ZYIZ,-ZYZI,-ZYZZ
+pauli	4	CZ 1 3;X 1;Y 1	-IYII	1	1	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IYII,+IYIZ,+IYZI,+IYZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZYII,+ZYIZ,+ZYZI,+ZYZZ
+expect	4	CZ 1 3;X 1;Y 1	-IYII	0	0	0	-	-
+pauli	4	CZ 1 3;X 1;Y 1	+ZIXY	0	0	1	1/2	+IIII,+IIXY,+IIYX,+IIZZ,+IZII,+IZXY,+IZYX,+IZZZ,+ZIII,+ZIXY,+ZIYX,+ZIZZ,+ZZII,+ZZXY,+ZZYX,+ZZZZ
+pauli	4	CZ 1 3;X 1;Y 1	+ZIXY	1	1	1	1/2	+IIII,-IIXY,-IIYX,+IIZZ,+IZII,-IZXY,-IZYX,+IZZZ,+ZIII,-ZIXY,-ZIYX,+ZIZZ,+ZZII,-ZZXY,-ZZYX,+ZZZZ
+expect	4	CZ 1 3;X 1;Y 1	+ZIXY	0	0	0	-	-
+group	4	CZ 1 3;X 1;Y 1	-	0	0	0	-	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	+ZIII	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+z	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	+ZIII	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+z	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	+IZII	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+z	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	+IZII	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+z	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	+IIZI	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+z	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	+IIZI	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+z	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	+IIIZ	0	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+z	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	+IIIZ	1	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+reset	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	0	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	0	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	1	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	1	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	2	0	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,-IZII,-IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	2	1	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,-IZII,-IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	3	0	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+reset	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	3	1	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+pauli	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	+ZIZX	0	0	1	1/2	+IIII,+IIIX,-IIZI,-IIZX,-IZII,-IZIX,+IZZI,+IZZX,-ZIII,-ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,-ZZZI,-ZZZX
+pauli	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	+ZIZX	1	1	1	1/2	+IIII,-IIIX,-IIZI,+IIZX,-IZII,+IZIX,+IZZI,-IZZX,-ZIII,+ZIIX,+ZIZI,-ZIZX,+ZZII,-ZZIX,-ZZZI,+ZZZX
+expect	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	+ZIZX	0	0	0	-	-
+pauli	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	-YZZI	0	0	1	1/2	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-YIII,-YIIZ,+YIZI,+YIZZ,+YZII,+YZIZ,-YZZI,-YZZZ
+pauli	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	-YZZI	1	1	1	1/2	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,+YIII,+YIIZ,-YIZI,-YIZZ,-YZII,-YZIZ,+YZZI,+YZZZ
+expect	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	-YZZI	0	0	0	-	-
+pauli	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	-IYIZ	0	0	1	1/2	+IIII,+IIIZ,-IIZI,-IIZZ,-IYII,-IYIZ,+IYZI,+IYZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZYII,+ZYIZ,-ZYZI,-ZYZZ
+pauli	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	-IYIZ	1	1	1	1/2	+IIII,+IIIZ,-IIZI,-IIZZ,+IYII,+IYIZ,-IYZI,-IYZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZYII,-ZYIZ,+ZYZI,+ZYZZ
+expect	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	-IYIZ	0	0	0	-	-
+group	4	Y 0;S 1;CX 2 0;Y 2;Z 1;Y 1	-	0	0	0	-	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+z	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	+ZIII	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	+ZIII	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	+IZII	0	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	+IZII	1	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	+IIZI	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	+IIZI	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	+IIIZ	0	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	+IIIZ	1	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	0	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+reset	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	0	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+reset	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	1	0	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	1	1	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	2	0	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+reset	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	2	1	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+reset	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	3	0	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	3	1	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+pauli	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	-XIIX	0	0	1	1/2	+IIII,-IIZI,+IZII,-IZZI,-XIIX,+XIZX,-XZIX,+XZZX,-YIIY,+YIZY,-YZIY,+YZZY,-ZIIZ,+ZIZZ,-ZZIZ,+ZZZZ
+pauli	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	-XIIX	1	1	1	1/2	+IIII,-IIZI,+IZII,-IZZI,+XIIX,-XIZX,+XZIX,-XZZX,+YIIY,-YIZY,+YZIY,-YZZY,-ZIIZ,+ZIZZ,-ZZIZ,+ZZZZ
+expect	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	-XIIX	0	0	0	-	-
+pauli	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	+ZIZX	0	0	1	1/2	+IIII,+IIIX,-IIZI,-IIZX,+IZII,+IZIX,-IZZI,-IZZX,-ZIII,-ZIIX,+ZIZI,+ZIZX,-ZZII,-ZZIX,+ZZZI,+ZZZX
+pauli	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	+ZIZX	1	1	1	1/2	+IIII,-IIIX,-IIZI,+IIZX,+IZII,-IZIX,-IZZI,+IZZX,-ZIII,+ZIIX,+ZIZI,-ZIZX,-ZZII,+ZZIX,+ZZZI,-ZZZX
+expect	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	+ZIZX	0	0	0	-	-
+pauli	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	-XYYZ	0	0	1	1/2	+IIII,+IIIZ,-IZZI,-IZZZ,-XXXI,-XXXZ,-XYYI,-XYYZ,+YXYI,+YXYZ,-YYXI,-YYXZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ
+pauli	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	-XYYZ	1	1	1	1/2	+IIII,+IIIZ,-IZZI,-IZZZ,+XXXI,+XXXZ,+XYYI,+XYYZ,-YXYI,-YXYZ,+YYXI,+YYXZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ
+expect	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	-XYYZ	0	0	0	-	-
+group	4	S 0;Y 0;SDG 1;Y 2;CX 2 0;SWAP 0 2;CX 2 1;CX 1 3;SWAP 1 3;CX 0 2	-	0	0	0	-	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	+ZIII	0	0	0	1	+IIII,+IIZI,-IXIZ,-IXZZ,+IYIY,+IYZY,-IZIX,-IZZX,+ZIII,+ZIZI,-ZXIZ,-ZXZZ,+ZYIY,+ZYZY,-ZZIX,-ZZZX
+z	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	+ZIII	1	0	0	1	+IIII,+IIZI,-IXIZ,-IXZZ,+IYIY,+IYZY,-IZIX,-IZZX,+ZIII,+ZIZI,-ZXIZ,-ZXZZ,+ZYIY,+ZYZY,-ZZIX,-ZZZX
+z	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	+IZII	0	0	1	1/2	+IIII,-IIIX,+IIZI,-IIZX,+IZII,-IZIX,+IZZI,-IZZX,+ZIII,-ZIIX,+ZIZI,-ZIZX,+ZZII,-ZZIX,+ZZZI,-ZZZX
+z	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	+IZII	1	1	1	1/2	+IIII,+IIIX,+IIZI,+IIZX,-IZII,-IZIX,-IZZI,-IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,-ZZII,-ZZIX,-ZZZI,-ZZZX
+z	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	+IIZI	0	0	0	1	+IIII,+IIZI,-IXIZ,-IXZZ,+IYIY,+IYZY,-IZIX,-IZZX,+ZIII,+ZIZI,-ZXIZ,-ZXZZ,+ZYIY,+ZYZY,-ZZIX,-ZZZX
+z	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	+IIZI	1	0	0	1	+IIII,+IIZI,-IXIZ,-IXZZ,+IYIY,+IYZY,-IZIX,-IZZX,+ZIII,+ZIZI,-ZXIZ,-ZXZZ,+ZYIY,+ZYZY,-ZZIX,-ZZZX
+z	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	+IIIZ	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,-IXII,-IXIZ,-IXZI,-IXZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,-ZXII,-ZXIZ,-ZXZI,-ZXZZ
+z	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	+IIIZ	1	1	1	1/2	+IIII,-IIIZ,+IIZI,-IIZZ,+IXII,-IXIZ,+IXZI,-IXZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZXII,-ZXIZ,+ZXZI,-ZXZZ
+reset	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	0	0	0	0	1	+IIII,+IIZI,-IXIZ,-IXZZ,+IYIY,+IYZY,-IZIX,-IZZX,+ZIII,+ZIZI,-ZXIZ,-ZXZZ,+ZYIY,+ZYZY,-ZZIX,-ZZZX
+reset	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	0	1	0	0	1	+IIII,+IIZI,-IXIZ,-IXZZ,+IYIY,+IYZY,-IZIX,-IZZX,+ZIII,+ZIZI,-ZXIZ,-ZXZZ,+ZYIY,+ZYZY,-ZZIX,-ZZZX
+reset	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	1	0	0	1	1/2	+IIII,-IIIX,+IIZI,-IIZX,+IZII,-IZIX,+IZZI,-IZZX,+ZIII,-ZIIX,+ZIZI,-ZIZX,+ZZII,-ZZIX,+ZZZI,-ZZZX
+reset	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	1	1	1	1	1/2	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+reset	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	2	0	0	0	1	+IIII,+IIZI,-IXIZ,-IXZZ,+IYIY,+IYZY,-IZIX,-IZZX,+ZIII,+ZIZI,-ZXIZ,-ZXZZ,+ZYIY,+ZYZY,-ZZIX,-ZZZX
+reset	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	2	1	0	0	1	+IIII,+IIZI,-IXIZ,-IXZZ,+IYIY,+IYZY,-IZIX,-IZZX,+ZIII,+ZIZI,-ZXIZ,-ZXZZ,+ZYIY,+ZYZY,-ZZIX,-ZZZX
+reset	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	3	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,-IXII,-IXIZ,-IXZI,-IXZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,-ZXII,-ZXIZ,-ZXZI,-ZXZZ
+reset	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	3	1	1	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IXII,+IXIZ,+IXZI,+IXZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZXII,+ZXIZ,+ZXZI,+ZXZZ
+pauli	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	+YXIX	0	0	1	1/2	+IIII,+IIZI,+IYIY,+IYZY,-XIIY,-XIZY,-XYII,-XYZI,+YXIX,+YXZX,-YZIZ,-YZZZ,-ZXIZ,-ZXZZ,-ZZIX,-ZZZX
+pauli	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	+YXIX	1	1	1	1/2	+IIII,+IIZI,+IYIY,+IYZY,+XIIY,+XIZY,+XYII,+XYZI,-YXIX,-YXZX,+YZIZ,+YZZZ,-ZXIZ,-ZXZZ,-ZZIX,-ZZZX
+expect	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	+YXIX	0	0	0	-	-
+pauli	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	-IZZX	0	0	0	1	+IIII,+IIZI,-IXIZ,-IXZZ,+IYIY,+IYZY,-IZIX,-IZZX,+ZIII,+ZIZI,-ZXIZ,-ZXZZ,+ZYIY,+ZYZY,-ZZIX,-ZZZX
+pauli	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	-IZZX	1	0	0	1	+IIII,+IIZI,-IXIZ,-IXZZ,+IYIY,+IYZY,-IZIX,-IZZX,+ZIII,+ZIZI,-ZXIZ,-ZXZZ,+ZYIY,+ZYZY,-ZZIX,-ZZZX
+expect	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	-IZZX	0	1	0	-	-
+pauli	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	-YYZI	0	0	1	1/2	+IIII,+IIZI,+IYIY,+IYZY,-XXIX,-XXZX,+XZIZ,+XZZZ,-YIIY,-YIZY,-YYII,-YYZI,-ZXIZ,-ZXZZ,-ZZIX,-ZZZX
+pauli	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	-YYZI	1	1	1	1/2	+IIII,+IIZI,+IYIY,+IYZY,+XXIX,+XXZX,-XZIZ,-XZZZ,+YIIY,+YIZY,+YYII,+YYZI,-ZXIZ,-ZXZZ,-ZZIX,-ZZZX
+expect	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	-YYZI	0	0	0	-	-
+group	4	CX 0 2;SWAP 0 1;H 3;H 1;SDG 0;Y 3;CZ 3 1;CX 1 3;Z 3;X 1;Z 1;CZ 1 2;CX 2 3;CZ 3 2	-	0	0	0	-	+IIII,+IIZI,-IXIZ,-IXZZ,+IYIY,+IYZY,-IZIX,-IZZX,+ZIII,+ZIZI,-ZXIZ,-ZXZZ,+ZYIY,+ZYZY,-ZZIX,-ZZZX
+z	4	-	+ZIII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+ZIII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IZII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IZII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IIZI	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IIZI	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IIIZ	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	-	+IIIZ	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	0	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	0	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	1	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	1	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	2	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	2	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	3	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	-	3	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+pauli	4	-	+ZYXX	0	0	1	1/2	+IIII,+IIZZ,+IXXY,+IXYX,+IYXX,-IYYY,+IZIZ,+IZZI,+ZIII,+ZIZZ,+ZXXY,+ZXYX,+ZYXX,-ZYYY,+ZZIZ,+ZZZI
+pauli	4	-	+ZYXX	1	1	1	1/2	+IIII,+IIZZ,-IXXY,-IXYX,-IYXX,+IYYY,+IZIZ,+IZZI,+ZIII,+ZIZZ,-ZXXY,-ZXYX,-ZYXX,+ZYYY,+ZZIZ,+ZZZI
+expect	4	-	+ZYXX	0	0	0	-	-
+pauli	4	-	-ZZII	0	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+pauli	4	-	-ZZII	1	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+expect	4	-	-ZZII	0	-1	0	-	-
+pauli	4	-	-ZIIX	0	0	1	1/2	+IIII,-IIIX,+IIZI,-IIZX,+IZII,-IZIX,+IZZI,-IZZX,+ZIII,-ZIIX,+ZIZI,-ZIZX,+ZZII,-ZZIX,+ZZZI,-ZZZX
+pauli	4	-	-ZIIX	1	1	1	1/2	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+expect	4	-	-ZIIX	0	0	0	-	-
+group	4	-	-	0	0	0	-	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 0 3	+ZIII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 0 3	+ZIII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 0 3	+IZII	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 0 3	+IZII	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 0 3	+IIZI	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 0 3	+IIZI	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 0 3	+IIIZ	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 0 3	+IIIZ	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 0 3	0	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 0 3	0	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 0 3	1	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 0 3	1	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 0 3	2	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 0 3	2	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 0 3	3	0	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 0 3	3	1	0	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+pauli	4	CX 0 3	+YZYY	0	0	1	1/2	+IIII,+IIZZ,+IZII,+IZZZ,-XIXY,-XIYX,-XZXY,-XZYX,-YIXX,+YIYY,-YZXX,+YZYY,+ZIIZ,+ZIZI,+ZZIZ,+ZZZI
+pauli	4	CX 0 3	+YZYY	1	1	1	1/2	+IIII,+IIZZ,+IZII,+IZZZ,+XIXY,+XIYX,+XZXY,+XZYX,+YIXX,-YIYY,+YZXX,-YZYY,+ZIIZ,+ZIZI,+ZZIZ,+ZZZI
+expect	4	CX 0 3	+YZYY	0	0	0	-	-
+pauli	4	CX 0 3	+XIIX	0	0	1	1/2	+IIII,+IIZI,+IZII,+IZZI,+XIIX,+XIZX,+XZIX,+XZZX,-YIIY,-YIZY,-YZIY,-YZZY,+ZIIZ,+ZIZZ,+ZZIZ,+ZZZZ
+pauli	4	CX 0 3	+XIIX	1	1	1	1/2	+IIII,+IIZI,+IZII,+IZZI,-XIIX,-XIZX,-XZIX,-XZZX,+YIIY,+YIZY,+YZIY,+YZZY,+ZIIZ,+ZIZZ,+ZZIZ,+ZZZZ
+expect	4	CX 0 3	+XIIX	0	0	0	-	-
+pauli	4	CX 0 3	+XZZX	0	0	1	1/2	+IIII,+IIZI,+IZII,+IZZI,+XIIX,+XIZX,+XZIX,+XZZX,-YIIY,-YIZY,-YZIY,-YZZY,+ZIIZ,+ZIZZ,+ZZIZ,+ZZZZ
+pauli	4	CX 0 3	+XZZX	1	1	1	1/2	+IIII,+IIZI,+IZII,+IZZI,-XIIX,-XIZX,-XZIX,-XZZX,+YIIY,+YIZY,+YZIY,+YZZY,+ZIIZ,+ZIZZ,+ZZIZ,+ZZZZ
+expect	4	CX 0 3	+XZZX	0	0	0	-	-
+group	4	CX 0 3	-	0	0	0	-	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 2 0;SWAP 1 2;H 3	+ZIII	0	0	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+z	4	CX 2 0;SWAP 1 2;H 3	+ZIII	1	0	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+z	4	CX 2 0;SWAP 1 2;H 3	+IZII	0	0	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+z	4	CX 2 0;SWAP 1 2;H 3	+IZII	1	0	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+z	4	CX 2 0;SWAP 1 2;H 3	+IIZI	0	0	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+z	4	CX 2 0;SWAP 1 2;H 3	+IIZI	1	0	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+z	4	CX 2 0;SWAP 1 2;H 3	+IIIZ	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+z	4	CX 2 0;SWAP 1 2;H 3	+IIIZ	1	1	1	1/2	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+reset	4	CX 2 0;SWAP 1 2;H 3	0	0	0	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+reset	4	CX 2 0;SWAP 1 2;H 3	0	1	0	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+reset	4	CX 2 0;SWAP 1 2;H 3	1	0	0	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+reset	4	CX 2 0;SWAP 1 2;H 3	1	1	0	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+reset	4	CX 2 0;SWAP 1 2;H 3	2	0	0	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+reset	4	CX 2 0;SWAP 1 2;H 3	2	1	0	0	1	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+reset	4	CX 2 0;SWAP 1 2;H 3	3	0	0	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CX 2 0;SWAP 1 2;H 3	3	1	1	1	1/2	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+pauli	4	CX 2 0;SWAP 1 2;H 3	+ZYIX	0	0	1	1/2	+IIII,+IIIX,+IIZI,+IIZX,+IYII,+IYIX,+IYZI,+IYZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZYII,+ZYIX,+ZYZI,+ZYZX
+pauli	4	CX 2 0;SWAP 1 2;H 3	+ZYIX	1	1	1	1/2	+IIII,+IIIX,+IIZI,+IIZX,-IYII,-IYIX,-IYZI,-IYZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,-ZYII,-ZYIX,-ZYZI,-ZYZX
+expect	4	CX 2 0;SWAP 1 2;H 3	+ZYIX	0	0	0	-	-
+pauli	4	CX 2 0;SWAP 1 2;H 3	+IIYI	0	0	1	1/2	+IIII,+IIIX,+IIYI,+IIYX,+IZII,+IZIX,+IZYI,+IZYX,+ZIII,+ZIIX,+ZIYI,+ZIYX,+ZZII,+ZZIX,+ZZYI,+ZZYX
+pauli	4	CX 2 0;SWAP 1 2;H 3	+IIYI	1	1	1	1/2	+IIII,+IIIX,-IIYI,-IIYX,+IZII,+IZIX,-IZYI,-IZYX,+ZIII,+ZIIX,-ZIYI,-ZIYX,+ZZII,+ZZIX,-ZZYI,-ZZYX
+expect	4	CX 2 0;SWAP 1 2;H 3	+IIYI	0	0	0	-	-
+pauli	4	CX 2 0;SWAP 1 2;H 3	-YIZI	0	0	1	1/2	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,-YIII,-YIIX,-YIZI,-YIZX,-YZII,-YZIX,-YZZI,-YZZX
+pauli	4	CX 2 0;SWAP 1 2;H 3	-YIZI	1	1	1	1/2	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+YIII,+YIIX,+YIZI,+YIZX,+YZII,+YZIX,+YZZI,+YZZX
+expect	4	CX 2 0;SWAP 1 2;H 3	-YIZI	0	0	0	-	-
+group	4	CX 2 0;SWAP 1 2;H 3	-	0	0	0	-	+IIII,+IIIX,+IIZI,+IIZX,+IZII,+IZIX,+IZZI,+IZZX,+ZIII,+ZIIX,+ZIZI,+ZIZX,+ZZII,+ZZIX,+ZZZI,+ZZZX
+z	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	+ZIII	0	0	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+z	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	+ZIII	1	0	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+z	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	+IZII	0	0	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+z	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	+IZII	1	0	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+z	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	+IIZI	0	0	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+z	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	+IIZI	1	0	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+z	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	+IIIZ	0	1	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+z	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	+IIIZ	1	1	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+reset	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	0	0	0	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+reset	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	0	1	0	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+reset	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	1	0	0	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+reset	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	1	1	0	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+reset	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	2	0	0	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+reset	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	2	1	0	0	1	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+reset	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	3	0	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+reset	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	3	1	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,+ZIII,+ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,+ZZZI,+ZZZZ
+pauli	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	-IYIX	0	0	1	1/2	+IIII,+IIZI,+IXIY,+IXZY,-IYIX,-IYZX,-IZIZ,-IZZZ,+ZIII,+ZIZI,+ZXIY,+ZXZY,-ZYIX,-ZYZX,-ZZIZ,-ZZZZ
+pauli	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	-IYIX	1	1	1	1/2	+IIII,+IIZI,-IXIY,-IXZY,+IYIX,+IYZX,-IZIZ,-IZZZ,+ZIII,+ZIZI,-ZXIY,-ZXZY,+ZYIX,+ZYZX,-ZZIZ,-ZZZZ
+expect	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	-IYIX	0	0	0	-	-
+pauli	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	-XZXX	0	0	1	1/2	+IIII,-IIZZ,+IZII,-IZZZ,-XIXX,-XIYY,-XZXX,-XZYY,-YIXY,+YIYX,-YZXY,+YZYX,-ZIIZ,+ZIZI,-ZZIZ,+ZZZI
+pauli	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	-XZXX	1	1	1	1/2	+IIII,-IIZZ,+IZII,-IZZZ,+XIXX,+XIYY,+XZXX,+XZYY,+YIXY,-YIYX,+YZXY,-YZYX,-ZIIZ,+ZIZI,-ZZIZ,+ZZZI
+expect	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	-XZXX	0	0	0	-	-
+pauli	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	-IZXY	0	0	1	1/2	+IIII,-IIXY,+IIYX,-IIZZ,+IZII,-IZXY,+IZYX,-IZZZ,+ZIII,-ZIXY,+ZIYX,-ZIZZ,+ZZII,-ZZXY,+ZZYX,-ZZZZ
+pauli	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	-IZXY	1	1	1	1/2	+IIII,+IIXY,-IIYX,-IIZZ,+IZII,+IZXY,-IZYX,-IZZZ,+ZIII,+ZIXY,-ZIYX,-ZIZZ,+ZZII,+ZZXY,-ZZYX,-ZZZZ
+expect	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	-IZXY	0	0	0	-	-
+group	4	CZ 1 3;S 3;Y 3;Y 0;X 0;CZ 1 0	-	0	0	0	-	+IIII,-IIIZ,+IIZI,-IIZZ,+IZII,-IZIZ,+IZZI,-IZZZ,+ZIII,-ZIIZ,+ZIZI,-ZIZZ,+ZZII,-ZZIZ,+ZZZI,-ZZZZ
+z	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+ZIII	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+ZIII	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+IZII	0	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+IZII	1	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+IIZI	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+IIZI	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+IIIZ	0	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+IIIZ	1	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	0	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+reset	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	0	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+reset	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	1	0	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	1	1	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	2	0	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+reset	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	2	1	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IZII,+IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZZII,-ZZIZ,-ZZZI,-ZZZZ
+reset	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	3	0	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	3	1	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+pauli	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	-IZXX	0	0	1	1/2	+IIII,-IIXX,-IIYY,-IIZZ,+IZII,-IZXX,-IZYY,-IZZZ,-ZIII,+ZIXX,+ZIYY,+ZIZZ,-ZZII,+ZZXX,+ZZYY,+ZZZZ
+pauli	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	-IZXX	1	1	1	1/2	+IIII,+IIXX,+IIYY,-IIZZ,+IZII,+IZXX,+IZYY,-IZZZ,-ZIII,-ZIXX,-ZIYY,+ZIZZ,-ZZII,-ZZXX,-ZZYY,+ZZZZ
+expect	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	-IZXX	0	0	0	-	-
+pauli	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+XZXX	0	0	1	1/2	+IIII,-IIZZ,+IZII,-IZZZ,+XIXX,+XIYY,+XZXX,+XZYY,+YIXY,-YIYX,+YZXY,-YZYX,-ZIIZ,+ZIZI,-ZZIZ,+ZZZI
+pauli	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+XZXX	1	1	1	1/2	+IIII,-IIZZ,+IZII,-IZZZ,-XIXX,-XIYY,-XZXX,-XZYY,-YIXY,+YIYX,-YZXY,+YZYX,-ZIIZ,+ZIZI,-ZZIZ,+ZZZI
+expect	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+XZXX	0	0	0	-	-
+pauli	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+YXXY	0	0	1	1/2	+IIII,-IIZZ,+IZIZ,-IZZI,+XXXX,+XXYY,-XYXY,+XYYX,+YXXY,-YXYX,+YYXX,+YYYY,-ZIIZ,+ZIZI,-ZZII,+ZZZZ
+pauli	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+YXXY	1	1	1	1/2	+IIII,-IIZZ,+IZIZ,-IZZI,-XXXX,-XXYY,+XYXY,-XYYX,-YXXY,+YXYX,-YYXX,-YYYY,-ZIIZ,+ZIZI,-ZZII,+ZZZZ
+expect	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	+YXXY	0	0	0	-	-
+group	4	X 0;Y 1;X 2;SDG 2;CZ 0 1;S 2;CX 1 2;CX 3 2;SWAP 1 2;CZ 2 3	-	0	0	0	-	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+ZIII	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IXII,+IXIZ,-IXZI,-IXZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZXII,-ZXIZ,+ZXZI,+ZXZZ
+z	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+ZIII	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IXII,+IXIZ,-IXZI,-IXZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZXII,-ZXIZ,+ZXZI,+ZXZZ
+z	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+IZII	0	0	1	1/2	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+z	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+IZII	1	1	1	1/2	+IIII,+IIIZ,-IIZI,-IIZZ,-IZII,-IZIZ,+IZZI,+IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,+ZZII,+ZZIZ,-ZZZI,-ZZZZ
+z	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+IIZI	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IXII,+IXIZ,-IXZI,-IXZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZXII,-ZXIZ,+ZXZI,+ZXZZ
+z	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+IIZI	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IXII,+IXIZ,-IXZI,-IXZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZXII,-ZXIZ,+ZXZI,+ZXZZ
+z	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+IIIZ	0	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IXII,+IXIZ,-IXZI,-IXZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZXII,-ZXIZ,+ZXZI,+ZXZZ
+z	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+IIIZ	1	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IXII,+IXIZ,-IXZI,-IXZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZXII,-ZXIZ,+ZXZI,+ZXZZ
+reset	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	0	0	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IXII,+IXIZ,-IXZI,-IXZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,+ZXII,+ZXIZ,-ZXZI,-ZXZZ
+reset	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	0	1	1	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IXII,+IXIZ,-IXZI,-IXZZ,+ZIII,+ZIIZ,-ZIZI,-ZIZZ,+ZXII,+ZXIZ,-ZXZI,-ZXZZ
+reset	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	1	0	0	1	1/2	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	1	1	1	1	1/2	+IIII,+IIIZ,-IIZI,-IIZZ,+IZII,+IZIZ,-IZZI,-IZZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZZII,-ZZIZ,+ZZZI,+ZZZZ
+reset	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	2	0	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IXII,+IXIZ,+IXZI,+IXZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZXII,-ZXIZ,-ZXZI,-ZXZZ
+reset	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	2	1	1	0	1	+IIII,+IIIZ,+IIZI,+IIZZ,+IXII,+IXIZ,+IXZI,+IXZZ,-ZIII,-ZIIZ,-ZIZI,-ZIZZ,-ZXII,-ZXIZ,-ZXZI,-ZXZZ
+reset	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	3	0	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IXII,+IXIZ,-IXZI,-IXZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZXII,-ZXIZ,+ZXZI,+ZXZZ
+reset	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	3	1	0	0	1	+IIII,+IIIZ,-IIZI,-IIZZ,+IXII,+IXIZ,-IXZI,-IXZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZXII,-ZXIZ,+ZXZI,+ZXZZ
+pauli	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+XYIY	0	0	1	1/2	+IIII,-IIZI,+IXIZ,-IXZZ,+XYIY,-XYZY,+XZIX,-XZZX,-YYIX,+YYZX,+YZIY,-YZZY,-ZIIZ,+ZIZZ,-ZXII,+ZXZI
+pauli	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+XYIY	1	1	1	1/2	+IIII,-IIZI,+IXIZ,-IXZZ,-XYIY,+XYZY,-XZIX,+XZZX,+YYIX,-YYZX,-YZIY,+YZZY,-ZIIZ,+ZIZZ,-ZXII,+ZXZI
+expect	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+XYIY	0	0	0	-	-
+pauli	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+XYYX	0	0	1	1/2	+IIII,-IIZZ,+IXIZ,-IXZI,-XYXY,+XYYX,-XZXX,-XZYY,+YYXX,+YYYY,-YZXY,+YZYX,-ZIIZ,+ZIZI,-ZXII,+ZXZZ
+pauli	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+XYYX	1	1	1	1/2	+IIII,-IIZZ,+IXIZ,-IXZI,+XYXY,-XYYX,+XZXX,+XZYY,-YYXX,-YYYY,+YZXY,-YZYX,-ZIIZ,+ZIZI,-ZXII,+ZXZZ
+expect	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	+XYYX	0	0	0	-	-
+pauli	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	-YXYX	0	0	1	1/2	+IIII,-IIZZ,+IXII,-IXZZ,+XIXX,+XIYY,+XXXX,+XXYY,+YIXY,-YIYX,+YXXY,-YXYX,-ZIIZ,+ZIZI,-ZXIZ,+ZXZI
+pauli	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	-YXYX	1	1	1	1/2	+IIII,-IIZZ,+IXII,-IXZZ,-XIXX,-XIYY,-XXXX,-XXYY,-YIXY,+YIYX,-YXXY,+YXYX,-ZIIZ,+ZIZI,-ZXIZ,+ZXZI
+expect	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	-YXYX	0	0	0	-	-
+group	4	H 2;CZ 0 2;H 2;S 3;CZ 2 3;X 3;Y 2;Y 3;X 1;S 2;S 3;SWAP 0 1;H 1;Z 2	-	0	0	0	-	+IIII,+IIIZ,-IIZI,-IIZZ,+IXII,+IXIZ,-IXZI,-IXZZ,-ZIII,-ZIIZ,+ZIZI,+ZIZZ,-ZXII,-ZXIZ,+ZXZI,+ZXZZ
