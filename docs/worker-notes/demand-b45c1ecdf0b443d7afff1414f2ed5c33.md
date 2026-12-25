@@ -1,1 +1,2 @@
 start: read AGENTS.md, survey r/ perl/ matlab/, add missing functions per language, commit each.
+R: C wrappers, R fns, NAMESPACE, README, Rd, tests written; next build+test R
