@@ -1,4 +1,4 @@
-"""Tests of tools/bibliography.py on a small sample repository (standard library, under 1 second)."""
+"""Tests of tools/bibliography.py on a small sample repository (under 1 second)."""
 
 import importlib.util
 import tempfile
@@ -29,9 +29,15 @@ refs = [{ work = "paper2000", locator = "missing", read = "none", role = "algori
 METHODS = "## alpha\n\ntext\n\n## beta\n\ntext\n"
 
 
-def build(
-    root, src=SRC, funcs=FUNCS, gaps="beta\tno locator\n", first="beta\tno locator\n", works=WORKS
+def build(  # noqa: PLR0913, PLR0917 - one keyword per register file keeps the cases short
+    root: Path,
+    src: str = SRC,
+    funcs: str = FUNCS,
+    gaps: str = "beta\tno locator\n",
+    first: str = "beta\tno locator\n",
+    works: str = WORKS,
 ) -> None:
+    """Write a sample repository under root and generate its files."""
     files = {
         "src/m.rs": src,
         "docs/bibliography/works.toml": works,
@@ -48,16 +54,21 @@ def build(
 
 
 class Sample(unittest.TestCase):
-    def errors(self, **kw):
+    """Each failure of the check on a small sample."""
+
+    def errors(self, **kw: str) -> list:
+        """Errors of a sample built with the given files."""
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             build(root, **kw)
             return B.check(root)
 
     def test_sample_is_green(self) -> None:
+        """Case: sample is green."""
         assert self.errors() == []
 
     def test_new_function_without_entry_fails_and_names_it(self) -> None:
+        """Case: new function without entry fails and names it."""
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             build(root)
@@ -67,38 +78,46 @@ class Sample(unittest.TestCase):
             assert B.main(["--root", str(root), "--check"]) == 1
 
     def test_incomplete_function_must_be_in_gap_list(self) -> None:
+        """Case: incomplete function must be in gap list."""
         errs = self.errors(gaps="", first="")
         assert any(e.startswith("beta:") and "missing-citations" in e for e in errs), errs
 
     def test_gap_name_not_in_first_gaps_fails(self) -> None:
+        """Case: gap name not in first gaps fails."""
         errs = self.errors(first="")
         assert any("first-gaps" in e and e.startswith("beta") for e in errs), errs
 
     def test_complete_function_in_gap_list_fails(self) -> None:
+        """Case: complete function in gap list fails."""
         errs = self.errors(gaps="alpha\tx\nbeta\tx\n", first="alpha\tx\nbeta\tx\n")
         assert any(e.startswith("alpha: complete") for e in errs), errs
 
     def test_name_not_in_src_fails(self) -> None:
+        """Case: name not in src fails."""
         errs = self.errors(
             funcs=FUNCS + '\n["ghost"]\nkind = "definition"\nmethod = "docs/methods/m.md#alpha"\n'
         )
         assert any("ghost" in e and "no such public function" in e for e in errs), errs
 
     def test_ref_to_unknown_work_fails(self) -> None:
+        """Case: ref to unknown work fails."""
         errs = self.errors(funcs=FUNCS.replace("paper2000", "nobody1999"))
         assert any("nobody1999" in e for e in errs), errs
 
     def test_via_without_via_key_and_missing_locator_fail(self) -> None:
+        """Case: via without via key and missing locator fail."""
         bad = FUNCS.replace('locator = "missing", read = "none"', 'locator = "", read = "via"')
         errs = self.errors(funcs=bad)
         assert any("read is via" in e for e in errs), errs
         assert any("write a locator" in e for e in errs), errs
 
     def test_missing_heading_fails(self) -> None:
+        """Case: missing heading fails."""
         errs = self.errors(funcs=FUNCS.replace("#alpha", "#nothing-here"))
         assert any("heading" in e and "alpha" in e for e in errs), errs
 
     def test_edited_generated_file_fails(self) -> None:
+        """Case: edited generated file fails."""
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             build(root)
@@ -107,6 +126,7 @@ class Sample(unittest.TestCase):
             assert any("bibliography.md" in e and "--write" in e for e in errs), errs
 
     def test_spec_read_may_not_exceed_register(self) -> None:
+        """Case: spec read may not exceed register."""
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             build(root)
@@ -118,13 +138,17 @@ class Sample(unittest.TestCase):
             assert any("more than the register" in e for e in errs), errs
 
     def test_wildcard_and_same_as(self) -> None:
+        """Case: wildcard and same as."""
         funcs = FUNCS + '\n["gamma"]\nkind = "same-as"\nof = "alpha"\n'
         errs = self.errors(src=SRC + "pub fn gamma() {}\n", funcs=funcs)
         assert errs == []
 
 
 class Repository(unittest.TestCase):
+    """The register of this repository."""
+
     def test_repository_register_is_green(self) -> None:
+        """Case: repository register is green."""
         assert B.check(Path(__file__).resolve().parents[2]) == []
 
 

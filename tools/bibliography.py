@@ -26,16 +26,19 @@ WORDS = {
 }
 
 
-def slug(heading):
+def slug(heading: str) -> str:
+    """Anchor of a heading."""
     return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
-def load(root):
-    def toml(rel):
+def load(root: Path) -> tuple[dict, dict, dict, dict]:
+    """Read the four register files."""
+
+    def toml(rel: str) -> dict:
         p = root / rel
         return tomllib.loads(p.read_text()) if p.exists() else {}
 
-    def tsv(rel):
+    def tsv(rel: str) -> dict:
         out = {}
         p = root / rel
         if p.exists():
@@ -53,7 +56,7 @@ def load(root):
     )
 
 
-def scan(root):
+def scan(root: Path) -> list:
     """Public functions of src/*.rs: list of (module, type or None, name, path, line index)."""
     found = []
     for path in sorted((root / "src").glob("*.rs")):
@@ -77,10 +80,10 @@ def scan(root):
     return found
 
 
-def keys_of(found):
+def keys_of(found: list) -> dict:
     """Register key of each function; a free name used by two modules becomes module::name."""
     count = {}
-    for mod, typ, name, _, _ in found:
+    for _mod, typ, name, _, _ in found:
         if typ is None:
             count[name] = count.get(name, 0) + 1
     out = {}
@@ -91,20 +94,22 @@ def keys_of(found):
     return out
 
 
-def headings(root, rel):
+def headings(root: Path, rel: str) -> set:
+    """Anchors of the headings of a Markdown file."""
     p = root / rel
     if not p.exists():
         return set()
     return {slug(m.group(1)) for m in re.finditer(r"^#+\s+(.*?)\s*$", p.read_text(), re.MULTILINE)}
 
 
-def has_section(root, entry):
+def has_section(root: Path, entry: dict) -> bool:
+    """Tell whether the method heading of an entry exists."""
     method = entry.get("method", "")
     path, _, anchor = method.partition("#")
     return bool(path) and bool(anchor) and anchor in headings(root, path)
 
 
-def resolve(funcs, key):
+def resolve(funcs: dict, key: str) -> tuple:
     """Entry for a key, also through a Type::* wildcard."""
     if key in funcs:
         return funcs[key], key
@@ -116,7 +121,8 @@ def resolve(funcs, key):
     return None, None
 
 
-def is_complete(root, funcs, key, seen=()):
+def is_complete(root: Path, funcs: dict, key: str, seen: tuple = ()) -> bool:
+    """Tell whether the function has a complete source entry."""
     entry, _ = resolve(funcs, key)
     if entry is None or key in seen:
         return False
@@ -131,7 +137,7 @@ def is_complete(root, funcs, key, seen=()):
     )
 
 
-def spec_citations(root):
+def spec_citations(root: Path) -> list:
     """(file, work key, read) of each spec citation that names a work."""
     out = []
     for p in sorted((root / "spec").glob("*.yaml")):
@@ -147,7 +153,8 @@ def spec_citations(root):
     return out
 
 
-def check_works(works):
+def check_works(works: dict) -> list:
+    """Errors in works.toml."""
     errs = []
     for k, w in works.items():
         if w.get("kind") not in WORK_KINDS:
@@ -160,7 +167,8 @@ def check_works(works):
     return errs
 
 
-def check_ref(key, r, works):
+def check_ref(key: str, r: dict, works: dict) -> list:
+    """Errors in one ref of an entry."""
     w = r.get("work")
     pre = f"functions.toml [{key}]: ref {w}"
     errs = []
@@ -177,7 +185,9 @@ def check_ref(key, r, works):
     return errs
 
 
-def check_entry(root, key, e, keys, works, funcs):
+def check_entry(root: Path, key: str, e: dict, ctx: tuple) -> list:
+    """Check one functions.toml entry; ctx is (keys, works, funcs)."""
+    keys, works, funcs = ctx
     errs = []
     if key not in keys and not (key.endswith("::*") and any(k.startswith(key[:-1]) for k in keys)):
         errs.append(
@@ -209,7 +219,8 @@ def check_entry(root, key, e, keys, works, funcs):
     return errs
 
 
-def check_gaps(root, keys, funcs, gaps, first):
+def check_gaps(root: Path, keys: dict, funcs: dict, gaps: dict, first: dict) -> list:
+    """Errors of the gap lists."""
     errs = []
     for key in keys:
         entry, ekey = resolve(funcs, key)
@@ -241,13 +252,14 @@ def check_gaps(root, keys, funcs, gaps, first):
     return errs
 
 
-def check(root):
+def check(root: Path) -> list:
+    """All errors of the register."""
     works, funcs, gaps, first = load(root)
     keys = keys_of(scan(root))
     errs = check_works(works)
     register_read = {}
     for key, e in funcs.items():
-        errs += check_entry(root, key, e, keys, works, funcs)
+        errs += check_entry(root, key, e, (keys, works, funcs))
         for r in e.get("refs", []):
             if r.get("read") in RANK:
                 register_read[r.get("work")] = max(
@@ -268,7 +280,8 @@ def check(root):
     return errs
 
 
-def ref_lines(funcs, works, key, gaps):
+def ref_lines(funcs: dict, works: dict, key: str, gaps: dict) -> list | None:
+    """Lines of the `# References` part of a function."""
     entry, ekey = resolve(funcs, key)
     if entry is None:
         return None
@@ -297,8 +310,8 @@ def ref_lines(funcs, works, key, gaps):
     return lines
 
 
-def rewrite_doc(lines, idx, body) -> None:
-    """Put the `# References` part into the doc comment above line idx, when the function has one."""
+def rewrite_doc(lines: list, idx: int, body: list) -> None:
+    """Put the `# References` part into the doc comment above line idx, if there is one."""
     indent = lines[idx][: len(lines[idx]) - len(lines[idx].lstrip())]
     j = idx
     while j > 0 and lines[j - 1].strip().startswith("#["):
@@ -320,7 +333,9 @@ def rewrite_doc(lines, idx, body) -> None:
     lines[k:j] = block + new
 
 
-def rewrite_rust(root, works, funcs, gaps, keys):
+def rewrite_rust(root: Path, ctx: tuple, keys: dict) -> dict:
+    """Rewrite the References part of each function; ctx is (works, funcs, gaps)."""
+    works, funcs, gaps = ctx
     out = {}
     by_file = {}
     for key, item in keys.items():
@@ -335,7 +350,8 @@ def rewrite_rust(root, works, funcs, gaps, keys):
     return out
 
 
-def bibtex(k, w):
+def bibtex(k: str, w: dict) -> str:
+    """BibTeX record of a work."""
     kind = {"paper": "article", "book": "book"}.get(w["kind"], "misc")
     f = [
         f"  author = {{{' and '.join(w['authors'])}}}",
@@ -357,17 +373,19 @@ def bibtex(k, w):
     return f"@{kind}{{{k},\n" + ",\n".join(f) + "\n}\n"
 
 
-def counts(keys, funcs, gaps, root):
+def counts(keys: dict, funcs: dict, root: Path) -> tuple[int, int]:
+    """Count the public functions and the complete ones."""
     done = sum(1 for k in keys if is_complete(root, funcs, k))
     return len(keys), done
 
 
-def generate(root):
+def generate(root: Path) -> dict:
+    """Text of each generated file, by path."""
     works, funcs, gaps, _ = load(root)
     keys = keys_of(scan(root))
     out = {}
     out["docs/bibliography/works.bib"] = "\n".join(starmap(bibtex, sorted(works.items())))
-    total, done = counts(keys, funcs, gaps, root)
+    total, done = counts(keys, funcs, root)
     md = [
         "# Bibliography",
         "",
@@ -405,14 +423,15 @@ def generate(root):
         md.append("")
     out["docs/pages/bibliography.md"] = "\n".join(md)
     if (root / "src").exists():
-        out.update(rewrite_rust(root, works, funcs, gaps, keys))
+        out.update(rewrite_rust(root, (works, funcs, gaps), keys))
     page = root / "docs/pages/functions.md"
     if page.exists():
-        out["docs/pages/functions.md"] = rewrite_page(page.read_text(), keys, funcs, gaps, root)
+        out["docs/pages/functions.md"] = rewrite_page(page.read_text(), keys, funcs, root)
     readme = root / "README.md"
     if readme.exists():
         line = (
-            f"**Sources and methods:** {done} of {total} public functions have a complete source entry and "
+            f"**Sources and methods:** {done} of {total} public functions have a complete "
+            "source entry and "
             "method section; see [the bibliography](docs/pages/bibliography.md)."
         )
         text = readme.read_text()
@@ -424,7 +443,8 @@ def generate(root):
     return out
 
 
-def rewrite_page(text, keys, funcs, gaps, root):
+def rewrite_page(text: str, keys: dict, funcs: dict, root: Path) -> str:
+    """Put a Sources line in each function section of functions.md."""
     lines = text.split("\n")
     names = {}
     for key in sorted(keys, reverse=True):
@@ -460,7 +480,8 @@ def rewrite_page(text, keys, funcs, gaps, root):
     return "\n".join(out)
 
 
-def main(argv=None) -> int:
+def main(argv: list | None = None) -> int:
+    """Command line entry."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--write", action="store_true")
