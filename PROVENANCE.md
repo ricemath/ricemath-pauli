@@ -38,7 +38,7 @@ The Rust page `README.md` links here and does not repeat this table.
 
 | Source | Used for | Locator | Read |
 |---|---|---|---|
-| Aaronson, S. and Gottesman, D. (2004), *Improved simulation of stabilizer circuits* | named for the tableau method | `missing` | none |
+| Aaronson, S. and Gottesman, D. (2004), *Improved simulation of stabilizer circuits* | named for the tableau method; the state and measurement rules of `src/state.rs` come from the equations of task PAULI-STABILIZER-STATES-AND-MEASUREMENT-RS (copy in `docs/sources/`) | `missing` | via (that task) |
 | Bravyi, S. and Maslov, D. (2021), *Hadamard-free circuits expose the structure of the Clifford group* | related reference; its method is not used | `missing` | none |
 | Koenig, R. and Smolin, J. A. (2014), *How to efficiently select an arbitrary Clifford group element* | related reference | `missing` | none |
 | numpy 2.3.5 (BSD-3-Clause) and sympy 1.14.0 (BSD-3-Clause) | oracle values only | route values only; source not read | none |
