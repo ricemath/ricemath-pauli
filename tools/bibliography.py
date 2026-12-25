@@ -262,7 +262,7 @@ def ref_lines(funcs, works, key, gaps):
 
 def rewrite_doc(lines, idx, body):
     """Put the `# References` part into the doc comment above line idx, when the function has one."""
-    indent = re.match(r"\s*", lines[idx])[0]
+    indent = lines[idx][: len(lines[idx]) - len(lines[idx].lstrip())]
     j = idx
     while j > 0 and lines[j - 1].strip().startswith("#["):
         j -= 1

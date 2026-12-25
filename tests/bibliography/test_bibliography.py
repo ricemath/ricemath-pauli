@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 _SPEC = importlib.util.spec_from_file_location("bibliography_tool", Path(__file__).resolve().parents[2] / "tools/bibliography.py")
+assert _SPEC is not None and _SPEC.loader is not None
 B = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(B)
 
@@ -111,4 +112,4 @@ class Repository(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.TextTestRunner().run(unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(c) for c in (Sample, Repository)))
