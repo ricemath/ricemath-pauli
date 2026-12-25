@@ -94,7 +94,7 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** Use it together with [tableau_signs_len](#tableau_signs_len) to make the two arrays that a tableau needs. [words](#words) gives the size of one row part.
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** definition; method `docs/methods/tableau.md#tableau_bits_len`; complete.
 
 ### tableau_signs_len
 **In plain words:** Tells you how long the `signs` storage of a tableau must be. There is one sign for each of the `2n` rows.
@@ -104,7 +104,7 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** Use it with [tableau_bits_len](#tableau_bits_len) to size the storage for a tableau. [parse_tableau](#parse_tableau) and `Tableau::identity` take both arrays.
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** definition; method `docs/methods/tableau.md#tableau_signs_len`; complete.
 
 ### is_symplectic
 **In plain words:** Tells you if the bits of a table can come from a real Clifford operation. Use it to check data that you read from a file or from a user.
@@ -114,7 +114,7 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** Use it to check bits that you read from outside, before you build a tableau. [parse_tableau](#parse_tableau) runs the same check for you. The rule uses [symplectic_inner_product](#symplectic_inner_product) on each pair.
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** derived; method `docs/methods/tableau.md#is_symplectic`; complete.
 
 ## Pauli strings
 ### Pauli::new
@@ -196,7 +196,7 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** [write_pauli](#write_pauli) is the reverse. For a whole Clifford operation use [parse_tableau](#parse_tableau). In Rust, the module `text` also has `parse_pauli_sparse` (factors such as `X0*Z5`) and `parse_pauli_reversed` (qubit 0 is the last letter).
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** definition; method `docs/methods/text.md#parse_pauli`; complete.
 
 ### write_pauli
 **In plain words:** Writes a Pauli string as text, such as `+iXYZI`. Use it to show a result or to save it.
@@ -206,7 +206,7 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** [parse_pauli](#parse_pauli) reads this text back. Use it to show the result of [product](#product), [conjugate](#conjugate) or [propagate_pauli](#propagate_pauli).
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** definition; method `docs/methods/text.md#write_pauli`; complete.
 
 ### parse_tableau
 **In plain words:** Reads a Clifford operation from text such as `+Z,+X`. Use it to load a saved operation.
@@ -216,7 +216,7 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** [write_tableau](#write_tableau) is the reverse. Use [tableau_bits_len](#tableau_bits_len) and [tableau_signs_len](#tableau_signs_len) to size the storage, and [parse_pauli](#parse_pauli) for one string.
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** definition; method `docs/methods/tableau_text.md#parse_tableau`; complete.
 
 ### write_tableau
 **In plain words:** Writes a tableau as text. Use it to save or to show a Clifford operation.
@@ -226,7 +226,7 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** [parse_tableau](#parse_tableau) reads the text back. It matches [write_pauli](#write_pauli), which writes one row.
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** definition; method `docs/methods/tableau_text.md#write_tableau`; complete.
 
 ## Gates
 Each gate function changes a tableau. After the call, the tableau describes the old operation followed by the new gate. A qubit number `q` is from 0 to `n - 1`. On failure the tableau does not change. A qubit number that is too large, or two equal qubits in a two-qubit gate, is invalid input.
@@ -301,7 +301,7 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** [apply_cz](#apply_cz) and [apply_swap](#apply_swap) are the other two-qubit gates. [synthesize](#synthesize) uses CX to clear rows.
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** derived; method `docs/methods/two.md#apply_cx`; complete.
 
 ### apply_cz
 **In plain words:** Adds the controlled-Z gate. It flips the phase when both qubits are set. The order of the two qubits does not matter.
@@ -311,7 +311,7 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** [apply_cx](#apply_cx) is the controlled-NOT gate. [apply_gate](#apply_gate) can apply either from a `Gate` value.
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** derived; method `docs/methods/two.md#apply_cz`; complete.
 
 ### apply_swap
 **In plain words:** Adds a swap of two qubits. Use it to move the contents of two qubits.
@@ -321,7 +321,7 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** [synthesize](#synthesize) uses swap to move a letter into place. The two qubits must be different, like for [apply_cx](#apply_cx).
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** derived; method `docs/methods/two.md#apply_swap`; complete.
 
 ## Circuits
 ### apply_gate
@@ -384,7 +384,7 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** Call it before [synthesize](#synthesize) to size the `gates` list. [tableau_bits_len](#tableau_bits_len) sizes the `work` tableau.
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** derived; method `docs/methods/synthesis.md#synthesis_bound`; complete.
 
 ### synthesize
 **In plain words:** Builds a circuit of gates for a Clifford operation that you have as a tableau. Use it to turn a table into steps that a machine can run.
@@ -394,7 +394,7 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** Call [synthesis_bound](#synthesis_bound) first to size `gates`. [apply_circuit](#apply_circuit) is the reverse, and you can check the result with it.
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** derived; method `docs/methods/synthesis.md#synthesize`; complete.
 
 ### random_clifford
 **In plain words:** Makes a random Clifford operation, where each possible operation is equally likely. Use it to test a program with random circuits.
@@ -534,7 +534,7 @@ assert_eq!(states_equal(&a, &b, &mut [0u64; 4]), Ok(true));
 
 **How it fits:** Call it before [pauli_to_z_circuit](#pauli_to_z_circuit) to size the gate list. [synthesis_bound](#synthesis_bound) does the same for [synthesize](#synthesize).
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** definition; method `docs/methods/synthesis.md#pauli_to_z_bound`; complete.
 
 ### conjugate_inverse
 **In plain words:** Tells you how a Pauli string changes when you undo a Clifford operation.
@@ -588,7 +588,7 @@ assert_eq!(states_equal(&a, &b, &mut [0u64; 4]), Ok(true));
 
 **How it fits:** Size the list with [pauli_to_z_bound](#pauli_to_z_bound). Check the result by applying the list to the string with [propagate_pauli](#propagate_pauli).
 
-**Sources:** no entry yet (next part of the register).
+**Sources:** derived; method `docs/methods/synthesis.md#pauli_to_z_circuit`; complete.
 
 ### random_pauli
 **In plain words:** Makes a random Pauli string with a real sign. Each string, including the identity, is equally likely.

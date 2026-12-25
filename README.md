@@ -8,7 +8,7 @@ Engineers must often check what a circuit of simple steps does to a qubit.
 This library gives the exact answer for a large family of such circuits.
 It uses only whole numbers and bits, so the answers have no rounding errors.
 Researchers and software teams use it to test quantum error correction and to build simulators.
-**Sources and methods:** 54 of 95 public functions have a complete source entry and method section; see [the bibliography](docs/pages/bibliography.md).
+**Sources and methods:** 88 of 95 public functions have a complete source entry and method section; see [the bibliography](docs/pages/bibliography.md).
 Example: you write a circuit of 3 qubits with 10 steps. You ask what the circuit does to the string `XZI`. The library gives the new string, for example `-YZZ`, at once.
 
 **Words to know:**
