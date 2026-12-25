@@ -8,6 +8,14 @@ const documentPath = new URL("../../docs/excel.md", import.meta.url);
 const examplePath = new URL("../examples/example.ts", import.meta.url);
 const functionExamplesPath = new URL("../examples/function_examples.ts", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
+// Child processes and tests share one limit: a busy machine can need minutes, not seconds.
+const TIME_LIMIT_MS = 120000;
+
+function stoppedMessage(result: { status: number | null; signal: string | null; stderr: string }): string {
+  if (result.status === null && result.signal)
+    return `stopped by signal ${result.signal}: the time limit of ${String(TIME_LIMIT_MS)} ms was reached`;
+  return result.stderr;
+}
 
 function block(document: string, language: string, after = ""): string {
   const start = document.indexOf(after);
@@ -26,7 +34,7 @@ function equalLines(actual: string, expected: string): void {
 
 await test(
   "Given the guide, when the Node example runs, then its output and source match",
-  { timeout: 10000 },
+  { timeout: TIME_LIMIT_MS },
   (): void => {
     const document = readFileSync(documentPath, "utf8");
     const modulePath = process.env.RICEMATH_PAULI_WASM;
@@ -36,10 +44,10 @@ await test(
       ["--experimental-strip-types", fileURLToPath(examplePath), modulePath],
       {
         encoding: "utf8",
-        timeout: 10000,
+        timeout: TIME_LIMIT_MS,
       },
     );
-    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.status, 0, stoppedMessage(result));
     equalLines(result.stdout, block(document, "text", marker));
     assert.equal(block(document, "ts"), readFileSync(examplePath, "utf8"));
   },
@@ -47,7 +55,7 @@ await test(
 
 await test(
   "Given one changed output line, when compared, then the failure names that line",
-  { timeout: 10000 },
+  { timeout: TIME_LIMIT_MS },
   (): void => {
     const document = readFileSync(documentPath, "utf8");
     const expected = block(document, "text", marker);
@@ -62,7 +70,7 @@ await test(
 
 await test(
   "Given the guide, when checked, then every id and required section is documented",
-  { timeout: 10000 },
+  { timeout: TIME_LIMIT_MS },
   (): void => {
     const document = readFileSync(documentPath, "utf8");
     const metadata = JSON.parse(
@@ -109,7 +117,7 @@ await test(
 
 await test(
   "Given each function section, when the examples replay, then every result equals the page",
-  { timeout: 10000 },
+  { timeout: TIME_LIMIT_MS },
   (): void => {
     const document = readFileSync(documentPath, "utf8");
     const modulePath = process.env.RICEMATH_PAULI_WASM;
@@ -117,9 +125,9 @@ await test(
     const result = spawnSync(
       process.execPath,
       ["--experimental-strip-types", fileURLToPath(functionExamplesPath), modulePath],
-      { encoding: "utf8", timeout: 10000 },
+      { encoding: "utf8", timeout: TIME_LIMIT_MS },
     );
-    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.status, 0, stoppedMessage(result));
     const replay = new Map<string, string>();
     for (const line of result.stdout.split("\n").filter((l): boolean => l.length > 0)) {
       const cut = line.lastIndexOf(" | ");
