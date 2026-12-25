@@ -15,13 +15,31 @@ FORMS = {
     "pauli_to_z_circuit": "pauli", "random_clifford": "n, rng",
     "random_pauli": "n, rng", "random_pauli_nonidentity": "n, rng",
 }
-# State and measurement exports: MATLAB and Octave do not have them yet (see docs/matlab.md), so the
-# generator leaves them out of both the bound and the skipped list.
-STATE_ONLY = {
-    "state_work_len", "canonical_rows_len", "zero_state", "state_apply_gate",
-    "state_apply_circuit", "measure_z", "measure_pauli", "expectation", "reset_z",
-    "stabilizer_canonical_form", "states_equal",
+STATE_FORMS = {
+    "zero_state": "n", "state_apply_gate": "tableau, gate",
+    "measure_z": "tableau, qubit, random_bit", "reset_z": "tableau, qubit, random_bit",
+    "measure_pauli": "tableau, pauli, random_bit", "expectation": "tableau, pauli",
+    "stabilizer_canonical_form": "tableau", "states_equal": "a, b",
+    **dict.fromkeys(
+        ("apply_sqrt_x", "apply_sqrt_x_dag", "apply_sqrt_y", "apply_sqrt_y_dag"), "tableau, q",
+    ),
+    **dict.fromkeys(
+        (
+            "apply_cy", "apply_iswap", "apply_iswap_dag", "apply_sqrt_xx", "apply_sqrt_xx_dag",
+            "apply_sqrt_yy", "apply_sqrt_yy_dag", "apply_sqrt_zz", "apply_sqrt_zz_dag",
+        ),
+        "tableau, a, b",
+    ),
 }
+TEXT_FORMS = {
+    "letter": "pauli, q", "set_letter": "pauli, q, letter",
+    "parse_pauli_sparse": "text, n", "parse_pauli_reversed": "text",
+    "write_pauli_sparse": "pauli", "write_pauli_reversed": "pauli",
+}
+FORMS.update(STATE_FORMS)
+FORMS.update(TEXT_FORMS)
+# Helper sizes that MATLAB does not offer: the state functions size their own memory.
+STATE_ONLY = {"state_work_len", "canonical_rows_len", "state_apply_circuit"}
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 

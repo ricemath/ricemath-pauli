@@ -164,6 +164,15 @@ Function arguments are positional. Use these words to read the sections:
 | [`synthesize`](#synthesize) | `t, work, gates` | Number of gates written; leaves identity in `work` |
 | [`pauli_to_z_bound`](#pauli_to_z_bound) | `n` | Integer |
 | [`pauli_to_z_circuit`](#pauli_to_z_circuit) | `p, gates` | `[count, target]`; rejects identity and imaginary phases |
+| [`state_work_len`](#state_work_len) | `n` | Integer |
+| [`canonical_rows_len`](#canonical_rows_len) | `n` | Integer |
+| [`zero_state`](#zero_state) | `out` | Updated output hash reference |
+| [`measure_z`](#measure_z) | `t, qubit, random_bit, work` | `[outcome, random]` |
+| [`measure_pauli`](#measure_pauli) | `t, p, random_bit, work` | `[outcome, random]` |
+| [`expectation`](#expectation) | `t, p, work` | Integer |
+| [`reset_z`](#reset_z) | `t, qubit, random_bit, work` | `[outcome, random]` |
+| [`stabilizer_canonical_form`](#stabilizer_canonical_form) | `t, rows, signs` | Updated output hash reference |
+| [`states_equal`](#states_equal) | `a, b, work` | Integer predicate |
 
 
 ### `words`
@@ -2329,6 +2338,386 @@ print write_pauli($out), "\n";
 ```
 
 - **Method:** It draws strings until one is not the identity.
+
+### `state_work_len`
+
+**In plain words:** Tells how many words of work memory the measurement functions need (`4 words(n)`).
+
+- **Call:** `state_work_len( $n )`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$n` | integer | qubits | Number of qubits. | 1 to 16384 |
+
+- **Result:** Integer.
+
+- **Errors:** It throws when `n` is 0 or more than 16384 (InvalidInput). Each error is an exception object: see [Errors](#errors). Correct the input and call again.
+
+- **Example:**
+
+<!-- example: state_work_len -->
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Pauli qw(state_work_len);
+print state_work_len(3), "\n";
+```
+
+```text
+4
+```
+
+- **Method:** It gives 4 times `words(n)`.
+
+
+### `canonical_rows_len`
+
+**In plain words:** Tells you how many 64-bit words `stabilizer_canonical_form` writes into `rows` for `n` qubits.
+
+- **Call:** `canonical_rows_len( $n )`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$n` | integer | qubits | Number of qubits. | 1 to 16384 |
+
+- **Result:** Integer.
+
+- **Errors:** It throws when `n` is 0 or more than 16384 (InvalidInput). Each error is an exception object: see [Errors](#errors). Correct the input and call again.
+
+- **Example:**
+
+<!-- example: canonical_rows_len -->
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Pauli qw(canonical_rows_len);
+print canonical_rows_len(3), "\n";
+```
+
+```text
+6
+```
+
+- **Method:** It gives `2 * n * words(n)`.
+
+
+### `zero_state`
+
+**In plain words:** Makes the state of `n` qubits that are all `|0>`.
+
+- **Call:** `zero_state( $out )`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$out` | hash reference | none | A tableau `{n, bits, signs}` with zero arrays of the right size. | `n` from 1 to 16384 |
+
+- **Result:** The same `$out`, now the state `|0...0>`.
+
+- **Errors:** It throws when `n` is out of range (InvalidInput) or an array has the wrong length (SizeMismatch). Each error is an exception object: see [Errors](#errors). Correct the input and call again.
+
+- **Example:**
+
+<!-- example: zero_state -->
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Pauli qw(zero_state tableau_bits_len tableau_signs_len write_tableau);
+my $s = zero_state( { n => 2, bits => [ (0) x tableau_bits_len(2) ], signs => [ (0) x tableau_signs_len(2) ] } );
+my $text;
+write_tableau( $s, \$text );
+print "$text\n";
+```
+
+```text
++XI,+IX,+ZI,+IZ
+```
+
+- **Method:** It writes the identity tableau: X rows are the destabilizers and Z rows are the stabilizers.
+
+
+### `measure_z`
+
+**In plain words:** Measures one qubit in the Z basis. If the result is not certain, it is the bit that you give, and the state collapses to match.
+
+- **Call:** `measure_z( $t, $qubit, $random_bit, $work )`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$t` | hash reference | none | A state: a tableau `{n, bits, signs}`. The first `n` rows are destabilizers and the last `n` rows are stabilizers. | Valid tableau |
+| `$qubit` | integer | none | The qubit to measure. | 0 to n-1 |
+| `$random_bit` | integer | none | The result to use when it is not certain. | 0 or 1 |
+| `$work` | array reference | 64-bit words | Work memory. | At least `state_work_len(n)` words |
+
+- **Result:** Array reference `[outcome, random]`. An outcome of 1 is the eigenvalue -1. `random` is 1 when the result was not certain. `$t` changes.
+
+- **Errors:** It throws when `qubit` is out of range (InvalidInput) or `work` is too short (BufferTooSmall). Each error is an exception object: see [Errors](#errors). Correct the input and call again.
+
+- **Example:**
+
+<!-- example: measure_z -->
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Pauli qw(zero_state apply_circuit tableau_bits_len tableau_signs_len state_work_len measure_z);
+
+my $n = 2;
+my $t = zero_state( { n => $n, bits => [ (0) x tableau_bits_len($n) ], signs => [ (0) x tableau_signs_len($n) ] } );
+apply_circuit( $t, [ { kind => 0, a => 0 }, { kind => 6, a => 0, b => 1 } ] );
+my $work = [ (0) x state_work_len($n) ];
+my $m = measure_z( $t, 0, 1, $work );
+print join( q{ }, @{$m} ), "\n";
+```
+
+```text
+1 1
+```
+
+- **Method:** It multiplies the rows that anticommute with Z by the pivot stabilizer, as in the notes of the Rust module.
+
+
+### `measure_pauli`
+
+**In plain words:** Measures any Hermitian Pauli string (phase +1 or -1).
+
+- **Call:** `measure_pauli( $t, $p, $random_bit, $work )`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$t` | hash reference | none | A state, as for `measure_z`. | Valid tableau |
+| `$p` | hash reference | none | A Pauli string `{n, x, z, phase}` with the same `n` as `$t`. | Phase 0 or 2 |
+| `$random_bit` | integer | none | The result to use when it is not certain. | 0 or 1 |
+| `$work` | array reference | 64-bit words | Work memory. | At least `state_work_len(n)` words |
+
+- **Result:** As `measure_z`.
+
+- **Errors:** It throws when `p` has an imaginary phase (InvalidInput), has another size than `t` (SizeMismatch) or `work` is too short (BufferTooSmall). Each error is an exception object: see [Errors](#errors). Correct the input and call again.
+
+- **Example:**
+
+<!-- example: measure_pauli -->
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Pauli qw(zero_state apply_circuit tableau_bits_len tableau_signs_len state_work_len measure_pauli parse_pauli);
+
+my $n = 2;
+my $t = zero_state( { n => $n, bits => [ (0) x tableau_bits_len($n) ], signs => [ (0) x tableau_signs_len($n) ] } );
+apply_circuit( $t, [ { kind => 0, a => 0 }, { kind => 6, a => 0, b => 1 } ] );
+my $work = [ (0) x state_work_len($n) ];
+my $m = measure_pauli( $t, parse_pauli( '+XX', [0], [0] ), 0, $work );
+print join( q{ }, @{$m} ), "\n";
+```
+
+```text
+0 0
+```
+
+- **Method:** It works as `measure_z` for the string `p`.
+
+
+### `expectation`
+
+**In plain words:** Gives the mean value of a Hermitian Pauli string on the state: -1, 0 or 1. The state does not change.
+
+- **Call:** `expectation( $t, $p, $work )`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$t` | hash reference | none | A state. | Valid tableau |
+| `$p` | hash reference | none | A Pauli string with the same `n`. | Phase 0 or 2 |
+| `$work` | array reference | 64-bit words | Work memory. | At least `state_work_len(n)` words |
+
+- **Result:** The integer -1, 0 or 1.
+
+- **Errors:** It throws as `measure_pauli`. Each error is an exception object: see [Errors](#errors). Correct the input and call again.
+
+- **Example:**
+
+<!-- example: expectation -->
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Pauli qw(zero_state apply_circuit tableau_bits_len tableau_signs_len state_work_len expectation parse_pauli);
+
+my $n = 2;
+my $t = zero_state( { n => $n, bits => [ (0) x tableau_bits_len($n) ], signs => [ (0) x tableau_signs_len($n) ] } );
+apply_circuit( $t, [ { kind => 0, a => 0 }, { kind => 6, a => 0, b => 1 } ] );
+my $work = [ (0) x state_work_len($n) ];
+print join( q{ }, map { expectation( $t, parse_pauli( $_, [0], [0] ), $work ) } qw(+ZZ -ZZ +ZI) ), "\n";
+```
+
+```text
+1 -1 0
+```
+
+- **Method:** It tests the string against each stabilizer and destabilizer pairing.
+
+
+### `reset_z`
+
+**In plain words:** Sets a qubit to `|0>`: it measures Z and flips the qubit if the result was -1.
+
+- **Call:** `reset_z( $t, $qubit, $random_bit, $work )`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$t` | hash reference | none | A state. | Valid tableau |
+| `$qubit` | integer | none | The qubit to reset. | 0 to n-1 |
+| `$random_bit` | integer | none | The result to use when it is not certain. | 0 or 1 |
+| `$work` | array reference | 64-bit words | Work memory. | At least `state_work_len(n)` words |
+
+- **Result:** As `measure_z`: the measurement that was made.
+
+- **Errors:** It throws as `measure_z`. Each error is an exception object: see [Errors](#errors). Correct the input and call again.
+
+- **Example:**
+
+<!-- example: reset_z -->
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Pauli qw(zero_state apply_circuit tableau_bits_len tableau_signs_len state_work_len reset_z expectation parse_pauli);
+
+my $n = 2;
+my $t = zero_state( { n => $n, bits => [ (0) x tableau_bits_len($n) ], signs => [ (0) x tableau_signs_len($n) ] } );
+apply_circuit( $t, [ { kind => 0, a => 0 }, { kind => 6, a => 0, b => 1 } ] );
+my $work = [ (0) x state_work_len($n) ];
+my $m = reset_z( $t, 0, 1, $work );
+print join( q{ }, @{$m}, expectation( $t, parse_pauli( '+ZI', [0], [0] ), $work ) ), "\n";
+```
+
+```text
+1 1 1
+```
+
+- **Method:** It measures Z, then applies X when the outcome is 1.
+
+
+### `stabilizer_canonical_form`
+
+**In plain words:** Writes the stabilizer rows in one fixed reduced form, so two equal states give equal output.
+
+- **Call:** `stabilizer_canonical_form( $t, $rows, $signs )`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$t` | hash reference | none | A state. | Valid tableau |
+| `$rows` | array reference | 64-bit words | Output: the `n` rows, x words then z words for each row. | `canonical_rows_len(n)` words |
+| `$signs` | array reference | 64-bit words | Output: one sign bit for each row. | `words(n)` words |
+
+- **Result:** The tableau `$t`. The form is in `$rows` and `$signs`.
+
+- **Errors:** It throws when `rows` or `signs` has the wrong length (SizeMismatch). Each error is an exception object: see [Errors](#errors). Correct the input and call again.
+
+- **Example:**
+
+<!-- example: stabilizer_canonical_form -->
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Pauli qw(zero_state apply_circuit tableau_bits_len tableau_signs_len state_work_len stabilizer_canonical_form canonical_rows_len);
+
+my $n = 2;
+my $t = zero_state( { n => $n, bits => [ (0) x tableau_bits_len($n) ], signs => [ (0) x tableau_signs_len($n) ] } );
+apply_circuit( $t, [ { kind => 0, a => 0 }, { kind => 6, a => 0, b => 1 } ] );
+my $work = [ (0) x state_work_len($n) ];
+my ( $rows, $signs ) = ( [ (0) x canonical_rows_len($n) ], [0] );
+stabilizer_canonical_form( $t, $rows, $signs );
+print join( q{ }, @{$rows}, q{|}, @{$signs} ), "\n";
+```
+
+```text
+3 0 0 3 | 0
+```
+
+- **Method:** It reduces the rows by Gaussian elimination over the two-element field.
+
+
+### `states_equal`
+
+**In plain words:** Tells if two states of the same size are the same state.
+
+- **Call:** `states_equal( $a, $b, $work )`
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$a` | hash reference | none | A state. | Valid tableau |
+| `$b` | hash reference | none | A state with the same `n`. | Same `n` as `$a` |
+| `$work` | array reference | 64-bit words | Work memory. | At least `state_work_len(n)` words |
+
+- **Result:** The integer 1 or 0.
+
+- **Errors:** It throws when the sizes differ (SizeMismatch) or `work` is too short (BufferTooSmall). Each error is an exception object: see [Errors](#errors). Correct the input and call again.
+
+- **Example:**
+
+<!-- example: states_equal -->
+
+```perl
+use 5.020;
+use strict;
+use warnings;
+use Math::RiceMath::Pauli qw(zero_state apply_circuit tableau_bits_len tableau_signs_len state_work_len states_equal);
+
+my $n = 2;
+my $t = zero_state( { n => $n, bits => [ (0) x tableau_bits_len($n) ], signs => [ (0) x tableau_signs_len($n) ] } );
+apply_circuit( $t, [ { kind => 0, a => 0 }, { kind => 6, a => 0, b => 1 } ] );
+my $work = [ (0) x state_work_len($n) ];
+my $u = zero_state( { n => $n, bits => [ (0) x tableau_bits_len($n) ], signs => [ (0) x tableau_signs_len($n) ] } );
+print join( q{ }, states_equal( $t, $t, $work ), states_equal( $t, $u, $work ) ), "\n";
+```
+
+```text
+1 0
+```
+
+- **Method:** It tests that each stabilizer of `a` has the value 1 on `b`.
+
+
+## C names that have another name here
+
+These C functions have no sub with the same name. Each has the reason:
+
+- `identity`, `letter`, `set_letter`: a Pauli string is a hash. Make one with `parse_pauli`, and read or set a letter in the `x` and `z` bits.
+- `tableau_identity`: `zero_state` writes the same tableau.
+- `tableau_row`: a tableau is a hash. `write_tableau` gives all rows as text.
+- `state_apply_gate`, `state_apply_circuit`: a state is a tableau hash. Use `apply_gate` and `apply_circuit`.
+- `error_kind`, `error_kind_name`: an error is an exception object, and its class gives the kind.
+- `version`: read `$Math::RiceMath::Pauli::VERSION`.
 
 ## Errors
 

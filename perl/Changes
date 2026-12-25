@@ -1,6 +1,7 @@
 Revision history for Math-RiceMath-Pauli
 
 v0.1.2
+    - New: zero_state, measure_z, measure_pauli, reset_z, expectation, stabilizer_canonical_form, states_equal, state_work_len, canonical_rows_len.
     - The version follows the crate release 0.1.2.
     - The tests skip with a reason when the native C library is not installed.
 

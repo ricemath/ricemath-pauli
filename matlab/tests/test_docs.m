@@ -81,8 +81,15 @@ end
 %!     assert(~isempty(section), ['Missing function section: ', names{index}]);
 %!     canonical = regexp(master, ['### ', names{index}, ...
 %!         '\n\*\*In plain words:\*\* ([^\n]+)'], 'tokens', 'once');
-%!     assert(~isempty(canonical), ['Missing shared description: ', names{index}]);
-%!     assert(~isempty(strfind(section{1}, ['**In plain words:** ', canonical{1}])));
+%!     % The shared page has no section for the extra gates: their wording differs by language.
+%!     if ~isempty(canonical)
+%!         assert(~isempty(strfind(section{1}, ['**In plain words:** ', canonical{1}])));
+%!     else
+%!         known = ['^((state_)?apply_|stabilizer_canonical_form|letter|set_letter|', ...
+%!                  '(parse|write)_pauli_)'];
+%!         assert(~isempty(regexp(names{index}, known, 'once')), ...
+%!                ['Missing shared description: ', names{index}]);
+%!     end
 %!     for label = labels
 %!         assert(~isempty(strfind(section{1}, label{1})), [names{index}, ': ', label{1}]);
 %!     end
