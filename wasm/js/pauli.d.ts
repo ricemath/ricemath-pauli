@@ -15,6 +15,10 @@ export interface Tableau { readonly n: number; readonly bits: readonly bigint[];
 export interface Gate { readonly kind: number; readonly a: number; readonly b: number }
 export interface Synthesis { readonly count: number; readonly gates: readonly Gate[] }
 export interface TargetCircuit extends Synthesis { readonly target: number }
+/** A measurement: `outcome` true is the eigenvalue -1; `random` true is a coin outcome; `state` is the state after it. */
+export interface Measurement { readonly outcome: boolean; readonly random: boolean; readonly state: Tableau; }
+/** The unique stabilizer rows (2n words(n) words) and their signs. */
+export interface CanonicalForm { readonly n: number; readonly rows: readonly bigint[]; readonly signs: readonly bigint[]; }
 export interface Functions {
   call(name: string, args: readonly (number | bigint)[] | Float64Array): Float64Array;
   words(n: number): number;
@@ -78,6 +82,17 @@ export interface Functions {
   applySqrtYyDag(t: Tableau, a: number, b: number): Tableau;
   applySqrtZz(t: Tableau, a: number, b: number): Tableau;
   applySqrtZzDag(t: Tableau, a: number, b: number): Tableau;
+  zeroState(n: number): Tableau;
+  stateWorkLen(n: number): number;
+  canonicalRowsLen(n: number): number;
+  stateApplyGate(t: Tableau, gate: Gate): Tableau;
+  stateApplyCircuit(t: Tableau, gates: readonly Gate[]): Tableau;
+  measureZ(t: Tableau, q: number, randomBit: 0 | 1): Measurement;
+  measurePauli(t: Tableau, p: Pauli, randomBit: 0 | 1): Measurement;
+  expectation(t: Tableau, p: Pauli): number;
+  resetZ(t: Tableau, q: number, randomBit: 0 | 1): Measurement;
+  stabilizerCanonicalForm(t: Tableau): CanonicalForm;
+  statesEqual(a: Tableau, b: Tableau): boolean;
 }
 export interface Module {
   readonly version: string;

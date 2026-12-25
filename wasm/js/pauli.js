@@ -92,6 +92,17 @@ const MEMBERS = [
   ['applySqrtYyDag', 'apply_sqrt_yy_dag', 't a b', 'tableau'],
   ['applySqrtZz', 'apply_sqrt_zz', 't a b', 'tableau'],
   ['applySqrtZzDag', 'apply_sqrt_zz_dag', 't a b', 'tableau'],
+  ['zeroState', 'zero_state', 'n', 'tableau'],
+  ['stateWorkLen', 'state_work_len', 'n', 'number'],
+  ['canonicalRowsLen', 'canonical_rows_len', 'n', 'number'],
+  ['stateApplyGate', 'state_apply_gate', 't gate', 'tableau'],
+  ['stateApplyCircuit', 'state_apply_circuit', 't gates', 'tableau'],
+  ['measureZ', 'measure_z', 't q randomBit', 'measurement'],
+  ['measurePauli', 'measure_pauli', 't p randomBit', 'measurement'],
+  ['expectation', 'expectation', 't p', 'number'],
+  ['resetZ', 'reset_z', 't q randomBit', 'measurement'],
+  ['stabilizerCanonicalForm', 'stabilizer_canonical_form', 't', 'canonical'],
+  ['statesEqual', 'states_equal', 'a b', 'boolean'],
 ];
 const decoder = new TextDecoder('utf-8', { fatal: true });
 /** @param {any} value @returns {Slot[]} */
@@ -213,6 +224,16 @@ export async function load(given) {
       case 'tableau': {
         const len = call('tableau_bits_len', [values[0]])[0];
         return Object.freeze({ n: values[0], bits: words(1, 1 + len), signs: words(1 + len, values.length) });
+      }
+      case 'measurement': {
+        const len = call('tableau_bits_len', [values[2]])[0];
+        const state = Object.freeze({ n: values[2], bits: words(3, 3 + len), signs: words(3 + len, values.length) });
+        return Object.freeze({ outcome: values[0] !== 0, random: values[1] !== 0, state });
+      }
+      case 'canonical': {
+        const n = values[0];
+        const len = call('canonical_rows_len', [n])[0];
+        return Object.freeze({ n, rows: words(1, 1 + len), signs: words(1 + len, values.length) });
       }
       case 'gates': return gates(0);
       case 'synthesis': return Object.freeze({ count: values[0], gates: gates(1) });
