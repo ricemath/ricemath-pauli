@@ -1,15 +1,28 @@
 //! Given/When/Then regression checks for the public-function rustdoc gate.
 
-use core::sync::atomic::{AtomicUsize, Ordering};
-use std::fs;
-use std::path::PathBuf;
-use std::process::{Command, Output};
+#[cfg(unix)]
+mod tool_present;
 
+#[cfg(unix)]
+use core::sync::atomic::{AtomicUsize, Ordering};
+#[cfg(unix)]
+use std::fs;
+#[cfg(unix)]
+use std::path::PathBuf;
+#[cfg(unix)]
+use std::process::{Command, Output};
+#[cfg(unix)]
+use tool_present::tool_present;
+
+#[cfg(unix)]
 const DOCS: &str = "/// # Usage\n/// Call this function.\n/// # Examples\n/// ```\n/// sample();\n/// ```\n/// # See also\n/// Related functions.\n";
+#[cfg(unix)]
 static NEXT: AtomicUsize = AtomicUsize::new(0);
 
+#[cfg(unix)]
 struct Source(PathBuf);
 
+#[cfg(unix)]
 impl Source {
     fn new(text: &str) -> Self {
         let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -34,14 +47,19 @@ impl Source {
     }
 }
 
+#[cfg(unix)]
 impl Drop for Source {
     fn drop(&mut self) {
         fs::remove_dir_all(&self.0).unwrap();
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn missing_sections_fail_with_location_and_name() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given each required section is absent, when checked, then name it and fail.
     for section in ["Usage", "Examples", "See also", "Errors"] {
         let docs = format!("{DOCS}/// # Errors\n/// On invalid input.\n")
@@ -62,8 +80,12 @@ fn missing_sections_fail_with_location_and_name() {
     assert!(diagnostic.contains("sample.rs:1: bare:"), "{diagnostic}");
 }
 
+#[cfg(unix)]
 #[test]
 fn documented_functions_pass_and_non_items_are_ignored() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given complete docs and non-public lookalikes, when checked, then pass.
     let text = format!(
         "{DOCS}#[must_use]\npub const fn sample() -> usize {{ 1 }}\n\
@@ -77,8 +99,12 @@ fn documented_functions_pass_and_non_items_are_ignored() {
     assert!(output.status.success(), "{output:?}");
 }
 
+#[cfg(unix)]
 #[test]
 fn code_examples_and_previous_items_do_not_supply_sections() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     // Given headings in a code fence or previous item, when checked, then fail.
     let text = format!(
         "{DOCS}pub fn first() {{}}\n\

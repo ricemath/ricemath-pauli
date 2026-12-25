@@ -23,7 +23,7 @@ fn header_names(header: &str) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     for line in header
         .lines()
-        .filter(|l| !l.trim_start().starts_with("typedef") && !l.trim_start().starts_with("#"))
+        .filter(|l| !l.trim_start().starts_with("typedef") && !l.trim_start().starts_with('#'))
     {
         let mut rest = line;
         while let Some(at) = rest.find("rm_pauli_") {
