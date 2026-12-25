@@ -503,6 +503,34 @@ cp "$PYO3_TARGET/release/lib_native_pyo3.so" "$PYO3_SITE/pyrmathpauli/_native_py
   bin/python -c 'import pyrmathpauli._native_pyo3 as m, sys; sys.exit(0 if "/target/pyo3-venv/" in m.__file__ else f"pyo3: module imported from {m.__file__}")' && \
   env -u PYTHONPATH RICEMATH_PAULI_LIB="$OLDPWD/target/release/libricemath_pauli_capi.so" \
   bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/pyo3/tests")
+step "Python: keep list, source package contents, source package install with no built C library"
+python3 -I tools/gen_keep.py --check
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET" --no-default-features --features free-threaded
+rm -rf target/sdist-out python/pyrmathpauli/_lib
+(cd python && "$MATURIN" sdist --quiet --out "$OLDPWD/target/sdist-out")
+python3 -I - <<'PY_SDIST'
+import glob
+import sys
+import tarfile
+
+archives = glob.glob("target/sdist-out/*.tar.gz")
+if len(archives) != 1:
+    sys.exit(f"sdist: expected one archive, found {archives}")
+with tarfile.open(archives[0]) as tar:
+    names = tar.getnames()
+rel = [n.split("/", 1)[1] for n in names if "/" in n]
+for need in ("Cargo.toml", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs",
+             "capi/Cargo.toml", "capi/src/lib.rs", "python/pyo3/Cargo.toml",
+             "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs"):
+    if need not in rel:
+        sys.exit(f"sdist: {archives[0]} holds no {need}")
+bad = [n for n in rel if n.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if bad:
+    sys.exit(f"sdist: built library files in the source package: {bad}")
+print(f"sdist: {archives[0]} holds the Rust sources, the lock file and the licence files, no built library")
+PY_SDIST
+bash tools/python/sdist_install_check.sh target/sdist-out target/python/fixture_results.tsv
+
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-pauli-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_pauli_capi.a
