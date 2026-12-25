@@ -1,11 +1,12 @@
 """Tests of tools/bibliography.py on a small sample repository (standard library, under 1 second)."""
-import sys
+import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-import bibliography as B  # noqa: E402
+_SPEC = importlib.util.spec_from_file_location("bibliography_tool", Path(__file__).resolve().parents[2] / "tools/bibliography.py")
+B = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(B)
 
 SRC = "/// Doc.\npub fn alpha() {}\n\n/// Doc.\npub fn beta() {}\n"
 WORKS = '[paper2000]\nkind = "paper"\nauthors = ["A, B."]\ntitle = "T"\nyear = 2000\nchecked = "no"\n'
