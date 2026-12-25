@@ -1,5 +1,6 @@
 >>SOURCE FREE
-*> Tests expectation, stabilizer_canonical_form and states_equal on the 2-qubit Bell state.
+*> Tests the state functions on the 2-qubit Bell state: expectation, stabilizer_canonical_form, states_equal,
+*> measure_z, measure_pauli, reset_z, state_apply_circuit, state_work_len and canonical_rows_len.
 *> Known results: the stabilizers are XX and ZZ, so expectation(XX) = 1, expectation(ZZ) = 1, expectation(ZI) = 0,
 *> and the canonical rows are XX then ZZ, as in the doc example of ricemath_pauli::state::stabilizer_canonical_form.
 *> A rejected input must give a status and must not stop the program.
@@ -16,6 +17,17 @@ COPY RMCONST.
 01 ROWSLEN BINARY-C-LONG UNSIGNED VALUE 4.
 01 SHORTLEN BINARY-C-LONG UNSIGNED VALUE 3.
 01 SIGNSLEN BINARY-C-LONG UNSIGNED VALUE 1.
+01 N2 BINARY-C-LONG UNSIGNED VALUE 2.
+01 Q0 BINARY-C-LONG UNSIGNED VALUE 0.
+01 W BINARY-C-LONG UNSIGNED.
+01 OUT1 BINARY-LONG.
+01 RND1 BINARY-LONG.
+01 OUT2 BINARY-LONG.
+01 RND2 BINARY-LONG.
+01 BIT1 BINARY-LONG VALUE 1.
+01 GS.
+   03 GATE OCCURS 2.
+      COPY RMGATE.
 01 BITS BINARY-C-LONG UNSIGNED OCCURS 8.
 01 SIGNS BINARY-C-LONG UNSIGNED OCCURS 1.
 01 BITS2 BINARY-C-LONG UNSIGNED OCCURS 8.
@@ -83,6 +95,52 @@ MAIN.
         BY REFERENCE FLAG BY VALUE NULLPTR RETURNING RC
     PERFORM OK
     IF FLAG NOT = 0 PERFORM FAIL END-IF
+    *> sizes of the work memory and of the canonical rows of 2 qubits
+    CALL "rm_pauli_state_work_len" USING BY VALUE N2 BY REFERENCE W BY VALUE NULLPTR RETURNING RC
+    PERFORM OK
+    IF W < 4 PERFORM FAIL END-IF
+    CALL "rm_pauli_canonical_rows_len" USING BY VALUE N2 BY REFERENCE W BY VALUE NULLPTR RETURNING RC
+    PERFORM OK
+    IF W NOT = 4 PERFORM FAIL END-IF
+    *> state_apply_circuit builds the same Bell state in TAB2
+    CALL "rm_pauli_zero_state" USING BY REFERENCE TAB2 BY VALUE NULLPTR RETURNING RC
+    PERFORM OK
+    MOVE RM-GATE-H TO RM-GT-KIND OF GATE(1) MOVE 0 TO RM-GT-A OF GATE(1) RM-GT-B OF GATE(1)
+    MOVE RM-GATE-CX TO RM-GT-KIND OF GATE(2) MOVE 0 TO RM-GT-A OF GATE(2) MOVE 1 TO RM-GT-B OF GATE(2)
+    MOVE 2 TO W
+    CALL "rm_pauli_state_apply_circuit" USING BY REFERENCE TAB2 BY REFERENCE GS BY VALUE W BY VALUE NULLPTR RETURNING RC
+    PERFORM OK
+    CALL "rm_pauli_states_equal" USING BY REFERENCE TAB BY REFERENCE TAB2 BY REFERENCE WORKA(1) BY VALUE WORKLEN
+        BY REFERENCE FLAG BY VALUE NULLPTR RETURNING RC
+    PERFORM OK
+    IF FLAG NOT = 1 PERFORM FAIL END-IF
+    *> measure_pauli of ZZ is fixed: outcome 0, no random choice
+    MOVE 0 TO PX(1) MOVE 3 TO PZ(1) MOVE 2 TO RM-PS-N OF PA
+    CALL "rm_pauli_measure_pauli" USING BY REFERENCE TAB BY REFERENCE PA BY VALUE BIT1 BY REFERENCE WORKA(1)
+        BY VALUE WORKLEN BY REFERENCE OUT1 BY REFERENCE RND1 BY VALUE NULLPTR RETURNING RC
+    PERFORM OK
+    IF OUT1 NOT = 0 OR RND1 NOT = 0 PERFORM FAIL END-IF
+    *> measure_z of qubit 0 is random the first time and then repeats
+    CALL "rm_pauli_measure_z" USING BY REFERENCE TAB BY VALUE Q0 BY VALUE BIT1 BY REFERENCE WORKA(1)
+        BY VALUE WORKLEN BY REFERENCE OUT1 BY REFERENCE RND1 BY VALUE NULLPTR RETURNING RC
+    PERFORM OK
+    IF OUT1 NOT = 1 OR RND1 NOT = 1 PERFORM FAIL END-IF
+    CALL "rm_pauli_measure_z" USING BY REFERENCE TAB BY VALUE Q0 BY VALUE BIT1 BY REFERENCE WORKA(1)
+        BY VALUE WORKLEN BY REFERENCE OUT2 BY REFERENCE RND2 BY VALUE NULLPTR RETURNING RC
+    PERFORM OK
+    IF OUT2 NOT = OUT1 OR RND2 NOT = 0 PERFORM FAIL END-IF
+    *> reset_z puts qubit 0 back to 0: then expectation of ZI is 1
+    CALL "rm_pauli_reset_z" USING BY REFERENCE TAB BY VALUE Q0 BY VALUE BIT1 BY REFERENCE WORKA(1)
+        BY VALUE WORKLEN BY REFERENCE OUT2 BY REFERENCE RND2 BY VALUE NULLPTR RETURNING RC
+    PERFORM OK
+    MOVE 0 TO PX(1) MOVE 1 TO PZ(1)
+    PERFORM EXPECT
+    IF FLAG NOT = 1 PERFORM FAIL END-IF
+    *> a qubit that is not in the state is rejected
+    MOVE 9 TO W
+    CALL "rm_pauli_measure_z" USING BY REFERENCE TAB BY VALUE W BY VALUE BIT1 BY REFERENCE WORKA(1)
+        BY VALUE WORKLEN BY REFERENCE OUT2 BY REFERENCE RND2 BY REFERENCE DET RETURNING RC
+    PERFORM REJECTED
     *> invalid inputs give a status, not a stop
     MOVE 3 TO RM-PS-N OF PA
     CALL "rm_pauli_expectation" USING BY REFERENCE TAB BY REFERENCE PA BY REFERENCE WORKA(1) BY VALUE WORKLEN
