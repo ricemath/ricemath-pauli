@@ -71,7 +71,7 @@ In every function, a qubit count `n` is from 1 to 16384 unless a line says more.
 - **Gates** ([apply_h](#apply_h) and the others, [apply_gate](#apply_gate), [apply_circuit](#apply_circuit)) change a tableau. Start from the identity tableau and add gates. Each gate goes after the ones that are already there.
 - **Conjugation and composition** ([conjugate](#conjugate), [compose](#compose), [inverse](#inverse)) use a finished tableau. Use [propagate_pauli](#propagate_pauli) when you have only a gate list and a few strings.
 - **Synthesis** ([synthesis_bound](#synthesis_bound), [synthesize](#synthesize)) goes the other way, from a tableau back to a gate list. [invert_circuit](#invert_circuit) and [cancel_inverse_pairs](#cancel_inverse_pairs) then work on the list.
-- **Random** ([random_clifford](#random_clifford), [random_pauli](#random_pauli)) fills a tableau or a string for tests.
+- **Random** ([random_clifford](#random_clifford), [random_pauli](#random_pauli)) fills a tableau or a string for tests. In the Excel add-in these functions take only `n` (qubits, 1 to 16384) and draw from the random source of the browser, so a result changes at each recalculation; an `n` that is not a whole number from 1 to 16384 gives `#NUM!`. Example: `=PAULI.WEIGHT(PAULI.RANDOM_PAULI_NONIDENTITY(1))` gives `1`.
 
 The usual order of calls: make storage, then a tableau, then gates, then use the tableau or turn it back into gates, then write the result.
 

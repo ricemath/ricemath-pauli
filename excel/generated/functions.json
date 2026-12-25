@@ -1322,6 +1322,57 @@
       }
     },
     {
+      "id": "RANDOM_CLIFFORD",
+      "name": "RANDOM_CLIFFORD",
+      "description": "Draw a uniformly random Clifford tableau from the host random source.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RANDOM_PAULI",
+      "name": "RANDOM_PAULI",
+      "description": "Draw a uniformly random Hermitian Pauli string from the host random source.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RANDOM_PAULI_NONIDENTITY",
+      "name": "RANDOM_PAULI_NONIDENTITY",
+      "description": "Draw a uniformly random nonidentity Hermitian Pauli string from the host random source.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "ZERO_STATE",
       "name": "ZERO_STATE",
       "description": "Write the state of all qubits in 0.",

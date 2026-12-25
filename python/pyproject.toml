@@ -12,7 +12,6 @@ description = "Exact Pauli string products, commutation and Clifford tableaux fo
 readme = "README.md"
 keywords = ["pauli", "clifford", "stabilizer", "quantum", "qubit", "tableau", "quantum-error-correction"]
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [

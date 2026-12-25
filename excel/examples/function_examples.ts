@@ -209,6 +209,14 @@ show('PAULI.PAULI_TO_Z_CIRCUIT(PAULI.PARSE_PAULI("+X",{0},{0}),{0,0,0;0,0,0;0,0,
     [0, 0, 0],
   ]),
 );
+show("PAULI.WEIGHT(PAULI.RANDOM_PAULI_NONIDENTITY(1))", (): unknown =>
+  f.weight(f.random_pauli_nonidentity(1)),
+);
+show("PAULI.WEIGHT(PAULI.RANDOM_PAULI(3))<=3", (): unknown => f.weight(f.random_pauli(3)) <= 3);
+show(
+  'LEN(PAULI.WRITE_TABLEAU(PAULI.RANDOM_CLIFFORD(1),""))',
+  (): unknown => f.write_tableau(f.random_clifford(1), "").length,
+);
 show(
   'PAULI.WRITE_TABLEAU(PAULI.APPLY_H(PAULI.PARSE_TABLEAU("+X,+Z",{0,0,0,0},{0}),0),"")',
   (): unknown => f.write_tableau(f.apply_h(f.parse_tableau("+X,+Z", [[0, 0, 0, 0]], [[0]]), 0), ""),

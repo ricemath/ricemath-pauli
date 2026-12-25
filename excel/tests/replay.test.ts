@@ -103,9 +103,7 @@ await test("Given native results, when bound Excel functions replay, then bits a
   const covered = new Set<string>();
   const tables = new Map<string, number>();
   const source = readFileSync("excel/src/functions.ts", "utf8");
-  for (const member of Object.keys(module.f64).filter(
-    (m): boolean => m !== "call" && !m.startsWith("random"),
-  )) {
+  for (const member of Object.keys(module.f64).filter((m): boolean => m !== "call")) {
     const name = member.replace(/[A-Z]/g, (c): string => "_" + c.toLowerCase());
     assert.equal(
       typeof (functions as Record<string, Binding>)[name],
@@ -131,6 +129,7 @@ await test("Given native results, when bound Excel functions replay, then bits a
     const fn = (functions as Record<string, Binding>)[name];
     if (name.startsWith("random_")) {
       callbacks++;
+      covered.add(name);
       continue;
     }
     assert.ok(fn, `missing custom function: ${name}`);

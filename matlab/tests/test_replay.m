@@ -214,11 +214,6 @@ function names = function_names()
     block = regexp(source, 'FUNCTION_NAMES[^=]*= \[([^\]]+)\]', 'tokens', 'once');
     names = regexp(block{1}, 'c"([^"]+)"', 'tokens');
     names = [names{:}];
-    % State and measurement functions are not bound in MATLAB and Octave yet (docs/matlab.md).
-    state_only = {'state_work_len', 'canonical_rows_len', 'zero_state', 'state_apply_gate', ...
-                  'state_apply_circuit', 'measure_z', 'measure_pauli', 'expectation', 'reset_z', ...
-                  'stabilizer_canonical_form', 'states_equal'};
-    names = setdiff(names, state_only, 'stable');
     bound = ricemath_pauli_mex('functions');
     assert(sort(setdiff(bound, names)), {'error_kind', 'error_kind_name', 'version'});
     [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');

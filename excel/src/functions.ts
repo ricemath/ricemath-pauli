@@ -614,6 +614,27 @@ export function pauli_to_z_circuit(p: Range, gates: Range): number[][] {
     return [[result.count, result.target, ...gateRows(result.gates).flat()]];
   });
 }
+/** Draw a uniformly random Clifford tableau from the host random source.
+ * @customfunction RANDOM_CLIFFORD
+ * @param n Qubit count, integer 1 to 16384.
+ * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
+export function random_clifford(n: number): Range {
+  return call(() => tableauRow(engine().f64.randomClifford(integer(n, "n", 16384), 0)));
+}
+/** Draw a uniformly random Hermitian Pauli string from the host random source.
+ * @customfunction RANDOM_PAULI
+ * @param n Qubit count, integer 1 to 16384.
+ * @returns One row: n qubits, phase 0 or 2, x words, z words; wide words as digit text. */
+export function random_pauli(n: number): Range {
+  return call(() => row(engine().f64.randomPauli(integer(n, "n", 16384), 0)));
+}
+/** Draw a uniformly random nonidentity Hermitian Pauli string from the host random source.
+ * @customfunction RANDOM_PAULI_NONIDENTITY
+ * @param n Qubit count, integer 1 to 16384.
+ * @returns One row: n qubits, phase 0 or 2, x words, z words; wide words as digit text; weight 1 or more. */
+export function random_pauli_nonidentity(n: number): Range {
+  return call(() => row(engine().f64.randomPauliNonidentity(integer(n, "n", 16384), 0)));
+}
 /** Reserved ABI member; reports an Excel error until supported.
  * @customfunction IDENTITY
  */

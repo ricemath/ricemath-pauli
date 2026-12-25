@@ -72,6 +72,9 @@ export const registrations = {
   RESET_Z: f.reset_z,
   STABILIZER_CANONICAL_FORM: f.stabilizer_canonical_form,
   STATES_EQUAL: f.states_equal,
+  RANDOM_CLIFFORD: f.random_clifford,
+  RANDOM_PAULI: f.random_pauli,
+  RANDOM_PAULI_NONIDENTITY: f.random_pauli_nonidentity,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./pauli.wasm", import.meta.url));

@@ -134,3 +134,9 @@ The helpers `identity`, `letter`, `set_letter`, `tableau_identity` and `tableau_
 ## Version
 
 `pyrmathpauli.__version__` is the version string of the C library.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources and no built C library. The module `_native_pyo3` links the C library as a Rust library and keeps every export (`python/pyo3/src/keep.rs`, made by `tools/gen_keep.py`), so the ctypes layer loads the module file when it finds no other C library.
+The workflow job `sdist` builds the package and `tools/python/sdist_install_check.sh` installs it in a new virtual environment and runs the replay test.
+Free-threaded Python (3.14t) cannot use abi3 wheels, so the job `freethreaded` builds the module with `--no-default-features --features free-threaded`, which declares it with `gil_used = false`; the artifacts of both jobs start with `extra-` and the job `publish` does not take them.
