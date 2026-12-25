@@ -21,7 +21,7 @@ fixture: ../data/state_measure.tsv all
 formula: "random outcome when a stabilizer row anticommutes with the measured string: multiply the other anticommuting rows by that row, copy it to its destabilizer, replace it by the string with the sign of the outcome; else the outcome is the sign of the product of the stabilizers whose destabilizers anticommute with the string"
 range_note: "n 1 to MAX_QUBITS; qubit < n; work of 4 words(n) words (BufferTooSmall); pauli of n qubits and phase +1 or -1; no float, so no _u, _propagate or _f32 version"
 citations:
-  - source: "Aaronson, S. and Gottesman, D. (2004), Improved simulation of stabilizer circuits, arXiv quant-ph/0406196 (docs/sources/aaronson-gottesman-2004-quant-ph-0406196.pdf)"
+  - source: "Aaronson, S. and Gottesman, D. (2004), Improved simulation of stabilizer circuits, arXiv quant-ph/0406196 (https://arxiv.org/abs/quant-ph/0406196)"
     locator: "missing"
     read: via
     via: "the text that asked for this function; the source was not read"
