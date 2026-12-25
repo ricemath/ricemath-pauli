@@ -11,7 +11,7 @@ from pathlib import Path
 
 HEADER = Path("capi/include/ricemath_pauli.h")
 OUT = Path("python/pyo3/src/keep.rs")
-DECL = re.compile(r"^[A-Za-z_][A-Za-z0-9_ *]*?\b(rm_pauli_[a-z0-9_]+)\(", re.M)
+DECL = re.compile(r"^[A-Za-z_][A-Za-z0-9_ *]*?\b(rm_pauli_[a-z0-9_]+)\(", re.MULTILINE)
 
 
 def names(header: str) -> list[str]:
@@ -45,7 +45,8 @@ def main() -> int:
     text = render(names(HEADER.read_text(encoding="utf-8")))
     if "--check" in sys.argv[1:]:
         if not OUT.is_file() or OUT.read_text(encoding="utf-8") != text:
-            print(f"gen_keep: {OUT} is not the list of {HEADER}; run tools/gen_keep.py", file=sys.stderr)
+            message = f"gen_keep: {OUT} is not the list of {HEADER}; run tools/gen_keep.py"
+            print(message, file=sys.stderr)
             return 1
         print(f"gen_keep: {OUT} lists every exported C function")
         return 0
