@@ -650,7 +650,15 @@ function bit(value: Cell | undefined, name: string): 0 | 1 {
   return integer(value, name, 1) as 0 | 1;
 }
 function measureRow(m: { outcome: boolean; random: boolean; state: Tableau }): Range {
-  return [[m.outcome ? 1 : 0, m.random ? 1 : 0, m.state.n, ...tableauRow(m.state)[0]!.slice(1)]];
+  return [
+    [
+      m.outcome ? 1 : 0,
+      m.random ? 1 : 0,
+      m.state.n,
+      ...m.state.bits.map(cell),
+      ...m.state.signs.map(cell),
+    ],
+  ];
 }
 /** Write the state of all qubits in 0.
  * @customfunction ZERO_STATE

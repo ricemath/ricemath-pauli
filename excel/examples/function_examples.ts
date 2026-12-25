@@ -369,25 +369,20 @@ show(
 show("PAULI.STATE_WORK_LEN(70)", (): unknown => f.state_work_len(70));
 show("PAULI.CANONICAL_ROWS_LEN(2)", (): unknown => f.canonical_rows_len(2));
 show("PAULI.ZERO_STATE(1)", (): unknown => f.zero_state(1));
-show(
-  "PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(1),{0,0,0})",
-  (): unknown => f.state_apply_gate(f.zero_state(1), [[0, 0, 0]]),
+show("PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(1),{0,0,0})", (): unknown =>
+  f.state_apply_gate(f.zero_state(1), [[0, 0, 0]]),
 );
-show(
-  "PAULI.STATE_APPLY_CIRCUIT(PAULI.ZERO_STATE(2),{0,0,0;6,0,1})",
-  (): unknown =>
-    f.state_apply_circuit(f.zero_state(2), [
-      [0, 0, 0],
-      [6, 0, 1],
-    ]),
+show("PAULI.STATE_APPLY_CIRCUIT(PAULI.ZERO_STATE(2),{0,0,0;6,0,1})", (): unknown =>
+  f.state_apply_circuit(f.zero_state(2), [
+    [0, 0, 0],
+    [6, 0, 1],
+  ]),
 );
-show(
-  'PAULI.EXPECTATION(PAULI.ZERO_STATE(1),PAULI.PARSE_PAULI("+Z",{0},{0}))',
-  (): unknown => f.expectation(f.zero_state(1), f.parse_pauli("+Z", [[0]], [[0]])),
+show('PAULI.EXPECTATION(PAULI.ZERO_STATE(1),PAULI.PARSE_PAULI("+Z",{0},{0}))', (): unknown =>
+  f.expectation(f.zero_state(1), f.parse_pauli("+Z", [[0]], [[0]])),
 );
-show(
-  "PAULI.MEASURE_Z(PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(1),{0,0,0}),0,1)",
-  (): unknown => f.measure_z(f.state_apply_gate(f.zero_state(1), [[0, 0, 0]]), 0, 1),
+show("PAULI.MEASURE_Z(PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(1),{0,0,0}),0,1)", (): unknown =>
+  f.measure_z(f.state_apply_gate(f.zero_state(1), [[0, 0, 0]]), 0, 1),
 );
 show(
   'PAULI.MEASURE_PAULI(PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(1),{0,0,0}),PAULI.PARSE_PAULI("+X",{0},{0}),1)',
@@ -398,9 +393,8 @@ show(
       1,
     ),
 );
-show(
-  "PAULI.RESET_Z(PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(1),{3,0,0}),0,0)",
-  (): unknown => f.reset_z(f.state_apply_gate(f.zero_state(1), [[3, 0, 0]]), 0, 0),
+show("PAULI.RESET_Z(PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(1),{3,0,0}),0,0)", (): unknown =>
+  f.reset_z(f.state_apply_gate(f.zero_state(1), [[3, 0, 0]]), 0, 0),
 );
 show(
   "PAULI.STABILIZER_CANONICAL_FORM(PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(1),{0,0,0}))",

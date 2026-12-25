@@ -33,11 +33,11 @@ await test("Given a Bell state, when the Excel functions run, then every value e
   const zz = pRow(m.f64.parsePauli("+ZZ", 1));
   assert.equal(f.expectation(bell, zz), 1);
   const mz = m.f64.measureZ(wb, 0, 1);
-  assert.deepEqual(f.measure_z(bell, 0, 1), [[1, 1, ...tRow(mz.state)[0]!]]);
+  assert.deepEqual(f.measure_z(bell, 0, 1), [[1, 1, ...(tRow(mz.state)[0] ?? [])]]);
   const mp = m.f64.measurePauli(wb, m.f64.parsePauli("+ZZ", 1), 0);
-  assert.deepEqual(f.measure_pauli(bell, zz, 0), [[0, 0, ...tRow(mp.state)[0]!]]);
+  assert.deepEqual(f.measure_pauli(bell, zz, 0), [[0, 0, ...(tRow(mp.state)[0] ?? [])]]);
   const rz = m.f64.resetZ(wb, 0, 1);
-  assert.deepEqual(f.reset_z(bell, 0, 1), [[1, 1, ...tRow(rz.state)[0]!]]);
+  assert.deepEqual(f.reset_z(bell, 0, 1), [[1, 1, ...(tRow(rz.state)[0] ?? [])]]);
   const c = m.f64.stabilizerCanonicalForm(wb);
   assert.deepEqual(f.stabilizer_canonical_form(bell), [
     [c.n, ...c.rows.map(Number), ...c.signs.map(Number)],
