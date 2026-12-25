@@ -15,6 +15,8 @@ static void st_make(st_state *s, int bell) { memset(s, 0, sizeof(*s)); s->t = (r
 static int st_same(const XLOPER12 *r, const uint64_t *want, size_t count) { if (r == NULL || r->xltype != xltypeMulti || (size_t)r->val.array.rows * (size_t)r->val.array.columns != count) { return 0; }
     for (size_t i = 0; i < count; ++i) { const XLOPER12 *c = &r->val.array.lparray[i]; if (c->xltype != xltypeNum || c->val.num != (double)want[i]) { return 0; } } return 1; }
 static int st_error(const XLOPER12 *r) { return r != NULL && r->xltype == xltypeErr && r->val.err == xlerrNum; }
+/* A tableau range of the wrong length is a size mismatch, which Excel shows as #VALUE!. */
+static int st_size_error(const XLOPER12 *r) { return r != NULL && r->xltype == xltypeErr && r->val.err == xlerrValue; }
 static int st_number(const XLOPER12 *r, int32_t want) { return r != NULL && r->xltype == xltypeNum && r->val.num == (double)want; }
 typedef void (*st_any)(void);
 static st_any st_fn(HMODULE dll, const char *name) { st_any p = NULL; FARPROC raw = GetProcAddress(dll, name); memcpy(&p, (const void *)&raw, sizeof(p)); check(p != NULL); return p; }
@@ -69,10 +71,10 @@ static int states_check(HMODULE dll) {
     /* stabilizer_canonical_form */
     uint64_t crow[4] = {0}; uint64_t signs[1] = {0}; check(rm_pauli_stabilizer_canonical_form(&bell.t, crow, 4, signs, 1, NULL) == 0);
     uint64_t canon[5] = {crow[0], crow[1], crow[2], crow[3], signs[0]}; check(st_same(((f_one)st_fn(dll, "xll_stabilizer_canonical_form"))(&br), canon, 5));
-    check(st_error(((f_one)st_fn(dll, "xll_stabilizer_canonical_form"))(&wrong)));
+    check(st_size_error(((f_one)st_fn(dll, "xll_stabilizer_canonical_form"))(&wrong)));
     /* states_equal */
     check(st_number(((f_two)st_fn(dll, "xll_states_equal"))(&br, &br), 1)); check(st_number(((f_two)st_fn(dll, "xll_states_equal"))(&br, &zr), 0));
-    check(st_error(((f_two)st_fn(dll, "xll_states_equal"))(&br, &wrong)));
+    check(st_size_error(((f_two)st_fn(dll, "xll_states_equal"))(&br, &wrong)));
     /* identity, letter, zero_state, state_work_len, canonical_rows_len and the state gate functions */
     typedef XLOPER12 *(WINAPI *f_size)(double);
     uint64_t zid[4] = {ST_N, 0, 0, 0}; check(st_same(((f_ident)st_fn(dll, "xll_identity"))(ST_N), zid, 4)); check(st_error(((f_ident)st_fn(dll, "xll_identity"))(0)));
