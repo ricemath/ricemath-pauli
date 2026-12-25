@@ -119,6 +119,23 @@ makes for the call. A text function (`parse_*`) takes a `str`; a write function 
 | `propagate_pauli` | `rm_pauli_propagate_pauli` | `PauliString` |
 | `propagate_pauli_back` | `rm_pauli_propagate_pauli_back` | `PauliString` |
 | `pauli_to_z_circuit` | `rm_pauli_pauli_to_z_circuit` | gates and target qubit |
+| `Measurement` | none (a named tuple `outcome`, `random`) | `Measurement` |
+| `state_work_len` | `rm_pauli_state_work_len` | `int` |
+| `canonical_rows_len` | `rm_pauli_canonical_rows_len` | `int` |
+| `zero_state` | `rm_pauli_zero_state` | `Tableau` |
+| `state_apply_gate` | `rm_pauli_state_apply_gate` | `Tableau` |
+| `state_apply_circuit` | `rm_pauli_state_apply_circuit` | `Tableau` |
+| `measure_z` | `rm_pauli_measure_z` | `Tableau` and `Measurement` |
+| `measure_pauli` | `rm_pauli_measure_pauli` | `Tableau` and `Measurement` |
+| `expectation` | `rm_pauli_expectation` | `int` (1, -1 or 0) |
+| `reset_z` | `rm_pauli_reset_z` | `Tableau` and `Measurement` |
+| `stabilizer_canonical_form` | `rm_pauli_stabilizer_canonical_form` | rows and signs, tuples of words |
+| `states_equal` | `rm_pauli_states_equal` | `bool` |
+
+The state functions (`zero_state` to `states_equal`) are in the ctypes backend only. The pyo3 module does not
+have them yet: it has no Rust wrapper for the module `state`. A state is a `Tableau` that holds `n` destabilizer
+rows and `n` stabilizer rows. Outcome `True` is the eigenvalue -1. `random_bit` is the outcome when the result is
+random. The tests replay `tests/data/state_measure.tsv` (exact, no tolerance) in `python/tests/test_state.py`.
 
 Result types (frozen dataclasses of Python integers; a word is an unsigned 64-bit integer):
 
