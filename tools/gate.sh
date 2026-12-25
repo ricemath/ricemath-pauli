@@ -507,7 +507,7 @@ step "Python: keep list, source package contents, source package install with no
 python3 -I tools/gen_keep.py --check
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET" --no-default-features --features free-threaded
 rm -rf target/sdist-out python/pyrmathpauli/_lib
-(cd python && "$MATURIN" sdist --quiet --out "$OLDPWD/target/sdist-out")
+(cd python && "$MATURIN" sdist --out "$OLDPWD/target/sdist-out")
 python3 -I - <<'PY_SDIST'
 import glob
 import sys
