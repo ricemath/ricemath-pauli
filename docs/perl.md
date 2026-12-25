@@ -2341,7 +2341,7 @@ print write_pauli($out), "\n";
 
 ### `state_work_len`
 
-**In plain words:** Tells you how many 64-bit words of work memory the state functions need for `n` qubits.
+**In plain words:** Tells how many words of work memory the measurement functions need (`4 words(n)`).
 
 - **Call:** `state_work_len( $n )`
 
