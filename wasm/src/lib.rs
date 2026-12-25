@@ -10,8 +10,8 @@ use ricemath_pauli_capi::{Fault as CoreFault, RmPauliErrorDetail, fault_of};
 /// Status of a call that the module refuses before it reaches the core.
 pub const RM_PAULI_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
-/// Names of the functions; the index is the function number.
-pub const FUNCTION_NAMES: [&CStr; 72] = [
+/// Names of the first 61 functions (numbers 0 to 60).
+const BASE_FUNCTION_NAMES: [&CStr; 61] = [
     c"words", c"tableau_bits_len", c"tableau_signs_len", c"synthesis_bound", c"identity", c"letter",
     c"set_letter", c"weight", c"support", c"product", c"symplectic_inner_product", c"commutes",
     c"apply_h", c"apply_s", c"apply_s_dag", c"apply_x", c"apply_y", c"apply_z", c"apply_cx",
@@ -23,10 +23,23 @@ pub const FUNCTION_NAMES: [&CStr; 72] = [
     c"invert_circuit", c"cancel_inverse_pairs", c"propagate_pauli", c"propagate_pauli_back",
     c"pauli_to_z_bound", c"pauli_to_z_circuit", c"parse_pauli_sparse", c"write_pauli_sparse",
     c"parse_pauli_reversed", c"write_pauli_reversed", c"apply_sqrt_xx_dag", c"apply_sqrt_yy",
-    c"apply_sqrt_yy_dag", c"apply_sqrt_zz", c"apply_sqrt_zz_dag", c"zero_state", c"state_work_len",
-    c"canonical_rows_len", c"state_apply_gate", c"state_apply_circuit", c"measure_z", c"measure_pauli",
-    c"expectation", c"reset_z", c"stabilizer_canonical_form", c"states_equal",
+    c"apply_sqrt_yy_dag", c"apply_sqrt_zz", c"apply_sqrt_zz_dag",
 ];
+/// Names of the state and measurement functions (numbers 61 to 71).
+const STATE_FUNCTION_NAMES: [&CStr; 11] = [
+    c"zero_state", c"state_work_len", c"canonical_rows_len", c"state_apply_gate", c"state_apply_circuit",
+    c"measure_z", c"measure_pauli", c"expectation", c"reset_z", c"stabilizer_canonical_form", c"states_equal",
+];
+/// Names of the functions; the index is the function number.
+pub const FUNCTION_NAMES: [&CStr; 72] = {
+    let mut all = [c""; 72];
+    let mut i = 0;
+    while i < 72 {
+        all[i] = if i < 61 { BASE_FUNCTION_NAMES[i] } else { STATE_FUNCTION_NAMES[i - 61] };
+        i += 1;
+    }
+    all
+};
 
 /// Why a call failed: the module refused it (`BadCall`), or the core gave an error with the C detail.
 #[derive(Clone, Copy, Debug)]
