@@ -533,6 +533,45 @@ assert_eq!(states_equal(&a, &b, &mut [0u64; 4]), Ok(true));
 
 **How it fits:** It needs no other function. The C names of the other functions in this page start with `rm_pauli_`.
 
+### apply_sqrt_x
+**In plain words:** Applies the square root of X to one qubit of a tableau.
+
+### apply_sqrt_x_dag
+**In plain words:** Applies the inverse of the square root of X to one qubit of a tableau.
+
+### apply_sqrt_y
+**In plain words:** Applies the square root of Y to one qubit of a tableau.
+
+### apply_sqrt_y_dag
+**In plain words:** Applies the inverse of the square root of Y to one qubit of a tableau.
+
+### apply_cy
+**In plain words:** Applies a controlled-Y gate to two qubits of a tableau. The first qubit is the control.
+
+### apply_iswap
+**In plain words:** Applies the iSWAP gate to two qubits of a tableau.
+
+### apply_iswap_dag
+**In plain words:** Applies the inverse of the iSWAP gate to two qubits of a tableau.
+
+### apply_sqrt_xx
+**In plain words:** Applies the square root of X tensor X to two qubits of a tableau.
+
+### apply_sqrt_xx_dag
+**In plain words:** Applies the inverse of the square root of X tensor X to two qubits of a tableau.
+
+### apply_sqrt_yy
+**In plain words:** Applies the square root of Y tensor Y to two qubits of a tableau.
+
+### apply_sqrt_yy_dag
+**In plain words:** Applies the inverse of the square root of Y tensor Y to two qubits of a tableau.
+
+### apply_sqrt_zz
+**In plain words:** Applies the square root of Z tensor Z to two qubits of a tableau.
+
+### apply_sqrt_zz_dag
+**In plain words:** Applies the inverse of the square root of Z tensor Z to two qubits of a tableau.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
