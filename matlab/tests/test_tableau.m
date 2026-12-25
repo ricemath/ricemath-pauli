@@ -19,11 +19,11 @@ end
 %! % Signed Pauli text such as '+iXZ' to a pauli struct, qubit 0 first.
 %! sign = regexp(text, '^[+-]i?', 'match', 'once');
 %! phase = 2 * (sign(1) == '-') + (numel(sign) == 2);
-%! x = uint64(0); z = uint64(0);
+%! x = zeros(ceil(n / 64), 1, 'uint64'); z = x;
 %! for q = 1:n
-%! c = text(numel(sign) + q);
-%! if c == 'X' || c == 'Y', x = bitor(x, bitshift(uint64(1), q - 1)); end
-%! if c == 'Z' || c == 'Y', z = bitor(z, bitshift(uint64(1), q - 1)); end
+%! c = text(numel(sign) + q); w = floor((q - 1) / 64) + 1; bit = bitshift(uint64(1), mod(q - 1, 64));
+%! if c == 'X' || c == 'Y', x(w) = bitor(x(w), bit); end
+%! if c == 'Z' || c == 'Y', z(w) = bitor(z(w), bit); end
 %! end
 %! p = struct('n', n, 'x', x, 'z', z, 'phase', phase);
 %!endfunction
@@ -33,7 +33,7 @@ end
 %! text = signs{p.phase + 1};
 %! letters = 'IXZY';
 %! for q = 1:p.n
-%! text(end + 1) = letters(1 + bitget(p.x, q) + 2 * bitget(p.z, q));
+%! text(end + 1) = letters(1 + bitget(p.x(ceil(q / 64)), mod(q - 1, 64) + 1) + 2 * bitget(p.z(ceil(q / 64)), mod(q - 1, 64) + 1));
 %! end
 %!endfunction
 
