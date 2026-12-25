@@ -560,3 +560,74 @@ are part of the repository.
 
 The offline project gate uses `javac`, `javadoc` and `jar`, without Maven downloads.
 It checks the POM against Cargo.toml and replays a jar containing the host library.
+
+## Stabilizer states and measurement
+
+The functions work on a state kept as a `Tableau`. They throw a `PauliException` of kind `INVALID_INPUT`, `SIZE_MISMATCH` or `BUFFER_TOO_SMALL` when an input is wrong (for example a qubit number that is too large). They use exact integers: there is no float version and no tolerance. Example (checked by `StateTest`): `Pauli.stateApplyCircuit(Pauli.zeroState(2), ...)` with `H` on qubit 0 and `CX` 0 to 1 is a Bell state. `Pauli.expectation(bell, Pauli.parsePauli("XX"))` gives `1`. `Pauli.measureZ(bell, 0, false)` gives `outcome` false and `random` true.
+
+### state_work_len
+
+**In plain words:** Gives the number of work words that the measurement functions need for `n` qubits.
+
+**Java:** `Pauli.stateWorkLen(...)`
+
+### canonical_rows_len
+
+**In plain words:** Gives the number of row words that `stabilizer_canonical_form` writes for `n` qubits.
+
+**Java:** `Pauli.canonicalRowsLen(...)`
+
+### zero_state
+
+**In plain words:** Makes the state `|0...0>` of `n` qubits as a `Tableau`.
+
+**Java:** `Pauli.zeroState(...)`
+
+### state_apply_gate
+
+**In plain words:** Applies one gate to a state. Gives the new state.
+
+**Java:** `Pauli.stateApplyGate(...)`
+
+### state_apply_circuit
+
+**In plain words:** Applies gates to a state, in order. Gives the new state.
+
+**Java:** `Pauli.stateApplyCircuit(...)`
+
+### measure_z
+
+**In plain words:** Measures one qubit in the Z basis. Gives a `Measurement`: `outcome` (true is eigenvalue -1), `random` and the new `state`. `randomBit` is the outcome when it is random.
+
+**Java:** `Pauli.measureZ(...)`
+
+### measure_pauli
+
+**In plain words:** Measures a Pauli string. Result as for `measure_z`.
+
+**Java:** `Pauli.measurePauli(...)`
+
+### expectation
+
+**In plain words:** Gives the expectation of a Pauli string: -1, 0 or 1.
+
+**Java:** `Pauli.expectation(...)`
+
+### reset_z
+
+**In plain words:** Measures one qubit in the Z basis and sets it to `|0>`.
+
+**Java:** `Pauli.resetZ(...)`
+
+### stabilizer_canonical_form
+
+**In plain words:** Gives the unique canonical stabilizer rows and signs of a state, as two `long[]`.
+
+**Java:** `Pauli.stabilizerCanonicalForm(...)`
+
+### states_equal
+
+**In plain words:** Tells whether two states have the same stabilizer group.
+
+**Java:** `Pauli.statesEqual(...)`
+
