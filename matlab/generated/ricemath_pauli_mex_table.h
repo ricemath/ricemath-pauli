@@ -20,4 +20,6 @@ static const binding bindings[] = {
     {"propagate_pauli", B_FORM, NULL},
     {"propagate_pauli_back", B_FORM, NULL},
     {"pauli_to_z_circuit", B_FORM, NULL},
+    {"state_work_len", B_SIZE, rm_pauli_state_work_len},
+    {"canonical_rows_len", B_SIZE, rm_pauli_canonical_rows_len},
 };
