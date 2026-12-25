@@ -29,23 +29,30 @@ sub state_after {
             signs => [ (0) x tableau_signs_len($n) ]
         }
     );
-    my @gates
-        = map { my ( $k, $a, $b ) = split /[ ]/x; { kind => $kind{$k}, a => $a, b => $b // 0 } }
-        grep { $_ ne q{-} } split /;/x, $text;
+    my @gates;
+    for my $word ( grep { $_ ne q{-} } split /;/x, $text ) {
+        my ( $k, $a, $b ) = split /[ ]/x, $word;
+        push @gates, { kind => $kind{$k}, a => $a, b => $b // 0 };
+    }
     apply_circuit( $t, \@gates );
     return $t;
 }
 
-sub pauli { return parse_pauli( $_[0], [0], [0] ); }
+sub pauli {
+    my ($text) = @_;
+    return parse_pauli( $text, [0], [0] );
+}
 
 # Given the rows of tests/data/state_measure.tsv, when each is replayed, then outcome, randomness and state agree.
 my $path = File::Spec->catfile( $Bin, '..', '..', 'tests', 'data', 'state_measure.tsv' );
 plan( skip_all => 'tests/data/state_measure.tsv is outside perl/ and is not installed' )
     if !-f $path;
 open my $file, '<', $path;
-my @rows = grep { !/\A[#]/x && /\S/x } map { chomp; $_ } <$file>;
+my @rows = grep { !/\A[#]/x && /\S/x } <$file>;
+chomp @rows;
 close $file;
 my ( $bad, $count ) = ( 0, 0 );
+
 for my $line (@rows) {
     my ( $kind, $n, $circuit, $arg, $bit, $outcome, $random, undef, $group ) = split /\t/x, $line;
     my $t     = state_after( $n, $circuit );

@@ -270,6 +270,20 @@ sub marshal_args {
     return ( \@c, \@ct );
 }
 
+sub count_args {
+    my ( $result, $c, $ct, $value, $count, $target ) = @_;
+    if ( $result eq 'measure' ) {
+        push @{$c},  $value,    $count;
+        push @{$ct}, 'sint32*', 'sint32*';
+    }
+    if ( $result eq 'count' || $result eq 'target' ) {
+        push @{$c},  $count;
+        push @{$ct}, 'size_t*';
+    }
+    if ( $result eq 'target' ) { push @{$c}, $target; push @{$ct}, 'size_t*'; }
+    return;
+}
+
 sub invoke {
     my ( $row, @args ) = @_;
     initialize();
@@ -297,15 +311,7 @@ sub invoke {
         push @{$c},  \$value;
         push @{$ct}, "$result*";
     }
-    if ( $result eq 'measure' ) {
-        push @{$c},  \$value,   \$count;
-        push @{$ct}, 'sint32*', 'sint32*';
-    }
-    if ( $result eq 'count' || $result eq 'target' ) {
-        push @{$c},  \$count;
-        push @{$ct}, 'size_t*';
-    }
-    if ( $result eq 'target' ) { push @{$c}, \$target; push @{$ct}, 'size_t*'; }
+    count_args( $result, $c, $ct, \$value, \$count, \$target );
     my $d      = Math::RiceMath::Pauli::FFI::Detail->new;
     my $fn     = $functions{$name} //= $ffi->function( $c_name, [ @{$ct}, 'D' ], 'sint32' );
     my $status = $fn->call( @{$c}, $d );
