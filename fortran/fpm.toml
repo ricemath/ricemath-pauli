@@ -9,6 +9,7 @@ description = "Pauli strings and Clifford tableaux for Fortran, through the rice
 auto-executables = false
 auto-examples = false
 auto-tests = false
+link = ["ricemath_pauli_capi"]
 
 [library]
 source-dir = "src"
