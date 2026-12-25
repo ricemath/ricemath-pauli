@@ -482,7 +482,8 @@ static mxArray *text_form(const char *name, int nrhs, const mxArray *args[], rm_
             rm_pauli_write_pauli_sparse(&p, buf, cap, &len, &detail) :
             rm_pauli_write_pauli_reversed(&p, buf, cap, &len, &detail);
         mxArray *out = mxCreateString("");
-        if (code == 0) { mxDestroyArray(out); out = mxCreateStringFromNChars(buf, len); }
+        if (code == 0) { mxDestroyArray(out); out = mxCreateString(buf); }
+        if (code == 0 && strlen(buf) != len) { mxFree(buf); mxDestroyArray(src); invalid("text length mismatch"); }
         mxFree(buf); mxDestroyArray(src);
         checked(code, &detail, fault); return out;
     }

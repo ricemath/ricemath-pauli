@@ -123,3 +123,91 @@ end
 %! assert(setdiff(left, fieldnames(reasons)'), cell(1, 0));
 %! % A list without one function names it.
 %! assert(setdiff({'measure_z', 'weight'}, {'weight'}), {'measure_z'});
+%!function p = signed_text(text)
+%! % Signed dense text such as '-iXZ' (qubit 0 first) to a pauli struct.
+%! phase = 0;
+%! if text(1) == '+' || text(1) == '-'
+%! phase = 2 * (text(1) == '-');
+%! text = text(2:end);
+%! end
+%! if ~isempty(text) && text(1) == 'i'
+%! phase = phase + 1;
+%! text = text(2:end);
+%! end
+%! x = uint64(0); z = uint64(0);
+%! for q = 1:numel(text)
+%! if any(text(q) == 'XY'), x = bitor(x, bitshift(uint64(1), q - 1)); end
+%! if any(text(q) == 'ZY'), z = bitor(z, bitshift(uint64(1), q - 1)); end
+%! end
+%! p = struct('n', numel(text), 'x', x, 'z', z, 'phase', phase);
+%!endfunction
+%!test
+%! % Given the rows of tests/data/sparse_text.tsv, when replayed, then parse and write agree.
+%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! lines = strsplit(fileread(fullfile(root, 'tests', 'data', 'sparse_text.tsv')), "\n");
+%! count = 0;
+%! for k = 1:numel(lines)
+%! if isempty(lines{k}) || lines{k}(1) == '#' || strncmp(lines{k}, 'function', 8), continue; end
+%! f = strsplit(lines{k}, "\t", 'CollapseDelimiters', false); n = str2double(f{2}); count++;
+%! if strcmp(f{1}, 'parse_pauli_sparse') && strcmp(f{4}, 'ERROR')
+%! try
+%! ricemath.pauli.parse_pauli_sparse(f{3}, n); assert(false, 'no error');
+%! catch problem
+%! assert(strncmp(problem.identifier, 'ricemath:pauli:', 15), problem.message);
+%! end
+%! elseif strcmp(f{1}, 'parse_pauli_sparse')
+%! p = ricemath.pauli.parse_pauli_sparse(f{3}, n);
+%! if n <= 64, assert(p, signed_text(f{4})); end
+%! assert(ricemath.pauli.parse_pauli_sparse(ricemath.pauli.write_pauli_sparse(p), n), p);
+%! elseif n <= 64
+%! assert(ricemath.pauli.write_pauli_sparse(signed_text(f{3})), f{4});
+%! end
+%! end
+%! assert(count > 40);
+%!test
+%! % Given the rows of tests/data/reversed_text.tsv, when replayed, then parse and write agree.
+%! root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+%! lines = strsplit(fileread(fullfile(root, 'tests', 'data', 'reversed_text.tsv')), "\n");
+%! count = 0;
+%! for k = 1:numel(lines)
+%! if isempty(lines{k}) || lines{k}(1) == '#' || strncmp(lines{k}, 'function', 8), continue; end
+%! f = strsplit(lines{k}, "\t", 'CollapseDelimiters', false); count++;
+%! if ~strcmp(f{1}, 'parse_pauli_reversed'), continue; end
+%! if strcmp(f{4}, 'ERROR')
+%! try
+%! ricemath.pauli.parse_pauli_reversed(f{3}); assert(false, 'no error');
+%! catch problem
+%! assert(strncmp(problem.identifier, 'ricemath:pauli:', 15), problem.message);
+%! end
+%! else
+%! p = ricemath.pauli.parse_pauli_reversed(f{3});
+%! assert(ricemath.pauli.write_pauli_reversed(p), f{4});
+%! assert(p.n, str2double(f{2}));
+%! end
+%! end
+%! assert(count > 20);
+%!test
+%! % Given a Pauli string, when letters are set and read, then each letter comes back.
+%! p = ricemath.pauli.parse_pauli_reversed('-ZYX');
+%! assert([ricemath.pauli.letter(p, 0), ricemath.pauli.letter(p, 1), ricemath.pauli.letter(p, 2)], [1, 2, 3]);
+%! for k = 0:3
+%! q = ricemath.pauli.set_letter(p, 1, k);
+%! assert(ricemath.pauli.letter(q, 1), k);
+%! assert(ricemath.pauli.letter(q, 0), ricemath.pauli.letter(p, 0));
+%! end
+%! assert(ricemath.pauli.write_pauli_sparse(ricemath.pauli.set_letter(p, 1, 0)), '-X0*Z2');
+%!test
+%! % Given invalid input, when a text or letter function is called, then it raises the error of the package.
+%! p = ricemath.pauli.parse_pauli_reversed('+XZ');
+%! calls = {@() ricemath.pauli.letter(p, 2), @() ricemath.pauli.set_letter(p, 5, 1), ...
+%! @() ricemath.pauli.set_letter(p, 0, 9), @() ricemath.pauli.parse_pauli_reversed('+Q'), ...
+%! @() ricemath.pauli.parse_pauli_reversed(7), @() ricemath.pauli.parse_pauli_sparse('X5', 2), ...
+%! @() ricemath.pauli.parse_pauli_sparse('X0', 0), @() ricemath.pauli.write_pauli_sparse(5), ...
+%! @() ricemath.pauli.write_pauli_reversed(struct('n', 2))};
+%! for k = 1:numel(calls)
+%! try
+%! calls{k}(); assert(false, 'no error');
+%! catch problem
+%! assert(strncmp(problem.identifier, 'ricemath:pauli:', 15), problem.message);
+%! end
+%! end
