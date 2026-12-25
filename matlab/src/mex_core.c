@@ -358,7 +358,9 @@ static mxArray *measurement(const char *name, int nrhs, const mxArray *args[], r
     const int32_t bit = (int32_t)integer(args[3], 1);
     size_t len = 0;
     rm_pauli_error_detail detail = {0};
-    int32_t outcome = 0, random = 0, code = rm_pauli_state_work_len(t.n, &len, &detail);
+    int32_t outcome = 0;
+    int32_t random = 0;
+    int32_t code = rm_pauli_state_work_len(t.n, &len, &detail);
     uint64_t *work = mxCalloc(len + 1, sizeof(*work));
     if (code == 0) {
         if (by_pauli) {
@@ -380,6 +382,48 @@ static mxArray *measurement(const char *name, int nrhs, const mxArray *args[], r
     mxSetField(result, 0, "random", mxCreateDoubleScalar((double)random));
     mxSetField(result, 0, "state", state);
     return result;
+}
+static mxArray *canonical_form(int nrhs, const mxArray *args[], rm_pauli_error_detail *fault) {
+    rm_pauli_error_detail detail = {0};
+
+    if (nrhs != 2) { invalid("wrong number of arguments"); }
+    mxArray *state = tableau_copy(args[1]);
+    rm_pauli_tableau t = tableau_view(state);
+    size_t rows_len = 0;
+    const size_t signs_len = (t.n + 63) / 64;
+    int32_t code = rm_pauli_canonical_rows_len(t.n, &rows_len, &detail);
+    mxArray *rows = words(NULL, rows_len), *signs = words(NULL, signs_len);
+    if (code == 0) {
+        code = rm_pauli_stabilizer_canonical_form(&t, mxGetData(rows), rows_len, mxGetData(signs),
+                                                  signs_len, &detail);
+    }
+    mxDestroyArray(state); checked(code, &detail, fault);
+    const char *names[] = {"rows", "signs"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 2, names);
+    mxSetField(result, 0, "rows", rows); mxSetField(result, 0, "signs", signs);
+    return result;
+}
+static mxArray *expectation_form(const char *name, int nrhs, const mxArray *args[], rm_pauli_error_detail *fault) {
+    rm_pauli_error_detail detail = {0};
+
+    if (nrhs != 3) { invalid("wrong number of arguments"); }
+    const int equal = strcmp(name, "states_equal") == 0;
+    mxArray *a = tableau_copy(args[1]);
+    mxArray *b = equal ? tableau_copy(args[2]) : storage(args[2], qubits(field(args[2], "n")), 0);
+    rm_pauli_tableau t = tableau_view(a);
+    size_t len = 0;
+    int32_t out = 0;
+    int32_t code = rm_pauli_state_work_len(t.n, &len, &detail);
+    uint64_t *work = mxCalloc(len + 1, sizeof(*work));
+    if (code == 0 && equal) {
+        rm_pauli_tableau u = tableau_view(b);
+        code = rm_pauli_states_equal(&t, &u, work, len, &out, &detail);
+    } else if (code == 0) {
+        rm_pauli_string p = pauli_view(b);
+        code = rm_pauli_expectation(&t, &p, work, len, &out, &detail);
+    }
+    mxFree(work); mxDestroyArray(a); mxDestroyArray(b);
+    checked(code, &detail, fault); return mxCreateDoubleScalar((double)out);
 }
 static mxArray *state_form(const char *name, int nrhs, const mxArray *args[], rm_pauli_error_detail *fault,
                            int *handled) {
@@ -403,42 +447,9 @@ static mxArray *state_form(const char *name, int nrhs, const mxArray *args[], rm
     }
     if (strcmp(name, "measure_z") == 0 || strcmp(name, "reset_z") == 0 ||
         strcmp(name, "measure_pauli") == 0) { return measurement(name, nrhs, args, fault); }
-    if (strcmp(name, "stabilizer_canonical_form") == 0) {
-        if (nrhs != 2) { invalid("wrong number of arguments"); }
-        mxArray *state = tableau_copy(args[1]);
-        rm_pauli_tableau t = tableau_view(state);
-        size_t rows_len = 0;
-        const size_t signs_len = (t.n + 63) / 64;
-        int32_t code = rm_pauli_canonical_rows_len(t.n, &rows_len, &detail);
-        mxArray *rows = words(NULL, rows_len), *signs = words(NULL, signs_len);
-        if (code == 0) {
-            code = rm_pauli_stabilizer_canonical_form(&t, mxGetData(rows), rows_len, mxGetData(signs),
-                                                      signs_len, &detail);
-        }
-        mxDestroyArray(state); checked(code, &detail, fault);
-        const char *names[] = {"rows", "signs"};
-        mxArray *result = mxCreateStructMatrix(1, 1, 2, names);
-        mxSetField(result, 0, "rows", rows); mxSetField(result, 0, "signs", signs);
-        return result;
-    }
+    if (strcmp(name, "stabilizer_canonical_form") == 0) { return canonical_form(nrhs, args, fault); }
     if (strcmp(name, "expectation") == 0 || strcmp(name, "states_equal") == 0) {
-        if (nrhs != 3) { invalid("wrong number of arguments"); }
-        const int equal = strcmp(name, "states_equal") == 0;
-        mxArray *a = tableau_copy(args[1]);
-        mxArray *b = equal ? tableau_copy(args[2]) : storage(args[2], qubits(field(args[2], "n")), 0);
-        rm_pauli_tableau t = tableau_view(a);
-        size_t len = 0;
-        int32_t out = 0, code = rm_pauli_state_work_len(t.n, &len, &detail);
-        uint64_t *work = mxCalloc(len + 1, sizeof(*work));
-        if (code == 0 && equal) {
-            rm_pauli_tableau u = tableau_view(b);
-            code = rm_pauli_states_equal(&t, &u, work, len, &out, &detail);
-        } else if (code == 0) {
-            rm_pauli_string p = pauli_view(b);
-            code = rm_pauli_expectation(&t, &p, work, len, &out, &detail);
-        }
-        mxFree(work); mxDestroyArray(a); mxDestroyArray(b);
-        checked(code, &detail, fault); return mxCreateDoubleScalar((double)out);
+        return expectation_form(name, nrhs, args, fault);
     }
     *handled = 0;
     return NULL;
@@ -453,64 +464,71 @@ static char *text_in(const mxArray *value, size_t *len) {
     if (mxGetString(value, text, (mwSize)(*len + 1)) != 0) { mxFree(text); invalid("text is not ASCII"); }
     return text;
 }
+static mxArray *letter_form(const char *name, int nrhs, const mxArray *args[], rm_pauli_error_detail *fault) {
+    rm_pauli_error_detail detail = {0};
+    const int set = strcmp(name, "set_letter") == 0;
+    if (nrhs != (set ? 4 : 3)) { invalid("wrong number of arguments"); }
+    mxArray *out = storage(args[1], qubits(field(args[1], "n")), 0);
+    rm_pauli_string p = pauli_view(out);
+    const size_t q = (size_t)integer(args[2], 4294967295.0);
+    int32_t value = 0;
+    int32_t code;
+    if (set) { code = rm_pauli_set_letter(&p, q, (int32_t)integer(args[3], INT32_MAX), &detail); }
+    else { code = rm_pauli_letter(&p, q, &value, &detail); }
+    *mxGetPr(mxGetField(out, 0, "phase")) = (double)p.phase;
+    if (set) { checked(code, &detail, fault); return out; }
+    mxDestroyArray(out);
+    checked(code, &detail, fault); return mxCreateDoubleScalar((double)value);
+}
+static mxArray *write_form(const char *name, int nrhs, const mxArray *args[], rm_pauli_error_detail *fault) {
+    rm_pauli_error_detail detail = {0};
+    if (nrhs != 2) { invalid("wrong number of arguments"); }
+    mxArray *src = storage(args[1], qubits(field(args[1], "n")), 0);
+    rm_pauli_string p = pauli_view(src);
+    const size_t cap = 10 * p.n + 16;
+    char *buf = mxCalloc(cap, 1);
+    size_t len = 0;
+    const int32_t code = strcmp(name, "write_pauli_sparse") == 0 ?
+        rm_pauli_write_pauli_sparse(&p, buf, cap, &len, &detail) :
+        rm_pauli_write_pauli_reversed(&p, buf, cap, &len, &detail);
+    mxArray *out = mxCreateString(buf);
+    mxFree(buf); mxDestroyArray(src);
+    checked(code, &detail, fault); return out;
+}
+static mxArray *parse_form(const char *name, int nrhs, const mxArray *args[], rm_pauli_error_detail *fault) {
+    rm_pauli_error_detail detail = {0};
+    const int sparse = strcmp(name, "parse_pauli_sparse") == 0;
+    if (nrhs != (sparse ? 3 : 2)) { invalid("wrong number of arguments"); }
+    size_t len = 0;
+    char *text = text_in(args[1], &len);
+    const size_t n = sparse ? qubits(args[2]) : len + 1;
+    const size_t w = (n + 63) / 64;
+    uint64_t *x = mxCalloc(w, sizeof(*x));
+    uint64_t *z = mxCalloc(w, sizeof(*z));
+    rm_pauli_string p = {n, x, z, 0};
+    const int32_t code = sparse ?
+        rm_pauli_parse_pauli_sparse(text, len, n, &p, w, &detail) :
+        rm_pauli_parse_pauli_reversed(text, len, &p, w, &detail);
+    mxArray *out = mxCreateDoubleMatrix(0, 0, mxREAL);
+    if (code == 0) {
+        mxDestroyArray(out);
+        out = storage(NULL, p.n, 0);
+        const size_t used = (p.n + 63) / 64;
+        memcpy(mxGetData(mxGetField(out, 0, "x")), x, used * sizeof(*x));
+        memcpy(mxGetData(mxGetField(out, 0, "z")), z, used * sizeof(*z));
+        *mxGetPr(mxGetField(out, 0, "phase")) = (double)p.phase;
+    }
+    mxFree(text); mxFree(x); mxFree(z);
+    checked(code, &detail, fault); return out;
+}
 static mxArray *text_form(const char *name, int nrhs, const mxArray *args[], rm_pauli_error_detail *fault,
                           int *handled) {
-    rm_pauli_error_detail detail = {0};
     *handled = 1;
     if (strcmp(name, "letter") == 0 || strcmp(name, "set_letter") == 0) {
-        const int set = strcmp(name, "set_letter") == 0;
-        if (nrhs != (set ? 4 : 3)) { invalid("wrong number of arguments"); }
-        mxArray *out = storage(args[1], qubits(field(args[1], "n")), 0);
-        rm_pauli_string p = pauli_view(out);
-        const size_t q = (size_t)integer(args[2], 4294967295.0);
-        int32_t value = 0, code;
-        if (set) { code = rm_pauli_set_letter(&p, q, (int32_t)integer(args[3], INT32_MAX), &detail); }
-        else { code = rm_pauli_letter(&p, q, &value, &detail); }
-        *mxGetPr(mxGetField(out, 0, "phase")) = (double)p.phase;
-        if (set) { checked(code, &detail, fault); return out; }
-        mxDestroyArray(out);
-        checked(code, &detail, fault); return mxCreateDoubleScalar((double)value);
+        return letter_form(name, nrhs, args, fault);
     }
-    if (strncmp(name, "write_pauli_", 12) == 0) {
-        if (nrhs != 2) { invalid("wrong number of arguments"); }
-        mxArray *src = storage(args[1], qubits(field(args[1], "n")), 0);
-        rm_pauli_string p = pauli_view(src);
-        const size_t cap = 10 * p.n + 16;
-        char *buf = mxCalloc(cap, 1);
-        size_t len = 0;
-        const int32_t code = strcmp(name, "write_pauli_sparse") == 0 ?
-            rm_pauli_write_pauli_sparse(&p, buf, cap, &len, &detail) :
-            rm_pauli_write_pauli_reversed(&p, buf, cap, &len, &detail);
-        mxArray *out = mxCreateString("");
-        if (code == 0) { mxDestroyArray(out); out = mxCreateString(buf); }
-        if (code == 0 && strlen(buf) != len) { mxFree(buf); mxDestroyArray(src); invalid("text length mismatch"); }
-        mxFree(buf); mxDestroyArray(src);
-        checked(code, &detail, fault); return out;
-    }
-    if (strcmp(name, "parse_pauli_sparse") == 0 || strcmp(name, "parse_pauli_reversed") == 0) {
-        const int sparse = strcmp(name, "parse_pauli_sparse") == 0;
-        if (nrhs != (sparse ? 3 : 2)) { invalid("wrong number of arguments"); }
-        size_t len = 0;
-        char *text = text_in(args[1], &len);
-        const size_t n = sparse ? qubits(args[2]) : len + 1;
-        const size_t w = (n + 63) / 64;
-        uint64_t *x = mxCalloc(w, sizeof(*x)), *z = mxCalloc(w, sizeof(*z));
-        rm_pauli_string p = {n, x, z, 0};
-        const int32_t code = sparse ?
-            rm_pauli_parse_pauli_sparse(text, len, n, &p, w, &detail) :
-            rm_pauli_parse_pauli_reversed(text, len, &p, w, &detail);
-        mxArray *out = mxCreateDoubleMatrix(0, 0, mxREAL);
-        if (code == 0) {
-            mxDestroyArray(out);
-            out = storage(NULL, p.n, 0);
-            const size_t used = (p.n + 63) / 64;
-            memcpy(mxGetData(mxGetField(out, 0, "x")), x, used * sizeof(*x));
-            memcpy(mxGetData(mxGetField(out, 0, "z")), z, used * sizeof(*z));
-            *mxGetPr(mxGetField(out, 0, "phase")) = (double)p.phase;
-        }
-        mxFree(text); mxFree(x); mxFree(z);
-        checked(code, &detail, fault); return out;
-    }
+    if (strncmp(name, "write_pauli_", 12) == 0) { return write_form(name, nrhs, args, fault); }
+    if (strncmp(name, "parse_pauli_", 12) == 0) { return parse_form(name, nrhs, args, fault); }
     *handled = 0;
     return NULL;
 }
