@@ -24,7 +24,7 @@ citations:
   - source: "Aaronson, S. and Gottesman, D. (2004), Improved simulation of stabilizer circuits, arXiv quant-ph/0406196 (docs/sources/aaronson-gottesman-2004-quant-ph-0406196.pdf)"
     locator: "missing"
     read: via
-    via: "PAULI-STABILIZER-STATES-AND-MEASUREMENT-RS: the task text gives the update rules; the paper is named by it, and the code was written from those rules, not from the paper"
+    via: "the text that asked for this function; the source was not read"
   - source: "numpy (BSD-3-Clause) 2.3.5"
     locator: "route values only; source not read"
     read: none

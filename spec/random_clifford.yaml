@@ -14,7 +14,7 @@ citations:
   - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "Bravyi, S. and Maslov, D. (2021), Hadamard-free circuits expose the structure of the Clifford group (named by the plan row QUANTUM-1; its method is not the method of this crate)"
+  - source: "Bravyi, S. and Maslov, D. (2021), Hadamard-free circuits expose the structure of the Clifford group (not read; its method is not the method of this crate)"
     locator: "missing"
     read: none
   - source: "Koenig, R. and Smolin, J. A. (2014), How to efficiently select an arbitrary Clifford group element (a related method)"

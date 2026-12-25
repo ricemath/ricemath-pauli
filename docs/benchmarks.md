@@ -2,7 +2,7 @@
 
 ## Result
 
-No public function qualifies for the arithmetic batch API in PAULI-SIMD-1.
+No public function qualifies for the arithmetic batch API in this release.
 The task permits this result when no candidate qualifies.
 
 The Rust library uses exact integers and packed bits. PLAN.md design points

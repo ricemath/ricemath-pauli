@@ -327,6 +327,9 @@ step "user pages: plain words, Languages line, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "user text: no plan row, no task name (standard-library check)"
+python3 -I tools/check_user_text.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 

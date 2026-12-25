@@ -15,7 +15,7 @@ citations:
   - source: "The Pauli group, its symplectic representation over GF(2) and the stabilizer formalism, as the textbooks give them; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "Stim (Apache-2.0), named by the plan row QUANTUM-1 as a reference"
+  - source: "Stim (Apache-2.0), as a reference"
     locator: "missing"
     read: none
 validation:
