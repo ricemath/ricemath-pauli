@@ -11,6 +11,7 @@ import array
 import ast
 import importlib
 import inspect
+from itertools import chain
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -46,7 +47,7 @@ PENDING = {
     ),
     "tableau_text": ("parse_tableau", "write_tableau"),
 }
-PENDING_NAMES = {name for names in PENDING.values() for name in names}
+PENDING_NAMES = set(chain.from_iterable(PENDING.values()))
 NAMES = sorted(
     n
     for n in vars(native)

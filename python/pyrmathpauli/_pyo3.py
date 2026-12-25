@@ -49,7 +49,7 @@ def wrap(
 def adopt(public: dict[str, Any], native: ModuleType) -> dict[str, Any]:
     """Return `public`, with each function that `native` has replaced by the wrapped one."""
     base = native.PauliError
-    out = dict(public)
+    out = public.copy()
     for name, function in public.items():
         if callable(function) and inspect.isbuiltin(getattr(native, name, None)):
             out[name] = wrap(getattr(native, name), base, function)
