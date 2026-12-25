@@ -16,7 +16,8 @@ static int st_same(const XLOPER12 *r, const uint64_t *want, size_t count) { if (
     for (size_t i = 0; i < count; ++i) { const XLOPER12 *c = &r->val.array.lparray[i]; if (c->xltype != xltypeNum || c->val.num != (double)want[i]) { return 0; } } return 1; }
 static int st_error(const XLOPER12 *r) { return r != NULL && r->xltype == xltypeErr && r->val.err == xlerrNum; }
 static int st_number(const XLOPER12 *r, int32_t want) { return r != NULL && r->xltype == xltypeNum && r->val.num == (double)want; }
-static void *st_fn(HMODULE dll, const char *name) { void *p = NULL; FARPROC raw = GetProcAddress(dll, name); memcpy(&p, (const void *)&raw, sizeof(p)); check(p != NULL); return p; }
+typedef void (*st_any)(void);
+static st_any st_fn(HMODULE dll, const char *name) { st_any p = NULL; FARPROC raw = GetProcAddress(dll, name); memcpy(&p, (const void *)&raw, sizeof(p)); check(p != NULL); return p; }
 static void st_measure(HMODULE dll, const char *name, int mode) { /* mode 0 measure_z, 1 measure_pauli, 2 reset_z */
     typedef XLOPER12 *(WINAPI *zfn)(XLOPER12 *, double, double); typedef XLOPER12 *(WINAPI *pfn)(XLOPER12 *, XLOPER12 *, double);
     for (int bit = 0; bit < 2; ++bit) {
