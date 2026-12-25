@@ -27,3 +27,4 @@ fixed matlab test_replay to skip state names; rerun gate
 - 2026-12-25T05:30:21Z launcher: no commit for 60 s; 1580 s elapsed. Files changed so far: docs/worker-notes/demand-5be0919cfbf04ee08ef3eb8f4da9e0d4.md, go/state.go, go/state_test.go, matlab/tests/test_replay.m, wasm/src/lib.rs.
 - 2026-12-25T05:31:22Z launcher: no commit for 60 s; 1641 s elapsed. Files changed so far: docs/worker-notes/demand-5be0919cfbf04ee08ef3eb8f4da9e0d4.md, go/state.go, go/state_test.go, matlab/tests/test_replay.m, wasm/src/lib.rs.
 - 2026-12-25T05:32:22Z launcher: no commit for 60 s; 1702 s elapsed. Files changed so far: docs/worker-notes/demand-5be0919cfbf04ee08ef3eb8f4da9e0d4.md, go/state.go, go/state_test.go, matlab/tests/test_replay.m, wasm/src/lib.rs.
+gate GREEN. done.
