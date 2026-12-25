@@ -17,6 +17,9 @@ function test_replay()
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     random = strsplit(strtrim(fileread(fullfile(root, 'tests/data/random_pauli.tsv'))), '\n');
     random = random(~cellfun(@(s) isempty(s) || s(1) == '#', random));
+    % Text and letter functions are replayed from their own tables by test_state.m.
+    text_names = {'letter', 'set_letter', 'parse_pauli_sparse', 'parse_pauli_reversed', ...
+                  'write_pauli_sparse', 'write_pauli_reversed'};
     seen = {};
     oversized = {};
     rows = 0;
@@ -31,7 +34,7 @@ function test_replay()
             oversized{end + 1} = name;
             continue
         end
-        if ~any(strcmp(bound, name))
+        if ~any(strcmp(bound, name)) || any(strcmp(name, text_names))
             continue
         end
         seen{end + 1} = name;
@@ -43,7 +46,7 @@ function test_replay()
             source = strsplit(random{number + 1}, '\t');
             stream = typecast(decode(source{3}), 'uint64');
         end
-        disp(name); [actual, err] = invoke(name, args, stream);
+        [actual, err] = invoke(name, args, stream);
         code = 0;
         field = '-';
         if ~isempty(err)
@@ -71,7 +74,7 @@ function test_replay()
     others = setdiff(over, base);
     assert(all(~cellfun('isempty', regexp(others, '^apply_(sqrt_|cy|iswap)', 'once'))));
     assert(lines{end}, sprintf('END %d', rows));
-    assert(sort(unique(seen)), sort(intersect(names, bound)));
+    assert(sort(unique(seen)), sort(setdiff(intersect(names, bound), text_names)));
     fprintf(['MATLAB replay: %d lines, %d replayed, %d excluded ' ...
              '(17 WASM index-limit rows), %d differences\n'], ...
             rows, replayed, rows - replayed, differences);
