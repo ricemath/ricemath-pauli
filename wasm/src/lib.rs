@@ -149,14 +149,14 @@ fn rng(slot: usize) -> impl FnMut() -> u64 {
 
 fn names_of(function: u32) -> Result<Names, Fault> {
     Ok(match function {
-        0..=3 | 50 => &["n"], 7 | 8 => &["p"], 9 => &["a", "b", "out"], 10 | 11 => &["a", "b"],
+        0..=3 | 50 | 61..=63 => &["n"], 7 | 8 => &["p"], 9 => &["a", "b", "out"], 10 | 11 => &["a", "b"],
         12..=17 | 35..=38 => &["t", "q"], 22 => &["n", "bits"], 26 => &["t", "p", "out"],
         27 => &["first", "second", "out"], 28 => &["t", "out"], 29 | 40 | 41 => &["out", "rng"],
         33 => &["s", "bits", "signs"], 34 => &["t", "w"], 39 => &["t", "p", "out", "work"],
-        18..=20 | 42..=45 | 56..=60 => &["t", "a", "b"], 24 => &["t", "gate"], 25 => &["t", "gates"],
+        18..=20 | 42..=45 | 56..=60 => &["t", "a", "b"], 24 | 64 => &["t", "gate"], 25 | 65 => &["t", "gates"],
         30 => &["t", "work", "gates"], 31 | 54 => &["s", "x", "z"], 52 => &["s", "n", "x", "z"], 32 | 53 | 55 => &["p", "w"],
         46 => &["n", "gates", "out"], 47 => &["n", "gates"], 48 | 49 => &["gates", "p"], 51 => &["p", "gates"],
-        61..=63 => &["n"], 64 => &["t", "gate"], 65 => &["t", "gates"], 66 | 69 => &["t", "qubit", "random_bit", "work"],
+        66 | 69 => &["t", "qubit", "random_bit", "work"],
         67 => &["t", "pauli", "random_bit", "work"], 68 => &["t", "pauli", "work"], 70 => &["t", "rows", "signs"],
         71 => &["a", "b", "work"],
         _ => return Err(Fault::BadCall("unknown function number")),
