@@ -68,8 +68,13 @@ end
 %! if ~any(strcmp(word{1}, {'CX', 'CZ'})), continue; end
 %! t = ricemath.pauli.parse_tableau(f{2});
 %! fn = str2func(['ricemath.pauli.apply_', lower(word{1})]);
+%! if strcmp(f{3}, 'ERROR')
+%! [~, err] = fn(t, str2double(word{2}), str2double(word{3}));
+%! assert(~isempty(err));
+%! else
 %! out = fn(t, str2double(word{2}), str2double(word{3}));
 %! assert(ricemath.pauli.write_tableau(out), f{3});
+%! end
 %! count++;
 %! end
 %! assert(count > 0);
