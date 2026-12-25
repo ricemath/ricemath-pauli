@@ -461,6 +461,61 @@ Use `BINARY-C-LONG UNSIGNED` for sizes and words, `BINARY-LONG` for status codes
 **In plain words:** Builds gates that turn a nonidentity Pauli string into one positive Z letter.
 **Call:** `CALL "rm_pauli_pauli_to_z_circuit" USING p gates gates_len count target NULLPTR RETURNING RC`; pass sizes BY VALUE and groups or tables BY REFERENCE. **Inputs:** `p`, `gates`, `gates_len`, `count`, `target`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `const rm_pauli_string *p, rm_pauli_gate *gates, size_t gates_len, size_t *count, size_t *target`.
 
+### zero_state
+
+**In plain words:** Makes the state of `n` qubits that are all 0. Set `n` and the two storage pointers in the table first.
+**Call:** `CALL "rm_pauli_zero_state" USING out NULLPTR RETURNING RC`; pass sizes BY VALUE and groups or tables BY REFERENCE. **Inputs:** `out`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `rm_pauli_tableau *out`. The test `cobol/tests/state.cob` calls it.
+
+### state_work_len
+
+**In plain words:** Tells how many work words the state functions need for `n` qubits.
+**Call:** `CALL "rm_pauli_state_work_len" USING n out NULLPTR RETURNING RC`; pass sizes BY VALUE and groups or tables BY REFERENCE. **Inputs:** `n`, `out`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `size_t n, size_t *out`. The test `cobol/tests/state.cob` calls it.
+
+### canonical_rows_len
+
+**In plain words:** Tells how many row words `stabilizer_canonical_form` writes for `n` qubits (`2 n words(n)`). The sign words are `words(n)`.
+**Call:** `CALL "rm_pauli_canonical_rows_len" USING n out NULLPTR RETURNING RC`; pass sizes BY VALUE and groups or tables BY REFERENCE. **Inputs:** `n`, `out`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `size_t n, size_t *out`. The test `cobol/tests/state.cob` calls it.
+
+### state_apply_gate
+
+**In plain words:** Applies one gate to a stabilizer state.
+**Call:** `CALL "rm_pauli_state_apply_gate" USING t gate NULLPTR RETURNING RC`; pass sizes BY VALUE and groups or tables BY REFERENCE. **Inputs:** `t`, `gate`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `rm_pauli_tableau *t, const rm_pauli_gate *gate`. The test `cobol/tests/state.cob` calls it.
+
+### state_apply_circuit
+
+**In plain words:** Applies a list of gates in time order to a stabilizer state.
+**Call:** `CALL "rm_pauli_state_apply_circuit" USING t gates gates_len NULLPTR RETURNING RC`; pass sizes BY VALUE and groups or tables BY REFERENCE. **Inputs:** `t`, `gates`, `gates_len`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `rm_pauli_tableau *t, const rm_pauli_gate *gates, size_t gates_len`. The test `cobol/tests/state.cob` calls it.
+
+### measure_z
+
+**In plain words:** Measures one qubit of a state in the Z basis and changes the state. `random_bit` (0 or 1) is the outcome when the result is random. `random` is 1 when the outcome was random, else 0.
+**Call:** `CALL "rm_pauli_measure_z" USING t qubit random_bit work work_len outcome random NULLPTR RETURNING RC`; pass sizes BY VALUE and groups or tables BY REFERENCE. **Inputs:** `t`, `qubit`, `random_bit`, `work`, `work_len`, `outcome`, `random`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `rm_pauli_tableau *t, size_t qubit, int32_t random_bit, uint64_t *work, size_t work_len, int32_t *outcome, int32_t *random`. The test `cobol/tests/state.cob` calls it.
+
+### measure_pauli
+
+**In plain words:** Measures a Pauli string (with a real sign) on a state and changes the state. `random_bit` is the outcome when the result is random. `random` is 1 when it was random.
+**Call:** `CALL "rm_pauli_measure_pauli" USING t p random_bit work work_len outcome random NULLPTR RETURNING RC`; pass sizes BY VALUE and groups or tables BY REFERENCE. **Inputs:** `t`, `p`, `random_bit`, `work`, `work_len`, `outcome`, `random`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `rm_pauli_tableau *t, const rm_pauli_string *p, int32_t random_bit, uint64_t *work, size_t work_len, int32_t *outcome, int32_t *random`. The test `cobol/tests/state.cob` calls it.
+
+### reset_z
+
+**In plain words:** Measures one qubit in Z and then sets it to 0. `outcome` is the result of the measurement.
+**Call:** `CALL "rm_pauli_reset_z" USING t qubit random_bit work work_len outcome random NULLPTR RETURNING RC`; pass sizes BY VALUE and groups or tables BY REFERENCE. **Inputs:** `t`, `qubit`, `random_bit`, `work`, `work_len`, `outcome`, `random`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `rm_pauli_tableau *t, size_t qubit, int32_t random_bit, uint64_t *work, size_t work_len, int32_t *outcome, int32_t *random`. The test `cobol/tests/state.cob` calls it.
+
+### expectation
+
+**In plain words:** Tells the expectation of a Pauli string on a state: 1, -1 or 0 (0 when the result of a measurement would be random).
+**Call:** `CALL "rm_pauli_expectation" USING t p work work_len out NULLPTR RETURNING RC`; pass sizes BY VALUE and groups or tables BY REFERENCE. **Inputs:** `t`, `p`, `work`, `work_len`, `out`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `const rm_pauli_tableau *t, const rm_pauli_string *p, uint64_t *work, size_t work_len, int32_t *out`. The test `cobol/tests/state.cob` calls it.
+
+### stabilizer_canonical_form
+
+**In plain words:** Writes the unique reduced stabilizer rows and signs of a state. Two states are equal when their canonical forms are equal.
+**Call:** `CALL "rm_pauli_stabilizer_canonical_form" USING t rows rows_len signs signs_len NULLPTR RETURNING RC`; pass sizes BY VALUE and groups or tables BY REFERENCE. **Inputs:** `t`, `rows`, `rows_len`, `signs`, `signs_len`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `const rm_pauli_tableau *t, uint64_t *rows, size_t rows_len, uint64_t *signs, size_t signs_len`. The test `cobol/tests/state.cob` calls it.
+
+### states_equal
+
+**In plain words:** Tells if two states are the same state: `out` is 1 when equal, else 0.
+**Call:** `CALL "rm_pauli_states_equal" USING a b work work_len out NULLPTR RETURNING RC`; pass sizes BY VALUE and groups or tables BY REFERENCE. **Inputs:** `a`, `b`, `work`, `work_len`, `out`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `const rm_pauli_tableau *a, const rm_pauli_tableau *b, uint64_t *work, size_t work_len, int32_t *out`. The test `cobol/tests/state.cob` calls it.
+
 ## Release notes
 
 ### 0.1.2
