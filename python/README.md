@@ -135,6 +135,12 @@ Each name links to its section. A function that has a number argument for storag
 - [`random_clifford`](#random_clifford): Makes a random Clifford operation, where each possible operation is equally likely.
 - [`random_pauli`](#random_pauli): Makes a random Pauli string.
 - [`random_pauli_nonidentity`](#random_pauli_nonidentity): Makes a random Pauli string that has at least one letter that is not `I`.
+- [`zero_state`](#zero_state): Makes the state of `n` qubits that are all `|0>`.
+- [`measure_z`](#measure_z): Measures one qubit in the Z basis. If the result is not certain, it is the bit that you give, and the state collapses to match.
+- [`measure_pauli`](#measure_pauli): Measures any Hermitian Pauli string (phase +1 or -1).
+- [`expectation`](#expectation): Gives the mean value of a Hermitian Pauli string on the state: -1, 0 or 1. The state does not change.
+- [`reset_z`](#reset_z): Sets a qubit to `|0>`: it measures Z and flips the qubit if the result was -1.
+- [`states_equal`](#states_equal): Tells if two states of the same size are the same state.
 
 ### `words`
 
@@ -1657,6 +1663,151 @@ Output:
 ```
 
 - **Method:** It draws random words with `rng`, row by row, with the same rule as `random_clifford` or with no rule for a Pauli string.
+
+### `zero_state`
+
+**In plain words:** Makes the state of `n` qubits that are all `|0>`.
+- **Call:** `def zero_state(n: int) -> Tableau`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `n` | `int` | qubits | The number of qubits. | 1 to 16384 |
+
+- **Result:** `Tableau`. The state of `n` qubits that are all `|0>`.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): `n` is 0 or more than 16384. Use `n` from 1 to 16384.
+- **Example:**
+
+```python
+import pyrmathpauli as rp
+
+state = rp.zero_state(2)
+state = rp.state_apply_circuit(state, [(rp.Gate.H, 0, 0), (rp.Gate.CX, 0, 1)])
+zz = rp.parse_pauli("+ZZ", 2, 1)
+xx = rp.parse_pauli("+XX", 2, 1)
+print(rp.expectation(state, zz), rp.expectation(state, xx))
+state, m = rp.measure_pauli(state, xx)
+print(m.outcome, m.random)
+state, m = rp.measure_z(state, 0, True)
+print(m.outcome, m.random)
+state, m = rp.reset_z(state, 0)
+print(m.outcome, m.random)
+print(rp.states_equal(state, rp.zero_state(2)))
+```
+
+Output:
+
+```text
+1 1
+False False
+True True
+True False
+False
+```
+
+- **Method:** It makes the storage for `n` qubits and sets each qubit to `|0>`.
+
+### `measure_z`
+
+**In plain words:** Measures one qubit in the Z basis. If the result is not certain, it is the bit that you give, and the state collapses to match.
+- **Call:** `def measure_z(state: Tableau, qubit: int, random_bit: bool = False) -> tuple[Tableau, Measurement]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `state` | `Tableau` | none | The state. | A state from `zero_state` or a gate call |
+| `qubit` | `int` | qubit number | The qubit to measure. | 0 to `n - 1` |
+| `random_bit` | `bool` | none | The outcome to use when the result is not certain. | `True` or `False`; default `False` |
+
+- **Result:** A tuple of the new `Tableau` and a `Measurement`, a named tuple `(outcome, random)`: `outcome` is `True` for the eigenvalue -1; `random` is `True` when the outcome was not certain.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): `qubit` is not less than `n`. Use a qubit from 0 to `n - 1`.
+- **Example:** see the example of `zero_state`.
+
+- **Method:** It tests if the Z value of the qubit is fixed. If it is not, it uses `random_bit` and changes the state to match.
+
+### `measure_pauli`
+
+**In plain words:** Measures any Hermitian Pauli string (phase +1 or -1).
+- **Call:** `def measure_pauli(state: Tableau, pauli: PauliString, random_bit: bool = False) -> tuple[Tableau, Measurement]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `state` | `Tableau` | none | The state. | A state from `zero_state` or a gate call |
+| `pauli` | `PauliString` | none | The Pauli string to measure. | Same `n` as the state; phase 0 or 2 |
+| `random_bit` | `bool` | none | The outcome to use when the result is not certain. | `True` or `False`; default `False` |
+
+- **Result:** A tuple of the new `Tableau` and a `Measurement`, a named tuple `(outcome, random)`: `outcome` is `True` for the eigenvalue -1; `random` is `True` when the outcome was not certain.
+- **Errors:**
+
+  - `SizeMismatchError` (also a `ValueError`): the Pauli string has another number of qubits than the state.
+  - `InvalidInputError` (also a `ValueError`): the phase is 1 or 3. Use phase 0 or 2.
+- **Example:** see the example of `zero_state`.
+
+- **Method:** It uses the same rule as `measure_z` for a Pauli string.
+
+### `expectation`
+
+**In plain words:** Gives the mean value of a Hermitian Pauli string on the state: -1, 0 or 1. The state does not change.
+- **Call:** `def expectation(state: Tableau, pauli: PauliString) -> int`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `state` | `Tableau` | none | The state. | A state from `zero_state` or a gate call |
+| `pauli` | `PauliString` | none | The Pauli string to measure. | Same `n` as the state; phase 0 or 2 |
+
+- **Result:** `int`: 1, -1 or 0. It is 0 when the outcome is random. The state does not change.
+- **Errors:**
+
+  - `SizeMismatchError` (also a `ValueError`): the Pauli string has another number of qubits than the state.
+  - `InvalidInputError` (also a `ValueError`): the phase is 1 or 3. Use phase 0 or 2.
+- **Example:** see the example of `zero_state`.
+
+- **Method:** It tests if the string commutes with each stabilizer row, and reads the sign.
+
+### `reset_z`
+
+**In plain words:** Sets a qubit to `|0>`: it measures Z and flips the qubit if the result was -1.
+- **Call:** `def reset_z(state: Tableau, qubit: int, random_bit: bool = False) -> tuple[Tableau, Measurement]`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `state` | `Tableau` | none | The state. | A state from `zero_state` or a gate call |
+| `qubit` | `int` | qubit number | The qubit to measure. | 0 to `n - 1` |
+| `random_bit` | `bool` | none | The outcome to use when the result is not certain. | `True` or `False`; default `False` |
+
+- **Result:** A tuple of the new `Tableau` and a `Measurement`, a named tuple `(outcome, random)`: `outcome` is `True` for the eigenvalue -1; `random` is `True` when the outcome was not certain. The measurement is the one that was made before the reset.
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): `qubit` is not less than `n`. Use a qubit from 0 to `n - 1`.
+- **Example:** see the example of `zero_state`.
+
+- **Method:** It measures Z, then adds a bit flip `X` when the outcome was -1.
+
+### `states_equal`
+
+**In plain words:** Tells if two states of the same size are the same state.
+- **Call:** `def states_equal(a: Tableau, b: Tableau) -> bool`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `a` | `Tableau` | none | The first state. | A state |
+| `b` | `Tableau` | none | The second state. | A state with the same `n` as `a` |
+
+- **Result:** `bool`: `True` when both states are the same state.
+- **Errors:**
+
+  - `SizeMismatchError` (also a `ValueError`): the two states have different numbers of qubits.
+- **Example:** see the example of `zero_state`.
+
+- **Method:** It writes the stabilizer rows of each state in the canonical form and compares them.
 
 ## Errors
 
