@@ -450,12 +450,13 @@ FORTRAN_EXAMPLE=$(cd fortran && LIBRARY_PATH="$PWD/../target/release" LD_LIBRARY
 step "COBOL: cobc builds and runs the tests of cobol/ against the C library"
 command -v cobc >/dev/null || { echo "cobol: cobc (GnuCOBOL 3 or later) is not installed"; exit 1; }
 mkdir -p target/cobol
-for T in replay smoke; do
+for T in replay smoke state; do
   cobc -x -static -Wall -I cobol/copy -o "target/cobol/$T" "cobol/tests/$T.cob" \
     target/release/libricemath_pauli_capi.a -ldl -lpthread -lm
 done
 target/cobol/replay tests/fixtures | tail -n 2 | grep -qx "REPLAY OK" || { echo "cobol: replay failed"; exit 1; }
 target/cobol/smoke
+[ "$(target/cobol/state)" = "STATE OK" ] || { echo "cobol: state test failed"; exit 1; }
 cobc -x -static -I cobol/copy -o target/cobol/example cobol/example/example.cob \
   target/release/libricemath_pauli_capi.a -ldl -lpthread -lm
 [ "$(target/cobol/example)" = "conjugate_inverse(H, +Y) = -Y" ] || { echo "cobol: example output differs"; exit 1; }

@@ -94,6 +94,40 @@ Argument rules:
 | `PAULI.CANCEL_INVERSE_PAIRS` | n, gates | `rm_pauli_cancel_inverse_pairs` |
 | `PAULI.SYNTHESIZE` | t, work, gates | `rm_pauli_synthesize` |
 | `PAULI.PAULI_TO_Z_CIRCUIT` | p, gates | `rm_pauli_pauli_to_z_circuit` |
+| `PAULI.TABLEAU_IDENTITY` | n | `rm_pauli_tableau_identity` |
+| `PAULI.TABLEAU_ROW` | t, r | `rm_pauli_tableau_row` |
+| `PAULI.SET_LETTER` | p, q, letter | `rm_pauli_set_letter` |
+| `PAULI.MEASURE_Z` | t, q, bit | `rm_pauli_measure_z` |
+| `PAULI.RESET_Z` | t, q, bit | `rm_pauli_reset_z` |
+| `PAULI.MEASURE_PAULI` | t, p, bit | `rm_pauli_measure_pauli` |
+| `PAULI.EXPECTATION` | t, p | `rm_pauli_expectation` |
+| `PAULI.STABILIZER_CANONICAL_FORM` | t | `rm_pauli_stabilizer_canonical_form` |
+| `PAULI.STATES_EQUAL` | a, b | `rm_pauli_states_equal` |
+| `PAULI.IDENTITY` | n | `rm_pauli_identity` |
+| `PAULI.LETTER` | p, q | `rm_pauli_letter` |
+| `PAULI.ZERO_STATE` | n | `rm_pauli_zero_state` |
+| `PAULI.STATE_WORK_LEN` | n | `rm_pauli_state_work_len` |
+| `PAULI.CANONICAL_ROWS_LEN` | n | `rm_pauli_canonical_rows_len` |
+| `PAULI.STATE_APPLY_GATE` | a, b | `rm_pauli_state_apply_gate` |
+| `PAULI.STATE_APPLY_CIRCUIT` | a, b | `rm_pauli_state_apply_circuit` |
+
+### State and element functions
+
+These nine functions use the same range layout as the other functions: a Pauli string is `n, phase, x words, z words`, and a tableau or a stabilizer state is `n, bit words, sign words`.
+
+- `PAULI.TABLEAU_IDENTITY(n)` gives the identity tableau of `n` qubits.
+- `PAULI.TABLEAU_ROW(t, r)` gives row `r` (zero-based) as a Pauli range.
+- `PAULI.SET_LETTER(p, q, letter)` gives the Pauli range with the letter at qubit `q` set. Letters are 0 for I, 1 for X, 2 for Y and 3 for Z.
+- `PAULI.MEASURE_Z(t, q, bit)`, `PAULI.RESET_Z(t, q, bit)` and `PAULI.MEASURE_PAULI(t, p, bit)` give one row: the outcome, the random flag, then the new state as a tableau range. `bit` (0 or 1) is the choice for a random outcome. The function makes its own work memory, so you pass no work range.
+- `PAULI.EXPECTATION(t, p)` gives 1, -1 or 0.
+- `PAULI.STABILIZER_CANONICAL_FORM(t)` gives the row words of the unique stabilizer form, then its sign words.
+- `PAULI.STATES_EQUAL(a, b)` gives 1 when the two states are equal, else 0.
+
+`PAULI.IDENTITY(n)` gives the identity Pauli string, `PAULI.LETTER(p, q)` gives the letter at qubit `q` (0 to 3), `PAULI.ZERO_STATE(n)` gives the all-0 state, `PAULI.STATE_WORK_LEN(n)` and `PAULI.CANONICAL_ROWS_LEN(n)` give word counts, and `PAULI.STATE_APPLY_GATE(a, b)` and `PAULI.STATE_APPLY_CIRCUIT(a, b)` apply gates to a state (a gate is `kind, a, b`).
+
+These functions are not in the add-in, each with its reason: `version`, `error_kind` and `error_kind_name` describe the library, not a state, and Excel shows the error kind as `#NUM!` or `#VALUE!`; `random_clifford`, `random_pauli` and `random_pauli_nonidentity` take a random source callback, and a worksheet function cannot pass one.
+
+An invalid input gives `#NUM!`, as for the other functions. The C library has no form with an uncertainty for these functions, so no `_U` form exists: all results are exact. `xll_replay` cannot replay these nine functions from the fixture results, because that file has no row for them; the harness (`excel-xll/tests/states.c`) compares each one with the C library instead.
 
 ## Errors
 
