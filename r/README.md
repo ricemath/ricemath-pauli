@@ -391,6 +391,36 @@ An argument of the wrong R type, such as a number where text is needed, gives a 
 **In plain words:** Gives the version of the C library that the gateway uses.
 **Call:** `version()`. **Inputs:** none. **Result:** text.
 
+### measure_z
+
+**In plain words:** Measures one qubit in the Z basis. If the result is not certain, it is the bit that you give, and the state collapses to match.
+**Call:** `measure_z(t, qubit, random_bit = 0)`. **Inputs:** `t`, a tableau text that you use as a state (the first `n` rows are destabilizers, the last `n` rows are stabilizers); `qubit`, a qubit number; `random_bit`, 0 or 1. **Result:** a list with `outcome` (1 means the eigenvalue -1), `random` (`TRUE` when the result was not certain) and `state` (the new tableau text). An invalid input raises `pauli_error`.
+
+### measure_pauli
+
+**In plain words:** Measures any Hermitian Pauli string (phase +1 or -1).
+**Call:** `measure_pauli(t, p, random_bit = 0)`. **Inputs:** as `measure_z`, with a Pauli string `p` such as `"+ZY"` in place of the qubit. **Result:** as `measure_z`.
+
+### expectation
+
+**In plain words:** Gives the mean value of a Hermitian Pauli string on the state: -1, 0 or 1. The state does not change.
+**Call:** `expectation(t, p)`. **Inputs:** a state `t` and a Pauli string `p`. **Result:** `-1L`, `0L` or `1L`.
+
+### reset_z
+
+**In plain words:** Sets a qubit to `|0>`: it measures Z and flips the qubit if the result was -1.
+**Call:** `reset_z(t, qubit, random_bit = 0)`. **Inputs:** as `measure_z`. **Result:** as `measure_z`.
+
+### stabilizer_canonical_form
+
+**In plain words:** Writes the stabilizer rows in one fixed reduced form, so two equal states give equal output.
+**Call:** `stabilizer_canonical_form(t)`. **Inputs:** a state `t`. **Result:** a character vector of `n` signed Pauli strings. The C function `canonical_rows_len` is not needed: the package makes the buffers.
+
+### states_equal
+
+**In plain words:** Tells if two states of the same size are the same state.
+**Call:** `states_equal(a, b)`. **Inputs:** two states of the same size. **Result:** `TRUE` or `FALSE`.
+
 ## Release notes
 
 ### 0.1.1
