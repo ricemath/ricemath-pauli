@@ -36,7 +36,7 @@ static const char *const types[] = {
 #undef UDF
 };
 static const char *expected_type(const char *shape) {
-    static const char *const pairs[][2] = {{"size","QB$"},{"unary","QQ$"},{"ternary","QQQQ$"},{"pair","QQQ$"},{"single","QQB$"},{"two","QQBB$"},{"symplectic","QBQ$"},{"parse","QQQQ$"},{"sparse","QQBQQ$"},{"parse_table","QQQQ$"},{"write","QQB$"},{"inverse","QQQ$"},{"conjugate_inverse","QQQQQ$"},{"circuit","QQQ$"},{"invert","QBQQ$"},{"cancel","QBQ$"},{"synth","QQQQ$"},{"to_z","QQQ$"}};
+    static const char *const pairs[][2] = {{"size","QB$"},{"unary","QQ$"},{"ternary","QQQQ$"},{"pair","QQQ$"},{"single","QQB$"},{"two","QQBB$"},{"symplectic","QBQ$"},{"parse","QQQQ$"},{"sparse","QQBQQ$"},{"parse_table","QQQQ$"},{"write","QQB$"},{"inverse","QQQ$"},{"conjugate_inverse","QQQQQ$"},{"circuit","QQQ$"},{"invert","QBQQ$"},{"cancel","QBQ$"},{"synth","QQQQ$"},{"to_z","QQQ$"},{"ident","QB$"},{"pident","QB$"},{"lget","QQB$"},{"row","QQB$"},{"letter","QQBB$"},{"measure","QQBB$"},{"measure_p","QQQB$"},{"expect","QQQ$"},{"canon","QQ$"},{"equal","QQQ$"}};
     for (size_t i = 0; i < sizeof(pairs)/sizeof(pairs[0]); ++i) { if (strcmp(shape,pairs[i][0]) == 0) { return pairs[i][1]; } } return "";
 }
 static void check(int ok) { if (!ok) { ++failures; } }
@@ -96,6 +96,8 @@ static int docs_check(HMODULE dll) { (void)dll; return 0; }
 #else
 #include "docs.c"
 #endif
+/* NOLINTNEXTLINE(bugprone-suspicious-include) -- the harness is one translation unit */
+#include "states.c"
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
@@ -148,6 +150,7 @@ int main(int argc, char **argv) {
     check(product(&range, &range, &range)->val.err == xlerrNum);
     check(replay(dll, argv[2]) == 0);
     check(docs_check(dll) == 0);
+    check(states_check(dll) == 0);
     (void)printf("XLL registration and UDFs: %u failures\n", failures);
     (void)FreeLibrary(dll);
     return failures == 0 ? 0 : 1;
