@@ -3230,6 +3230,25 @@ The kinds 6, 7 and 8 exist only in the C library.
 
 **Checks.** The gate builds `capi/examples/example.c` with the static and the shared library and compares its output with the block in Quick start. The test `capi/tests/doc_examples.rs` compiles each example of this page, runs it and compares its output with the block after it.
 
+## Stabilizer states and measurement
+
+A state is a tableau (`rm_pauli_tableau`): rows `0..n` are destabilizers and rows `n..2n` stabilizers. The caller
+gives all memory. A measurement writes `outcome` (1 is the eigenvalue -1) and `random` (1 when the outcome was
+random) as `int32_t`. `random_bit` is the outcome when it is random. `work` needs `rm_pauli_state_work_len(n)`
+words. The library has no floating point here, so there is no `float` version and the tests compare exactly.
+The tests `capi/tests/state_replay.rs` replay `tests/data/state_measure.tsv`.
+
+| Function | What it does |
+| --- | --- |
+| `rm_pauli_state_work_len`, `rm_pauli_canonical_rows_len` | Storage sizes in words. |
+| `rm_pauli_zero_state` | Set the state to `\|0...0>`. |
+| `rm_pauli_state_apply_gate`, `rm_pauli_state_apply_circuit` | Run gates on the state. |
+| `rm_pauli_measure_z`, `rm_pauli_measure_pauli` | Measure qubit `q` in Z, or a Pauli string with phase 0 or 2. |
+| `rm_pauli_expectation` | 1, -1, or 0 when the outcome is random; the state does not change. |
+| `rm_pauli_reset_z` | Measure, then flip to `\|0>` when the outcome is -1. |
+| `rm_pauli_stabilizer_canonical_form` | Write the unique canonical rows and signs. |
+| `rm_pauli_states_equal` | `out` is 1 when two states are equal. |
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

@@ -156,3 +156,8 @@ public sealed class Tableau
     /// <summary>The text form: 2N Pauli texts separated by commas.</summary>
     public override string ToString() => PauliLibrary.WriteTableau(this);
 }
+
+/// <summary>The result of a measurement of a stabilizer state.</summary>
+/// <param name="Outcome">True when the outcome is the eigenvalue -1.</param>
+/// <param name="Random">True when the outcome was random (probability 1/2).</param>
+public readonly record struct Measurement(bool Outcome, bool Random);

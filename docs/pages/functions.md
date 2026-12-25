@@ -344,6 +344,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 ## Stabilizer states and measurement
 
+**Languages that have these functions now:** Rust, the C library (`rm_pauli_` names), Python (ctypes backend), C#, Java and Fortran. The pyo3 module, Perl, MATLAB and Octave, R, COBOL and the Excel XLL do not have them yet; each page will name the reason when its task is done.
+
 These functions are in the module `ricemath_pauli::state` (not at the crate root). A state of `n` qubits is `n` destabilizer rows and `n` stabilizer rows with signs, in the storage of a tableau. The caller gives all memory. Outcome `false` is the eigenvalue +1; `true` is -1. A measurement is random (probability 1/2 for each outcome) or fixed (probability 1). The crate has no floating point, so there are no `_u`, `_propagate` or `_f32` versions.
 
 ### zero_state

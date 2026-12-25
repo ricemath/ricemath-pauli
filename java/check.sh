@@ -33,7 +33,7 @@ case "$(uname -m)" in
 esac
 lib="$PWD/target/release/$file"
 [ -f "$lib" ] || { echo "the C library $lib is not built" >&2; exit 1; }
-for t in CoverageTest ReplayTest ErrorTest ThreadTest; do
+for t in CoverageTest ReplayTest StateTest ErrorTest ThreadTest; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.pauli.lib="$lib" -cp "$out/main:$out/test" \
     "com.ricemath.pauli.$t"
 done

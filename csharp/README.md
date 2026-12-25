@@ -552,3 +552,74 @@ Source: https://github.com/ricemath/ricemath-pauli/tree/main/csharp
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Stabilizer states and measurement
+
+All functions below work on a state kept as a `Tableau`. They fail with a `PauliException` of kind `InvalidInput`, `SizeMismatch` or `BufferTooSmall` when an input is wrong (for example a qubit number that is too large). The measurement functions use only exact integers, so there is no float version and no tolerance. Example (checked by the test run): the state `|00>` after `H` on qubit 0 and `CX` 0 to 1 is a Bell state. `ZeroState(2)` then `StateApplyCircuit` with those gates, then `Expectation(t, ParsePauli("XX"))` gives `1`, and `MeasureZ(t, 0, false)` gives `Outcome = false, Random = true`.
+
+### state_work_len
+
+**In plain words:** Gives the number of work words that the measurement functions need for `n` qubits.
+
+**C#:** `PauliLibrary.StateWorkLen(...)`
+
+### canonical_rows_len
+
+**In plain words:** Gives the number of row words that `stabilizer_canonical_form` writes for `n` qubits.
+
+**C#:** `PauliLibrary.CanonicalRowsLen(...)`
+
+### zero_state
+
+**In plain words:** Makes the state `|0...0>` of `n` qubits as a tableau.
+
+**C#:** `PauliLibrary.ZeroState(...)`
+
+### state_apply_gate
+
+**In plain words:** Applies one gate to a state.
+
+**C#:** `PauliLibrary.StateApplyGate(...)`
+
+### state_apply_circuit
+
+**In plain words:** Applies a list of gates to a state, in order.
+
+**C#:** `PauliLibrary.StateApplyCircuit(...)`
+
+### measure_z
+
+**In plain words:** Measures one qubit in the Z basis. Result: a `Measurement` with `Outcome` (true is eigenvalue -1) and `Random`. The state changes. `randomBit` is the outcome when it is random.
+
+**C#:** `PauliLibrary.MeasureZ(...)`
+
+### measure_pauli
+
+**In plain words:** Measures a Pauli string. Result as for `measure_z`.
+
+**C#:** `PauliLibrary.MeasurePauli(...)`
+
+### expectation
+
+**In plain words:** Gives the expectation of a Pauli string: -1, 0 or 1. The state does not change.
+
+**C#:** `PauliLibrary.Expectation(...)`
+
+### reset_z
+
+**In plain words:** Measures one qubit in the Z basis and sets it to `|0>`.
+
+**C#:** `PauliLibrary.ResetZ(...)`
+
+### stabilizer_canonical_form
+
+**In plain words:** Gives the unique canonical stabilizer rows and signs of a state.
+
+**C#:** `PauliLibrary.StabilizerCanonicalForm(...)`
+
+### states_equal
+
+**In plain words:** Tells whether two states have the same stabilizer group.
+
+**C#:** `PauliLibrary.StatesEqual(...)`
+

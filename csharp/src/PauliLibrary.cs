@@ -805,4 +805,136 @@ public static unsafe class PauliLibrary
         }
         return new ZCircuit(FromNative(g, (int)count), (int)target);
     }
+
+    /// <summary>The number of work words that the measurement functions need for n qubits.</summary>
+    public static int StateWorkLen(int n) => Size(&Native.rm_pauli_state_work_len, n);
+
+    /// <summary>The number of row words of <see cref="StabilizerCanonicalForm"/> for n qubits.</summary>
+    public static int CanonicalRowsLen(int n) => Size(&Native.rm_pauli_canonical_rows_len, n);
+
+    /// <summary>The state |0...0> of n qubits, as a tableau.</summary>
+    public static Tableau ZeroState(int n)
+    {
+        Tableau t = NewTableau(n);
+        using var pt = new PinT(t);
+        NDetail d = default;
+        Check(Native.rm_pauli_zero_state(pt.P, &d), &d);
+        pt.ReadBack();
+        return t;
+    }
+
+    /// <summary>Apply one gate to a state.</summary>
+    public static void StateApplyGate(Tableau t, Gate gate)
+    {
+        NGate g = new NGate { Kind = (int)gate.Kind, A = U(gate.A), B = U(gate.B) };
+        using var pt = new PinT(t);
+        NDetail d = default;
+        Check(Native.rm_pauli_state_apply_gate(pt.P, &g, &d), &d);
+    }
+
+    /// <summary>Apply a list of gates to a state, in order.</summary>
+    public static void StateApplyCircuit(Tableau t, ReadOnlySpan<Gate> gates)
+    {
+        NGate[] g = ToNative(gates);
+        using var pt = new PinT(t);
+        NDetail d = default;
+        fixed (NGate* gp = g)
+        {
+            Check(Native.rm_pauli_state_apply_circuit(pt.P, gp, (nuint)gates.Length, &d), &d);
+        }
+    }
+
+    private static ulong[] StateWork(Tableau t) => new ulong[Math.Max(1, t.N < 0 ? 1 : StateWorkLen(Math.Min(t.N, MaxQubits)))];
+
+    /// <summary>Measure qubit q in the Z basis. randomBit is used when the outcome is random.</summary>
+    public static Measurement MeasureZ(Tableau t, int qubit, bool randomBit)
+    {
+        ulong[] work = StateWork(t);
+        int outcome = 0;
+        int random = 0;
+        using var pt = new PinT(t);
+        NDetail d = default;
+        fixed (ulong* w = work)
+        {
+            Check(Native.rm_pauli_measure_z(pt.P, U(qubit), randomBit ? 1 : 0, w, (nuint)work.Length, &outcome, &random, &d), &d);
+        }
+        return new Measurement(outcome != 0, random != 0);
+    }
+
+    /// <summary>Measure a Pauli string. randomBit is used when the outcome is random.</summary>
+    public static Measurement MeasurePauli(Tableau t, PauliString p, bool randomBit)
+    {
+        ulong[] work = StateWork(t);
+        int outcome = 0;
+        int random = 0;
+        using var pt = new PinT(t);
+        using var pp = new PinS(p);
+        NDetail d = default;
+        fixed (ulong* w = work)
+        {
+            Check(Native.rm_pauli_measure_pauli(pt.P, pp.P, randomBit ? 1 : 0, w, (nuint)work.Length, &outcome, &random, &d), &d);
+        }
+        return new Measurement(outcome != 0, random != 0);
+    }
+
+    /// <summary>The expectation of a Pauli string: -1, 0 or 1.</summary>
+    public static int Expectation(Tableau t, PauliString p)
+    {
+        ulong[] work = StateWork(t);
+        int o = 0;
+        using var pt = new PinT(t);
+        using var pp = new PinS(p);
+        NDetail d = default;
+        fixed (ulong* w = work)
+        {
+            Check(Native.rm_pauli_expectation(pt.P, pp.P, w, (nuint)work.Length, &o, &d), &d);
+        }
+        return o;
+    }
+
+    /// <summary>Measure qubit q in the Z basis, then flip it to |0> when the outcome is -1.</summary>
+    public static Measurement ResetZ(Tableau t, int qubit, bool randomBit)
+    {
+        ulong[] work = StateWork(t);
+        int outcome = 0;
+        int random = 0;
+        using var pt = new PinT(t);
+        NDetail d = default;
+        fixed (ulong* w = work)
+        {
+            Check(Native.rm_pauli_reset_z(pt.P, U(qubit), randomBit ? 1 : 0, w, (nuint)work.Length, &outcome, &random, &d), &d);
+        }
+        return new Measurement(outcome != 0, random != 0);
+    }
+
+    /// <summary>The unique canonical stabilizer rows of a state: the row words and the sign words.</summary>
+    public static (ulong[] Rows, ulong[] Signs) StabilizerCanonicalForm(Tableau t)
+    {
+        int n = t.N < 0 ? 1 : Math.Min(t.N, MaxQubits);
+        var rows = new ulong[Math.Max(1, CanonicalRowsLen(n))];
+        var signs = new ulong[Math.Max(1, Words(n))];
+        using var pt = new PinT(t);
+        NDetail d = default;
+        fixed (ulong* r = rows)
+        fixed (ulong* s = signs)
+        {
+            Check(Native.rm_pauli_stabilizer_canonical_form(pt.P, r, (nuint)rows.Length, s, (nuint)signs.Length, &d), &d);
+        }
+        return (rows, signs);
+    }
+
+    /// <summary>True when two states have the same stabilizer group.</summary>
+    public static bool StatesEqual(Tableau a, Tableau b)
+    {
+        ulong[] work = StateWork(a);
+        int o = 0;
+        using var pa = new PinT(a);
+        using var pb = new PinT(b);
+        NDetail d = default;
+        fixed (ulong* w = work)
+        {
+            Check(Native.rm_pauli_states_equal(pa.P, pb.P, w, (nuint)work.Length, &o, &d), &d);
+        }
+        return o != 0;
+    }
 }

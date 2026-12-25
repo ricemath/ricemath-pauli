@@ -630,6 +630,118 @@ module ricemath_pauli
         type(rm_pauli_error_detail), optional, intent(inout) :: detail
         integer(c_int32_t) :: code
       end function rm_pauli_pauli_to_z_circuit
+      function rm_pauli_state_work_len(n, out, detail) bind(C, name="rm_pauli_state_work_len") result(code)
+        import
+        implicit none
+        integer(c_size_t), value :: n
+        integer(c_size_t), intent(inout) :: out
+        type(rm_pauli_error_detail), optional, intent(inout) :: detail
+        integer(c_int32_t) :: code
+      end function rm_pauli_state_work_len
+      function rm_pauli_canonical_rows_len(n, out, detail) bind(C, name="rm_pauli_canonical_rows_len") result(code)
+        import
+        implicit none
+        integer(c_size_t), value :: n
+        integer(c_size_t), intent(inout) :: out
+        type(rm_pauli_error_detail), optional, intent(inout) :: detail
+        integer(c_int32_t) :: code
+      end function rm_pauli_canonical_rows_len
+      function rm_pauli_zero_state(out, detail) bind(C, name="rm_pauli_zero_state") result(code)
+        import
+        implicit none
+        type(rm_pauli_tableau), intent(inout) :: out
+        type(rm_pauli_error_detail), optional, intent(inout) :: detail
+        integer(c_int32_t) :: code
+      end function rm_pauli_zero_state
+      function rm_pauli_state_apply_gate(t, gate, detail) bind(C, name="rm_pauli_state_apply_gate") result(code)
+        import
+        implicit none
+        type(rm_pauli_tableau), intent(inout) :: t
+        type(rm_pauli_gate), intent(in) :: gate
+        type(rm_pauli_error_detail), optional, intent(inout) :: detail
+        integer(c_int32_t) :: code
+      end function rm_pauli_state_apply_gate
+      function rm_pauli_state_apply_circuit(t, gates, gates_len, detail) bind(C, name="rm_pauli_state_apply_circuit") result(code)
+        import
+        implicit none
+        type(rm_pauli_tableau), intent(inout) :: t
+        type(rm_pauli_gate), intent(in) :: gates(*)
+        integer(c_size_t), value :: gates_len
+        type(rm_pauli_error_detail), optional, intent(inout) :: detail
+        integer(c_int32_t) :: code
+      end function rm_pauli_state_apply_circuit
+      function rm_pauli_measure_z(t, qubit, random_bit, work, work_len, outcome, random, detail) bind(C, name="rm_pauli_measure_z") result(code)
+        import
+        implicit none
+        type(rm_pauli_tableau), intent(inout) :: t
+        integer(c_size_t), value :: qubit
+        integer(c_int32_t), value :: random_bit
+        integer(c_int64_t), intent(inout) :: work(*)
+        integer(c_size_t), value :: work_len
+        integer(c_int32_t), intent(inout) :: outcome
+        integer(c_int32_t), intent(inout) :: random
+        type(rm_pauli_error_detail), optional, intent(inout) :: detail
+        integer(c_int32_t) :: code
+      end function rm_pauli_measure_z
+      function rm_pauli_measure_pauli(t, p, random_bit, work, work_len, outcome, random, detail) bind(C, name="rm_pauli_measure_pauli") result(code)
+        import
+        implicit none
+        type(rm_pauli_tableau), intent(inout) :: t
+        type(rm_pauli_string), intent(in) :: p
+        integer(c_int32_t), value :: random_bit
+        integer(c_int64_t), intent(inout) :: work(*)
+        integer(c_size_t), value :: work_len
+        integer(c_int32_t), intent(inout) :: outcome
+        integer(c_int32_t), intent(inout) :: random
+        type(rm_pauli_error_detail), optional, intent(inout) :: detail
+        integer(c_int32_t) :: code
+      end function rm_pauli_measure_pauli
+      function rm_pauli_expectation(t, p, work, work_len, out, detail) bind(C, name="rm_pauli_expectation") result(code)
+        import
+        implicit none
+        type(rm_pauli_tableau), intent(in) :: t
+        type(rm_pauli_string), intent(in) :: p
+        integer(c_int64_t), intent(inout) :: work(*)
+        integer(c_size_t), value :: work_len
+        integer(c_int32_t), intent(inout) :: out
+        type(rm_pauli_error_detail), optional, intent(inout) :: detail
+        integer(c_int32_t) :: code
+      end function rm_pauli_expectation
+      function rm_pauli_reset_z(t, qubit, random_bit, work, work_len, outcome, random, detail) bind(C, name="rm_pauli_reset_z") result(code)
+        import
+        implicit none
+        type(rm_pauli_tableau), intent(inout) :: t
+        integer(c_size_t), value :: qubit
+        integer(c_int32_t), value :: random_bit
+        integer(c_int64_t), intent(inout) :: work(*)
+        integer(c_size_t), value :: work_len
+        integer(c_int32_t), intent(inout) :: outcome
+        integer(c_int32_t), intent(inout) :: random
+        type(rm_pauli_error_detail), optional, intent(inout) :: detail
+        integer(c_int32_t) :: code
+      end function rm_pauli_reset_z
+      function rm_pauli_stabilizer_canonical_form(t, rows, rows_len, signs, signs_len, detail) bind(C, name="rm_pauli_stabilizer_canonical_form") result(code)
+        import
+        implicit none
+        type(rm_pauli_tableau), intent(in) :: t
+        integer(c_int64_t), intent(inout) :: rows(*)
+        integer(c_size_t), value :: rows_len
+        integer(c_int64_t), intent(inout) :: signs(*)
+        integer(c_size_t), value :: signs_len
+        type(rm_pauli_error_detail), optional, intent(inout) :: detail
+        integer(c_int32_t) :: code
+      end function rm_pauli_stabilizer_canonical_form
+      function rm_pauli_states_equal(a, b, work, work_len, out, detail) bind(C, name="rm_pauli_states_equal") result(code)
+        import
+        implicit none
+        type(rm_pauli_tableau), intent(in) :: a
+        type(rm_pauli_tableau), intent(in) :: b
+        integer(c_int64_t), intent(inout) :: work(*)
+        integer(c_size_t), value :: work_len
+        integer(c_int32_t), intent(inout) :: out
+        type(rm_pauli_error_detail), optional, intent(inout) :: detail
+        integer(c_int32_t) :: code
+      end function rm_pauli_states_equal
   end interface
 
   public :: rm_pauli_words
@@ -658,6 +770,17 @@ module ricemath_pauli
   public :: rm_pauli_tableau_row
   public :: rm_pauli_apply_gate
   public :: rm_pauli_apply_circuit
+  public :: rm_pauli_state_work_len
+  public :: rm_pauli_canonical_rows_len
+  public :: rm_pauli_zero_state
+  public :: rm_pauli_state_apply_gate
+  public :: rm_pauli_state_apply_circuit
+  public :: rm_pauli_measure_z
+  public :: rm_pauli_measure_pauli
+  public :: rm_pauli_expectation
+  public :: rm_pauli_reset_z
+  public :: rm_pauli_stabilizer_canonical_form
+  public :: rm_pauli_states_equal
   public :: rm_pauli_conjugate
   public :: rm_pauli_compose
   public :: rm_pauli_inverse
