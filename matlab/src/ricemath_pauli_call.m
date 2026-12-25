@@ -1,6 +1,6 @@
 function [result, err] = ricemath_pauli_call(name, varargin)
     % RICEMATH_PAULI_CALL Dispatch a generated wrapper to the MEX gateway.
-    % Inputs are numeric arrays or storage structs; outputs follow the C storage model.
+    % Inputs are numeric arrays, storage structs or parse text; outputs follow the C storage model.
     % Errors include C details; callback exceptions retain their original identity.
     % Copyright (c) 2026 Kevin J. Rice
     if strncmp(name, 'random_', 7)
@@ -18,6 +18,8 @@ function [result, err] = ricemath_pauli_call(name, varargin)
                 if ~isa(varargin{index}, 'uint64') || ~strcmp(name, 'is_symplectic') || index ~= 2
                     varargin{index} = double(varargin{index});
                 end
+            elseif ischar(varargin{index}) && index == 1 && strncmp(name, 'parse_pauli_', 12)
+                continue
             elseif ~isstruct(varargin{index})
                 error('ricemath:pauli:invalid_input', 'Inputs must be numeric arrays or structs.');
             end

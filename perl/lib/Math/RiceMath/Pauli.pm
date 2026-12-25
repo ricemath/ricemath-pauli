@@ -62,6 +62,15 @@ synthesis_bound|rm_pauli_synthesis_bound|n|size_t|size_t
 synthesize|rm_pauli_synthesize|t work gates|T T B|count
 pauli_to_z_bound|rm_pauli_pauli_to_z_bound|n|size_t|size_t
 pauli_to_z_circuit|rm_pauli_pauli_to_z_circuit|p gates|P B|target
+state_work_len|rm_pauli_state_work_len|n|size_t|size_t
+canonical_rows_len|rm_pauli_canonical_rows_len|n|size_t|size_t
+zero_state|rm_pauli_zero_state|out|T|mutate
+measure_z|rm_pauli_measure_z|t qubit random_bit work|T size_t sint32 A|measure
+measure_pauli|rm_pauli_measure_pauli|t p random_bit work|T P sint32 A|measure
+reset_z|rm_pauli_reset_z|t qubit random_bit work|T size_t sint32 A|measure
+expectation|rm_pauli_expectation|t p work|T P A|sint32
+stabilizer_canonical_form|rm_pauli_stabilizer_canonical_form|t rows signs|T A A|mutate
+states_equal|rm_pauli_states_equal|a b work|T T A|sint32
 API
 {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install public functions from the API table.
@@ -355,6 +364,42 @@ Makes a random Pauli string with a real sign. Each string, including the identit
 =head2 random_pauli_nonidentity
 
 Makes a random Pauli string with a real sign and at least one letter other than I. Call: C<random_pauli_nonidentity( $out, $rng )>. Inputs: C<$out> (hash reference): Output Pauli. n from 1 to 16384. C<$rng> (code reference): Returns independent uniform unsigned 64-bit words. Returns: The updated C<$out> Pauli hash reference. Errors: Throws when C<out> is not valid (InvalidInput or SizeMismatch). An exception from C<rng> passes through unchanged. After 1000 identity draws it throws InvalidInput and leaves the identity. Example: C<random_pauli_nonidentity( $out, $rng );>.
+
+=head2 state_work_len
+
+Call C<state_work_len($n)>. It returns the number of 64-bit words of work memory that the state functions need for C<$n> qubits.
+
+=head2 canonical_rows_len
+
+Call C<canonical_rows_len($n)>. It returns the number of 64-bit words that C<stabilizer_canonical_form> writes into C<$rows> for C<$n> qubits.
+
+=head2 zero_state
+
+Call C<zero_state($out)>. C<$out> is a tableau hash reference with C<n> set and zero arrays of the right size. The function writes the state of C<n> qubits that are all C<|0>>. It returns C<$out>.
+
+=head2 measure_z
+
+Call C<measure_z($t, $qubit, $random_bit, $work)>. A state is a tableau hash reference: the first C<n> rows are destabilizers and the last C<n> rows are stabilizers. C<$random_bit> is 0 or 1 and is used only when the result is not certain. C<$work> is an array reference of C<state_work_len($n)> words. It measures one qubit in the Z basis, changes C<$t> and returns C<[$outcome, $random]>. An outcome of 1 means the eigenvalue -1. C<$random> is 1 when the result was not certain. It throws when the input is not valid; see L</ERRORS>.
+
+=head2 measure_pauli
+
+Call C<measure_pauli($t, $p, $random_bit, $work)>. It measures a Hermitian Pauli string C<$p> (phase +1 or -1). The other arguments and the result are as for C<measure_z>.
+
+=head2 reset_z
+
+Call C<reset_z($t, $qubit, $random_bit, $work)>. It measures Z and flips the qubit if the result was -1, so that the qubit is C<|0>>. The arguments and the result are as for C<measure_z>.
+
+=head2 expectation
+
+Call C<expectation($t, $p, $work)>. It returns the mean value of a Hermitian Pauli string on the state: -1, 0 or 1. The state does not change.
+
+=head2 stabilizer_canonical_form
+
+Call C<stabilizer_canonical_form($t, $rows, $signs)>. C<$rows> is an array reference of C<canonical_rows_len($n)> words and C<$signs> is an array reference of C<ceil($n/64)> words. It writes the stabilizer rows in one fixed reduced form, so two equal states give equal output. It returns C<$t>.
+
+=head2 states_equal
+
+Call C<states_equal($a, $b, $work)>. It returns 1 when the two states of the same size are the same state, else 0.
 
 =head1 ERRORS
 

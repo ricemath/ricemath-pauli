@@ -17,6 +17,7 @@ function test_replay()
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     random = strsplit(strtrim(fileread(fullfile(root, 'tests/data/random_pauli.tsv'))), '\n');
     random = random(~cellfun(@(s) isempty(s) || s(1) == '#', random));
+    text_names = text_functions();
     seen = {};
     oversized = {};
     rows = 0;
@@ -31,7 +32,7 @@ function test_replay()
             oversized{end + 1} = name;
             continue
         end
-        if ~any(strcmp(bound, name))
+        if ~any(strcmp(bound, name)) || any(strcmp(name, text_names))
             continue
         end
         seen{end + 1} = name;
@@ -65,10 +66,13 @@ function test_replay()
         end
     end
     assert(numel(oversized), 17);
-    assert(sort(intersect(oversized, bound)), ...
-           {'cancel_inverse_pairs', 'propagate_pauli', 'propagate_pauli_back'});
+    over = unique(intersect(oversized, bound));
+    base = {'cancel_inverse_pairs', 'propagate_pauli', 'propagate_pauli_back'};
+    assert(all(ismember(base, over)));
+    others = setdiff(over, base);
+    assert(all(~cellfun('isempty', regexp(others, '^apply_(sqrt_|cy|iswap)', 'once'))));
     assert(lines{end}, sprintf('END %d', rows));
-    assert(sort(unique(seen)), sort(intersect(names, bound)));
+    assert(sort(unique(seen)), sort(setdiff(intersect(names, bound), text_names)));
     fprintf(['MATLAB replay: %d lines, %d replayed, %d excluded ' ...
              '(17 WASM index-limit rows), %d differences\n'], ...
             rows, replayed, rows - replayed, differences);
@@ -136,6 +140,8 @@ function [out, err] = invoke(name, args, stream)
                 inputs{2} = storage(rest, false);
             elseif strcmp(name, 'apply_circuit')
                 inputs{2} = rest(2:end);
+            elseif ~isempty(regexp(name, '^apply_(sqrt_|cy|iswap)', 'once'))
+                inputs = [inputs, num2cell(rest)];
             end
     end
     [result, err] = feval(['ricemath.pauli.', name], inputs{:});
@@ -215,8 +221,18 @@ function names = function_names()
     names = regexp(block{1}, 'c"([^"]+)"', 'tokens');
     names = [names{:}];
     bound = ricemath_pauli_mex('functions');
-    assert(sort(setdiff(bound, names)), {'error_kind', 'error_kind_name', 'version'});
+    % The state functions are listed by the WebAssembly module in a separate table.
+    extra = {'error_kind', 'error_kind_name', 'version', 'zero_state', 'state_apply_gate', ...
+             'measure_z', 'measure_pauli', 'reset_z', 'expectation', ...
+             'stabilizer_canonical_form', 'states_equal'};
+    assert(sort(setdiff(bound, names)), sort(extra));
     [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
     assert(status, 0);
     assert(sort(setdiff(names, bound)), sort(strsplit(strtrim(skipped))));
+end
+
+function names = text_functions()
+    % Text and letter functions are replayed from their own tables by test_state.m.
+    names = {'letter', 'set_letter', 'parse_pauli_sparse', 'parse_pauli_reversed', ...
+             'write_pauli_sparse', 'write_pauli_reversed'};
 end

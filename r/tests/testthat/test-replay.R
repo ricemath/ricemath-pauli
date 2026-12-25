@@ -102,3 +102,50 @@ test_that("replay the text cases of the fixtures", {
     }
   }
 })
+
+test_that("replay the state measurements of the fixtures", {
+  skip_if(!nzchar(repo), "RICEMATH_PAULI_REPO is not set")
+  # This file has its column names in a comment line, so read it with fixed names.
+  lines <- readLines(file.path(repo, "tests", "data", "state_measure.tsv"))
+  lines <- lines[!startsWith(lines, "#") & nzchar(lines)]
+  rows <- as.data.frame(do.call(rbind, strsplit(lines, "\t", fixed = TRUE)))
+  names(rows) <- c("kind", "n", "circuit", "arg", "bit", "outcome", "random", "prob", "group")
+  check <- function(i) {
+    n <- as.integer(rows$n[i])
+    t <- apply_circuit(tableau_identity(n), circuit(rows$circuit[i]))
+    bit <- as.integer(rows$bit[i])
+    arg <- rows$arg[i]
+    want <- strsplit(rows$group[i], ",", fixed = TRUE)[[1]]
+    in_group <- function(state) {
+      length(want) == 2^n && all(vapply(want, function(g) expectation(state, g) == 1L, logical(1)))
+    }
+    if (rows$kind[i] == "expect") return(expectation(t, arg) == as.integer(rows$outcome[i]))
+    if (rows$kind[i] == "group") return(in_group(t) && length(stabilizer_canonical_form(t)) == n)
+    m <- switch(rows$kind[i],
+      z = measure_z(t, regexpr("Z", substring(arg, 2), fixed = TRUE) - 1L, bit),
+      pauli = measure_pauli(t, arg, bit),
+      reset = reset_z(t, as.integer(arg), bit))
+    m$outcome == as.integer(rows$outcome[i]) && m$random == (rows$random[i] == "1") && in_group(m$state)
+  }
+  good <- vapply(seq_len(nrow(rows)), check, logical(1))
+  expect_identical(head(which(!good)), integer(0))
+})
+
+test_that("canonical form and states_equal follow the state", {
+  bell <- apply_circuit(tableau_identity(2), c("H 0", "CX 0 1"))
+  other <- apply_circuit(tableau_identity(2), c("H 1", "CX 1 0"))
+  expect_identical(stabilizer_canonical_form(bell), c("+XX", "+ZZ"))
+  expect_true(states_equal(bell, other))
+  expect_false(states_equal(bell, tableau_identity(2)))
+})
+
+test_that("the new state functions raise pauli_error for invalid input", {
+  bell <- apply_circuit(tableau_identity(2), c("H 0", "CX 0 1"))
+  err <- function(expr) tryCatch(expr, pauli_error = function(e) e$kind_name)
+  expect_identical(err(measure_z(bell, 2, 0)), "invalid_input")
+  expect_identical(err(reset_z(bell, 5, 0)), "invalid_input")
+  expect_identical(err(measure_pauli(bell, "+Z", 0)), "size_mismatch")
+  expect_identical(err(expectation(bell, "+Z")), "size_mismatch")
+  expect_identical(err(states_equal(bell, tableau_identity(3))), "size_mismatch")
+  expect_error(measure_z(bell, 0, 2))
+})

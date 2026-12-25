@@ -133,10 +133,10 @@ ricemath:pauli:invalid_input
 
 ## Functions
 
-The functions for stabilizer states and measurement (`zero_state`, `measure_z`, `measure_pauli`, `expectation`, `reset_z`, `stabilizer_canonical_form`, `states_equal` and the helpers `state_work_len` and `canonical_rows_len`) are not in MATLAB and Octave yet. The C library has them; the gateway does not bind them. The reason: the gateway test lists each binding against the WebAssembly names, and the wasm folder is outside this task.
+The state functions have no `state_work_len` and `canonical_rows_len`: the gateway sizes its own work memory. `state_apply_circuit` is `apply_circuit`, because a state is a tableau.
 
 Inputs are copied and stay unchanged. The gateway manages result storage.
-The table lists all 20 public functions in this binding.
+The table lists all 41 public functions in this binding.
 
 | C export | MATLAB call | Arguments | Result / fields |
 |---|---|---|---|
@@ -154,6 +154,33 @@ The table lists all 20 public functions in this binding.
 | [`rm_pauli_propagate_pauli`](#propagate_pauli) | [`ricemath.pauli.propagate_pauli(gates, pauli)`](#propagate_pauli) | Flat gate vector; Pauli | Pauli: `n`, `x`, `z`, `phase` |
 | [`rm_pauli_propagate_pauli_back`](#propagate_pauli_back) | [`ricemath.pauli.propagate_pauli_back(gates, pauli)`](#propagate_pauli_back) | Flat gate vector; Pauli | Pauli propagated through the inverse circuit |
 | [`rm_pauli_pauli_to_z_circuit`](#pauli_to_z_circuit) | [`ricemath.pauli.pauli_to_z_circuit(pauli)`](#pauli_to_z_circuit) | Pauli | Struct: `gates` (double column), `target` (zero-based qubit) |
+| [`rm_pauli_zero_state`](#zero_state) | [`ricemath.pauli.zero_state(n)`](#zero_state) | Scalar qubits | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_state_apply_gate`](#state_apply_gate) | [`ricemath.pauli.state_apply_gate(tableau, gate)`](#state_apply_gate) | Tableau; one gate triple | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_measure_z`](#measure_z) | [`ricemath.pauli.measure_z(tableau, qubit, random_bit)`](#measure_z) | State; qubit number; bit 0 or 1 | Struct: `outcome` (1 is the eigenvalue -1), `random` (1 if not certain), `state` (tableau) |
+| [`rm_pauli_measure_pauli`](#measure_pauli) | [`ricemath.pauli.measure_pauli(tableau, pauli, random_bit)`](#measure_pauli) | State; Pauli; bit 0 or 1 | Struct as `measure_z` |
+| [`rm_pauli_expectation`](#expectation) | [`ricemath.pauli.expectation(tableau, pauli)`](#expectation) | State; Pauli | Double -1, 0 or 1 |
+| [`rm_pauli_reset_z`](#reset_z) | [`ricemath.pauli.reset_z(tableau, qubit, random_bit)`](#reset_z) | State; qubit number; bit 0 or 1 | Struct as `measure_z` |
+| [`rm_pauli_stabilizer_canonical_form`](#stabilizer_canonical_form) | [`ricemath.pauli.stabilizer_canonical_form(tableau)`](#stabilizer_canonical_form) | State | Struct: `rows` (uint64 column, x then z words for each row), `signs` (uint64 column) |
+| [`rm_pauli_states_equal`](#states_equal) | [`ricemath.pauli.states_equal(a, b)`](#states_equal) | Two states | Double 1 or 0 |
+| [`rm_pauli_apply_sqrt_x`](#apply_sqrt_x) | [`ricemath.pauli.apply_sqrt_x(tableau, q)`](#apply_sqrt_x) | State or tableau; qubit number | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_apply_sqrt_x_dag`](#apply_sqrt_x_dag) | [`ricemath.pauli.apply_sqrt_x_dag(tableau, q)`](#apply_sqrt_x_dag) | State or tableau; qubit number | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_apply_sqrt_y`](#apply_sqrt_y) | [`ricemath.pauli.apply_sqrt_y(tableau, q)`](#apply_sqrt_y) | State or tableau; qubit number | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_apply_sqrt_y_dag`](#apply_sqrt_y_dag) | [`ricemath.pauli.apply_sqrt_y_dag(tableau, q)`](#apply_sqrt_y_dag) | State or tableau; qubit number | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_apply_cy`](#apply_cy) | [`ricemath.pauli.apply_cy(tableau, a, b)`](#apply_cy) | State or tableau; two qubit numbers | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_apply_iswap`](#apply_iswap) | [`ricemath.pauli.apply_iswap(tableau, a, b)`](#apply_iswap) | State or tableau; two qubit numbers | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_apply_iswap_dag`](#apply_iswap_dag) | [`ricemath.pauli.apply_iswap_dag(tableau, a, b)`](#apply_iswap_dag) | State or tableau; two qubit numbers | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_apply_sqrt_xx`](#apply_sqrt_xx) | [`ricemath.pauli.apply_sqrt_xx(tableau, a, b)`](#apply_sqrt_xx) | State or tableau; two qubit numbers | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_apply_sqrt_xx_dag`](#apply_sqrt_xx_dag) | [`ricemath.pauli.apply_sqrt_xx_dag(tableau, a, b)`](#apply_sqrt_xx_dag) | State or tableau; two qubit numbers | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_apply_sqrt_yy`](#apply_sqrt_yy) | [`ricemath.pauli.apply_sqrt_yy(tableau, a, b)`](#apply_sqrt_yy) | State or tableau; two qubit numbers | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_apply_sqrt_yy_dag`](#apply_sqrt_yy_dag) | [`ricemath.pauli.apply_sqrt_yy_dag(tableau, a, b)`](#apply_sqrt_yy_dag) | State or tableau; two qubit numbers | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_apply_sqrt_zz`](#apply_sqrt_zz) | [`ricemath.pauli.apply_sqrt_zz(tableau, a, b)`](#apply_sqrt_zz) | State or tableau; two qubit numbers | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_apply_sqrt_zz_dag`](#apply_sqrt_zz_dag) | [`ricemath.pauli.apply_sqrt_zz_dag(tableau, a, b)`](#apply_sqrt_zz_dag) | State or tableau; two qubit numbers | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_letter`](#letter) | [`ricemath.pauli.letter(pauli, q)`](#letter) | Pauli; qubit number | Double 0 (I), 1 (X), 2 (Y) or 3 (Z) |
+| [`rm_pauli_set_letter`](#set_letter) | [`ricemath.pauli.set_letter(pauli, q, letter)`](#set_letter) | Pauli; qubit number; letter code 0 to 3 | Pauli: `n`, `x`, `z`, `phase` |
+| [`rm_pauli_parse_pauli_sparse`](#parse_pauli_sparse) | [`ricemath.pauli.parse_pauli_sparse(text, n)`](#parse_pauli_sparse) | Character row; scalar qubits | Pauli: `n`, `x`, `z`, `phase` |
+| [`rm_pauli_parse_pauli_reversed`](#parse_pauli_reversed) | [`ricemath.pauli.parse_pauli_reversed(text)`](#parse_pauli_reversed) | Character row | Pauli: `n`, `x`, `z`, `phase` |
+| [`rm_pauli_write_pauli_sparse`](#write_pauli_sparse) | [`ricemath.pauli.write_pauli_sparse(pauli)`](#write_pauli_sparse) | Pauli | Character row |
+| [`rm_pauli_write_pauli_reversed`](#write_pauli_reversed) | [`ricemath.pauli.write_pauli_reversed(pauli)`](#write_pauli_reversed) | Pauli | Character row |
 | [`rm_pauli_random_clifford`](#random_clifford) | [`ricemath.pauli.random_clifford(n, rng)`](#random_clifford) | Scalar qubits; zero-argument callback | Tableau: `n`, `bits`, `signs` |
 | [`rm_pauli_random_pauli`](#random_pauli) | [`ricemath.pauli.random_pauli(n, rng)`](#random_pauli) | Scalar qubits; zero-argument callback | Pauli: `n`, `x`, `z`, `phase` |
 | [`rm_pauli_random_pauli_nonidentity`](#random_pauli_nonidentity) | [`ricemath.pauli.random_pauli_nonidentity(n, rng)`](#random_pauli_nonidentity) | Scalar qubits; zero-argument callback | Nonidentity Pauli: `n`, `x`, `z`, `phase` |
@@ -161,7 +188,9 @@ The table lists all 20 public functions in this binding.
 | [`rm_pauli_error_kind_name`](#error_kind_name) | [`ricemath.pauli.error_kind_name(code)`](#error_kind_name) | Signed 32-bit C status codes | Character vector for a scalar; cell array of text otherwise, same shape |
 | [`rm_pauli_version`](#version) | [`ricemath.pauli.version()`](#version) | None | Character vector |
 
-Not in this language: apply_gate, compose, conjugate, inverse, commutes, product, support, symplectic_inner_product, weight, apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z, parse_tableau, write_tableau, parse_pauli, write_pauli, apply_cx, apply_cz, apply_swap
+Not in this language: apply_gate, compose, conjugate, inverse, commutes, product, support, symplectic_inner_product, weight, apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z, parse_tableau, write_tableau, parse_pauli, write_pauli, apply_cx, apply_cz, apply_swap, identity, tableau_identity, tableau_row.
+
+Reasons: `tableau_identity` is `zero_state`. `apply_h` and the other basic gates are gate triples for `apply_circuit` (kinds 0 to 8). The dense text functions `parse_pauli` and `write_pauli` are open: use `parse_pauli_reversed` and `write_pauli_reversed`, which give the same Pauli string in another label order. `parse_tableau` and `write_tableau` are open because the gateway has no tableau text input.
 
 ### words
 
@@ -798,6 +827,861 @@ fprintf('%s\n', ricemath.pauli.version());
 ```
 
 **Method:** It returns the version text from the C library.
+
+### zero_state
+
+**In plain words:** Makes the state of `n` qubits that are all `|0>`.
+
+**Call:** `result = ricemath.pauli.zero_state(n)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | Scalar qubits | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+state = ricemath.pauli.zero_state(2);
+fprintf('%d ', state.bits);
+fprintf('\n');
+```
+
+```text
+1 0 2 0 0 1 0 2 
+```
+
+**Method:** It calls `rm_pauli_zero_state` of the C library on a copy of the input.
+
+
+### state_apply_gate
+
+**In plain words:** Applies one gate to a state. The gate is a (kind, a, b) triple of numbers.
+
+**Call:** `result = ricemath.pauli.state_apply_gate(tableau, gate)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | Tableau; one gate triple | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.state_apply_gate(tableau, [0; 0; 0]);
+fprintf('%d ', tableau.bits);
+fprintf('\n');
+```
+
+```text
+0 1 2 0 1 0 0 2 
+```
+
+**Method:** It calls `rm_pauli_state_apply_gate` of the C library on a copy of the input.
+
+
+### measure_z
+
+**In plain words:** Measures one qubit in the Z basis. If the result is not certain, it is the bit that you give, and the state collapses to match.
+
+**Call:** `result = ricemath.pauli.measure_z(tableau, qubit, random_bit)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State; qubit number; bit 0 or 1 | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Struct: `outcome` (1 is the eigenvalue -1), `random` (1 if not certain), `state` (tableau).
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+m = ricemath.pauli.measure_z(tableau, 0, 1);
+fprintf('%d %d\n', m.outcome, m.random);
+```
+
+```text
+0 0
+```
+
+**Method:** It calls `rm_pauli_measure_z` of the C library on a copy of the input.
+
+
+### measure_pauli
+
+**In plain words:** Measures any Hermitian Pauli string (phase +1 or -1).
+
+**Call:** `result = ricemath.pauli.measure_pauli(tableau, pauli, random_bit)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State; Pauli; bit 0 or 1 | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Struct as `measure_z`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+p = struct('n', 2, 'x', uint64(0), 'z', uint64(1), 'phase', 0);
+m = ricemath.pauli.measure_pauli(tableau, p, 0);
+fprintf('%d %d\n', m.outcome, m.random);
+```
+
+```text
+0 0
+```
+
+**Method:** It calls `rm_pauli_measure_pauli` of the C library on a copy of the input.
+
+
+### expectation
+
+**In plain words:** Gives the mean value of a Hermitian Pauli string on the state: -1, 0 or 1. The state does not change.
+
+**Call:** `result = ricemath.pauli.expectation(tableau, pauli)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State; Pauli | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Double -1, 0 or 1.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+p = struct('n', 2, 'x', uint64(0), 'z', uint64(1), 'phase', 2);
+fprintf('%d\n', ricemath.pauli.expectation(tableau, p));
+```
+
+```text
+-1
+```
+
+**Method:** It calls `rm_pauli_expectation` of the C library on a copy of the input.
+
+
+### reset_z
+
+**In plain words:** Sets a qubit to `|0>`: it measures Z and flips the qubit if the result was -1.
+
+**Call:** `result = ricemath.pauli.reset_z(tableau, qubit, random_bit)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State; qubit number; bit 0 or 1 | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Struct as `measure_z`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_circuit(tableau, [3; 0; 0]);
+m = ricemath.pauli.reset_z(tableau, 0, 0);
+fprintf('%d %d\n', m.outcome, m.random);
+```
+
+```text
+1 0
+```
+
+**Method:** It calls `rm_pauli_reset_z` of the C library on a copy of the input.
+
+
+### stabilizer_canonical_form
+
+**In plain words:** Writes the stabilizer rows in one fixed reduced form, so two equal states give equal output.
+
+**Call:** `result = ricemath.pauli.stabilizer_canonical_form(tableau)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Struct: `rows` (uint64 column, x then z words for each row), `signs` (uint64 column).
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+r = ricemath.pauli.stabilizer_canonical_form(tableau);
+fprintf('%d ', r.rows);
+fprintf('\n');
+```
+
+```text
+0 1 0 2 
+```
+
+**Method:** It calls `rm_pauli_stabilizer_canonical_form` of the C library on a copy of the input.
+
+
+### states_equal
+
+**In plain words:** Tells if two states of the same size are the same state.
+
+**Call:** `result = ricemath.pauli.states_equal(a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | Two states | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Double 1 or 0.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+fprintf('%d\n', ricemath.pauli.states_equal(tableau, tableau));
+```
+
+```text
+1
+```
+
+**Method:** It calls `rm_pauli_states_equal` of the C library on a copy of the input.
+
+
+### apply_sqrt_x
+
+**In plain words:** Applies the square root of X to one qubit of a tableau.
+
+**Call:** `result = ricemath.pauli.apply_sqrt_x(tableau, q)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State or tableau; qubit number | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_sqrt_x(tableau, 0);
+fprintf('%d ', tableau.bits);
+fprintf('%d ', tableau.signs);
+fprintf('\n');
+```
+
+```text
+1 0 2 0 1 1 0 2 4 
+```
+
+**Method:** It calls `rm_pauli_apply_sqrt_x` of the C library on a copy of the input.
+
+
+### apply_sqrt_x_dag
+
+**In plain words:** Applies the inverse of the square root of X to one qubit of a tableau.
+
+**Call:** `result = ricemath.pauli.apply_sqrt_x_dag(tableau, q)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State or tableau; qubit number | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_sqrt_x_dag(tableau, 0);
+fprintf('%d ', tableau.bits);
+fprintf('%d ', tableau.signs);
+fprintf('\n');
+```
+
+```text
+1 0 2 0 1 1 0 2 0 
+```
+
+**Method:** It calls `rm_pauli_apply_sqrt_x_dag` of the C library on a copy of the input.
+
+
+### apply_sqrt_y
+
+**In plain words:** Applies the square root of Y to one qubit of a tableau.
+
+**Call:** `result = ricemath.pauli.apply_sqrt_y(tableau, q)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State or tableau; qubit number | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_sqrt_y(tableau, 0);
+fprintf('%d ', tableau.bits);
+fprintf('%d ', tableau.signs);
+fprintf('\n');
+```
+
+```text
+0 1 2 0 1 0 0 2 1 
+```
+
+**Method:** It calls `rm_pauli_apply_sqrt_y` of the C library on a copy of the input.
+
+
+### apply_sqrt_y_dag
+
+**In plain words:** Applies the inverse of the square root of Y to one qubit of a tableau.
+
+**Call:** `result = ricemath.pauli.apply_sqrt_y_dag(tableau, q)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State or tableau; qubit number | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_sqrt_y_dag(tableau, 0);
+fprintf('%d ', tableau.bits);
+fprintf('%d ', tableau.signs);
+fprintf('\n');
+```
+
+```text
+0 1 2 0 1 0 0 2 4 
+```
+
+**Method:** It calls `rm_pauli_apply_sqrt_y_dag` of the C library on a copy of the input.
+
+
+### apply_cy
+
+**In plain words:** Applies a controlled-Y gate to two qubits of a tableau. The first qubit is the control.
+
+**Call:** `result = ricemath.pauli.apply_cy(tableau, a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State or tableau; two qubit numbers | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_cy(tableau, 0, 1);
+fprintf('%d ', tableau.bits);
+fprintf('%d ', tableau.signs);
+fprintf('\n');
+```
+
+```text
+3 2 2 1 0 1 0 3 0 
+```
+
+**Method:** It calls `rm_pauli_apply_cy` of the C library on a copy of the input.
+
+
+### apply_iswap
+
+**In plain words:** Applies the iSWAP gate to two qubits of a tableau.
+
+**Call:** `result = ricemath.pauli.apply_iswap(tableau, a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State or tableau; two qubit numbers | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_iswap(tableau, 0, 1);
+fprintf('%d ', tableau.bits);
+fprintf('%d ', tableau.signs);
+fprintf('\n');
+```
+
+```text
+2 3 1 3 0 2 0 1 0 
+```
+
+**Method:** It calls `rm_pauli_apply_iswap` of the C library on a copy of the input.
+
+
+### apply_iswap_dag
+
+**In plain words:** Applies the inverse of the iSWAP gate to two qubits of a tableau.
+
+**Call:** `result = ricemath.pauli.apply_iswap_dag(tableau, a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State or tableau; two qubit numbers | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_iswap_dag(tableau, 0, 1);
+fprintf('%d ', tableau.bits);
+fprintf('%d ', tableau.signs);
+fprintf('\n');
+```
+
+```text
+2 3 1 3 0 2 0 1 3 
+```
+
+**Method:** It calls `rm_pauli_apply_iswap_dag` of the C library on a copy of the input.
+
+
+### apply_sqrt_xx
+
+**In plain words:** Applies the square root of X tensor X to two qubits of a tableau.
+
+**Call:** `result = ricemath.pauli.apply_sqrt_xx(tableau, a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State or tableau; two qubit numbers | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_sqrt_xx(tableau, 0, 1);
+fprintf('%d ', tableau.bits);
+fprintf('%d ', tableau.signs);
+fprintf('\n');
+```
+
+```text
+1 0 2 0 3 1 3 2 12 
+```
+
+**Method:** It calls `rm_pauli_apply_sqrt_xx` of the C library on a copy of the input.
+
+
+### apply_sqrt_xx_dag
+
+**In plain words:** Applies the inverse of the square root of X tensor X to two qubits of a tableau.
+
+**Call:** `result = ricemath.pauli.apply_sqrt_xx_dag(tableau, a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State or tableau; two qubit numbers | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_sqrt_xx_dag(tableau, 0, 1);
+fprintf('%d ', tableau.bits);
+fprintf('%d ', tableau.signs);
+fprintf('\n');
+```
+
+```text
+1 0 2 0 3 1 3 2 0 
+```
+
+**Method:** It calls `rm_pauli_apply_sqrt_xx_dag` of the C library on a copy of the input.
+
+
+### apply_sqrt_yy
+
+**In plain words:** Applies the square root of Y tensor Y to two qubits of a tableau.
+
+**Call:** `result = ricemath.pauli.apply_sqrt_yy(tableau, a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State or tableau; two qubit numbers | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_sqrt_yy(tableau, 0, 1);
+fprintf('%d ', tableau.bits);
+fprintf('%d ', tableau.signs);
+fprintf('\n');
+```
+
+```text
+2 3 1 3 3 2 3 1 3 
+```
+
+**Method:** It calls `rm_pauli_apply_sqrt_yy` of the C library on a copy of the input.
+
+
+### apply_sqrt_yy_dag
+
+**In plain words:** Applies the inverse of the square root of Y tensor Y to two qubits of a tableau.
+
+**Call:** `result = ricemath.pauli.apply_sqrt_yy_dag(tableau, a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State or tableau; two qubit numbers | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_sqrt_yy_dag(tableau, 0, 1);
+fprintf('%d ', tableau.bits);
+fprintf('%d ', tableau.signs);
+fprintf('\n');
+```
+
+```text
+2 3 1 3 3 2 3 1 12 
+```
+
+**Method:** It calls `rm_pauli_apply_sqrt_yy_dag` of the C library on a copy of the input.
+
+
+### apply_sqrt_zz
+
+**In plain words:** Applies the square root of Z tensor Z to two qubits of a tableau.
+
+**Call:** `result = ricemath.pauli.apply_sqrt_zz(tableau, a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State or tableau; two qubit numbers | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_sqrt_zz(tableau, 0, 1);
+fprintf('%d ', tableau.bits);
+fprintf('%d ', tableau.signs);
+fprintf('\n');
+```
+
+```text
+1 3 2 3 0 1 0 2 0 
+```
+
+**Method:** It calls `rm_pauli_apply_sqrt_zz` of the C library on a copy of the input.
+
+
+### apply_sqrt_zz_dag
+
+**In plain words:** Applies the inverse of the square root of Z tensor Z to two qubits of a tableau.
+
+**Call:** `result = ricemath.pauli.apply_sqrt_zz_dag(tableau, a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | State or tableau; two qubit numbers | none | As in the call | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Tableau: `n`, `bits`, `signs`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a qubit is out of range, two qubits are equal or a value is not an integer. Give values in the stated limits. `ricemath:pauli:size_mismatch`: the two arguments have different sizes. Give arguments of one size.
+
+**Example:**
+
+```matlab
+tableau = ricemath.pauli.zero_state(2);
+tableau = ricemath.pauli.apply_sqrt_zz_dag(tableau, 0, 1);
+fprintf('%d ', tableau.bits);
+fprintf('%d ', tableau.signs);
+fprintf('\n');
+```
+
+```text
+1 3 2 3 0 1 0 2 3 
+```
+
+**Method:** It calls `rm_pauli_apply_sqrt_zz_dag` of the C library on a copy of the input.
+
+
+### letter
+
+**In plain words:** Tells you which letter a Pauli string has on one qubit.
+
+**Call:** `result = ricemath.pauli.letter(pauli, q)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | Pauli; qubit number | none | pauli (Pauli struct), q (qubit number from 0) | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Double scalar: 0 is `I`, 1 is `X`, 2 is `Y`, 3 is `Z`.
+
+**Errors:** `ricemath:pauli:invalid_input`: a field is wrong or `q` is not less than `n`. Give values in the stated limits.
+
+**Example:**
+
+```matlab
+p = ricemath.pauli.parse_pauli_reversed('-ZYX');
+fprintf('%d\n', ricemath.pauli.letter(p, 0));
+```
+
+```text
+1
+```
+
+**Method:** It reads the `x` and `z` bits of the qubit with `rm_pauli_letter`.
+
+### set_letter
+
+**In plain words:** Gives you a copy of a Pauli string with one letter changed.
+
+**Call:** `result = ricemath.pauli.set_letter(pauli, q, letter)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | Pauli; qubit number; letter code 0 to 3 | none | pauli (Pauli struct), q (qubit number from 0), letter (0 `I`, 1 `X`, 2 `Y`, 3 `Z`) | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Pauli: `n`, `x`, `z`, `phase`. The input does not change.
+
+**Errors:** `ricemath:pauli:invalid_input`: `q` is not less than `n`, or `letter` is not 0 to 3. Give values in the stated limits.
+
+**Example:**
+
+```matlab
+p = ricemath.pauli.parse_pauli_reversed('-ZYX');
+q = ricemath.pauli.set_letter(p, 1, 0);
+fprintf('%s\n', ricemath.pauli.write_pauli_reversed(q));
+```
+
+```text
+-ZIX
+```
+
+**Method:** It calls `rm_pauli_set_letter` on a copy of the input.
+
+### parse_pauli_sparse
+
+**In plain words:** Reads a Pauli string from sparse text such as `-iX0*Z2`. Sparse text lists only the qubits that are not `I`.
+
+**Call:** `result = ricemath.pauli.parse_pauli_sparse(text, n)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | Character row; scalar qubits | none | text (character row), n (qubits, 1 to 16384) | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Pauli: `n`, `x`, `z`, `phase`.
+
+**Errors:** `ricemath:pauli:invalid_input`: `n` is out of range, or `text` is not a character row. Give values in the stated limits. `ricemath:pauli:parse`: the text is bad; the message gives the byte offset. Correct the text.
+
+**Example:**
+
+```matlab
+p = ricemath.pauli.parse_pauli_sparse('-iX0*Z2', 3);
+fprintf('%d %d %d\n', p.x, p.z, p.phase);
+```
+
+```text
+1 4 3
+```
+
+**Method:** It calls `rm_pauli_parse_pauli_sparse` with storage of `ceil(n/64)` words.
+
+### parse_pauli_reversed
+
+**In plain words:** Reads a Pauli string from text with qubit 0 last, such as `-ZYX`. The number of letters sets `n`.
+
+**Call:** `result = ricemath.pauli.parse_pauli_reversed(text)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | Character row | none | text (character row) | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Pauli: `n`, `x`, `z`, `phase`.
+
+**Errors:** `ricemath:pauli:invalid_input`: `text` is not a character row, or it has more than 16384 letters. Give values in the stated limits. `ricemath:pauli:parse`: the text is bad; the message gives the byte offset. Correct the text.
+
+**Example:**
+
+```matlab
+p = ricemath.pauli.parse_pauli_reversed('-ZYX');
+fprintf('%d %d %d\n', p.x, p.z, p.phase);
+```
+
+```text
+3 6 2
+```
+
+**Method:** It calls `rm_pauli_parse_pauli_reversed` with storage of one word for each 64 letters.
+
+### write_pauli_sparse
+
+**In plain words:** Writes a Pauli string as sparse text, for example `-X0*Y1*Z2`.
+
+**Call:** `result = ricemath.pauli.write_pauli_sparse(pauli)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | Pauli | none | pauli (Pauli struct) | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Character row of sparse text.
+
+**Errors:** `ricemath:pauli:invalid_input`: a field of the Pauli struct is wrong. Give values in the stated limits.
+
+**Example:**
+
+```matlab
+p = ricemath.pauli.parse_pauli_reversed('-ZYX');
+fprintf('%s\n', ricemath.pauli.write_pauli_sparse(p));
+```
+
+```text
+-X0*Y1*Z2
+```
+
+**Method:** It calls `rm_pauli_write_pauli_sparse` with a buffer large enough for 16384 qubits.
+
+### write_pauli_reversed
+
+**In plain words:** Writes a Pauli string as text with qubit 0 last, for example `-ZYX`. A phase of `+1` has no sign and `+i` is written as `i`.
+
+**Call:** `result = ricemath.pauli.write_pauli_reversed(pauli)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| arguments | Pauli | none | pauli (Pauli struct) | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Character row of reversed text.
+
+**Errors:** `ricemath:pauli:invalid_input`: a field of the Pauli struct is wrong. Give values in the stated limits.
+
+**Example:**
+
+```matlab
+p = ricemath.pauli.parse_pauli_reversed('-ZYX');
+fprintf('%s\n', ricemath.pauli.write_pauli_reversed(p));
+```
+
+```text
+-ZYX
+```
+
+**Method:** It calls `rm_pauli_write_pauli_reversed` with a buffer large enough for 16384 qubits.
 
 ## Errors
 

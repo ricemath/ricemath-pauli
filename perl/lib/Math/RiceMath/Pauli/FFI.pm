@@ -270,6 +270,21 @@ sub marshal_args {
     return ( \@c, \@ct );
 }
 
+sub count_args {
+    my ( $result, $c, $ct, $out ) = @_;
+    my ( $value, $count, $target ) = @{$out}{qw(value count target)};
+    if ( $result eq 'measure' ) {
+        push @{$c},  $value,    $count;
+        push @{$ct}, 'sint32*', 'sint32*';
+    }
+    if ( $result eq 'count' || $result eq 'target' ) {
+        push @{$c},  $count;
+        push @{$ct}, 'size_t*';
+    }
+    if ( $result eq 'target' ) { push @{$c}, $target; push @{$ct}, 'size_t*'; }
+    return;
+}
+
 sub invoke {
     my ( $row, @args ) = @_;
     initialize();
@@ -297,11 +312,7 @@ sub invoke {
         push @{$c},  \$value;
         push @{$ct}, "$result*";
     }
-    if ( $result eq 'count' || $result eq 'target' ) {
-        push @{$c},  \$count;
-        push @{$ct}, 'size_t*';
-    }
-    if ( $result eq 'target' ) { push @{$c}, \$target; push @{$ct}, 'size_t*'; }
+    count_args( $result, $c, $ct, { value => \$value, count => \$count, target => \$target } );
     my $d      = Math::RiceMath::Pauli::FFI::Detail->new;
     my $fn     = $functions{$name} //= $ffi->function( $c_name, [ @{$ct}, 'D' ], 'sint32' );
     my $status = $fn->call( @{$c}, $d );
@@ -318,6 +329,7 @@ sub invoke {
     ${$writer} = $value if $name =~ /\Awrite_/x && defined $writer;
     return $count              if $result eq 'count';
     return [ $count, $target ] if $result eq 'target';
+    return [ $value, $count ]  if $result eq 'measure';
     return $gate_out           if $result eq 'gates';
     return $return_hash        if $result eq 'mutate';
     return $value;

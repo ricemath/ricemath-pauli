@@ -55,7 +55,11 @@ note("$translated reference rows translated to C argument positions");
 # Given the file, when counted, then END agrees and every function has a line.
 is( scalar @{$rows},     $end,                        'R count equals END' );
 is( [ sort keys %seen ], [ sort( Replay::names() ) ], 'every ABI function has a line' );
-is( [ sort grep { !$seen{$_} } @Math::RiceMath::Pauli::EXPORT_OK ],
+
+# The state functions are replayed from tests/data/state_measure.tsv by t/11-state.t, with their work memory.
+my %state_subs = map { $_ => 1 }
+    qw(state_work_len canonical_rows_len zero_state measure_z measure_pauli reset_z expectation stabilizer_canonical_form states_equal);
+is( [ sort grep { !$seen{$_} && !$state_subs{$_} } @Math::RiceMath::Pauli::EXPORT_OK ],
     [], 'every public sub has a replay line' );
 
 # Given a valid replay row, when one expected field changes, then comparison fails.
