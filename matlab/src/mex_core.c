@@ -326,14 +326,13 @@ static mxArray *tableau_copy(const mxArray *input) {
 static mxArray *gate_form(const char *name, int nrhs, const mxArray *args[], rm_pauli_error_detail *fault,
                           int *handled) {
     rm_pauli_error_detail detail = {0};
-    int32_t code = 0;
     *handled = 1;
     for (size_t i = 0; i < sizeof(gate1_table) / sizeof(gate1_table[0]); ++i) {
         if (strcmp(name, gate1_table[i].name) == 0) {
             if (nrhs != 3) { invalid("wrong number of arguments"); }
             mxArray *out = tableau_copy(args[1]);
             rm_pauli_tableau t = tableau_view(out);
-            code = gate1_table[i].call(&t, (size_t)integer(args[2], 4294967295.0), &detail);
+            const int32_t code = gate1_table[i].call(&t, (size_t)integer(args[2], 4294967295.0), &detail);
             checked(code, &detail, fault); return out;
         }
     }
@@ -342,7 +341,7 @@ static mxArray *gate_form(const char *name, int nrhs, const mxArray *args[], rm_
             if (nrhs != 4) { invalid("wrong number of arguments"); }
             mxArray *out = tableau_copy(args[1]);
             rm_pauli_tableau t = tableau_view(out);
-            code = gate2_table[i].call(&t, (size_t)integer(args[2], 4294967295.0),
+            const int32_t code = gate2_table[i].call(&t, (size_t)integer(args[2], 4294967295.0),
                                        (size_t)integer(args[3], 4294967295.0), &detail);
             checked(code, &detail, fault); return out;
         }
