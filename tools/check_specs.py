@@ -24,6 +24,7 @@ MODULES = [
     "inverse",
     "synthesis",
     "random",
+    "state",
 ]
 KEYS = [
     "name",
@@ -67,7 +68,7 @@ def _functions(errors: list[str]) -> dict[str, str]:
         for name in re.findall(
             r"^pub (?:const )?fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE
         ):
-            fns[name] = mod
+            fns[f"{mod}::{name}"] = mod
     return fns
 
 
@@ -111,7 +112,7 @@ def _status(
     """Check implementation status and the test paths for implemented functions."""
     errors: list[str] = []
     mod, status = top["module"], top["status"]
-    exist = [fns.get(f) == mod for f in listed]
+    exist = [fns.get(f"{mod}::{f}") == mod for f in listed]
     if status not in ("planned", "implemented"):
         errors.append(f"{where}: status must be planned or implemented")
     elif any(exist) and not all(exist):
@@ -151,9 +152,9 @@ def _spec(
     if not listed:
         errors.append(f"{where}: functions list is empty")
     for f in listed:
-        if f in owner:
-            errors.append(f"{where}: {f} is also in {owner[f]}")
-        owner[f] = where
+        if f"{mod}::{f}" in owner:
+            errors.append(f"{where}: {f} is also in {owner[f'{mod}::{f}']}")
+        owner[f"{mod}::{f}"] = where
         if not re.search(rf"pub (const )?fn {f}[<(]", text):
             errors.append(f"{where}: signatures do not name pub fn {f}")
     _fixture(top, where, errors)
@@ -170,7 +171,9 @@ def main() -> None:
     for spec in specs:
         _spec(spec, fns, owner, errors)
     errors += [
-        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
+        f"src/{mod}.rs: pub fn {n.split('::')[1]} is in no spec"
+        for n, mod in fns.items()
+        if n not in owner
     ]
     for e in errors:
         print(f"check_specs: {e}", file=sys.stderr)
