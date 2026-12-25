@@ -16,10 +16,10 @@ macro_rules! c {
 const DATA: &str = include_str!("../../tests/data/state_measure.tsv");
 const KINDS: [&str; 9] = ["H", "S", "SDG", "X", "Y", "Z", "CX", "CZ", "SWAP"];
 
-fn size(f: Sizer, n: usize) -> TestResult<usize> {
+fn size(f: Sizer, n: usize) -> usize {
     let mut out = 0usize;
     assert_eq!(c!(f(n, &raw mut out, null_mut())), 0);
-    Ok(out)
+    out
 }
 
 struct St {
@@ -55,7 +55,7 @@ fn gates(text: &str) -> TestResult<Vec<RmPauliGate>> {
 }
 
 /// A Pauli string of text such as `+ZY`, on storage that the caller keeps alive.
-fn pauli(n: usize, text: &str, x: &mut [u64], z: &mut [u64]) -> TestResult<RmPauliString> {
+fn pauli(n: usize, text: &str, x: &mut [u64], z: &mut [u64]) -> RmPauliString {
     let mut p = RmPauliString {
         n,
         x: x.as_mut_ptr(),
@@ -73,19 +73,19 @@ fn pauli(n: usize, text: &str, x: &mut [u64], z: &mut [u64]) -> TestResult<RmPau
         0,
         "{text}"
     );
-    Ok(p)
+    p
 }
 
 impl St {
-    fn zero(n: usize) -> TestResult<Self> {
-        let mut bits = vec![9; size(rm_pauli_tableau_bits_len, n)?];
-        let mut signs = vec![9; size(rm_pauli_tableau_signs_len, n)?];
+    fn zero(n: usize) -> Self {
+        let mut bits = vec![9; size(rm_pauli_tableau_bits_len, n)];
+        let mut signs = vec![9; size(rm_pauli_tableau_signs_len, n)];
         let d = RmPauliTableau {
             n,
             bits: bits.as_mut_ptr(),
             signs: signs.as_mut_ptr(),
         };
-        let work = vec![0; size(rm_pauli_state_work_len, n)?];
+        let work = vec![0; size(rm_pauli_state_work_len, n)];
         let mut s = Self {
             _bits: bits,
             _signs: signs,
@@ -93,7 +93,7 @@ impl St {
             work,
         };
         assert_eq!(c!(rm_pauli_zero_state(&raw mut s.d, null_mut())), 0);
-        Ok(s)
+        s
     }
 
     fn run(&mut self, text: &str) -> TestResult {
@@ -109,7 +109,7 @@ impl St {
     }
 
     fn stabilizer(&self, i: usize) -> TestResult<String> {
-        let w = size(rm_pauli_words, self.d.n)?;
+        let w = size(rm_pauli_words, self.d.n);
         let (mut x, mut z) = (vec![0u64; w], vec![0u64; w]);
         let mut p = RmPauliString {
             n: self.d.n,
@@ -140,10 +140,10 @@ impl St {
         Ok(String::from_utf8(buf.get(..len).ok_or("length")?.to_vec())?)
     }
 
-    fn expect(&mut self, text: &str) -> TestResult<i32> {
-        let w = size(rm_pauli_words, self.d.n)?;
+    fn expect(&mut self, text: &str) -> i32 {
+        let w = size(rm_pauli_words, self.d.n);
         let (mut x, mut z) = (vec![0u64; w], vec![0u64; w]);
-        let p = pauli(self.d.n, text, &mut x, &mut z)?;
+        let p = pauli(self.d.n, text, &mut x, &mut z);
         let mut e = 99;
         let code = c!(rm_pauli_expectation(
             &raw const self.d,
@@ -154,7 +154,7 @@ impl St {
             null_mut()
         ));
         assert_eq!(code, 0);
-        Ok(e)
+        e
     }
 
     /// Measure with the operation of a data row; return the code and outputs.
@@ -167,9 +167,9 @@ impl St {
             random: 9,
         };
         let (wp, wl) = (self.work.as_mut_ptr(), self.work.len());
-        let code = match f.first().copied() {
-            Some("z" | "reset") => {
-                let reset = f.first().copied() == Some("reset");
+        let code = if let Some(kind @ ("z" | "reset")) = f.first().copied() {
+            {
+                let reset = kind == "reset";
                 let q: usize = if reset {
                     text.parse()?
                 } else {
@@ -182,10 +182,11 @@ impl St {
                     c!(rm_pauli_measure_z(t, q, bit, wp, wl, a, b, null_mut()))
                 }
             }
-            _ => {
-                let w = size(rm_pauli_words, n)?;
+        } else {
+            {
+                let w = size(rm_pauli_words, n);
                 let (mut x, mut z) = (vec![0u64; w], vec![0u64; w]);
-                let p = pauli(n, text, &mut x, &mut z)?;
+                let p = pauli(n, text, &mut x, &mut z);
                 let (t, a, b) = (&raw mut self.d, &raw mut o.outcome, &raw mut o.random);
                 c!(rm_pauli_measure_pauli(
                     t,
@@ -211,8 +212,8 @@ impl St {
             let text = self.stabilizer(i)?;
             assert!(members.contains(&text.as_str()), "{line}: {text}");
         }
-        let mut rows = vec![0u64; size(rm_pauli_canonical_rows_len, n)?];
-        let mut signs = vec![0u64; size(rm_pauli_words, n)?];
+        let mut rows = vec![0u64; size(rm_pauli_canonical_rows_len, n)];
+        let mut signs = vec![0u64; size(rm_pauli_words, n)];
         let (rl, sl) = (rows.len(), signs.len());
         let code = c!(rm_pauli_stabilizer_canonical_form(
             &raw const self.d,
@@ -243,7 +244,7 @@ fn rows_match_dense_vectors() -> TestResult {
     for line in DATA.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<&str> = line.split('\t').collect();
         let n: usize = f.get(1).ok_or("n")?.parse()?;
-        let mut s = St::zero(n)?;
+        let mut s = St::zero(n);
         s.run(f.get(2).ok_or("circuit")?)?;
         let want = (
             f.get(5).copied() == Some("1"),
@@ -251,7 +252,7 @@ fn rows_match_dense_vectors() -> TestResult {
         );
         let kind = f.first().copied().unwrap_or_default();
         if kind == "expect" {
-            assert_eq!(s.expect(f.get(3).ok_or("p")?)?.to_string(), f[5], "{line}");
+            assert_eq!(s.expect(f.get(3).ok_or("p")?).to_string(), f[5], "{line}");
             continue;
         }
         if kind != "group" {
@@ -266,8 +267,8 @@ fn rows_match_dense_vectors() -> TestResult {
 }
 
 #[test]
-fn invalid_inputs_are_reported() -> TestResult {
-    let mut s = St::zero(2)?;
+fn invalid_inputs_are_reported() {
+    let mut s = St::zero(2);
     let (wl, wp) = (s.work.len(), s.work.as_mut_ptr());
     let (mut o, mut r) = (0, 0);
     let t = &raw mut s.d;
@@ -303,6 +304,5 @@ fn invalid_inputs_are_reported() -> TestResult {
         c!(rm_pauli_state_apply_gate(t, &raw const bad, null_mut())) & 255,
         1
     );
-    assert_eq!(s.expect("+ZZ")?, 1);
-    Ok(())
+    assert_eq!(s.expect("+ZZ"), 1);
 }
