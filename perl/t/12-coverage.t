@@ -29,14 +29,16 @@ sub missing_names {
     return [ grep { !$have{$_} } @{$header} ];
 }
 
+# The header is outside perl/: skip the whole file before the first test when it is not there.
+my $path = File::Spec->catfile( $Bin, '..', '..', 'capi', 'include', 'ricemath_pauli.h' );
+plan( skip_all => 'capi/include/ricemath_pauli.h is outside perl/ and is not installed' )
+    if !-f $path;
+
 # Given a header with a name that the dist has not, when compared, then the check names it.
 is( missing_names( [qw(weight measure_z)], ['weight'] ),
     ['measure_z'], 'a missing function is named' );
 
 # Given the C header, when compared with the exports, then each function is in the dist or has a reason.
-my $path = File::Spec->catfile( $Bin, '..', '..', 'capi', 'include', 'ricemath_pauli.h' );
-plan( skip_all => 'capi/include/ricemath_pauli.h is outside perl/ and is not installed' )
-    if !-f $path;
 open my $file, '<', $path;
 my $text = do { local $/ = undef; <$file> };
 close $file;
