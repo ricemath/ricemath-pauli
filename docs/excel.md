@@ -10,7 +10,7 @@ It uses only whole numbers and bits, so the answers have no rounding errors.
 Researchers and software teams use it to test quantum error correction and to build simulators.
 
 In Excel, each function is a worksheet function in the `PAULI` namespace, for example `=PAULI.WEIGHT({3,0,3,6})`.
-There are two add-ins. Both give the same 53 functions with the same names:
+There are two add-ins. Both give the same 53 functions with the same names. The Office add-in also has the 11 functions of stabilizer states and measurement (`ZERO_STATE` to `STATES_EQUAL`); the XLL does not have them yet:
 
 - **Office add-in** (this page, folder `excel/`): runs in Excel for the web, for Mac and for Windows. It is made of Office.js custom functions over a WebAssembly module.
 - **XLL add-in** (page [Excel XLL add-in](https://github.com/ricemath/ricemath-pauli/blob/main/docs/excel-xll.md), folder `excel-xll/`): runs in 64-bit Excel for Windows only. It needs no web server and is faster on large sheets.
@@ -116,6 +116,17 @@ Every name below starts with `PAULI.`. The index links to the section of each fu
 | [`PAULI_TO_Z_BOUND`](#pauli_to_z_bound) | Tells you how many gates you must make room for before you ask for a circuit that maps a Pauli string to `Z`. |
 | [`SYNTHESIZE`](#synthesize) | Builds a circuit of gates for a Clifford operation that you have as a tableau. |
 | [`PAULI_TO_Z_CIRCUIT`](#pauli_to_z_circuit) | Builds a circuit of gates that turns a Pauli string with weight 1 or more into `Z` on one qubit. |
+| [`STATE_WORK_LEN`](#state_work_len) | Gives the work words that the measurement functions need. |
+| [`CANONICAL_ROWS_LEN`](#canonical_rows_len) | Gives the row words of the canonical form. |
+| [`ZERO_STATE`](#zero_state) | Writes the state of all qubits in 0 as a tableau. |
+| [`STATE_APPLY_GATE`](#state_apply_gate) | Runs one gate on a state. |
+| [`STATE_APPLY_CIRCUIT`](#state_apply_circuit) | Runs a list of gates on a state, in time order. |
+| [`EXPECTATION`](#expectation) | Reads the value of a Pauli string on a state without changing it: 1, -1 or 0 for random. |
+| [`MEASURE_Z`](#measure_z) | Measures one qubit in the Z basis and gives the outcome and the new state. A random outcome copies your bit. |
+| [`MEASURE_PAULI`](#measure_pauli) | Measures a Pauli string with sign + or - and gives the outcome and the new state. |
+| [`RESET_Z`](#reset_z) | Measures one qubit in the Z basis, then sets it to 0. |
+| [`STABILIZER_CANONICAL_FORM`](#stabilizer_canonical_form) | Writes a unique form of the stabilizer rows, so that equal states give equal cells. |
+| [`STATES_EQUAL`](#states_equal) | Tests whether two states are the same state. |
 
 Not in this language: random_clifford
 
@@ -1407,6 +1418,269 @@ How to read the sections:
   ```
 
 - **Method:** It uses H, S and CX gates to move the Pauli letters onto one qubit and to turn them into `Z`.
+
+### `STATE_WORK_LEN`
+
+**In plain words:** Gives the work words that the measurement functions need.
+
+- **Call:** `=PAULI.STATE_WORK_LEN(n)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | number (whole) | count or bit | Qubit count, integer 1 to 16384. | see meaning |
+
+- **Result:** Work words, a whole number.
+- **Errors:**
+  - `#NUM!`: a number is not a whole number in its range (a qubit number not less than `n`, `random_bit` not 0 or 1, `n` not 1 to 16384), or a range has the wrong shape, or a Pauli range has a phase that is not 0 or 2. Correct the input.
+  - `#VALUE!`: the tableau is not symplectic, or the two states have different qubit counts. Check the source of the tableau.
+- **Example:**
+
+  ```text
+  =PAULI.STATE_WORK_LEN(70) | 8
+  ```
+
+- **Method:** It returns 4*ceil(n/64).
+
+### `CANONICAL_ROWS_LEN`
+
+**In plain words:** Gives the row words of the canonical form.
+
+- **Call:** `=PAULI.CANONICAL_ROWS_LEN(n)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | number (whole) | count or bit | Qubit count, integer 1 to 16384. | see meaning |
+
+- **Result:** Row words, a whole number.
+- **Errors:**
+  - `#NUM!`: a number is not a whole number in its range (a qubit number not less than `n`, `random_bit` not 0 or 1, `n` not 1 to 16384), or a range has the wrong shape, or a Pauli range has a phase that is not 0 or 2. Correct the input.
+  - `#VALUE!`: the tableau is not symplectic, or the two states have different qubit counts. Check the source of the tableau.
+- **Example:**
+
+  ```text
+  =PAULI.CANONICAL_ROWS_LEN(2) | 4
+  ```
+
+- **Method:** It returns 2*n*ceil(n/64).
+
+### `ZERO_STATE`
+
+**In plain words:** Writes the state of all qubits in 0 as a tableau.
+
+- **Call:** `=PAULI.ZERO_STATE(n)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `n` | number (whole) | count or bit | Qubit count, integer 1 to 16384. | see meaning |
+
+- **Result:** One row: n qubits, bit words, sign words.
+- **Errors:**
+  - `#NUM!`: a number is not a whole number in its range (a qubit number not less than `n`, `random_bit` not 0 or 1, `n` not 1 to 16384), or a range has the wrong shape, or a Pauli range has a phase that is not 0 or 2. Correct the input.
+  - `#VALUE!`: the tableau is not symplectic, or the two states have different qubit counts. Check the source of the tableau.
+- **Example:**
+
+  ```text
+  =PAULI.ZERO_STATE(1) | [[1,1,0,0,1,0]]
+  ```
+
+- **Method:** It writes the identity tableau: destabilizers X and stabilizers Z.
+
+### `STATE_APPLY_GATE`
+
+**In plain words:** Runs one gate on a state.
+
+- **Call:** `=PAULI.STATE_APPLY_GATE(t, gate)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | range of cells | words (no unit) | State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text. | see meaning |
+  | `gate` | range of cells | words (no unit) | Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates. Exactly one triple. | see meaning |
+
+- **Result:** One row: outcome (1 is eigenvalue -1), random (1 when random), n qubits, bit words, sign words.
+- **Errors:**
+  - `#NUM!`: a number is not a whole number in its range (a qubit number not less than `n`, `random_bit` not 0 or 1, `n` not 1 to 16384), or a range has the wrong shape, or a Pauli range has a phase that is not 0 or 2. Correct the input.
+  - `#VALUE!`: the tableau is not symplectic, or the two states have different qubit counts. Check the source of the tableau.
+- **Example:**
+
+  ```text
+  =PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(1),{0,0,0}) | [[1,0,1,1,0,0]]
+  ```
+
+- **Method:** It applies the gate rules of the tableau to its rows.
+
+### `STATE_APPLY_CIRCUIT`
+
+**In plain words:** Runs a list of gates on a state, in time order.
+
+- **Call:** `=PAULI.STATE_APPLY_CIRCUIT(t, gates)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | range of cells | words (no unit) | State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text. | see meaning |
+  | `gates` | range of cells | words (no unit) | Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates. | see meaning |
+
+- **Result:** One row: outcome (1 is eigenvalue -1), random (1 when random), n qubits, bit words, sign words.
+- **Errors:**
+  - `#NUM!`: a number is not a whole number in its range (a qubit number not less than `n`, `random_bit` not 0 or 1, `n` not 1 to 16384), or a range has the wrong shape, or a Pauli range has a phase that is not 0 or 2. Correct the input.
+  - `#VALUE!`: the tableau is not symplectic, or the two states have different qubit counts. Check the source of the tableau.
+- **Example:**
+
+  ```text
+  =PAULI.STATE_APPLY_CIRCUIT(PAULI.ZERO_STATE(2),{0,0,0;6,0,1}) | [[2,0,1,2,0,3,0,0,3,0]]
+  ```
+
+- **Method:** It checks all gates, then applies them in order.
+
+### `EXPECTATION`
+
+**In plain words:** Reads the value of a Pauli string on a state without changing it: 1, -1 or 0 for random.
+
+- **Call:** `=PAULI.EXPECTATION(t, p)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | range of cells | words (no unit) | State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text. | see meaning |
+  | `p` | range of cells | words (no unit) | Pauli range: n in 1 to 16384 qubits, phase 0 or 2 (a sign), x words, z words; wide words as digit text. | see meaning |
+
+- **Result:** 1, -1 or 0.
+- **Errors:**
+  - `#NUM!`: a number is not a whole number in its range (a qubit number not less than `n`, `random_bit` not 0 or 1, `n` not 1 to 16384), or a range has the wrong shape, or a Pauli range has a phase that is not 0 or 2. Correct the input.
+  - `#VALUE!`: the tableau is not symplectic, or the two states have different qubit counts. Check the source of the tableau.
+- **Example:**
+
+  ```text
+  =PAULI.EXPECTATION(PAULI.ZERO_STATE(1),PAULI.PARSE_PAULI("+Z",{0},{0})) | 1
+  ```
+
+- **Method:** It reads the sign of the string when it is in the stabilizer group, else 0.
+
+### `MEASURE_Z`
+
+**In plain words:** Measures one qubit in the Z basis and gives the outcome and the new state. A random outcome copies your bit.
+
+- **Call:** `=PAULI.MEASURE_Z(t, q, random_bit)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | range of cells | words (no unit) | State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text. | see meaning |
+  | `q` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1. | see meaning |
+  | `random_bit` | number (whole) | count or bit | Outcome for a random result, 0 for the eigenvalue +1 or 1 for -1. | see meaning |
+
+- **Result:** One row: outcome (1 is eigenvalue -1), random (1 when random), n qubits, bit words, sign words.
+- **Errors:**
+  - `#NUM!`: a number is not a whole number in its range (a qubit number not less than `n`, `random_bit` not 0 or 1, `n` not 1 to 16384), or a range has the wrong shape, or a Pauli range has a phase that is not 0 or 2. Correct the input.
+  - `#VALUE!`: the tableau is not symplectic, or the two states have different qubit counts. Check the source of the tableau.
+- **Example:**
+
+  ```text
+  =PAULI.MEASURE_Z(PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(1),{0,0,0}),0,1) | [[1,1,1,1,0,0,1,2]]
+  ```
+
+- **Method:** It finds a stabilizer that anticommutes with Z; if there is none the outcome is fixed and is read from the sign.
+
+### `MEASURE_PAULI`
+
+**In plain words:** Measures a Pauli string with sign + or - and gives the outcome and the new state.
+
+- **Call:** `=PAULI.MEASURE_PAULI(t, p, random_bit)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | range of cells | words (no unit) | State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text. | see meaning |
+  | `p` | range of cells | words (no unit) | Pauli range: n in 1 to 16384 qubits, phase 0 or 2 (a sign), x words, z words; wide words as digit text. | see meaning |
+  | `random_bit` | number (whole) | count or bit | Outcome for a random result, 0 for the eigenvalue +1 or 1 for -1. | see meaning |
+
+- **Result:** One row: outcome (1 is eigenvalue -1), random (1 when random), n qubits, bit words, sign words.
+- **Errors:**
+  - `#NUM!`: a number is not a whole number in its range (a qubit number not less than `n`, `random_bit` not 0 or 1, `n` not 1 to 16384), or a range has the wrong shape, or a Pauli range has a phase that is not 0 or 2. Correct the input.
+  - `#VALUE!`: the tableau is not symplectic, or the two states have different qubit counts. Check the source of the tableau.
+- **Example:**
+
+  ```text
+  =PAULI.MEASURE_PAULI(PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(1),{0,0,0}),PAULI.PARSE_PAULI("+X",{0},{0}),1) | [[0,0,1,0,1,1,0,0]]
+  ```
+
+- **Method:** It uses the same rule as MEASURE_Z on the Pauli string.
+
+### `RESET_Z`
+
+**In plain words:** Measures one qubit in the Z basis, then sets it to 0.
+
+- **Call:** `=PAULI.RESET_Z(t, q, random_bit)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | range of cells | words (no unit) | State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text. | see meaning |
+  | `q` | number (whole) | qubit number, from 0 | Qubit index, integer 0 to n-1. | see meaning |
+  | `random_bit` | number (whole) | count or bit | Outcome for a random result, 0 for the eigenvalue +1 or 1 for -1. | see meaning |
+
+- **Result:** One row: outcome (1 is eigenvalue -1), random (1 when random), n qubits, bit words, sign words.
+- **Errors:**
+  - `#NUM!`: a number is not a whole number in its range (a qubit number not less than `n`, `random_bit` not 0 or 1, `n` not 1 to 16384), or a range has the wrong shape, or a Pauli range has a phase that is not 0 or 2. Correct the input.
+  - `#VALUE!`: the tableau is not symplectic, or the two states have different qubit counts. Check the source of the tableau.
+- **Example:**
+
+  ```text
+  =PAULI.RESET_Z(PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(1),{3,0,0}),0,0) | [[1,0,1,1,0,0,1,0]]
+  ```
+
+- **Method:** It measures, then flips the qubit with X when the outcome is -1.
+
+### `STABILIZER_CANONICAL_FORM`
+
+**In plain words:** Writes a unique form of the stabilizer rows, so that equal states give equal cells.
+
+- **Call:** `=PAULI.STABILIZER_CANONICAL_FORM(t)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `t` | range of cells | words (no unit) | State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text. | see meaning |
+
+- **Result:** One row: n qubits, row words, sign words.
+- **Errors:**
+  - `#NUM!`: a number is not a whole number in its range (a qubit number not less than `n`, `random_bit` not 0 or 1, `n` not 1 to 16384), or a range has the wrong shape, or a Pauli range has a phase that is not 0 or 2. Correct the input.
+  - `#VALUE!`: the tableau is not symplectic, or the two states have different qubit counts. Check the source of the tableau.
+- **Example:**
+
+  ```text
+  =PAULI.STABILIZER_CANONICAL_FORM(PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(1),{0,0,0})) | [[1,1,0,0]]
+  ```
+
+- **Method:** It reduces the stabilizer rows by Gaussian elimination to one fixed form.
+
+### `STATES_EQUAL`
+
+**In plain words:** Tests whether two states are the same state.
+
+- **Call:** `=PAULI.STATES_EQUAL(a, b)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a` | range of cells | words (no unit) | State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text. | see meaning |
+  | `b` | range of cells | words (no unit) | State range with the same qubit count as a. | see meaning |
+
+- **Result:** TRUE or FALSE.
+- **Errors:**
+  - `#NUM!`: a number is not a whole number in its range (a qubit number not less than `n`, `random_bit` not 0 or 1, `n` not 1 to 16384), or a range has the wrong shape, or a Pauli range has a phase that is not 0 or 2. Correct the input.
+  - `#VALUE!`: the tableau is not symplectic, or the two states have different qubit counts. Check the source of the tableau.
+- **Example:**
+
+  ```text
+  =PAULI.STATES_EQUAL(PAULI.ZERO_STATE(2),PAULI.STATE_APPLY_GATE(PAULI.ZERO_STATE(2),{0,0,0})) | false
+  ```
+
+- **Method:** It tests that each stabilizer of a has value +1 on b, with the same qubit count.
 
 ## Errors
 
