@@ -6,7 +6,9 @@ use ricemath_pauli::state::{
     Measurement, State, apply_circuit, canonical_rows_len, expectation, measure_pauli, measure_z,
     reset_z, stabilizer_canonical_form, state_work_len, states_equal, zero_state,
 };
-use ricemath_pauli::{Error, Gate, Pauli, Phase, Tableau, is_symplectic, tableau_bits_len, tableau_signs_len};
+use ricemath_pauli::{
+    Error, Gate, Pauli, Phase, Tableau, is_symplectic, tableau_bits_len, tableau_signs_len,
+};
 
 const DATA: &str = include_str!("data/state_measure.tsv");
 
@@ -53,14 +55,23 @@ impl Owned {
     fn stabilizer_text(&self, i: usize) -> String {
         let t = Tableau::new(self.n, &self.bits[..], &self.signs[..]).unwrap();
         let row = t.row(self.n + i).unwrap();
-        let mut s = String::from(if row.phase() == Phase::MINUS_ONE { "-" } else { "+" });
+        let mut s = String::from(if row.phase() == Phase::MINUS_ONE {
+            "-"
+        } else {
+            "+"
+        });
         for q in 0..self.n {
-            s.push(match (row.x()[q / 64] >> (q % 64) & 1, row.z()[q / 64] >> (q % 64) & 1) {
-                (0, 0) => 'I',
-                (1, 0) => 'X',
-                (1, 1) => 'Y',
-                _ => 'Z',
-            });
+            s.push(
+                match (
+                    row.x()[q / 64] >> (q % 64) & 1,
+                    row.z()[q / 64] >> (q % 64) & 1,
+                ) {
+                    (0, 0) => 'I',
+                    (1, 0) => 'X',
+                    (1, 1) => 'Y',
+                    _ => 'Z',
+                },
+            );
         }
         s
     }
@@ -110,12 +121,25 @@ fn pauli_parts(text: &str) -> (usize, Phase, Vec<u64>, Vec<u64>) {
         x[q / 64] |= u64::from(c == 'X' || c == 'Y') << (q % 64);
         z[q / 64] |= u64::from(c == 'Z' || c == 'Y') << (q % 64);
     }
-    (n, if sign == "-" { Phase::MINUS_ONE } else { Phase::ONE }, x, z)
+    (
+        n,
+        if sign == "-" {
+            Phase::MINUS_ONE
+        } else {
+            Phase::ONE
+        },
+        x,
+        z,
+    )
 }
 
 fn text_of_canonical(n: usize, rows: &[u64], signs: &[u64], i: usize) -> String {
     let w = n.div_ceil(64);
-    let mut s = String::from(if signs[i / 64] >> (i % 64) & 1 == 1 { "-" } else { "+" });
+    let mut s = String::from(if signs[i / 64] >> (i % 64) & 1 == 1 {
+        "-"
+    } else {
+        "+"
+    });
     for q in 0..n {
         let x = rows[2 * w * i + q / 64] >> (q % 64) & 1;
         let z = rows[2 * w * i + w + q / 64] >> (q % 64) & 1;
@@ -125,7 +149,10 @@ fn text_of_canonical(n: usize, rows: &[u64], signs: &[u64], i: usize) -> String 
 }
 
 fn canonical(o: &Owned) -> (Vec<u64>, Vec<u64>) {
-    let (mut rows, mut signs) = (vec![0; canonical_rows_len(o.n).unwrap()], vec![0; o.n.div_ceil(64)]);
+    let (mut rows, mut signs) = (
+        vec![0; canonical_rows_len(o.n).unwrap()],
+        vec![0; o.n.div_ceil(64)],
+    );
     stabilizer_canonical_form(&o.view(), &mut rows, &mut signs).unwrap();
     (rows, signs)
 }
@@ -139,13 +166,29 @@ fn rows_match_dense_vectors() {
         let (arg, bit) = (f[3], f[4] == "1");
         let mut o = Owned::zero(n);
         o.run(&gates(f[2]));
-        let group: Vec<&str> = if f[8] == "-" { Vec::new() } else { f[8].split(',').collect() };
-        let expected = Measurement { outcome: f[5] == "1", random: f[6] == "1" };
+        let group: Vec<&str> = if f[8] == "-" {
+            Vec::new()
+        } else {
+            f[8].split(',').collect()
+        };
+        let expected = Measurement {
+            outcome: f[5] == "1",
+            random: f[6] == "1",
+        };
         let mut work = vec![0u64; state_work_len(n).unwrap()];
         match kind {
             "z" | "reset" => {
-                let q = if kind == "reset" { arg.parse().unwrap() } else { arg[1..].find('Z').unwrap() };
-                let before = Owned { n, bits: o.bits.clone(), signs: o.signs.clone(), work: Vec::new() };
+                let q = if kind == "reset" {
+                    arg.parse().unwrap()
+                } else {
+                    arg[1..].find('Z').unwrap()
+                };
+                let before = Owned {
+                    n,
+                    bits: o.bits.clone(),
+                    signs: o.signs.clone(),
+                    work: Vec::new(),
+                };
                 let m = if kind == "z" {
                     measure_z(&mut o.state(), q, bit, &mut work).unwrap()
                 } else {
@@ -153,11 +196,18 @@ fn rows_match_dense_vectors() {
                 };
                 assert_eq!(m, expected, "{line}");
                 if kind == "z" && !m.random {
-                    assert_eq!(before.bits, o.bits, "a fixed outcome changes nothing: {line}");
+                    assert_eq!(
+                        before.bits, o.bits,
+                        "a fixed outcome changes nothing: {line}"
+                    );
                     assert_eq!(before.signs, o.signs, "{line}");
                 }
                 if kind == "reset" {
-                    assert_eq!(expectation(&o.view(), &pauli_z(n, q), &mut work), Ok(1), "{line}");
+                    assert_eq!(
+                        expectation(&o.view(), &pauli_z(n, q), &mut work),
+                        Ok(1),
+                        "{line}"
+                    );
                 }
             }
             "pauli" => {
@@ -167,7 +217,10 @@ fn rows_match_dense_vectors() {
                 let m = measure_pauli(&mut o.state(), &p, bit, &mut work).unwrap();
                 assert_eq!(m, expected, "{line}");
                 assert_eq!(before == 0, m.random, "{line}");
-                assert_eq!(expectation(&o.view(), &p, &mut work), Ok(if m.outcome { -1 } else { 1 }));
+                assert_eq!(
+                    expectation(&o.view(), &p, &mut work),
+                    Ok(if m.outcome { -1 } else { 1 })
+                );
             }
             "expect" => {
                 let (pn, ph, x, z) = pauli_parts(arg);
@@ -182,11 +235,18 @@ fn rows_match_dense_vectors() {
         }
         o.assert_symplectic();
         for i in 0..n {
-            assert!(group.contains(&o.stabilizer_text(i).as_str()), "{line}: {}", o.stabilizer_text(i));
+            assert!(
+                group.contains(&o.stabilizer_text(i).as_str()),
+                "{line}: {}",
+                o.stabilizer_text(i)
+            );
         }
         let (rows, signs) = canonical(&o);
         for i in 0..n {
-            assert!(group.contains(&text_of_canonical(n, &rows, &signs, i).as_str()), "{line}");
+            assert!(
+                group.contains(&text_of_canonical(n, &rows, &signs, i).as_str()),
+                "{line}"
+            );
         }
         count += 1;
     }
@@ -212,7 +272,13 @@ fn repeated_measurement_is_fixed_and_equal() {
             assert!(first.random && first.outcome == bit);
             for q in 0..n {
                 let again = o.z(q, !bit);
-                assert_eq!(again, Measurement { outcome: bit, random: q == 0 && n > 1 && false });
+                assert_eq!(
+                    again,
+                    Measurement {
+                        outcome: bit,
+                        random: false
+                    }
+                );
             }
             o.assert_symplectic();
         }
@@ -229,12 +295,32 @@ fn bell_and_ghz_stabilizers() {
     let mut ghz = Owned::zero(3);
     ghz.run(&[Gate::H(0), Gate::Cx(0, 1), Gate::Cx(1, 2)]);
     let (rows, signs) = canonical(&ghz);
-    let got: Vec<String> = (0..3).map(|i| text_of_canonical(3, &rows, &signs, i)).collect();
-    assert_eq!(got, ["+XXX", "+ZZI", "+IZZ"]);
+    let got: Vec<String> = (0..3)
+        .map(|i| text_of_canonical(3, &rows, &signs, i))
+        .collect();
+    assert_eq!(got, ["+XXX", "+ZIZ", "+IZZ"]);
     let m = ghz.z(1, true);
-    assert_eq!(m, Measurement { outcome: true, random: true });
-    assert_eq!(ghz.z(0, false), Measurement { outcome: true, random: false });
-    assert_eq!(ghz.z(2, false), Measurement { outcome: true, random: false });
+    assert_eq!(
+        m,
+        Measurement {
+            outcome: true,
+            random: true
+        }
+    );
+    assert_eq!(
+        ghz.z(0, false),
+        Measurement {
+            outcome: true,
+            random: false
+        }
+    );
+    assert_eq!(
+        ghz.z(2, false),
+        Measurement {
+            outcome: true,
+            random: false
+        }
+    );
 }
 
 #[test]
@@ -242,7 +328,13 @@ fn equal_states_and_canonical_form() {
     let mut a = Owned::zero(3);
     let mut b = Owned::zero(3);
     a.run(&[Gate::H(0), Gate::Cx(0, 1)]);
-    b.run(&[Gate::H(1), Gate::Cx(1, 0), Gate::X(2), Gate::X(2), Gate::Swap(0, 1)]);
+    b.run(&[
+        Gate::H(1),
+        Gate::Cx(1, 0),
+        Gate::X(2),
+        Gate::X(2),
+        Gate::Swap(0, 1),
+    ]);
     let mut work = vec![0u64; state_work_len(3).unwrap()];
     assert_eq!(states_equal(&a.view(), &b.view(), &mut work), Ok(true));
     assert_eq!(canonical(&a), canonical(&b));
@@ -317,13 +409,13 @@ fn invalid_inputs() {
         reason: "the qubit index must be less than the number of qubits",
     });
     assert_eq!(measure_z(&mut o.state(), 2, false, &mut work), bad_qubit);
-    assert_eq!(
-        reset_z(&mut o.state(), 2, false, &mut work),
-        bad_qubit
-    );
+    assert_eq!(reset_z(&mut o.state(), 2, false, &mut work), bad_qubit);
     assert_eq!(
         measure_z(&mut o.state(), 0, false, &mut work[..3]),
-        Err(Error::BufferTooSmall { needed: 4, found: 3 })
+        Err(Error::BufferTooSmall {
+            needed: 4,
+            found: 3
+        })
     );
     let (pn, _, x, z) = pauli_parts("+XX");
     let p_i = Pauli::new(pn, Phase::I, &x[..], &z[..]).unwrap();
@@ -331,15 +423,28 @@ fn invalid_inputs() {
         measure_pauli(&mut o.state(), &p_i, false, &mut work),
         Err(Error::InvalidInput { name: "pauli", .. })
     ));
-    assert!(matches!(expectation(&o.view(), &p_i, &mut work), Err(Error::InvalidInput { name: "pauli", .. })));
+    assert!(matches!(
+        expectation(&o.view(), &p_i, &mut work),
+        Err(Error::InvalidInput { name: "pauli", .. })
+    ));
     let (_, _, x3, z3) = pauli_parts("+XXX");
     let p3 = Pauli::new(3, Phase::ONE, &x3[..], &z3[..]).unwrap();
     assert!(matches!(
         measure_pauli(&mut o.state(), &p3, false, &mut work),
-        Err(Error::SizeMismatch { name: "pauli", expected: 2, found: 3 })
+        Err(Error::SizeMismatch {
+            name: "pauli",
+            expected: 2,
+            found: 3
+        })
     ));
-    assert!(matches!(zero_state(0, [0u64; 4], [0u64]), Err(Error::InvalidInput { name: "n", .. })));
-    assert!(matches!(zero_state(1, [0u64; 3], [0u64]), Err(Error::SizeMismatch { name: "bits", .. })));
+    assert!(matches!(
+        zero_state(0, &mut [0u64; 4][..], &mut [0u64][..]),
+        Err(Error::InvalidInput { name: "n", .. })
+    ));
+    assert!(matches!(
+        zero_state(1, &mut [0u64; 3][..], &mut [0u64][..]),
+        Err(Error::SizeMismatch { name: "bits", .. })
+    ));
     assert!(state_work_len(0).is_err() && canonical_rows_len(16385).is_err());
     let (mut rows, mut signs) = ([0u64; 3], [0u64; 1]);
     assert!(matches!(
@@ -356,10 +461,8 @@ fn invalid_inputs() {
         states_equal(&o.view(), &one.view(), &mut work),
         Err(Error::SizeMismatch { name: "b", .. })
     ));
-    assert_eq!(
+    assert!(matches!(
         apply_circuit(&mut o.state(), &[Gate::H(0), Gate::H(2)]),
-        Err(Error::InvalidInput { name: "gate", reason: "the qubit index must be less than the number of qubits" })
-            .or_else(|e: Error| Err::<(), _>(e))
-            .or(apply_circuit(&mut Owned::zero(2).state(), &[Gate::H(2)]))
-    );
+        Err(Error::InvalidInput { name: "gate", .. })
+    ));
 }

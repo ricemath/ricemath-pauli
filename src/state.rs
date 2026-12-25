@@ -67,7 +67,7 @@ impl<S: AsRef<[u64]>> State<S> {
     ///
     /// ```
     /// use ricemath_pauli::{Tableau, state::State};
-    /// let t = Tableau::new(1, [1u64, 0, 0, 1], [0u64]).unwrap();
+    /// let t = Tableau::new(1, &[1u64, 0, 0, 1][..], &[0u64][..]).unwrap();
     /// assert_eq!(State::from_tableau(t).n(), 1);
     /// ```
     ///
@@ -89,7 +89,7 @@ impl<S: AsRef<[u64]>> State<S> {
     ///
     /// ```
     /// use ricemath_pauli::state::zero_state;
-    /// let s = zero_state(2, [0u64; 8], [0u64]).unwrap();
+    /// let s = zero_state(2, &mut [0u64; 8][..], &mut [0u64][..]).unwrap();
     /// assert_eq!(s.n(), 2);
     /// ```
     ///
@@ -110,7 +110,7 @@ impl<S: AsRef<[u64]>> State<S> {
     ///
     /// ```
     /// use ricemath_pauli::state::zero_state;
-    /// let s = zero_state(1, [0u64; 4], [0u64]).unwrap();
+    /// let s = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
     /// assert_eq!(s.tableau().bits(), &[1, 0, 0, 1][..]);
     /// ```
     ///
@@ -139,7 +139,7 @@ impl<S: AsRef<[u64]>> State<S> {
 ///
 /// ```
 /// use ricemath_pauli::state::zero_state;
-/// let s = zero_state(1, [9u64; 4], [9u64]).unwrap();
+/// let s = zero_state(1, &mut [9u64; 4][..], &mut [9u64][..]).unwrap();
 /// assert_eq!(s.tableau().bits(), &[1, 0, 0, 1][..]); // +X destabilizer, +Z stabilizer
 /// ```
 ///
@@ -233,7 +233,7 @@ pub struct Measurement {
 ///
 /// ```
 /// use ricemath_pauli::{Gate, state::{apply_gate, zero_state}};
-/// let mut s = zero_state(1, [0u64; 4], [0u64]).unwrap();
+/// let mut s = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
 /// apply_gate(&mut s, Gate::H(0)).unwrap();
 /// assert_eq!(s.tableau().bits(), &[0, 1, 1, 0][..]); // stabilizer +X
 /// ```
@@ -263,7 +263,7 @@ pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// ```
 /// use ricemath_pauli::{Gate, state::{apply_circuit, zero_state}};
-/// let mut s = zero_state(2, [0u64; 8], [0u64]).unwrap();
+/// let mut s = zero_state(2, &mut [0u64; 8][..], &mut [0u64][..]).unwrap();
 /// apply_circuit(&mut s, &[Gate::H(0), Gate::Cx(0, 1)]).unwrap(); // Bell state
 /// ```
 ///
@@ -436,7 +436,7 @@ fn replace_pivot<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// ```
 /// use ricemath_pauli::{Gate, state::{apply_gate, measure_z, zero_state}};
-/// let mut s = zero_state(1, [0u64; 4], [0u64]).unwrap();
+/// let mut s = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
 /// let mut work = [0u64; 4];
 /// let m = measure_z(&mut s, 0, true, &mut work).unwrap();
 /// assert!(!m.outcome && !m.random); // |0> gives +1 with certainty
@@ -498,9 +498,9 @@ pub fn measure_z<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// ```
 /// use ricemath_pauli::{Gate, Pauli, Phase, state::{apply_circuit, measure_pauli, zero_state}};
-/// let mut s = zero_state(2, [0u64; 8], [0u64]).unwrap();
+/// let mut s = zero_state(2, &mut [0u64; 8][..], &mut [0u64][..]).unwrap();
 /// apply_circuit(&mut s, &[Gate::H(0), Gate::Cx(0, 1)]).unwrap();
-/// let xx = Pauli::new(2, Phase::ONE, [0b11u64], [0u64]).unwrap();
+/// let xx = Pauli::new(2, Phase::ONE, &[0b11u64][..], &[0u64][..]).unwrap();
 /// let m = measure_pauli(&mut s, &xx, false, &mut [0u64; 8]).unwrap();
 /// assert!(!m.outcome && !m.random); // XX stabilizes the Bell state
 /// ```
@@ -542,8 +542,8 @@ pub fn measure_pauli<S: AsRef<[u64]> + AsMut<[u64]>, P: AsRef<[u64]>>(
 ///
 /// ```
 /// use ricemath_pauli::{Pauli, Phase, state::{expectation, zero_state}};
-/// let s = zero_state(1, [0u64; 4], [0u64]).unwrap();
-/// let z = Pauli::new(1, Phase::MINUS_ONE, [0u64], [1u64]).unwrap(); // -Z
+/// let s = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
+/// let z = Pauli::new(1, Phase::MINUS_ONE, &[0u64][..], &[1u64][..]).unwrap(); // -Z
 /// assert_eq!(expectation(&s, &z, &mut [0u64; 4]), Ok(-1));
 /// ```
 ///
@@ -579,7 +579,7 @@ pub fn expectation<S: AsRef<[u64]>, P: AsRef<[u64]>>(
 ///
 /// ```
 /// use ricemath_pauli::{Gate, state::{apply_gate, measure_z, reset_z, zero_state}};
-/// let mut s = zero_state(1, [0u64; 4], [0u64]).unwrap();
+/// let mut s = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
 /// apply_gate(&mut s, Gate::X(0)).unwrap();
 /// let mut work = [0u64; 4];
 /// reset_z(&mut s, 0, false, &mut work).unwrap();
@@ -643,7 +643,7 @@ fn column_bit(rows: &[u64], w: usize, r: usize, c: usize, n: usize) -> bool {
 ///
 /// ```
 /// use ricemath_pauli::{Gate, state::{apply_circuit, stabilizer_canonical_form, zero_state}};
-/// let mut s = zero_state(2, [0u64; 8], [0u64]).unwrap();
+/// let mut s = zero_state(2, &mut [0u64; 8][..], &mut [0u64][..]).unwrap();
 /// apply_circuit(&mut s, &[Gate::H(0), Gate::Cx(0, 1)]).unwrap();
 /// let (mut rows, mut signs) = ([0u64; 4], [0u64; 1]);
 /// stabilizer_canonical_form(&s, &mut rows, &mut signs).unwrap();
@@ -743,8 +743,8 @@ fn mul_canonical(rows: &mut [u64], signs: &mut [u64], w: usize, a: usize, b: usi
 ///
 /// ```
 /// use ricemath_pauli::{Gate, state::{apply_circuit, states_equal, zero_state}};
-/// let mut a = zero_state(1, [0u64; 4], [0u64]).unwrap();
-/// let b = zero_state(1, [0u64; 4], [0u64]).unwrap();
+/// let mut a = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
+/// let b = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
 /// let mut work = [0u64; 4];
 /// assert_eq!(states_equal(&a, &b, &mut work), Ok(true));
 /// apply_circuit(&mut a, &[Gate::X(0)]).unwrap();
