@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- C library and Python (ctypes) have the stabilizer state and measurement functions (`rm_pauli_zero_state`, `rm_pauli_measure_z`, `rm_pauli_measure_pauli`, `rm_pauli_expectation`, `rm_pauli_reset_z`, `rm_pauli_stabilizer_canonical_form`, `rm_pauli_states_equal` and helpers).
+- C library, Python (ctypes), C# and Java have the stabilizer state and measurement functions (`rm_pauli_zero_state`, `rm_pauli_measure_z`, `rm_pauli_measure_pauli`, `rm_pauli_expectation`, `rm_pauli_reset_z`, `rm_pauli_stabilizer_canonical_form`, `rm_pauli_states_equal` and helpers).
 - New module `ricemath_pauli::state` (Rust only): stabilizer states, measurement of Z and of Hermitian Pauli strings, expectation, reset, canonical form and equality, on caller storage.
 - Fortran and COBOL have user pages (`fortran/README.md`, `cobol/README.md`). The gate builds and runs their tests. COBOL has `conjugate_inverse`; no function of the C library is missing in these two folders.
 - The guides list the five error kinds of the core library. They also say which functions each language binding has.
