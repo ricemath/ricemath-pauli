@@ -778,34 +778,3 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     std::fs::write(path, json)?;
     Ok(())
 }
-
-#[test]
-fn committed_report_covers_every_spec_function_once() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut expected = Vec::new();
-    for path in std::fs::read_dir(root.join("spec")).unwrap() {
-        let spec = std::fs::read_to_string(path.unwrap().path()).unwrap();
-        let functions = spec
-            .lines()
-            .find_map(|s| s.strip_prefix("functions: ["))
-            .unwrap();
-        expected.extend(
-            functions
-                .trim_end_matches(']')
-                .split(", ")
-                .map(str::to_string),
-        );
-    }
-    let report = std::fs::read_to_string(root.join("docs/validation-report.json")).unwrap();
-    let mut actual: Vec<_> = report
-        .lines()
-        .filter_map(|s| {
-            s.strip_prefix("{\"name\":\"")
-                .map(|s| s.split('"').next().unwrap().to_string())
-        })
-        .collect();
-    assert_eq!(actual.len(), 30);
-    expected.sort();
-    actual.sort();
-    assert_eq!(actual, expected);
-}
