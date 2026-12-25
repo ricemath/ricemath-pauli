@@ -20,16 +20,15 @@ Fails, with file and line, on:
   - "Row " or "task " before a word in capitals that starts with "PAULI-".
 """
 
-import os
 import re
 import sys
 import tempfile
 from pathlib import Path
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+ROOT = Path(__file__).resolve().parent.parent
 
 # Work notes in docs/ that no page links to. Each has a reason.
-WORK_NOTES = {
+WORK_NOTES: dict[str, str] = {
     "docs/density-work-note.md": "a work note of one task; no page links to it",
 }
 
@@ -40,76 +39,75 @@ CITATION = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note):\s*(.*)$")
 FENCE = re.compile(r"^\s*(```|~~~)")
 
 
-def problems_in_line(text):
+def problems_in_line(text: str) -> list[tuple[str, str]]:
     """Return a list of (kind, matched text) for one line of checked text."""
     found = [("plan row", m.group(0)) for m in PLAN_ROW.finditer(text)]
     found += [("task name", m.group(0)) for m in TASK_NAME.finditer(text)]
-    found += [("task name after Row or task", m.group(0)) for m in ROW_BEFORE_NAME.finditer(text)]
+    found += [
+        ("task name after Row or task", m.group(0))
+        for m in ROW_BEFORE_NAME.finditer(text)
+    ]
     return found
 
 
-def markdown_lines(path):
-    """Yield (line number, text) of a Markdown file, skipping fenced code blocks."""
+def markdown_lines(path: Path) -> list[tuple[int, str]]:
+    """Return (line number, text) of a Markdown file, skipping fenced code blocks."""
+    result: list[tuple[int, str]] = []
     in_fence = False
-    with open(path, encoding="utf-8") as handle:
+    with path.open(encoding="utf-8") as handle:
         for number, line in enumerate(handle, 1):
             if FENCE.match(line):
                 in_fence = not in_fence
                 continue
             if not in_fence:
-                yield number, line
-
-
-def spec_lines(path):
-    """Yield (line number, text) of the citation fields of a spec file."""
-    with open(path, encoding="utf-8") as handle:
-        for number, line in enumerate(handle, 1):
-            m = CITATION.match(line)
-            if m:
-                yield number, m.group(2)
-
-
-def comment_lines(path):
-    """Yield (line number, text) of the doc comments of a Rust file."""
-    with open(path, encoding="utf-8") as handle:
-        for number, line in enumerate(handle, 1):
-            stripped = line.lstrip()
-            if stripped.startswith(("///", "//!")):
-                yield number, stripped[3:]
-
-
-def files_in(folder, suffix, recursive=False):
-    """List the files of a folder with a suffix, relative to ROOT."""
-    base = os.path.join(ROOT, folder)
-    result = []
-    if not os.path.isdir(base):
-        return result
-    if recursive:
-        for dirpath, _dirs, names in os.walk(base):
-            result.extend(
-                os.path.relpath(os.path.join(dirpath, name), ROOT)
-                for name in names
-                if name.endswith(suffix)
-            )
-    else:
-        result.extend(
-            os.path.join(folder, name)
-            for name in os.listdir(base)
-            if name.endswith(suffix) and os.path.isfile(os.path.join(base, name))
-        )
+                result.append((number, line))
     return result
 
 
-def markdown_items():
+def spec_lines(path: Path) -> list[tuple[int, str]]:
+    """Return (line number, text) of the citation fields of a spec file."""
+    result: list[tuple[int, str]] = []
+    with path.open(encoding="utf-8") as handle:
+        for number, line in enumerate(handle, 1):
+            m = CITATION.match(line)
+            if m:
+                result.append((number, m.group(2)))
+    return result
+
+
+def comment_lines(path: Path) -> list[tuple[int, str]]:
+    """Return (line number, text) of the doc comments of a Rust file."""
+    result: list[tuple[int, str]] = []
+    with path.open(encoding="utf-8") as handle:
+        for number, line in enumerate(handle, 1):
+            stripped = line.lstrip()
+            if stripped.startswith(("///", "//!")):
+                result.append((number, stripped[3:]))
+    return result
+
+
+def files_in(folder: str, suffix: str, recursive: bool = False) -> list[str]:
+    """List the files of a folder with a suffix, relative to ROOT, as POSIX paths."""
+    base = ROOT / folder
+    if not base.is_dir():
+        return []
+    candidates = base.rglob("*") if recursive else base.iterdir()
+    return sorted(
+        path.relative_to(ROOT).as_posix()
+        for path in candidates
+        if path.is_file() and path.name.endswith(suffix)
+    )
+
+
+def markdown_items() -> list[tuple[str, str]]:
     """Return the Markdown files that a user can read, as (path, kind) pairs."""
     items = [
         (name, "markdown")
         for name in ("README.md", "CHANGELOG.md", "python/README.md", "wasm/js/README.md")
     ]
-    for entry in sorted(os.listdir(ROOT)):
-        candidate = os.path.join(entry, "README.md")
-        if entry != "cobol" and os.path.isfile(os.path.join(ROOT, candidate)):
-            items.append((candidate, "markdown"))
+    for entry in sorted(ROOT.iterdir()):
+        if entry.name != "cobol" and (entry / "README.md").is_file():
+            items.append((f"{entry.name}/README.md", "markdown"))
     for folder, recursive in (
         ("docs", False),
         ("docs/pages", True),
@@ -120,26 +118,26 @@ def markdown_items():
     return items
 
 
-def checked_files():
+def checked_files() -> list[tuple[str, str]]:
     """Return (relative path, kind) pairs; kind is markdown, spec or rust."""
     items = markdown_items()
     items.extend((name, "spec") for name in files_in("spec", ".yaml"))
     items.extend((name, "rust") for name in files_in("src", ".rs", recursive=True))
-    seen = set()
-    unique = []
+    seen: set[str] = set()
+    unique: list[tuple[str, str]] = []
     for name, kind in items:
-        key = name.replace(os.sep, "/")
-        if key in WORK_NOTES or key in seen:
+        if name in WORK_NOTES or name in seen:
             continue
-        seen.add(key)
+        seen.add(name)
         unique.append((name, kind))
     return unique
 
 
-def check_repository():
-    failures = []
+def check_repository() -> list[tuple[str, int, str, str]]:
+    """Return (file, line, kind, matched text) for every problem in the repository."""
+    failures: list[tuple[str, int, str, str]] = []
     for name, kind in checked_files():
-        path = os.path.join(ROOT, name)
+        path = ROOT / name
         if kind == "markdown":
             lines = markdown_lines(path)
         elif kind == "spec":
@@ -152,7 +150,7 @@ def check_repository():
     return failures
 
 
-def self_test():
+def self_test() -> None:
     """Check the rules on known text, and on a temporary tree."""
     assert problems_in_line("see the plan row QUANTUM-1"), "plan row must fail"
     assert problems_in_line("two plan rows"), "plan rows must fail"
@@ -164,18 +162,21 @@ def self_test():
     assert not problems_in_line("(not read)"), "citation text passes"
 
     with tempfile.TemporaryDirectory() as tmp:
-        spec_dir = os.path.join(tmp, "spec")
-        Path(spec_dir).mkdir(parents=True)
-        with open(os.path.join(spec_dir, "x.yaml"), "w", encoding="utf-8") as handle:
-            handle.write("row: PAULI-SOME-TASK-NAME\n")
-            handle.write('  - source: "Papers (named by the plan row QUANTUM-1)"\n')
-        found = []
-        for _number, text in spec_lines(os.path.join(spec_dir, "x.yaml")):
+        spec_file = Path(tmp) / "spec" / "x.yaml"
+        spec_file.parent.mkdir(parents=True)
+        spec_file.write_text(
+            "row: PAULI-SOME-TASK-NAME\n"
+            '  - source: "Papers (named by the plan row QUANTUM-1)"\n',
+            encoding="utf-8",
+        )
+        found: list[tuple[str, str]] = []
+        for _number, text in spec_lines(spec_file):
             found.extend(problems_in_line(text))
         assert [kind for kind, _ in found] == ["plan row"], "row key kept, source checked"
 
 
-def main():
+def main() -> int:
+    """Run the self-test, then check the repository. Return the exit status."""
     self_test()
     print("check_user_text: self-test passed")
     failures = check_repository()
