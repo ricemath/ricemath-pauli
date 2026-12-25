@@ -20,6 +20,11 @@ source-dir = "test"
 main = "test_fixtures.f90"
 
 [[test]]
+name = "state"
+source-dir = "test"
+main = "test_state.f90"
+
+[[test]]
 name = "errors"
 source-dir = "test"
 main = "test_errors.f90"

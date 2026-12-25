@@ -192,7 +192,7 @@ ERRORS = [
     (lambda: rp.is_symplectic(3, (1,)), rp.SizeMismatchError, 514, "bits", 1),
     (lambda: rp.conjugate(T3, P2, 3), rp.SizeMismatchError, 514, "p", 1),
     (lambda: rp.inverse(T3, 2), rp.SizeMismatchError, 514, "out", 1),
-    (lambda: rp.random_pauli_nonidentity(3, lambda: 0), rp.InvalidInputError, 513, "rng", 1),
+    (lambda: rp.random_pauli_nonidentity(3, int), rp.InvalidInputError, 513, "rng", 1),
     (lambda: rp.apply_h(T3, 9), rp.InvalidInputError, 513, "q", 1),
     (lambda: rp.parse_tableau("+Q", 8, 1), rp.ParseError, 4, "", None),
 ]
@@ -255,7 +255,7 @@ def test_version_is_the_cargo_version() -> None:
 
 def test_missing_library_makes_the_import_fail() -> None:
     """A path that is no file gives `LibraryNotFoundError` at import."""
-    env = {**os.environ, "RICEMATH_PAULI_LIB": str(ROOT / "target" / "no-such-library.so")}
+    env = os.environ | {"RICEMATH_PAULI_LIB": str(ROOT / "target" / "no-such-library.so")}
     # The fixed argv[0] is a label; executable selects the current Python interpreter.
     run = subprocess.run(
         ["/python", "-c", "import pyrmathpauli"],

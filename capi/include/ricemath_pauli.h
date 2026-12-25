@@ -128,6 +128,17 @@ int32_t rm_pauli_cancel_inverse_pairs(size_t n, rm_pauli_gate *gates, size_t gat
 int32_t rm_pauli_propagate_pauli(const rm_pauli_gate *gates, size_t gates_len, rm_pauli_string *p, rm_pauli_error_detail *detail);
 int32_t rm_pauli_propagate_pauli_back(const rm_pauli_gate *gates, size_t gates_len, rm_pauli_string *p, rm_pauli_error_detail *detail);
 int32_t rm_pauli_pauli_to_z_circuit(const rm_pauli_string *p, rm_pauli_gate *gates, size_t gates_len, size_t *count, size_t *target, rm_pauli_error_detail *detail);
+int32_t rm_pauli_state_work_len(size_t n, size_t *out, rm_pauli_error_detail *detail);
+int32_t rm_pauli_canonical_rows_len(size_t n, size_t *out, rm_pauli_error_detail *detail);
+int32_t rm_pauli_zero_state(rm_pauli_tableau *out, rm_pauli_error_detail *detail);
+int32_t rm_pauli_state_apply_gate(rm_pauli_tableau *t, const rm_pauli_gate *gate, rm_pauli_error_detail *detail);
+int32_t rm_pauli_state_apply_circuit(rm_pauli_tableau *t, const rm_pauli_gate *gates, size_t gates_len, rm_pauli_error_detail *detail);
+int32_t rm_pauli_measure_z(rm_pauli_tableau *t, size_t qubit, int32_t random_bit, uint64_t *work, size_t work_len, int32_t *outcome, int32_t *random, rm_pauli_error_detail *detail);
+int32_t rm_pauli_measure_pauli(rm_pauli_tableau *t, const rm_pauli_string *p, int32_t random_bit, uint64_t *work, size_t work_len, int32_t *outcome, int32_t *random, rm_pauli_error_detail *detail);
+int32_t rm_pauli_expectation(const rm_pauli_tableau *t, const rm_pauli_string *p, uint64_t *work, size_t work_len, int32_t *out, rm_pauli_error_detail *detail);
+int32_t rm_pauli_reset_z(rm_pauli_tableau *t, size_t qubit, int32_t random_bit, uint64_t *work, size_t work_len, int32_t *outcome, int32_t *random, rm_pauli_error_detail *detail);
+int32_t rm_pauli_stabilizer_canonical_form(const rm_pauli_tableau *t, uint64_t *rows, size_t rows_len, uint64_t *signs, size_t signs_len, rm_pauli_error_detail *detail);
+int32_t rm_pauli_states_equal(const rm_pauli_tableau *a, const rm_pauli_tableau *b, uint64_t *work, size_t work_len, int32_t *out, rm_pauli_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

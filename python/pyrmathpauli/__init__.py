@@ -50,6 +50,10 @@ if _native_pyo3 is not None:
     BACKEND = "pyo3"
 
 globals().update(PUBLIC)
+from ._state import STATE as _STATE
+from ._state import Measurement as Measurement
+
+globals().update(_STATE)
 apply_circuit = PUBLIC["apply_circuit"]
 apply_cx = PUBLIC["apply_cx"]
 apply_cz = PUBLIC["apply_cz"]
@@ -79,4 +83,4 @@ _NAMED_EXPORTS = [
     "UnknownError",
     "__version__",
 ]
-globals()["__all__"] = [*_NAMED_EXPORTS, *sorted(PUBLIC)]
+globals()["__all__"] = [*_NAMED_EXPORTS, "Measurement", *sorted(PUBLIC), *sorted(_STATE)]

@@ -922,4 +922,186 @@ public final class Pauli {
                     target.get(ValueLayout.JAVA_LONG, 0));
         }
     }
+
+    /**
+     * Returns the number of work words that the measurement functions need.
+     *
+     * @param n the number of qubits
+     * @return the number of words
+     */
+    public static long stateWorkLen(long n) {
+        return size("rm_pauli_state_work_len", n);
+    }
+
+    /**
+     * Returns the number of row words that {@link #stabilizerCanonicalForm} writes.
+     *
+     * @param n the number of qubits
+     * @return the number of words
+     */
+    public static long canonicalRowsLen(long n) {
+        return size("rm_pauli_canonical_rows_len", n);
+    }
+
+    /**
+     * Makes the state of n qubits that are all in the state 0.
+     *
+     * @param n the number of qubits
+     * @return the state as a tableau
+     */
+    public static Tableau zeroState(int n) {
+        try (Arena a = Arena.ofConfined()) {
+            Native.Tab s = Native.Tab.empty(a, n);
+            Native.call(a, "rm_pauli_zero_state", "p", s.seg);
+            return s.get();
+        }
+    }
+
+    /**
+     * Applies one gate to a state.
+     *
+     * @param t the state
+     * @param gate the gate
+     * @return the new state
+     */
+    public static Tableau stateApplyGate(Tableau t, Gate gate) {
+        try (Arena a = Arena.ofConfined()) {
+            Native.Tab s = Native.Tab.of(a, t);
+            Native.call(a, "rm_pauli_state_apply_gate", "pp", s.seg, Native.gates(a, new Gate[] {gate}, 1));
+            return s.get();
+        }
+    }
+
+    /**
+     * Applies gates to a state, in order.
+     *
+     * @param t the state
+     * @param gates the gates, in time order
+     * @return the new state
+     */
+    public static Tableau stateApplyCircuit(Tableau t, Gate[] gates) {
+        try (Arena a = Arena.ofConfined()) {
+            Native.Tab s = Native.Tab.of(a, t);
+            Native.call(a, "rm_pauli_state_apply_circuit", "ppz", s.seg, Native.gates(a, gates, 1),
+                    (long) gates.length);
+            return s.get();
+        }
+    }
+
+    private static Measurement measure(String fn, Tableau t, MemorySegment arg, Arena a, Native.Tab s, boolean bit) {
+        long work = stateWorkLen(t.n());
+        MemorySegment w = a.allocate(8 * Math.max(1, work), 8);
+        MemorySegment out = a.allocate(8, 4);
+        if (arg.byteSize() == 8) {
+            Native.call(a, fn, "pzipzpp", s.seg, arg.get(ValueLayout.JAVA_LONG, 0), bit ? 1 : 0, w, work,
+                    out, out.asSlice(4));
+        } else {
+            Native.call(a, fn, "ppipzpp", s.seg, arg, bit ? 1 : 0, w, work, out, out.asSlice(4));
+        }
+        return new Measurement(out.get(ValueLayout.JAVA_INT, 0) != 0, out.get(ValueLayout.JAVA_INT, 4) != 0,
+                s.get());
+    }
+
+    /**
+     * Measures one qubit in the Z basis.
+     *
+     * @param t the state
+     * @param qubit the qubit
+     * @param randomBit the outcome to use when it is random
+     * @return the outcome and the new state
+     */
+    public static Measurement measureZ(Tableau t, long qubit, boolean randomBit) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment q = a.allocate(8, 8);
+            q.set(ValueLayout.JAVA_LONG, 0, qubit);
+            return measure("rm_pauli_measure_z", t, q, a, Native.Tab.of(a, t), randomBit);
+        }
+    }
+
+    /**
+     * Measures a Pauli string.
+     *
+     * @param t the state
+     * @param p the string
+     * @param randomBit the outcome to use when it is random
+     * @return the outcome and the new state
+     */
+    public static Measurement measurePauli(Tableau t, PauliString p, boolean randomBit) {
+        try (Arena a = Arena.ofConfined()) {
+            return measure("rm_pauli_measure_pauli", t, Native.Str.of(a, p).seg, a, Native.Tab.of(a, t), randomBit);
+        }
+    }
+
+    /**
+     * Measures one qubit in the Z basis and sets it to the state 0.
+     *
+     * @param t the state
+     * @param qubit the qubit
+     * @param randomBit the outcome to use when it is random
+     * @return the outcome and the new state
+     */
+    public static Measurement resetZ(Tableau t, long qubit, boolean randomBit) {
+        try (Arena a = Arena.ofConfined()) {
+            MemorySegment q = a.allocate(8, 8);
+            q.set(ValueLayout.JAVA_LONG, 0, qubit);
+            return measure("rm_pauli_reset_z", t, q, a, Native.Tab.of(a, t), randomBit);
+        }
+    }
+
+    /**
+     * Returns the expectation of a Pauli string in a state.
+     *
+     * @param t the state
+     * @param p the string
+     * @return -1, 0 or 1
+     */
+    public static int expectation(Tableau t, PauliString p) {
+        try (Arena a = Arena.ofConfined()) {
+            long work = stateWorkLen(t.n());
+            MemorySegment w = a.allocate(8 * Math.max(1, work), 8);
+            MemorySegment out = a.allocate(4, 4);
+            Native.call(a, "rm_pauli_expectation", "pppzp", Native.Tab.of(a, t).seg, Native.Str.of(a, p).seg, w, work,
+                    out);
+            return out.get(ValueLayout.JAVA_INT, 0);
+        }
+    }
+
+    /**
+     * Returns the canonical stabilizer rows of a state.
+     *
+     * @param t the state
+     * @return the row words, then the sign words, in two arrays
+     */
+    public static long[][] stabilizerCanonicalForm(Tableau t) {
+        try (Arena a = Arena.ofConfined()) {
+            long rowsLen = canonicalRowsLen(t.n());
+            long signsLen = Native.words(t.n());
+            MemorySegment rows = a.allocate(8 * Math.max(1, rowsLen), 8);
+            MemorySegment signs = a.allocate(8 * Math.max(1, signsLen), 8);
+            Native.call(a, "rm_pauli_stabilizer_canonical_form", "ppzpz", Native.Tab.of(a, t).seg, rows, rowsLen,
+                    signs, signsLen);
+            long[][] out = {new long[(int) rowsLen], new long[(int) signsLen]};
+            MemorySegment.copy(rows, ValueLayout.JAVA_LONG, 0, out[0], 0, out[0].length);
+            MemorySegment.copy(signs, ValueLayout.JAVA_LONG, 0, out[1], 0, out[1].length);
+            return out;
+        }
+    }
+
+    /**
+     * Tells whether two states have the same stabilizer group.
+     *
+     * @param x the first state
+     * @param y the second state
+     * @return true when they are equal
+     */
+    public static boolean statesEqual(Tableau x, Tableau y) {
+        try (Arena a = Arena.ofConfined()) {
+            long work = stateWorkLen(x.n());
+            MemorySegment w = a.allocate(8 * Math.max(1, work), 8);
+            MemorySegment out = a.allocate(4, 4);
+            Native.call(a, "rm_pauli_states_equal", "pppzp", Native.Tab.of(a, x).seg, Native.Tab.of(a, y).seg, w, work,
+                    out);
+            return out.get(ValueLayout.JAVA_INT, 0) != 0;
+        }
+    }
 }

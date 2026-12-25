@@ -133,6 +133,8 @@ ricemath:pauli:invalid_input
 
 ## Functions
 
+The functions for stabilizer states and measurement (`zero_state`, `measure_z`, `measure_pauli`, `expectation`, `reset_z`, `stabilizer_canonical_form`, `states_equal` and the helpers `state_work_len` and `canonical_rows_len`) are not in MATLAB and Octave yet. The C library has them; the gateway does not bind them. The reason: the gateway test lists each binding against the WebAssembly names, and the wasm folder is outside this task.
+
 Inputs are copied and stay unchanged. The gateway manages result storage.
 The table lists all 20 public functions in this binding.
 

@@ -435,7 +435,7 @@ mkdir -p target/capi
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_pauli_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
-step "Fortran: fpm test over the C library (fortran/): fixture replay, conjugate_inverse data, errors, example"
+step "Fortran: fpm test over the C library (fortran/): fixture replay, state replay, conjugate_inverse data, errors, example"
 command -v fpm >/dev/null || { echo "fortran: fpm is not installed (looked in PATH and \$HOME/.local/rlang/bin)"; exit 1; }
 command -v gfortran >/dev/null || { echo "fortran: gfortran is not installed"; exit 1; }
 (cd fortran && \
