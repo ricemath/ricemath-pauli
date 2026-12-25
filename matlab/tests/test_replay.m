@@ -215,7 +215,11 @@ function names = function_names()
     names = regexp(block{1}, 'c"([^"]+)"', 'tokens');
     names = [names{:}];
     bound = ricemath_pauli_mex('functions');
-    assert(sort(setdiff(bound, names)), {'error_kind', 'error_kind_name', 'version'});
+    % The state functions are listed by the WebAssembly module in a separate table.
+    extra = {'error_kind', 'error_kind_name', 'version', 'zero_state', 'state_apply_gate', ...
+             'measure_z', 'measure_pauli', 'reset_z', 'expectation', ...
+             'stabilizer_canonical_form', 'states_equal'};
+    assert(sort(setdiff(bound, names)), sort(extra));
     [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
     assert(status, 0);
     assert(sort(setdiff(names, bound)), sort(strsplit(strtrim(skipped))));
