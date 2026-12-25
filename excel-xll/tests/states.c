@@ -67,8 +67,8 @@ static int states_check(HMODULE dll) {
     check(st_number(((f_two)st_fn(dll, "xll_expectation"))(&br, &pr), 1));
     XLOPER12 wrong = st_range(pc, 3); check(st_error(((f_two)st_fn(dll, "xll_expectation"))(&br, &wrong)));
     /* stabilizer_canonical_form */
-    uint64_t rows[4] = {0}; uint64_t signs[1] = {0}; check(rm_pauli_stabilizer_canonical_form(&bell.t, rows, 4, signs, 1, NULL) == 0);
-    uint64_t canon[5] = {rows[0], rows[1], rows[2], rows[3], signs[0]}; check(st_same(((f_one)st_fn(dll, "xll_stabilizer_canonical_form"))(&br), canon, 5));
+    uint64_t crow[4] = {0}; uint64_t signs[1] = {0}; check(rm_pauli_stabilizer_canonical_form(&bell.t, crow, 4, signs, 1, NULL) == 0);
+    uint64_t canon[5] = {crow[0], crow[1], crow[2], crow[3], signs[0]}; check(st_same(((f_one)st_fn(dll, "xll_stabilizer_canonical_form"))(&br), canon, 5));
     check(st_error(((f_one)st_fn(dll, "xll_stabilizer_canonical_form"))(&wrong)));
     /* states_equal */
     check(st_number(((f_two)st_fn(dll, "xll_states_equal"))(&br, &br), 1)); check(st_number(((f_two)st_fn(dll, "xll_states_equal"))(&br, &zr), 0));
