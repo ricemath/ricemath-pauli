@@ -861,6 +861,153 @@ pub unsafe extern "C" fn rm_pauli_pauli_to_z_circuit(p: *const RmPauliString, ga
     let pin = pauli_in(p, "p")?;
     let (m, q) = ricemath_pauli::synthesis::pauli_to_z_circuit(&pin, packed_gates(gates, gates_len))?;
     unpack_gates(gates, m)?; store(count, m); store(target, q); Ok(()) }), detail) }
+// Stabilizer states: a state is a tableau on caller storage (rows 0..n destabilizers, rows n..2n stabilizers).
+#[rustfmt::skip]
+sized!("Number of work words for a measurement.",rm_pauli_state_work_len,ricemath_pauli::state::state_work_len,n);
+#[rustfmt::skip]
+sized!("Number of row words for the canonical form.",rm_pauli_canonical_rows_len,ricemath_pauli::state::canonical_rows_len,n);
+#[rustfmt::skip]
+fn work_in<'a>(work: *mut u64, work_len: usize) -> Result<&'a mut [u64], Error> {
+    if work.is_null() { return Err(invalid("work", "null pointer")); }
+    // SAFETY: The C contract supplies work_len live exclusive writable words.
+    Ok(unsafe { core::slice::from_raw_parts_mut(work, work_len) }) }
+#[rustfmt::skip]
+fn flag(p: *mut i32, name: &'static str) -> Result<*mut i32, Error> { if p.is_null() { Err(invalid(name, "null pointer")) } else { Ok(p) } }
+#[rustfmt::skip]
+fn put_measurement(m: &ricemath_pauli::state::Measurement, outcome: *mut i32, random: *mut i32) {
+    store(outcome, i32::from(m.outcome)); store(random, i32::from(m.random)); }
+/// Set the tableau to the state |0...0>; core function `state::zero_state`.
+/// # Safety
+/// `out` must satisfy the crate storage contract for a writable tableau. `detail` is null, or aligned and valid for a
+/// write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_zero_state(out: *mut RmPauliTableau, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["out"], || { let (t, bl, sl) = tdesc(out, "out")?;
+    // SAFETY: Validated n bounds the length; the C contract supplies exclusive live words.
+    let bits = unsafe { core::slice::from_raw_parts_mut(t.bits, bl) };
+    // SAFETY: signs is disjoint from bits (checked); the C contract supplies exclusive live words.
+    let signs = unsafe { core::slice::from_raw_parts_mut(t.signs, sl) };
+    ricemath_pauli::state::zero_state(t.n, bits, signs).map(|_| ()) }), detail) }
+/// Apply one gate to the state; core function `state::apply_gate`.
+/// # Safety
+/// `t` must satisfy the crate storage contract for a writable tableau; `gate` must point to one live descriptor.
+/// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_state_apply_gate(t: *mut RmPauliTableau, gate: *const RmPauliGate,
+    detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["t", "gate"], || { let mut s = ricemath_pauli::state::State::from_tableau(tableau_mut(t, "t")?);
+    let g = read(gate, "gate")?; let g = gate_of(&g, "gate")?; ricemath_pauli::state::apply_gate(&mut s, g) }), detail) }
+/// Apply gates in time order to the state; every gate is checked before any gate is applied.
+/// # Safety
+/// `t` must satisfy the crate storage contract for a writable tableau; `gates` must point to `gates_len` live
+/// descriptors. `detail` is null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_state_apply_circuit(t: *mut RmPauliTableau, gates: *const RmPauliGate, gates_len: usize,
+    detail: *mut RmPauliErrorDetail) -> i32 { finish(call(&["t", "gates", "gates_len"], || {
+    let mut s = ricemath_pauli::state::State::from_tableau(tableau_mut(t, "t")?);
+    if gates.is_null() { return Err(invalid("gates", "null pointer")); }
+    // SAFETY: The C contract supplies gates_len live readable descriptors.
+    let list = unsafe { core::slice::from_raw_parts(gates, gates_len) };
+    for g in list { gate_of(g, "gates")?.check(s.n())?; }
+    for chunk in list.chunks(64) { let mut buf = [Gate::H(0); 64];
+    for (d, g) in buf.iter_mut().zip(chunk) { *d = gate_of(g, "gates")?; }
+    ricemath_pauli::state::apply_circuit(&mut s, buf.get(..chunk.len()).ok_or_else(|| invalid("gates", "chunk"))?)?; }
+    Ok(()) }), detail) }
+/// Measure qubit `qubit` in the Z basis; `random_bit` (0 or 1) is the outcome when it is random. `outcome` is 1 for
+/// the eigenvalue -1; `random` is 1 when the outcome was random. Core function `state::measure_z`.
+/// # Safety
+/// `t` must satisfy the crate storage contract for a writable tableau; `work` must point to `work_len` exclusive
+/// writable words (`rm_pauli_state_work_len`); `outcome` and `random` must hold exclusive writable i32. `detail` is
+/// null, or aligned and valid for a write of one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_measure_z(t: *mut RmPauliTableau, qubit: usize, random_bit: i32, work: *mut u64,
+    work_len: usize, outcome: *mut i32, random: *mut i32, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["t", "qubit", "random_bit", "work", "work_len", "outcome", "random"], || {
+    let (o, r) = (flag(outcome, "outcome")?, flag(random, "random")?);
+    let mut s = ricemath_pauli::state::State::from_tableau(tableau_mut(t, "t")?);
+    let m = ricemath_pauli::state::measure_z(&mut s, qubit, random_bit != 0, work_in(work, work_len)?)?;
+    put_measurement(&m, o, r); Ok(()) }), detail) }
+/// Measure a Pauli string; the phase of `p` must be 0 or 2 (a real sign). Core function `state::measure_pauli`.
+/// # Safety
+/// `t` and `p` must satisfy the crate storage contract; `work` must point to `work_len` exclusive writable words;
+/// `outcome` and `random` must hold exclusive writable i32. `detail` is null, or aligned and valid for a write of
+/// one struct, and it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_measure_pauli(t: *mut RmPauliTableau, p: *const RmPauliString, random_bit: i32,
+    work: *mut u64, work_len: usize, outcome: *mut i32, random: *mut i32, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["t", "p", "random_bit", "work", "work_len", "outcome", "random"], || {
+    let (o, r) = (flag(outcome, "outcome")?, flag(random, "random")?);
+    let (td, pd) = (tdesc(t, "t")?, descriptor(p, "p")?); clear_of(pr(pd), &[tr(td)], "p")?;
+    let mut s = ricemath_pauli::state::State::from_tableau(tableau_mut(t, "t")?); let pin = pauli_in(p, "p")?;
+    let m = ricemath_pauli::state::measure_pauli(&mut s, &pin, random_bit != 0, work_in(work, work_len)?)?;
+    put_measurement(&m, o, r); Ok(()) }), detail) }
+/// Expectation of a Pauli string: 1, -1 or 0 (random outcome); core function `state::expectation`.
+/// # Safety
+/// `t` and `p` must satisfy the crate storage contract; `work` must point to `work_len` exclusive writable words;
+/// `out` must hold one exclusive writable i32. `detail` is null, or aligned and valid for a write of one struct, and
+/// it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_expectation(t: *const RmPauliTableau, p: *const RmPauliString, work: *mut u64,
+    work_len: usize, out: *mut i32, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["t", "p", "work", "work_len", "out"], || {
+    let o = flag(out, "out")?; let (td, pd) = (tdesc(t, "t")?, descriptor(p, "p")?); clear_of(pr(pd), &[tr(td)], "p")?;
+    let s = ricemath_pauli::state::State::from_tableau(tableau_in(t, "t")?); let pin = pauli_in(p, "p")?;
+    let v = ricemath_pauli::state::expectation(&s, &pin, work_in(work, work_len)?)?; store(o, i32::from(v)); Ok(()) }), detail) }
+/// Reset qubit `qubit` to |0>: measure it, then flip it when the outcome is -1. Core function `state::reset_z`.
+/// # Safety
+/// As for `rm_pauli_measure_z`.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_reset_z(t: *mut RmPauliTableau, qubit: usize, random_bit: i32, work: *mut u64,
+    work_len: usize, outcome: *mut i32, random: *mut i32, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["t", "qubit", "random_bit", "work", "work_len", "outcome", "random"], || {
+    let (o, r) = (flag(outcome, "outcome")?, flag(random, "random")?);
+    let mut s = ricemath_pauli::state::State::from_tableau(tableau_mut(t, "t")?);
+    let m = ricemath_pauli::state::reset_z(&mut s, qubit, random_bit != 0, work_in(work, work_len)?)?;
+    put_measurement(&m, o, r); Ok(()) }), detail) }
+/// Write the unique canonical stabilizer form: `rows_len` words of rows (`rm_pauli_canonical_rows_len`), and the sign
+/// words (`rm_pauli_words(n)`). Core function `state::stabilizer_canonical_form`.
+/// # Safety
+/// `t` must satisfy the crate storage contract; `rows` and `signs` must point to `rows_len` and `signs_len` exclusive
+/// writable words that do not overlap `t`. `detail` is null, or aligned and valid for a write of one struct, and it
+/// does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_stabilizer_canonical_form(t: *const RmPauliTableau, rows: *mut u64, rows_len: usize,
+    signs: *mut u64, signs_len: usize, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["t", "rows", "rows_len", "signs", "signs_len"], || {
+    if rows.is_null() { return Err(invalid("rows", "null pointer")); }
+    if signs.is_null() { return Err(invalid("signs", "null pointer")); }
+    let td = tdesc(t, "t")?;
+    if !disjoint(rows, rows_len, signs, signs_len) || [(rows.cast_const(), rows_len), (signs.cast_const(), signs_len)]
+    .iter().any(|o| tr(td).iter().any(|i| !disjoint(o.0, o.1, i.0, i.1))) {
+    return Err(invalid("rows", "the output storage overlaps an input")); }
+    let s = ricemath_pauli::state::State::from_tableau(tableau_in(t, "t")?);
+    // SAFETY: The C contract supplies rows_len live exclusive writable words, disjoint from the others (checked).
+    let r = unsafe { core::slice::from_raw_parts_mut(rows, rows_len) };
+    // SAFETY: As for rows, with signs_len words.
+    let g = unsafe { core::slice::from_raw_parts_mut(signs, signs_len) };
+    ricemath_pauli::state::stabilizer_canonical_form(&s, r, g) }), detail) }
+/// Test whether two states are the same state; `out` is 1 when equal. Core function `state::states_equal`.
+/// # Safety
+/// `a` and `b` must satisfy the crate storage contract; `work` must point to `work_len` exclusive writable words;
+/// `out` must hold one exclusive writable i32. `detail` is null, or aligned and valid for a write of one struct, and
+/// it does not overlap another argument.
+#[unsafe(no_mangle)]
+#[rustfmt::skip]
+pub unsafe extern "C" fn rm_pauli_states_equal(a: *const RmPauliTableau, b: *const RmPauliTableau, work: *mut u64,
+    work_len: usize, out: *mut i32, detail: *mut RmPauliErrorDetail) -> i32 {
+    finish(call(&["a", "b", "work", "work_len", "out"], || {
+    let o = flag(out, "out")?;
+    let sa = ricemath_pauli::state::State::from_tableau(tableau_in(a, "a")?);
+    let sb = ricemath_pauli::state::State::from_tableau(tableau_in(b, "b")?);
+    let v = ricemath_pauli::state::states_equal(&sa, &sb, work_in(work, work_len)?)?; store(o, i32::from(v)); Ok(()) }), detail) }
 #[rustfmt::skip]
 #[cfg(all(test, feature = "std"))]
 mod tests {
