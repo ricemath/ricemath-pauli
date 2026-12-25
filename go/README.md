@@ -192,6 +192,20 @@ The table below lists the other exported functions and types. The full API table
 | `Gate` | Gate kind and qubit indices |
 | `GateKind` | Kind of Clifford gate |
 | `NewTableau` | Check caller storage and symplectic rows |
+| `State` | Stabilizer state on a tableau: rows 0 to n-1 destabilizers, rows n to 2n-1 stabilizers |
+| `Measurement` | Result of a measurement: `Outcome` (true is eigenvalue -1) and `Random` |
+| `StateFromTableau` | Wrap a tableau as a state |
+| `ZeroState` | Write the state of all qubits in 0 |
+| `StateWorkLen` | Words of work storage for the state functions |
+| `CanonicalRowsLen` | Words of row storage for the canonical form |
+| `ApplyStateGate` | Apply one gate to a state |
+| `ApplyStateCircuit` | Apply a list of gates to a state |
+| `MeasureZ` | Measure one qubit in the Z basis |
+| `MeasurePauli` | Measure a Hermitian Pauli string |
+| `Expectation` | Expectation of a Hermitian Pauli string: -1, 0 or 1 |
+| `ResetZ` | Measure a qubit and set it to 0 |
+| `StabilizerCanonicalForm` | Unique reduced rows and signs of the stabilizers |
+| `StatesEqual` | Test that two states are the same |
 | `TableauIdentity` | Write the identity tableau |
 | `NewH` | Construct an H gate |
 | `NewS` | Construct an S gate |
@@ -1529,6 +1543,36 @@ More functions of the Go package have no section above:
 | `ParsePauliReversed`, `ParsePauliSparse`, `WritePauliReversed`, `WritePauliSparse` | other text forms of a Pauli string |
 | `InvertCircuit`, `CancelInversePairs`, `PropagatePauli`, `PropagatePauliBack` | work on gate lists |
 | `ToZBound`, `ToZCircuit` | gates that turn a Pauli string into `+Z` |
+
+### Stabilizer states and measurement
+
+**In plain words:** A state is a tableau read as the state that the stabilizer rows (rows n to 2n-1) fix. `ZeroState` writes the state of all qubits in 0. `ApplyStateGate` and `ApplyStateCircuit` run gates on it. `MeasureZ`, `MeasurePauli` and `ResetZ` measure it and change it. `Expectation` and `StatesEqual` do not change it. `StabilizerCanonicalForm` writes a unique form of the stabilizers.
+
+- **Call:** call the plain functions first: `ZeroState(n, bits, signs)`, then `MeasureZ(&state, qubit, randomBit, work)`.
+- **Inputs:** `n` and `qubit` count qubits. `randomBit` is the outcome used when the result is random (true is eigenvalue -1). `work` has `StateWorkLen(n)` words. The Pauli string has phase +1 or -1. Rows of the canonical form have `CanonicalRowsLen(n)` words and its signs have `Words(n)` words. No unit.
+- **Result:** `Measurement{Outcome, Random}`; `Expectation` returns -1, 0 or 1; `StatesEqual` returns a bool.
+- **Errors:** `*InvalidInputError` (names `n`, `qubit`, `pauli` for a phase of i or -i, `gate`), `*SizeMismatchError` (names `bits`, `signs`, `rows`, `pauli`, `b`) and `*BufferTooSmallError` (names `work`). Nothing is written when an error returns.
+- **Example:** measure a Bell state. The first outcome is random and copies the bit. The second outcome is then fixed.
+
+```go
+bits, signs, work := make([]uint64, 8), make([]uint64, 1), make([]uint64, 4)
+state, err := pauli.ZeroState(2, bits, signs)
+if err != nil {
+	panic(err)
+}
+if err := pauli.ApplyStateCircuit(&state, []pauli.Gate{pauli.NewH(0), pauli.NewCX(0, 1)}); err != nil {
+	panic(err)
+}
+first, _ := pauli.MeasureZ(&state, 0, true, work)
+second, _ := pauli.MeasureZ(&state, 1, false, work)
+fmt.Println(first, second)
+```
+
+```text
+{true true} {true false}
+```
+
+- **Method:** Translated from the Rust module `ricemath_pauli::state`. See `docs/expansion/stabilizer-states-and-measurement.md`.
 
 ## Errors
 

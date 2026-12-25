@@ -76,6 +76,19 @@ function resultBits(name: string, result: Value): string {
   const pauli = /^(product|conjugate|parse_pauli|propagate_pauli)/.test(name);
   return bits(result.flat(), pauli ? 2 : 1);
 }
+const stateFunctions = [
+  "zero_state",
+  "state_work_len",
+  "canonical_rows_len",
+  "state_apply_gate",
+  "state_apply_circuit",
+  "measure_z",
+  "measure_pauli",
+  "expectation",
+  "reset_z",
+  "stabilizer_canonical_form",
+  "states_equal",
+];
 await test("Given native results, when bound Excel functions replay, then bits and mapped errors agree", async (): Promise<void> => {
   const path = process.env.RICEMATH_PAULI_RESULTS;
   assert.ok(path, "RICEMATH_PAULI_RESULTS must name the native results file");
@@ -128,7 +141,11 @@ await test("Given native results, when bound Excel functions replay, then bits a
     covered.add(name);
   }
   assert.ok(ended, "missing END record");
-  assert.deepEqual([...covered].sort(), Object.keys(functions).sort());
+  // The state functions have their own replay of tests/data/state_measure.tsv in the wasm tests.
+  const stateNames = new Set(
+    Object.keys(functions).filter((k): boolean => stateFunctions.includes(k)),
+  );
+  assert.deepEqual([...covered, ...stateNames].sort(), Object.keys(functions).sort());
   assert.equal(tables.size, 16);
   for (const [name, count] of tables) assert.equal(count, fixtureCount(name) - 1, name);
   assert.equal(replayed, total - callbacks);

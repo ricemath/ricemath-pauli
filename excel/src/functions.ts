@@ -667,3 +667,125 @@ export function tableau_identity(n: number): Range {
 export function tableau_row(t: Range, index: number): Range {
   return call(() => row(engine().f64.tableauRow(tableau(t, "t"), integer(index, "row"))));
 }
+function bit(value: Cell | undefined, name: string): 0 | 1 {
+  return integer(value, name, 1) as 0 | 1;
+}
+function measureRow(m: { outcome: boolean; random: boolean; state: Tableau }): Range {
+  return [
+    [
+      m.outcome ? 1 : 0,
+      m.random ? 1 : 0,
+      m.state.n,
+      ...m.state.bits.map(cell),
+      ...m.state.signs.map(cell),
+    ],
+  ];
+}
+/** Write the state of all qubits in 0.
+ * @customfunction ZERO_STATE
+ * @param n Qubit count, integer 1 to 16384.
+ * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
+export function zero_state(n: number): Range {
+  return call(() => tableauRow(engine().f64.zeroState(integer(n, "n", 16384))));
+}
+/** Count the work words of the state functions.
+ * @customfunction STATE_WORK_LEN
+ * @param n Qubit count, integer 1 to 16384.
+ * @returns Work storage, 4*ceil(n/64), in words. */
+export function state_work_len(n: number): number {
+  return call(() => engine().f64.stateWorkLen(integer(n, "n", 16384)));
+}
+/** Count the row words of the canonical form.
+ * @customfunction CANONICAL_ROWS_LEN
+ * @param n Qubit count, integer 1 to 16384.
+ * @returns Row storage, 2*n*ceil(n/64), in words. */
+export function canonical_rows_len(n: number): number {
+  return call(() => engine().f64.canonicalRowsLen(integer(n, "n", 16384)));
+}
+/** Apply one gate to a state.
+ * @customfunction STATE_APPLY_GATE
+ * @param t State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.
+ * @param gate Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates. Exactly one triple.
+ * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
+export function state_apply_gate(t: Range, gate: Range): Range {
+  return call(() => {
+    const list = gateInput(gate, "gate");
+    if (list.length !== 1 || !list[0]) invalid("gate");
+    return tableauRow(engine().f64.stateApplyGate(tableau(t, "t"), list[0]));
+  });
+}
+/** Apply gates in time order to a state.
+ * @customfunction STATE_APPLY_CIRCUIT
+ * @param t State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.
+ * @param gates Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates.
+ * @returns One row: n qubits, bit words, sign words; wide words as digit text. */
+export function state_apply_circuit(t: Range, gates: Range): Range {
+  return call(() =>
+    tableauRow(engine().f64.stateApplyCircuit(tableau(t, "t"), gateInput(gates, "gates"))),
+  );
+}
+/** Measure qubit q of a state in the Z basis.
+ * @customfunction MEASURE_Z
+ * @param t State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.
+ * @param q Qubit index, integer 0 to n-1.
+ * @param random_bit Outcome for a random result, 0 for the eigenvalue +1 or 1 for -1.
+ * @returns One row: outcome (1 is eigenvalue -1), random (1 when the outcome was random), then the state after the measurement: n qubits, bit words, sign words. */
+export function measure_z(t: Range, q: number, random_bit: number): Range {
+  return call(() =>
+    measureRow(
+      engine().f64.measureZ(tableau(t, "t"), integer(q, "q"), bit(random_bit, "random_bit")),
+    ),
+  );
+}
+/** Measure a Hermitian Pauli string on a state.
+ * @customfunction MEASURE_PAULI
+ * @param t State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.
+ * @param p Pauli range: n in 1 to 16384 qubits, phase 0 or 2 (a sign), x words, z words; wide words as digit text.
+ * @param random_bit Outcome for a random result, 0 for the eigenvalue +1 or 1 for -1.
+ * @returns One row: outcome (1 is eigenvalue -1), random (1 when the outcome was random), then the state after the measurement: n qubits, bit words, sign words. */
+export function measure_pauli(t: Range, p: Range, random_bit: number): Range {
+  return call(() =>
+    measureRow(
+      engine().f64.measurePauli(tableau(t, "t"), pauli(p, "p"), bit(random_bit, "random_bit")),
+    ),
+  );
+}
+/** Read the expectation of a Hermitian Pauli string on a state.
+ * @customfunction EXPECTATION
+ * @param t State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.
+ * @param p Pauli range: n in 1 to 16384 qubits, phase 0 or 2 (a sign), x words, z words; wide words as digit text.
+ * @returns 1 when the string has the value +1, -1 when it has -1, 0 when the outcome is random. */
+export function expectation(t: Range, p: Range): number {
+  return call(() => engine().f64.expectation(tableau(t, "t"), pauli(p, "p")));
+}
+/** Measure qubit q in the Z basis and set it to 0.
+ * @customfunction RESET_Z
+ * @param t State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.
+ * @param q Qubit index, integer 0 to n-1.
+ * @param random_bit Outcome for a random result, 0 for the eigenvalue +1 or 1 for -1.
+ * @returns One row: outcome (1 is eigenvalue -1), random (1 when the outcome was random), then the state after the reset: n qubits, bit words, sign words. */
+export function reset_z(t: Range, q: number, random_bit: number): Range {
+  return call(() =>
+    measureRow(
+      engine().f64.resetZ(tableau(t, "t"), integer(q, "q"), bit(random_bit, "random_bit")),
+    ),
+  );
+}
+/** Write the unique canonical form of the stabilizers of a state.
+ * @customfunction STABILIZER_CANONICAL_FORM
+ * @param t State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.
+ * @returns One row: n qubits, 2*n*ceil(n/64) row words (x words then z words of each stabilizer), ceil(n/64) sign words; wide words as digit text. */
+export function stabilizer_canonical_form(t: Range): Range {
+  return call(() => {
+    const c = engine().f64.stabilizerCanonicalForm(tableau(t, "t"));
+    return [[c.n, ...c.rows.map(cell), ...c.signs.map(cell)]];
+  });
+}
+/** Test that two states are the same state.
+ * @customfunction STATES_EQUAL
+ * @param a State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.
+ * @param b State range with the same qubit count as a.
+ * @returns TRUE when both states have the same stabilizer group. */
+export function states_equal(a: Range, b: Range): boolean {
+  return call(() => engine().f64.statesEqual(tableau(a, "a"), tableau(b, "b")));
+}

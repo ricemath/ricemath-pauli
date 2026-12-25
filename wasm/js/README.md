@@ -1124,6 +1124,41 @@ Printed result:
 
 **Method:** It draws each row at random until it has the correct commutation with the rows before it.
 
+### Stabilizer states and measurement
+
+**In plain words:** A state is a `Tableau` read as a state: rows 0 to n-1 are destabilizers and rows n to 2n-1 are stabilizers. `zeroState` makes the state of all qubits in 0. `stateApplyGate` and `stateApplyCircuit` run gates on it. `measureZ`, `measurePauli` and `resetZ` measure it. `expectation`, `stabilizerCanonicalForm` and `statesEqual` read it. No function changes its input: each one returns a new value.
+
+**Call:** call the plain functions first: `f.zeroState(n)`, then `f.measureZ(state, qubit, randomBit)`.
+
+| Function | What it does |
+|---|---|
+| `zeroState(n)` | The state of `n` qubits in 0, `n` from 1 to 16384. Returns a `Tableau`. |
+| `stateWorkLen(n)`, `canonicalRowsLen(n)` | Work words `4 words(n)` and canonical row words `2 n words(n)`, for callers of the raw ABI. |
+| `stateApplyGate(t, gate)`, `stateApplyCircuit(t, gates)` | Run one gate or a gate list. Return the new `Tableau`. |
+| `measureZ(t, q, randomBit)`, `resetZ(t, q, randomBit)` | Measure qubit `q`; `randomBit` (0 or 1) is the outcome when it is random. Return `{ outcome, random, state }`. `outcome` true is the eigenvalue -1. |
+| `measurePauli(t, p, randomBit)` | The same for a Pauli string with phase 0 or 2. |
+| `expectation(t, p)` | 1, -1, or 0 when the outcome is random. |
+| `stabilizerCanonicalForm(t)` | Returns `{ n, rows, signs }`, one fixed form of the stabilizers. |
+| `statesEqual(a, b)` | true when both states are the same. |
+
+**Errors:** a qubit number not less than `n` is `invalid_input`; a Pauli string with another `n` is `size_mismatch`; `randomBit` above 1 is `bad_call`. An error leaves the input unchanged.
+
+**Example:**
+
+```js
+const bell = f.stateApplyCircuit(f.zeroState(2), [{ kind: 0, a: 0, b: 0 }, { kind: 6, a: 0, b: 1 }]);
+const first = f.measureZ(bell, 0, 1);
+console.log(first.outcome, first.random, f.measureZ(first.state, 1, 0).random);
+```
+
+Printed result:
+
+```text
+true true false
+```
+
+**Method:** It uses the rules of the Rust module `ricemath_pauli::state` on the rows of the tableau.
+
 ### More functions
 
 These functions are in the package too. They work like the ones above. They have the same errors: a wrong qubit number is `invalid_input`, and strings with a different `n` are `size_mismatch`.

@@ -1371,6 +1371,253 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "ZERO_STATE",
+      "name": "ZERO_STATE",
+      "description": "Write the state of all qubits in 0.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_WORK_LEN",
+      "name": "STATE_WORK_LEN",
+      "description": "Count the work words of the state functions.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CANONICAL_ROWS_LEN",
+      "name": "CANONICAL_ROWS_LEN",
+      "description": "Count the row words of the canonical form.",
+      "parameters": [
+        {
+          "name": "n",
+          "description": "Qubit count, integer 1 to 16384.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STATE_APPLY_GATE",
+      "name": "STATE_APPLY_GATE",
+      "description": "Apply one gate to a state.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gate",
+          "description": "Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates. Exactly one triple.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATE_APPLY_CIRCUIT",
+      "name": "STATE_APPLY_CIRCUIT",
+      "description": "Apply gates in time order to a state.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "gates",
+          "description": "Gate triples row by row: kind 0 H, 1 S, 2 SDag, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP; indices 0 to n-1, distinct for two-qubit gates; b=0 for single-qubit gates.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEASURE_Z",
+      "name": "MEASURE_Z",
+      "description": "Measure qubit q of a state in the Z basis.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "random_bit",
+          "description": "Outcome for a random result, 0 for the eigenvalue +1 or 1 for -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEASURE_PAULI",
+      "name": "MEASURE_PAULI",
+      "description": "Measure a Hermitian Pauli string on a state.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pauli range: n in 1 to 16384 qubits, phase 0 or 2 (a sign), x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "random_bit",
+          "description": "Outcome for a random result, 0 for the eigenvalue +1 or 1 for -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXPECTATION",
+      "name": "EXPECTATION",
+      "description": "Read the expectation of a Hermitian Pauli string on a state.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Pauli range: n in 1 to 16384 qubits, phase 0 or 2 (a sign), x words, z words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RESET_Z",
+      "name": "RESET_Z",
+      "description": "Measure qubit q in the Z basis and set it to 0.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Qubit index, integer 0 to n-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "random_bit",
+          "description": "Outcome for a random result, 0 for the eigenvalue +1 or 1 for -1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STABILIZER_CANONICAL_FORM",
+      "name": "STABILIZER_CANONICAL_FORM",
+      "description": "Write the unique canonical form of the stabilizers of a state.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STATES_EQUAL",
+      "name": "STATES_EQUAL",
+      "description": "Test that two states are the same state.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "State range: n (1 to 16384 qubits), bit words, sign words; wide words as digit text.",
+          "type": "any",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "b",
+          "description": "State range with the same qubit count as a.",
+          "type": "any",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "boolean",
+        "dimensionality": "scalar"
+      }
     }
   ]
 }

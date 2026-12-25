@@ -51,7 +51,7 @@ repeat of a measurement, and the symplectic structure after 1000 random steps (5
 - `_u`, `_propagate`, `_f32` versions: the crate has no floating point and the results are exact, so
   there is no uncertainty to carry. The probability is the exact 1, 1/2 or 0.
 - `libm`, `Float` types: no floating point.
-- Root re-exports: not done. The C library (`capi/`) and Python (ctypes) have the functions now. The other language folders do not yet.
+- Root re-exports: not done. Go (`go/state.go`), JavaScript and WebAssembly (`wasm/`, functions 61 to 71) and the Excel Office add-in (`excel/`) have the functions now, besides the C library (`capi/`) and Python (ctypes). Ada has no folder in the repository. The XLL add-in and the other language folders do not yet.
 - Measurement of X and Y bases as separate names: `measure_pauli` does it.
 - `states_equal` does not reduce both states: it tests that each stabilizer of `a` has expectation
   `+1` in `b`, which needs only the work memory. `stabilizer_canonical_form` gives the unique form

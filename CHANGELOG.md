@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go (native port), JavaScript and WebAssembly (`zeroState`, `measureZ`, `measurePauli`, `expectation`, `resetZ`, `stabilizerCanonicalForm`, `statesEqual` and helpers) and the Excel Office add-in (`ZERO_STATE`, `MEASURE_Z` and nine more) have the stabilizer state and measurement functions. Ada has no folder in this repository.
 - Python: a source package (job `sdist` of `wheels.yml`, no built C library inside) and wheels for free-threaded Python 3.14t (job `freethreaded`); neither goes to PyPI yet.
 - Excel add-in: new functions `RANDOM_CLIFFORD`, `RANDOM_PAULI` and `RANDOM_PAULI_NONIDENTITY`. They take the qubit count `n` and draw from the random source of the browser.
 - C library, Python (ctypes), C#, Java and Fortran have the stabilizer state and measurement functions (`rm_pauli_zero_state`, `rm_pauli_measure_z`, `rm_pauli_measure_pauli`, `rm_pauli_expectation`, `rm_pauli_reset_z`, `rm_pauli_stabilizer_canonical_form`, `rm_pauli_states_equal` and helpers).

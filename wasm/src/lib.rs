@@ -10,8 +10,8 @@ use ricemath_pauli_capi::{Fault as CoreFault, RmPauliErrorDetail, fault_of};
 /// Status of a call that the module refuses before it reaches the core.
 pub const RM_PAULI_WASM_BAD_CALL: i32 = 100;
 const LIMIT: usize = 16_777_216;
-/// Names of the functions; the index is the function number.
-pub const FUNCTION_NAMES: [&CStr; 61] = [
+/// Names of the first 61 functions (numbers 0 to 60).
+const BASE_FUNCTION_NAMES: [&CStr; 61] = [
     c"words", c"tableau_bits_len", c"tableau_signs_len", c"synthesis_bound", c"identity", c"letter",
     c"set_letter", c"weight", c"support", c"product", c"symplectic_inner_product", c"commutes",
     c"apply_h", c"apply_s", c"apply_s_dag", c"apply_x", c"apply_y", c"apply_z", c"apply_cx",
@@ -25,6 +25,27 @@ pub const FUNCTION_NAMES: [&CStr; 61] = [
     c"parse_pauli_reversed", c"write_pauli_reversed", c"apply_sqrt_xx_dag", c"apply_sqrt_yy",
     c"apply_sqrt_yy_dag", c"apply_sqrt_zz", c"apply_sqrt_zz_dag",
 ];
+/// Names of the state and measurement functions (numbers 61 to 71).
+const STATE_FUNCTION_NAMES: [&CStr; 11] = [
+    c"zero_state", c"state_work_len", c"canonical_rows_len", c"state_apply_gate", c"state_apply_circuit",
+    c"measure_z", c"measure_pauli", c"expectation", c"reset_z", c"stabilizer_canonical_form", c"states_equal",
+];
+/// Copy `src` to the front of `dst`.
+const fn copy_names<'a>(mut src: &[&'a CStr], mut dst: &mut [&'a CStr]) {
+    while let ([s, st @ ..], [d, dt @ ..]) = (src, dst) {
+        *d = *s;
+        src = st;
+        dst = dt;
+    }
+}
+/// Names of the functions; the index is the function number.
+pub const FUNCTION_NAMES: [&CStr; 72] = {
+    let mut all = [c""; 72];
+    let (first, second) = all.split_at_mut(61);
+    copy_names(&BASE_FUNCTION_NAMES, first);
+    copy_names(&STATE_FUNCTION_NAMES, second);
+    all
+};
 
 /// Why a call failed: the module refused it (`BadCall`), or the core gave an error with the C detail.
 #[derive(Clone, Copy, Debug)]
@@ -147,13 +168,16 @@ fn rng(slot: usize) -> impl FnMut() -> u64 {
 
 fn names_of(function: u32) -> Result<Names, Fault> {
     Ok(match function {
-        0..=3 | 50 => &["n"], 7 | 8 => &["p"], 9 => &["a", "b", "out"], 10 | 11 => &["a", "b"],
+        0..=3 | 50 | 61..=63 => &["n"], 7 | 8 => &["p"], 9 => &["a", "b", "out"], 10 | 11 => &["a", "b"],
         12..=17 | 35..=38 => &["t", "q"], 22 => &["n", "bits"], 26 => &["t", "p", "out"],
         27 => &["first", "second", "out"], 28 => &["t", "out"], 29 | 40 | 41 => &["out", "rng"],
         33 => &["s", "bits", "signs"], 34 => &["t", "w"], 39 => &["t", "p", "out", "work"],
-        18..=20 | 42..=45 | 56..=60 => &["t", "a", "b"], 24 => &["t", "gate"], 25 => &["t", "gates"],
+        18..=20 | 42..=45 | 56..=60 => &["t", "a", "b"], 24 | 64 => &["t", "gate"], 25 | 65 => &["t", "gates"],
         30 => &["t", "work", "gates"], 31 | 54 => &["s", "x", "z"], 52 => &["s", "n", "x", "z"], 32 | 53 | 55 => &["p", "w"],
         46 => &["n", "gates", "out"], 47 => &["n", "gates"], 48 | 49 => &["gates", "p"], 51 => &["p", "gates"],
+        66 | 69 => &["t", "qubit", "random_bit", "work"],
+        67 => &["t", "pauli", "random_bit", "work"], 68 => &["t", "pauli", "work"], 70 => &["t", "rows", "signs"],
+        71 => &["a", "b", "work"],
         _ => return Err(Fault::BadCall("unknown function number")),
     })
 }
@@ -265,10 +289,74 @@ fn circuit_call(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fa
 
 fn run(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     match f {
+        61..=71 => state_call(f, r, out),
         31 | 32 | 52..=55 => text_call(f, r, out),
         3 | 18..=20 | 24 | 25 | 30 | 42..=51 | 56..=60 => circuit_call(f, r, out),
         _ => base_call(f, r, out),
     }
+}
+
+fn bit_of(r: &mut Reader<'_>) -> Result<bool, Fault> {
+    match r.num()? { 0 => Ok(false), 1 => Ok(true), _ => Err(Fault::BadCall("random bit above 1")) }
+}
+fn put_measure(out: &mut Vec<f64>, m: c::state::Measurement, s: &c::state::State<Vec<u64>>) {
+    out.extend([flag(m.outcome), flag(m.random)]);
+    put_tableau(out, s.tableau());
+}
+
+fn state_call(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    use c::state as st;
+    let m = core(r.names);
+    match f {
+        61..=63 => {
+            let n = r.num()?;
+            r.done()?;
+            match f {
+                61 => { let (b, g) = r.sizes(n)?; put_tableau(out, st::zero_state(n, vec![0; b], vec![0; g]).map_err(m)?.tableau()); }
+                62 => out.push(float(st::state_work_len(n).map_err(m)?)),
+                _ => out.push(float(st::canonical_rows_len(n).map_err(m)?)),
+            }
+        }
+        64 | 65 => {
+            let mut s = st::State::from_tableau(r.tableau()?);
+            if f == 64 { let g = r.gate()?; r.done()?; st::apply_gate(&mut s, g).map_err(m)?; }
+            else { let g = r.gates()?; r.done()?; st::apply_circuit(&mut s, &g).map_err(m)?; }
+            put_tableau(out, s.tableau());
+        }
+        66 | 69 => {
+            let mut s = st::State::from_tableau(r.tableau()?);
+            let (q, bit) = (r.num()?, bit_of(r)?);
+            r.done()?;
+            let mut work = vec![0; st::state_work_len(s.n()).map_err(m)?];
+            let res = if f == 66 { st::measure_z(&mut s, q, bit, &mut work) } else { st::reset_z(&mut s, q, bit, &mut work) }.map_err(m)?;
+            put_measure(out, res, &s);
+        }
+        67 | 68 => {
+            let mut s = st::State::from_tableau(r.tableau()?);
+            let p = r.pauli()?;
+            let bit = if f == 67 { bit_of(r)? } else { false };
+            r.done()?;
+            let mut work = vec![0; st::state_work_len(s.n()).map_err(m)?];
+            if f == 67 { let res = st::measure_pauli(&mut s, &p, bit, &mut work).map_err(m)?; put_measure(out, res, &s); }
+            else { out.push(f64::from(st::expectation(&s, &p, &mut work).map_err(m)?)); }
+        }
+        70 => {
+            let s = st::State::from_tableau(r.tableau()?);
+            r.done()?;
+            let n = s.n();
+            let (mut rows, mut signs) = (vec![0; st::canonical_rows_len(n).map_err(m)?], vec![0; c::words(n)]);
+            st::stabilizer_canonical_form(&s, &mut rows, &mut signs).map_err(m)?;
+            out.push(float(n));
+            out.extend(rows.iter().chain(&signs).map(|w| f64::from_bits(*w)));
+        }
+        _ => {
+            let (a, b) = (st::State::from_tableau(r.tableau()?), st::State::from_tableau(r.tableau()?));
+            r.done()?;
+            let mut work = vec![0; st::state_work_len(a.n()).map_err(m)?];
+            out.push(flag(st::states_equal(&a, &b, &mut work).map_err(m)?));
+        }
+    }
+    Ok(())
 }
 
 fn base_call(f: u32, r: &mut Reader<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
@@ -634,6 +722,6 @@ mod tests {
         assert_eq!(rm_pauli_wasm_call(7), RM_PAULI_WASM_BAD_CALL);
         let source = include_str!("../../capi/src/lib.rs");
         assert!(FUNCTION_NAMES[..42].iter().all(|n| source.contains(&format!("rm_pauli_{}", n.to_str().unwrap()))));
-        assert_eq!(rm_pauli_wasm_function_count(), 61);
+        assert_eq!(rm_pauli_wasm_function_count(), 72);
     }
 }
