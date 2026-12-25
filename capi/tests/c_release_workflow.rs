@@ -84,12 +84,14 @@ fn docs_have_prebuilt_section() {
 fn matrix_has_ten_entries_with_levels() {
     let text = read(".github/workflows/c-release.yml");
     let build = &text[..text.find("\n  release:").unwrap_or(text.len())];
-    let entries: Vec<&str> = build.split("\n          - target: ").skip(1).collect();
+    let entries: Vec<&str> = build.split("\n          - ").skip(1).collect();
     assert_eq!(entries.len(), 10);
     let count = |t: &str, l: &str| {
         entries
             .iter()
-            .filter(|e| e.starts_with(&format!("{t}\n")) && e.contains(&format!("level: {l}")))
+            .filter(|e| {
+                e.contains(&format!("target: {t}\n")) && e.contains(&format!("level: {l}\n"))
+            })
             .count()
     };
     for t in [
