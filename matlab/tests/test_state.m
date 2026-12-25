@@ -190,7 +190,8 @@ end
 %!test
 %! % Given a Pauli string, when letters are set and read, then each letter comes back.
 %! p = ricemath.pauli.parse_pauli_reversed('-ZYX');
-%! assert([ricemath.pauli.letter(p, 0), ricemath.pauli.letter(p, 1), ricemath.pauli.letter(p, 2)], [1, 2, 3]);
+%! got = [ricemath.pauli.letter(p, 0), ricemath.pauli.letter(p, 1), ricemath.pauli.letter(p, 2)];
+%! assert(got, [1, 2, 3]);
 %! for k = 0:3
 %! q = ricemath.pauli.set_letter(p, 1, k);
 %! assert(ricemath.pauli.letter(q, 1), k);
@@ -198,7 +199,7 @@ end
 %! end
 %! assert(ricemath.pauli.write_pauli_sparse(ricemath.pauli.set_letter(p, 1, 0)), '-X0*Z2');
 %!test
-%! % Given invalid input, when a text or letter function is called, then it raises the error of the package.
+%! % Given invalid input, when a text or letter function is called, then the package error comes.
 %! p = ricemath.pauli.parse_pauli_reversed('+XZ');
 %! calls = {@() ricemath.pauli.letter(p, 2), @() ricemath.pauli.set_letter(p, 5, 1), ...
 %! @() ricemath.pauli.set_letter(p, 0, 9), @() ricemath.pauli.parse_pauli_reversed('+Q'), ...
