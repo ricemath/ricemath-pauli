@@ -18,8 +18,9 @@ FORMS = {
 # State and measurement exports: MATLAB and Octave do not have them yet (see docs/matlab.md), so the
 # generator leaves them out of both the bound and the skipped list.
 STATE_ONLY = {
-    "state_work_len", "canonical_rows_len", "zero_state", "state_apply_gate", "state_apply_circuit",
-    "measure_z", "measure_pauli", "expectation", "reset_z", "stabilizer_canonical_form", "states_equal",
+    "state_work_len", "canonical_rows_len", "zero_state", "state_apply_gate",
+    "state_apply_circuit", "measure_z", "measure_pauli", "expectation", "reset_z",
+    "stabilizer_canonical_form", "states_equal",
 }
 COPYRIGHT ="% Copyright (c) 2026 Kevin J. Rice\n"
 
