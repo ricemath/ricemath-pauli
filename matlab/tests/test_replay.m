@@ -17,9 +17,7 @@ function test_replay()
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     random = strsplit(strtrim(fileread(fullfile(root, 'tests/data/random_pauli.tsv'))), '\n');
     random = random(~cellfun(@(s) isempty(s) || s(1) == '#', random));
-    % Text and letter functions are replayed from their own tables by test_state.m.
-    text_names = {'letter', 'set_letter', 'parse_pauli_sparse', 'parse_pauli_reversed', ...
-                  'write_pauli_sparse', 'write_pauli_reversed'};
+    text_names = text_functions();
     seen = {};
     oversized = {};
     rows = 0;
@@ -231,4 +229,10 @@ function names = function_names()
     [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
     assert(status, 0);
     assert(sort(setdiff(names, bound)), sort(strsplit(strtrim(skipped))));
+end
+
+function names = text_functions()
+    % Text and letter functions are replayed from their own tables by test_state.m.
+    names = {'letter', 'set_letter', 'parse_pauli_sparse', 'parse_pauli_reversed', ...
+             'write_pauli_sparse', 'write_pauli_reversed'};
 end
