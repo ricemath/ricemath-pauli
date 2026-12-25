@@ -94,6 +94,29 @@ Argument rules:
 | `PAULI.CANCEL_INVERSE_PAIRS` | n, gates | `rm_pauli_cancel_inverse_pairs` |
 | `PAULI.SYNTHESIZE` | t, work, gates | `rm_pauli_synthesize` |
 | `PAULI.PAULI_TO_Z_CIRCUIT` | p, gates | `rm_pauli_pauli_to_z_circuit` |
+| `PAULI.TABLEAU_IDENTITY` | n | `rm_pauli_tableau_identity` |
+| `PAULI.TABLEAU_ROW` | t, r | `rm_pauli_tableau_row` |
+| `PAULI.SET_LETTER` | p, q, letter | `rm_pauli_set_letter` |
+| `PAULI.MEASURE_Z` | t, q, bit | `rm_pauli_measure_z` |
+| `PAULI.RESET_Z` | t, q, bit | `rm_pauli_reset_z` |
+| `PAULI.MEASURE_PAULI` | t, p, bit | `rm_pauli_measure_pauli` |
+| `PAULI.EXPECTATION` | t, p | `rm_pauli_expectation` |
+| `PAULI.STABILIZER_CANONICAL_FORM` | t | `rm_pauli_stabilizer_canonical_form` |
+| `PAULI.STATES_EQUAL` | a, b | `rm_pauli_states_equal` |
+
+### State and element functions
+
+These nine functions use the same range layout as the other functions: a Pauli string is `n, phase, x words, z words`, and a tableau or a stabilizer state is `n, bit words, sign words`.
+
+- `PAULI.TABLEAU_IDENTITY(n)` gives the identity tableau of `n` qubits.
+- `PAULI.TABLEAU_ROW(t, r)` gives row `r` (zero-based) as a Pauli range.
+- `PAULI.SET_LETTER(p, q, letter)` gives the Pauli range with the letter at qubit `q` set. Letters are 0 for I, 1 for X, 2 for Y and 3 for Z.
+- `PAULI.MEASURE_Z(t, q, bit)`, `PAULI.RESET_Z(t, q, bit)` and `PAULI.MEASURE_PAULI(t, p, bit)` give one row: the outcome, the random flag, then the new state as a tableau range. `bit` (0 or 1) is the choice for a random outcome. The function makes its own work memory, so you pass no work range.
+- `PAULI.EXPECTATION(t, p)` gives 1, -1 or 0.
+- `PAULI.STABILIZER_CANONICAL_FORM(t)` gives the row words of the unique stabilizer form, then its sign words.
+- `PAULI.STATES_EQUAL(a, b)` gives 1 when the two states are equal, else 0.
+
+An invalid input gives `#NUM!`, as for the other functions. The C library has no form with an uncertainty for these functions, so no `_U` form exists: all results are exact. `xll_replay` cannot replay these nine functions from the fixture results, because that file has no row for them; the harness (`excel-xll/tests/states.c`) compares each one with the C library instead.
 
 ## Errors
 
