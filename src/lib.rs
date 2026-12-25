@@ -44,6 +44,7 @@ pub mod inverse;
 pub mod pauli;
 pub mod random;
 pub mod single;
+pub mod state;
 pub mod synthesis;
 pub mod tableau;
 pub mod tableau_text;

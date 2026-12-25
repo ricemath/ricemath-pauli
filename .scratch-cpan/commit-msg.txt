@@ -1,6 +1,0 @@
-gate: treat skipped Perl tests as failures in the built-library run
-
-The gate only caught "# SKIP" lines. prove reports a skipped test file as
-"t/NN-name.t ... skipped: reason", which the check missed. Match both forms.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>

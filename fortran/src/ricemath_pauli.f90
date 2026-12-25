@@ -372,16 +372,16 @@ module ricemath_pauli
         type(rm_pauli_error_detail), optional, intent(inout) :: detail
         integer(c_int32_t) :: code
       end function rm_pauli_write_tableau
-      function rm_pauli_error_kind(code) bind(C, name="rm_pauli_error_kind") result(code)
+      function rm_pauli_error_kind(c) bind(C, name="rm_pauli_error_kind") result(code)
         import
         implicit none
-        integer(c_int32_t), value :: code
+        integer(c_int32_t), value :: c
         integer(c_int32_t) :: code
       end function rm_pauli_error_kind
-      function rm_pauli_error_kind_name(code) bind(C, name="rm_pauli_error_kind_name") result(code)
+      function rm_pauli_error_kind_name(c) bind(C, name="rm_pauli_error_kind_name") result(code)
         import
         implicit none
-        integer(c_int32_t), value :: code
+        integer(c_int32_t), value :: c
         type(c_ptr) :: code
       end function rm_pauli_error_kind_name
       function rm_pauli_version() bind(C, name="rm_pauli_version") result(code)
