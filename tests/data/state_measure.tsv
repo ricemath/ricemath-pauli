@@ -1,8 +1,8 @@
 # generator: tools/oracle/gen_state_measure.py 1.0; python 3.14.6; numpy 2.3.5; date 2026-12-24
 # file: stabilizer states and measurement; 1506 rows; seed 20261224
 # columns: kind(z|pauli|reset|expect|group) n circuit arg bit outcome random prob group
-# route: O dense state vectors in numpy; group = all 2^n signed Pauli strings with <P> = +1
-# after the operation (reset: the state after Z_q measure and X if -1); expect: outcome is -1, 0 or 1
+# route: O dense state vectors in numpy; group = all 2^n signed Paulis with <P> = +1
+# after the operation (reset: after Z_q measure and X if -1); expect: outcome is -1, 0, 1
 # circuit: gates in time order, text H 0;CX 0 1; outcome 1 is the eigenvalue -1
 z	2	H 0;CX 0 1	+ZI	0	0	1	1/2	+II,+IZ,+ZI,+ZZ
 z	2	H 0;CX 0 1	+ZI	1	1	1	1/2	+II,-IZ,-ZI,+ZZ

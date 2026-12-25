@@ -1,7 +1,8 @@
 """Generator of tests/data/state_measure.tsv: reference rows of stabilizer states and measurement.
 
-Route O: dense complex state vectors in numpy (up to 4 qubits), with its own matrices. The generator shares no code with the crate and does not use
-model.py. For each circuit it gives the state |psi> = U|0>; for each operation the probabilities of the outcomes
+Route O: dense complex state vectors in numpy (up to 4 qubits), with its own matrices. The
+generator shares no code with the crate and does not use model.py. For each circuit it gives the
+state |psi> = U|0>; for each operation the probabilities of the outcomes
 (p(+1) = <psi|(I+P)/2|psi>), and the full list of signed Pauli strings that stabilize the state
 after the measurement (exactly 2^n of them, checked). A test checks that the stabilizer rows of
 the crate are all in that list; n independent rows in a group of 2^n elements are the group.
