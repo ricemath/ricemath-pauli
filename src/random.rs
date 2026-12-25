@@ -91,6 +91,14 @@ const ROW_DRAW_LIMIT: usize = 1000;
 /// [`Tableau::identity`] initializes the output storage;
 /// [`crate::apply_circuit`] builds a specified Clifford;
 /// [`crate::synthesize`] converts a sampled tableau into gates.
+///
+/// # References
+///
+/// Kind: algorithm. Method: `docs/methods/random.md#random_clifford`.
+/// - Bravyi, S., Maslov, D. (2021), Hadamard-Free Circuits Expose the Structure of the Clifford Group; role: see-also; locator: missing; not read by the authors.
+/// - Koenig, R., Smolin, J. A. (2014), How to efficiently select an arbitrary Clifford group element; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: not complete yet (no complete source: no full derivation and the source was not read).
 pub fn random_clifford<S, R>(out: &mut Tableau<S>, rng: &mut R) -> Result<(), Error>
 where
     S: AsRef<[u64]> + AsMut<[u64]>,
@@ -152,6 +160,11 @@ where
 ///
 /// [`random_pauli_nonidentity`] samples from the nonidentity strings;
 /// [`random_clifford`] samples a Clifford tableau.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/random.md#random_pauli`.
+/// Source status: complete.
 pub fn random_pauli<S, R>(out: &mut Pauli<S>, rng: &mut R) -> Result<(), Error>
 where
     S: AsRef<[u64]> + AsMut<[u64]>,
@@ -206,6 +219,11 @@ where
 ///
 /// [`random_pauli`] also samples the identity string;
 /// [`random_clifford`] samples a Clifford tableau.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/random.md#random_pauli_nonidentity`.
+/// Source status: complete.
 pub fn random_pauli_nonidentity<S, R>(out: &mut Pauli<S>, rng: &mut R) -> Result<(), Error>
 where
     S: AsRef<[u64]> + AsMut<[u64]>,

@@ -75,6 +75,11 @@ impl<S: AsRef<[u64]>> State<S> {
     ///
     /// - [`crate::state::zero_state`] makes the state `|0...0>`.
     /// - [`State::tableau`] gives the tableau back.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/state.md#state-accessors`.
+    /// Source status: complete.
     pub fn from_tableau(t: Tableau<S>) -> Self {
         Self { t }
     }
@@ -97,6 +102,11 @@ impl<S: AsRef<[u64]>> State<S> {
     /// # See also
     ///
     /// - [`State::tableau`] gives the rows.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/state.md#state-accessors`.
+    /// Source status: complete.
     pub fn n(&self) -> usize {
         self.t.n()
     }
@@ -119,6 +129,11 @@ impl<S: AsRef<[u64]>> State<S> {
     /// # See also
     ///
     /// - [`State::from_tableau`] is the inverse.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/state.md#state-accessors`.
+    /// Source status: complete.
     pub fn tableau(&self) -> &Tableau<S> {
         &self.t
     }
@@ -150,6 +165,11 @@ impl<S: AsRef<[u64]>> State<S> {
 ///
 /// - [`apply_circuit`] runs a gate list on the state.
 /// - [`measure_z`] measures a qubit.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/state.md#zero_state`.
+/// Source status: complete.
 pub fn zero_state<S: AsRef<[u64]> + AsMut<[u64]>>(
     n: usize,
     bits: S,
@@ -181,6 +201,11 @@ pub fn zero_state<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// # See also
 ///
 /// - [`measure_z`] uses this memory.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/state.md#state_work_len`.
+/// Source status: complete.
 pub fn state_work_len(n: usize) -> Result<usize, Error> {
     check_qubits(n)?;
     Ok(4 * words(n))
@@ -207,6 +232,11 @@ pub fn state_work_len(n: usize) -> Result<usize, Error> {
 /// # See also
 ///
 /// - [`stabilizer_canonical_form`] writes into this storage.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/state.md#canonical_rows_len`.
+/// Source status: complete.
 pub fn canonical_rows_len(n: usize) -> Result<usize, Error> {
     check_qubits(n)?;
     Ok(2 * n * words(n))
@@ -246,6 +276,10 @@ pub struct Measurement {
 ///
 /// - [`apply_circuit`] applies a list.
 /// - [`crate::apply_gate`] is the code under it.
+///
+/// # References
+///
+/// Same method as `circuit::apply_gate`; see its section for the method and the sources.
 pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
     state: &mut State<S>,
     gate: Gate,
@@ -276,6 +310,10 @@ pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// - [`apply_gate`] applies one gate.
 /// - [`measure_z`] measures after the circuit.
+///
+/// # References
+///
+/// Same method as `circuit::apply_circuit`; see its section for the method and the sources.
 pub fn apply_circuit<S: AsRef<[u64]> + AsMut<[u64]>>(
     state: &mut State<S>,
     gates: &[Gate],
@@ -475,6 +513,13 @@ fn replace_pivot<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// - [`measure_pauli`] measures any Hermitian Pauli string.
 /// - [`reset_z`] measures and then sets the qubit to `|0>`.
+///
+/// # References
+///
+/// Kind: algorithm. Method: `docs/methods/state.md#measure_z`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: algorithm; locator: missing; taken from another source that was read.
+///
+/// Source status: not complete yet (no complete source: locator missing; the paper was not read).
 pub fn measure_z<S: AsRef<[u64]> + AsMut<[u64]>>(
     state: &mut State<S>,
     qubit: usize,
@@ -535,6 +580,13 @@ pub fn measure_z<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// - [`measure_z`] is the case `Z_q`.
 /// - [`expectation`] reads the value without a change.
+///
+/// # References
+///
+/// Kind: algorithm. Method: `docs/methods/state.md#measure_pauli`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: algorithm; locator: missing; taken from another source that was read.
+///
+/// Source status: not complete yet (no complete source: locator missing; the paper was not read).
 pub fn measure_pauli<S: AsRef<[u64]> + AsMut<[u64]>, P: AsRef<[u64]>>(
     state: &mut State<S>,
     pauli: &Pauli<P>,
@@ -577,6 +629,13 @@ pub fn measure_pauli<S: AsRef<[u64]> + AsMut<[u64]>, P: AsRef<[u64]>>(
 /// # See also
 ///
 /// - [`measure_pauli`] collapses the state.
+///
+/// # References
+///
+/// Kind: algorithm. Method: `docs/methods/state.md#expectation`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: algorithm; locator: missing; taken from another source that was read.
+///
+/// Source status: not complete yet (no complete source: locator missing; the paper was not read).
 pub fn expectation<S: AsRef<[u64]>, P: AsRef<[u64]>>(
     state: &State<S>,
     pauli: &Pauli<P>,
@@ -617,6 +676,13 @@ pub fn expectation<S: AsRef<[u64]>, P: AsRef<[u64]>>(
 /// # See also
 ///
 /// - [`measure_z`] measures only.
+///
+/// # References
+///
+/// Kind: algorithm. Method: `docs/methods/state.md#reset_z`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: algorithm; locator: missing; taken from another source that was read.
+///
+/// Source status: not complete yet (no complete source: locator missing; the paper was not read).
 pub fn reset_z<S: AsRef<[u64]> + AsMut<[u64]>>(
     state: &mut State<S>,
     qubit: usize,
@@ -683,6 +749,13 @@ fn column_bit(rows: &[u64], w: usize, r: usize, c: usize, n: usize) -> bool {
 /// # See also
 ///
 /// - [`states_equal`] compares two states.
+///
+/// # References
+///
+/// Kind: algorithm. Method: `docs/methods/state.md#stabilizer_canonical_form`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: algorithm; locator: missing; taken from another source that was read.
+///
+/// Source status: not complete yet (no complete source: locator missing; the paper was not read).
 pub fn stabilizer_canonical_form<S: AsRef<[u64]>>(
     state: &State<S>,
     rows: &mut [u64],
@@ -782,6 +855,13 @@ fn mul_canonical(rows: &mut [u64], signs: &mut [u64], w: usize, a: usize, b: usi
 /// # See also
 ///
 /// - [`stabilizer_canonical_form`] gives the unique form.
+///
+/// # References
+///
+/// Kind: algorithm. Method: `docs/methods/state.md#states_equal`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: algorithm; locator: missing; taken from another source that was read.
+///
+/// Source status: not complete yet (no complete source: locator missing; the paper was not read).
 pub fn states_equal<A: AsRef<[u64]>, B: AsRef<[u64]>>(
     a: &State<A>,
     b: &State<B>,

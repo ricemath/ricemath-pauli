@@ -46,6 +46,11 @@ pub const MAX_QUBITS: usize = 16384;
 ///
 /// [`crate::tableau_bits_len`] sizes tableau rows;
 /// [`crate::tableau_signs_len`] sizes tableau signs.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/pauli.md#words`.
+/// Source status: complete.
 #[must_use]
 pub const fn words(n: usize) -> usize {
     n.div_ceil(64)
@@ -96,6 +101,11 @@ impl Letter {
     ///
     /// [`Letter::bits`] performs the reverse conversion;
     /// [`Pauli::letter`] reads a letter from a string.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/pauli.md#letterfrom_bits`.
+    /// Source status: complete.
     #[must_use]
     pub const fn from_bits(x: bool, z: bool) -> Self {
         match (x, z) {
@@ -125,6 +135,11 @@ impl Letter {
     ///
     /// [`Letter::from_bits`] performs the reverse conversion;
     /// [`Pauli::phase`] reads the separate global phase.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/pauli.md#letterbits`.
+    /// Source status: complete.
     #[must_use]
     pub const fn bits(self) -> (bool, bool) {
         match self {
@@ -189,6 +204,11 @@ impl<S: AsRef<[u64]>> Pauli<S> {
     ///
     /// [`Pauli::identity`] creates cleared storage;
     /// [`crate::parse_pauli`] constructs from text.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/pauli.md#paulinew`.
+    /// Source status: complete.
     pub fn new(n: usize, phase: Phase, x: S, z: S) -> Result<Self, Error> {
         check_qubits(n)?;
         check_size("x", words(n), x.as_ref().len())?;
@@ -221,6 +241,11 @@ impl<S: AsRef<[u64]>> Pauli<S> {
     /// # See also
     ///
     /// [`weight`] counts nonidentity letters; [`words`] converts bits to words.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/pauli.md#pauli-accessors`.
+    /// Source status: complete.
     #[must_use]
     pub fn n(&self) -> usize {
         self.n
@@ -246,6 +271,11 @@ impl<S: AsRef<[u64]>> Pauli<S> {
     ///
     /// [`Pauli::set_phase`] replaces this factor;
     /// [`Pauli::letter`] reads a local letter.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/pauli.md#pauli-accessors`.
+    /// Source status: complete.
     #[must_use]
     pub fn phase(&self) -> Phase {
         self.phase
@@ -270,6 +300,11 @@ impl<S: AsRef<[u64]>> Pauli<S> {
     /// # See also
     ///
     /// [`Pauli::z`] borrows the z bits; [`Pauli::letter`] decodes both bits.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/pauli.md#pauli-accessors`.
+    /// Source status: complete.
     #[must_use]
     pub fn x(&self) -> &[u64] {
         self.x.as_ref()
@@ -294,6 +329,11 @@ impl<S: AsRef<[u64]>> Pauli<S> {
     /// # See also
     ///
     /// [`Pauli::x`] borrows the x bits; [`Pauli::letter`] decodes both bits.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/pauli.md#pauli-accessors`.
+    /// Source status: complete.
     #[must_use]
     pub fn z(&self) -> &[u64] {
         self.z.as_ref()
@@ -323,6 +363,11 @@ impl<S: AsRef<[u64]>> Pauli<S> {
     ///
     /// [`Pauli::set_letter`] changes one letter;
     /// [`Pauli::phase`] reads the global factor.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/pauli.md#pauliletter`.
+    /// Source status: complete.
     pub fn letter(&self, q: usize) -> Result<Letter, Error> {
         check_qubit("q", q, self.n)?;
         let (w, b) = (q / 64, q % 64);
@@ -362,6 +407,11 @@ impl<S: AsRef<[u64]>> Pauli<S> {
     /// # See also
     ///
     /// [`Pauli::new`] constructs from separate parts; [`Pauli::x`] borrows only x words.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/pauli.md#pauli-accessors`.
+    /// Source status: complete.
     #[must_use]
     pub fn view(&self) -> Pauli<&[u64]> {
         Pauli {
@@ -407,6 +457,11 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Pauli<S> {
     ///
     /// [`Pauli::new`] preserves supplied parts;
     /// [`Pauli::set_letter`] changes letters after initialization.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/pauli.md#pauliidentity`.
+    /// Source status: complete.
     pub fn identity(n: usize, mut x: S, mut z: S) -> Result<Self, Error> {
         check_qubits(n)?;
         check_size("x", words(n), x.as_ref().len())?;
@@ -441,6 +496,11 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Pauli<S> {
     /// # See also
     ///
     /// [`Pauli::phase`] reads the factor; [`product`] multiplies strings with phases.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/pauli.md#pauliset_phase`.
+    /// Source status: complete.
     pub fn set_phase(&mut self, phase: Phase) {
         self.phase = phase;
     }
@@ -469,6 +529,11 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Pauli<S> {
     /// # See also
     ///
     /// [`Pauli::letter`] reads one letter; [`Pauli::set_phase`] changes the global factor.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/pauli.md#pauliset_letter`.
+    /// Source status: complete.
     pub fn set_letter(&mut self, q: usize, letter: Letter) -> Result<(), Error> {
         check_qubit("q", q, self.n)?;
         let (w, b) = (q / 64, q % 64);
@@ -526,6 +591,11 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Pauli<S> {
 /// # See also
 ///
 /// [`support`] iterates the occupied qubits; [`Pauli::n`] counts all qubits.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/pauli.md#weight`.
+/// Source status: complete.
 #[must_use]
 pub fn weight<S: AsRef<[u64]>>(p: &Pauli<S>) -> usize {
     p.x()
@@ -560,6 +630,11 @@ pub fn weight<S: AsRef<[u64]>>(p: &Pauli<S>) -> usize {
 /// # See also
 ///
 /// [`weight`] returns only the count; [`Pauli::letter`] reads a selected letter.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/pauli.md#support`.
+/// Source status: complete.
 #[must_use]
 pub fn support<S: AsRef<[u64]>>(p: &Pauli<S>) -> Support<'_> {
     Support {
@@ -677,6 +752,11 @@ pub(crate) fn symplectic_words(ax: &[u64], az: &[u64], bx: &[u64], bz: &[u64]) -
 ///
 /// [`commutes`] tests whether order matters;
 /// [`symplectic_inner_product`] returns the commutation parity.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/pauli.md#product`.
+/// Source status: complete.
 pub fn product<A, B, S>(a: &Pauli<A>, b: &Pauli<B>, out: &mut Pauli<S>) -> Result<(), Error>
 where
     A: AsRef<[u64]>,
@@ -727,6 +807,11 @@ where
 /// # See also
 ///
 /// [`commutes`] returns true for parity 0; [`product`] includes the full phase.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/pauli.md#symplectic_inner_product`.
+/// Source status: complete.
 pub fn symplectic_inner_product<A, B>(a: &Pauli<A>, b: &Pauli<B>) -> Result<u8, Error>
 where
     A: AsRef<[u64]>,
@@ -774,6 +859,11 @@ where
 ///
 /// [`symplectic_inner_product`] returns binary parity;
 /// [`product`] computes the ordered product and phase.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/pauli.md#commutes`.
+/// Source status: complete.
 pub fn commutes<A, B>(a: &Pauli<A>, b: &Pauli<B>) -> Result<bool, Error>
 where
     A: AsRef<[u64]>,

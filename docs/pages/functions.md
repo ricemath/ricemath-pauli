@@ -84,6 +84,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** Call it first, then pass the result to [Pauli::new](#paulinew) or [Pauli::identity](#pauliidentity) as the size of `x` and `z`. A tableau needs more storage: see [tableau_bits_len](#tableau_bits_len).
 
+**Sources:** definition; method `docs/methods/pauli.md#words`; complete.
+
 ### tableau_bits_len
 **In plain words:** Tells you how long the `bits` storage of a tableau must be. Use it before you make a tableau.
 **Inputs:** `n`, the number of qubits (1 to 16384). **Result:** the number of words, 4 times `n` times `words(n)`. **It fails when:** `n` is 0 or more than 16384 (invalid input `n`). **Method:** It checks `n` and then multiplies.
@@ -91,6 +93,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 **More detail:** A tableau has `2n` rows. Each row has an `x` part and a `z` part of `words(n)` words each. So the `bits` storage needs `2n * 2 * words(n) = 4 n words(n)` words. For 1 qubit the answer is 4. For 65 qubits it is 520. The number counts `u64` words, not bits and not bytes.
 
 **How it fits:** Use it together with [tableau_signs_len](#tableau_signs_len) to make the two arrays that a tableau needs. [words](#words) gives the size of one row part.
+
+**Sources:** no entry yet (next part of the register).
 
 ### tableau_signs_len
 **In plain words:** Tells you how long the `signs` storage of a tableau must be. There is one sign for each of the `2n` rows.
@@ -100,6 +104,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** Use it with [tableau_bits_len](#tableau_bits_len) to size the storage for a tableau. [parse_tableau](#parse_tableau) and `Tableau::identity` take both arrays.
 
+**Sources:** no entry yet (next part of the register).
+
 ### is_symplectic
 **In plain words:** Tells you if the bits of a table can come from a real Clifford operation. Use it to check data that you read from a file or from a user.
 **Inputs:** `n`, the number of qubits (1 to 16384); `bits`, exactly `tableau_bits_len(n)` words, with no bit set at or above `n`. **Result:** `true` if the rows obey the symplectic rule, else `false`. **It fails when:** `n` is out of range, a bit at or above `n` is set, or `bits` has the wrong length. **Method:** It checks the commutation of each pair of rows with bit operations.
@@ -107,6 +113,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 **More detail:** A real Clifford operation sends `X_0 .. X_(n-1), Z_0 .. Z_(n-1)` to `2n` Pauli strings that obey one rule. For each pair of rows, the [symplectic](https://en.wikipedia.org/wiki/Symplectic_vector_space) product is 1 when the pair is the image of `X_j` and `Z_j`, and 0 for every other pair. The function checks this rule for every pair of rows. A table that fails the rule gives `false`, not an error. The function looks at the bits only and does not look at the signs.
 
 **How it fits:** Use it to check bits that you read from outside, before you build a tableau. [parse_tableau](#parse_tableau) runs the same check for you. The rule uses [symplectic_inner_product](#symplectic_inner_product) on each pair.
+
+**Sources:** no entry yet (next part of the register).
 
 ## Pauli strings
 ### Pauli::new
@@ -117,6 +125,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** Use [Pauli::identity](#pauliidentity) when you want a clean string, and [parse_pauli](#parse_pauli) when your data is text. Then use [product](#product), [commutes](#commutes) or [weight](#weight) on the result.
 
+**Sources:** definition; method `docs/methods/pauli.md#paulinew`; complete.
+
 ### Pauli::identity
 **In plain words:** Makes the string of all `I` letters with phase `+1`. Use it to get a clean string to write a result into.
 **Inputs:** `n`, the number of qubits (1 to 16384); `x` and `z`, writable storage of `words(n)` words each. **Result:** the identity string; your storage is cleared. **It fails when:** `n` is out of range or the storage has the wrong length. **Method:** It checks the sizes and sets all bits to 0.
@@ -124,6 +134,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 **More detail:** The identity string has the letter `I` on every qubit and phase `+1`. The function sets every word of `x` and `z` to 0 and keeps the storage. It is a good first step before you call [product](#product), because `product` writes its answer into a string that you already have.
 
 **How it fits:** [words](#words) tells you how large `x` and `z` must be. [Pauli::new](#paulinew) makes a string from bits that you already have.
+
+**Sources:** definition; method `docs/methods/pauli.md#pauliidentity`; complete.
 
 ### weight
 **In plain words:** Tells you how many qubits a Pauli string changes. Use it to measure how large an error is.
@@ -133,6 +145,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** [support](#support) lists the same qubits one by one. Use [product](#product) first when you want the weight of a combined error.
 
+**Sources:** definition; method `docs/methods/pauli.md#weight`; complete.
+
 ### support
 **In plain words:** Gives you the list of qubits that a Pauli string changes. Use it to find where an error sits.
 **Inputs:** `p`, a Pauli string. **Result:** the qubit numbers, from low to high, one at a time. **It fails when:** never. **Method:** It scans the combined `x` and `z` bits for set bits.
@@ -140,6 +154,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 **More detail:** The [support](https://en.wikipedia.org/wiki/Support_(mathematics)) of a Pauli string is the set of qubits where the letter is not `I`. The function gives them one at a time, from the lowest qubit to the highest, and it uses no extra memory. For `ZZI` the support is qubits 0 and 1. The number of items is the [weight](#weight).
 
 **How it fits:** Use it with [weight](#weight) to measure and locate an error. [pauli_to_z_circuit](#pauli_to_z_circuit) uses the lowest support qubit as its target.
+
+**Sources:** definition; method `docs/methods/pauli.md#support`; complete.
 
 ### product
 **In plain words:** Multiplies two Pauli strings and gives the exact phase of the result. Use it when you join two errors or two checks.
@@ -149,6 +165,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** Make the three strings first with [Pauli::identity](#pauliidentity) or [parse_pauli](#parse_pauli). Use [commutes](#commutes) to test if the order of the product matters.
 
+**Sources:** derived; method `docs/methods/pauli.md#product`; complete.
+
 ### commutes
 **In plain words:** Tells you if two Pauli strings can swap places without a sign change. Use it to test if two checks can be measured together.
 **Inputs:** `a` and `b`, Pauli strings with the same number of qubits. **Result:** `true` if they commute, `false` if they anticommute. **It fails when:** `b` has a different number of qubits than `a` (size mismatch). **Method:** It computes the symplectic inner product and tests whether it is 0.
@@ -157,6 +175,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** It tests whether [symplectic_inner_product](#symplectic_inner_product) is 0. Use [product](#product) when you also need the phase of the product.
 
+**Sources:** derived; method `docs/methods/pauli.md#commutes`; complete.
+
 ### symplectic_inner_product
 **In plain words:** Gives 0 when two Pauli strings commute and 1 when they anticommute. Use it when you want a number, for example to fill a matrix.
 **Inputs:** `a` and `b`, Pauli strings with the same number of qubits. **Result:** 0 or 1. **It fails when:** `b` has a different number of qubits than `a` (size mismatch). **Method:** It takes the parity of the bits of `x_a` with `z_b` and of `z_a` with `x_b`.
@@ -164,6 +184,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 **More detail:** The [symplectic](https://en.wikipedia.org/wiki/Symplectic_vector_space) inner product is a bit rule. It is the number of qubits where `a` has `x` and `b` has `z`, plus the number where `a` has `z` and `b` has `x`, taken [mod 2](https://en.wikipedia.org/wiki/Parity_(mathematics)). The result 0 means commute and 1 means anticommute. A number is useful when you fill a matrix of commutation bits, for example for a code.
 
 **How it fits:** [commutes](#commutes) gives the same answer as a true or false value. [is_symplectic](#is_symplectic) uses this product on pairs of tableau rows.
+
+**Sources:** derived; method `docs/methods/pauli.md#symplectic_inner_product`; complete.
 
 ## Text
 ### parse_pauli
@@ -174,6 +196,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** [write_pauli](#write_pauli) is the reverse. For a whole Clifford operation use [parse_tableau](#parse_tableau). In Rust, the module `text` also has `parse_pauli_sparse` (factors such as `X0*Z5`) and `parse_pauli_reversed` (qubit 0 is the last letter).
 
+**Sources:** no entry yet (next part of the register).
+
 ### write_pauli
 **In plain words:** Writes a Pauli string as text, such as `+iXYZI`. Use it to show a result or to save it.
 **Inputs:** `p`, a Pauli string; `w`, a text writer that takes the output. **Result:** the sign (`+`, `+i`, `-` or `-i`) and one letter for each qubit, sent to `w`. **It fails when:** the writer `w` cannot take the next character. **Method:** It writes the sign from the phase and then one letter for each qubit.
@@ -181,6 +205,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 **More detail:** The output is the sign and then one letter for each qubit, with qubit 0 first. The phase is `+`, `+i`, `-` or `-i`. For example, a string with phase `i` and letters `XYZI` becomes `+iXYZI`. The writer `w` is any text writer, so the function needs no allocator.
 
 **How it fits:** [parse_pauli](#parse_pauli) reads this text back. Use it to show the result of [product](#product), [conjugate](#conjugate) or [propagate_pauli](#propagate_pauli).
+
+**Sources:** no entry yet (next part of the register).
 
 ### parse_tableau
 **In plain words:** Reads a Clifford operation from text such as `+Z,+X`. Use it to load a saved operation.
@@ -190,6 +216,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 
 **How it fits:** [write_tableau](#write_tableau) is the reverse. Use [tableau_bits_len](#tableau_bits_len) and [tableau_signs_len](#tableau_signs_len) to size the storage, and [parse_pauli](#parse_pauli) for one string.
 
+**Sources:** no entry yet (next part of the register).
+
 ### write_tableau
 **In plain words:** Writes a tableau as text. Use it to save or to show a Clifford operation.
 **Inputs:** `t`, a tableau; `w`, a text writer. **Result:** the rows as text, separated by commas, each with a sign and one letter for each qubit. **It fails when:** the writer `w` cannot take the next character. **Method:** It writes each row as a sign and letters.
@@ -197,6 +225,8 @@ The usual order of calls: make storage, then a tableau, then gates, then use the
 **More detail:** The text lists the `2n` rows, the images of `X_0 .. X_(n-1)` first and then the images of `Z_0 .. Z_(n-1)`. Each row is a sign and `n` letters, with qubit 0 first. The text of the Hadamard gate on one qubit is `+Z,+X`. The writer `w` is any text writer.
 
 **How it fits:** [parse_tableau](#parse_tableau) reads the text back. It matches [write_pauli](#write_pauli), which writes one row.
+
+**Sources:** no entry yet (next part of the register).
 
 ## Gates
 Each gate function changes a tableau. After the call, the tableau describes the old operation followed by the new gate. A qubit number `q` is from 0 to `n - 1`. On failure the tableau does not change. A qubit number that is too large, or two equal qubits in a two-qubit gate, is invalid input.
@@ -211,6 +241,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** Use [apply_s](#apply_s) for the phase gate and [apply_cx](#apply_cx) for a two-qubit gate. [apply_gate](#apply_gate) picks the gate from data.
 
+**Sources:** derived; method `docs/methods/single.md#apply_h`; complete.
+
 ### apply_s
 **In plain words:** Adds the phase gate S to a tableau. It turns `X` into `Y` on one qubit.
 **Inputs:** `t`, the tableau; `q`, the qubit number. **Result:** the tableau is updated. **It fails when:** `q` is not less than the number of qubits. **Method:** It adds the `x` bit to the `z` bit of qubit `q` in each row and flips the sign when both are set.
@@ -218,6 +250,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 **More detail:** The [phase gate](https://en.wikipedia.org/wiki/Quantum_logic_gate#Phase_shift_gates) S turns `X` into `Y`, `Y` into `-X` and keeps `Z`. A tableau stores what an operation does to each single `X` and `Z`. To add a gate after the stored operation, the function applies the gate to every one of the `2n` rows. S is not its own inverse: two S gates make a `Z` gate.
 
 **How it fits:** [apply_s_dag](#apply_s_dag) undoes it.
+
+**Sources:** derived; method `docs/methods/single.md#apply_s`; complete.
 
 ### apply_s_dag
 **In plain words:** Adds the gate that undoes S. Use it to take back an S gate.
@@ -227,6 +261,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** It undoes [apply_s](#apply_s). [invert_circuit](#invert_circuit) uses it when it reverses a circuit.
 
+**Sources:** derived; method `docs/methods/single.md#apply_s_dag`; complete.
+
 ### apply_x
 **In plain words:** Adds the Pauli `X` gate, the bit flip, to a tableau.
 **Inputs:** `t`, the tableau; `q`, the qubit number. **Result:** the tableau is updated. **It fails when:** `q` is not less than the number of qubits. **Method:** It flips the sign of each row that has `Z` or `Y` on qubit `q`.
@@ -234,6 +270,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 **More detail:** The [Pauli `X` gate](https://en.wikipedia.org/wiki/Quantum_logic_gate#Pauli-X_gate) flips a qubit like a bit. Under conjugation it keeps `X` and turns `Y` into `-Y` and `Z` into `-Z`. So it changes only signs: it flips the sign of each row that has `Z` or `Y` on the qubit. A tableau stores what an operation does to each single `X` and `Z`. To add a gate after the stored operation, the function applies the gate to every one of the `2n` rows.
 
 **How it fits:** [apply_y](#apply_y) and [apply_z](#apply_z) are the other two Pauli gates. [synthesize](#synthesize) uses these gates to fix the signs at the end.
+
+**Sources:** derived; method `docs/methods/single.md#apply_x`; complete.
 
 ### apply_y
 **In plain words:** Adds the Pauli `Y` gate to a tableau.
@@ -243,6 +281,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** See [apply_x](#apply_x) and [apply_z](#apply_z) for the other Pauli gates.
 
+**Sources:** derived; method `docs/methods/single.md#apply_y`; complete.
+
 ### apply_z
 **In plain words:** Adds the Pauli `Z` gate, the phase flip, to a tableau.
 **Inputs:** `t`, the tableau; `q`, the qubit number. **Result:** the tableau is updated. **It fails when:** `q` is not less than the number of qubits. **Method:** It flips the sign of each row that has `X` or `Y` on qubit `q`.
@@ -250,6 +290,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 **More detail:** The [Pauli `Z` gate](https://en.wikipedia.org/wiki/Quantum_logic_gate#Pauli-Z_gate) is the phase flip. It keeps `Z` and turns `X` into `-X` and `Y` into `-Y`. It changes only signs: it flips the sign of each row that has `X` or `Y` on the qubit. A tableau stores what an operation does to each single `X` and `Z`. To add a gate after the stored operation, the function applies the gate to every one of the `2n` rows.
 
 **How it fits:** See [apply_x](#apply_x) and [apply_y](#apply_y). Two [apply_s](#apply_s) gates in a row make one `Z` gate.
+
+**Sources:** derived; method `docs/methods/single.md#apply_z`; complete.
 
 ### apply_cx
 **In plain words:** Adds the controlled-NOT gate. It flips the target qubit when the control qubit is set.
@@ -259,6 +301,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** [apply_cz](#apply_cz) and [apply_swap](#apply_swap) are the other two-qubit gates. [synthesize](#synthesize) uses CX to clear rows.
 
+**Sources:** no entry yet (next part of the register).
+
 ### apply_cz
 **In plain words:** Adds the controlled-Z gate. It flips the phase when both qubits are set. The order of the two qubits does not matter.
 **Inputs:** `t`, the tableau; `a` and `b`, two different qubit numbers. **Result:** the tableau is updated. **It fails when:** a qubit number is too large, or `a` equals `b`. **Method:** It updates the bits of both qubits in each row and flips the sign by the gate rule.
@@ -267,6 +311,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** [apply_cx](#apply_cx) is the controlled-NOT gate. [apply_gate](#apply_gate) can apply either from a `Gate` value.
 
+**Sources:** no entry yet (next part of the register).
+
 ### apply_swap
 **In plain words:** Adds a swap of two qubits. Use it to move the contents of two qubits.
 **Inputs:** `t`, the tableau; `a` and `b`, two different qubit numbers. **Result:** the tableau is updated. **It fails when:** a qubit number is too large, or `a` equals `b`. **Method:** It swaps the bits of the two qubits in each row.
@@ -274,6 +320,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 **More detail:** The swap gate exchanges the states of two qubits. In a tableau this swaps the bits of the two qubits in every row, and no sign changes. A tableau stores what an operation does to each single `X` and `Z`. To add a gate after the stored operation, the function applies the gate to every one of the `2n` rows.
 
 **How it fits:** [synthesize](#synthesize) uses swap to move a letter into place. The two qubits must be different, like for [apply_cx](#apply_cx).
+
+**Sources:** no entry yet (next part of the register).
 
 ## Circuits
 ### apply_gate
@@ -284,6 +332,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** [apply_circuit](#apply_circuit) applies a whole list. [invert_circuit](#invert_circuit) and [cancel_inverse_pairs](#cancel_inverse_pairs) work on lists of the same `Gate` values.
 
+**Sources:** definition; method `docs/methods/circuit.md#circuitapply_gate`; complete.
+
 ### apply_circuit
 **In plain words:** Adds a whole list of gates to a tableau. It checks all gates first, so a bad list changes nothing.
 **Inputs:** `t`, the tableau; `gates`, a list of `Gate` values with qubit numbers from 0 to `n - 1`. **Result:** the tableau is updated by all gates, in order. **It fails when:** any gate has a qubit number that is too large or two equal qubits (invalid input `gate`); the tableau does not change. **Method:** It checks each gate and then applies them in order.
@@ -291,6 +341,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 **More detail:** A [quantum circuit](https://en.wikipedia.org/wiki/Quantum_circuit) is a list of gates in time order. The function first checks every gate. Only when all gates are valid does it apply them, one after the other, so a bad list never leaves a half-changed tableau. The result is the tableau of the whole circuit.
 
 **How it fits:** It calls [apply_gate](#apply_gate) for each gate. To go the other way, from a tableau back to a circuit, use [synthesize](#synthesize).
+
+**Sources:** definition; method `docs/methods/circuit.md#circuitapply_circuit`; complete.
 
 ## Conjugation and composition
 ### conjugate
@@ -301,6 +353,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** Build the tableau first with [apply_circuit](#apply_circuit) or [parse_tableau](#parse_tableau). [propagate_pauli](#propagate_pauli) gives the same answer from a gate list without a tableau, and [conjugate_inverse](#conjugate_inverse) goes backward.
 
+**Sources:** derived; method `docs/methods/compose.md#conjugate`; complete.
+
 ### compose
 **In plain words:** Joins two Clifford operations into one. The first runs before the second. Use it to merge two circuits into one tableau.
 **Inputs:** `first` and `second`, tableaux with the same number of qubits; `out`, a tableau for the result with that same number. **Result:** `out` holds the operation "first, then second". **It fails when:** `second` or `out` has a different number of qubits than `first` (size mismatch); `out` does not change. **Method:** It conjugates each row of `first` by `second`.
@@ -309,6 +363,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** It uses [conjugate](#conjugate) for each row. Instead of composing, you can also call [apply_circuit](#apply_circuit) again on the same tableau.
 
+**Sources:** derived; method `docs/methods/compose.md#compose`; complete.
+
 ### inverse
 **In plain words:** Gives the operation that undoes a Clifford operation. Use it to run a circuit backward.
 **Inputs:** `t`, a tableau; `out`, a tableau for the result with the same number of qubits. **Result:** `out` holds the inverse operation. **It fails when:** `out` has a different number of qubits than `t` (size mismatch); `out` does not change. **Method:** It transposes the symplectic bit matrix and fixes the signs.
@@ -316,6 +372,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 **More detail:** The inverse of a Clifford operation `C` is the operation that undoes it. The bits of a tableau form a [symplectic matrix](https://en.wikipedia.org/wiki/Symplectic_matrix) `M`, and the bits of the inverse are the matrix `Omega M^T Omega`, where `M^T` is the [transpose](https://en.wikipedia.org/wiki/Transpose) and `Omega` swaps the `x` half and the `z` half. The signs need a second pass, because each row of the inverse is built from a product of rows of `t`. The cost is about `n^2 words(n)`.
 
 **How it fits:** [conjugate_inverse](#conjugate_inverse) pulls a Pauli string back without building the inverse tableau. [invert_circuit](#invert_circuit) inverts a gate list instead of a tableau.
+
+**Sources:** derived; method `docs/methods/inverse.md#inverse`; complete.
 
 ## Synthesis and random operations
 ### synthesis_bound
@@ -326,6 +384,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** Call it before [synthesize](#synthesize) to size the `gates` list. [tableau_bits_len](#tableau_bits_len) sizes the `work` tableau.
 
+**Sources:** no entry yet (next part of the register).
+
 ### synthesize
 **In plain words:** Builds a circuit of gates for a Clifford operation that you have as a tableau. Use it to turn a table into steps that a machine can run.
 **Inputs:** `t`, the tableau to build; `work`, scratch storage for a tableau with the same number of qubits; `gates`, an output list of at least `synthesis_bound(n)` entries. **Result:** the number `m` of gates written to `gates[..m]`; applied in order to the identity they give `t`; `work` ends as the identity. **It fails when:** `work` has a different number of qubits than `t` (size mismatch), or `gates` is too short (buffer too small); nothing is written. **Method:** It clears the rows one qubit at a time with Hadamard, S, CX and swap gates, and it records each gate.
@@ -334,6 +394,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** Call [synthesis_bound](#synthesis_bound) first to size `gates`. [apply_circuit](#apply_circuit) is the reverse, and you can check the result with it.
 
+**Sources:** no entry yet (next part of the register).
+
 ### random_clifford
 **In plain words:** Makes a random Clifford operation, where each possible operation is equally likely. Use it to test a program with random circuits.
 **Inputs:** `out`, a tableau of 1 to 16384 qubits that takes the result; `rng`, a function that gives a random 64-bit word each time that you call it. **Result:** `out` holds a random operation. **It fails when:** a row is still not allowed after 1000 draws (invalid input `rng`); then `out` is the identity. A good random source almost never does this. **Method:** It draws each row at random until it has the correct commutation with the rows before it.
@@ -341,6 +403,8 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 **More detail:** A random Clifford operation is useful to test code on many different circuits. The function draws the rows one after the other with a symplectic version of the [Gram-Schmidt process](https://en.wikipedia.org/wiki/Gram%E2%80%93Schmidt_process). With a uniform source of 64-bit words, every Clifford operation (up to a global phase) is equally likely: 24 operations for 1 qubit and 11520 for 2 qubits. You give the random source `rng`, because the library has no generator of its own.
 
 **How it fits:** Make the output with `Tableau::identity` first. Then use [synthesize](#synthesize) to turn the random tableau into gates, or [conjugate](#conjugate) to test it on strings. [random_pauli](#random_pauli) makes a random string.
+
+**Sources:** algorithm; method `docs/methods/random.md#random_clifford`; not complete yet.
 
 ## Stabilizer states and measurement
 
@@ -358,6 +422,8 @@ let s = zero_state(1, &mut bits[..], &mut signs[..]).unwrap();
 assert_eq!(s.tableau().bits(), &[1, 0, 0, 1][..]);
 ```
 
+**Sources:** definition; method `docs/methods/state.md#zero_state`; complete.
+
 ### state_work_len
 **In plain words:** Tells how many words of work memory the measurement functions need (`4 words(n)`).
 **Inputs:** `n`. **Result:** the length. **It fails when:** `n` is out of range.
@@ -365,6 +431,8 @@ assert_eq!(s.tableau().bits(), &[1, 0, 0, 1][..]);
 use ricemath_pauli::state::state_work_len;
 assert_eq!(state_work_len(65), Ok(8));
 ```
+
+**Sources:** definition; method `docs/methods/state.md#state_work_len`; complete.
 
 ### apply_gate and apply_circuit (state)
 **In plain words:** Run one gate, or a list of gates in time order, on a state.
@@ -387,6 +455,8 @@ let m = measure_z(&mut s, 0, true, &mut [0u64; 4]).unwrap();
 assert!(!m.outcome && !m.random);
 ```
 
+**Sources:** algorithm; method `docs/methods/state.md#measure_z`; not complete yet.
+
 ### measure_pauli
 **In plain words:** Measures any Hermitian Pauli string (phase +1 or -1).
 **Inputs:** the state; `pauli` with `n` qubits; `random_bit`; `work`. **Result:** `Measurement`. **It fails when:** the string has another qubit count or phase `+i`/`-i`, or `work` is too short.
@@ -400,6 +470,8 @@ let m = measure_pauli(&mut s, &xx, false, &mut [0u64; 8]).unwrap();
 assert!(!m.outcome && !m.random);
 ```
 
+**Sources:** algorithm; method `docs/methods/state.md#measure_pauli`; not complete yet.
+
 ### expectation
 **In plain words:** Gives the mean value of a Hermitian Pauli string on the state: -1, 0 or 1. The state does not change.
 **Inputs:** the state, `pauli`, `work`. **Result:** `-1`, `0` or `1`. **It fails when:** as `measure_pauli`.
@@ -410,6 +482,8 @@ let s = zero_state(1, &mut bits[..], &mut signs[..]).unwrap();
 let z = Pauli::new(1, Phase::MINUS_ONE, &[0u64][..], &[1u64][..]).unwrap();
 assert_eq!(expectation(&s, &z, &mut [0u64; 4]), Ok(-1));
 ```
+
+**Sources:** algorithm; method `docs/methods/state.md#expectation`; not complete yet.
 
 ### reset_z
 **In plain words:** Sets a qubit to `|0>`: it measures Z and flips the qubit if the result was -1.
@@ -422,6 +496,8 @@ apply_gate(&mut s, Gate::X(0)).unwrap();
 let m = reset_z(&mut s, 0, false, &mut [0u64; 4]).unwrap();
 assert!(m.outcome && !m.random);
 ```
+
+**Sources:** algorithm; method `docs/methods/state.md#reset_z`; not complete yet.
 
 ### stabilizer_canonical_form and canonical_rows_len
 **In plain words:** Writes the stabilizer rows in one fixed reduced form, so two equal states give equal output.
@@ -447,6 +523,8 @@ let b = zero_state(1, &mut b2[..], &mut s2[..]).unwrap();
 assert_eq!(states_equal(&a, &b, &mut [0u64; 4]), Ok(true));
 ```
 
+**Sources:** algorithm; method `docs/methods/state.md#states_equal`; not complete yet.
+
 ## Additional operations and binding helpers
 
 ### pauli_to_z_bound
@@ -456,12 +534,16 @@ assert_eq!(states_equal(&a, &b, &mut [0u64; 4]), Ok(true));
 
 **How it fits:** Call it before [pauli_to_z_circuit](#pauli_to_z_circuit) to size the gate list. [synthesis_bound](#synthesis_bound) does the same for [synthesize](#synthesize).
 
+**Sources:** no entry yet (next part of the register).
+
 ### conjugate_inverse
 **In plain words:** Tells you how a Pauli string changes when you undo a Clifford operation.
 
 **More detail:** This is `C^dagger P C`: the string that the operation `C` turns into `P`. It is the backward version of [conjugate](#conjugate). The function does this without building the inverse tableau. It needs scratch storage `work` of `2 * words(n)` words for a middle result.
 
 **How it fits:** Use it instead of [inverse](#inverse) followed by [conjugate](#conjugate) when you have only one string to pull back.
+
+**Sources:** derived; method `docs/methods/inverse.md#conjugate_inverse`; complete.
 
 ### invert_circuit
 **In plain words:** Gives you the circuit that undoes a list of gates.
@@ -470,12 +552,16 @@ assert_eq!(states_equal(&a, &b, &mut [0u64; 4]), Ok(true));
 
 **How it fits:** Apply the original and the inverted list with [apply_circuit](#apply_circuit) to get the identity. [cancel_inverse_pairs](#cancel_inverse_pairs) removes pairs that undo each other.
 
+**Sources:** derived; method `docs/methods/circuit.md#invert_circuit`; complete.
+
 ### cancel_inverse_pairs
 **In plain words:** Removes adjacent gates that undo each other. It can find more pairs after a removal.
 
 **More detail:** Two gates that undo each other waste time. The function goes through the list. For each gate it finds the last kept gate that shares a qubit. It removes that gate when it is the inverse, and otherwise it keeps the new gate. Gates on other qubits do not block a pair, so `H(0), S(1), H(0)` becomes `S(1)`. The function returns the length of the kept front part, and the rest of the list has no defined content. It takes constant extra memory and time that grows with the square of the list length.
 
 **How it fits:** Run it on a list from [invert_circuit](#invert_circuit) or from [synthesize](#synthesize) before you call [apply_circuit](#apply_circuit).
+
+**Sources:** derived; method `docs/methods/circuit.md#cancel_inverse_pairs`; complete.
 
 ### propagate_pauli
 **In plain words:** Follows a Pauli string forward through a circuit.
@@ -484,12 +570,16 @@ assert_eq!(states_equal(&a, &b, &mut [0u64; 4]), Ok(true));
 
 **How it fits:** [conjugate](#conjugate) gives the same answer from a tableau, which is better when you have many strings. [propagate_pauli_back](#propagate_pauli_back) goes the other way.
 
+**Sources:** derived; method `docs/methods/circuit.md#propagate_pauli`; complete.
+
 ### propagate_pauli_back
 **In plain words:** Follows a Pauli string backward through a circuit.
 
 **More detail:** This is the backward version of [propagate_pauli](#propagate_pauli): the result is `C^dagger p C`. The function applies the inverse of each gate, from the last gate to the first. Use it to find which string at the start of a circuit gives your string at the end. The pair of calls with the same gate list gives back the first string.
 
 **How it fits:** [conjugate_inverse](#conjugate_inverse) does the same with a tableau. [invert_circuit](#invert_circuit) builds the reversed gate list.
+
+**Sources:** derived; method `docs/methods/circuit.md#propagate_pauli_back`; complete.
 
 ### pauli_to_z_circuit
 **In plain words:** Builds gates that turn a nonidentity Pauli string into one positive Z letter.
@@ -498,6 +588,8 @@ assert_eq!(states_equal(&a, &b, &mut [0u64; 4]), Ok(true));
 
 **How it fits:** Size the list with [pauli_to_z_bound](#pauli_to_z_bound). Check the result by applying the list to the string with [propagate_pauli](#propagate_pauli).
 
+**Sources:** no entry yet (next part of the register).
+
 ### random_pauli
 **In plain words:** Makes a random Pauli string with a real sign. Each string, including the identity, is equally likely.
 
@@ -505,12 +597,16 @@ assert_eq!(states_equal(&a, &b, &mut [0u64; 4]), Ok(true));
 
 **How it fits:** [random_pauli_nonidentity](#random_pauli_nonidentity) leaves out the identity. [random_clifford](#random_clifford) makes a random operation instead of a string.
 
+**Sources:** definition; method `docs/methods/random.md#random_pauli`; complete.
+
 ### random_pauli_nonidentity
 **In plain words:** Makes a random Pauli string with a real sign and at least one letter other than I.
 
 **More detail:** This is the same idea as [random_pauli](#random_pauli), but a draw with only `I` letters is thrown away and drawn again. The result is one of the `2 * (4^n - 1)` strings that have at least one other letter, each equally likely. After 1000 failed draws the function stops with an error and leaves the identity.
 
 **How it fits:** Use it to get a random error that does something. [weight](#weight) of the result is at least 1.
+
+**Sources:** derived; method `docs/methods/random.md#random_pauli_nonidentity`; complete.
 
 ### error_kind
 **In plain words:** Gives the error category number from an encoded C status code.

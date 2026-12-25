@@ -1,0 +1,296 @@
+# One table for each public function of the parts done so far; the form is in README.md.
+
+["Phase::from_exponent"]
+kind = "definition"
+method = "docs/methods/phase.md#phasefrom_exponent"
+
+["Phase::exponent"]
+kind = "definition"
+method = "docs/methods/phase.md#phaseexponent"
+
+["Phase::is_real"]
+kind = "definition"
+method = "docs/methods/phase.md#phaseis_real"
+
+["Phase::conj"]
+kind = "definition"
+method = "docs/methods/phase.md#phaseconj"
+
+["Gate::check"]
+kind = "definition"
+method = "docs/methods/gate.md#gatecheck"
+
+["Gate::inverse"]
+kind = "definition"
+method = "docs/methods/gate.md#gateinverse"
+
+["circuit::apply_gate"]
+kind = "definition"
+method = "docs/methods/circuit.md#circuitapply_gate"
+
+["circuit::apply_circuit"]
+kind = "definition"
+method = "docs/methods/circuit.md#circuitapply_circuit"
+
+["invert_circuit"]
+kind = "derived"
+method = "docs/methods/circuit.md#invert_circuit"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["cancel_inverse_pairs"]
+kind = "derived"
+method = "docs/methods/circuit.md#cancel_inverse_pairs"
+
+["propagate_pauli"]
+kind = "derived"
+method = "docs/methods/circuit.md#propagate_pauli"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["propagate_pauli_back"]
+kind = "derived"
+method = "docs/methods/circuit.md#propagate_pauli_back"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["conjugate"]
+kind = "derived"
+method = "docs/methods/compose.md#conjugate"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["compose"]
+kind = "derived"
+method = "docs/methods/compose.md#compose"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["inverse"]
+kind = "derived"
+method = "docs/methods/inverse.md#inverse"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["conjugate_inverse"]
+kind = "derived"
+method = "docs/methods/inverse.md#conjugate_inverse"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["words"]
+kind = "definition"
+method = "docs/methods/pauli.md#words"
+
+["Letter::from_bits"]
+kind = "definition"
+method = "docs/methods/pauli.md#letterfrom_bits"
+
+["Letter::bits"]
+kind = "definition"
+method = "docs/methods/pauli.md#letterbits"
+
+["Pauli::new"]
+kind = "definition"
+method = "docs/methods/pauli.md#paulinew"
+
+["Pauli::identity"]
+kind = "definition"
+method = "docs/methods/pauli.md#pauliidentity"
+
+["Pauli::*"]
+kind = "definition"
+method = "docs/methods/pauli.md#pauli-accessors"
+covers = ["n", "phase", "x", "z", "view"]
+
+["Pauli::set_phase"]
+kind = "definition"
+method = "docs/methods/pauli.md#pauliset_phase"
+
+["Pauli::letter"]
+kind = "definition"
+method = "docs/methods/pauli.md#pauliletter"
+
+["Pauli::set_letter"]
+kind = "definition"
+method = "docs/methods/pauli.md#pauliset_letter"
+
+["weight"]
+kind = "definition"
+method = "docs/methods/pauli.md#weight"
+
+["support"]
+kind = "definition"
+method = "docs/methods/pauli.md#support"
+
+["product"]
+kind = "derived"
+method = "docs/methods/pauli.md#product"
+
+["symplectic_inner_product"]
+kind = "derived"
+method = "docs/methods/pauli.md#symplectic_inner_product"
+
+["commutes"]
+kind = "derived"
+method = "docs/methods/pauli.md#commutes"
+
+["random_pauli"]
+kind = "definition"
+method = "docs/methods/random.md#random_pauli"
+
+["random_pauli_nonidentity"]
+kind = "derived"
+method = "docs/methods/random.md#random_pauli_nonidentity"
+
+["random_clifford"]
+kind = "algorithm"
+method = "docs/methods/random.md#random_clifford"
+refs = [
+  { work = "bravyi2021", locator = "missing", read = "none", role = "see-also" },
+  { work = "koenig2014", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_h"]
+kind = "derived"
+method = "docs/methods/single.md#apply_h"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_s"]
+kind = "derived"
+method = "docs/methods/single.md#apply_s"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_s_dag"]
+kind = "derived"
+method = "docs/methods/single.md#apply_s_dag"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_x"]
+kind = "derived"
+method = "docs/methods/single.md#apply_x"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_y"]
+kind = "derived"
+method = "docs/methods/single.md#apply_y"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_z"]
+kind = "derived"
+method = "docs/methods/single.md#apply_z"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_sqrt_x"]
+kind = "derived"
+method = "docs/methods/single.md#apply_sqrt_x"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_sqrt_x_dag"]
+kind = "derived"
+method = "docs/methods/single.md#apply_sqrt_x_dag"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_sqrt_y"]
+kind = "derived"
+method = "docs/methods/single.md#apply_sqrt_y"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_sqrt_y_dag"]
+kind = "derived"
+method = "docs/methods/single.md#apply_sqrt_y_dag"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["State::*"]
+kind = "definition"
+method = "docs/methods/state.md#state-accessors"
+covers = ["n", "tableau", "from_tableau"]
+
+["zero_state"]
+kind = "definition"
+method = "docs/methods/state.md#zero_state"
+
+["state_work_len"]
+kind = "definition"
+method = "docs/methods/state.md#state_work_len"
+
+["canonical_rows_len"]
+kind = "definition"
+method = "docs/methods/state.md#canonical_rows_len"
+
+["state::apply_gate"]
+kind = "same-as"
+of = "circuit::apply_gate"
+
+["state::apply_circuit"]
+kind = "same-as"
+of = "circuit::apply_circuit"
+
+["measure_z"]
+kind = "algorithm"
+method = "docs/methods/state.md#measure_z"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "via", via = "aaronson2004", role = "algorithm" },
+]
+
+["measure_pauli"]
+kind = "algorithm"
+method = "docs/methods/state.md#measure_pauli"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "via", via = "aaronson2004", role = "algorithm" },
+]
+
+["expectation"]
+kind = "algorithm"
+method = "docs/methods/state.md#expectation"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "via", via = "aaronson2004", role = "algorithm" },
+]
+
+["reset_z"]
+kind = "algorithm"
+method = "docs/methods/state.md#reset_z"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "via", via = "aaronson2004", role = "algorithm" },
+]
+
+["stabilizer_canonical_form"]
+kind = "algorithm"
+method = "docs/methods/state.md#stabilizer_canonical_form"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "via", via = "aaronson2004", role = "algorithm" },
+]
+
+["states_equal"]
+kind = "algorithm"
+method = "docs/methods/state.md#states_equal"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "via", via = "aaronson2004", role = "algorithm" },
+]
