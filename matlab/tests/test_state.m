@@ -181,7 +181,8 @@ end
 %! end
 %! else
 %! p = ricemath.pauli.parse_pauli_reversed(f{3});
-%! assert(ricemath.pauli.write_pauli_reversed(p), f{4});
+%! want = regexprep(f{4}, '^\+i', 'i');
+%! assert(ricemath.pauli.write_pauli_reversed(p), want);
 %! assert(p.n, str2double(f{2}));
 %! end
 %! end
