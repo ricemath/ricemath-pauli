@@ -96,6 +96,7 @@ static int docs_check(HMODULE dll) { (void)dll; return 0; }
 #else
 #include "docs.c"
 #endif
+/* NOLINTNEXTLINE(bugprone-suspicious-include) -- the harness is one translation unit */
 #include "states.c"
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }

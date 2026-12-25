@@ -227,9 +227,9 @@ static XLOPER12 *measure_call(XLOPER12 *input, XLOPER12 *pin, double q, double b
     rm_pauli_tableau t = {0}; rm_pauli_string p = {0}; static _Thread_local uint64_t sp[512]; int32_t outcome = 0; int32_t random = 0;
     int32_t code = table(input, 0, &t); if (code == 0 && mode == 1) { code = pauli(pin, &p, sp); } if (code == 0) { code = work_for(t.n); }
     if (code == 0) { const int32_t b = (int32_t)bit; const size_t k = (size_t)q;
-        code = mode == 0 ? rm_pauli_measure_z(&t, k, b, slots[3], lengths[3], &outcome, &random, NULL)
-             : mode == 1 ? rm_pauli_measure_pauli(&t, &p, b, slots[3], lengths[3], &outcome, &random, NULL)
-             : rm_pauli_reset_z(&t, k, b, slots[3], lengths[3], &outcome, &random, NULL); }
+        if (mode == 0) { code = rm_pauli_measure_z(&t, k, b, slots[3], lengths[3], &outcome, &random, NULL); }
+        else if (mode == 1) { code = rm_pauli_measure_pauli(&t, &p, b, slots[3], lengths[3], &outcome, &random, NULL); }
+        else { code = rm_pauli_reset_z(&t, k, b, slots[3], lengths[3], &outcome, &random, NULL); } }
     return code != 0 ? error(code) : put_measured(outcome, random, &t); }
 static XLOPER12 *expect_call(XLOPER12 *input, XLOPER12 *pin) { rm_pauli_tableau t = {0}; rm_pauli_string p = {0}; static _Thread_local uint64_t sp[512]; int32_t out = 0;
     int32_t code = table(input, 0, &t); if (code == 0) { code = pauli(pin, &p, sp); } if (code == 0) { code = work_for(t.n); }

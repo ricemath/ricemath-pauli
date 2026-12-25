@@ -19,7 +19,7 @@ static int st_error(const XLOPER12 *r) { return r != NULL && r->xltype == xltype
 static int st_size_error(const XLOPER12 *r) { return r != NULL && r->xltype == xltypeErr && r->val.err == xlerrValue; }
 static int st_number(const XLOPER12 *r, int32_t want) { return r != NULL && r->xltype == xltypeNum && r->val.num == (double)want; }
 typedef void (*st_any)(void);
-static st_any st_fn(HMODULE dll, const char *name) { st_any p = NULL; FARPROC raw = GetProcAddress(dll, name); memcpy(&p, (const void *)&raw, sizeof(p)); check(p != NULL); return p; }
+static st_any st_fn(HMODULE dll, const char *name) { st_any p = (st_any)GetProcAddress(dll, name); check(p != NULL); return p; }
 static void st_measure(HMODULE dll, const char *name, int mode) { /* mode 0 measure_z, 1 measure_pauli, 2 reset_z */
     typedef XLOPER12 *(WINAPI *zfn)(XLOPER12 *, double, double); typedef XLOPER12 *(WINAPI *pfn)(XLOPER12 *, XLOPER12 *, double);
     for (int bit = 0; bit < 2; ++bit) {
@@ -50,7 +50,7 @@ static int states_check(HMODULE dll) {
     uint64_t fi[ST_LEN]; st_flat(&id, fi); check(st_same(((f_ident)st_fn(dll, "xll_tableau_identity"))(ST_N), fi, ST_LEN));
     check(st_error(((f_ident)st_fn(dll, "xll_tableau_identity"))(-1))); check(st_error(((f_ident)st_fn(dll, "xll_tableau_identity"))(0)));
     /* tableau_row */
-    for (size_t row = 0; row < 2 * ST_N; ++row) { uint64_t px[1] = {0}; uint64_t pz[1] = {0}; rm_pauli_string p = {ST_N, px, pz, 0};
+    for (size_t row = 0; row < (size_t)2 * ST_N; ++row) { uint64_t px[1] = {0}; uint64_t pz[1] = {0}; rm_pauli_string p = {ST_N, px, pz, 0};
         check(rm_pauli_tableau_row(&bell.t, row, &p, NULL) == 0); const uint64_t want[4] = {ST_N, p.phase, px[0], pz[0]};
         check(st_same(((f_row)st_fn(dll, "xll_tableau_row"))(&br, (double)row), want, 4)); }
     check(st_error(((f_row)st_fn(dll, "xll_tableau_row"))(&br, 4))); check(st_error(((f_row)st_fn(dll, "xll_tableau_row"))(&br, -1)));
