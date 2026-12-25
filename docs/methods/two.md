@@ -8,9 +8,9 @@ Each section says what the function calculates, the equation, the steps the code
 
 **Equation.** X_c -> X_c X_t, Z_t -> Z_c Z_t; Z_c and X_t stay fixed.
 
-**Steps in the code.** Check the indices (Gate::Cx(control, target).check(n)). For each row r in 0..2n with (xa, za) and (xb, zb) the x, z bits of the two qubits and s the sign bit: s ^= xc & zt & (xt ^ zc ^ 1); xt ^= xc; zc ^= zt. Cost 2n rows, O(1) each.
+**Steps in the code.** Check the indices (Gate::Cx(control, target).check(n)). For each row r in 0..2n with the x, z bits of the two qubits (named as in the update) and s the sign bit: with (xc, zc) of the control and (xt, zt) of the target: s ^= xc & zt & (xt ^ zc ^ 1); xt ^= xc; zc ^= zt. Cost 2n rows, O(1) each.
 
-**Range and errors.** InvalidInput for an index >= n or for two equal indices (the check of Gate::Gate::Cx(control,); the tableau does not change then.
+**Range and errors.** InvalidInput for an index >= n or for two equal indices (the check Gate::Cx(control, target).check(n)); the tableau does not change then.
 
 **Derivation or source.** Derivation. Conjugation is a homomorphism, so each row (a product of letters) is mapped by the images of the generators X_a, Z_a, X_b, Z_b under the gate; only the letters on the two qubits change. The images are X_c -> X_c X_t, Z_c -> Z_c, X_t -> X_t, Z_t -> Z_c Z_t. Written in the bits, this gives the update above (all bits on the right are the old ones); the other letters of the row are unchanged. The rule was checked against dense matrices for the fixture rows (tools/oracle/model.py).
 
@@ -20,9 +20,9 @@ Each section says what the function calculates, the equation, the steps the code
 
 **Equation.** X_a -> X_a Z_b, X_b -> Z_a X_b; Z_a and Z_b stay fixed.
 
-**Steps in the code.** Check the indices (Gate::Cz(a, b).check(n)). For each row r in 0..2n with (xa, za) and (xb, zb) the x, z bits of the two qubits and s the sign bit: s ^= xa & xb & (za ^ zb); za ^= xb; zb ^= xa. Cost 2n rows, O(1) each.
+**Steps in the code.** Check the indices (Gate::Cz(a, b).check(n)). For each row r in 0..2n with the x, z bits of the two qubits (named as in the update) and s the sign bit: s ^= xa & xb & (za ^ zb); za ^= xb; zb ^= xa. Cost 2n rows, O(1) each.
 
-**Range and errors.** InvalidInput for an index >= n or for two equal indices (the check of Gate::Gate::Cz(a,); the tableau does not change then.
+**Range and errors.** InvalidInput for an index >= n or for two equal indices (the check Gate::Cz(a, b).check(n)); the tableau does not change then.
 
 **Derivation or source.** Derivation. Conjugation is a homomorphism, so each row (a product of letters) is mapped by the images of the generators X_a, Z_a, X_b, Z_b under the gate; only the letters on the two qubits change. The images are X_a -> X_a Z_b, X_b -> Z_a X_b, Z_a -> Z_a, Z_b -> Z_b. Written in the bits, this gives the update above (all bits on the right are the old ones); the other letters of the row are unchanged. The rule was checked against dense matrices for the fixture rows (tools/oracle/model.py).
 
@@ -32,9 +32,9 @@ Each section says what the function calculates, the equation, the steps the code
 
 **Equation.** X_a <-> X_b, Z_a <-> Z_b.
 
-**Steps in the code.** Check the indices (Gate::Swap(a, b).check(n)). For each row r in 0..2n with (xa, za) and (xb, zb) the x, z bits of the two qubits and s the sign bit: exchange (xa, za) and (xb, zb); s does not change (the code does not read it). Cost 2n rows, O(1) each.
+**Steps in the code.** Check the indices (Gate::Swap(a, b).check(n)). For each row r in 0..2n with the x, z bits of the two qubits (named as in the update) and s the sign bit: exchange (xa, za) and (xb, zb); s does not change (the code does not read it). Cost 2n rows, O(1) each.
 
-**Range and errors.** InvalidInput for an index >= n or for two equal indices (the check of Gate::Gate::Swap(a,); the tableau does not change then.
+**Range and errors.** InvalidInput for an index >= n or for two equal indices (the check Gate::Swap(a, b).check(n)); the tableau does not change then.
 
 **Derivation or source.** Derivation. Conjugation is a homomorphism, so each row (a product of letters) is mapped by the images of the generators X_a, Z_a, X_b, Z_b under the gate; only the letters on the two qubits change. The images are X_a <-> X_b and Z_a <-> Z_b; a letter moves with its qubit and no phase arises. Written in the bits, this gives the update above (all bits on the right are the old ones); the other letters of the row are unchanged. The rule was checked against dense matrices for the fixture rows (tools/oracle/model.py).
 
@@ -44,9 +44,9 @@ Each section says what the function calculates, the equation, the steps the code
 
 **Equation.** X_c -> X_c Y_t, Z_t -> Z_c Z_t, with the bit update of the steps as the exact map.
 
-**Steps in the code.** Check the indices (Gate::Cx(control, target).check(n) (the check of CX is used, the same index rules)). For each row r in 0..2n with (xa, za) and (xb, zb) the x, z bits of the two qubits and s the sign bit: s ^= xc & (xt ^ zt) & (xt ^ zc); xt ^= xc; zt ^= xc; zc ^= xt ^ zt (old bits on the right). Cost 2n rows, O(1) each.
+**Steps in the code.** Check the indices (Gate::Cx(control, target).check(n) (the check of CX is used, the same index rules)). For each row r in 0..2n with the x, z bits of the two qubits (named as in the update) and s the sign bit: with (xc, zc) of the control and (xt, zt) of the target: s ^= xc & (xt ^ zt) & (xt ^ zc); xt ^= xc; zt ^= xc; zc ^= xt ^ zt (old bits on the right). Cost 2n rows, O(1) each.
 
-**Range and errors.** InvalidInput for an index >= n or for two equal indices (the check of Gate::Gate::Cx(control,); the tableau does not change then.
+**Range and errors.** InvalidInput for an index >= n or for two equal indices (the check Gate::Cx(control, target).check(n)); the tableau does not change then.
 
 **Derivation or source.** Derivation. Conjugation is a homomorphism, so each row (a product of letters) is mapped by the images of the generators X_a, Z_a, X_b, Z_b under the gate; only the letters on the two qubits change. The update is the table of the conjugation by CY, produced by the generator tools/oracle/gen_two_more.py. Written in the bits, this gives the update above (all bits on the right are the old ones); the other letters of the row are unchanged. The tests replay the generated data tests/data/two_more.tsv.
 
@@ -56,9 +56,9 @@ Each section says what the function calculates, the equation, the steps the code
 
 **Equation.** The map is the bit update of the steps.
 
-**Steps in the code.** Check the indices (Gate::Cx(a, b).check(n) (the check of CX is used)). For each row r in 0..2n with (xa, za) and (xb, zb) the x, z bits of the two qubits and s the sign bit: p = xa ^ xb; s ^= p & ((xa & za) ^ (xb & zb)); za ^= p; zb ^= p; then exchange (xa, za) and (xb, zb) (old bits on the right). Cost 2n rows, O(1) each.
+**Steps in the code.** Check the indices (Gate::Cx(a, b).check(n) (the check of CX is used)). For each row r in 0..2n with the x, z bits of the two qubits (named as in the update) and s the sign bit: p = xa ^ xb; s ^= p & ((xa & za) ^ (xb & zb)); za ^= p; zb ^= p; then exchange (xa, za) and (xb, zb) (old bits on the right). Cost 2n rows, O(1) each.
 
-**Range and errors.** InvalidInput for an index >= n or for two equal indices (the check of Gate::Gate::Cx(a,); the tableau does not change then.
+**Range and errors.** InvalidInput for an index >= n or for two equal indices (the check Gate::Cx(a, b).check(n)); the tableau does not change then.
 
 **Derivation or source.** Derivation. Conjugation is a homomorphism, so each row (a product of letters) is mapped by the images of the generators X_a, Z_a, X_b, Z_b under the gate; only the letters on the two qubits change. The update is the table of the conjugation by ISWAP, produced by the generator tools/oracle/gen_two_more.py. Written in the bits, this gives the update above (all bits on the right are the old ones); the other letters of the row are unchanged. The tests replay the generated data tests/data/two_more.tsv.
 
@@ -68,9 +68,9 @@ Each section says what the function calculates, the equation, the steps the code
 
 **Equation.** The inverse of apply_iswap.
 
-**Steps in the code.** Check the indices (Gate::Cx(a, b).check(n) (the check of CX is used)). For each row r in 0..2n with (xa, za) and (xb, zb) the x, z bits of the two qubits and s the sign bit: As apply_iswap with s ^= p & ((xa & !za) ^ (xb & !zb)). In the code both gates share one helper with a flag dag (0 or 1) and the sign term is p & ((xa & (za ^ dag)) ^ (xb & (zb ^ dag))). Cost 2n rows, O(1) each.
+**Steps in the code.** Check the indices (Gate::Cx(a, b).check(n) (the check of CX is used)). For each row r in 0..2n with the x, z bits of the two qubits (named as in the update) and s the sign bit: As apply_iswap with s ^= p & ((xa & !za) ^ (xb & !zb)). In the code both gates share one helper with a flag dag (0 or 1) and the sign term is p & ((xa & (za ^ dag)) ^ (xb & (zb ^ dag))). Cost 2n rows, O(1) each.
 
-**Range and errors.** InvalidInput for an index >= n or for two equal indices (the check of Gate::Gate::Cx(a,); the tableau does not change then.
+**Range and errors.** InvalidInput for an index >= n or for two equal indices (the check Gate::Cx(a, b).check(n)); the tableau does not change then.
 
 **Derivation or source.** Derivation. Conjugation is a homomorphism, so each row (a product of letters) is mapped by the images of the generators X_a, Z_a, X_b, Z_b under the gate; only the letters on the two qubits change. The update is the table of the conjugation by the adjoint of ISWAP, produced by the generator tools/oracle/gen_two_more.py. Written in the bits, this gives the update above (all bits on the right are the old ones); the other letters of the row are unchanged. The tests replay the generated data tests/data/two_more.tsv.
 
