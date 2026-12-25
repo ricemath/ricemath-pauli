@@ -330,6 +330,48 @@ internal static class Program
         }
     }
 
+    private static void ReplayState(string root)
+    {
+        string[] lines = File.ReadAllLines(Path.Combine(root, "tests", "data", "state_measure.tsv"));
+        int count = 0;
+        foreach (string line in lines.Where(l => l.Length > 0 && !l.StartsWith('#')))
+        {
+            string[] f = line.Split('\t');
+            int n = int.Parse(f[1]);
+            Tableau t = PauliLibrary.ZeroState(n);
+            if (f[2] != "-")
+            {
+                PauliLibrary.StateApplyCircuit(t, f[2].Split(';').Select(ParseGate).ToArray());
+            }
+            bool bit = f[4] == "1";
+            if (f[0] == "expect")
+            {
+                Expect(PauliLibrary.Expectation(t, PauliLibrary.ParsePauli(f[3])).ToString() == f[5], "expectation " + line);
+                continue;
+            }
+            Measurement m = f[0] switch
+            {
+                "z" => PauliLibrary.MeasureZ(t, f[3].IndexOf('Z') - 1, bit),
+                "reset" => PauliLibrary.ResetZ(t, int.Parse(f[3]), bit),
+                "pauli" => PauliLibrary.MeasurePauli(t, PauliLibrary.ParsePauli(f[3]), bit),
+                _ => new Measurement(f[5] == "1", f[6] == "1"),
+            };
+            Expect(m == new Measurement(f[5] == "1", f[6] == "1"), "measurement " + line);
+            string[] group = f[8].Split(',');
+            for (int i = 0; i < n; i++)
+            {
+                Expect(group.Contains(PauliLibrary.WritePauli(PauliLibrary.TableauRow(t, n + i))), "stabilizer " + i + " of " + line);
+            }
+            _ = PauliLibrary.StabilizerCanonicalForm(t);
+            Expect(PauliLibrary.StatesEqual(t, t), "states_equal " + line);
+            count++;
+        }
+        Expect(count == 1281, "state rows replayed: " + count);
+        Tableau z = PauliLibrary.ZeroState(2);
+        ExpectError(() => PauliLibrary.MeasureZ(z, 2, false), "measure_z qubit out of range");
+        ExpectError(() => PauliLibrary.StateApplyGate(z, new Gate(GateKind.H, 5, 0)), "state gate out of range");
+    }
+
     private static int Main()
     {
         string root = FindRoot();
@@ -341,6 +383,7 @@ internal static class Program
         ReplayOps(ops);
         ReplayText(Rows(root, "text.tsv"));
         ReplaySizes(Rows(root, "sizes.tsv"));
+        ReplayState(root);
         TestErrors();
         TestApi();
         TestCallback();

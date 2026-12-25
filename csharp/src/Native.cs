@@ -170,5 +170,16 @@ internal static unsafe partial class Native
     [LibraryImport(Lib)] internal static partial int rm_pauli_propagate_pauli(NGate* g, nuint len, NStr* p, NDetail* d);
     [LibraryImport(Lib)] internal static partial int rm_pauli_propagate_pauli_back(NGate* g, nuint len, NStr* p, NDetail* d);
     [LibraryImport(Lib)] internal static partial int rm_pauli_pauli_to_z_circuit(NStr* p, NGate* g, nuint len, nuint* count, nuint* target, NDetail* d);
+    [LibraryImport(Lib)] internal static partial int rm_pauli_state_work_len(nuint n, nuint* o, NDetail* d);
+    [LibraryImport(Lib)] internal static partial int rm_pauli_canonical_rows_len(nuint n, nuint* o, NDetail* d);
+    [LibraryImport(Lib)] internal static partial int rm_pauli_zero_state(NTab* o, NDetail* d);
+    [LibraryImport(Lib)] internal static partial int rm_pauli_state_apply_gate(NTab* t, NGate* g, NDetail* d);
+    [LibraryImport(Lib)] internal static partial int rm_pauli_state_apply_circuit(NTab* t, NGate* g, nuint len, NDetail* d);
+    [LibraryImport(Lib)] internal static partial int rm_pauli_measure_z(NTab* t, nuint q, int bit, ulong* work, nuint len, int* outcome, int* random, NDetail* d);
+    [LibraryImport(Lib)] internal static partial int rm_pauli_measure_pauli(NTab* t, NStr* p, int bit, ulong* work, nuint len, int* outcome, int* random, NDetail* d);
+    [LibraryImport(Lib)] internal static partial int rm_pauli_expectation(NTab* t, NStr* p, ulong* work, nuint len, int* o, NDetail* d);
+    [LibraryImport(Lib)] internal static partial int rm_pauli_reset_z(NTab* t, nuint q, int bit, ulong* work, nuint len, int* outcome, int* random, NDetail* d);
+    [LibraryImport(Lib)] internal static partial int rm_pauli_stabilizer_canonical_form(NTab* t, ulong* rows, nuint rowsLen, ulong* signs, nuint signsLen, NDetail* d);
+    [LibraryImport(Lib)] internal static partial int rm_pauli_states_equal(NTab* a, NTab* b, ulong* work, nuint len, int* o, NDetail* d);
     [LibraryImport(Lib)] internal static partial nint rm_pauli_version();
 }
