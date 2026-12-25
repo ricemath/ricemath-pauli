@@ -116,17 +116,17 @@ Every name below starts with `PAULI.`. The index links to the section of each fu
 | [`PAULI_TO_Z_BOUND`](#pauli_to_z_bound) | Tells you how many gates you must make room for before you ask for a circuit that maps a Pauli string to `Z`. |
 | [`SYNTHESIZE`](#synthesize) | Builds a circuit of gates for a Clifford operation that you have as a tableau. |
 | [`PAULI_TO_Z_CIRCUIT`](#pauli_to_z_circuit) | Builds a circuit of gates that turns a Pauli string with weight 1 or more into `Z` on one qubit. |
-| [`STATE_WORK_LEN`](#state_work_len) | Gives the work words that the measurement functions need. |
+| [`STATE_WORK_LEN`](#state_work_len) | Tells how many words of work memory the measurement functions need (`4 words(n)`). |
 | [`CANONICAL_ROWS_LEN`](#canonical_rows_len) | Gives the row words of the canonical form. |
-| [`ZERO_STATE`](#zero_state) | Writes the state of all qubits in 0 as a tableau. |
+| [`ZERO_STATE`](#zero_state) | Makes the state of `n` qubits that are all `|0>`. |
 | [`STATE_APPLY_GATE`](#state_apply_gate) | Runs one gate on a state. |
 | [`STATE_APPLY_CIRCUIT`](#state_apply_circuit) | Runs a list of gates on a state, in time order. |
-| [`EXPECTATION`](#expectation) | Reads the value of a Pauli string on a state without changing it: 1, -1 or 0 for random. |
-| [`MEASURE_Z`](#measure_z) | Measures one qubit in the Z basis and gives the outcome and the new state. A random outcome copies your bit. |
-| [`MEASURE_PAULI`](#measure_pauli) | Measures a Pauli string with sign + or - and gives the outcome and the new state. |
-| [`RESET_Z`](#reset_z) | Measures one qubit in the Z basis, then sets it to 0. |
+| [`EXPECTATION`](#expectation) | Gives the mean value of a Hermitian Pauli string on the state: -1, 0 or 1. The state does not change. |
+| [`MEASURE_Z`](#measure_z) | Measures one qubit in the Z basis. If the result is not certain, it is the bit that you give, and the state collapses to match. |
+| [`MEASURE_PAULI`](#measure_pauli) | Measures any Hermitian Pauli string (phase +1 or -1). |
+| [`RESET_Z`](#reset_z) | Sets a qubit to `|0>`: it measures Z and flips the qubit if the result was -1. |
 | [`STABILIZER_CANONICAL_FORM`](#stabilizer_canonical_form) | Writes a unique form of the stabilizer rows, so that equal states give equal cells. |
-| [`STATES_EQUAL`](#states_equal) | Tests whether two states are the same state. |
+| [`STATES_EQUAL`](#states_equal) | Tells if two states of the same size are the same state. |
 
 Not in this language: random_clifford
 
@@ -1421,7 +1421,7 @@ How to read the sections:
 
 ### `STATE_WORK_LEN`
 
-**In plain words:** Gives the work words that the measurement functions need.
+**In plain words:** Tells how many words of work memory the measurement functions need (`4 words(n)`).
 
 - **Call:** `=PAULI.STATE_WORK_LEN(n)`
 - **Inputs:**
@@ -1467,7 +1467,7 @@ How to read the sections:
 
 ### `ZERO_STATE`
 
-**In plain words:** Writes the state of all qubits in 0 as a tableau.
+**In plain words:** Makes the state of `n` qubits that are all `|0>`.
 
 - **Call:** `=PAULI.ZERO_STATE(n)`
 - **Inputs:**
@@ -1538,7 +1538,7 @@ How to read the sections:
 
 ### `EXPECTATION`
 
-**In plain words:** Reads the value of a Pauli string on a state without changing it: 1, -1 or 0 for random.
+**In plain words:** Gives the mean value of a Hermitian Pauli string on the state: -1, 0 or 1. The state does not change.
 
 - **Call:** `=PAULI.EXPECTATION(t, p)`
 - **Inputs:**
@@ -1562,7 +1562,7 @@ How to read the sections:
 
 ### `MEASURE_Z`
 
-**In plain words:** Measures one qubit in the Z basis and gives the outcome and the new state. A random outcome copies your bit.
+**In plain words:** Measures one qubit in the Z basis. If the result is not certain, it is the bit that you give, and the state collapses to match.
 
 - **Call:** `=PAULI.MEASURE_Z(t, q, random_bit)`
 - **Inputs:**
@@ -1587,7 +1587,7 @@ How to read the sections:
 
 ### `MEASURE_PAULI`
 
-**In plain words:** Measures a Pauli string with sign + or - and gives the outcome and the new state.
+**In plain words:** Measures any Hermitian Pauli string (phase +1 or -1).
 
 - **Call:** `=PAULI.MEASURE_PAULI(t, p, random_bit)`
 - **Inputs:**
@@ -1612,7 +1612,7 @@ How to read the sections:
 
 ### `RESET_Z`
 
-**In plain words:** Measures one qubit in the Z basis, then sets it to 0.
+**In plain words:** Sets a qubit to `|0>`: it measures Z and flips the qubit if the result was -1.
 
 - **Call:** `=PAULI.RESET_Z(t, q, random_bit)`
 - **Inputs:**
@@ -1660,7 +1660,7 @@ How to read the sections:
 
 ### `STATES_EQUAL`
 
-**In plain words:** Tests whether two states are the same state.
+**In plain words:** Tells if two states of the same size are the same state.
 
 - **Call:** `=PAULI.STATES_EQUAL(a, b)`
 - **Inputs:**
