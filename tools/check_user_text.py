@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text a user reads has no words from the work on the library.
 
 Standard library only. Run: python3 -I tools/check_user_text.py
@@ -43,10 +42,10 @@ def problems_in_line(text: str) -> list[tuple[str, str]]:
     """Return a list of (kind, matched text) for one line of checked text."""
     found = [("plan row", m.group(0)) for m in PLAN_ROW.finditer(text)]
     found += [("task name", m.group(0)) for m in TASK_NAME.finditer(text)]
-    found += [
+    found.extend(
         ("task name after Row or task", m.group(0))
         for m in ROW_BEFORE_NAME.finditer(text)
-    ]
+    )
     return found
 
 
@@ -86,7 +85,7 @@ def comment_lines(path: Path) -> list[tuple[int, str]]:
     return result
 
 
-def files_in(folder: str, suffix: str, recursive: bool = False) -> list[str]:
+def files_in(folder: str, suffix: str, *, recursive: bool = False) -> list[str]:
     """List the files of a folder with a suffix, relative to ROOT, as POSIX paths."""
     base = ROOT / folder
     if not base.is_dir():
@@ -105,16 +104,18 @@ def markdown_items() -> list[tuple[str, str]]:
         (name, "markdown")
         for name in ("README.md", "CHANGELOG.md", "python/README.md", "wasm/js/README.md")
     ]
-    for entry in sorted(ROOT.iterdir()):
-        if entry.name != "cobol" and (entry / "README.md").is_file():
-            items.append((f"{entry.name}/README.md", "markdown"))
+    items.extend(
+        (f"{entry.name}/README.md", "markdown")
+        for entry in sorted(ROOT.iterdir())
+        if entry.name != "cobol" and (entry / "README.md").is_file()
+    )
     for folder, recursive in (
         ("docs", False),
         ("docs/pages", True),
         ("docs/guide", True),
         ("docs/validation", True),
     ):
-        items.extend((name, "markdown") for name in files_in(folder, ".md", recursive))
+        items.extend((name, "markdown") for name in files_in(folder, ".md", recursive=recursive))
     return items
 
 
@@ -170,7 +171,7 @@ def self_test() -> None:
             encoding="utf-8",
         )
         found: list[tuple[str, str]] = []
-        for _number, text in spec_lines(spec_file):
+        for text in (text for _, text in spec_lines(spec_file)):
             found.extend(problems_in_line(text))
         assert [kind for kind, _ in found] == ["plan row"], "row key kept, source checked"
 
