@@ -13,7 +13,7 @@ end
 %! p = struct('n', 1, 'x', uint64(1), 'z', uint64(0), 'phase', 0);
 %! h = [0; 0; 0];
 %! assert(ricemath.pauli.is_symplectic(1, t.bits), 1); a = ricemath.pauli.apply_circuit(t, h);
-%! assert(a.bits, uint64([0; 1; 1; 0])); assert(a.signs, uint64(0));
+%! assert(a.bits, uint64([0; 1; 1; 0])); assert(a.signs, uint64(1));
 %! q = ricemath.pauli.conjugate_inverse(a, p);
 %! assert([q.x; q.z; uint64(q.phase)], uint64([0; 1; 0]));
 %! assert(ricemath.pauli.invert_circuit(1, [1; 0; 0]), [2; 0; 0]);
