@@ -374,13 +374,6 @@ fn two_entries(entries: &mut Vec<String>) {
 }
 
 mod data {
-    #![expect(
-        clippy::indexing_slicing,
-        clippy::expect_used,
-        clippy::panic,
-        clippy::cast_possible_truncation,
-        reason = "a reference row that does not parse or does not match must stop the report"
-    )]
     use super::{
         Error, Gate, Measurement, Pauli, Phase, Report, State, Tableau, cancel_inverse_pairs,
         conjugate_inverse, entry, expectation, invert_circuit, measure_pauli, measure_z,
@@ -391,15 +384,65 @@ mod data {
 
     // Entries of the functions whose reference rows are in tests/data/. Each one repeats its test in
     // tests/: exact text comparison (no tolerance; the library has no floating point).
-    fn data_rows(file: &str, header: bool) -> Vec<Vec<String>> {
+
+    fn stop(message: &str) -> ! {
+        let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("{message}\n"));
+        std::process::exit(1)
+    }
+
+    /// Unwraps a value of a reference row or stops the report.
+    trait Must<T> {
+        fn must(self, what: &str) -> T;
+    }
+
+    impl<T, E: core::fmt::Debug> Must<T> for Result<T, E> {
+        fn must(self, what: &str) -> T {
+            self.unwrap_or_else(|e| stop(&format!("{what}: {e:?}")))
+        }
+    }
+
+    impl<T> Must<T> for Option<T> {
+        fn must(self, what: &str) -> T {
+            self.unwrap_or_else(|| stop(what))
+        }
+    }
+
+    /// The cells of one row.
+    #[derive(Debug)]
+    struct Cells(Vec<String>);
+
+    impl core::ops::Index<usize> for Cells {
+        type Output = String;
+        fn index(&self, i: usize) -> &String {
+            self.0.get(i).must("missing cell")
+        }
+    }
+
+    fn at<'a>(v: &[&'a str], i: usize) -> &'a str {
+        v.get(i).copied().must("missing field")
+    }
+
+    fn set_bit(v: &mut [u64], q: usize) {
+        *v.get_mut(q / 64).must("bit word") |= 1 << (q % 64);
+    }
+
+    fn has_bit(v: &[u64], q: usize) -> bool {
+        v.get(q / 64).must("bit word") & (1 << (q % 64)) != 0
+    }
+
+    fn count(r: &mut [Report], i: usize) -> &mut Report {
+        r.get_mut(i).must("report index")
+    }
+
+    fn data_rows(file: &str, header: bool) -> Vec<Cells> {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("tests/data")
             .join(file);
-        let text = std::fs::read_to_string(path).expect("reference data file");
+        let text = std::fs::read_to_string(path).must("reference data file");
         text.lines()
             .filter(|l| !l.starts_with('#') && !l.is_empty())
             .skip(usize::from(header))
-            .map(|l| l.split('\t').map(str::to_string).collect())
+            .map(|l| Cells(l.split('\t').map(str::to_string).collect()))
             .collect()
     }
 
@@ -408,9 +451,9 @@ mod data {
             .filter(|s| *s != "-")
             .map(|s| {
                 let f: Vec<_> = s.split_whitespace().collect();
-                let a = f[1].parse().expect("qubit");
-                let b = || f[2].parse().expect("qubit");
-                match f[0] {
+                let a = at(&f, 1).parse().must("qubit");
+                let b = || at(&f, 2).parse().must("qubit");
+                match at(&f, 0) {
                     "H" => Gate::H(a),
                     "S" => Gate::S(a),
                     "SDG" => Gate::SDag(a),
@@ -420,7 +463,7 @@ mod data {
                     "CX" => Gate::Cx(a, b()),
                     "CZ" => Gate::Cz(a, b()),
                     "SWAP" => Gate::Swap(a, b()),
-                    _ => panic!("bad gate"),
+                    _ => stop("bad gate"),
                 }
             })
             .collect()
@@ -439,7 +482,7 @@ mod data {
                 Gate::Cx(a, b) => format!("CX {a} {b}"),
                 Gate::Cz(a, b) => format!("CZ {a} {b}"),
                 Gate::Swap(a, b) => format!("SWAP {a} {b}"),
-                _ => panic!("unexpected gate"),
+                _ => stop("unexpected gate"),
             })
             .collect();
         if text.is_empty() {
@@ -450,22 +493,22 @@ mod data {
     }
 
     fn pauli_of(s: &str) -> Pauli<Vec<u64>> {
-        let cut = s.find(['I', 'X', 'Y', 'Z']).expect("letters");
+        let cut = s.find(['I', 'X', 'Y', 'Z']).must("letters");
         let k = ["+", "+i", "-", "-i"]
             .iter()
             .position(|v| *v == &s[..cut])
-            .expect("sign");
+            .must("sign");
         let n = s.len() - cut;
         let (mut x, mut z) = (vec![0; n.div_ceil(64)], vec![0; n.div_ceil(64)]);
         for (q, c) in s[cut..].chars().enumerate() {
             if matches!(c, 'X' | 'Y') {
-                x[q / 64] |= 1 << (q % 64);
+                set_bit(&mut x, q);
             }
             if matches!(c, 'Z' | 'Y') {
-                z[q / 64] |= 1 << (q % 64);
+                set_bit(&mut z, q);
             }
         }
-        Pauli::new(n, Phase::from_exponent(k as u32), x, z).expect("pauli")
+        Pauli::new(n, Phase::from_exponent(u32::try_from(k).must("sign")), x, z).must("pauli")
     }
 
     pub(super) fn circuit_ops_entries(entries: &mut Vec<String>) {
@@ -474,7 +517,7 @@ mod data {
             error_rows: 0,
         }; 2];
         for f in data_rows("circuit_ops.tsv", true) {
-            let n: usize = f[1].parse().expect("n");
+            let n: usize = f[1].parse().must("n");
             let mut gates = gates_of(&f[2]);
             let before = gates.clone();
             let mut out = vec![Gate::Z(0); gates.len()];
@@ -482,9 +525,9 @@ mod data {
             let result = if invert {
                 invert_circuit(n, &gates, &mut out).map(|()| out.clone())
             } else {
-                cancel_inverse_pairs(n, &mut gates).map(|m| gates[..m].to_vec())
+                cancel_inverse_pairs(n, &mut gates).map(|m| gates.get(..m).must("length").to_vec())
             };
-            let r = &mut reports[usize::from(!invert)];
+            let r = count(&mut reports, usize::from(!invert));
             r.rows += 1;
             if f[3] == "ERROR" {
                 r.error_rows += 1;
@@ -492,7 +535,7 @@ mod data {
                 assert_eq!(gates, before);
                 assert_eq!(out, vec![Gate::Z(0); before.len()]);
             } else {
-                assert_eq!(result.expect("circuit"), gates_of(&f[3]), "{f:?}");
+                assert_eq!(result.must("circuit"), gates_of(&f[3]), "{f:?}");
             }
         }
         for (name, r) in ["invert_circuit", "cancel_inverse_pairs"]
@@ -511,7 +554,7 @@ mod data {
         for f in data_rows("propagate.tsv", true) {
             let gates = gates_of(&f[2]);
             let forward = f[0] == "propagate_pauli";
-            let r = &mut reports[usize::from(!forward)];
+            let r = count(&mut reports, usize::from(!forward));
             r.rows += 1;
             r.error_rows += usize::from(f[4] == "ERROR");
             for shift in 0..4 {
@@ -529,7 +572,7 @@ mod data {
                     assert!(result.is_err());
                     assert_eq!(p, before);
                 } else {
-                    result.expect("propagate");
+                    result.must("propagate");
                     let mut want = pauli_of(&f[4]);
                     want.set_phase(Phase::from_exponent(
                         u32::from(want.phase().exponent()) + shift,
@@ -552,21 +595,25 @@ mod data {
             error_rows: 0,
         };
         for f in data_rows("conjugate_inverse.tsv", true) {
-            let n: usize = f[1].parse().expect("n");
+            let n: usize = f[1].parse().must("n");
             let w = n.div_ceil(64);
             let rows: Vec<_> = f[2].split(',').map(pauli_of).collect();
             let mut bits = vec![0; 4 * n * w];
             let mut signs = vec![0; (2 * n).div_ceil(64)];
             for (r, p) in rows.iter().enumerate() {
-                bits[2 * w * r..][..w].copy_from_slice(p.x());
-                bits[2 * w * r + w..][..w].copy_from_slice(p.z());
+                bits.get_mut(2 * w * r..2 * w * r + w)
+                    .must("row")
+                    .copy_from_slice(p.x());
+                bits.get_mut(2 * w * r + w..2 * w * r + 2 * w)
+                    .must("row")
+                    .copy_from_slice(p.z());
                 if p.phase() == Phase::MINUS_ONE {
-                    signs[r / 64] |= 1 << (r % 64);
+                    set_bit(&mut signs, r);
                 }
             }
-            let t = Tableau::new(n, bits, signs).expect("tableau");
+            let t = Tableau::new(n, bits, signs).must("tableau");
             let p = pauli_of(&f[3]);
-            let mut out = Pauli::identity(n, vec![0; w], vec![0; w]).expect("identity");
+            let mut out = Pauli::identity(n, vec![0; w], vec![0; w]).must("identity");
             let before = out.clone();
             let mut work = vec![0; 2 * w];
             let result = conjugate_inverse(&t, &p, &mut out, &mut work);
@@ -576,9 +623,9 @@ mod data {
                 assert!(result.is_err());
                 assert_eq!(out, before);
             } else {
-                result.expect("conjugate_inverse");
+                result.must("conjugate_inverse");
                 let mut text = String::new();
-                write_pauli(&out, &mut text).expect("text");
+                write_pauli(&out, &mut text).must("text");
                 assert_eq!(text, f[4], "{f:?}");
             }
         }
@@ -596,9 +643,9 @@ mod data {
             error_rows: 0,
         }; 2];
         for f in data_rows("pauli_to_z.tsv", true) {
-            let n: usize = f[1].parse().expect("n");
+            let n: usize = f[1].parse().must("n");
             let bound = f[0] == "pauli_to_z_bound";
-            let r = &mut reports[usize::from(!bound)];
+            let r = count(&mut reports, usize::from(!bound));
             r.rows += 1;
             r.error_rows += usize::from(f[3] == "ERROR");
             if bound {
@@ -606,20 +653,23 @@ mod data {
                 if f[3] == "ERROR" {
                     assert!(got.is_err());
                 } else {
-                    assert_eq!(got.expect("bound").to_string(), f[3]);
+                    assert_eq!(got.must("bound").to_string(), f[3]);
                 }
                 continue;
             }
             let (mut x, mut z) = (vec![0; words(n)], vec![0; words(n)]);
-            let p = parse_pauli(&f[2], &mut x, &mut z).expect("pauli");
+            let p = parse_pauli(&f[2], &mut x, &mut z).must("pauli");
             let mut gates = vec![Gate::Y(0); pauli_to_z_bound(n).unwrap_or(0)];
             let result = pauli_to_z_circuit(&p, &mut gates);
             if f[3] == "ERROR" {
                 assert!(result.is_err());
                 assert!(gates.iter().all(|g| *g == Gate::Y(0)));
             } else {
-                let (m, target) = result.expect("circuit");
-                assert_eq!(format!("{}|{target}", gates_text(&gates[..m])), f[3]);
+                let (m, target) = result.must("circuit");
+                assert_eq!(
+                    format!("{}|{target}", gates_text(gates.get(..m).must("length"))),
+                    f[3]
+                );
             }
         }
         for (name, r) in ["pauli_to_z_bound", "pauli_to_z_circuit"]
@@ -636,19 +686,19 @@ mod data {
             error_rows: 0,
         }; 2];
         for f in data_rows("random_pauli.tsv", true) {
-            let n: usize = f[1].parse().expect("n");
+            let n: usize = f[1].parse().must("n");
             let mut stream: std::vec::IntoIter<u64> = if f[2] == "-" {
                 Vec::new().into_iter()
             } else {
                 f[2].split(',')
-                    .map(|w| u64::from_str_radix(w, 16).expect("hex word"))
+                    .map(|w| u64::from_str_radix(w, 16).must("hex word"))
                     .collect::<Vec<_>>()
                     .into_iter()
             };
             let mut x = vec![u64::MAX; words(n)];
             let mut z = vec![u64::MAX; words(n)];
-            let mut p = Pauli::identity(n, &mut x[..], &mut z[..]).expect("identity");
-            let mut rng = || stream.next().expect("fixture stream exhausted");
+            let mut p = Pauli::identity(n, &mut x[..], &mut z[..]).must("identity");
+            let mut rng = || stream.next().must("fixture stream exhausted");
             let plain = f[0] == "random_pauli";
             let result = if plain {
                 random_pauli(&mut p, &mut rng)
@@ -661,8 +711,7 @@ mod data {
                 "+"
             });
             for q in 0..n {
-                let bit = 1u64 << (q % 64);
-                let (xb, zb) = (p.x()[q / 64] & bit != 0, p.z()[q / 64] & bit != 0);
+                let (xb, zb) = (has_bit(p.x(), q), has_bit(p.z(), q));
                 text.push(match (xb, zb) {
                     (false, false) => 'I',
                     (true, false) => 'X',
@@ -670,7 +719,7 @@ mod data {
                     (false, true) => 'Z',
                 });
             }
-            let r = &mut reports[usize::from(!plain)];
+            let r = count(&mut reports, usize::from(!plain));
             r.rows += 1;
             if let Some(identity) = f[3].strip_prefix("ERR|") {
                 r.error_rows += 1;
@@ -680,7 +729,7 @@ mod data {
                 ));
                 assert_eq!(text, identity);
             } else {
-                result.expect("sample");
+                result.must("sample");
                 assert_eq!(text, f[3], "{f:?}");
             }
             assert!(stream.next().is_none(), "unused words: {f:?}");
@@ -694,7 +743,7 @@ mod data {
     }
 
     fn state_of<'a>(n: usize, b: &'a mut [u64], s: &'a mut [u64]) -> State<&'a mut [u64]> {
-        State::from_tableau(Tableau::new(n, b, s).expect("tableau"))
+        State::from_tableau(Tableau::new(n, b, s).must("tableau"))
     }
 
     pub(super) fn state_entries(entries: &mut Vec<String>) {
@@ -704,15 +753,15 @@ mod data {
             error_rows: 0,
         }; 4];
         for f in data_rows("state_measure.tsv", false) {
-            let n: usize = f[1].parse().expect("n");
+            let n: usize = f[1].parse().must("n");
             let (mut bits, mut signs) = (
-                vec![9; tableau_bits_len(n).expect("len")],
-                vec![9; tableau_signs_len(n).expect("len")],
+                vec![9; tableau_bits_len(n).must("len")],
+                vec![9; tableau_signs_len(n).must("len")],
             );
-            zero_state(n, &mut bits[..], &mut signs[..]).expect("zero state");
-            let mut work = vec![0u64; state_work_len(n).expect("len")];
+            zero_state(n, &mut bits[..], &mut signs[..]).must("zero state");
+            let mut work = vec![0u64; state_work_len(n).must("len")];
             state::apply_circuit(&mut state_of(n, &mut bits, &mut signs), &gates_of(&f[2]))
-                .expect("circuit");
+                .must("circuit");
             let want = Measurement {
                 outcome: f[5] == "1",
                 random: f[6] == "1",
@@ -728,9 +777,9 @@ mod data {
             match kind {
                 "z" | "reset" => {
                     let q: usize = if kind == "reset" {
-                        f[3].parse().expect("qubit")
+                        f[3].parse().must("qubit")
                     } else {
-                        f[3][1..].find('Z').expect("Z letter")
+                        f[3][1..].find('Z').must("Z letter")
                     };
                     let mut st = state_of(n, &mut bits, &mut signs);
                     let got = if kind == "z" {
@@ -738,25 +787,24 @@ mod data {
                     } else {
                         reset_z(&mut st, q, bit, &mut work)
                     };
-                    assert_eq!(got.expect("measure"), want, "{f:?}");
+                    assert_eq!(got.must("measure"), want, "{f:?}");
                 }
                 "pauli" => {
                     let p = pauli_of(&f[3]);
                     let got =
                         measure_pauli(&mut state_of(n, &mut bits, &mut signs), &p, bit, &mut work);
-                    assert_eq!(got.expect("measure"), want, "{f:?}");
+                    assert_eq!(got.must("measure"), want, "{f:?}");
                 }
                 "expect" => {
                     let p = pauli_of(&f[3]);
-                    let st =
-                        State::from_tableau(Tableau::new(n, &bits[..], &signs[..]).expect("t"));
-                    let e = expectation(&st, &p, &mut work).expect("expectation");
-                    assert_eq!(i32::from(e), f[5].parse::<i32>().expect("value"), "{f:?}");
+                    let st = State::from_tableau(Tableau::new(n, &bits[..], &signs[..]).must("t"));
+                    let e = expectation(&st, &p, &mut work).must("expectation");
+                    assert_eq!(i32::from(e), f[5].parse::<i32>().must("value"), "{f:?}");
                 }
                 _ => {}
             }
             if index < 4 {
-                reports[index].rows += 1;
+                count(&mut reports, index).rows += 1;
             }
         }
         for (name, r) in ["measure_z", "reset_z", "measure_pauli", "expectation"]
