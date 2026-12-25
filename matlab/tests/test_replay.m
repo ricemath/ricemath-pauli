@@ -136,6 +136,8 @@ function [out, err] = invoke(name, args, stream)
                 inputs{2} = storage(rest, false);
             elseif strcmp(name, 'apply_circuit')
                 inputs{2} = rest(2:end);
+            elseif ~isempty(regexp(name, '^apply_(sqrt_|cy|iswap)', 'once'))
+                inputs = [inputs, num2cell(rest)];
             end
     end
     [result, err] = feval(['ricemath.pauli.', name], inputs{:});
