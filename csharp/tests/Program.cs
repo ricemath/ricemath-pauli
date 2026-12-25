@@ -196,6 +196,10 @@ internal static class Program
 
     private static void TestErrors()
     {
+        Tableau bell = PauliLibrary.ZeroState(2);
+        PauliLibrary.StateApplyCircuit(bell, new[] { new Gate(GateKind.H, 0, 0), new Gate(GateKind.CX, 0, 1) });
+        Expect(PauliLibrary.Expectation(bell, PauliLibrary.ParsePauli("XX")) == 1, "README example expectation");
+        Expect(PauliLibrary.MeasureZ(bell, 0, false) == new Measurement(false, true), "README example measure");
         try
         {
             PauliLibrary.ParsePauli("XQZ");
