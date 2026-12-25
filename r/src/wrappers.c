@@ -335,6 +335,85 @@ static SEXP r_pauli_to_z_circuit(SEXP s) {
     UNPROTECT(1);
     return out;
 }
+
+/* A random bit is 0 or 1. */
+static int32_t bit(SEXP s) {
+    double v;
+    if ((!Rf_isReal(s) && !Rf_isInteger(s) && !Rf_isLogical(s)) || Rf_length(s) != 1) Rf_error("expected 0 or 1");
+    v = Rf_asReal(s);
+    if (v != 0 && v != 1) Rf_error("expected 0 or 1");
+    return (int32_t)v;
+}
+static uint64_t *state_work(size_t n) {
+    rm_pauli_error_detail d;
+    size_t len = 0;
+    CHECK(rm_pauli_state_work_len(clamp(n), &len, &d));
+    return words(len);
+}
+static SEXP put_measurement(const rm_pauli_tableau *t, int32_t outcome, int32_t random) {
+    SEXP out = PROTECT(Rf_allocVector(VECSXP, 3));
+    SET_VECTOR_ELT(out, 0, Rf_ScalarInteger(outcome != 0));
+    SET_VECTOR_ELT(out, 1, Rf_ScalarLogical(random != 0));
+    SET_VECTOR_ELT(out, 2, put_tableau(t));
+    UNPROTECT(1);
+    return out;
+}
+#define MEASURE_Z(name) static SEXP r_##name(SEXP s, SEXP q, SEXP rb) { rm_pauli_error_detail d; \
+    rm_pauli_tableau t = get_tableau(s); int32_t o = 0, r = 0; uint64_t *w = state_work(t.n); size_t wl; \
+    CHECK(rm_pauli_state_work_len(clamp(t.n), &wl, &d)); \
+    CHECK(rm_pauli_##name(&t, num(q), bit(rb), w, wl, &o, &r, &d)); return put_measurement(&t, o, r); }
+MEASURE_Z(measure_z) MEASURE_Z(reset_z)
+static SEXP r_measure_pauli(SEXP s, SEXP ps, SEXP rb) {
+    rm_pauli_error_detail d;
+    rm_pauli_tableau t = get_tableau(s);
+    rm_pauli_string p = get_pauli(ps);
+    int32_t o = 0, r = 0;
+    uint64_t *w = state_work(t.n);
+    size_t wl;
+    CHECK(rm_pauli_state_work_len(clamp(t.n), &wl, &d));
+    CHECK(rm_pauli_measure_pauli(&t, &p, bit(rb), w, wl, &o, &r, &d));
+    return put_measurement(&t, o, r);
+}
+static SEXP r_expectation(SEXP s, SEXP ps) {
+    rm_pauli_error_detail d;
+    rm_pauli_tableau t = get_tableau(s);
+    rm_pauli_string p = get_pauli(ps);
+    int32_t out = 0;
+    uint64_t *w = state_work(t.n);
+    size_t wl;
+    CHECK(rm_pauli_state_work_len(clamp(t.n), &wl, &d));
+    CHECK(rm_pauli_expectation(&t, &p, w, wl, &out, &d));
+    return Rf_ScalarInteger(out);
+}
+static SEXP r_states_equal(SEXP a, SEXP b) {
+    rm_pauli_error_detail d;
+    rm_pauli_tableau x = get_tableau(a), y = get_tableau(b);
+    int32_t out = 0;
+    uint64_t *w = state_work(x.n);
+    size_t wl;
+    CHECK(rm_pauli_state_work_len(clamp(x.n), &wl, &d));
+    CHECK(rm_pauli_states_equal(&x, &y, w, wl, &out, &d));
+    return Rf_ScalarLogical(out != 0);
+}
+/* The n stabilizer rows of the canonical form, each as a signed Pauli string. */
+static SEXP r_stabilizer_canonical_form(SEXP s) {
+    rm_pauli_error_detail d;
+    rm_pauli_tableau t = get_tableau(s);
+    size_t c = clamp(t.n), w = (c + 63) / 64, rl = 0, i;
+    uint64_t *rows, *signs;
+    SEXP out;
+    CHECK(rm_pauli_canonical_rows_len(c, &rl, &d));
+    rows = words(rl);
+    signs = words(w);
+    CHECK(rm_pauli_stabilizer_canonical_form(&t, rows, rl, signs, w, &d));
+    out = PROTECT(Rf_allocVector(STRSXP, (R_xlen_t)t.n));
+    for (i = 0; i < t.n; i++) {
+        rm_pauli_string p = {t.n, rows + i * 2 * w, rows + i * 2 * w + w, ((signs[i / 64] >> (i % 64)) & 1) ? 2u : 0u};
+        SET_STRING_ELT(out, (R_xlen_t)i, STRING_ELT(put_pauli(&p), 0));
+    }
+    UNPROTECT(1);
+    return out;
+}
 static SEXP r_error_kind(SEXP code) { return Rf_ScalarInteger(rm_pauli_error_kind(Rf_asInteger(code))); }
 static SEXP r_error_kind_name(SEXP code) { return Rf_mkString(rm_pauli_error_kind_name(Rf_asInteger(code))); }
 static SEXP r_version(void) { return Rf_mkString(rm_pauli_version()); }
@@ -355,7 +434,8 @@ static const R_CallMethodDef calls[] = {
     E(parse_pauli, 1), E(parse_pauli_reversed, 1), E(parse_pauli_sparse, 2), E(write_pauli_sparse, 1),
     E(write_pauli_reversed, 1), E(parse_tableau, 1),
     E(invert_circuit, 4), E(cancel_inverse_pairs, 4), E(propagate_pauli, 4), E(propagate_pauli_back, 4),
-    E(pauli_to_z_circuit, 1), E(error_kind, 1), E(error_kind_name, 1), E(version, 0),
+    E(measure_z, 3), E(reset_z, 3), E(measure_pauli, 3), E(expectation, 2), E(states_equal, 2),
+    E(stabilizer_canonical_form, 1), E(pauli_to_z_circuit, 1), E(error_kind, 1), E(error_kind_name, 1), E(version, 0),
     {NULL, NULL, 0}};
 
 void R_init_ricemathpauli(DllInfo *dll) {

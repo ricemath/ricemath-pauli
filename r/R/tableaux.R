@@ -6,3 +6,12 @@ compose <- function(first, second) .Call(r_compose, first, second)
 inverse <- function(t) .Call(r_inverse, t)
 random_clifford <- function(n) .Call(r_random_clifford, n)
 is_symplectic <- function(bits) .is_symplectic(bits)
+# A state is a tableau text: rows 0 to n-1 are destabilizers, rows n to 2n-1 are stabilizers.
+# The measure functions return list(outcome, random, state); outcome 1 is the eigenvalue -1.
+measure_z <- function(t, qubit, random_bit = 0) .measured(.Call(r_measure_z, t, qubit, random_bit))
+reset_z <- function(t, qubit, random_bit = 0) .measured(.Call(r_reset_z, t, qubit, random_bit))
+measure_pauli <- function(t, p, random_bit = 0) .measured(.Call(r_measure_pauli, t, p, random_bit))
+expectation <- function(t, p) .Call(r_expectation, t, p)
+stabilizer_canonical_form <- function(t) .Call(r_stabilizer_canonical_form, t)
+states_equal <- function(a, b) .Call(r_states_equal, a, b)
+.measured <- function(x) list(outcome = x[[1]], random = x[[2]], state = x[[3]])
