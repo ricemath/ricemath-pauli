@@ -154,6 +154,16 @@ The table lists all 41 public functions in this binding.
 | [`rm_pauli_propagate_pauli`](#propagate_pauli) | [`ricemath.pauli.propagate_pauli(gates, pauli)`](#propagate_pauli) | Flat gate vector; Pauli | Pauli: `n`, `x`, `z`, `phase` |
 | [`rm_pauli_propagate_pauli_back`](#propagate_pauli_back) | [`ricemath.pauli.propagate_pauli_back(gates, pauli)`](#propagate_pauli_back) | Flat gate vector; Pauli | Pauli propagated through the inverse circuit |
 | [`rm_pauli_pauli_to_z_circuit`](#pauli_to_z_circuit) | [`ricemath.pauli.pauli_to_z_circuit(pauli)`](#pauli_to_z_circuit) | Pauli | Struct: `gates` (double column), `target` (zero-based qubit) |
+| [`rm_pauli_weight`](#weight) | [`ricemath.pauli.weight(pauli)`](#weight) | Pauli | Double scalar count |
+| [`rm_pauli_product`](#product) | [`ricemath.pauli.product(a, b)`](#product) | Two Paulis | Pauli: `n`, `x`, `z`, `phase` |
+| [`rm_pauli_symplectic_inner_product`](#symplectic_inner_product) | [`ricemath.pauli.symplectic_inner_product(a, b)`](#symplectic_inner_product) | Two Paulis | Double scalar, 0 or 1 |
+| [`rm_pauli_commutes`](#commutes) | [`ricemath.pauli.commutes(a, b)`](#commutes) | Two Paulis | Double scalar, 1 or 0 |
+| [`rm_pauli_apply_cx`](#apply_cx) | [`ricemath.pauli.apply_cx(tableau, control, target)`](#apply_cx) | State or tableau; two qubit numbers | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_apply_cz`](#apply_cz) | [`ricemath.pauli.apply_cz(tableau, a, b)`](#apply_cz) | State or tableau; two qubit numbers | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_tableau_identity`](#tableau_identity) | [`ricemath.pauli.tableau_identity(n)`](#tableau_identity) | Scalar qubits | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_compose`](#compose) | [`ricemath.pauli.compose(first, second)`](#compose) | Two tableaux | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_parse_tableau`](#parse_tableau) | [`ricemath.pauli.parse_tableau(text)`](#parse_tableau) | Character row | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_write_tableau`](#write_tableau) | [`ricemath.pauli.write_tableau(tableau)`](#write_tableau) | Tableau | Character row |
 | [`rm_pauli_zero_state`](#zero_state) | [`ricemath.pauli.zero_state(n)`](#zero_state) | Scalar qubits | Tableau: `n`, `bits`, `signs` |
 | [`rm_pauli_state_apply_gate`](#state_apply_gate) | [`ricemath.pauli.state_apply_gate(tableau, gate)`](#state_apply_gate) | Tableau; one gate triple | Tableau: `n`, `bits`, `signs` |
 | [`rm_pauli_measure_z`](#measure_z) | [`ricemath.pauli.measure_z(tableau, qubit, random_bit)`](#measure_z) | State; qubit number; bit 0 or 1 | Struct: `outcome` (1 is the eigenvalue -1), `random` (1 if not certain), `state` (tableau) |
@@ -188,9 +198,9 @@ The table lists all 41 public functions in this binding.
 | [`rm_pauli_error_kind_name`](#error_kind_name) | [`ricemath.pauli.error_kind_name(code)`](#error_kind_name) | Signed 32-bit C status codes | Character vector for a scalar; cell array of text otherwise, same shape |
 | [`rm_pauli_version`](#version) | [`ricemath.pauli.version()`](#version) | None | Character vector |
 
-Not in this language: apply_gate, compose, conjugate, inverse, commutes, product, support, symplectic_inner_product, weight, apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z, parse_tableau, write_tableau, parse_pauli, write_pauli, apply_cx, apply_cz, apply_swap, identity, tableau_identity, tableau_row.
+Not in this language: apply_gate, conjugate, inverse, support, apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z, parse_pauli, write_pauli, apply_swap, identity, tableau_row.
 
-Reasons: `tableau_identity` is `zero_state`. `apply_h` and the other basic gates are gate triples for `apply_circuit` (kinds 0 to 8). The dense text functions `parse_pauli` and `write_pauli` are open: use `parse_pauli_reversed` and `write_pauli_reversed`, which give the same Pauli string in another label order. `parse_tableau` and `write_tableau` are open because the gateway has no tableau text input.
+Reasons: `apply_h` and the other basic gates are gate triples for `apply_circuit` (kinds 0 to 8); `apply_swap` is the triple of kind 8. `apply_gate` is `state_apply_gate` for one gate triple. `inverse` and `conjugate` are open: use `invert_circuit` and `conjugate_inverse`, which work on a gate list or on the inverse. `identity` is a Pauli string of all `I`: build it with `struct('n', n, 'x', zeros(w, 1, 'uint64'), 'z', zeros(w, 1, 'uint64'), 'phase', 0)`. `support` is open: find the nonzero bits of `x` and `z`. `tableau_row` is open: the rows are in `bits`. The dense text functions `parse_pauli` and `write_pauli` are open: use `parse_pauli_reversed` and `write_pauli_reversed`, which give the same Pauli string in another label order.
 
 ### words
 
@@ -827,6 +837,316 @@ fprintf('%s\n', ricemath.pauli.version());
 ```
 
 **Method:** It returns the version text from the C library.
+
+### weight
+
+**In plain words:** Tells you how many qubits a Pauli string changes. Use it to measure how large an error is.
+
+**Call:** `result = ricemath.pauli.weight(pauli)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| pauli | scalar struct | none | Pauli string | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 to 3; zero padding |
+
+**Result:** Double scalar: the number of qubits where the Pauli string is not `I`.
+
+**Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length or unequal qubit counts. Use the lengths in the input table and the same n in both structs.
+
+**Example:**
+
+```matlab
+a = struct('n', 2, 'x', uint64(1), 'z', uint64(2), 'phase', 0);
+b = struct('n', 2, 'x', uint64(2), 'z', uint64(0), 'phase', 0);
+fprintf('%d\n', ricemath.pauli.weight(a));
+```
+
+```text
+2
+```
+
+**Method:** It calls `rm_pauli_weight` of the C library.
+
+
+### product
+
+**In plain words:** Multiplies two Pauli strings and gives the exact phase of the result. Use it when you join two errors or two checks.
+
+**Call:** `result = ricemath.pauli.product(a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| a | scalar struct | none | First Pauli string | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 to 3; zero padding |
+| b | scalar struct | none | Second Pauli string | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 to 3; zero padding |
+
+**Result:** Scalar struct: `n`, `x`, `z`, `phase` of the product `a b`, with the exact phase.
+
+**Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length or unequal qubit counts. Use the lengths in the input table and the same n in both structs.
+
+**Example:**
+
+```matlab
+a = struct('n', 2, 'x', uint64(1), 'z', uint64(2), 'phase', 0);
+b = struct('n', 2, 'x', uint64(2), 'z', uint64(0), 'phase', 0);
+r = ricemath.pauli.product(a, b);
+fprintf('x %g z %g phase %g\n', double(r.x), double(r.z), r.phase);
+```
+
+```text
+x 3 z 2 phase 1
+```
+
+**Method:** It calls `rm_pauli_product` of the C library.
+
+
+### symplectic_inner_product
+
+**In plain words:** Gives 0 when two Pauli strings commute and 1 when they anticommute. Use it when you want a number, for example to fill a matrix.
+
+**Call:** `result = ricemath.pauli.symplectic_inner_product(a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| a | scalar struct | none | First Pauli string | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 to 3; zero padding |
+| b | scalar struct | none | Second Pauli string | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 to 3; zero padding |
+
+**Result:** Double scalar, 0 or 1. It is 1 when the strings do not commute.
+
+**Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length or unequal qubit counts. Use the lengths in the input table and the same n in both structs.
+
+**Example:**
+
+```matlab
+a = struct('n', 2, 'x', uint64(1), 'z', uint64(2), 'phase', 0);
+b = struct('n', 2, 'x', uint64(2), 'z', uint64(0), 'phase', 0);
+fprintf('%d\n', ricemath.pauli.symplectic_inner_product(a, b));
+```
+
+```text
+1
+```
+
+**Method:** It calls `rm_pauli_symplectic_inner_product` of the C library.
+
+
+### commutes
+
+**In plain words:** Tells you if two Pauli strings can swap places without a sign change. Use it to test if two checks can be measured together.
+
+**Call:** `result = ricemath.pauli.commutes(a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| a | scalar struct | none | First Pauli string | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 to 3; zero padding |
+| b | scalar struct | none | Second Pauli string | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 to 3; zero padding |
+
+**Result:** Double scalar: 1 when the strings commute, 0 when they do not.
+
+**Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length or unequal qubit counts. Use the lengths in the input table and the same n in both structs.
+
+**Example:**
+
+```matlab
+a = struct('n', 2, 'x', uint64(1), 'z', uint64(2), 'phase', 0);
+b = struct('n', 2, 'x', uint64(2), 'z', uint64(0), 'phase', 0);
+fprintf('%d\n', ricemath.pauli.commutes(a, b));
+```
+
+```text
+0
+```
+
+**Method:** It calls `rm_pauli_commutes` of the C library.
+
+
+### apply_cx
+
+**In plain words:** Adds the controlled-NOT gate. It flips the target qubit when the control qubit is set.
+
+**Call:** `result = ricemath.pauli.apply_cx(tableau, control, target)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| tableau | scalar struct | none | Clifford operation or state | n: double scalar, 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; zero padding and valid symplectic rows |
+
+**Result:** Scalar struct: `n`, `bits`, `signs`. It is a new tableau; the input does not change.
+
+**Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length or unequal qubit counts. Use the lengths in the input table and the same n in both structs. `ricemath:pauli:not_symplectic`: rows do not describe a Clifford operation. Supply a valid tableau. `control` and `target` must be different qubit numbers from 0 to n-1.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.tableau_identity(2);
+t = ricemath.pauli.apply_cx(t, 0, 1);
+fprintf('%s\n', ricemath.pauli.write_tableau(t));
+```
+
+```text
++XX,+IX,+ZI,+ZZ
+```
+
+**Method:** It calls `rm_pauli_apply_cx` of the C library on a copy of the input.
+
+
+### apply_cz
+
+**In plain words:** Adds the controlled-Z gate. It flips the phase when both qubits are set. The order of the two qubits does not matter.
+
+**Call:** `result = ricemath.pauli.apply_cz(tableau, a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| tableau | scalar struct | none | Clifford operation or state | n: double scalar, 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; zero padding and valid symplectic rows |
+
+**Result:** Scalar struct: `n`, `bits`, `signs`. It is a new tableau; the input does not change.
+
+**Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length or unequal qubit counts. Use the lengths in the input table and the same n in both structs. `ricemath:pauli:not_symplectic`: rows do not describe a Clifford operation. Supply a valid tableau. The two qubit numbers must be different and from 0 to n-1.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.tableau_identity(2);
+t = ricemath.pauli.apply_cz(t, 0, 1);
+fprintf('%s\n', ricemath.pauli.write_tableau(t));
+```
+
+```text
++XZ,+ZX,+ZI,+IZ
+```
+
+**Method:** It calls `rm_pauli_apply_cz` of the C library on a copy of the input.
+
+
+### tableau_identity
+
+**In plain words:** Makes the Clifford operation that changes nothing, for `n` qubits. Use it as the start of a chain of gates.
+
+**Call:** `result = ricemath.pauli.tableau_identity(n)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| n | double scalar | qubits | Number of qubits | 1 to 16384 |
+
+**Result:** Scalar struct: `n`, `bits`, `signs` of the operation that changes nothing.
+
+**Errors:** `ricemath:pauli:invalid_input`: `n` is not an integer from 1 to 16384. Give `n` in the stated limits.
+
+**Example:**
+
+```matlab
+fprintf('%s\n', ricemath.pauli.write_tableau(ricemath.pauli.tableau_identity(2)));
+```
+
+```text
++XI,+IX,+ZI,+IZ
+```
+
+**Method:** It calls `rm_pauli_tableau_identity` of the C library.
+
+
+### compose
+
+**In plain words:** Joins two Clifford operations into one. The first runs before the second. Use it to merge two circuits into one tableau.
+
+**Call:** `result = ricemath.pauli.compose(first, second)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| first | scalar struct | none | Operation that runs first | n: double scalar, 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; zero padding and valid symplectic rows |
+| second | scalar struct | none | Operation that runs second | n: double scalar, 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; zero padding and valid symplectic rows |
+
+**Result:** Scalar struct: `n`, `bits`, `signs` of the operation `first`, then `second`.
+
+**Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length or unequal qubit counts. Use the lengths in the input table and the same n in both structs. `ricemath:pauli:not_symplectic`: rows do not describe a Clifford operation. Supply a valid tableau.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.parse_tableau('+Z,+X');
+u = ricemath.pauli.compose(t, t);
+fprintf('%s\n', ricemath.pauli.write_tableau(u));
+```
+
+```text
++X,+Z
+```
+
+**Method:** It calls `rm_pauli_compose` of the C library.
+
+
+### parse_tableau
+
+**In plain words:** Reads a Clifford operation from text such as `+Z,+X`. Use it to load a saved operation.
+
+**Call:** `result = ricemath.pauli.parse_tableau(text)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| text | character row | none | Tableau text: `2n` Pauli rows with a sign, separated by `,` | ASCII; `n` from 1 to 16384 |
+
+**Result:** Scalar struct: `n`, `bits`, `signs`. `n` is the number of letters of the first row.
+
+**Errors:** `ricemath:pauli:parse`: the text has a bad byte, an empty row, a row of the wrong length or the wrong number of rows. Fix the text at the byte in the message. `ricemath:pauli:not_symplectic`: the rows do not describe a Clifford operation. `ricemath:pauli:invalid_input`: `text` is not a character row. Give a character row.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.parse_tableau('+Z,+X');
+fprintf('%d ', t.bits);
+fprintf('\n');
+```
+
+```text
+0 1 1 0 
+```
+
+**Method:** It sizes the storage from the first row, then calls `rm_pauli_parse_tableau` of the C library.
+
+
+### write_tableau
+
+**In plain words:** Writes a tableau as text. Use it to save or to show a Clifford operation.
+
+**Call:** `result = ricemath.pauli.write_tableau(tableau)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| tableau | scalar struct | none | Clifford operation or state | n: double scalar, 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; zero padding and valid symplectic rows |
+
+**Result:** Character row: `2n` Pauli rows, each with a sign, separated by `,`.
+
+**Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length or unequal qubit counts. Use the lengths in the input table and the same n in both structs. `ricemath:pauli:not_symplectic`: rows do not describe a Clifford operation. Supply a valid tableau.
+
+**Example:**
+
+```matlab
+fprintf('%s\n', ricemath.pauli.write_tableau(ricemath.pauli.parse_tableau('Z,X')));
+```
+
+```text
++Z,+X
+```
+
+**Method:** It calls `rm_pauli_write_tableau` of the C library with a buffer of enough size.
 
 ### zero_state
 
