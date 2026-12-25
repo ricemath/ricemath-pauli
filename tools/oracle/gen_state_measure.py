@@ -1,7 +1,7 @@
 """Generator of tests/data/state_measure.tsv: reference rows of stabilizer states and measurement.
 
-Route O: dense complex state vectors in numpy (up to 4 qubits), with its own matrices. The generator shares no code with the crate and does not use model.py. For each
-circuit it gives the state |psi> = U|0>; for each operation the probabilities of the outcomes
+Route O: dense complex state vectors in numpy (up to 4 qubits), with its own matrices. The generator shares no code with the crate and does not use
+model.py. For each circuit it gives the state |psi> = U|0>; for each operation the probabilities of the outcomes
 (p(+1) = <psi|(I+P)/2|psi>), and the full list of signed Pauli strings that stabilize the state
 after the measurement (exactly 2^n of them, checked). A test checks that the stabilizer rows of
 the crate are all in that list; n independent rows in a group of 2^n elements are the group.
@@ -14,9 +14,10 @@ import itertools
 import pathlib
 import platform
 import random
-import sys
 
 import numpy as np
+
+Gate = tuple[str | int, ...]
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "tests" / "data" / "state_measure.tsv"
@@ -36,7 +37,7 @@ MATS = {
 }
 
 
-def kron_all(ms):
+def kron_all(ms: list[np.ndarray]) -> np.ndarray:
     """Kronecker product, qubit 0 leftmost (the most significant bit of an index)."""
     out = np.eye(1, dtype=complex)
     for m in ms:
@@ -44,13 +45,13 @@ def kron_all(ms):
     return out
 
 
-def pauli_matrix(text):
+def pauli_matrix(text: str) -> np.ndarray:
     """Matrix of a signed Pauli string text such as -XZI."""
     sign = -1 if text[0] == "-" else 1
     return sign * kron_all([MATS[c] for c in text[1:]])
 
 
-def gate_matrix(n, g):
+def gate_matrix(n: int, g: Gate) -> np.ndarray:
     """Matrix of a gate on n qubits."""
     if g[0] in MATS:
         return kron_all([MATS[g[0]] if q == g[1] else I2 for q in range(n)])
@@ -69,7 +70,7 @@ def gate_matrix(n, g):
     return u
 
 
-def run_state(n, gates):
+def run_state(n: int, gates: list[Gate]) -> np.ndarray:
     """State vector U|0...0>."""
     psi = np.zeros(1 << n, dtype=complex)
     psi[0] = 1
@@ -78,16 +79,11 @@ def run_state(n, gates):
     return psi
 
 
-class dense:  # names used below, kept in one place
-    pauli_matrix = staticmethod(pauli_matrix)
-    gate_matrix = staticmethod(gate_matrix)
-
-
 ONE_Q = ["H", "S", "SDG", "X", "Y", "Z"]
 TWO_Q = ["CX", "CZ", "SWAP"]
 
 
-def random_gates(rng, n, depth):
+def random_gates(rng: random.Random, n: int, depth: int) -> list[Gate]:
     """Return a random gate list on n qubits."""
     gates = []
     for _ in range(depth):
@@ -99,27 +95,29 @@ def random_gates(rng, n, depth):
     return gates
 
 
-def gate_text(g):
+def gate_text(g: Gate) -> str:
+    """Text of one gate."""
     return " ".join(str(v) for v in g)
 
 
-def circuit_text(gates):
+def circuit_text(gates: list[Gate]) -> str:
+    """Text of a gate list."""
     return ";".join(gate_text(g) for g in gates) if gates else "-"
 
 
-def pauli_text(n, rng):
+def pauli_text(n: int, rng: random.Random) -> str:
     """Return a random Hermitian signed Pauli string text."""
     return rng.choice("+-") + "".join(rng.choice("IXYZ") for _ in range(n))
 
 
-def expect(psi, text):
+def expect(psi: np.ndarray, text: str) -> float:
     """Return <psi|P|psi> as a real number for a Hermitian string."""
-    v = np.vdot(psi, dense.pauli_matrix(text) @ psi)
+    v = np.vdot(psi, pauli_matrix(text) @ psi)
     assert abs(v.imag) < 1e-9
     return v.real
 
 
-def stabilizer_group(n, psi):
+def stabilizer_group(n: int, psi: np.ndarray) -> list[str]:
     """Return all signed Pauli strings with <P> = +1 on psi; there must be 2^n."""
     out = []
     for letters in itertools.product("IXYZ", repeat=n):
@@ -131,24 +129,52 @@ def stabilizer_group(n, psi):
     return out
 
 
-def project(psi, text, outcome):
+def project(psi: np.ndarray, text: str, outcome: int) -> tuple[np.ndarray, float]:
     """Return the normalized state after the outcome (0: +1, 1: -1) of P, and its probability."""
     d = len(psi)
-    m = dense.pauli_matrix(text)
+    m = pauli_matrix(text)
     proj = (np.eye(d) + (-1 if outcome else 1) * m) / 2
     out = proj @ psi
     p = float(np.vdot(out, out).real)
     return (out / np.sqrt(p) if p > 1e-12 else out), p
 
 
-def row(kind, n, gates, arg, bit, outcome, random_flag, prob, group):
+def row(  # noqa: PLR0913, PLR0917
+    kind: str,
+    n: int,
+    gates: list[Gate],
+    arg: str,
+    bit: int,
+    outcome: int,
+    random_flag: int,
+    prob: str,
+    group: list[str] | None,
+) -> str:
+    """One tab separated data row."""
     return "\t".join(
-        [kind, str(n), circuit_text(gates), arg, str(bit), str(outcome), str(random_flag), prob,
-         ",".join(group) if group else "-"]
+        [
+            kind,
+            str(n),
+            circuit_text(gates),
+            arg,
+            str(bit),
+            str(outcome),
+            str(random_flag),
+            prob,
+            ",".join(group) if group else "-",
+        ]
     )
 
 
-def measure_rows(n, gates, psi, kind, text, q, rows):
+def measure_rows(  # noqa: PLR0913, PLR0917
+    n: int,
+    gates: list[Gate],
+    psi: np.ndarray,
+    kind: str,
+    text: str,
+    q: int,
+    rows: list[str],
+) -> None:
     """Add the rows of measuring the string text (Z_q for kind z and reset)."""
     p0 = project(psi, text, 0)[1]
     for bit in (0, 1):
@@ -159,31 +185,40 @@ def measure_rows(n, gates, psi, kind, text, q, rows):
             outcome, rnd, prob = (0 if p0 > 0.5 else 1), 0, "1"
         post, _ = project(psi, text, outcome)
         if kind == "reset" and outcome == 1:
-            post = dense.gate_matrix(n, ("X", q)) @ post
-        rows.append(row(kind, n, gates, text if kind != "reset" else str(q), bit, outcome, rnd,
-                        prob, stabilizer_group(n, post)))
+            post = gate_matrix(n, ("X", q)) @ post
+        rows.append(
+            row(
+                kind,
+                n,
+                gates,
+                text if kind != "reset" else str(q),
+                bit,
+                outcome,
+                rnd,
+                prob,
+                stabilizer_group(n, post),
+            )
+        )
 
 
-def build(rng):
+def build(rng: random.Random) -> list[str]:
+    """Build all data rows."""
     rows = []
     fixed = [
         (2, [("H", 0), ("CX", 0, 1)]),
         (3, [("H", 0), ("CX", 0, 1), ("CX", 1, 2)]),
         (4, [("H", 0), ("CX", 0, 1), ("CX", 1, 2), ("CX", 2, 3)]),
     ]
-    cases = [(n, g) for n, g in fixed]
+    cases = list(fixed)
     for n in (1, 2, 3, 4):
-        for k in range(18):
-            cases.append((n, random_gates(rng, n, [0, 1, 3, 6, 10, 14][k % 6])))
+        cases.extend((n, random_gates(rng, n, [0, 1, 3, 6, 10, 14][k % 6])) for k in range(18))
     for n, gates in cases:
         psi = run_state(n, gates)
         for q in range(n):
             measure_rows(n, gates, psi, "z", "+" + "I" * q + "Z" + "I" * (n - q - 1), q, rows)
-        measure_rows(n, gates, psi, "reset", "+" + "I" * 0 + "Z" + "I" * (n - 1), 0, rows) if n == 1 else None
         for q in range(n):
-            if n > 1:
-                text = "+" + "I" * q + "Z" + "I" * (n - q - 1)
-                measure_rows(n, gates, psi, "reset", text, q, rows)
+            text = "+" + "I" * q + "Z" + "I" * (n - q - 1)
+            measure_rows(n, gates, psi, "reset", text, q, rows)
         for _ in range(3):
             text = pauli_text(n, rng)
             measure_rows(n, gates, psi, "pauli", text, 0, rows)
@@ -194,18 +229,21 @@ def build(rng):
     return rows
 
 
-def main():
+def main() -> None:
+    """Write the data file."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     args = ap.parse_args()
-    rows = build(random.Random(SEED))
+    rows = build(random.Random(SEED))  # noqa: S311
     header = [
-        f"# generator: tools/oracle/gen_state_measure.py {VERSION}; python {platform.python_version()}; "
-        f"numpy {np.__version__}; date {args.date}",
+        (
+            f"# generator: tools/oracle/gen_state_measure.py {VERSION}; "
+            f"python {platform.python_version()}; numpy {np.__version__}; date {args.date}"
+        ),
         f"# file: stabilizer states and measurement; {len(rows)} rows; seed {SEED}",
         "# columns: kind(z|pauli|reset|expect|group) n circuit arg bit outcome random prob group",
-        "# route: O dense state vectors in numpy; group = all 2^n signed Pauli strings with <P> = +1",
-        "# after the operation (reset: the state after Z_q measure and X if -1); expect: outcome is -1, 0 or 1",
+        "# route: O dense state vectors in numpy; group = all 2^n signed Paulis with <P> = +1",
+        "# after the operation (reset: after Z_q measure and X if -1); expect: outcome is -1, 0, 1",
         "# circuit: gates in time order, text H 0;CX 0 1; outcome 1 is the eigenvalue -1",
     ]
     OUT.write_text("\n".join(header + rows) + "\n", encoding="utf-8")
