@@ -703,6 +703,6 @@ mod tests {
         assert_eq!(rm_pauli_wasm_call(7), RM_PAULI_WASM_BAD_CALL);
         let source = include_str!("../../capi/src/lib.rs");
         assert!(FUNCTION_NAMES[..42].iter().all(|n| source.contains(&format!("rm_pauli_{}", n.to_str().unwrap()))));
-        assert_eq!(rm_pauli_wasm_function_count(), 61);
+        assert_eq!(rm_pauli_wasm_function_count(), 72);
     }
 }
