@@ -65,9 +65,12 @@ func checkGroup(t *testing.T, s State[[]uint64], n int, group []string, line str
 }
 
 func TestStateReplayDenseVectors(t *testing.T) {
-	table := readFixture(t, "tests/data/state_measure.tsv")
 	count := 0
-	for _, f := range table.Rows {
+	for _, line := range strings.Split(string(repoFile(t, "tests/data/state_measure.tsv")), "\n") {
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		f := strings.Split(line, "\t")
 		n := must(atoi(f[1]))
 		var gates []Gate
 		if f[2] != "-" {
