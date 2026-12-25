@@ -443,11 +443,83 @@ static mxArray *state_form(const char *name, int nrhs, const mxArray *args[], rm
     *handled = 0;
     return NULL;
 }
+static char *text_in(const mxArray *value, size_t *len) {
+    if (value == NULL || !mxIsChar(value) || mxGetNumberOfDimensions(value) != 2 ||
+        (mxGetNumberOfElements(value) != 0 && mxGetM(value) != 1)) {
+        invalid("expected a character row vector");
+    }
+    *len = mxGetNumberOfElements(value);
+    char *text = mxCalloc(*len + 1, 1);
+    if (mxGetString(value, text, (mwSize)(*len + 1)) != 0) { mxFree(text); invalid("text is not ASCII"); }
+    return text;
+}
+static mxArray *text_form(const char *name, int nrhs, const mxArray *args[], rm_pauli_error_detail *fault,
+                          int *handled) {
+    rm_pauli_error_detail detail = {0};
+    *handled = 1;
+    if (strcmp(name, "letter") == 0 || strcmp(name, "set_letter") == 0) {
+        const int set = strcmp(name, "set_letter") == 0;
+        if (nrhs != (set ? 4 : 3)) { invalid("wrong number of arguments"); }
+        mxArray *out = storage(args[1], qubits(field(args[1], "n")), 0);
+        rm_pauli_string p = pauli_view(out);
+        const size_t q = (size_t)integer(args[2], 4294967295.0);
+        int32_t value = 0, code;
+        if (set) { code = rm_pauli_set_letter(&p, q, (int32_t)integer(args[3], INT32_MAX), &detail); }
+        else { code = rm_pauli_letter(&p, q, &value, &detail); }
+        *mxGetPr(mxGetField(out, 0, "phase")) = (double)p.phase;
+        if (set) { checked(code, &detail, fault); return out; }
+        mxDestroyArray(out);
+        checked(code, &detail, fault); return mxCreateDoubleScalar((double)value);
+    }
+    if (strncmp(name, "write_pauli_", 12) == 0) {
+        if (nrhs != 2) { invalid("wrong number of arguments"); }
+        mxArray *src = storage(args[1], qubits(field(args[1], "n")), 0);
+        rm_pauli_string p = pauli_view(src);
+        const size_t cap = 10 * p.n + 16;
+        char *buf = mxCalloc(cap, 1);
+        size_t len = 0;
+        const int32_t code = strcmp(name, "write_pauli_sparse") == 0 ?
+            rm_pauli_write_pauli_sparse(&p, buf, cap, &len, &detail) :
+            rm_pauli_write_pauli_reversed(&p, buf, cap, &len, &detail);
+        mxArray *out = mxCreateString("");
+        if (code == 0) { mxDestroyArray(out); out = mxCreateStringFromNChars(buf, len); }
+        mxFree(buf); mxDestroyArray(src);
+        checked(code, &detail, fault); return out;
+    }
+    if (strcmp(name, "parse_pauli_sparse") == 0 || strcmp(name, "parse_pauli_reversed") == 0) {
+        const int sparse = strcmp(name, "parse_pauli_sparse") == 0;
+        if (nrhs != (sparse ? 3 : 2)) { invalid("wrong number of arguments"); }
+        size_t len = 0;
+        char *text = text_in(args[1], &len);
+        const size_t n = sparse ? qubits(args[2]) : len + 1;
+        const size_t w = (n + 63) / 64;
+        uint64_t *x = mxCalloc(w, sizeof(*x)), *z = mxCalloc(w, sizeof(*z));
+        rm_pauli_string p = {n, x, z, 0};
+        const int32_t code = sparse ?
+            rm_pauli_parse_pauli_sparse(text, len, n, &p, w, &detail) :
+            rm_pauli_parse_pauli_reversed(text, len, &p, w, &detail);
+        mxArray *out = mxCreateDoubleMatrix(0, 0, mxREAL);
+        if (code == 0) {
+            mxDestroyArray(out);
+            out = storage(NULL, p.n, 0);
+            const size_t used = (p.n + 63) / 64;
+            memcpy(mxGetData(mxGetField(out, 0, "x")), x, used * sizeof(*x));
+            memcpy(mxGetData(mxGetField(out, 0, "z")), z, used * sizeof(*z));
+            *mxGetPr(mxGetField(out, 0, "phase")) = (double)p.phase;
+        }
+        mxFree(text); mxFree(x); mxFree(z);
+        checked(code, &detail, fault); return out;
+    }
+    *handled = 0;
+    return NULL;
+}
 static mxArray *form(const char *name, int nrhs, const mxArray *args[], rm_pauli_error_detail *fault) {
     int handled = 0;
     mxArray *special = gate_form(name, nrhs, args, fault, &handled);
     if (handled) { return special; }
     special = state_form(name, nrhs, args, fault, &handled);
+    if (handled) { return special; }
+    special = text_form(name, nrhs, args, fault, &handled);
     if (handled) { return special; }
     const int unary = strcmp(name, "synthesize") == 0 || strcmp(name, "pauli_to_z_circuit") == 0;
     if (nrhs != (unary ? 2 : 3)) { invalid("wrong number of arguments"); }

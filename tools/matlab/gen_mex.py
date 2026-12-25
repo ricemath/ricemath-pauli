@@ -25,7 +25,13 @@ STATE_FORMS = {
         "apply_cy", "apply_iswap", "apply_iswap_dag", "apply_sqrt_xx", "apply_sqrt_xx_dag",
         "apply_sqrt_yy", "apply_sqrt_yy_dag", "apply_sqrt_zz", "apply_sqrt_zz_dag")},
 }
+TEXT_FORMS = {
+    "letter": "pauli, q", "set_letter": "pauli, q, letter",
+    "parse_pauli_sparse": "text, n", "parse_pauli_reversed": "text",
+    "write_pauli_sparse": "pauli", "write_pauli_reversed": "pauli",
+}
 FORMS.update(STATE_FORMS)
+FORMS.update(TEXT_FORMS)
 # Helper sizes that MATLAB does not offer: the state functions size their own memory.
 STATE_ONLY = {"state_work_len", "canonical_rows_len", "state_apply_circuit"}
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
