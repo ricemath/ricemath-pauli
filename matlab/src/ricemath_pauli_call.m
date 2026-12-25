@@ -18,7 +18,7 @@ function [result, err] = ricemath_pauli_call(name, varargin)
                 if ~isa(varargin{index}, 'uint64') || ~strcmp(name, 'is_symplectic') || index ~= 2
                     varargin{index} = double(varargin{index});
                 end
-            elseif ischar(varargin{index}) && index == 1 && strncmp(name, 'parse_pauli_', 12)
+            elseif ischar(varargin{index}) && index == 1 && (strncmp(name, 'parse_pauli_', 12) || strcmp(name, 'parse_tableau'))
                 continue
             elseif ~isstruct(varargin{index})
                 error('ricemath:pauli:invalid_input', 'Inputs must be numeric arrays or structs.');
