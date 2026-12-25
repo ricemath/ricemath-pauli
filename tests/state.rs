@@ -45,7 +45,7 @@ impl Owned {
     }
 
     fn z(&mut self, q: usize, bit: bool) -> Measurement {
-        let mut work = std::mem::take(&mut self.work);
+        let mut work = core::mem::take(&mut self.work);
         let m = measure_z(&mut self.state(), q, bit, &mut work).unwrap();
         self.work = work;
         m
@@ -143,7 +143,7 @@ fn text_of_canonical(n: usize, rows: &[u64], signs: &[u64], i: usize) -> String 
     for q in 0..n {
         let x = rows[2 * w * i + q / 64] >> (q % 64) & 1;
         let z = rows[2 * w * i + w + q / 64] >> (q % 64) & 1;
-        s.push(['I', 'X', 'Z', 'Y'][(x + 2 * z) as usize]);
+        s.push(['I', 'X', 'Z', 'Y'][usize::try_from(x + 2 * z).unwrap()]);
     }
     s
 }
@@ -157,13 +157,72 @@ fn canonical(o: &Owned) -> (Vec<u64>, Vec<u64>) {
     (rows, signs)
 }
 
+/// Runs one `z` or `reset` row; returns the measurement.
+fn run_z_row(o: &mut Owned, f: &[&str], work: &mut [u64]) -> Measurement {
+    let (kind, bit) = (f[0], f[4] == "1");
+    let q = if kind == "reset" {
+        f[3].parse().unwrap()
+    } else {
+        f[3][1..].find('Z').unwrap()
+    };
+    let (bits, signs) = (o.bits.clone(), o.signs.clone());
+    let m = if kind == "z" {
+        measure_z(&mut o.state(), q, bit, work).unwrap()
+    } else {
+        reset_z(&mut o.state(), q, bit, work).unwrap()
+    };
+    if kind == "z" && !m.random {
+        assert_eq!(
+            (bits, signs),
+            (o.bits.clone(), o.signs.clone()),
+            "a fixed outcome changes nothing"
+        );
+    }
+    if kind == "reset" {
+        assert_eq!(expectation(&o.view(), &pauli_z(o.n, q), work), Ok(1));
+    }
+    m
+}
+
+/// Runs one `pauli` row; returns the measurement.
+fn run_pauli_row(o: &mut Owned, f: &[&str], work: &mut [u64]) -> Measurement {
+    let (pn, ph, x, z) = pauli_parts(f[3]);
+    let p = Pauli::new(pn, ph, &x[..], &z[..]).unwrap();
+    let before = expectation(&o.view(), &p, work).unwrap();
+    let m = measure_pauli(&mut o.state(), &p, f[4] == "1", work).unwrap();
+    assert_eq!(before == 0, m.random);
+    assert_eq!(
+        expectation(&o.view(), &p, work),
+        Ok(if m.outcome { -1 } else { 1 })
+    );
+    m
+}
+
+/// Checks the rows of the state against the group of a data row.
+fn check_group(o: &Owned, group: &[&str], line: &str) {
+    o.assert_symplectic();
+    for i in 0..o.n {
+        assert!(
+            group.contains(&o.stabilizer_text(i).as_str()),
+            "{line}: {}",
+            o.stabilizer_text(i)
+        );
+    }
+    let (rows, signs) = canonical(o);
+    for i in 0..o.n {
+        assert!(
+            group.contains(&text_of_canonical(o.n, &rows, &signs, i).as_str()),
+            "{line}"
+        );
+    }
+}
+
 #[test]
 fn rows_match_dense_vectors() {
     let mut count = 0;
     for line in DATA.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<&str> = line.split('\t').collect();
-        let (kind, n) = (f[0], f[1].parse::<usize>().unwrap());
-        let (arg, bit) = (f[3], f[4] == "1");
+        let n = f[1].parse::<usize>().unwrap();
         let mut o = Owned::zero(n);
         o.run(&gates(f[2]));
         let group: Vec<&str> = if f[8] == "-" {
@@ -176,54 +235,11 @@ fn rows_match_dense_vectors() {
             random: f[6] == "1",
         };
         let mut work = vec![0u64; state_work_len(n).unwrap()];
-        match kind {
-            "z" | "reset" => {
-                let q = if kind == "reset" {
-                    arg.parse().unwrap()
-                } else {
-                    arg[1..].find('Z').unwrap()
-                };
-                let before = Owned {
-                    n,
-                    bits: o.bits.clone(),
-                    signs: o.signs.clone(),
-                    work: Vec::new(),
-                };
-                let m = if kind == "z" {
-                    measure_z(&mut o.state(), q, bit, &mut work).unwrap()
-                } else {
-                    reset_z(&mut o.state(), q, bit, &mut work).unwrap()
-                };
-                assert_eq!(m, expected, "{line}");
-                if kind == "z" && !m.random {
-                    assert_eq!(
-                        before.bits, o.bits,
-                        "a fixed outcome changes nothing: {line}"
-                    );
-                    assert_eq!(before.signs, o.signs, "{line}");
-                }
-                if kind == "reset" {
-                    assert_eq!(
-                        expectation(&o.view(), &pauli_z(n, q), &mut work),
-                        Ok(1),
-                        "{line}"
-                    );
-                }
-            }
-            "pauli" => {
-                let (pn, ph, x, z) = pauli_parts(arg);
-                let p = Pauli::new(pn, ph, &x[..], &z[..]).unwrap();
-                let before = expectation(&o.view(), &p, &mut work).unwrap();
-                let m = measure_pauli(&mut o.state(), &p, bit, &mut work).unwrap();
-                assert_eq!(m, expected, "{line}");
-                assert_eq!(before == 0, m.random, "{line}");
-                assert_eq!(
-                    expectation(&o.view(), &p, &mut work),
-                    Ok(if m.outcome { -1 } else { 1 })
-                );
-            }
+        match f[0] {
+            "z" | "reset" => assert_eq!(run_z_row(&mut o, &f, &mut work), expected, "{line}"),
+            "pauli" => assert_eq!(run_pauli_row(&mut o, &f, &mut work), expected, "{line}"),
             "expect" => {
-                let (pn, ph, x, z) = pauli_parts(arg);
+                let (pn, ph, x, z) = pauli_parts(f[3]);
                 let p = Pauli::new(pn, ph, &x[..], &z[..]).unwrap();
                 let snapshot = (o.bits.clone(), o.signs.clone());
                 let e = expectation(&o.view(), &p, &mut work).unwrap();
@@ -233,21 +249,7 @@ fn rows_match_dense_vectors() {
             }
             _ => {}
         }
-        o.assert_symplectic();
-        for i in 0..n {
-            assert!(
-                group.contains(&o.stabilizer_text(i).as_str()),
-                "{line}: {}",
-                o.stabilizer_text(i)
-            );
-        }
-        let (rows, signs) = canonical(&o);
-        for i in 0..n {
-            assert!(
-                group.contains(&text_of_canonical(n, &rows, &signs, i).as_str()),
-                "{line}"
-            );
-        }
+        check_group(&o, &group, line);
         count += 1;
     }
     assert_eq!(count, 1281);
@@ -362,7 +364,7 @@ impl Rng {
         self.0
     }
     fn below(&mut self, m: usize) -> usize {
-        (self.next() % m as u64) as usize
+        usize::try_from(self.next() % u64::try_from(m).unwrap()).unwrap()
     }
 }
 
@@ -384,11 +386,11 @@ fn rows_keep_commutation_after_1000_random_steps() {
                     let q = rng.below(n);
                     let bit = rng.next() & 1 == 1;
                     o.z(q, bit);
-                    assert_eq!(o.z(q, !bit).random, false);
+                    assert!(!o.z(q, !bit).random);
                 }
                 _ => {
                     let q = rng.below(n);
-                    let mut work = std::mem::take(&mut o.work);
+                    let mut work = core::mem::take(&mut o.work);
                     reset_z(&mut o.state(), q, rng.next() & 1 == 1, &mut work).unwrap();
                     o.work = work;
                 }
@@ -403,7 +405,7 @@ fn rows_keep_commutation_after_1000_random_steps() {
 #[test]
 fn invalid_inputs() {
     let mut o = Owned::zero(2);
-    let mut work = vec![0u64; 4 * 1];
+    let mut work = vec![0u64; 4];
     let bad_qubit = Err(Error::InvalidInput {
         name: "qubit",
         reason: "the qubit index must be less than the number of qubits",
