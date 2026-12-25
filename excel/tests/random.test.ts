@@ -9,7 +9,7 @@ import { fields } from "./lib/fixtures.ts";
 setEngine(await load(readFileSync(process.env.RICEMATH_PAULI_WASM ?? "target/wasm/pauli.wasm")));
 
 // The wrapper host reads crypto.getRandomValues once per word; feed it a fixed word stream.
-function feed(words: bigint[]): () => void {
+function feed(words: bigint[], strict = true): () => void {
   const saved = Object.getOwnPropertyDescriptor(globalThis, "crypto");
   const queue = [...words];
   Object.defineProperty(globalThis, "crypto", {
@@ -24,8 +24,9 @@ function feed(words: bigint[]): () => void {
     },
   });
   return (): void => {
-    assert.equal(queue.length, 0, "unused words");
     if (saved) Object.defineProperty(globalThis, "crypto", saved);
+    else Reflect.deleteProperty(globalThis, "crypto");
+    if (strict) assert.equal(queue.length, 0, "unused words");
   };
 }
 function render(r: (number | string)[][]): string {
@@ -68,7 +69,7 @@ await test("Given all 24 one-qubit tableaux, when random_clifford draws, then ea
   assert.equal(known.size, 24);
   let state = 1n;
   const mask = (1n << 64n) - 1n;
-  const stream = Array.from({ length: 400 }, (): bigint => {
+  const stream = Array.from({ length: 600 }, (): bigint => {
     state = (state + 0x9e3779b97f4a7c15n) & mask;
     let z = state;
     z = ((z ^ (z >> 30n)) * 0xbf58476d1ce4e5b9n) & mask;
@@ -76,20 +77,14 @@ await test("Given all 24 one-qubit tableaux, when random_clifford draws, then ea
     return z ^ (z >> 31n);
   });
   const seen = new Set<string>();
-  for (const word of stream) {
-    const done = feed([word, word ^ 0x5555n, word >> 7n, word << 3n].map((w) => w & mask));
+  for (let i = 0; i < 100; i++) {
+    const done = feed(stream.slice(i * 4, i * 4 + 64), false);
     try {
       const text = f.write_tableau(f.random_clifford(1), "");
       assert.ok(known.has(text), text);
       seen.add(text);
-    } catch {
-      // A rejected draw may need more words than fed; the stub then reports exhaustion.
     } finally {
-      try {
-        done();
-      } catch {
-        // Unused words are fine here.
-      }
+      done();
     }
   }
   assert.ok(seen.size > 1);
