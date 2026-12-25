@@ -59,7 +59,7 @@ func mulWordsAssign(ax, az, bx, bz []uint64) uint32 {
 	return uint32((g%4 + 4) % 4)
 }
 
-func (s *State[T]) signBit(r int) uint32 { return uint32(s.t.signs[r/64]>>uint(r%64)) & 1 }
+func (s *State[T]) signBit(r int) uint32 { return uint32((s.t.signs[r/64] >> uint(r%64)) & 1) } //nolint:gosec // The value is masked to one bit.
 
 func halves(work []uint64, w int) (x, z []uint64) { return work[:w], work[w : 2*w] }
 
@@ -210,7 +210,7 @@ func columnBit(rows []uint64, w, r, c, n int) bool {
 	return (rows[2*w*r+word]>>bit)&1 == 1
 }
 
-func signAt(signs []uint64, i int) uint32 { return uint32(signs[i/64]>>uint(i%64)) & 1 }
+func signAt(signs []uint64, i int) uint32 { return uint32((signs[i/64] >> uint(i%64)) & 1) } //nolint:gosec // The value is masked to one bit.
 func flipSign(signs []uint64, i int)      { signs[i/64] ^= 1 << uint(i%64) }
 
 // StabilizerCanonicalForm writes the reduced row echelon form of the n stabilizers: rows (2 n Words(n) words, x then z per row) and signs (Words(n) words, one bit per row). SizeMismatchError names rows then signs; inputs are checked before any write. The form is unique for a state.

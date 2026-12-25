@@ -27,7 +27,7 @@ func newStateStore(t *testing.T, n int, gates []Gate) (*stateStore, State[[]uint
 	return o, s
 }
 
-func stabText(s State[[]uint64], n, i int, rows, signs []uint64) string {
+func stabText(_ State[[]uint64], n, i int, rows, signs []uint64) string {
 	w := Words(n)
 	out := []byte("+")
 	if signs[i/64]>>uint(i%64)&1 == 1 {
