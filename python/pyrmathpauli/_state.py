@@ -71,7 +71,7 @@ def state_apply_gate(state: Tableau, gate: tuple[int, int, int]) -> Tableau:
 
 
 def _measure(
-    name: str, state: Tableau, arg: object, random_bit: bool  # noqa: FBT001 - private helper
+    name: str, state: Tableau, arg: object, random_bit: bool
 ) -> tuple[Tableau, Measurement]:
     s, get = _tableau(state)
     work = _words([0] * state_work_len(state.n))
@@ -82,21 +82,21 @@ def _measure(
 
 
 def measure_z(
-    state: Tableau, qubit: int, random_bit: bool = False  # noqa: FBT001, FBT002
+    state: Tableau, qubit: int, random_bit: bool = False
 ) -> tuple[Tableau, Measurement]:
     """Measure `qubit` in the Z basis; `random_bit` is the outcome when it is random."""
     return _measure("measure_z", state, qubit, random_bit)
 
 
 def reset_z(
-    state: Tableau, qubit: int, random_bit: bool = False  # noqa: FBT001, FBT002
+    state: Tableau, qubit: int, random_bit: bool = False
 ) -> tuple[Tableau, Measurement]:
     """Measure `qubit`, then flip it to |0> when the outcome was -1."""
     return _measure("reset_z", state, qubit, random_bit)
 
 
 def measure_pauli(
-    state: Tableau, pauli: PauliString, random_bit: bool = False  # noqa: FBT001, FBT002
+    state: Tableau, pauli: PauliString, random_bit: bool = False
 ) -> tuple[Tableau, Measurement]:
     """Measure a Pauli string with phase 0 or 2."""
     s, get = _tableau(state)

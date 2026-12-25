@@ -33,5 +33,5 @@ def test_import_keeps_the_gil_state() -> None:
         "after = check() if check else None\n"
         "raise SystemExit(1 if before is False and after is not False else 0)\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], check=False)  # noqa: S603
+    done = subprocess.run([sys.executable, "-c", code], check=False)
     assert done.returncode == 0

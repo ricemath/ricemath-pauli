@@ -50,8 +50,8 @@ if _native_pyo3 is not None:
     BACKEND = "pyo3"
 
 globals().update(PUBLIC)
-from ._state import STATE as _STATE  # noqa: E402
-from ._state import Measurement as Measurement  # noqa: E402
+from ._state import STATE as _STATE
+from ._state import Measurement as Measurement
 
 globals().update(_STATE)
 apply_circuit = PUBLIC["apply_circuit"]
