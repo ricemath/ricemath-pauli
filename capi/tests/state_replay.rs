@@ -1,7 +1,10 @@
 //! Replay `tests/data/state_measure.tsv` (dense state vectors, exact, no tolerance) through the C ABI,
-//! and test one invalid input for each state function.
+//! and test invalid inputs of the state functions.
 use core::ptr::null_mut;
 use ricemath_pauli_capi::*;
+
+type TestResult<T = ()> = Result<T, Box<dyn core::error::Error>>;
+type Sizer = unsafe extern "C" fn(usize, *mut usize, *mut RmPauliErrorDetail) -> i32;
 
 macro_rules! c {
     ($call:expr) => {{
@@ -11,74 +14,102 @@ macro_rules! c {
 }
 
 const DATA: &str = include_str!("../../tests/data/state_measure.tsv");
+const KINDS: [&str; 9] = ["H", "S", "SDG", "X", "Y", "Z", "CX", "CZ", "SWAP"];
+
+fn size(f: Sizer, n: usize) -> TestResult<usize> {
+    let mut out = 0usize;
+    assert_eq!(c!(f(n, &raw mut out, null_mut())), 0);
+    Ok(out)
+}
 
 struct St {
-    bits: Vec<u64>,
-    signs: Vec<u64>,
+    _bits: Vec<u64>,
+    _signs: Vec<u64>,
     d: RmPauliTableau,
     work: Vec<u64>,
 }
 
-fn size(
-    f: unsafe extern "C" fn(usize, *mut usize, *mut RmPauliErrorDetail) -> i32,
-    n: usize,
-) -> usize {
-    let mut out = 0usize;
-    assert_eq!(c!(f(n, &raw mut out, null_mut())), 0);
-    out
+struct Out {
+    outcome: i32,
+    random: i32,
+}
+
+fn gates(text: &str) -> TestResult<Vec<RmPauliGate>> {
+    if text == "-" {
+        return Ok(Vec::new());
+    }
+    let mut list = Vec::new();
+    for g in text.split(';') {
+        let f: Vec<&str> = g.split(' ').collect();
+        let name = f.first().copied().unwrap_or_default();
+        let kind = KINDS.iter().position(|k| *k == name).ok_or("gate name")?;
+        let a = f.get(1).ok_or("gate qubit")?.parse()?;
+        let b = f.get(2).map_or(Ok(0), |v| v.parse())?;
+        list.push(RmPauliGate {
+            kind: i32::try_from(kind)?,
+            a,
+            b,
+        });
+    }
+    Ok(list)
+}
+
+/// A Pauli string of text such as `+ZY`, on storage that the caller keeps alive.
+fn pauli(n: usize, text: &str, x: &mut [u64], z: &mut [u64]) -> TestResult<RmPauliString> {
+    let mut p = RmPauliString {
+        n,
+        x: x.as_mut_ptr(),
+        z: z.as_mut_ptr(),
+        phase: 0,
+    };
+    assert_eq!(
+        c!(rm_pauli_parse_pauli(
+            text.as_ptr().cast(),
+            text.len(),
+            &raw mut p,
+            x.len(),
+            null_mut()
+        )),
+        0,
+        "{text}"
+    );
+    Ok(p)
 }
 
 impl St {
-    fn zero(n: usize) -> Self {
-        let mut bits = vec![9; size(rm_pauli_tableau_bits_len, n)];
-        let mut signs = vec![9; size(rm_pauli_tableau_signs_len, n)];
+    fn zero(n: usize) -> TestResult<Self> {
+        let mut bits = vec![9; size(rm_pauli_tableau_bits_len, n)?];
+        let mut signs = vec![9; size(rm_pauli_tableau_signs_len, n)?];
         let d = RmPauliTableau {
             n,
             bits: bits.as_mut_ptr(),
             signs: signs.as_mut_ptr(),
         };
+        let work = vec![0; size(rm_pauli_state_work_len, n)?];
         let mut s = Self {
-            bits,
-            signs,
+            _bits: bits,
+            _signs: signs,
             d,
-            work: vec![0; size(rm_pauli_state_work_len, n)],
+            work,
         };
         assert_eq!(c!(rm_pauli_zero_state(&raw mut s.d, null_mut())), 0);
-        s
+        Ok(s)
     }
-    fn run(&mut self, text: &str) {
-        if text == "-" {
-            return;
-        }
-        let gates: Vec<RmPauliGate> = text
-            .split(';')
-            .map(|g| {
-                let f: Vec<&str> = g.split(' ').collect();
-                let a: usize = f[1].parse().unwrap();
-                let b: usize = f.get(2).map_or(0, |v| v.parse().unwrap());
-                let kind = ["H", "S", "SDG", "X", "Y", "Z", "CX", "CZ", "SWAP"]
-                    .iter()
-                    .position(|k| *k == f[0])
-                    .unwrap();
-                RmPauliGate {
-                    kind: i32::try_from(kind).unwrap(),
-                    a,
-                    b,
-                }
-            })
-            .collect();
-        assert_eq!(
-            c!(rm_pauli_state_apply_circuit(
-                &raw mut self.d,
-                gates.as_ptr(),
-                gates.len(),
-                null_mut()
-            )),
-            0
-        );
+
+    fn run(&mut self, text: &str) -> TestResult {
+        let list = gates(text)?;
+        let code = c!(rm_pauli_state_apply_circuit(
+            &raw mut self.d,
+            list.as_ptr(),
+            list.len(),
+            null_mut()
+        ));
+        assert_eq!(code, 0);
+        Ok(())
     }
-    fn stabilizer(&self, i: usize) -> String {
-        let w = size(rm_pauli_words, self.d.n);
+
+    fn stabilizer(&self, i: usize) -> TestResult<String> {
+        let w = size(rm_pauli_words, self.d.n)?;
         let (mut x, mut z) = (vec![0u64; w], vec![0u64; w]);
         let mut p = RmPauliString {
             n: self.d.n,
@@ -86,10 +117,11 @@ impl St {
             z: z.as_mut_ptr(),
             phase: 0,
         };
+        let row = self.d.n + i;
         assert_eq!(
             c!(rm_pauli_tableau_row(
                 &raw const self.d,
-                self.d.n + i,
+                row,
                 &raw mut p,
                 null_mut()
             )),
@@ -97,250 +129,180 @@ impl St {
         );
         let mut buf = vec![0u8; self.d.n + 8];
         let mut len = 0usize;
-        assert_eq!(
-            c!(rm_pauli_write_pauli(
-                &raw const p,
-                buf.as_mut_ptr().cast(),
-                buf.len(),
-                &raw mut len,
-                null_mut()
-            )),
-            0
-        );
-        String::from_utf8(buf[..len].to_vec()).unwrap()
+        let code = c!(rm_pauli_write_pauli(
+            &raw const p,
+            buf.as_mut_ptr().cast(),
+            buf.len(),
+            &raw mut len,
+            null_mut()
+        ));
+        assert_eq!(code, 0);
+        Ok(String::from_utf8(buf.get(..len).ok_or("length")?.to_vec())?)
     }
-    fn with_pauli<T>(n: usize, text: &str, f: impl FnOnce(&RmPauliString) -> T) -> T {
-        let w = size(rm_pauli_words, n);
+
+    fn expect(&mut self, text: &str) -> TestResult<i32> {
+        let w = size(rm_pauli_words, self.d.n)?;
         let (mut x, mut z) = (vec![0u64; w], vec![0u64; w]);
-        let mut p = RmPauliString {
-            n,
-            x: x.as_mut_ptr(),
-            z: z.as_mut_ptr(),
-            phase: 0,
-        };
-        assert_eq!(
-            c!(rm_pauli_parse_pauli(
-                text.as_ptr().cast(),
-                text.len(),
-                &raw mut p,
-                w,
-                null_mut()
-            )),
-            0,
-            "{text}"
-        );
-        f(&p)
-    }
-    fn expect(&mut self, text: &str) -> i32 {
+        let p = pauli(self.d.n, text, &mut x, &mut z)?;
         let mut e = 99;
-        let (d, wk) = (&raw const self.d, &mut self.work);
-        Self::with_pauli(self.d.n, text, |p| {
-            assert_eq!(
-                c!(rm_pauli_expectation(
-                    d,
-                    p,
-                    wk.as_mut_ptr(),
-                    wk.len(),
-                    &raw mut e,
+        let code = c!(rm_pauli_expectation(
+            &raw const self.d,
+            &raw const p,
+            self.work.as_mut_ptr(),
+            self.work.len(),
+            &raw mut e,
+            null_mut()
+        ));
+        assert_eq!(code, 0);
+        Ok(e)
+    }
+
+    /// Measure with the operation of a data row; return the code and outputs.
+    fn measure(&mut self, f: &[&str]) -> TestResult<Out> {
+        let n = self.d.n;
+        let bit = i32::from(f.get(4).copied() == Some("1"));
+        let text = f.get(3).copied().ok_or("arg")?;
+        let mut o = Out {
+            outcome: 9,
+            random: 9,
+        };
+        let (wp, wl) = (self.work.as_mut_ptr(), self.work.len());
+        let code = match f.first().copied() {
+            Some("z" | "reset") => {
+                let reset = f.first().copied() == Some("reset");
+                let q: usize = if reset {
+                    text.parse()?
+                } else {
+                    text.get(1..).and_then(|t| t.find('Z')).ok_or("Z")?
+                };
+                let (t, a, b) = (&raw mut self.d, &raw mut o.outcome, &raw mut o.random);
+                if reset {
+                    c!(rm_pauli_reset_z(t, q, bit, wp, wl, a, b, null_mut()))
+                } else {
+                    c!(rm_pauli_measure_z(t, q, bit, wp, wl, a, b, null_mut()))
+                }
+            }
+            _ => {
+                let w = size(rm_pauli_words, n)?;
+                let (mut x, mut z) = (vec![0u64; w], vec![0u64; w]);
+                let p = pauli(n, text, &mut x, &mut z)?;
+                let (t, a, b) = (&raw mut self.d, &raw mut o.outcome, &raw mut o.random);
+                c!(rm_pauli_measure_pauli(
+                    t,
+                    &raw const p,
+                    bit,
+                    wp,
+                    wl,
+                    a,
+                    b,
                     null_mut()
-                )),
-                0
-            );
-        });
-        e
+                ))
+            }
+        };
+        assert_eq!(code, 0, "{f:?}");
+        Ok(o)
+    }
+
+    /// Check the state against the group of a row, the canonical form and equality.
+    fn check_group(&mut self, group: &str, line: &str) -> TestResult {
+        let n = self.d.n;
+        let members: Vec<&str> = group.split(',').collect();
+        for i in 0..n {
+            let text = self.stabilizer(i)?;
+            assert!(members.contains(&text.as_str()), "{line}: {text}");
+        }
+        let mut rows = vec![0u64; size(rm_pauli_canonical_rows_len, n)?];
+        let mut signs = vec![0u64; size(rm_pauli_words, n)?];
+        let (rl, sl) = (rows.len(), signs.len());
+        let code = c!(rm_pauli_stabilizer_canonical_form(
+            &raw const self.d,
+            rows.as_mut_ptr(),
+            rl,
+            signs.as_mut_ptr(),
+            sl,
+            null_mut()
+        ));
+        assert_eq!(code, 0);
+        let mut eq = 9;
+        let code = c!(rm_pauli_states_equal(
+            &raw const self.d,
+            &raw const self.d,
+            self.work.as_mut_ptr(),
+            self.work.len(),
+            &raw mut eq,
+            null_mut()
+        ));
+        assert_eq!((code, eq), (0, 1));
+        Ok(())
     }
 }
 
 #[test]
-fn rows_match_dense_vectors() {
+fn rows_match_dense_vectors() -> TestResult {
     let mut count = 0;
     for line in DATA.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<&str> = line.split('\t').collect();
-        let n: usize = f[1].parse().unwrap();
-        let mut s = St::zero(n);
-        s.run(f[2]);
-        let (mut outcome, mut random) = (9, 9);
-        let bit = i32::from(f[4] == "1");
-        let (want_outcome, want_random) = (f[5], f[6] == "1");
-        let wl = s.work.len();
-        let wp = s.work.as_mut_ptr();
-        match f[0] {
-            "z" | "reset" => {
-                let q: usize = if f[0] == "reset" {
-                    f[3].parse().unwrap()
-                } else {
-                    f[3][1..].find('Z').unwrap()
-                };
-                let code = if f[0] == "z" {
-                    c!(rm_pauli_measure_z(
-                        &raw mut s.d,
-                        q,
-                        bit,
-                        wp,
-                        wl,
-                        &raw mut outcome,
-                        &raw mut random,
-                        null_mut()
-                    ))
-                } else {
-                    c!(rm_pauli_reset_z(
-                        &raw mut s.d,
-                        q,
-                        bit,
-                        wp,
-                        wl,
-                        &raw mut outcome,
-                        &raw mut random,
-                        null_mut()
-                    ))
-                };
-                assert_eq!(code, 0, "{line}");
-            }
-            "pauli" => {
-                let d = &raw mut s.d;
-                let code = St::with_pauli(n, f[3], |p| {
-                    c!(rm_pauli_measure_pauli(
-                        d,
-                        p,
-                        bit,
-                        wp,
-                        wl,
-                        &raw mut outcome,
-                        &raw mut random,
-                        null_mut()
-                    ))
-                });
-                assert_eq!(code, 0, "{line}");
-            }
-            "expect" => {
-                assert_eq!(s.expect(f[3]).to_string(), f[5], "{line}");
-                continue;
-            }
-            _ => {
-                outcome = i32::from(want_outcome == "1");
-                random = i32::from(want_random);
-            }
+        let n: usize = f.get(1).ok_or("n")?.parse()?;
+        let mut s = St::zero(n)?;
+        s.run(f.get(2).ok_or("circuit")?)?;
+        let want = (
+            f.get(5).copied() == Some("1"),
+            f.get(6).copied() == Some("1"),
+        );
+        let kind = f.first().copied().unwrap_or_default();
+        if kind == "expect" {
+            assert_eq!(s.expect(f.get(3).ok_or("p")?)?.to_string(), f[5], "{line}");
+            continue;
         }
-        assert_eq!(
-            (outcome == 1, random == 1),
-            (want_outcome == "1", want_random),
-            "{line}"
-        );
-        let group: Vec<&str> = f[8].split(',').collect();
-        for i in 0..n {
-            assert!(
-                group.contains(&s.stabilizer(i).as_str()),
-                "{line}: {}",
-                s.stabilizer(i)
-            );
+        if kind != "group" {
+            let o = s.measure(&f)?;
+            assert_eq!((o.outcome == 1, o.random == 1), want, "{line}");
         }
-        let (mut rows, mut signs) = (
-            vec![0u64; size(rm_pauli_canonical_rows_len, n)],
-            vec![0u64; size(rm_pauli_words, n)],
-        );
-        let (rl, sl) = (rows.len(), signs.len());
-        assert_eq!(
-            c!(rm_pauli_stabilizer_canonical_form(
-                &raw const s.d,
-                rows.as_mut_ptr(),
-                rl,
-                signs.as_mut_ptr(),
-                sl,
-                null_mut()
-            )),
-            0
-        );
-        let mut again = St::zero(n);
-        again.run(f[2]);
-        let (mut eq, mut w2) = (9, vec![0u64; wl]);
-        let mut other = St::zero(n);
-        assert_eq!(
-            c!(rm_pauli_states_equal(
-                &raw const s.d,
-                &raw const other.d,
-                w2.as_mut_ptr(),
-                wl,
-                &raw mut eq,
-                null_mut()
-            )),
-            0
-        );
-        assert!(eq == 0 || eq == 1);
-        other.d.n = n;
+        s.check_group(f.get(8).ok_or("group")?, line)?;
         count += 1;
     }
     assert_eq!(count, 1281);
+    Ok(())
 }
 
 #[test]
-fn invalid_inputs_are_reported() {
-    let mut s = St::zero(2);
+fn invalid_inputs_are_reported() -> TestResult {
+    let mut s = St::zero(2)?;
     let (wl, wp) = (s.work.len(), s.work.as_mut_ptr());
     let (mut o, mut r) = (0, 0);
-    // qubit 2 is outside a 2-qubit state: invalid_input (kind 1), argument "qubit" (position 1).
+    let t = &raw mut s.d;
+    let (po, pr) = (&raw mut o, &raw mut r);
+    // Qubit 2 is outside a 2-qubit state: kind 1 (invalid_input), argument "qubit" (position 1).
     assert_eq!(
-        c!(rm_pauli_measure_z(
-            &raw mut s.d,
-            2,
-            0,
-            wp,
-            wl,
-            &raw mut o,
-            &raw mut r,
-            null_mut()
-        )),
+        c!(rm_pauli_measure_z(t, 2, 0, wp, wl, po, pr, null_mut())),
         1 + 256 * 2
     );
+    // A work buffer of one word is too small: kind 5.
+    let code = c!(rm_pauli_measure_z(t, 0, 0, wp, 1, po, pr, null_mut()));
+    assert_eq!(code & 255, 5);
+    // A null output pointer: kind 6.
+    let code = c!(rm_pauli_measure_z(
+        t,
+        0,
+        0,
+        wp,
+        wl,
+        null_mut(),
+        pr,
+        null_mut()
+    ));
+    assert_eq!(code & 255, 6);
+    let code = c!(rm_pauli_reset_z(t, 9, 0, wp, wl, po, pr, null_mut()));
+    assert_eq!(code & 255, 1);
+    let bad = RmPauliGate {
+        kind: 0,
+        a: 5,
+        b: 0,
+    };
     assert_eq!(
-        c!(rm_pauli_measure_z(
-            &raw mut s.d,
-            0,
-            0,
-            wp,
-            1,
-            &raw mut o,
-            &raw mut r,
-            null_mut()
-        )) & 255,
-        5
-    );
-    assert_eq!(
-        c!(rm_pauli_measure_z(
-            &raw mut s.d,
-            0,
-            0,
-            wp,
-            wl,
-            null_mut(),
-            &raw mut r,
-            null_mut()
-        )) & 255,
-        6
-    );
-    assert_eq!(
-        c!(rm_pauli_reset_z(
-            &raw mut s.d,
-            9,
-            0,
-            wp,
-            wl,
-            &raw mut o,
-            &raw mut r,
-            null_mut()
-        )) & 255,
+        c!(rm_pauli_state_apply_gate(t, &raw const bad, null_mut())) & 255,
         1
     );
-    assert_eq!(s.expect("+ZZ"), 1);
-    assert_ne!(
-        c!(rm_pauli_state_apply_gate(
-            &raw mut s.d,
-            &RmPauliGate {
-                kind: 0,
-                a: 5,
-                b: 0
-            },
-            null_mut()
-        )),
-        0
-    );
+    assert_eq!(s.expect("+ZZ")?, 1);
+    Ok(())
 }
