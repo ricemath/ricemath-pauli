@@ -196,6 +196,46 @@ static XLOPER12 *synth_call(XLOPER12 *v, XLOPER12 *work, double capacity, int to
 static XLOPER12 *parse_storage(const XLOPER12 *v, double n, XLOPER12 *x, XLOPER12 *z, int mode) { int32_t code = range(x,2); if (code == 0) { code = range(z,3); } if (code != 0) { return error(code); }
     if (mode != 3 && lengths[2] != lengths[3]) { return error(RM_PAULI_SIZE_MISMATCH); } return parse_call(v,n,(double)lengths[2],mode == 3 ? (double)lengths[3] : 0,mode); }
 static XLOPER12 *synth_storage(XLOPER12 *v, XLOPER12 *work, XLOPER12 *gates, int to_z) { int32_t code = range(gates,2); if (code != 0) { return error(code); } if (lengths[2] % 3 != 0) { return error(RM_PAULI_SIZE_MISMATCH); } return synth_call(v,work,(double)lengths[2] / 3.0,to_z); }
+/* State and element functions. Work memory is made inside the call, so callers pass no work range. */
+static int32_t scratch(unsigned slot, size_t n) { if (capacities[slot] < n) { uint64_t *v = realloc(slots[slot], n * sizeof(*v)); if (v == NULL) { return RM_PAULI_INVALID_INPUT; } slots[slot] = v; capacities[slot] = n; }
+    lengths[slot] = n; return 0; }
+static int32_t work_for(size_t n) { size_t len = 0; int32_t code = rm_pauli_state_work_len(n, &len, NULL); return code != 0 ? code : scratch(3, len); }
+static XLOPER12 *signed_number(int32_t value) { result = (XLOPER12){.val.num = (double)value, .xltype = xltypeNum}; return &result; }
+static XLOPER12 *ident_call(double n) { if (!integer(n, RM_PAULI_MAX_QUBITS)) { return error(RM_PAULI_INVALID_INPUT); } size_t bl = 0; size_t sl = 0;
+    int32_t code = rm_pauli_tableau_bits_len((size_t)n, &bl, NULL); if (code == 0) { code = rm_pauli_tableau_signs_len((size_t)n, &sl, NULL); } if (code == 0) { code = scratch(0, 1 + bl + sl); }
+    if (code != 0) { return error(code); }
+    for (size_t i = 0; i < 1 + bl + sl; ++i) { slots[0][i] = 0; }
+    rm_pauli_tableau t = {(size_t)n, slots[0] + 1, slots[0] + 1 + bl}; code = rm_pauli_tableau_identity(&t, NULL); return code != 0 ? error(code) : put_table(&t); }
+static XLOPER12 *row_call(XLOPER12 *input, double r) { if (!integer(r, 16777216)) { return error(RM_PAULI_INVALID_INPUT); } rm_pauli_tableau t = {0}; uint64_t so[512];
+    int32_t code = table(input, 0, &t); if (code != 0) { return error(code); }
+    const size_t w = (t.n + 63) / 64; rm_pauli_string po = {t.n, so, so + w, 0};
+    code = rm_pauli_tableau_row(&t, (size_t)r, &po, NULL); return code != 0 ? error(code) : put_pauli(&po); }
+static XLOPER12 *letter_call(XLOPER12 *input, double q, double letter) { if (!integer(q, 16777216) || !integer(letter, 255)) { return error(RM_PAULI_INVALID_INPUT); } uint64_t sp[512]; rm_pauli_string p = {0};
+    int32_t code = pauli(input, &p, sp); if (code == 0) { code = rm_pauli_set_letter(&p, (size_t)q, (int32_t)letter, NULL); } return code != 0 ? error(code) : put_pauli(&p); }
+static XLOPER12 *put_measured(int32_t outcome, int32_t random, const rm_pauli_tableau *t) { const size_t bl = 4 * t->n * ((t->n + 63) / 64); const size_t sl = (2 * t->n + 63) / 64;
+    if (3 + bl + sl > RM_PAULI_MAX_QUBITS) { return error(RM_PAULI_INVALID_INPUT); }
+    output_word(0, (uint64_t)outcome); output_word(1, (uint64_t)random); output_word(2, t->n);
+    for (size_t i = 0; i < bl; ++i) { output_word(3 + i, t->bits[i]); } for (size_t i = 0; i < sl; ++i) { output_word(3 + bl + i, t->signs[i]); } return array(1, 3 + bl + sl); }
+/* mode 0 measure_z, 1 measure_pauli, 2 reset_z; result row is outcome, random, then the tableau range. */
+static XLOPER12 *measure_call(XLOPER12 *input, XLOPER12 *pin, double q, double bit, int mode) { if (!integer(bit, 1) || (mode != 1 && !integer(q, 16777216))) { return error(RM_PAULI_INVALID_INPUT); }
+    rm_pauli_tableau t = {0}; rm_pauli_string p = {0}; uint64_t sp[512]; int32_t outcome = 0; int32_t random = 0;
+    int32_t code = table(input, 0, &t); if (code == 0 && mode == 1) { code = pauli(pin, &p, sp); } if (code == 0) { code = work_for(t.n); }
+    if (code == 0) { const int32_t b = (int32_t)bit; const size_t k = (size_t)q;
+        code = mode == 0 ? rm_pauli_measure_z(&t, k, b, slots[3], lengths[3], &outcome, &random, NULL)
+             : mode == 1 ? rm_pauli_measure_pauli(&t, &p, b, slots[3], lengths[3], &outcome, &random, NULL)
+             : rm_pauli_reset_z(&t, k, b, slots[3], lengths[3], &outcome, &random, NULL); }
+    return code != 0 ? error(code) : put_measured(outcome, random, &t); }
+static XLOPER12 *expect_call(XLOPER12 *input, XLOPER12 *pin) { rm_pauli_tableau t = {0}; rm_pauli_string p = {0}; uint64_t sp[512]; int32_t out = 0;
+    int32_t code = table(input, 0, &t); if (code == 0) { code = pauli(pin, &p, sp); } if (code == 0) { code = work_for(t.n); }
+    if (code == 0) { code = rm_pauli_expectation(&t, &p, slots[3], lengths[3], &out, NULL); } return code != 0 ? error(code) : signed_number(out); }
+static XLOPER12 *canon_call(XLOPER12 *input) { rm_pauli_tableau t = {0}; size_t rl = 0; int32_t code = table(input, 0, &t); if (code == 0) { code = rm_pauli_canonical_rows_len(t.n, &rl, NULL); }
+    const size_t sl = (t.n + 63) / 64; if (code == 0) { code = scratch(1, rl + sl); }
+    if (code == 0) { code = rm_pauli_stabilizer_canonical_form(&t, slots[1], rl, slots[1] + rl, sl, NULL); }
+    if (code != 0) { return error(code); } if (rl + sl > RM_PAULI_MAX_QUBITS) { return error(RM_PAULI_INVALID_INPUT); }
+    for (size_t i = 0; i < rl + sl; ++i) { output_word(i, slots[1][i]); } return array(1, rl + sl); }
+static XLOPER12 *equal_call(XLOPER12 *a, XLOPER12 *b) { rm_pauli_tableau ta = {0}; rm_pauli_tableau tb = {0}; int32_t out = 0;
+    int32_t code = table(a, 0, &ta); if (code == 0) { code = table(b, 1, &tb); } if (code == 0) { code = work_for(ta.n); }
+    if (code == 0) { code = rm_pauli_states_equal(&ta, &tb, slots[3], lengths[3], &out, NULL); } return code != 0 ? error(code) : signed_number(out); }
 #define EXPORT(name, signature, call) __declspec(dllexport) XLOPER12 *WINAPI xll_##name signature; XLOPER12 *WINAPI xll_##name signature { return call; }
 #define size(name) EXPORT(name, (double n), size_call(n, rm_pauli_##name))
 #define unary(name) EXPORT(name, (XLOPER12 *p), unary_call(p, strcmp(#name, "support") == 0))
@@ -215,6 +255,14 @@ static XLOPER12 *synth_storage(XLOPER12 *v, XLOPER12 *work, XLOPER12 *gates, int
 #define cancel(name) EXPORT(name, (double n, XLOPER12 *g), circuit_edit(n,g,NULL,0))
 #define synth(name) EXPORT(name, (XLOPER12 *t, XLOPER12 *work, XLOPER12 *gates), synth_storage(t,work,gates,0))
 #define to_z(name) EXPORT(name, (XLOPER12 *p, XLOPER12 *gates), synth_storage(p,NULL,gates,1))
+#define ident(name) EXPORT(name, (double n), ident_call(n))
+#define row(name) EXPORT(name, (XLOPER12 *t, double r), row_call(t,r))
+#define letter(name) EXPORT(name, (XLOPER12 *p, double q, double letter), letter_call(p,q,letter))
+#define measure(name) EXPORT(name, (XLOPER12 *t, double q, double bit), measure_call(t,NULL,q,bit,strcmp(#name,"reset_z") == 0 ? 2 : 0))
+#define measure_p(name) EXPORT(name, (XLOPER12 *t, XLOPER12 *p, double bit), measure_call(t,p,0,bit,1))
+#define expect(name) EXPORT(name, (XLOPER12 *t, XLOPER12 *p), expect_call(t,p))
+#define canon(name) EXPORT(name, (XLOPER12 *t), canon_call(t))
+#define equal(name) EXPORT(name, (XLOPER12 *a, XLOPER12 *b), equal_call(a,b))
 #define UDF(name, id, shape, help) shape(name)
 #include "udf_list.h"
 #undef UDF
@@ -228,7 +276,7 @@ static int register_one(XLOPER12 *module, const char *const *strings) { XCHAR bu
     for (size_t i = 0; i < 8; ++i) { values[i] = text(strings[i], buffers[i]); }
     XLOPER12 *args[] = {module, &values[0], &values[1], &values[2], &values[3], &macro, &values[4], &values[5], &values[6], &values[7]};
     return excel(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype != xltypeErr; }
-static int register_shape(XLOPER12 *module, const char *name, const char *id, const char *shape, const char *help) { static const char *const shapes[][3] = {{"size","QB$","n"},{"unary","QQ$","p"},{"ternary","QQQQ$","a,b,out"},{"pair","QQQ$","a,b"},{"single","QQB$","t,q"},{"two","QQBB$","t,a,b"},{"symplectic","QBQ$","n,bits"},{"parse","QQQQ$","s,x,z"},{"sparse","QQBQQ$","s,n,x,z"},{"parse_table","QQQQ$","s,bits,signs"},{"write","QQB$","p,bytes"},{"inverse","QQQ$","t,out"},{"conjugate_inverse","QQQQQ$","t,p,out,work"},{"circuit","QQQ$","a,b"},{"invert","QBQQ$","n,gates,out"},{"cancel","QBQ$","n,gates"},{"synth","QQQQ$","t,work,gates"},{"to_z","QQQ$","p,gates"}};
+static int register_shape(XLOPER12 *module, const char *name, const char *id, const char *shape, const char *help) { static const char *const shapes[][3] = {{"size","QB$","n"},{"unary","QQ$","p"},{"ternary","QQQQ$","a,b,out"},{"pair","QQQ$","a,b"},{"single","QQB$","t,q"},{"two","QQBB$","t,a,b"},{"symplectic","QBQ$","n,bits"},{"parse","QQQQ$","s,x,z"},{"sparse","QQBQQ$","s,n,x,z"},{"parse_table","QQQQ$","s,bits,signs"},{"write","QQB$","p,bytes"},{"inverse","QQQ$","t,out"},{"conjugate_inverse","QQQQQ$","t,p,out,work"},{"circuit","QQQ$","a,b"},{"invert","QBQQ$","n,gates,out"},{"cancel","QBQ$","n,gates"},{"synth","QQQQ$","t,work,gates"},{"to_z","QQQ$","p,gates"},{"ident","QB$","n"},{"row","QQB$","t,r"},{"letter","QQBB$","p,q,letter"},{"measure","QQBB$","t,q,bit"},{"measure_p","QQQB$","t,p,bit"},{"expect","QQQ$","t,p"},{"canon","QQ$","t"},{"equal","QQQ$","a,b"}};
     for (size_t i = 0; i < sizeof(shapes)/sizeof(shapes[0]); ++i) { if (strcmp(shape,shapes[i][0]) == 0) { const char *strings[] = {name,shapes[i][1],id,shapes[i][2],"ricemath pauli","","",help}; return register_one(module,strings); } } return 0; }
 int WINAPI xlAutoOpen(void) {
     FARPROC callback = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
