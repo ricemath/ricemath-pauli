@@ -21,7 +21,8 @@ end
 %! phase = 2 * (sign(1) == '-') + (numel(sign) == 2);
 %! x = zeros(ceil(n / 64), 1, 'uint64'); z = x;
 %! for q = 1:n
-%! c = text(numel(sign) + q); w = floor((q - 1) / 64) + 1; bit = bitshift(uint64(1), mod(q - 1, 64));
+%! c = text(numel(sign) + q); w = floor((q - 1) / 64) + 1;
+%! bit = bitshift(uint64(1), mod(q - 1, 64));
 %! if c == 'X' || c == 'Y', x(w) = bitor(x(w), bit); end
 %! if c == 'Z' || c == 'Y', z(w) = bitor(z(w), bit); end
 %! end
@@ -33,12 +34,15 @@ end
 %! text = signs{p.phase + 1};
 %! letters = 'IXZY';
 %! for q = 1:p.n
-%! text(end + 1) = letters(1 + bitget(p.x(ceil(q / 64)), mod(q - 1, 64) + 1) + 2 * bitget(p.z(ceil(q / 64)), mod(q - 1, 64) + 1));
+%! xb = bitget(p.x(ceil(q / 64)), mod(q - 1, 64) + 1);
+%! zb = bitget(p.z(ceil(q / 64)), mod(q - 1, 64) + 1);
+%! text(end + 1) = letters(1 + xb + 2 * zb);
 %! end
 %!endfunction
 
 %!test
-%! % Given the rows of paulis.tsv, when weight, commutes, product and the inner product run, then they match.
+%! % Given the rows of paulis.tsv, when weight, commutes, product and the inner product
+%! % run, then they match.
 %! count = 0;
 %! for row = fixture_rows('paulis', '')
 %! f = row{1}; n = str2double(f{2});
@@ -61,7 +65,8 @@ end
 %! assert(count > 100);
 
 %!test
-%! % Given the rows of gates.tsv for CX and CZ, when apply_cx and apply_cz run, then the text matches.
+%! % Given the rows of gates.tsv for CX and CZ, when apply_cx and apply_cz run, then the
+%! % text matches.
 %! count = 0;
 %! for row = fixture_rows('gates', '')
 %! f = row{1}; word = strsplit(f{1}, ' ');
@@ -85,7 +90,9 @@ end
 %! for row = fixture_rows('ops', 'compose')
 %! f = row{1};
 %! if strcmp(f{4}, 'ERROR'), continue; end
-%! out = ricemath.pauli.compose(ricemath.pauli.parse_tableau(f{2}), ricemath.pauli.parse_tableau(f{3}));
+%! a = ricemath.pauli.parse_tableau(f{2});
+%! b = ricemath.pauli.parse_tableau(f{3});
+%! out = ricemath.pauli.compose(a, b);
 %! assert(ricemath.pauli.write_tableau(out), f{4});
 %! count++;
 %! end
@@ -116,7 +123,8 @@ end
 %! assert(ricemath.pauli.write_tableau(id), '+X,+Z');
 %! assert(ricemath.pauli.compose(id, t), t);
 %! assert(ricemath.pauli.compose(t, id), t);
-%! assert(ricemath.pauli.write_tableau(ricemath.pauli.tableau_identity(3)), '+XII,+IXI,+IIX,+ZII,+IZI,+IIZ');
+%! assert(ricemath.pauli.write_tableau(ricemath.pauli.tableau_identity(3)), ...
+%!        '+XII,+IXI,+IIX,+ZII,+IZI,+IIZ');
 
 %!test
 %! % Given invalid input, when a new function is called, then the error is ricemath:pauli:<kind>.
@@ -144,8 +152,10 @@ end
 %! header = fileread(fullfile(root, 'capi', 'include', 'ricemath_pauli.h'));
 %! names = regexp(header, 'rm_pauli_(\w+)\(', 'tokens');
 %! names = unique([names{:}]);
-%! % Each exception has a reason: another name, a gate triple, or a helper that MATLAB does not need.
-%! exceptions = {'identity', 'support', 'apply_h', 'apply_s', 'apply_s_dag', 'apply_x', 'apply_y', ...
+%! % Each exception has a reason: another name, a gate triple, or a helper that MATLAB
+%! % does not need.
+%! exceptions = {'identity', 'support', 'apply_h', 'apply_s', 'apply_s_dag', 'apply_x', ...
+%!               'apply_y', ...
 %!               'apply_z', 'apply_swap', 'tableau_row', 'apply_gate', 'conjugate', 'inverse', ...
 %!               'parse_pauli', 'write_pauli', 'state_work_len', 'canonical_rows_len', ...
 %!               'state_apply_circuit'};

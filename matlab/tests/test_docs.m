@@ -85,8 +85,8 @@ end
 %!     if ~isempty(canonical)
 %!         assert(~isempty(strfind(section{1}, ['**In plain words:** ', canonical{1}])));
 %!     else
-%!         known = ['^(tableau_identity|(state_)?apply_|stabilizer_canonical_form|letter|set_letter|', ...
-%!                  '(parse|write)_pauli_)'];
+%!         known = ['^(tableau_identity|(state_)?apply_|stabilizer_canonical_form|', ...
+%!                  'letter|set_letter|(parse|write)_pauli_)'];
 %!         assert(~isempty(regexp(names{index}, known, 'once')), ...
 %!                ['Missing shared description: ', names{index}]);
 %!     end
