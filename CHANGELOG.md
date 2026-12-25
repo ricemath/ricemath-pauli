@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Excel add-in: new functions `RANDOM_CLIFFORD`, `RANDOM_PAULI` and `RANDOM_PAULI_NONIDENTITY`. They take the qubit count `n` and draw from the random source of the browser.
 - C archives: a new archive for Windows on ARM64, and archives for x86-64-v3 and x86-64-v4 on Linux and Windows. The normal archives stay baseline.
 - New module `ricemath_pauli::state` (Rust only): stabilizer states, measurement of Z and of Hermitian Pauli strings, expectation, reset, canonical form and equality, on caller storage.
 - Fortran and COBOL have user pages (`fortran/README.md`, `cobol/README.md`). The gate builds and runs their tests. COBOL has `conjugate_inverse`; no function of the C library is missing in these two folders.
