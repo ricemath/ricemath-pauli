@@ -6,6 +6,7 @@
 docs/pages/functions.md and the `**Sources and methods:**` line of README.md.
 The form is explained in docs/bibliography/README.md. `--root DIR` selects another repository.
 """
+
 import argparse
 import re
 import sys
@@ -44,8 +45,12 @@ def load(root):
                     out[name] = reason
         return out
 
-    return (toml("docs/bibliography/works.toml"), toml("docs/bibliography/functions.toml"),
-            tsv("docs/missing-citations.txt"), tsv("docs/bibliography/first-gaps.txt"))
+    return (
+        toml("docs/bibliography/works.toml"),
+        toml("docs/bibliography/functions.toml"),
+        tsv("docs/missing-citations.txt"),
+        tsv("docs/bibliography/first-gaps.txt"),
+    )
 
 
 def scan(root):
@@ -117,11 +122,13 @@ def is_complete(root, funcs, key, seen=()):
         return False
     kind = entry.get("kind")
     if kind == "same-as":
-        return is_complete(root, funcs, entry.get("of", ""), seen + (key,))
+        return is_complete(root, funcs, entry.get("of", ""), (*seen, key))
     if kind in ("definition", "derived"):
         return has_section(root, entry)
-    return any(r.get("read") in ("direct", "via") and r.get("locator", "missing") not in ("", "missing")
-               for r in entry.get("refs", []))
+    return any(
+        r.get("read") in ("direct", "via") and r.get("locator", "missing") not in ("", "missing")
+        for r in entry.get("refs", [])
+    )
 
 
 def spec_citations(root):
@@ -145,7 +152,11 @@ def check_works(works):
     for k, w in works.items():
         if w.get("kind") not in WORK_KINDS:
             errs.append(f"works.toml [{k}]: kind must be one of {sorted(WORK_KINDS)}")
-        errs += [f"works.toml [{k}]: write the key {f}" for f in ("authors", "title", "year", "checked") if f not in w]
+        errs += [
+            f"works.toml [{k}]: write the key {f}"
+            for f in ("authors", "title", "year", "checked")
+            if f not in w
+        ]
     return errs
 
 
@@ -169,11 +180,16 @@ def check_ref(key, r, works):
 def check_entry(root, key, e, keys, works, funcs):
     errs = []
     if key not in keys and not (key.endswith("::*") and any(k.startswith(key[:-1]) for k in keys)):
-        errs.append(f"functions.toml [{key}]: no such public function in src/; remove it or fix the name")
+        errs.append(
+            f"functions.toml [{key}]: no such public function in src/; remove it or fix the name"
+        )
     if e.get("kind") not in KINDS:
         errs.append(f"functions.toml [{key}]: kind must be one of {sorted(KINDS)}")
-    errs += [f"functions.toml [{key}]: covers {n}, which is not a public function"
-             for n in e.get("covers", []) if f"{key[:-1]}{n}" not in keys]
+    errs += [
+        f"functions.toml [{key}]: covers {n}, which is not a public function"
+        for n in e.get("covers", [])
+        if f"{key[:-1]}{n}" not in keys
+    ]
     if e.get("kind") == "same-as":
         if e.get("of") not in funcs:
             errs.append(f"functions.toml [{key}]: of = {e.get('of')!r} has no entry")
@@ -182,8 +198,10 @@ def check_entry(root, key, e, keys, works, funcs):
         return errs
     if e.get("kind") in ("definition", "derived") or e.get("method"):
         if not has_section(root, e):
-            errs.append(f"functions.toml [{key}]: write the heading of method = {e.get('method')!r}"
-                        " in docs/methods/<module>.md")
+            errs.append(
+                f"functions.toml [{key}]: write the heading of method = {e.get('method')!r}"
+                " in docs/methods/<module>.md"
+            )
     elif e.get("kind") in KINDS:
         errs.append(f'functions.toml [{key}]: write method = "docs/methods/<module>.md#<heading>"')
     for r in e.get("refs", []):
@@ -199,16 +217,27 @@ def check_gaps(root, keys, funcs, gaps, first):
         listed = key in gaps or ekey in gaps
         if entry is None:
             if key not in gaps:
-                errs.append(f"{key}: public function with no entry; add it to functions.toml, "
-                            "or to docs/missing-citations.txt and docs/bibliography/first-gaps.txt")
+                errs.append(
+                    f"{key}: public function with no entry; add it to functions.toml, "
+                    "or to docs/missing-citations.txt and docs/bibliography/first-gaps.txt"
+                )
         elif complete and listed:
             errs.append(f"{key}: complete, so remove it from docs/missing-citations.txt")
         elif not complete and not listed:
-            errs.append(f"{key}: no complete source; add `{key}<TAB>reason` to docs/missing-citations.txt")
-    errs += [f"{n}: in docs/missing-citations.txt but not in docs/bibliography/first-gaps.txt; "
-             "the gap list only gets shorter" for n in gaps if n not in first]
-    errs += [f"{n}: in first-gaps.txt, but no such public function in src/"
-             for n in first if n not in keys and not n.endswith("::*")]
+            errs.append(
+                f"{key}: no complete source; add `{key}<TAB>reason` to docs/missing-citations.txt"
+            )
+    errs += [
+        f"{n}: in docs/missing-citations.txt but not in docs/bibliography/first-gaps.txt; "
+        "the gap list only gets shorter"
+        for n in gaps
+        if n not in first
+    ]
+    errs += [
+        f"{n}: in first-gaps.txt, but no such public function in src/"
+        for n in first
+        if n not in keys and not n.endswith("::*")
+    ]
     return errs
 
 
@@ -221,7 +250,9 @@ def check(root):
         errs += check_entry(root, key, e, keys, works, funcs)
         for r in e.get("refs", []):
             if r.get("read") in RANK:
-                register_read[r.get("work")] = max(register_read.get(r.get("work"), 0), RANK[r["read"]])
+                register_read[r.get("work")] = max(
+                    register_read.get(r.get("work"), 0), RANK[r["read"]]
+                )
     errs += check_gaps(root, keys, funcs, gaps, first)
     for fname, work, read in spec_citations(root):
         if work not in works:
@@ -231,7 +262,9 @@ def check(root):
     for rel, text in generate(root).items():
         p = root / rel
         if not p.exists() or p.read_text() != text:
-            errs.append(f"{rel}: differs from what `python3 -I tools/bibliography.py --write` gives; run it")
+            errs.append(
+                f"{rel}: differs from what `python3 -I tools/bibliography.py --write` gives; run it"
+            )
     return errs
 
 
@@ -242,15 +275,19 @@ def ref_lines(funcs, works, key, gaps):
     lines = []
     kind = entry.get("kind")
     if kind == "same-as":
-        lines.append(f"Same method as `{entry['of']}`; see its section for the method and the sources.")
+        lines.append(
+            f"Same method as `{entry['of']}`; see its section for the method and the sources."
+        )
         return lines
     lines.append(f"Kind: {kind}. Method: `{entry.get('method', '')}`.")
     for r in entry.get("refs", []):
         w = works.get(r["work"], {})
         who = ", ".join(w.get("authors", []))
         loc = r.get("locator", "missing")
-        lines.append(f"- {who} ({w.get('year', '')}), {w.get('title', '')}; role: {r.get('role')}; "
-                     f"locator: {loc}; {WORDS.get(r.get('read'), '')}.")
+        lines.append(
+            f"- {who} ({w.get('year', '')}), {w.get('title', '')}; role: {r.get('role')}; "
+            f"locator: {loc}; {WORDS.get(r.get('read'), '')}."
+        )
     if entry.get("refs"):
         lines.append("")
     if key in gaps or ekey in gaps:
@@ -260,7 +297,7 @@ def ref_lines(funcs, works, key, gaps):
     return lines
 
 
-def rewrite_doc(lines, idx, body):
+def rewrite_doc(lines, idx, body) -> None:
     """Put the `# References` part into the doc comment above line idx, when the function has one."""
     indent = lines[idx][: len(lines[idx]) - len(lines[idx].lstrip())]
     j = idx
@@ -300,9 +337,21 @@ def rewrite_rust(root, works, funcs, gaps, keys):
 
 def bibtex(k, w):
     kind = {"paper": "article", "book": "book"}.get(w["kind"], "misc")
-    f = [f"  author = {{{' and '.join(w['authors'])}}}", f"  title = {{{w['title']}}}", f"  year = {{{w['year']}}}"]
-    for src, dst in (("container", "journal"), ("volume", "volume"), ("issue", "number"), ("pages", "pages"),
-                     ("publisher", "publisher"), ("edition", "edition"), ("doi", "doi"), ("url", "url")):
+    f = [
+        f"  author = {{{' and '.join(w['authors'])}}}",
+        f"  title = {{{w['title']}}}",
+        f"  year = {{{w['year']}}}",
+    ]
+    for src, dst in (
+        ("container", "journal"),
+        ("volume", "volume"),
+        ("issue", "number"),
+        ("pages", "pages"),
+        ("publisher", "publisher"),
+        ("edition", "edition"),
+        ("doi", "doi"),
+        ("url", "url"),
+    ):
         if src in w:
             f.append(f"  {dst} = {{{w[src]}}}")
     return f"@{kind}{{{k},\n" + ",\n".join(f) + "\n}\n"
@@ -319,17 +368,35 @@ def generate(root):
     out = {}
     out["docs/bibliography/works.bib"] = "\n".join(starmap(bibtex, sorted(works.items())))
     total, done = counts(keys, funcs, gaps, root)
-    md = ["# Bibliography", "",
-          (f"{done} of {total} public functions have a complete source entry. The others are in "
-           "`docs/missing-citations.txt`."), ""]
+    md = [
+        "# Bibliography",
+        "",
+        (
+            f"{done} of {total} public functions have a complete source entry. The others are in "
+            "`docs/missing-citations.txt`."
+        ),
+        "",
+    ]
     for k, w in sorted(works.items()):
-        md += [f"## {k}", "", f"{', '.join(w['authors'])} ({w['year']}), {w['title']}"
-               + (f", {w['container']}" if "container" in w else "") + (f" {w['volume']}" if "volume" in w else "")
-               + (f", {w['pages']}" if "pages" in w else "") + ".", ""]
+        md += [
+            f"## {k}",
+            "",
+            f"{', '.join(w['authors'])} ({w['year']}), {w['title']}"
+            + (f", {w['container']}" if "container" in w else "")
+            + (f" {w['volume']}" if "volume" in w else "")
+            + (f", {w['pages']}" if "pages" in w else "")
+            + ".",
+            "",
+        ]
         if "doi" in w:
             md += [f"DOI: {w['doi']}", ""]
         md += [f"Publication data checked: {w['checked']}.", ""]
-        users = [(fk, r) for fk, e in sorted(funcs.items()) for r in e.get("refs", []) if r.get("work") == k]
+        users = [
+            (fk, r)
+            for fk, e in sorted(funcs.items())
+            for r in e.get("refs", [])
+            if r.get("work") == k
+        ]
         if users:
             md.append("Functions that use it:")
             md += [f"- `{fk}`: {r.get('role')}, {WORDS.get(r.get('read'))}" for fk, r in users]
@@ -344,11 +411,15 @@ def generate(root):
         out["docs/pages/functions.md"] = rewrite_page(page.read_text(), keys, funcs, gaps, root)
     readme = root / "README.md"
     if readme.exists():
-        line = (f"**Sources and methods:** {done} of {total} public functions have a complete source entry and "
-                "method section; see [the bibliography](docs/pages/bibliography.md).")
+        line = (
+            f"**Sources and methods:** {done} of {total} public functions have a complete source entry and "
+            "method section; see [the bibliography](docs/pages/bibliography.md)."
+        )
         text = readme.read_text()
         if "**Sources and methods:**" in text:
-            text = re.sub(r"^\*\*Sources and methods:\*\*.*$", lambda _: line, text, flags=re.MULTILINE)
+            text = re.sub(
+                r"^\*\*Sources and methods:\*\*.*$", lambda _: line, text, flags=re.MULTILINE
+            )
         out["README.md"] = text
     return out
 
@@ -377,7 +448,11 @@ def rewrite_page(text, keys, funcs, gaps, root):
             note = "no entry yet (next part of the register)"
         else:
             kind = entry.get("kind")
-            note = f"{kind}; method `{entry.get('method', '')}`" if kind != "same-as" else f"same as `{entry['of']}`"
+            note = (
+                f"{kind}; method `{entry.get('method', '')}`"
+                if kind != "same-as"
+                else f"same as `{entry['of']}`"
+            )
             note += "; complete" if is_complete(root, funcs, key) else "; not complete yet"
         sec += ["", f"**Sources:** {note}.", ""]
         out += sec
@@ -385,7 +460,7 @@ def rewrite_page(text, keys, funcs, gaps, root):
     return "\n".join(out)
 
 
-def main(argv=None):
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--write", action="store_true")
