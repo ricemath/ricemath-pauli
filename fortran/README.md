@@ -422,6 +422,65 @@ Sizes use `integer(c_size_t)`. Gate and qubit numbers are `integer(c_size_t)` fr
 **In plain words:** Builds gates that turn a nonidentity Pauli string into one positive Z letter.
 **Call:** `rc = rm_pauli_pauli_to_z_circuit(p, gates, gates_len, count, target, detail)`. **Inputs:** `p`, `gates`, `gates_len`, `count`, `target`; the last argument is the error detail (see the error section). **Result:** the status code; a result value is written to the output argument. Its C signature is `const rm_pauli_string *p, rm_pauli_gate *gates, size_t gates_len, size_t *count, size_t *target`.
 
+## Stabilizer states and measurement
+
+Outcome 0 is the eigenvalue +1; outcome 1 is -1. All values are exact, so the tests (`fortran/test/test_state.f90`) replay `tests/data/state_measure.tsv` with no tolerance and test one invalid input (qubit 2 of a 2-qubit state). The plain call comes first in each entry. The module has no `_u`, `_propagate` or `_f32` versions of these functions: the crate has no floating point here.
+
+### state_work_len
+
+**In plain words:** Gives the number of work words that a measurement of `n` qubits needs.
+**Call:** `rc = rm_pauli_state_work_len(n, out, detail)`. **Inputs:** `n` (qubits); the last argument is the error detail. **Units:** qubit counts and indices, 64-bit words. **Result:** a count of 64-bit words in `out`. **Errors:** a nonzero status code; for example n outside 1 to 16384. **Example:** the test `fortran/test/test_state.f90` calls it and the gate checks the output `FORTRAN STATE OK`.
+
+### canonical_rows_len
+
+**In plain words:** Gives the number of row words of the canonical form of `n` qubits.
+**Call:** `rc = rm_pauli_canonical_rows_len(n, out, detail)`. **Inputs:** `n` (qubits); the last argument is the error detail. **Units:** qubit counts and indices, 64-bit words. **Result:** a count of 64-bit words in `out`. **Errors:** a nonzero status code; for example n outside 1 to 16384. **Example:** the test `fortran/test/test_state.f90` calls it and the gate checks the output `FORTRAN STATE OK`.
+
+### zero_state
+
+**In plain words:** Writes the state of all `|0>` into a tableau whose `n`, `bits` and `signs` you set.
+**Call:** `rc = rm_pauli_zero_state(out, detail)`. **Inputs:** `out` (tableau with storage); the last argument is the error detail. **Units:** qubit counts and indices, 64-bit words. **Result:** the state in `out`. **Errors:** a nonzero status code; for example wrong storage length. **Example:** the test `fortran/test/test_state.f90` calls it and the gate checks the output `FORTRAN STATE OK`.
+
+### state_apply_gate
+
+**In plain words:** Applies one gate to a state; it keeps the state rows in order.
+**Call:** `rc = rm_pauli_state_apply_gate(t, gate, detail)`. **Inputs:** `t`, `gate`; the last argument is the error detail. **Units:** qubit counts and indices, 64-bit words. **Result:** the state `t` changed. **Errors:** a nonzero status code; for example qubit outside the state. **Example:** the test `fortran/test/test_state.f90` calls it and the gate checks the output `FORTRAN STATE OK`.
+
+### state_apply_circuit
+
+**In plain words:** Applies a list of gates in time order to a state. A bad list changes nothing.
+**Call:** `rc = rm_pauli_state_apply_circuit(t, gates, gates_len, detail)`. **Inputs:** `t`, `gates`, `gates_len`; the last argument is the error detail. **Units:** qubit counts and indices, 64-bit words. **Result:** the state `t` changed. **Errors:** a nonzero status code; for example qubit outside the state. **Example:** the test `fortran/test/test_state.f90` calls it and the gate checks the output `FORTRAN STATE OK`.
+
+### measure_z
+
+**In plain words:** Measures one qubit in the Z basis. `random_bit` is the outcome when the result is random (0 is +1, 1 is -1).
+**Call:** `rc = rm_pauli_measure_z(t, qubit, random_bit, work, work_len, outcome, random, detail)`. **Inputs:** `t`, `qubit`, `random_bit`, `work`, `work_len`; the last argument is the error detail. **Units:** qubit counts and indices, 64-bit words. **Result:** `outcome` (1 is -1), `random` (1 when the result was random); the state collapses. **Errors:** a nonzero status code; for example qubit outside the state; short work. **Example:** the test `fortran/test/test_state.f90` calls it and the gate checks the output `FORTRAN STATE OK`.
+
+### measure_pauli
+
+**In plain words:** Measures a Pauli string with phase 0 or 2 (a Hermitian string).
+**Call:** `rc = rm_pauli_measure_pauli(t, p, random_bit, work, work_len, outcome, random, detail)`. **Inputs:** `t`, `p`, `random_bit`, `work`, `work_len`; the last argument is the error detail. **Units:** qubit counts and indices, 64-bit words. **Result:** `outcome`, `random`; the state collapses. **Errors:** a nonzero status code; for example string length differs from the state; phase 1 or 3. **Example:** the test `fortran/test/test_state.f90` calls it and the gate checks the output `FORTRAN STATE OK`.
+
+### expectation
+
+**In plain words:** Gives the expectation of a Pauli string without changing the state.
+**Call:** `rc = rm_pauli_expectation(t, p, work, work_len, out, detail)`. **Inputs:** `t`, `p`, `work`, `work_len`; the last argument is the error detail. **Units:** qubit counts and indices, 64-bit words. **Result:** `out`: 1, -1, or 0 when the outcome would be random. **Errors:** a nonzero status code; for example string length differs from the state. **Example:** the test `fortran/test/test_state.f90` calls it and the gate checks the output `FORTRAN STATE OK`.
+
+### reset_z
+
+**In plain words:** Measures one qubit, then flips it to `|0>` when the outcome was -1.
+**Call:** `rc = rm_pauli_reset_z(t, qubit, random_bit, work, work_len, outcome, random, detail)`. **Inputs:** `t`, `qubit`, `random_bit`, `work`, `work_len`; the last argument is the error detail. **Units:** qubit counts and indices, 64-bit words. **Result:** `outcome`, `random`; the qubit is `|0>`. **Errors:** a nonzero status code; for example qubit outside the state. **Example:** the test `fortran/test/test_state.f90` calls it and the gate checks the output `FORTRAN STATE OK`.
+
+### stabilizer_canonical_form
+
+**In plain words:** Writes the stabilizer rows in one fixed reduced form, so two equal states give equal output.
+**Call:** `rc = rm_pauli_stabilizer_canonical_form(t, rows, rows_len, signs, signs_len, detail)`. **Inputs:** `t`, `rows`, `rows_len`, `signs`, `signs_len`; the last argument is the error detail. **Units:** qubit counts and indices, 64-bit words. **Result:** the rows and sign words. **Errors:** a nonzero status code; for example short buffers. **Example:** the test `fortran/test/test_state.f90` calls it and the gate checks the output `FORTRAN STATE OK`.
+
+### states_equal
+
+**In plain words:** Tests whether two states are the same state.
+**Call:** `rc = rm_pauli_states_equal(a, b, work, work_len, out, detail)`. **Inputs:** `a`, `b`, `work`, `work_len`; the last argument is the error detail. **Units:** qubit counts and indices, 64-bit words. **Result:** `out`: 1 when equal. **Errors:** a nonzero status code; for example different qubit counts. **Example:** the test `fortran/test/test_state.f90` calls it and the gate checks the output `FORTRAN STATE OK`.
+
 ## Release notes
 
 ### 0.1.2

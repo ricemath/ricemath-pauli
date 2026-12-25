@@ -38,7 +38,7 @@ program test_state
   close(u)
   if (.not. invalid_input()) failed = failed + 1
   print '(A,I0,A,I0)', 'state rows passed ', passed, ' failed ', failed
-  if (failed == 0 .and. passed == 1281) then
+  if (failed == 0 .and. passed == 1431) then
     print '(A)', 'FORTRAN STATE OK'
   else
     print '(A)', 'FORTRAN STATE FAILED'
