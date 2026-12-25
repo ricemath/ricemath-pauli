@@ -89,7 +89,8 @@ impl<S: AsRef<[u64]>> State<S> {
     ///
     /// ```
     /// use ricemath_pauli::state::zero_state;
-    /// let s = zero_state(2, &mut [0u64; 8][..], &mut [0u64][..]).unwrap();
+    /// let (s_bits, s_signs) = (&mut [0u64; 8], &mut [0u64; 1]);
+    /// let s = zero_state(2, &mut s_bits[..], &mut s_signs[..]).unwrap();
     /// assert_eq!(s.n(), 2);
     /// ```
     ///
@@ -110,7 +111,8 @@ impl<S: AsRef<[u64]>> State<S> {
     ///
     /// ```
     /// use ricemath_pauli::state::zero_state;
-    /// let s = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
+    /// let (s_bits, s_signs) = (&mut [0u64; 4], &mut [0u64; 1]);
+    /// let s = zero_state(1, &mut s_bits[..], &mut s_signs[..]).unwrap();
     /// assert_eq!(s.tableau().bits(), &[1, 0, 0, 1][..]);
     /// ```
     ///
@@ -139,7 +141,8 @@ impl<S: AsRef<[u64]>> State<S> {
 ///
 /// ```
 /// use ricemath_pauli::state::zero_state;
-/// let s = zero_state(1, &mut [9u64; 4][..], &mut [9u64][..]).unwrap();
+/// let (bits, signs) = (&mut [9u64; 4], &mut [9u64; 1]);
+/// let s = zero_state(1, &mut bits[..], &mut signs[..]).unwrap();
 /// assert_eq!(s.tableau().bits(), &[1, 0, 0, 1][..]); // +X destabilizer, +Z stabilizer
 /// ```
 ///
@@ -233,7 +236,8 @@ pub struct Measurement {
 ///
 /// ```
 /// use ricemath_pauli::{Gate, state::{apply_gate, zero_state}};
-/// let mut s = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
+/// let (s_bits, s_signs) = (&mut [0u64; 4], &mut [0u64; 1]);
+/// let mut s = zero_state(1, &mut s_bits[..], &mut s_signs[..]).unwrap();
 /// apply_gate(&mut s, Gate::H(0)).unwrap();
 /// assert_eq!(s.tableau().bits(), &[0, 1, 1, 0][..]); // stabilizer +X
 /// ```
@@ -263,7 +267,8 @@ pub fn apply_gate<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// ```
 /// use ricemath_pauli::{Gate, state::{apply_circuit, zero_state}};
-/// let mut s = zero_state(2, &mut [0u64; 8][..], &mut [0u64][..]).unwrap();
+/// let (s_bits, s_signs) = (&mut [0u64; 8], &mut [0u64; 1]);
+/// let mut s = zero_state(2, &mut s_bits[..], &mut s_signs[..]).unwrap();
 /// apply_circuit(&mut s, &[Gate::H(0), Gate::Cx(0, 1)]).unwrap(); // Bell state
 /// ```
 ///
@@ -293,17 +298,38 @@ fn mul_row<S: AsRef<[u64]> + AsMut<[u64]>>(
     work: &mut [u64],
 ) {
     let w = words(t.n());
-    let k = {
+    let (wx, wz) = halves(work, w);
+    {
         let (bx, bz) = row_words(t, b);
-        let (wx, wz) = work.split_at_mut(w);
         wx.copy_from_slice(bx);
-        wz[..w].copy_from_slice(bz);
-        2 * u32::from(t.sign(a)) + 2 * u32::from(t.sign(b))
-    };
-    let (wx, wz) = work.split_at(w);
+        wz.copy_from_slice(bz);
+    }
+    let k = 2 * u32::from(t.sign(a)) + 2 * u32::from(t.sign(b));
     let (ax, az) = t.row_mut(a);
-    let g = mul_words_assign(ax, az, wx, &wz[..w]);
+    let g = mul_words_assign(ax, az, wx, wz);
     t.set_sign(a, (k + g) % 4 >= 2);
+}
+
+/// The first two blocks of `w` words of a slice (it must hold `2 w` words).
+fn halves(work: &mut [u64], w: usize) -> (&mut [u64], &mut [u64]) {
+    let (first, rest) = work.split_at_mut(w);
+    (first, rest.split_at_mut(w).0)
+}
+
+/// The sign bit `i` of a sign slice.
+fn sign_bit(signs: &[u64], i: usize) -> u32 {
+    u32::from(
+        signs
+            .get(i / 64)
+            .is_some_and(|word| (word >> (i % 64)) & 1 == 1),
+    )
+}
+
+/// Flips the sign bit `i` of a sign slice.
+fn flip_sign(signs: &mut [u64], i: usize) {
+    if let Some(word) = signs.get_mut(i / 64) {
+        *word ^= 1 << (i % 64);
+    }
 }
 
 /// Checks the inputs shared by the Pauli functions; returns `(w, pauli sign)`.
@@ -342,8 +368,7 @@ fn fixed_outcome<S: AsRef<[u64]>>(
 ) -> bool {
     let n = t.n();
     let w = words(n);
-    let (ax, az) = work.split_at_mut(w);
-    let az = &mut az[..w];
+    let (ax, az) = halves(work, w);
     ax.fill(0);
     az.fill(0);
     let mut k: u32 = 0;
@@ -395,15 +420,15 @@ fn replace_pivot<S: AsRef<[u64]> + AsMut<[u64]>>(
     let w = words(n);
     {
         let (sx, sz) = row_words(t, p);
-        let (wx, wz) = work.split_at_mut(w);
+        let (wx, wz) = halves(work, w);
         wx.copy_from_slice(sx);
-        wz[..w].copy_from_slice(sz);
+        wz.copy_from_slice(sz);
     }
     let s = t.sign(p);
-    let (wx, wz) = work.split_at(w);
+    let (wx, wz) = halves(work, w);
     let (dx, dz) = t.row_mut(p - n);
     dx.copy_from_slice(wx);
-    dz.copy_from_slice(&wz[..w]);
+    dz.copy_from_slice(wz);
     t.set_sign(p - n, s);
     let (rx, rz) = t.row_mut(p);
     rx.copy_from_slice(px);
@@ -436,7 +461,8 @@ fn replace_pivot<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// ```
 /// use ricemath_pauli::{Gate, state::{apply_gate, measure_z, zero_state}};
-/// let mut s = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
+/// let (s_bits, s_signs) = (&mut [0u64; 4], &mut [0u64; 1]);
+/// let mut s = zero_state(1, &mut s_bits[..], &mut s_signs[..]).unwrap();
 /// let mut work = [0u64; 4];
 /// let m = measure_z(&mut s, 0, true, &mut work).unwrap();
 /// assert!(!m.outcome && !m.random); // |0> gives +1 with certainty
@@ -460,8 +486,7 @@ pub fn measure_z<S: AsRef<[u64]> + AsMut<[u64]>>(
     let w = words(n);
     check_work(n, work)?;
     let (scratch, rest) = work.split_at_mut(2 * w);
-    let (px, pz) = rest.split_at_mut(w);
-    let pz = &mut pz[..w];
+    let (px, pz) = halves(rest, w);
     px.fill(0);
     pz.fill(0);
     if let Some(word) = pz.get_mut(qubit / 64) {
@@ -498,7 +523,8 @@ pub fn measure_z<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// ```
 /// use ricemath_pauli::{Gate, Pauli, Phase, state::{apply_circuit, measure_pauli, zero_state}};
-/// let mut s = zero_state(2, &mut [0u64; 8][..], &mut [0u64][..]).unwrap();
+/// let (s_bits, s_signs) = (&mut [0u64; 8], &mut [0u64; 1]);
+/// let mut s = zero_state(2, &mut s_bits[..], &mut s_signs[..]).unwrap();
 /// apply_circuit(&mut s, &[Gate::H(0), Gate::Cx(0, 1)]).unwrap();
 /// let xx = Pauli::new(2, Phase::ONE, &[0b11u64][..], &[0u64][..]).unwrap();
 /// let m = measure_pauli(&mut s, &xx, false, &mut [0u64; 8]).unwrap();
@@ -542,7 +568,8 @@ pub fn measure_pauli<S: AsRef<[u64]> + AsMut<[u64]>, P: AsRef<[u64]>>(
 ///
 /// ```
 /// use ricemath_pauli::{Pauli, Phase, state::{expectation, zero_state}};
-/// let s = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
+/// let (s_bits, s_signs) = (&mut [0u64; 4], &mut [0u64; 1]);
+/// let s = zero_state(1, &mut s_bits[..], &mut s_signs[..]).unwrap();
 /// let z = Pauli::new(1, Phase::MINUS_ONE, &[0u64][..], &[1u64][..]).unwrap(); // -Z
 /// assert_eq!(expectation(&s, &z, &mut [0u64; 4]), Ok(-1));
 /// ```
@@ -579,7 +606,8 @@ pub fn expectation<S: AsRef<[u64]>, P: AsRef<[u64]>>(
 ///
 /// ```
 /// use ricemath_pauli::{Gate, state::{apply_gate, measure_z, reset_z, zero_state}};
-/// let mut s = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
+/// let (s_bits, s_signs) = (&mut [0u64; 4], &mut [0u64; 1]);
+/// let mut s = zero_state(1, &mut s_bits[..], &mut s_signs[..]).unwrap();
 /// apply_gate(&mut s, Gate::X(0)).unwrap();
 /// let mut work = [0u64; 4];
 /// reset_z(&mut s, 0, false, &mut work).unwrap();
@@ -621,7 +649,8 @@ fn column_bit(rows: &[u64], w: usize, r: usize, c: usize, n: usize) -> bool {
     } else {
         (w + (c - n) / 64, (c - n) % 64)
     };
-    (rows[2 * w * r + word] >> bit) & 1 == 1
+    rows.get(2 * w * r + word)
+        .is_some_and(|value| (value >> bit) & 1 == 1)
 }
 
 /// Writes the stabilizer rows in the reduced row echelon form, the unique form of the group.
@@ -643,7 +672,8 @@ fn column_bit(rows: &[u64], w: usize, r: usize, c: usize, n: usize) -> bool {
 ///
 /// ```
 /// use ricemath_pauli::{Gate, state::{apply_circuit, stabilizer_canonical_form, zero_state}};
-/// let mut s = zero_state(2, &mut [0u64; 8][..], &mut [0u64][..]).unwrap();
+/// let (s_bits, s_signs) = (&mut [0u64; 8], &mut [0u64; 1]);
+/// let mut s = zero_state(2, &mut s_bits[..], &mut s_signs[..]).unwrap();
 /// apply_circuit(&mut s, &[Gate::H(0), Gate::Cx(0, 1)]).unwrap();
 /// let (mut rows, mut signs) = ([0u64; 4], [0u64; 1]);
 /// stabilizer_canonical_form(&s, &mut rows, &mut signs).unwrap();
@@ -662,11 +692,11 @@ pub fn stabilizer_canonical_form<S: AsRef<[u64]>>(
     let w = words(n);
     check_size("rows", 2 * n * w, rows.len())?;
     check_size("signs", w.min(n.div_ceil(64)), signs.len())?;
-    rows.copy_from_slice(&state.t.bits()[2 * w * n..]);
+    rows.copy_from_slice(state.t.bits().split_at(2 * w * n).1);
     signs.fill(0);
     for i in 0..n {
         if state.t.sign(n + i) {
-            signs[i / 64] |= 1 << (i % 64);
+            flip_sign(signs, i);
         }
     }
     let mut r = 0;
@@ -693,13 +723,9 @@ fn swap_rows(rows: &mut [u64], signs: &mut [u64], w: usize, a: usize, b: usize) 
     for k in 0..2 * w {
         rows.swap(2 * w * a + k, 2 * w * b + k);
     }
-    let (sa, sb) = (
-        (signs[a / 64] >> (a % 64)) & 1,
-        (signs[b / 64] >> (b % 64)) & 1,
-    );
-    if sa != sb {
-        signs[a / 64] ^= 1 << (a % 64);
-        signs[b / 64] ^= 1 << (b % 64);
+    if sign_bit(signs, a) != sign_bit(signs, b) {
+        flip_sign(signs, a);
+        flip_sign(signs, b);
     }
 }
 
@@ -707,7 +733,8 @@ fn swap_rows(rows: &mut [u64], signs: &mut [u64], w: usize, a: usize, b: usize) 
 fn mul_canonical(rows: &mut [u64], signs: &mut [u64], w: usize, a: usize, b: usize) {
     let (lo, hi) = (a.min(b), a.max(b));
     let (head, tail) = rows.split_at_mut(2 * w * hi);
-    let (low_row, high_row) = (&mut head[2 * w * lo..2 * w * (lo + 1)], &mut tail[..2 * w]);
+    let low_row = head.split_at_mut(2 * w * lo).1.split_at_mut(2 * w).0;
+    let high_row = tail.split_at_mut(2 * w).0;
     let (ra, rb) = if a < b {
         (low_row, &*high_row)
     } else {
@@ -715,12 +742,11 @@ fn mul_canonical(rows: &mut [u64], signs: &mut [u64], w: usize, a: usize, b: usi
     };
     let (ax, az) = ra.split_at_mut(w);
     let (bx, bz) = rb.split_at(w);
-    let sb = (signs[b / 64] >> (b % 64)) & 1;
-    let sa = (signs[a / 64] >> (a % 64)) & 1;
+    let (sa, sb) = (sign_bit(signs, a), sign_bit(signs, b));
     let g = mul_words_assign(ax, az, bx, bz);
-    let k = 2 * (sa + sb) as u32 + g;
+    let k = 2 * (sa + sb) + g;
     if (k % 4 >= 2) != (sa == 1) {
-        signs[a / 64] ^= 1 << (a % 64);
+        flip_sign(signs, a);
     }
 }
 
@@ -743,8 +769,10 @@ fn mul_canonical(rows: &mut [u64], signs: &mut [u64], w: usize, a: usize, b: usi
 ///
 /// ```
 /// use ricemath_pauli::{Gate, state::{apply_circuit, states_equal, zero_state}};
-/// let mut a = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
-/// let b = zero_state(1, &mut [0u64; 4][..], &mut [0u64][..]).unwrap();
+/// let (a_bits, a_signs) = (&mut [0u64; 4], &mut [0u64; 1]);
+/// let mut a = zero_state(1, &mut a_bits[..], &mut a_signs[..]).unwrap();
+/// let (b_bits, b_signs) = (&mut [0u64; 4], &mut [0u64; 1]);
+/// let b = zero_state(1, &mut b_bits[..], &mut b_signs[..]).unwrap();
 /// let mut work = [0u64; 4];
 /// assert_eq!(states_equal(&a, &b, &mut work), Ok(true));
 /// apply_circuit(&mut a, &[Gate::X(0)]).unwrap();
