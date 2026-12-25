@@ -36,6 +36,8 @@ from ._functions import Letter as Letter
 from ._functions import PauliString as PauliString
 from ._functions import Tableau as Tableau
 from ._native import LibraryNotFoundError as LibraryNotFoundError
+from ._state import STATE as _STATE
+from ._state import Measurement as Measurement
 
 try:
     from . import _native_pyo3
@@ -50,8 +52,6 @@ if _native_pyo3 is not None:
     BACKEND = "pyo3"
 
 globals().update(PUBLIC)
-from ._state import STATE as _STATE
-from ._state import Measurement as Measurement
 
 globals().update(_STATE)
 apply_circuit = PUBLIC["apply_circuit"]
