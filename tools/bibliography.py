@@ -233,6 +233,8 @@ def ref_lines(funcs, works, key, gaps, ekey_note=True):
         loc = r.get("locator", "missing")
         lines.append(f"- {who} ({w.get('year', '')}), {w.get('title', '')}; role: {r.get('role')}; "
                      f"locator: {loc}; {WORDS.get(r.get('read'), '')}.")
+    if entry.get("refs"):
+        lines.append("")
     if key in gaps or ekey in gaps:
         lines.append(f"Source status: not complete yet ({gaps.get(key, gaps.get(ekey, ''))}).")
     else:
@@ -269,7 +271,7 @@ def rewrite_rust(root, works, funcs, gaps, keys):
             while block and block[-1].strip() == "///":
                 block.pop()
             new = [f"{indent}///", f"{indent}/// # References", f"{indent}///"]
-            new += [f"{indent}/// {t}" for t in body]
+            new += [f"{indent}/// {t}" if t else f"{indent}///" for t in body]
             lines[k:end] = block + new
         out[str(path.relative_to(root))] = "\n".join(lines) + "\n"
     return out

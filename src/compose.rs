@@ -83,6 +83,7 @@ use crate::tableau::Tableau;
 ///
 /// Kind: derived. Method: `docs/methods/compose.md#conjugate`.
 /// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
 /// Source status: complete.
 pub fn conjugate<A, B, S>(t: &Tableau<A>, p: &Pauli<B>, out: &mut Pauli<S>) -> Result<(), Error>
 where
@@ -143,6 +144,7 @@ where
 ///
 /// Kind: derived. Method: `docs/methods/compose.md#compose`.
 /// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
 /// Source status: complete.
 pub fn compose<A, B, S>(
     first: &Tableau<A>,

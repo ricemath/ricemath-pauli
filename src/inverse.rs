@@ -148,6 +148,7 @@ where
 ///
 /// Kind: derived. Method: `docs/methods/inverse.md#inverse`.
 /// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
 /// Source status: complete.
 pub fn inverse<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &Tableau<A>,
@@ -223,6 +224,7 @@ pub fn inverse<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// Kind: derived. Method: `docs/methods/inverse.md#conjugate_inverse`.
 /// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
 /// Source status: complete.
 pub fn conjugate_inverse<A, B, S>(
     t: &Tableau<A>,

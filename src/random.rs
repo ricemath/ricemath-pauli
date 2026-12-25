@@ -97,6 +97,7 @@ const ROW_DRAW_LIMIT: usize = 1000;
 /// Kind: algorithm. Method: `docs/methods/random.md#random_clifford`.
 /// - Bravyi, S., Maslov, D. (2021), Hadamard-Free Circuits Expose the Structure of the Clifford Group; role: see-also; locator: missing; not read by the authors.
 /// - Koenig, R., Smolin, J. A. (2014), How to efficiently select an arbitrary Clifford group element; role: see-also; locator: missing; not read by the authors.
+///
 /// Source status: not complete yet (no complete source: no full derivation and the source was not read).
 pub fn random_clifford<S, R>(out: &mut Tableau<S>, rng: &mut R) -> Result<(), Error>
 where

@@ -518,6 +518,7 @@ fn replace_pivot<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// Kind: algorithm. Method: `docs/methods/state.md#measure_z`.
 /// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: algorithm; locator: missing; taken from another source that was read.
+///
 /// Source status: not complete yet (no complete source: locator missing; the paper was not read).
 pub fn measure_z<S: AsRef<[u64]> + AsMut<[u64]>>(
     state: &mut State<S>,
@@ -584,6 +585,7 @@ pub fn measure_z<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// Kind: algorithm. Method: `docs/methods/state.md#measure_pauli`.
 /// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: algorithm; locator: missing; taken from another source that was read.
+///
 /// Source status: not complete yet (no complete source: locator missing; the paper was not read).
 pub fn measure_pauli<S: AsRef<[u64]> + AsMut<[u64]>, P: AsRef<[u64]>>(
     state: &mut State<S>,
@@ -632,6 +634,7 @@ pub fn measure_pauli<S: AsRef<[u64]> + AsMut<[u64]>, P: AsRef<[u64]>>(
 ///
 /// Kind: algorithm. Method: `docs/methods/state.md#expectation`.
 /// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: algorithm; locator: missing; taken from another source that was read.
+///
 /// Source status: not complete yet (no complete source: locator missing; the paper was not read).
 pub fn expectation<S: AsRef<[u64]>, P: AsRef<[u64]>>(
     state: &State<S>,
@@ -678,6 +681,7 @@ pub fn expectation<S: AsRef<[u64]>, P: AsRef<[u64]>>(
 ///
 /// Kind: algorithm. Method: `docs/methods/state.md#reset_z`.
 /// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: algorithm; locator: missing; taken from another source that was read.
+///
 /// Source status: not complete yet (no complete source: locator missing; the paper was not read).
 pub fn reset_z<S: AsRef<[u64]> + AsMut<[u64]>>(
     state: &mut State<S>,
@@ -750,6 +754,7 @@ fn column_bit(rows: &[u64], w: usize, r: usize, c: usize, n: usize) -> bool {
 ///
 /// Kind: algorithm. Method: `docs/methods/state.md#stabilizer_canonical_form`.
 /// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: algorithm; locator: missing; taken from another source that was read.
+///
 /// Source status: not complete yet (no complete source: locator missing; the paper was not read).
 pub fn stabilizer_canonical_form<S: AsRef<[u64]>>(
     state: &State<S>,
@@ -855,6 +860,7 @@ fn mul_canonical(rows: &mut [u64], signs: &mut [u64], w: usize, a: usize, b: usi
 ///
 /// Kind: algorithm. Method: `docs/methods/state.md#states_equal`.
 /// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: algorithm; locator: missing; taken from another source that was read.
+///
 /// Source status: not complete yet (no complete source: locator missing; the paper was not read).
 pub fn states_equal<A: AsRef<[u64]>, B: AsRef<[u64]>>(
     a: &State<A>,
