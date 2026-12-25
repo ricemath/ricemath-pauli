@@ -20,10 +20,16 @@ STATE_FORMS = {
     "measure_z": "tableau, qubit, random_bit", "reset_z": "tableau, qubit, random_bit",
     "measure_pauli": "tableau, pauli, random_bit", "expectation": "tableau, pauli",
     "stabilizer_canonical_form": "tableau", "states_equal": "a, b",
-    **{name: "tableau, q" for name in ("apply_sqrt_x", "apply_sqrt_x_dag", "apply_sqrt_y", "apply_sqrt_y_dag")},
-    **{name: "tableau, a, b" for name in (
-        "apply_cy", "apply_iswap", "apply_iswap_dag", "apply_sqrt_xx", "apply_sqrt_xx_dag",
-        "apply_sqrt_yy", "apply_sqrt_yy_dag", "apply_sqrt_zz", "apply_sqrt_zz_dag")},
+    **dict.fromkeys(
+        ("apply_sqrt_x", "apply_sqrt_x_dag", "apply_sqrt_y", "apply_sqrt_y_dag"), "tableau, q",
+    ),
+    **dict.fromkeys(
+        (
+            "apply_cy", "apply_iswap", "apply_iswap_dag", "apply_sqrt_xx", "apply_sqrt_xx_dag",
+            "apply_sqrt_yy", "apply_sqrt_yy_dag", "apply_sqrt_zz", "apply_sqrt_zz_dag",
+        ),
+        "tableau, a, b",
+    ),
 }
 TEXT_FORMS = {
     "letter": "pauli, q", "set_letter": "pauli, q, letter",
