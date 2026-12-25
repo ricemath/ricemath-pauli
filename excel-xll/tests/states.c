@@ -20,7 +20,6 @@ static void *st_fn(HMODULE dll, const char *name) { void *p = NULL; FARPROC raw 
 static void st_measure(HMODULE dll, const char *name, int mode) { /* mode 0 measure_z, 1 measure_pauli, 2 reset_z */
     typedef XLOPER12 *(WINAPI *zfn)(XLOPER12 *, double, double); typedef XLOPER12 *(WINAPI *pfn)(XLOPER12 *, XLOPER12 *, double);
     for (int bit = 0; bit < 2; ++bit) {
-        st_make(&(st_state){0}, 0);
         st_state s; st_make(&s, 1); uint64_t flat[ST_LEN]; st_flat(&s, flat); XLOPER12 cells[ST_LEN]; st_cells(cells, flat, ST_LEN); XLOPER12 range = st_range(cells, ST_LEN);
         uint64_t pw[4] = {ST_N, 0, 0, 2}; XLOPER12 pc[4]; st_cells(pc, pw, 4); XLOPER12 pr = st_range(pc, 4); rm_pauli_string p = {ST_N, &pw[2], &pw[3], 0};
         uint64_t work[8]; int32_t outcome = -1; int32_t random = -1; int32_t code;
