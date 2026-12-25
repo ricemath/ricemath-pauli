@@ -14,6 +14,14 @@
 
 - Removed the scratch folder `scratch-cpan/` that a task run had left in the repository. `tools/gate.sh` now fails when a tracked path at the root starts with `scratch-` or is `msg.tmp/`.
 
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-17
+- Go 0.1.2: 2026-12-15
+- C library archives 0.1.2: 2026-12-17
+
 ## JavaScript 0.1.1 (2026-12-11)
 
 - First release of the npm package `@ricemath/pauli`.
