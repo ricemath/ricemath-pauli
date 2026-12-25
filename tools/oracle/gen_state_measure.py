@@ -14,11 +14,13 @@ import argparse
 import itertools
 import pathlib
 import platform
-import random
+from collections.abc import Sequence
+from typing import TypeVar
 
 import numpy as np
 
 Gate = tuple[str | int, ...]
+T = TypeVar("T")
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "tests" / "data" / "state_measure.tsv"
@@ -84,15 +86,16 @@ ONE_Q = ["H", "S", "SDG", "X", "Y", "Z"]
 TWO_Q = ["CX", "CZ", "SWAP"]
 
 
-def random_gates(rng: random.Random, n: int, depth: int) -> list[Gate]:
+def random_gates(rng: "Lcg", n: int, depth: int) -> list[Gate]:
     """Return a random gate list on n qubits."""
     gates = []
     for _ in range(depth):
-        if n >= 2 and rng.random() < 0.4:
-            a, b = rng.sample(range(n), 2)
+        if n >= 2 and rng.below(10) < 4:
+            a = rng.below(n)
+            b = (a + 1 + rng.below(n - 1)) % n
             gates.append((rng.choice(TWO_Q), a, b))
         else:
-            gates.append((rng.choice(ONE_Q), rng.randrange(n)))
+            gates.append((rng.choice(ONE_Q), rng.below(n)))
     return gates
 
 
@@ -106,7 +109,7 @@ def circuit_text(gates: list[Gate]) -> str:
     return ";".join(gate_text(g) for g in gates) if gates else "-"
 
 
-def pauli_text(n: int, rng: random.Random) -> str:
+def pauli_text(n: int, rng: "Lcg") -> str:
     """Return a random Hermitian signed Pauli string text."""
     return rng.choice("+-") + "".join(rng.choice("IXYZ") for _ in range(n))
 
@@ -140,43 +143,17 @@ def project(psi: np.ndarray, text: str, outcome: int) -> tuple[np.ndarray, float
     return (out / np.sqrt(p) if p > 1e-12 else out), p
 
 
-def row(  # noqa: PLR0913, PLR0917
-    kind: str,
-    n: int,
-    gates: list[Gate],
-    arg: str,
-    bit: int,
-    outcome: int,
-    random_flag: int,
-    prob: str,
-    group: list[str] | None,
-) -> str:
-    """One tab separated data row."""
-    return "\t".join(
-        [
-            kind,
-            str(n),
-            circuit_text(gates),
-            arg,
-            str(bit),
-            str(outcome),
-            str(random_flag),
-            prob,
-            ",".join(group) if group else "-",
-        ]
-    )
+Case = tuple[int, list[Gate], np.ndarray]  # qubits, circuit, state vector
 
 
-def measure_rows(  # noqa: PLR0913, PLR0917
-    n: int,
-    gates: list[Gate],
-    psi: np.ndarray,
-    kind: str,
-    text: str,
-    q: int,
-    rows: list[str],
-) -> None:
+def row(fields: list[object], group: list[str] | None) -> str:
+    """One tab separated data row: kind n circuit arg bit outcome random prob, then the group."""
+    return "\t".join([*(str(f) for f in fields), ",".join(group) if group else "-"])
+
+
+def measure_rows(case: Case, kind: str, text: str, q: int, rows: list[str]) -> None:
     """Add the rows of measuring the string text (Z_q for kind z and reset)."""
+    n, gates, psi = case
     p0 = project(psi, text, 0)[1]
     for bit in (0, 1):
         if 1e-9 < p0 < 1 - 1e-9:
@@ -187,22 +164,29 @@ def measure_rows(  # noqa: PLR0913, PLR0917
         post, _ = project(psi, text, outcome)
         if kind == "reset" and outcome == 1:
             post = gate_matrix(n, ("X", q)) @ post
-        rows.append(
-            row(
-                kind,
-                n,
-                gates,
-                text if kind != "reset" else str(q),
-                bit,
-                outcome,
-                rnd,
-                prob,
-                stabilizer_group(n, post),
-            )
-        )
+        arg = text if kind != "reset" else str(q)
+        fields = [kind, n, circuit_text(gates), arg, bit, outcome, rnd, prob]
+        rows.append(row(fields, stabilizer_group(n, post)))
 
 
-def build(rng: random.Random) -> list[str]:
+class Lcg:
+    """A small seeded generator (64-bit linear congruential, high bits), written here."""
+
+    def __init__(self, seed: int) -> None:
+        """Start from the seed."""
+        self.state = seed
+
+    def below(self, m: int) -> int:
+        """Return an integer in 0..m-1."""
+        self.state = (self.state * 6364136223846793005 + 1442695040888963407) % (1 << 64)
+        return (self.state >> 33) % m
+
+    def choice(self, items: Sequence[T]) -> T:
+        """Return one item."""
+        return items[self.below(len(items))]
+
+
+def build(rng: "Lcg") -> list[str]:
     """Build all data rows."""
     rows = []
     fixed = [
@@ -215,18 +199,21 @@ def build(rng: random.Random) -> list[str]:
         cases.extend((n, random_gates(rng, n, [0, 1, 3, 6, 10, 14][k % 6])) for k in range(18))
     for n, gates in cases:
         psi = run_state(n, gates)
+        case = (n, gates, psi)
         for q in range(n):
-            measure_rows(n, gates, psi, "z", "+" + "I" * q + "Z" + "I" * (n - q - 1), q, rows)
+            measure_rows(case, "z", "+" + "I" * q + "Z" + "I" * (n - q - 1), q, rows)
         for q in range(n):
             text = "+" + "I" * q + "Z" + "I" * (n - q - 1)
-            measure_rows(n, gates, psi, "reset", text, q, rows)
+            measure_rows(case, "reset", text, q, rows)
         for _ in range(3):
             text = pauli_text(n, rng)
-            measure_rows(n, gates, psi, "pauli", text, 0, rows)
+            measure_rows(case, "pauli", text, 0, rows)
             val = round(expect(psi, text))
             assert abs(expect(psi, text) - val) < 1e-9
-            rows.append(row("expect", n, gates, text, 0, val, 0, "-", None))
-        rows.append(row("group", n, gates, "-", 0, 0, 0, "-", stabilizer_group(n, psi)))
+            rows.append(row(["expect", n, circuit_text(gates), text, 0, val, 0, "-"], None))
+        rows.append(
+            row(["group", n, circuit_text(gates), "-", 0, 0, 0, "-"], stabilizer_group(n, psi))
+        )
     return rows
 
 
@@ -235,7 +222,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     args = ap.parse_args()
-    rows = build(random.Random(SEED))  # noqa: S311
+    rows = build(Lcg(SEED))
     header = [
         (
             f"# generator: tools/oracle/gen_state_measure.py {VERSION}; "
