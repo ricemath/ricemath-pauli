@@ -13,17 +13,7 @@ function [result, err] = ricemath_pauli_call(name, varargin)
         end
         finish();
     else
-        for index = 1:numel(varargin)
-            if isnumeric(varargin{index}) || islogical(varargin{index})
-                if ~isa(varargin{index}, 'uint64') || ~strcmp(name, 'is_symplectic') || index ~= 2
-                    varargin{index} = double(varargin{index});
-                end
-            elseif ischar(varargin{index}) && index == 1 && strncmp(name, 'parse_pauli_', 12)
-                continue
-            elseif ~isstruct(varargin{index})
-                error('ricemath:pauli:invalid_input', 'Inputs must be numeric arrays or structs.');
-            end
-        end
+        varargin = coerce_inputs(name, varargin);
         [result, err] = ricemath_pauli_mex(name, varargin{:});
     end
     if ~isempty(err)
@@ -49,5 +39,20 @@ function text = message(err)
             text = sprintf('output slice has length %.17g, needs %.17g', err.found, err.expected);
         otherwise
             text = err.reason;
+    end
+end
+
+function args = coerce_inputs(name, args)
+    for index = 1:numel(args)
+        if isnumeric(args{index}) || islogical(args{index})
+            if ~isa(args{index}, 'uint64') || ~strcmp(name, 'is_symplectic') || index ~= 2
+                args{index} = double(args{index});
+            end
+        elseif ischar(args{index}) && index == 1 && ...
+                (strncmp(name, 'parse_pauli_', 12) || strcmp(name, 'parse_tableau'))
+            continue
+        elseif ~isstruct(args{index})
+            error('ricemath:pauli:invalid_input', 'Inputs must be numeric arrays or structs.');
+        end
     end
 end
