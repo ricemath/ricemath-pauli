@@ -3169,6 +3169,19 @@ These targets are supported:
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
+
+There are 10 archives. The normal archive for each target is built for the baseline processor. Use it unless you know that your processors have a higher level. The other archives are built for x86-64-v3 or x86-64-v4. They use no fused multiply-add, and a replay checked that they give the same bits as the normal archive.
+
+| Archive | Processor | Use |
+|---|---|---|
+| `ricemath-pauli-capi-<version>-<target>` | baseline | Normal, recommended |
+| `ricemath-pauli-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | x86-64-v3 | Linux, Haswell or newer |
+| `ricemath-pauli-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | x86-64-v4 | Linux, with AVX-512 |
+| `ricemath-pauli-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | x86-64-v3 | Windows, Haswell or newer |
+| `ricemath-pauli-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | x86-64-v4 | Windows, with AVX-512 |
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`. The list at the end names the levels that your processor supports. A program stops on a processor below the level of its archive. If a release text says that a level was "built and not run", the release runner had no such processor, and that archive was not tested.
 
 Each archive holds `include/ricemath_pauli.h`, the shared and static libraries in `lib/`, and the license files.
 
