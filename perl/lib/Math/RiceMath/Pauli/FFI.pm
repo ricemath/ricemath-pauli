@@ -297,6 +297,10 @@ sub invoke {
         push @{$c},  \$value;
         push @{$ct}, "$result*";
     }
+    if ( $result eq 'measure' ) {
+        push @{$c},  \$value, \$count;
+        push @{$ct}, 'sint32*', 'sint32*';
+    }
     if ( $result eq 'count' || $result eq 'target' ) {
         push @{$c},  \$count;
         push @{$ct}, 'size_t*';
@@ -318,6 +322,7 @@ sub invoke {
     ${$writer} = $value if $name =~ /\Awrite_/x && defined $writer;
     return $count              if $result eq 'count';
     return [ $count, $target ] if $result eq 'target';
+    return [ $value, $count ]  if $result eq 'measure';
     return $gate_out           if $result eq 'gates';
     return $return_hash        if $result eq 'mutate';
     return $value;
