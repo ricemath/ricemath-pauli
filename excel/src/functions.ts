@@ -737,7 +737,9 @@ export function expectation(t: Range, p: Range): number {
  * @returns One row: outcome (1 is eigenvalue -1), random (1 when the outcome was random), then the state after the reset: n qubits, bit words, sign words. */
 export function reset_z(t: Range, q: number, random_bit: number): Range {
   return call(() =>
-    measureRow(engine().f64.resetZ(tableau(t, "t"), integer(q, "q"), bit(random_bit, "random_bit"))),
+    measureRow(
+      engine().f64.resetZ(tableau(t, "t"), integer(q, "q"), bit(random_bit, "random_bit")),
+    ),
   );
 }
 /** Write the unique canonical form of the stabilizers of a state.

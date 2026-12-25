@@ -15,10 +15,19 @@ const pRow = (p: Pauli): (number | string)[][] => [
 await test("Given a Bell state, when the Excel functions run, then every value equals the wrapper", (): void => {
   const zero = f.zero_state(2);
   assert.deepEqual(zero, tRow(m.f64.zeroState(2)));
-  const bell = f.state_apply_circuit(zero, [[0, 0, 0], [6, 0, 1]]);
-  const wb = m.f64.stateApplyCircuit(m.f64.zeroState(2), [{ kind: 0, a: 0, b: 0 }, { kind: 6, a: 0, b: 1 }]);
+  const bell = f.state_apply_circuit(zero, [
+    [0, 0, 0],
+    [6, 0, 1],
+  ]);
+  const wb = m.f64.stateApplyCircuit(m.f64.zeroState(2), [
+    { kind: 0, a: 0, b: 0 },
+    { kind: 6, a: 0, b: 1 },
+  ]);
   assert.deepEqual(bell, tRow(wb));
-  assert.deepEqual(f.state_apply_gate(zero, [[0, 1, 0]]), tRow(m.f64.stateApplyGate(m.f64.zeroState(2), { kind: 0, a: 1, b: 0 })));
+  assert.deepEqual(
+    f.state_apply_gate(zero, [[0, 1, 0]]),
+    tRow(m.f64.stateApplyGate(m.f64.zeroState(2), { kind: 0, a: 1, b: 0 })),
+  );
   assert.equal(f.state_work_len(70), m.f64.stateWorkLen(70));
   assert.equal(f.canonical_rows_len(2), m.f64.canonicalRowsLen(2));
   const zz = pRow(m.f64.parsePauli("+ZZ", 1));
@@ -30,7 +39,9 @@ await test("Given a Bell state, when the Excel functions run, then every value e
   const rz = m.f64.resetZ(wb, 0, 1);
   assert.deepEqual(f.reset_z(bell, 0, 1), [[1, 1, ...tRow(rz.state)[0]!]]);
   const c = m.f64.stabilizerCanonicalForm(wb);
-  assert.deepEqual(f.stabilizer_canonical_form(bell), [[c.n, ...c.rows.map(Number), ...c.signs.map(Number)]]);
+  assert.deepEqual(f.stabilizer_canonical_form(bell), [
+    [c.n, ...c.rows.map(Number), ...c.signs.map(Number)],
+  ]);
   assert.equal(f.states_equal(bell, bell), true);
   assert.equal(f.states_equal(bell, zero), false);
 });
@@ -39,5 +50,12 @@ await test("Given invalid input, when a state function runs, then it throws and 
   assert.throws((): unknown => f.measure_z(zero, 2, 0), /invalid_input/);
   assert.throws((): unknown => f.measure_z(zero, 0, 2), /#NUM!/);
   assert.throws((): unknown => f.zero_state(0), /#NUM!/);
-  assert.throws((): unknown => f.state_apply_gate(zero, [[0, 0, 0], [0, 1, 0]]), /#NUM!/);
+  assert.throws(
+    (): unknown =>
+      f.state_apply_gate(zero, [
+        [0, 0, 0],
+        [0, 1, 0],
+      ]),
+    /#NUM!/,
+  );
 });
