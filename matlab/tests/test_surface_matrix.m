@@ -10,12 +10,12 @@ function test_surface_matrix()
     assert(numel(lines) - 1, 500);
     kinds = struct('H', 0, 'S', 1, 'SDG', 2, 'X', 3, 'Y', 4, 'Z', 5, 'CX', 6, 'CZ', 7, ...
                    'SWAP', 8);
-    for index = 2:numel(lines)
+    for index = 2:numel(lines) % row text is the failure context
         cells = strsplit(lines{index}, "\t", 'CollapseDelimiters', false);
-        assert(numel(cells), 5, lines{index});
+        assert(numel(cells), 5);
         n = str2double(cells{2});
         actual = run_row(cells, n, kinds);
-        assert(actual, expected_value(cells), lines{index});
+        assert(actual, expected_value(cells), 0); % tolerance 0: exact equality
     end
 end
 
