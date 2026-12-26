@@ -153,9 +153,9 @@ def zero_fixing(rng: Gen, n: int) -> list:
     for _ in range(2 * n + 2):
         if n > 1 and rng.random() < 0.5:
             a, b = rng.sample(range(n), 2)
-            gates.append((rng.choice(("CX", "CZ", "SWAP")), a, b))
+            gates.append((rng.choice(["CX", "CZ", "SWAP"]), a, b))
         else:
-            gates.append((rng.choice(("S", "SDG", "Z")), rng.randrange(n)))
+            gates.append((rng.choice(["S", "SDG", "Z"]), rng.randrange(n)))
     return gates
 
 
