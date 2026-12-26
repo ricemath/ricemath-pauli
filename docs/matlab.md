@@ -161,6 +161,9 @@ The table lists all 41 public functions in this binding.
 | [`rm_pauli_apply_cx`](#apply_cx) | [`ricemath.pauli.apply_cx(tableau, control, target)`](#apply_cx) | State or tableau; two qubit numbers | Tableau: `n`, `bits`, `signs` |
 | [`rm_pauli_apply_cz`](#apply_cz) | [`ricemath.pauli.apply_cz(tableau, a, b)`](#apply_cz) | State or tableau; two qubit numbers | Tableau: `n`, `bits`, `signs` |
 | [`rm_pauli_tableau_identity`](#tableau_identity) | [`ricemath.pauli.tableau_identity(n)`](#tableau_identity) | Scalar qubits | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_inverse`](#inverse) | [`ricemath.pauli.inverse(tableau)`](#inverse) | Tableau | Tableau: `n`, `bits`, `signs` |
+| [`rm_pauli_conjugate`](#conjugate) | [`ricemath.pauli.conjugate(tableau, pauli)`](#conjugate) | Tableau; Pauli | Pauli: `n`, `x`, `z`, `phase` |
+| [`rm_pauli_parse_pauli`](#parse_pauli) | [`ricemath.pauli.parse_pauli(text)`](#parse_pauli) | Character row | Pauli: `n`, `x`, `z`, `phase` |
 | [`rm_pauli_compose`](#compose) | [`ricemath.pauli.compose(first, second)`](#compose) | Two tableaux | Tableau: `n`, `bits`, `signs` |
 | [`rm_pauli_parse_tableau`](#parse_tableau) | [`ricemath.pauli.parse_tableau(text)`](#parse_tableau) | Character row | Tableau: `n`, `bits`, `signs` |
 | [`rm_pauli_write_tableau`](#write_tableau) | [`ricemath.pauli.write_tableau(tableau)`](#write_tableau) | Tableau | Character row |
@@ -198,9 +201,9 @@ The table lists all 41 public functions in this binding.
 | [`rm_pauli_error_kind_name`](#error_kind_name) | [`ricemath.pauli.error_kind_name(code)`](#error_kind_name) | Signed 32-bit C status codes | Character vector for a scalar; cell array of text otherwise, same shape |
 | [`rm_pauli_version`](#version) | [`ricemath.pauli.version()`](#version) | None | Character vector |
 
-Not in this language: apply_gate, conjugate, inverse, support, apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z, parse_pauli, write_pauli, apply_swap, identity, tableau_row.
+Not in this language: apply_gate, support, apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z, write_pauli, apply_swap, identity, tableau_row.
 
-Reasons: `apply_h` and the other basic gates are gate triples for `apply_circuit` (kinds 0 to 8); `apply_swap` is the triple of kind 8. `apply_gate` is `state_apply_gate` for one gate triple. `inverse` and `conjugate` are open: use `invert_circuit` and `conjugate_inverse`, which work on a gate list or on the inverse. `identity` is a Pauli string of all `I`: build it with `struct('n', n, 'x', zeros(w, 1, 'uint64'), 'z', zeros(w, 1, 'uint64'), 'phase', 0)`. `support` is open: find the nonzero bits of `x` and `z`. `tableau_row` is open: the rows are in `bits`. The dense text functions `parse_pauli` and `write_pauli` are open: use `parse_pauli_reversed` and `write_pauli_reversed`, which give the same Pauli string in another label order.
+Reasons: `apply_h` and the other basic gates are gate triples for `apply_circuit` (kinds 0 to 8); `apply_swap` is the triple of kind 8. `apply_gate` is `state_apply_gate` for one gate triple. `identity` is a Pauli string of all `I`: build it with `struct('n', n, 'x', zeros(w, 1, 'uint64'), 'z', zeros(w, 1, 'uint64'), 'phase', 0)`. `support` is open: find the nonzero bits of `x` and `z`. `tableau_row` is open: the rows are in `bits`. `write_pauli` is open: use `write_pauli_reversed`, which gives the same Pauli string in another label order.
 
 ### words
 
@@ -1088,6 +1091,96 @@ fprintf('%s\n', ricemath.pauli.write_tableau(u));
 
 **Method:** It calls `rm_pauli_compose` of the C library.
 
+
+### inverse
+
+**In plain words:** Gives the operation that undoes a Clifford operation. Use it to run a circuit backward.
+
+**Call:** `result = ricemath.pauli.inverse(tableau)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| tableau | scalar struct | none | Operation to undo | n: double scalar, 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; zero padding and valid symplectic rows |
+
+**Result:** Scalar struct: `n`, `bits`, `signs` of the inverse operation.
+
+**Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length or unequal qubit counts. Use the lengths in the input table and the same n in both structs. `ricemath:pauli:not_symplectic`: rows do not describe a Clifford operation. Supply a valid tableau.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.parse_tableau('+Z,+X');
+u = ricemath.pauli.inverse(t);
+fprintf('%s\n', ricemath.pauli.write_tableau(u));
+```
+
+```text
++Z,+X
+```
+
+**Method:** It calls `rm_pauli_inverse` of the C library.
+
+### conjugate
+
+**In plain words:** Tells you what a Clifford operation does to a Pauli string. Use it to follow an error through a circuit.
+
+**Call:** `result = ricemath.pauli.conjugate(tableau, pauli)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| tableau | scalar struct | none | Clifford operation | n: double scalar, 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; zero padding and valid symplectic rows |
+| pauli | scalar struct | none | Pauli string with the same n | n: double scalar, 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: double scalar, 0 to 3; zero padding |
+
+**Result:** Pauli: `n`, `x`, `z`, `phase`.
+
+**Errors:** `ricemath:pauli:invalid_input`: wrong class, shape, noninteger value or value outside the stated limits. Supply inputs with the listed types and limits. `ricemath:pauli:size_mismatch`: wrong word-vector length or unequal qubit counts. Use the lengths in the input table and the same n in both structs. `ricemath:pauli:not_symplectic`: rows do not describe a Clifford operation. Supply a valid tableau.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.parse_tableau('+Z,+X');
+p = ricemath.pauli.conjugate(t, ricemath.pauli.parse_pauli('+X'));
+fprintf('%d %d %d\n', p.x, p.z, p.phase);
+```
+
+```text
+0 1 0
+```
+
+**Method:** It calls `rm_pauli_conjugate` of the C library.
+
+### parse_pauli
+
+**In plain words:** Reads a Pauli string from text such as `-XZI`. Use it to take input from a file or a person.
+
+**Call:** `result = ricemath.pauli.parse_pauli(text)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| text | Character row | none | Optional sign (`+`, `-`, `+i`, `-i` or `i`) and then letters `I`, `X`, `Y`, `Z` | Qubit numbers from 0; `n` from 1 to 16384 |
+
+**Result:** Pauli: `n`, `x`, `z`, `phase`.
+
+**Errors:** `ricemath:pauli:invalid_input`: `text` is not a character row, or it has more than 16384 letters. Give values in the stated limits. `ricemath:pauli:parse`: the text is bad; the message gives the byte offset. Correct the text.
+
+**Example:**
+
+```matlab
+p = ricemath.pauli.parse_pauli('-ZI');
+fprintf('%d %d %d\n', p.x, p.z, p.phase);
+```
+
+```text
+0 1 2
+```
+
+**Method:** It calls `rm_pauli_parse_pauli` with storage of one word for each 64 letters.
 
 ### parse_tableau
 
