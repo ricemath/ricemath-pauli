@@ -1033,7 +1033,7 @@ fn cross_surface_matrix_core_surface_matches_exactly() {
     check_surface_matrix_report();
 }
 
-/// The report names the passing surfaces with their tests; unchecked surfaces stay prerequisites.
+/// The report names the passing surfaces with their tests; every surface names its test.
 fn check_surface_matrix_report() {
     let report = include_str!("../docs/sverif/report.md");
     assert!(report.contains("surface matrix: Rust core PASS"));
@@ -1046,10 +1046,9 @@ fn check_surface_matrix_report() {
     assert!(report.contains(
         "surface matrix: Python PASS (python/tests/test_surface_matrix.py test_surface_matrix_python_matches_exactly"
     ));
-    assert!(
-        report.contains("surface matrix: MATLAB/Octave PREREQUISITE"),
-        "MATLAB/Octave: unchecked surface must stay an explicit prerequisite"
-    );
+    assert!(report.contains(
+        "surface matrix: MATLAB/Octave PASS (matlab/tests/test_surface_matrix.m test_surface_matrix"
+    ));
 }
 
 /// Given the mutation report, when read, then it names scope, score, bar, commands and a reason

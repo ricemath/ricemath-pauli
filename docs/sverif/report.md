@@ -333,6 +333,8 @@ runtime). Follow-up rows SVERIF-FIX-R4-1 and SVERIF-FIX-R4-2 are in docs/sverif/
 - surface matrix: C API PASS (capi/tests/surface_matrix.rs surface_matrix_c_api_matches_exactly: all 500 generated rows through the C ABI, exact equality)
 - surface matrix: Python PASS (python/tests/test_surface_matrix.py test_surface_matrix_python_matches_exactly: all 500 generated rows through the Python package, exact equality; run by the gate pytest step)
 - surface matrix: Go cgo PASS (go/cgo/surface_matrix_test.go TestSurfaceMatrixGoCgoMatchesExactly: all 500 generated rows through the cgo binding, exact equality)
-- surface matrix: MATLAB/Octave PREREQUISITE (the MEX surface binds only apply_circuit and synthesis_bound of the ten operations; the other eight are in the gen_mex.py skipped list)
+- surface matrix: MATLAB/Octave PASS (matlab/tests/test_surface_matrix.m test_surface_matrix: all 500 generated rows through the MEX surface, tolerance 0; `conjugate`, `inverse` and `parse_pauli` were added through tools/matlab/gen_mex.py; run by the gate Octave step)
+
+2026-12-26 F3 update (SVERIF-FIX-R4-1): D5.21 closed for MATLAB/Octave by matlab/tests/test_surface_matrix.m (500 rows, tolerance 0). D7.12: matlab/tests/test_pkg.m now compares real paths when it picks its output folder; with run-local TMPDIR and XDG_CACHE_HOME all Octave files pass (`octave ... run_tests()` exit 0, test_replay 0 differences). The full gate form `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` was NOT run in this row (too long for the session); its last line is still open and the factory gate gives it. Grade line unchanged.
 
 SVERIF: C 2026-12-07 ef8c55e4d2816d3d7ea43eb3284e52ed5ca2d98c
