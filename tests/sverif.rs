@@ -796,9 +796,9 @@ fn recheck_report_and_followups_are_consistent() {
     }
 }
 
-/// Checks one R4 follow-up block: key, fields, Pass when line and Given/When/Then criteria.
+/// Checks one R5 follow-up block: key, fields, Pass when line and Given/When/Then criteria.
 fn check_followup_block(number: usize, block: &str) {
-    assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R4-{number}-")));
+    assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R5-{number}-")));
     for field in [
         "TITLE:",
         "SIZE: m",
@@ -1113,4 +1113,295 @@ fn machine_paths_search_excludes_itself_and_finds_injected() {
     }
     let injected = format!("see {}x/file", forbidden[0]);
     assert!(forbidden.iter().any(|f| injected.contains(f)));
+}
+
+// ---- Scope added since 2026-12-07: the state module (D1.16 to D7.14) ----
+
+use ricemath_pauli::state::{
+    State, canonical_rows_len, expectation, measure_pauli, measure_z, reset_z,
+    stabilizer_canonical_form, state_work_len, states_equal, zero_state,
+};
+
+// Test storage of one state.
+struct St {
+    n: usize,
+    bits: Vec<u64>,
+    signs: Vec<u64>,
+}
+
+impl St {
+    fn zero(n: usize) -> Self {
+        let mut s = Self {
+            n,
+            bits: vec![7; tableau_bits_len(n).unwrap()],
+            signs: vec![7; tableau_signs_len(n).unwrap()],
+        };
+        zero_state(n, &mut s.bits[..], &mut s.signs[..]).unwrap();
+        s
+    }
+
+    fn from_circuit(n: usize, text: &str) -> Self {
+        let mut s = Self::zero(n);
+        if text != "-" {
+            let gates: Vec<Gate> = text.split(';').map(gate_of).collect();
+            ricemath_pauli::state::apply_circuit(&mut s.state(), &gates).unwrap();
+        }
+        s
+    }
+
+    fn state(&mut self) -> State<&mut [u64]> {
+        State::from_tableau(Tableau::new(self.n, &mut self.bits[..], &mut self.signs[..]).unwrap())
+    }
+
+    fn view(&self) -> State<&[u64]> {
+        State::from_tableau(Tableau::new(self.n, &self.bits[..], &self.signs[..]).unwrap())
+    }
+
+    fn work(&self) -> Vec<u64> {
+        vec![0; state_work_len(self.n).unwrap()]
+    }
+
+    fn canonical(&self) -> (Vec<u64>, Vec<u64>) {
+        let mut rows = vec![0; canonical_rows_len(self.n).unwrap()];
+        let mut signs = vec![0; self.n.div_ceil(64)];
+        stabilizer_canonical_form(&self.view(), &mut rows, &mut signs).unwrap();
+        (rows, signs)
+    }
+
+    fn is_symplectic(&self) -> bool {
+        ricemath_pauli::is_symplectic(self.n, &self.bits).unwrap()
+    }
+}
+
+// A Hermitian string `+XZ..` or `-XZ..` as (n, phase, x words, z words).
+fn herm(text: &str) -> (usize, Phase, Vec<u64>, Vec<u64>) {
+    let (sign, letters) = text.split_at(1);
+    let n = letters.len();
+    let (mut x, mut z) = (vec![0u64; n.div_ceil(64)], vec![0u64; n.div_ceil(64)]);
+    for (q, c) in letters.chars().enumerate() {
+        x[q / 64] |= u64::from(c == 'X' || c == 'Y') << (q % 64);
+        z[q / 64] |= u64::from(c == 'Z' || c == 'Y') << (q % 64);
+    }
+    let phase = if sign == "-" {
+        Phase::MINUS_ONE
+    } else {
+        Phase::ONE
+    };
+    (n, phase, x, z)
+}
+
+fn z_on(n: usize, q: usize, minus: bool) -> String {
+    let mut s = String::from(if minus { "-" } else { "+" });
+    (0..n).for_each(|i| s.push(if i == q { 'Z' } else { 'I' }));
+    s
+}
+
+// Given the fresh state_expectation rows (route M group membership), when the crate runs them,
+// then expectation equals the value, measure_pauli is fixed exactly when it is not 0, and a
+// random outcome follows random_bit and is then repeated (D2.30, D2.31, D3.30, D4.17).
+#[test]
+fn fresh_state_expectation_and_measurement() {
+    for f in points("state_expectation") {
+        let n: usize = f[1].parse().unwrap();
+        let (pn, phase, x, z) = herm(&f[3]);
+        assert_eq!(pn, n);
+        let p = Pauli::new(n, phase, &x[..], &z[..]).unwrap();
+        let want: i8 = f[4].parse().unwrap();
+        let st = St::from_circuit(n, &f[2]);
+        let before = (st.bits.clone(), st.signs.clone());
+        let mut work = st.work();
+        assert_eq!(expectation(&st.view(), &p, &mut work), Ok(want), "{f:?}");
+        assert_eq!((&st.bits, &st.signs), (&before.0, &before.1));
+        for bit in [false, true] {
+            let mut s = St::from_circuit(n, &f[2]);
+            let m = measure_pauli(&mut s.state(), &p, bit, &mut work).unwrap();
+            assert_eq!(m.random, want == 0, "{f:?}");
+            assert_eq!(m.outcome, if want == 0 { bit } else { want < 0 }, "{f:?}");
+            assert!(s.is_symplectic());
+            let after = expectation(&s.view(), &p, &mut work).unwrap();
+            assert_eq!(after, if m.outcome { -1 } else { 1 }, "{f:?}");
+            let again = measure_pauli(&mut s.state(), &p, !bit, &mut work).unwrap();
+            assert_eq!((again.outcome, again.random), (m.outcome, false), "{f:?}");
+        }
+    }
+}
+
+// Given the fresh state_equal rows (route M), when states_equal runs, then it gives the value,
+// is symmetric and reflexive, and equal states have the same canonical form (D2.34, D4.19).
+#[test]
+fn fresh_state_equal_and_canonical_form() {
+    let mut seen = [0usize; 2];
+    for f in points("state_equal") {
+        let n: usize = f[1].parse().unwrap();
+        let (a, b) = (St::from_circuit(n, &f[2]), St::from_circuit(n, &f[3]));
+        let mut work = a.work();
+        let want = f[4] == "true";
+        assert_eq!(
+            states_equal(&a.view(), &b.view(), &mut work),
+            Ok(want),
+            "{f:?}"
+        );
+        assert_eq!(
+            states_equal(&b.view(), &a.view(), &mut work),
+            Ok(want),
+            "{f:?}"
+        );
+        assert_eq!(states_equal(&a.view(), &a.view(), &mut work), Ok(true));
+        assert_eq!(a.canonical() == b.canonical(), want, "{f:?}");
+        seen[usize::from(want)] += 1;
+    }
+    assert!(
+        seen[0] > 0 && seen[1] > 0,
+        "both verdicts are drawn: {seen:?}"
+    );
+}
+
+// Given n from 0 to 130 and the range ends, when the length functions run, then they follow the
+// stated formulas and reject 0 and above MAX_QUBITS (D2.35, D3.27).
+#[test]
+fn state_lengths_and_range_ends() {
+    for n in 1..=130usize {
+        let w = n.div_ceil(64);
+        assert_eq!(state_work_len(n), Ok(4 * w));
+        assert_eq!(canonical_rows_len(n), Ok(2 * n * w));
+    }
+    assert!(state_work_len(MAX_QUBITS).is_ok() && canonical_rows_len(MAX_QUBITS).is_ok());
+    for n in [0, MAX_QUBITS + 1, usize::MAX] {
+        assert!(state_work_len(n).is_err() && canonical_rows_len(n).is_err());
+        assert!(zero_state(n, &mut [0u64; 4][..], &mut [0u64; 1][..]).is_err());
+    }
+    for n in [1usize, 63, 64, 65] {
+        let s = St::zero(n);
+        assert!(s.is_symplectic());
+        assert_eq!(s.view().n(), n);
+    }
+}
+
+// Given bad inputs, when each state function runs, then it returns an error and the state does
+// not change (D3.28); the identity strings give a fixed outcome and the sign (D3.29).
+#[test]
+fn state_errors_leave_state_and_identity_strings() {
+    let n = 3;
+    let mut s = St::from_circuit(n, "H 0;CX 0 1;S 2");
+    let before = (s.bits.clone(), s.signs.clone());
+    let mut work = s.work();
+    assert!(measure_z(&mut s.state(), n, false, &mut work).is_err());
+    assert!(reset_z(&mut s.state(), n, true, &mut work).is_err());
+    assert!(measure_z(&mut s.state(), usize::MAX, true, &mut work).is_err());
+    let short = work.len() - 1;
+    assert!(matches!(
+        measure_z(&mut s.state(), 0, false, &mut work[..short]),
+        Err(Error::BufferTooSmall { .. })
+    ));
+    assert!(matches!(
+        reset_z(&mut s.state(), 0, false, &mut work[..short]),
+        Err(Error::BufferTooSmall { .. })
+    ));
+    let (_, _, x, z) = herm("+XXX");
+    let imag = Pauli::new(n, Phase::I, &x[..], &z[..]).unwrap();
+    let minus_imag = Pauli::new(n, Phase::MINUS_I, &x[..], &z[..]).unwrap();
+    for p in [&imag, &minus_imag] {
+        assert!(measure_pauli(&mut s.state(), p, false, &mut work).is_err());
+        assert!(expectation(&s.view(), p, &mut work).is_err());
+    }
+    let (_, _, x2, z2) = herm("+XX");
+    let two = Pauli::new(2, Phase::ONE, &x2[..], &z2[..]).unwrap();
+    assert!(measure_pauli(&mut s.state(), &two, false, &mut work).is_err());
+    assert!(expectation(&s.view(), &two, &mut work).is_err());
+    assert_eq!((&s.bits, &s.signs), (&before.0, &before.1));
+    for (text, want) in [("+III", 1i8), ("-III", -1)] {
+        let (_, phase, x, z) = herm(text);
+        let p = Pauli::new(n, phase, &x[..], &z[..]).unwrap();
+        assert_eq!(expectation(&s.view(), &p, &mut work), Ok(want));
+        let m = measure_pauli(&mut s.state(), &p, true, &mut work).unwrap();
+        assert_eq!((m.outcome, m.random), (want < 0, false));
+    }
+    assert_eq!((&s.bits, &s.signs), (&before.0, &before.1));
+}
+
+// Given seeded random circuits and measurements, when run, then measure_z equals measure_pauli
+// with Z on the qubit, reset_z leaves +Z on the qubit, rows stay symplectic and the canonical
+// form is idempotent (D2.32, D2.33, D4.18, D4.20).
+#[test]
+fn seeded_state_properties() {
+    let mut next = seeded(0x5eed_2026_1226);
+    for n in [1usize, 2, 5, 70] {
+        let mut text = String::new();
+        for i in 0..(4 * n + 6) {
+            let a = pick(&mut next, n);
+            let g = if n > 1 && i % 3 == 0 {
+                let b = (a + 1 + pick(&mut next, n - 1)) % n;
+                format!("CX {a} {b}")
+            } else {
+                ["H", "S", "SDG", "X"][pick(&mut next, 4)].to_string() + &format!(" {a}")
+            };
+            text.push_str(&g);
+            text.push(';');
+        }
+        text.pop();
+        for q in [0, n / 2, n - 1] {
+            let bit = next() & 1 == 1;
+            let (mut a, mut b, mut c) = (
+                St::from_circuit(n, &text),
+                St::from_circuit(n, &text),
+                St::from_circuit(n, &text),
+            );
+            let mut work = a.work();
+            let ma = measure_z(&mut a.state(), q, bit, &mut work).unwrap();
+            let (_, _, x, z) = herm(&z_on(n, q, false));
+            let pz = Pauli::new(n, Phase::ONE, &x[..], &z[..]).unwrap();
+            let mb = measure_pauli(&mut b.state(), &pz, bit, &mut work).unwrap();
+            assert_eq!(ma, mb);
+            assert_eq!((&a.bits, &a.signs), (&b.bits, &b.signs));
+            assert!(a.is_symplectic());
+            assert_eq!(states_equal(&a.view(), &b.view(), &mut work), Ok(true));
+            reset_z(&mut c.state(), q, bit, &mut work).unwrap();
+            assert_eq!(expectation(&c.view(), &pz, &mut work), Ok(1));
+            assert!(c.is_symplectic());
+            let (rows, signs) = c.canonical();
+            let (rows2, signs2) = c.canonical();
+            assert_eq!((rows, signs), (rows2, signs2));
+        }
+        // The form depends on the group only: a repeated fixed measurement keeps it.
+        let mut s = St::from_circuit(n, &text);
+        let mut work = s.work();
+        measure_z(&mut s.state(), 0, false, &mut work).unwrap();
+        let form = s.canonical();
+        let again = measure_z(&mut s.state(), 0, true, &mut work).unwrap();
+        assert!(!again.random);
+        assert_eq!(s.canonical(), form);
+    }
+}
+
+// Given the C header, the wasm exports and the Python package, when the names are read, then the
+// state operations of D5.23 appear on each surface that is checked here.
+#[test]
+fn state_names_on_binding_surfaces() {
+    let header = include_str!("../capi/include/ricemath_pauli.h");
+    for name in [
+        "rm_pauli_state_work_len",
+        "rm_pauli_zero_state",
+        "rm_pauli_measure_z",
+        "rm_pauli_measure_pauli",
+        "rm_pauli_expectation",
+        "rm_pauli_reset_z",
+        "rm_pauli_states_equal",
+    ] {
+        assert!(header.contains(name), "C header lacks {name}");
+    }
+    let wasm = include_str!("../wasm/js/pauli.d.ts");
+    let py = include_str!("../python/pyrmathpauli/__init__.pyi");
+    for (text, names) in [
+        (wasm, ["measureZ", "expectation", "resetZ"]),
+        (py, ["measure_z", "expectation", "reset_z"]),
+    ] {
+        for name in names {
+            assert!(text.contains(name), "a surface lacks {name}");
+        }
+    }
+}
+
+// A seeded index below m.
+fn pick(next: &mut impl FnMut() -> u64, m: usize) -> usize {
+    usize::try_from(next() % u64::try_from(m).unwrap()).unwrap()
 }

@@ -8,6 +8,7 @@ With --check, compare regenerated rows without writing and require dense O/S che
 """
 import importlib
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,7 +17,7 @@ m = importlib.import_module("model")
 CHECK = "--check" in sys.argv[1:]
 dense = importlib.import_module("dense") if CHECK else None
 
-GENERATED = "2026-12-06"
+GENERATED = "2026-12-26"
 # Test points need a reproducible stream, not a secret one: the stdlib Mersenne generator.
 
 SIZES = (1, 2, 3, 5, 63, 64, 65, 127, 129)
@@ -93,6 +94,104 @@ def rand_tableau(rng: Gen, n: int) -> object:
     return result
 
 
+WIDTH = 1 << 9
+
+
+def stab_rows(n: int, gates: list) -> list:
+    """Return the stabilizer generators (k, x, z) of U|0..0>: the images of Z_q (route M)."""
+    t = m.run_circuit(n, gates)
+    return [(2 * t[n + q][2], t[n + q][0], t[n + q][1]) for q in range(n)]
+
+
+def expectation_m(gens: list, p: tuple) -> int:
+    """Return 0, 1 or -1 for the Pauli p=(k, x, z): group membership by GF(2) elimination."""
+    pivots = {}
+
+    def reduce(v: int, mask: int) -> tuple:
+        """Reduce v by the pivots, keeping the mask of generators used."""
+        while v:
+            h = v.bit_length() - 1
+            if h not in pivots:
+                return v, mask
+            pv, pm = pivots[h]
+            v ^= pv
+            mask ^= pm
+        return 0, mask
+
+    for i, g in enumerate(gens):
+        v, mask = reduce(g[1] | (g[2] << WIDTH), 1 << i)
+        if v:
+            pivots[v.bit_length() - 1] = (v, mask)
+    v, mask = reduce(p[1] | (p[2] << WIDTH), 0)
+    if v:
+        return 0
+    acc = (0, 0, 0)
+    for i in range(len(gens)):
+        if (mask >> i) & 1:
+            acc = m.product(acc, gens[i])
+    assert acc[1:] == p[1:]
+    if acc[0] == p[0]:
+        return 1
+    assert (acc[0] + 2) % 4 == p[0]
+    return -1
+
+
+def rand_circuit(rng: Gen, n: int, length: int) -> list:
+    """Draw a random gate list."""
+    gates = []
+    for _ in range(length):
+        if n > 1 and rng.random() < 0.4:
+            a, b = rng.sample(range(n), 2)
+            gates.append((rng.choice(m.TWO_QUBIT), a, b))
+        else:
+            gates.append((rng.choice(m.ONE_QUBIT), rng.randrange(n)))
+    return gates
+
+
+def zero_fixing(rng: Gen, n: int) -> list:
+    """Draw gates that fix |0..0> (diagonal gates, CX, CZ, SWAP)."""
+    gates = []
+    for _ in range(2 * n + 2):
+        if n > 1 and rng.random() < 0.5:
+            a, b = rng.sample(range(n), 2)
+            gates.append((rng.choice(["CX", "CZ", "SWAP"]), a, b))
+        else:
+            gates.append((rng.choice(["S", "SDG", "Z"]), rng.randrange(n)))
+    return gates
+
+
+def state_rows(add: Callable[..., None]) -> None:
+    """Add the state_expectation and state_equal rows (seeded stream apart from the others)."""
+    rng = Gen(20261226)
+    for n in (1, 2, 3, 5, 63, 64, 65, 129):
+        for _ in range(2):
+            gates = rand_circuit(rng, n, 4 * n + 6)
+            gens = stab_rows(n, gates)
+            subset = [g for g in gens if rng.random() < 0.5] or gens[:1]
+            acc = (0, 0, 0)
+            for g in subset:
+                acc = m.product(acc, g)
+            same = (acc[0] % 4, acc[1], acc[2])
+            flipped = ((acc[0] + 2) % 4, acc[1], acc[2])
+            rnd = (2 * rng.randrange(2), rng.getrandbits(n), rng.getrandbits(n))
+            ident = (2 * rng.randrange(2), 0, 0)
+            for p in (same, flipped, rnd, ident):
+                add("state_expectation", n, m.circuit_text(gates), m.pauli_text(n, *p),
+                    str(expectation_m(gens, p)))
+        for extra in range(3):
+            gates = rand_circuit(rng, n, 4 * n + 6)
+            gens = stab_rows(n, gates)
+            if extra == 0:
+                other = zero_fixing(rng, n) + gates
+            elif extra == 1:
+                other = gates + rand_circuit(rng, n, 1)
+            else:
+                other = rand_circuit(rng, n, 4 * n + 6)
+            equal = all(expectation_m(gens, (g[0], g[1], g[2])) == 1 for g in stab_rows(n, other))
+            add("state_equal", n, m.circuit_text(gates), m.circuit_text(other),
+                "true" if equal else "false")
+
+
 def crosscheck_product(n: int, a: str, b: str, expected: str) -> None:
     """Compare small products with matrix routes when checking is requested."""
     if dense is not None and n <= 3:
@@ -127,6 +226,11 @@ def checked_tableau(fn: str, n: int, a: str, b: str) -> str:
     return m.tableau_text(n, m.inverse(n, t))
 
 
+def parse_circuit(text: str) -> list:
+    """Parse a gate list text."""
+    return [m.parse_gate(g) for g in text.split(";")] if text != "-" else []
+
+
 def check_saved(out: Path) -> None:
     """Validate committed values even when their input stream cannot be reproduced."""
     assert dense is not None, "checking saved points requires dense oracle routes"
@@ -134,6 +238,15 @@ def check_saved(out: Path) -> None:
     for line in lines:
         fn, ns, a, b, expected, _ = line.split("\t")
         n = int(ns)
+        if fn == "state_expectation":
+            p = m.parse_pauli(b)[1:]
+            assert str(expectation_m(stab_rows(n, parse_circuit(a)), p)) == expected
+            continue
+        if fn == "state_equal":
+            ga, gb = stab_rows(n, parse_circuit(a)), stab_rows(n, parse_circuit(b))
+            eq = all(expectation_m(ga, g) == 1 for g in gb)
+            assert ("true" if eq else "false") == expected
+            continue
         if fn in ("product", "commutes", "symplectic_inner_product", "weight"):
             actual = checked_pauli(fn, n, a, b, expected)
         else:
@@ -174,14 +287,20 @@ def main() -> None:
             add("conjugate", n, tt, m.pauli_text(n, *p), m.pauli_text(n, *m.conjugate(n, t, p)))
             add("compose", n, tt, ut, m.tableau_text(n, m.compose(n, t, u)))
             add("inverse", n, tt, "-", m.tableau_text(n, m.inverse(n, t)))
+    state_rows(add)
     try:
         importlib.import_module("dense")
         route = "route O imported"
     except ImportError as e:
         route = "route O SKIPPED: " + str(e)
+    try:
+        version = importlib.import_module("mpmath").__version__
+        mp = f"mpmath {version} (unused: no float in the API)"
+    except ImportError:
+        mp = "mpmath none (no float in the API)"
     head = (
         f"# generator: tools/sverif/fresh_points.py {GENERATED} "
-        f"mpmath none (no float in the API) upstream none; {route}\n"
+        f"{mp} upstream none; {route}\n"
     )
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     body = "function\tn\ta\tb\to\tupstream\n" + "".join(

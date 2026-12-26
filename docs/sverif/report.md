@@ -1,6 +1,6 @@
 # SVERIF report: check of release 0.1 against docs/sverif/dod.md
 
-Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706. This audit reruns the merged fixes and retains each unresolved literal statement with evidence. A yes verdict establishes only the claim supported by its evidence.
+Recheck 4 date: 2026-12-26 (base commit 34788df7fd79951768ebece1bc7549bd8e178b66; see the section Recheck 4). Earlier recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706. This audit reruns the merged fixes and retains each unresolved literal statement with evidence. A yes verdict establishes only the claim supported by its evidence.
 
 ## Statements
 
@@ -139,6 +139,25 @@ Recheck date: 2026-12-06. Base commit: b43d6034d7e03266ba9da29c222916f6bb97b706.
 | D7.11 | yes | Seeded property tests use integer streams (tests/random.rs splitmix, tests/sverif.rs seeded); no wall-clock seed in tests. Properties are executable tests, not just report prose. |
 | D7.12 | no | Recheck 2: `bash tools/gate.sh` with the default temporary folder exits 0 and its last line is GATE GREEN. The required form with run-local TMPDIR and XDG_CACHE_HOME was not run in this row, so the MATLAB test_pkg.m case below is not rechecked. First recheck: the required local TMPDIR/cache gate run exits 1 in MATLAB test_pkg.m (1/2 tests pass): out_dir must be outside the repository. All other Octave files pass, with 12587 fixture rows replayed and zero differences. Excel/XLL are not reached; GATE GREEN is not observed. |
 | D7.13 | yes | Gate regenerates target/validation-report.json with examples/validation_report.rs and cmp compares docs/validation-report.json byte-for-byte; committed report contains route counts. |
+| D1.16 | yes | src/state.rs pub items: zero_state, state_work_len, canonical_rows_len, measure_z, measure_pauli, expectation, reset_z, stabilizer_canonical_form, states_equal, apply_gate, apply_circuit, State::from_tableau, State::tableau; tests/sverif.rs fresh_state_expectation_and_measurement, fresh_state_equal_and_canonical_form, state_lengths_and_range_ends and seeded_state_properties call each of them. |
+| D1.17 | yes | src/state.rs Measurement { outcome, random }; fresh_state_expectation_and_measurement reads both fields (false is +1, random false when fixed). |
+| D2.30 | yes | fresh_state_expectation_and_measurement: 64 state_expectation rows (n 1 to 129; values -1: 25, 0: 13, 1: 26, route M group membership) equal expectation; bits and signs unchanged afterwards. |
+| D2.31 | yes | fresh_state_expectation_and_measurement: random is true exactly when the value is 0, fixed outcome equals the value, random outcome equals random_bit, expectation after is the outcome sign (both bits, 64 rows). |
+| D2.32 | yes | seeded_state_properties: measure_z and measure_pauli with Z give equal Measurement and equal rows and signs (n 1, 2, 5, 70; q 0, n/2, n-1). |
+| D2.33 | yes | seeded_state_properties: after reset_z expectation of Z on the qubit is +1 and the rows stay symplectic (same cases, both bit values over the seeded stream). |
+| D2.34 | yes | fresh_state_equal_and_canonical_form: 24 state_equal rows (11 true, 13 false, route M) equal states_equal in both orders, and the canonical forms are equal exactly when the states are. |
+| D2.35 | yes | state_lengths_and_range_ends: n 1 to 130: state_work_len = 4 words(n), canonical_rows_len = 2 n words(n); src/state.rs states both formulas. |
+| D3.27 | yes | state_lengths_and_range_ends: n = 0, 16385 and usize::MAX give errors in all three functions; n 1, 63, 64, 65 and MAX_QUBITS accepted. |
+| D3.28 | yes | state_errors_leave_state_and_identity_strings: qubit = n and usize::MAX, short work (BufferTooSmall), phase +i and -i, a 2 qubit string on 3 qubits all return an error; bits and signs equal the saved copy. |
+| D3.29 | yes | state_errors_leave_state_and_identity_strings: +III gives expectation +1 and outcome +1 fixed, -III gives -1 and outcome -1 fixed; the state is unchanged. |
+| D3.30 | yes | fresh_state_expectation_and_measurement and fresh_state_equal_and_canonical_form include n = 63, 64, 65 and 129 rows; all agree with route M. |
+| D4.17 | yes | fresh_state_expectation_and_measurement: a second measurement with the opposite random_bit gives the same outcome with random = false (64 rows, both bits). |
+| D4.18 | yes | seeded_state_properties and fresh_state_expectation_and_measurement: is_symplectic holds after each measurement and reset (n 1, 2, 5, 70 and the fresh rows). |
+| D4.19 | yes | fresh_state_equal_and_canonical_form: reflexive and symmetric on 24 pairs; pairs made by a prefix of zero-fixing gates are equal and pairs with a changed gate list follow route M. |
+| D4.20 | yes | seeded_state_properties: the canonical form is unchanged by a repeated fixed measurement; fresh_state_equal_and_canonical_form: equal states have equal forms and unequal states differ. |
+| D5.23 | yes | state_names_on_binding_surfaces: the C header has the seven state names; wasm/js/pauli.d.ts and python/pyrmathpauli/__init__.pyi have measure/expectation/reset names. Only names are checked here; the state tests of the surfaces (python/tests/test_state.py, wasm/tests/state.mjs, matlab/tests/test_state.m) run in the gate and were not run in this row. |
+| D6.13 | yes | every_public_function_has_a_runnable_example passes; src/state.rs docs of the eleven functions have Usage, Errors and Examples sections. |
+| D7.14 | yes | tests/state.rs includes tests/data/state_measure.tsv; tools/oracle/gen_state_measure.py header names route O (dense numpy state vectors, up to 4 qubits) and does not call the crate. |
 
 ## Findings
 
@@ -194,6 +213,33 @@ sympy 1.14.0` and `240 rows unchanged`. The regeneration now matches the committ
 below is the history of the first recheck.
 
 `python3 -I tools/sverif/fresh_points.py --check` checks the committed 240 rows against route M and matrix products against O (n<=3) and S (n<=2), without writing generated data. New random circuits also agree with O (24 tableaux) and S (16 tableaux). The final regeneration comparison fails: both tables contain 240 rows, but the first committed product input is `+Y`, `-Y` whereas the generator now draws different inputs. An in-memory run of the generator read from the base commit also prints 240 rows and fails the same input comparison, confirming that this predates the checking-mode changes. The expected values are not shown wrong; the stored generator/input provenance is not reproducible. Generated data remains untouched; a follow-up must reconcile it through the generator.
+
+## Recheck 4
+
+Base 34788df7fd79951768ebece1bc7549bd8e178b66, 2026-12-26. Public function names went from 77 to 88 in
+the `pub fn` list of src (11 new, all in src/state.rs). The definitions for them (D1.16 to D7.14, section
+"Scope added since 2026-12-07" of dod.md) were written before the function bodies were read. Fresh points:
+`tests/sverif/generated/fresh_points.tsv` now has 328 rows (88 new: 64 state_expectation, 24 state_equal),
+made by route M (GF(2) group membership, no crate code); the isolated run of
+`python -I tools/sverif/fresh_points.py --check` prints `328 committed rows verified by M` and `328 rows unchanged`.
+Command: `cargo test --offline --test sverif`: 38 passed, 0 failed, 0 ignored. No code is wrong in
+the new scope, so no finding is added and no test is ignored. The crate has no float: mpmath is not
+used for expected values (tolerance 0, exact text).
+
+Closed findings, read again (each with its test and two more inputs of the same kind):
+
+- F1 (Python root names): python_surface_has_every_root_function passes; two other inputs: the state names
+  measure_z, expectation and reset_z are in the Python stub, and the 500 row matrix of the Python surface
+  is part of D5.21 (gate step, not run here).
+- F2 (statement evidence): report_has_evidence_for_every_statement passes; two other inputs: the new ids
+  D1.16 and D7.14 each have exactly one row with evidence.
+- F4 (reproducible fresh points): the check above on 328 rows; two other inputs: the new rows of state_equal
+  with n = 129 and of state_expectation with n = 63 equal route M after regeneration.
+
+D3.24 and D4.15 stay SKIPPED: `rustup target list --installed` shows no i686 target. D5.21 and D7.12 stay
+no: in this row the Rust core and the C API matrix test pass (`cargo test --offline -p ricemath-pauli-capi
+--test surface_matrix`: 1 passed), but the Python, Go cgo and MATLAB/Octave matrix tests and the gate in the
+run-local form were not run (gate median 20 minutes; the factory runs it). F3 stays open with grade C.
 
 ## Verification
 
@@ -327,6 +373,9 @@ D7.7 is closed. F1, F2 and F4 stay closed. D3.24 and D4.15 stay SKIPPED (no i686
 runtime). Follow-up rows SVERIF-FIX-R4-1 and SVERIF-FIX-R4-2 are in docs/sverif/followups.md.
 
 
+Recheck 4: lowest open grade C (F3: D5.21 and D7.12 not rerun in full). F1, F2 and F4 stay closed. The
+state module (D1.16 to D7.14) passes in full. Follow-up row SVERIF-FIX-R5-1 is in docs/sverif/followups.md.
+
 ## Cross-surface matrix (D5.21)
 
 - surface matrix: Rust core PASS (tests/sverif.rs cross_surface_matrix_core_surface_matches_exactly: 50 generated inputs for each of ten operations, exact equality)
@@ -337,4 +386,4 @@ runtime). Follow-up rows SVERIF-FIX-R4-1 and SVERIF-FIX-R4-2 are in docs/sverif/
 
 2026-12-26 F3 update (SVERIF-FIX-R4-1): D5.21 closed for MATLAB/Octave by matlab/tests/test_surface_matrix.m (500 rows, tolerance 0). D7.12: matlab/tests/test_pkg.m now compares real paths when it picks its output folder; with run-local TMPDIR and XDG_CACHE_HOME all Octave files pass (`octave ... run_tests()` exit 0, test_replay 0 differences). The full gate form `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` was NOT run in this row (too long for the session); its last line is still open and the factory gate gives it. Grade line unchanged.
 
-SVERIF: C 2026-12-07 ef8c55e4d2816d3d7ea43eb3284e52ed5ca2d98c
+SVERIF: C 2026-12-26 34788df7fd79951768ebece1bc7549bd8e178b66
