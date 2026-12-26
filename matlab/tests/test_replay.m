@@ -118,7 +118,7 @@ end
 function inputs = tableau_inputs(name, args)
     [t, rest] = storage(args, true);
     inputs = {t};
-    if strcmp(name, 'conjugate_inverse')
+    if any(strcmp(name, {'conjugate', 'conjugate_inverse'}))
         inputs{2} = storage(rest, false);
     elseif strcmp(name, 'compose')
         inputs{2} = storage(rest, true);
