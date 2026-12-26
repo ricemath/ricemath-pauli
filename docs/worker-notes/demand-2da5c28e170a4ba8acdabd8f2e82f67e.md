@@ -1,5 +1,0 @@
-- Task: ci.yml trigger change (point 1), CHANGELOG line (point 3). Done.
-- Mechanical finding: gate-prerequisites.mjs out of allowed paths; restored to base.
-- Base test line 175 asserts old `on: [push, pull_request]`; test now fails (1 of 96). Point 2 needs that file changed; not in scope. Asked owner for packet permission.
-- Ran: node --test .github/workflows/gate-prerequisites.mjs -> 95 pass, 1 fail (line 175 test). Gate not run (time limit).
-- Last line: stop, NEEDS-OWNER filed.
