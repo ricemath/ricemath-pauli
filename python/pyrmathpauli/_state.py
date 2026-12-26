@@ -103,7 +103,7 @@ def measure_pauli(
     p, keep = _pauli(pauli)
     work = _words([0] * state_work_len(state.n))
     outcome, random = ctypes.c_int32(), ctypes.c_int32()
-    _call("measure_pauli", ctypes.byref(s), ctypes.byref(p), int(random_bit), work, len(work),
+    _call("measure_pauli", ctypes.byref(s), ctypes.byref(p), random_bit, work, len(work),
           ctypes.byref(outcome), ctypes.byref(random))
     del keep
     return get(), Measurement(bool(outcome.value), bool(random.value))
