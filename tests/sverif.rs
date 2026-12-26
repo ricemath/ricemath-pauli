@@ -796,9 +796,9 @@ fn recheck_report_and_followups_are_consistent() {
     }
 }
 
-/// Checks one R4 follow-up block: key, fields, Pass when line and Given/When/Then criteria.
+/// Checks one R5 follow-up block: key, fields, Pass when line and Given/When/Then criteria.
 fn check_followup_block(number: usize, block: &str) {
-    assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R4-{number}-")));
+    assert!(block.starts_with(&format!("KEY_TAIL: SVERIF-FIX-R5-{number}-")));
     for field in [
         "TITLE:",
         "SIZE: m",
