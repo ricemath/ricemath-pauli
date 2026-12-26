@@ -509,6 +509,8 @@ static mxArray *parse_form(const char *name, int nrhs, const mxArray *args[], rm
     rm_pauli_string p = {n, x, z, 0};
     const int32_t code = sparse ?
         rm_pauli_parse_pauli_sparse(text, len, n, &p, w, &detail) :
+        strcmp(name, "parse_pauli") == 0 ?
+        rm_pauli_parse_pauli(text, len, &p, w, &detail) :
         rm_pauli_parse_pauli_reversed(text, len, &p, w, &detail);
     mxArray *out = mxCreateDoubleMatrix(0, 0, mxREAL);
     if (code == 0) {
@@ -529,7 +531,7 @@ static mxArray *text_form(const char *name, int nrhs, const mxArray *args[], rm_
         return letter_form(name, nrhs, args, fault);
     }
     if (strncmp(name, "write_pauli_", 12) == 0) { return write_form(name, nrhs, args, fault); }
-    if (strncmp(name, "parse_pauli_", 12) == 0) { return parse_form(name, nrhs, args, fault); }
+    if (strcmp(name, "parse_pauli") == 0 || strncmp(name, "parse_pauli_", 12) == 0) { return parse_form(name, nrhs, args, fault); }
     *handled = 0;
     return NULL;
 }
@@ -587,6 +589,16 @@ static mxArray *tableau_text_form(const char *name, int nrhs, const mxArray *arg
         mxDestroyArray(first); mxDestroyArray(second);
         checked(code, &detail, fault); return out;
     }
+    if (strcmp(name, "inverse") == 0) {
+        if (nrhs != 2) { invalid("wrong number of arguments"); }
+        mxArray *src = tableau_copy(args[1]);
+        mxArray *out = storage(NULL, qubits(field(args[1], "n")), 1);
+        rm_pauli_tableau f = tableau_view(src);
+        rm_pauli_tableau t = tableau_view(out);
+        const int32_t code = rm_pauli_inverse(&f, &t, &detail);
+        mxDestroyArray(src);
+        checked(code, &detail, fault); return out;
+    }
     if (strcmp(name, "write_tableau") == 0) {
         if (nrhs != 2) { invalid("wrong number of arguments"); }
         mxArray *src = tableau_copy(args[1]);
@@ -624,7 +636,8 @@ static mxArray *extra_form(const char *name, int nrhs, const mxArray *args[], rm
     if (strcmp(name, "weight") == 0 || strcmp(name, "product") == 0 || strcmp(name, "commutes") == 0 ||
         strcmp(name, "symplectic_inner_product") == 0) { return pauli_pair_form(name, nrhs, args, fault); }
     if (strcmp(name, "tableau_identity") == 0 || strcmp(name, "compose") == 0 ||
-        strcmp(name, "write_tableau") == 0 || strcmp(name, "parse_tableau") == 0) {
+        strcmp(name, "write_tableau") == 0 || strcmp(name, "parse_tableau") == 0 ||
+        strcmp(name, "inverse") == 0) {
         return tableau_text_form(name, nrhs, args, fault);
     }
     *handled = 0;
@@ -653,6 +666,19 @@ static mxArray *form(const char *name, int nrhs, const mxArray *args[], rm_pauli
         const int32_t code = rm_pauli_is_symplectic(n, mxGetData(bits), len, &result, &detail);
         mxDestroyArray(bits);
         checked(code, &detail, fault); return mxCreateDoubleScalar((double)result);
+    }
+    if (strcmp(name, "conjugate") == 0) {
+        mxArray *t_data = storage(args[1], qubits(field(args[1], "n")), 1);
+        mxArray *p_data = storage(args[2], qubits(field(args[2], "n")), 0);
+        mxArray *out = storage(NULL, qubits(field(args[2], "n")), 0);
+        rm_pauli_tableau t = tableau_view(t_data);
+        rm_pauli_string p = pauli_view(p_data);
+        rm_pauli_string result = pauli_view(out);
+        rm_pauli_error_detail detail = {0};
+        const int32_t code = rm_pauli_conjugate(&t, &p, &result, &detail);
+        mxDestroyArray(t_data); mxDestroyArray(p_data);
+        checked(code, &detail, fault);
+        *mxGetPr(mxGetField(out, 0, "phase")) = (double)result.phase; return out;
     }
     if (strcmp(name, "conjugate_inverse") == 0) {
         mxArray *t_data = storage(args[1], qubits(field(args[1], "n")), 1);
