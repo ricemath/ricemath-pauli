@@ -7,10 +7,7 @@ use common::{OwnedPauli, OwnedTableau, pauli_text, tableau_text};
 use ricemath_pauli::compose::{compose, conjugate};
 use ricemath_pauli::inverse::inverse;
 use ricemath_pauli::pauli::{commutes, product, symplectic_inner_product, weight};
-use ricemath_pauli::{
-    Error, Gate, MAX_QUBITS, Pauli, Phase, Tableau, apply_circuit, apply_gate, parse_pauli,
-    parse_tableau, synthesis_bound, tableau_bits_len, tableau_signs_len,
-};
+use ricemath_pauli::{Gate, apply_circuit, synthesis_bound};
 
 // Collect attached function docs, including generic methods and const functions.
 fn public_function_docs(source: &str) -> Vec<(String, String)> {
@@ -651,4 +648,8 @@ fn state_names_on_binding_surfaces() {
             assert!(text.contains(name), "a surface lacks {name}");
         }
     }
+}
+
+fn pair(f: &[String]) -> (OwnedPauli, OwnedPauli) {
+    (OwnedPauli::parse(&f[2]), OwnedPauli::parse(&f[3]))
 }
