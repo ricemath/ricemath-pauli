@@ -314,6 +314,77 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY_CRATE_PACKAGE
 
+step "crates.io package: the unpacked package is tested as a user gets it (no python3, node or git)"
+python3 -I - "$PWD" <<'PY_PACKAGE_TEST'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+repo = sys.argv[1]
+
+
+def die(message):
+    sys.exit(f"package test: {message}")
+
+
+run = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False, cwd=repo,
+)
+if run.returncode != 0:
+    die(f"cargo package failed (exit {run.returncode}): {run.stderr.strip()}")
+crates = glob.glob(os.path.join(repo, "target", "package", "ricemath-pauli-*.crate"))
+if len(crates) != 1:
+    die(f"expected exactly one .crate file, found {len(crates)}")
+work = tempfile.mkdtemp(prefix="pauli-package-test-")
+try:
+    unpacked = os.path.join(work, "unpacked")
+    bindir = os.path.join(work, "bin")
+    os.mkdir(unpacked)
+    os.mkdir(bindir)
+    with tarfile.open(crates[0], "r:gz") as tar:
+        for member in tar.getmembers():
+            target = os.path.realpath(os.path.join(unpacked, member.name))
+            if not target.startswith(os.path.realpath(unpacked) + os.sep):
+                die(f"unsafe path in the package: {member.name}")
+        tar.extractall(unpacked)
+    roots = glob.glob(os.path.join(unpacked, "ricemath-pauli-*"))
+    if len(roots) != 1:
+        die("the package has no single top folder")
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, os.path.join(bindir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bindir, tool)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(f"#!/bin/sh\necho '{tool}: not available in the package test' >&2\nexit 127\n")
+        os.chmod(path, 0o755)
+    env = dict(os.environ)
+    env["PATH"] = bindir
+    env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
+    env.pop("RICEMATH_REPO_TESTS", None)
+    test = subprocess.run(
+        ["cargo", "test", "--offline"],
+        capture_output=True, text=True, check=False, cwd=roots[0], env=env,
+    )
+    output = test.stdout + test.stderr
+    if test.returncode != 0:
+        print(output)
+        die(f"cargo test failed in the unpacked package (exit {test.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", output))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        die("no test ran")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY_PACKAGE_TEST
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
