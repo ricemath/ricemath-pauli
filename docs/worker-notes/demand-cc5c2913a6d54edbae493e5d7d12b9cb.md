@@ -1,4 +1,0 @@
-- plan: set ci.yml on: block to point-1 text; fix gate-prerequisites.mjs assertion line ~175; add CHANGELOG line; run that check only
-- edited line 175 assertion to new on: block; running node --test on prereq file
-- fixed job-count regex (on: block adds 2-space keys); reran node test
-- final: node test 96/96 pass, --check-workflows exit 0; committed by launcher snapshot 442d817d
