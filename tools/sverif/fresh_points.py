@@ -8,6 +8,7 @@ With --check, compare regenerated rows without writing and require dense O/S che
 """
 import importlib
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -159,7 +160,7 @@ def zero_fixing(rng: Gen, n: int) -> list:
     return gates
 
 
-def state_rows(add) -> None:
+def state_rows(add: Callable[..., None]) -> None:
     """Add the state_expectation and state_equal rows (seeded stream apart from the others)."""
     rng = Gen(20261226)
     for n in (1, 2, 3, 5, 63, 64, 65, 129):
