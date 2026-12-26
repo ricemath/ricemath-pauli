@@ -160,7 +160,7 @@ fn bad_gate_changes_nothing() {
     let mut v = t.view_mut().unwrap();
     for g in [
         Gate::H(3),
-        Gate::X(1 << 40),
+        Gate::X(usize::MAX / 2),
         Gate::Cx(1, 1),
         Gate::Swap(0, 3),
         Gate::Cz(2, 2),
