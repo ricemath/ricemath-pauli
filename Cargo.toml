@@ -9,19 +9,18 @@ readme = "README.md"
 keywords = ["quantum", "pauli", "clifford", "stabilizer", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-pauli"
-# The crates.io package: the crate, its tests and release files. The paths after
-# "/Cargo.toml" are files that a test under tests/ reads (tools/gate.sh checks the list).
+# The crates.io package: the crate, its tests and release files. A test that reads a file outside
+# the package or starts another program (python3, node, git, a compiler) is left out: the gate
+# and the platform runs test the unpacked package (tools/gate.sh checks the list).
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    "!/tests/sverif_repo.rs",
-    "/PLAN.md", "/capi/include/ricemath_pauli.h", "/docs/c-api.md", "/docs/go.md",
-    "/docs/python.md", "/docs/wasm.md", "/docs/guide/**", "/docs/mutants/core-phase.md",
-    "/docs/sverif/report.md", "/docs/sverif/dod.md", "/docs/sverif/followups.md",
-    "/go/cgo/paulicgo.go", "/python/pyrmathpauli/_functions.py",
-    "/tools/sverif/generated/surface_matrix.tsv", "/tools/lint/check_fn_docs.py",
-    "/tools/lint/check_lints.py", "/tools/lint/baseline.txt",
+    "/docs/guide/**",
+    "!/tests/sverif_repo.rs", "!/tests/doc_links_repo.rs", "!/tests/fn_docs.rs",
+    "!/tests/lint_unsafe_members.rs", "!/tests/perl_page_examples.rs",
+    "!/tests/validation_report_coverage.rs", "!/tests/xll_cobol_coverage.rs",
+    "!/tests/tool_present/**", "!/tests/bibliography/**",
 ]
 
 [lib]

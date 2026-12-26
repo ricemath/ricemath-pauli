@@ -269,12 +269,11 @@ ROOT = (
 )
 FOLDERS = ("src/", "tests/", "examples/")
 # Files outside the folders above that a test under tests/ reads (Cargo.toml include).
-EXTRA = (
-    "PLAN.md", "capi/include/ricemath_pauli.h", "docs/c-api.md", "docs/go.md", "docs/python.md",
-    "docs/wasm.md", "docs/mutants/core-phase.md", "docs/sverif/report.md", "docs/sverif/dod.md",
-    "docs/sverif/followups.md", "go/cgo/paulicgo.go", "python/pyrmathpauli/_functions.py",
-    "tools/sverif/generated/surface_matrix.tsv", "tools/lint/check_fn_docs.py",
-    "tools/lint/check_lints.py", "tools/lint/baseline.txt", "docs/guide/",
+EXTRA = ("docs/guide/",)
+# Tests of the repository itself: they read files outside the package or start another program.
+REPO_TESTS = (
+    "sverif_repo.rs", "doc_links_repo.rs", "fn_docs.rs", "lint_unsafe_members.rs",
+    "perl_page_examples.rs", "validation_report_coverage.rs", "xll_cobol_coverage.rs",
 )
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
@@ -294,6 +293,8 @@ for path in paths:
     # An EXTRA entry that ends with "/" is a folder: it allows each path under it.
     prefixes = FOLDERS + tuple(extra for extra in EXTRA if extra.endswith("/"))
     allowed = path in ROOT or path in EXTRA or path.startswith(prefixes)
+    if path.startswith("tests/") and os.path.basename(path) in REPO_TESTS:
+        die(f"repository test in the package: {path}")
     if not allowed:
         die(f"path not allowed in the package: {path}")
 for path in REQUIRED:
