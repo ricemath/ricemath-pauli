@@ -13,9 +13,18 @@ type stateStore struct {
 
 func newStateStore(t *testing.T, n int, gates []Gate) (*stateStore, State[[]uint64]) {
 	t.Helper()
-	nb, _ := TableauBitsLen(n)
-	ns, _ := TableauSignsLen(n)
-	nw, _ := StateWorkLen(n)
+	nb, err := TableauBitsLen(n)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ns, err := TableauSignsLen(n)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nw, err := StateWorkLen(n)
+	if err != nil {
+		t.Fatal(err)
+	}
 	o := &stateStore{n, make([]uint64, nb), make([]uint64, ns), make([]uint64, nw)}
 	s, err := ZeroState(n, o.bits, o.signs)
 	if err != nil {
@@ -52,7 +61,10 @@ func checkGroup(t *testing.T, s State[[]uint64], n int, group []string, line str
 			t.Fatalf("%s: stabilizer %s", line, txt)
 		}
 	}
-	rl, _ := CanonicalRowsLen(n)
+	rl, err := CanonicalRowsLen(n)
+	if err != nil {
+		t.Fatal(err)
+	}
 	rows, signs := make([]uint64, rl), make([]uint64, Words(n))
 	if err := StabilizerCanonicalForm(&s, rows, signs); err != nil {
 		t.Fatal(err)

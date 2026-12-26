@@ -38,17 +38,17 @@ def _pauli(p: PauliString) -> tuple[PauliStruct, tuple[object, ...]]:
 
 
 def state_work_len(n: int) -> int:
-    """Number of work words that a measurement of `n` qubits needs."""
+    """Return the number of work words that a measurement of `n` qubits needs."""
     return _size("state_work_len", n)
 
 
 def canonical_rows_len(n: int) -> int:
-    """Number of row words of the canonical form of `n` qubits."""
+    """Return the number of row words of the canonical form of `n` qubits."""
     return _size("canonical_rows_len", n)
 
 
 def zero_state(n: int) -> Tableau:
-    """The state |0...0> of `n` qubits."""
+    """Return the state |0...0> of `n` qubits."""
     t = Tableau(n, (0,) * _size("tableau_bits_len", n), (0,) * _size("tableau_signs_len", n))
     s, get = _tableau(t)
     _call("zero_state", ctypes.byref(s))
@@ -70,7 +70,9 @@ def state_apply_gate(state: Tableau, gate: tuple[int, int, int]) -> Tableau:
     return get()
 
 
-def _measure(name: str, state: Tableau, arg: object, random_bit: bool) -> tuple[Tableau, Measurement]:
+def _measure(
+    name: str, state: Tableau, arg: object, random_bit: bool
+) -> tuple[Tableau, Measurement]:
     s, get = _tableau(state)
     work = _words([0] * state_work_len(state.n))
     outcome, random = ctypes.c_int32(), ctypes.c_int32()
@@ -79,12 +81,16 @@ def _measure(name: str, state: Tableau, arg: object, random_bit: bool) -> tuple[
     return get(), Measurement(bool(outcome.value), bool(random.value))
 
 
-def measure_z(state: Tableau, qubit: int, random_bit: bool = False) -> tuple[Tableau, Measurement]:
+def measure_z(
+    state: Tableau, qubit: int, random_bit: bool = False
+) -> tuple[Tableau, Measurement]:
     """Measure `qubit` in the Z basis; `random_bit` is the outcome when it is random."""
     return _measure("measure_z", state, qubit, random_bit)
 
 
-def reset_z(state: Tableau, qubit: int, random_bit: bool = False) -> tuple[Tableau, Measurement]:
+def reset_z(
+    state: Tableau, qubit: int, random_bit: bool = False
+) -> tuple[Tableau, Measurement]:
     """Measure `qubit`, then flip it to |0> when the outcome was -1."""
     return _measure("reset_z", state, qubit, random_bit)
 
@@ -104,7 +110,7 @@ def measure_pauli(
 
 
 def expectation(state: Tableau, pauli: PauliString) -> int:
-    """Expectation of a Pauli string: 1, -1, or 0 when the outcome is random."""
+    """Return the expectation of a Pauli string: 1, -1, or 0 when the outcome is random."""
     s, _ = _tableau(state)
     p, keep = _pauli(pauli)
     work = _words([0] * state_work_len(state.n))
@@ -115,7 +121,7 @@ def expectation(state: Tableau, pauli: PauliString) -> int:
 
 
 def stabilizer_canonical_form(state: Tableau) -> tuple[tuple[int, ...], tuple[int, ...]]:
-    """The canonical stabilizer rows and sign words of a state."""
+    """Return the canonical stabilizer rows and sign words of a state."""
     s, _ = _tableau(state)
     rows = _words([0] * canonical_rows_len(state.n))
     signs = _words([0] * _size("words", state.n))
@@ -124,7 +130,7 @@ def stabilizer_canonical_form(state: Tableau) -> tuple[tuple[int, ...], tuple[in
 
 
 def states_equal(a: Tableau, b: Tableau) -> bool:
-    """True when the two states are the same state."""
+    """Return True when the two states are the same state."""
     sa, _ = _tableau(a)
     sb, _ = _tableau(b)
     work = _words([0] * state_work_len(a.n))
