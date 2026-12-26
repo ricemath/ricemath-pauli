@@ -16,7 +16,7 @@ m = importlib.import_module("model")
 CHECK = "--check" in sys.argv[1:]
 dense = importlib.import_module("dense") if CHECK else None
 
-GENERATED = "2026-12-06"
+GENERATED = "2026-12-26"
 # Test points need a reproducible stream, not a secret one: the stdlib Mersenne generator.
 
 SIZES = (1, 2, 3, 5, 63, 64, 65, 127, 129)
