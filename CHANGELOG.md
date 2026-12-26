@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The gate and the platform runs test the unpacked crate package (`cargo test` there, with no python3, node or git); tests of the repository itself are left out of the package (`tests/sverif_repo.rs`, `tests/doc_links_repo.rs` and others) and still run in `tools/gate.sh`.
 - MATLAB and Octave have `conjugate`, `inverse` and `parse_pauli`, and replay the 500-row cross-surface matrix with tolerance 0 (`matlab/tests/test_surface_matrix.m`).
 - GitHub CI `gate` runs for pushes only to `main`, `dev-*` and `release/**` and for tags, and for pull requests; task branches are gated on our own computers before the merge.
 - Excel XLL and COBOL have the stabilizer state functions (`expectation`, `measure_pauli`, `measure_z`, `reset_z`, `stabilizer_canonical_form`, `states_equal`) and the element functions `set_letter`, `tableau_identity`, `tableau_row`, with a new test `tests/xll_cobol_coverage.rs` that reads the C header.

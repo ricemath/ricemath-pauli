@@ -169,6 +169,24 @@ if (process.argv[2] === "--check-workflows") {
     assert.doesNotMatch(source, /gate\.log|tee |tail -n/);
     checkWorkflowPins(".github/workflows");
   });
+  test("Given release CI, when read, then native, Alpine and emulated jobs test the unpacked package", () => {
+    const source = readFileSync(".github/workflows/release-ci.yml", "utf8");
+    const jobs = source.split("\njobs:\n")[1].split(/^  (?=\w+:$)/m);
+    const job = (name) => jobs.find((text) => text.startsWith(`${name}:`));
+    for (const name of ["native", "musl", "emulated"]) {
+      assert.ok(job(name), `job ${name} exists`);
+      assert.match(job(name), /cargo package --no-verify --allow-dirty --locked/, name);
+      assert.match(job(name), /tar -xzf/, name);
+      assert.match(job(name), /unpacked/, name);
+    }
+    assert.doesNotMatch(source, /cargo test --release --locked --workspace\n/);
+    for (const name of ["native", "musl"]) {
+      assert.match(job(name), /exactly one \.crate file/, name);
+    }
+    assert.match(job("native"), /if \[ "\$RUNNER_OS" = Windows \]; then pkg_dir="\$\(cygpath -u "\$pkg_dir"\)"; fi/);
+    assert.match(job("emulated"), /CROSS_CONFIG: \$\{\{ github\.workspace \}\}\/\.github\/cross\.toml/);
+    assert.match(job("emulated"), /cross test --release --target/);
+  });
   test("Given push and pull request CI, when read, then the pinned gate job provisions and checks the project", () => {
     const source = readFileSync(".github/workflows/ci.yml", "utf8");
     assert.match(source, /^name: gate$/m);

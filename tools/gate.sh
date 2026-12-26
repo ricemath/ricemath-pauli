@@ -276,6 +276,11 @@ EXTRA = (
     "tools/sverif/generated/surface_matrix.tsv", "tools/lint/check_fn_docs.py",
     "tools/lint/check_lints.py", "tools/lint/baseline.txt", "docs/guide/",
 )
+# Tests of the repository itself: they read files outside the package or start another program.
+REPO_TESTS = (
+    "sverif_repo.rs", "doc_links_repo.rs", "fn_docs.rs", "lint_unsafe_members.rs",
+    "perl_page_examples.rs", "validation_report_coverage.rs", "xll_cobol_coverage.rs",
+)
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
 
@@ -294,6 +299,8 @@ for path in paths:
     # An EXTRA entry that ends with "/" is a folder: it allows each path under it.
     prefixes = FOLDERS + tuple(extra for extra in EXTRA if extra.endswith("/"))
     allowed = path in ROOT or path in EXTRA or path.startswith(prefixes)
+    if path.startswith("tests/") and os.path.basename(path) in REPO_TESTS:
+        die(f"repository test in the package: {path}")
     if not allowed:
         die(f"path not allowed in the package: {path}")
 for path in REQUIRED:
@@ -313,6 +320,79 @@ if size > LIMIT:
     die(f"archive is {size} bytes, more than {LIMIT}")
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY_CRATE_PACKAGE
+
+step "crates.io package: the unpacked package is tested as a user gets it (no python3, node or git)"
+python3 -I - "$PWD" <<'PY_PACKAGE_TEST'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+repo = sys.argv[1]
+
+
+def die(message):
+    sys.exit(f"package test: {message}")
+
+
+run = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False, cwd=repo,
+)
+if run.returncode != 0:
+    die(f"cargo package failed (exit {run.returncode}): {run.stderr.strip()}")
+crates = glob.glob(os.path.join(repo, "target", "package", "ricemath-pauli-*.crate"))
+if len(crates) != 1:
+    die(f"expected exactly one .crate file, found {len(crates)}")
+work = tempfile.mkdtemp(prefix="pauli-package-test-")
+try:
+    unpacked = os.path.join(work, "unpacked")
+    bindir = os.path.join(work, "bin")
+    os.mkdir(unpacked)
+    os.mkdir(bindir)
+    with tarfile.open(crates[0], "r:gz") as tar:
+        for member in tar.getmembers():
+            target = os.path.realpath(os.path.join(unpacked, member.name))
+            if not target.startswith(os.path.realpath(unpacked) + os.sep):
+                die(f"unsafe path in the package: {member.name}")
+        tar.extractall(unpacked)
+    roots = glob.glob(os.path.join(unpacked, "ricemath-pauli-*"))
+    if len(roots) != 1:
+        die("the package has no single top folder")
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, os.path.join(bindir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bindir, tool)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(f"#!/bin/sh\necho '{tool}: not available in the package test' >&2\nexit 127\n")
+        os.chmod(path, 0o755)
+    env = dict(os.environ)
+    env["PATH"] = bindir
+    # A build kept from an earlier unpack holds the path of a folder that is gone (CARGO_MANIFEST_DIR).
+    shutil.rmtree(os.path.join(repo, "target", "package-test"), ignore_errors=True)
+    env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
+    env.pop("RICEMATH_REPO_TESTS", None)
+    test = subprocess.run(
+        ["cargo", "test", "--offline"],
+        capture_output=True, text=True, check=False, cwd=roots[0], env=env,
+    )
+    output = test.stdout + test.stderr
+    if test.returncode != 0:
+        print(output)
+        die(f"cargo test failed in the unpacked package (exit {test.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", output))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        die("no test ran")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY_PACKAGE_TEST
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py

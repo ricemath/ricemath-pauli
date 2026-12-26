@@ -250,30 +250,6 @@ fn conjugate_pauli_strings_and_compose_clifford_tableaux_block_1() {
 }
 
 #[test]
-fn readme_and_guide_links_resolve() {
-    // Given documentation links, when resolving each relative target, then it exists locally.
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let mut pages = vec![root.join("README.md")];
-    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_some_and(|extension| extension == "md") {
-            pages.push(path);
-        }
-    }
-    for page in pages {
-        let text = std::fs::read_to_string(&page).unwrap();
-        for link in text.split("](").skip(1) {
-            let target = link.split(')').next().unwrap();
-            if target.starts_with("https://") || target.starts_with('#') {
-                continue;
-            }
-            let path = page.parent().unwrap().join(target);
-            assert!(path.exists(), "{}: missing {target}", page.display());
-        }
-    }
-}
-
-#[test]
 fn guide_index_covers_readme_tasks_and_questions() {
     // Given README task groups, when opening the index, then each has a page and question map.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
