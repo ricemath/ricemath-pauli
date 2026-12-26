@@ -293,7 +293,8 @@ def main() -> None:
     except ImportError as e:
         route = "route O SKIPPED: " + str(e)
     try:
-        mp = "mpmath " + importlib.import_module("mpmath").__version__ + " (unused: no float in the API)"
+        version = importlib.import_module("mpmath").__version__
+        mp = f"mpmath {version} (unused: no float in the API)"
     except ImportError:
         mp = "mpmath none (no float in the API)"
     head = (
