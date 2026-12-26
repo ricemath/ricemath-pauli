@@ -1,4 +1,4 @@
-# generator: tools/sverif/fresh_points.py 2026-12-26 mpmath none (no float in the API) upstream none; route O SKIPPED: No module named 'sympy'
+# generator: tools/sverif/fresh_points.py 2026-12-26 mpmath 1.4.1 (unused: no float in the API) upstream none; route O imported
 function	n	a	b	o	upstream
 product	1	-iZ	+iZ	+I	-
 commutes	1	-iZ	+iZ	true	-
