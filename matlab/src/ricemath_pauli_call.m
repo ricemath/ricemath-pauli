@@ -49,7 +49,7 @@ function args = coerce_inputs(name, args)
                 args{index} = double(args{index});
             end
         elseif ischar(args{index}) && index == 1 && ...
-                (strncmp(name, 'parse_pauli_', 12) || strcmp(name, 'parse_tableau'))
+                (strncmp(name, 'parse_pauli', 11) || strcmp(name, 'parse_tableau'))
             continue
         elseif ~isstruct(args{index})
             error('ricemath:pauli:invalid_input', 'Inputs must be numeric arrays or structs.');

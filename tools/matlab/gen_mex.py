@@ -40,7 +40,8 @@ PAULI_FORMS = {
     "weight": "pauli", "product": "a, b", "commutes": "a, b",
     "symplectic_inner_product": "a, b", "apply_cx": "tableau, control, target",
     "apply_cz": "tableau, a, b", "tableau_identity": "n", "compose": "first, second",
-    "parse_tableau": "text", "write_tableau": "tableau",
+    "parse_tableau": "text", "write_tableau": "tableau", "conjugate": "tableau, pauli",
+    "inverse": "tableau", "parse_pauli": "text",
 }
 FORMS.update(PAULI_FORMS)
 FORMS.update(STATE_FORMS)

@@ -27,7 +27,14 @@ end
 function work = outside_work_dir(root)
     % Pick a scratch directory outside the repository, even when TMPDIR is inside it.
     work = tempname();
-    if strncmp(work, [root, filesep()], numel(root) + 1)
+    % Compare real paths: TMPDIR may reach the repository through a link or a relative path.
+    [parent, leaf] = fileparts(work);
+    real_parent = canonicalize_file_name(parent);
+    if isempty(real_parent)
+        real_parent = make_absolute_filename(parent);
+    end
+    work = fullfile(real_parent, leaf);
+    if strncmp(work, [root, filesep()], numel(root) + 1) || strcmp(work, root)
         candidates = {'/tmp', '/var/tmp', getenv('HOME')};
         for index = 1:numel(candidates)
             base = candidates{index};

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- MATLAB and Octave have `conjugate`, `inverse` and `parse_pauli`, and replay the 500-row cross-surface matrix with tolerance 0 (`matlab/tests/test_surface_matrix.m`).
 - GitHub CI `gate` runs for pushes only to `main`, `dev-*` and `release/**` and for tags, and for pull requests; task branches are gated on our own computers before the merge.
 - Excel XLL and COBOL have the stabilizer state functions (`expectation`, `measure_pauli`, `measure_z`, `reset_z`, `stabilizer_canonical_form`, `states_equal`) and the element functions `set_letter`, `tableau_identity`, `tableau_row`, with a new test `tests/xll_cobol_coverage.rs` that reads the C header.
 - R, Perl, MATLAB and Octave have the stabilizer state functions (`measure_z`, `measure_pauli`, `expectation`, `reset_z`, `stabilizer_canonical_form`, `states_equal`; Perl and MATLAB also `zero_state`), MATLAB and Octave also have the 13 gates `apply_cy`, `apply_iswap`, `apply_sqrt_x` and the rest. Each folder has a test that reads the C header. MATLAB and Octave also have `letter`, `set_letter`, `parse_pauli_sparse`, `parse_pauli_reversed`, `write_pauli_sparse` and `write_pauli_reversed`; the dense `parse_pauli`, `write_pauli`, `parse_tableau` and `write_tableau` stay open there, with reasons on the MATLAB page.

@@ -118,7 +118,7 @@ end
 function inputs = tableau_inputs(name, args)
     [t, rest] = storage(args, true);
     inputs = {t};
-    if strcmp(name, 'conjugate_inverse')
+    if any(strcmp(name, {'conjugate', 'conjugate_inverse'}))
         inputs{2} = storage(rest, false);
     elseif strcmp(name, 'compose')
         inputs{2} = storage(rest, true);
@@ -245,6 +245,6 @@ end
 function names = text_functions()
     % Text and letter functions are replayed from their own tables by test_state.m.
     names = {'letter', 'set_letter', 'parse_pauli_sparse', 'parse_pauli_reversed', ...
-             'write_pauli_sparse', 'write_pauli_reversed', 'parse_tableau', 'write_tableau', ...
-             'tableau_identity'};
+             'parse_pauli', 'write_pauli_sparse', 'write_pauli_reversed', ...
+             'parse_tableau', 'write_tableau', 'tableau_identity'};
 end
