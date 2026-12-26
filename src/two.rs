@@ -106,6 +106,13 @@ fn set_bit(words: &mut [u64], q: usize, value: u64) {
 /// - [`apply_cz`]: controlled-Z, symmetric in its two qubits.
 /// - [`apply_cy`]: the controlled-Y gate.
 /// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/two.md#apply_cx`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     control: usize,
@@ -162,6 +169,13 @@ pub fn apply_cx<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// - [`apply_cx`]: controlled-X, where the order of qubits matters.
 /// - [`apply_cy`]: the controlled-Y gate.
 /// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/two.md#apply_cz`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
@@ -218,6 +232,13 @@ pub fn apply_cz<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// - [`apply_iswap`]: exchanges the qubits with extra phases.
 /// - [`apply_cx`]: three alternating calls make a SWAP.
 /// - [`apply_gate`](crate::apply_gate): the same gate chosen by a [`Gate`] value.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/two.md#apply_swap`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
@@ -261,6 +282,13 @@ pub fn apply_swap<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// # See also
 /// [`apply_cx`], [`apply_cz`].
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/two.md#apply_cy`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn apply_cy<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     control: usize,
@@ -330,6 +358,13 @@ fn iswap_rows<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// # See also
 /// [`apply_iswap_dag`], [`apply_swap`].
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/two.md#apply_iswap`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn apply_iswap<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
@@ -363,6 +398,13 @@ pub fn apply_iswap<S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// # See also
 /// [`apply_iswap`], [`apply_swap`].
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/two.md#apply_iswap_dag`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn apply_iswap_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
@@ -385,6 +427,13 @@ pub fn apply_iswap_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// ```
 /// # See also
 /// [`apply_sqrt_xx_dag`]: the inverse operation.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/two.md#apply_sqrt_xx`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn apply_sqrt_xx<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
@@ -426,6 +475,13 @@ pub fn apply_sqrt_xx<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// ```
 /// # See also
 /// [`apply_sqrt_xx`]: the inverse operation.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/two.md#apply_sqrt_xx_dag`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn apply_sqrt_xx_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
@@ -450,6 +506,13 @@ pub fn apply_sqrt_xx_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// ```
 /// # See also
 /// [`apply_sqrt_yy_dag`]: the inverse operation.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/two.md#apply_sqrt_yy`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn apply_sqrt_yy<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
@@ -478,6 +541,13 @@ pub fn apply_sqrt_yy<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// ```
 /// # See also
 /// [`apply_sqrt_yy`]: the inverse operation.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/two.md#apply_sqrt_yy_dag`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn apply_sqrt_yy_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
@@ -502,6 +572,13 @@ pub fn apply_sqrt_yy_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// ```
 /// # See also
 /// [`apply_sqrt_zz_dag`]: the inverse operation.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/two.md#apply_sqrt_zz`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn apply_sqrt_zz<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,
@@ -530,6 +607,13 @@ pub fn apply_sqrt_zz<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// ```
 /// # See also
 /// [`apply_sqrt_zz`]: the inverse operation.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/two.md#apply_sqrt_zz_dag`.
+/// - Aaronson, S., Gottesman, D. (2004), Improved simulation of stabilizer circuits; role: see-also; locator: missing; not read by the authors.
+///
+/// Source status: complete.
 pub fn apply_sqrt_zz_dag<S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &mut Tableau<S>,
     a: usize,

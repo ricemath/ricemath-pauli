@@ -1,41 +1,7 @@
-Tableau::bits	next part
-Tableau::identity	next part
-Tableau::n	next part
-Tableau::new	next part
-Tableau::row	next part
-Tableau::signs	next part
-Tableau::view	next part
-apply_cx	next part
-apply_cy	next part
-apply_cz	next part
-apply_iswap	next part
-apply_iswap_dag	next part
-apply_sqrt_xx	next part
-apply_sqrt_xx_dag	next part
-apply_sqrt_yy	next part
-apply_sqrt_yy_dag	next part
-apply_sqrt_zz	next part
-apply_sqrt_zz_dag	next part
-apply_swap	next part
 expectation	no complete source: locator missing; the paper was not read
-is_symplectic	next part
 measure_pauli	no complete source: locator missing; the paper was not read
 measure_z	no complete source: locator missing; the paper was not read
-parse_pauli	next part
-parse_pauli_reversed	next part
-parse_pauli_sparse	next part
-parse_tableau	next part
-pauli_to_z_bound	next part
-pauli_to_z_circuit	next part
 random_clifford	no complete source: no full derivation and the source was not read
 reset_z	no complete source: locator missing; the paper was not read
 stabilizer_canonical_form	no complete source: locator missing; the paper was not read
 states_equal	no complete source: locator missing; the paper was not read
-synthesis_bound	next part
-synthesize	next part
-tableau_bits_len	next part
-tableau_signs_len	next part
-write_pauli	next part
-write_pauli_reversed	next part
-write_pauli_sparse	next part
-write_tableau	next part

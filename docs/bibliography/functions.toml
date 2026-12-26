@@ -294,3 +294,164 @@ method = "docs/methods/state.md#states_equal"
 refs = [
   { work = "aaronson2004", locator = "missing", read = "via", via = "aaronson2004", role = "algorithm" },
 ]
+
+["apply_cx"]
+kind = "derived"
+method = "docs/methods/two.md#apply_cx"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_cz"]
+kind = "derived"
+method = "docs/methods/two.md#apply_cz"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_swap"]
+kind = "derived"
+method = "docs/methods/two.md#apply_swap"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_cy"]
+kind = "derived"
+method = "docs/methods/two.md#apply_cy"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_iswap"]
+kind = "derived"
+method = "docs/methods/two.md#apply_iswap"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_iswap_dag"]
+kind = "derived"
+method = "docs/methods/two.md#apply_iswap_dag"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_sqrt_xx"]
+kind = "derived"
+method = "docs/methods/two.md#apply_sqrt_xx"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_sqrt_xx_dag"]
+kind = "derived"
+method = "docs/methods/two.md#apply_sqrt_xx_dag"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_sqrt_yy"]
+kind = "derived"
+method = "docs/methods/two.md#apply_sqrt_yy"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_sqrt_yy_dag"]
+kind = "derived"
+method = "docs/methods/two.md#apply_sqrt_yy_dag"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_sqrt_zz"]
+kind = "derived"
+method = "docs/methods/two.md#apply_sqrt_zz"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["apply_sqrt_zz_dag"]
+kind = "derived"
+method = "docs/methods/two.md#apply_sqrt_zz_dag"
+refs = [
+  { work = "aaronson2004", locator = "missing", read = "none", role = "see-also" },
+]
+
+["synthesis_bound"]
+kind = "derived"
+method = "docs/methods/synthesis.md#synthesis_bound"
+
+["synthesize"]
+kind = "derived"
+method = "docs/methods/synthesis.md#synthesize"
+
+["pauli_to_z_bound"]
+kind = "definition"
+method = "docs/methods/synthesis.md#pauli_to_z_bound"
+
+["pauli_to_z_circuit"]
+kind = "derived"
+method = "docs/methods/synthesis.md#pauli_to_z_circuit"
+
+["tableau_bits_len"]
+kind = "definition"
+method = "docs/methods/tableau.md#tableau_bits_len"
+
+["tableau_signs_len"]
+kind = "definition"
+method = "docs/methods/tableau.md#tableau_signs_len"
+
+["is_symplectic"]
+kind = "derived"
+method = "docs/methods/tableau.md#is_symplectic"
+
+["Tableau::new"]
+kind = "definition"
+method = "docs/methods/tableau.md#tableaunew"
+
+["Tableau::identity"]
+kind = "definition"
+method = "docs/methods/tableau.md#tableauidentity"
+
+["Tableau::row"]
+kind = "definition"
+method = "docs/methods/tableau.md#tableaurow"
+
+["Tableau::*"]
+kind = "definition"
+method = "docs/methods/tableau.md#tableau-accessors"
+covers = ["n", "bits", "signs", "view"]
+
+["parse_tableau"]
+kind = "definition"
+method = "docs/methods/tableau_text.md#parse_tableau"
+
+["write_tableau"]
+kind = "definition"
+method = "docs/methods/tableau_text.md#write_tableau"
+
+["parse_pauli"]
+kind = "definition"
+method = "docs/methods/text.md#parse_pauli"
+
+["write_pauli"]
+kind = "definition"
+method = "docs/methods/text.md#write_pauli"
+
+["parse_pauli_sparse"]
+kind = "definition"
+method = "docs/methods/text.md#parse_pauli_sparse"
+
+["write_pauli_sparse"]
+kind = "definition"
+method = "docs/methods/text.md#write_pauli_sparse"
+
+["parse_pauli_reversed"]
+kind = "definition"
+method = "docs/methods/text.md#parse_pauli_reversed"
+
+["write_pauli_reversed"]
+kind = "definition"
+method = "docs/methods/text.md#write_pauli_reversed"

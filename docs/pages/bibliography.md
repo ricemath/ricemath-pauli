@@ -1,6 +1,6 @@
 # Bibliography
 
-54 of 95 public functions have a complete source entry. The others are in `docs/missing-citations.txt`.
+88 of 95 public functions have a complete source entry. The others are in `docs/missing-citations.txt`.
 
 ## aaronson2004
 
@@ -11,13 +11,25 @@ DOI: 10.1103/physreva.70.052328
 Publication data checked: Crossref register, 2026-12-25.
 
 Functions that use it:
+- `apply_cx`: see-also, not read by the authors
+- `apply_cy`: see-also, not read by the authors
+- `apply_cz`: see-also, not read by the authors
 - `apply_h`: see-also, not read by the authors
+- `apply_iswap`: see-also, not read by the authors
+- `apply_iswap_dag`: see-also, not read by the authors
 - `apply_s`: see-also, not read by the authors
 - `apply_s_dag`: see-also, not read by the authors
 - `apply_sqrt_x`: see-also, not read by the authors
 - `apply_sqrt_x_dag`: see-also, not read by the authors
+- `apply_sqrt_xx`: see-also, not read by the authors
+- `apply_sqrt_xx_dag`: see-also, not read by the authors
 - `apply_sqrt_y`: see-also, not read by the authors
 - `apply_sqrt_y_dag`: see-also, not read by the authors
+- `apply_sqrt_yy`: see-also, not read by the authors
+- `apply_sqrt_yy_dag`: see-also, not read by the authors
+- `apply_sqrt_zz`: see-also, not read by the authors
+- `apply_sqrt_zz_dag`: see-also, not read by the authors
+- `apply_swap`: see-also, not read by the authors
 - `apply_x`: see-also, not read by the authors
 - `apply_y`: see-also, not read by the authors
 - `apply_z`: see-also, not read by the authors

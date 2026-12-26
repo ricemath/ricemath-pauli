@@ -56,6 +56,11 @@ use crate::phase::Phase;
 /// - [`write_pauli`]: the inverse, Pauli string to text.
 /// - [`parse_pauli_sparse`]: indexed factors, with `n` given by the caller.
 /// - [`parse_tableau`](crate::parse_tableau): `2n` signed rows of a tableau.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/text.md#parse_pauli`.
+/// Source status: complete.
 pub fn parse_pauli<'a>(
     s: &str,
     x: &'a mut [u64],
@@ -161,6 +166,11 @@ pub fn parse_pauli<'a>(
 /// - [`parse_pauli`]: the inverse, text to Pauli string.
 /// - [`write_pauli_sparse`]: writes only the nonidentity factors with their indices.
 /// - [`write_tableau`](crate::write_tableau): the text of a whole tableau.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/text.md#write_pauli`.
+/// Source status: complete.
 pub fn write_pauli<S: AsRef<[u64]>, W: core::fmt::Write>(
     p: &Pauli<S>,
     w: &mut W,
@@ -237,6 +247,11 @@ const fn letter_bits(b: u8) -> Option<(u64, u64)> {
 ///
 /// # See also
 /// [`write_pauli_sparse`], [`parse_pauli`].
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/text.md#parse_pauli_sparse`.
+/// Source status: complete.
 pub fn parse_pauli_sparse<'a>(
     s: &str,
     n: usize,
@@ -342,6 +357,11 @@ fn sparse_factors(
 ///
 /// # See also
 /// [`parse_pauli_sparse`], [`write_pauli`].
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/text.md#write_pauli_sparse`.
+/// Source status: complete.
 pub fn write_pauli_sparse<S: AsRef<[u64]>, W: core::fmt::Write>(
     p: &Pauli<S>,
     w: &mut W,
@@ -385,6 +405,11 @@ pub fn write_pauli_sparse<S: AsRef<[u64]>, W: core::fmt::Write>(
 ///
 /// # See also
 /// [`write_pauli_reversed`] writes the same label order; [`parse_pauli`] uses qubit zero first.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/text.md#parse_pauli_reversed`.
+/// Source status: complete.
 pub fn parse_pauli_reversed<'a>(
     s: &str,
     x: &'a mut [u64],
@@ -466,6 +491,11 @@ pub fn parse_pauli_reversed<'a>(
 ///
 /// # See also
 /// [`parse_pauli_reversed`] parses this format; [`write_pauli`] writes qubit zero first.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/text.md#write_pauli_reversed`.
+/// Source status: complete.
 pub fn write_pauli_reversed<S: AsRef<[u64]>, W: core::fmt::Write>(
     p: &Pauli<S>,
     w: &mut W,

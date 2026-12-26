@@ -196,6 +196,11 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Elim<'_, S> {
 ///
 /// - [`synthesize`]: writes the gate list that this bounds.
 /// - [`crate::tableau_bits_len`]: sizes the `bits` storage of `work`.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/synthesis.md#synthesis_bound`.
+/// Source status: complete.
 pub fn synthesis_bound(n: usize) -> Result<usize, Error> {
     check_qubits(n)?;
     Ok(usize::midpoint(5 * n * n, 7 * n))
@@ -263,6 +268,11 @@ pub fn synthesis_bound(n: usize) -> Result<usize, Error> {
 /// - [`crate::apply_circuit`]: the reverse direction, gate list to tableau.
 /// - [`crate::inverse()`]: the inverse as a tableau, not as gates.
 /// - [`crate::circuit::cancel_inverse_pairs`]: removes inverse pairs from a gate list.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/synthesis.md#synthesize`.
+/// Source status: complete.
 pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
     t: &Tableau<A>,
     work: &mut Tableau<S>,
@@ -312,6 +322,11 @@ pub fn synthesize<A: AsRef<[u64]>, S: AsRef<[u64]> + AsMut<[u64]>>(
 ///
 /// # See also
 /// [`pauli_to_z_circuit`] writes the circuit.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/synthesis.md#pauli_to_z_bound`.
+/// Source status: complete.
 pub fn pauli_to_z_bound(n: usize) -> Result<usize, Error> {
     check_qubits(n)?;
     Ok(3 * n)
@@ -346,6 +361,11 @@ pub fn pauli_to_z_bound(n: usize) -> Result<usize, Error> {
 ///
 /// # See also
 /// [`pauli_to_z_bound`] sizes storage; [`crate::conjugate`] applies a tableau.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/synthesis.md#pauli_to_z_circuit`.
+/// Source status: complete.
 pub fn pauli_to_z_circuit<S: AsRef<[u64]>>(
     p: &Pauli<S>,
     gates: &mut [Gate],

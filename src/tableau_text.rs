@@ -80,6 +80,11 @@ use crate::tableau::{Tableau, tableau_bits_len, tableau_signs_len};
 /// - [`write_tableau`]: the inverse, tableau to text.
 /// - [`parse_pauli`](crate::parse_pauli): one Pauli string, which may carry a phase `i`.
 /// - [`Tableau::new`]: builds a tableau from words you already have.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/tableau_text.md#parse_tableau`.
+/// Source status: complete.
 pub fn parse_tableau<'a>(
     s: &str,
     bits: &'a mut [u64],
@@ -177,6 +182,11 @@ pub fn parse_tableau<'a>(
 ///
 /// - [`parse_tableau`]: the inverse, text to tableau.
 /// - [`write_pauli`](crate::write_pauli): the text of one Pauli string.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/tableau_text.md#write_tableau`.
+/// Source status: complete.
 pub fn write_tableau<S: AsRef<[u64]>, W: fmt::Write>(t: &Tableau<S>, w: &mut W) -> fmt::Result {
     for r in 0..2 * t.n() {
         if r != 0 {

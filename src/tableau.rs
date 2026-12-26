@@ -52,6 +52,11 @@ use crate::phase::Phase;
 /// - [`tableau_signs_len`]: the size of the `signs` storage.
 /// - [`Tableau::identity`]: takes storage of these sizes.
 /// - [`crate::words`]: the words of one bit vector of `n` qubits.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/tableau.md#tableau_bits_len`.
+/// Source status: complete.
 pub fn tableau_bits_len(n: usize) -> Result<usize, Error> {
     check_qubits(n)?;
     Ok(4 * n * words(n))
@@ -90,6 +95,11 @@ pub fn tableau_bits_len(n: usize) -> Result<usize, Error> {
 /// - [`tableau_bits_len`]: the size of the `bits` storage.
 /// - [`Tableau::identity`]: takes storage of these sizes.
 /// - [`crate::words`]: the words of one bit vector.
+///
+/// # References
+///
+/// Kind: definition. Method: `docs/methods/tableau.md#tableau_signs_len`.
+/// Source status: complete.
 pub fn tableau_signs_len(n: usize) -> Result<usize, Error> {
     check_qubits(n)?;
     Ok(words(2 * n))
@@ -160,6 +170,11 @@ fn check_storage(n: usize, bits: &[u64], signs: Option<&[u64]>) -> Result<(), Er
 /// - [`Tableau::new`]: checks the rows and builds a tableau.
 /// - [`crate::symplectic_inner_product`]: the product of one pair of Pauli strings.
 /// - [`tableau_bits_len`]: the length `bits` must have.
+///
+/// # References
+///
+/// Kind: derived. Method: `docs/methods/tableau.md#is_symplectic`.
+/// Source status: complete.
 pub fn is_symplectic(n: usize, bits: &[u64]) -> Result<bool, Error> {
     check_qubits(n)?;
     check_storage(n, bits, None)?;
@@ -228,6 +243,11 @@ impl<S: AsRef<[u64]>> Tableau<S> {
     /// - [`Tableau::identity`]: writes the identity over the storage.
     /// - [`is_symplectic`]: the row check alone.
     /// - [`crate::parse_tableau`]: builds a tableau from text.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/tableau.md#tableaunew`.
+    /// Source status: complete.
     pub fn new(n: usize, bits: S, signs: S) -> Result<Self, Error> {
         check_qubits(n)?;
         check_storage(n, bits.as_ref(), Some(signs.as_ref()))?;
@@ -256,6 +276,11 @@ impl<S: AsRef<[u64]>> Tableau<S> {
     ///
     /// - [`Tableau::row`]: one of the `2 n` rows.
     /// - [`tableau_bits_len`]: the `bits` length for this `n`.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/tableau.md#tableau-accessors`.
+    /// Source status: complete.
     #[must_use]
     pub fn n(&self) -> usize {
         self.n
@@ -281,6 +306,11 @@ impl<S: AsRef<[u64]>> Tableau<S> {
     /// - [`Tableau::signs`]: the sign bits.
     /// - [`Tableau::row`]: one row with its phase.
     /// - [`tableau_bits_len`]: the length of this slice.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/tableau.md#tableau-accessors`.
+    /// Source status: complete.
     #[must_use]
     pub fn bits(&self) -> &[u64] {
         self.bits.as_ref()
@@ -306,6 +336,11 @@ impl<S: AsRef<[u64]>> Tableau<S> {
     /// - [`Tableau::bits`]: the row words.
     /// - [`Tableau::row`]: one row with its phase.
     /// - [`tableau_signs_len`]: the length of this slice.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/tableau.md#tableau-accessors`.
+    /// Source status: complete.
     #[must_use]
     pub fn signs(&self) -> &[u64] {
         self.signs.as_ref()
@@ -342,6 +377,11 @@ impl<S: AsRef<[u64]>> Tableau<S> {
     /// - [`Tableau::bits`]: all rows as words.
     /// - [`crate::conjugate`]: the image of any Pauli string.
     /// - [`crate::write_tableau`]: all rows as text.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/tableau.md#tableaurow`.
+    /// Source status: complete.
     pub fn row(&self, r: usize) -> Result<Pauli<&[u64]>, Error> {
         check_qubit("r", r, 2 * self.n)?;
         let w = words(self.n);
@@ -375,6 +415,11 @@ impl<S: AsRef<[u64]>> Tableau<S> {
     ///
     /// - [`Tableau::bits`]: only the row words.
     /// - [`Tableau::signs`]: only the sign words.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/tableau.md#tableau-accessors`.
+    /// Source status: complete.
     #[must_use]
     pub fn view(&self) -> Tableau<&[u64]> {
         Tableau {
@@ -425,6 +470,11 @@ impl<S: AsRef<[u64]> + AsMut<[u64]>> Tableau<S> {
     /// - [`Tableau::new`]: checks and keeps existing rows.
     /// - [`crate::apply_circuit`]: applies gates to this start.
     /// - [`tableau_bits_len`]: sizes the storage.
+    ///
+    /// # References
+    ///
+    /// Kind: definition. Method: `docs/methods/tableau.md#tableauidentity`.
+    /// Source status: complete.
     pub fn identity(n: usize, bits: S, signs: S) -> Result<Self, Error> {
         check_qubits(n)?;
         check_size("bits", tableau_bits_len(n)?, bits.as_ref().len())?;
