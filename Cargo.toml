@@ -15,6 +15,7 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
+    "!/tests/sverif_repo.rs",
     "/PLAN.md", "/capi/include/ricemath_pauli.h", "/docs/c-api.md", "/docs/go.md",
     "/docs/python.md", "/docs/wasm.md", "/docs/guide/**", "/docs/mutants/core-phase.md",
     "/docs/sverif/report.md", "/docs/sverif/dod.md", "/docs/sverif/followups.md",
