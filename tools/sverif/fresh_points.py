@@ -292,9 +292,13 @@ def main() -> None:
         route = "route O imported"
     except ImportError as e:
         route = "route O SKIPPED: " + str(e)
+    try:
+        mp = "mpmath " + importlib.import_module("mpmath").__version__ + " (unused: no float in the API)"
+    except ImportError:
+        mp = "mpmath none (no float in the API)"
     head = (
         f"# generator: tools/sverif/fresh_points.py {GENERATED} "
-        f"mpmath none (no float in the API) upstream none; {route}\n"
+        f"{mp} upstream none; {route}\n"
     )
     out = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     body = "function\tn\ta\tb\to\tupstream\n" + "".join(
