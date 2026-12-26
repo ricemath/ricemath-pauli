@@ -1122,7 +1122,7 @@ use ricemath_pauli::state::{
     stabilizer_canonical_form, state_work_len, states_equal, zero_state,
 };
 
-/// Test storage of one state.
+// Test storage of one state.
 struct St {
     n: usize,
     bits: Vec<u64>,
@@ -1173,7 +1173,7 @@ impl St {
     }
 }
 
-/// A Hermitian string `+XZ..` or `-XZ..` as (n, phase, x words, z words).
+// A Hermitian string `+XZ..` or `-XZ..` as (n, phase, x words, z words).
 fn herm(text: &str) -> (usize, Phase, Vec<u64>, Vec<u64>) {
     let (sign, letters) = text.split_at(1);
     let n = letters.len();
@@ -1196,9 +1196,9 @@ fn z_on(n: usize, q: usize, minus: bool) -> String {
     s
 }
 
-/// Given the fresh state_expectation rows (route M group membership), when the crate runs them,
-/// then expectation equals the value, measure_pauli is fixed exactly when it is not 0, and a
-/// random outcome follows random_bit and is then repeated (D2.30, D2.31, D3.30, D4.17).
+// Given the fresh state_expectation rows (route M group membership), when the crate runs them,
+// then expectation equals the value, measure_pauli is fixed exactly when it is not 0, and a
+// random outcome follows random_bit and is then repeated (D2.30, D2.31, D3.30, D4.17).
 #[test]
 fn fresh_state_expectation_and_measurement() {
     for f in points("state_expectation") {
@@ -1226,8 +1226,8 @@ fn fresh_state_expectation_and_measurement() {
     }
 }
 
-/// Given the fresh state_equal rows (route M), when states_equal runs, then it gives the value,
-/// is symmetric and reflexive, and equal states have the same canonical form (D2.34, D4.19).
+// Given the fresh state_equal rows (route M), when states_equal runs, then it gives the value,
+// is symmetric and reflexive, and equal states have the same canonical form (D2.34, D4.19).
 #[test]
 fn fresh_state_equal_and_canonical_form() {
     let mut seen = [0usize; 2];
@@ -1236,17 +1236,28 @@ fn fresh_state_equal_and_canonical_form() {
         let (a, b) = (St::from_circuit(n, &f[2]), St::from_circuit(n, &f[3]));
         let mut work = a.work();
         let want = f[4] == "true";
-        assert_eq!(states_equal(&a.view(), &b.view(), &mut work), Ok(want), "{f:?}");
-        assert_eq!(states_equal(&b.view(), &a.view(), &mut work), Ok(want), "{f:?}");
+        assert_eq!(
+            states_equal(&a.view(), &b.view(), &mut work),
+            Ok(want),
+            "{f:?}"
+        );
+        assert_eq!(
+            states_equal(&b.view(), &a.view(), &mut work),
+            Ok(want),
+            "{f:?}"
+        );
         assert_eq!(states_equal(&a.view(), &a.view(), &mut work), Ok(true));
         assert_eq!(a.canonical() == b.canonical(), want, "{f:?}");
         seen[usize::from(want)] += 1;
     }
-    assert!(seen[0] > 0 && seen[1] > 0, "both verdicts are drawn: {seen:?}");
+    assert!(
+        seen[0] > 0 && seen[1] > 0,
+        "both verdicts are drawn: {seen:?}"
+    );
 }
 
-/// Given n from 0 to 130 and the range ends, when the length functions run, then they follow the
-/// stated formulas and reject 0 and above MAX_QUBITS (D2.35, D3.27).
+// Given n from 0 to 130 and the range ends, when the length functions run, then they follow the
+// stated formulas and reject 0 and above MAX_QUBITS (D2.35, D3.27).
 #[test]
 fn state_lengths_and_range_ends() {
     for n in 1..=130usize {
@@ -1254,9 +1265,7 @@ fn state_lengths_and_range_ends() {
         assert_eq!(state_work_len(n), Ok(4 * w));
         assert_eq!(canonical_rows_len(n), Ok(2 * n * w));
     }
-    for n in [MAX_QUBITS] {
-        assert!(state_work_len(n).is_ok() && canonical_rows_len(n).is_ok());
-    }
+    assert!(state_work_len(MAX_QUBITS).is_ok() && canonical_rows_len(MAX_QUBITS).is_ok());
     for n in [0, MAX_QUBITS + 1, usize::MAX] {
         assert!(state_work_len(n).is_err() && canonical_rows_len(n).is_err());
         assert!(zero_state(n, &mut [0u64; 4][..], &mut [0u64; 1][..]).is_err());
@@ -1268,8 +1277,8 @@ fn state_lengths_and_range_ends() {
     }
 }
 
-/// Given bad inputs, when each state function runs, then it returns an error and the state does
-/// not change (D3.28); the identity strings give a fixed outcome and the sign (D3.29).
+// Given bad inputs, when each state function runs, then it returns an error and the state does
+// not change (D3.28); the identity strings give a fixed outcome and the sign (D3.29).
 #[test]
 fn state_errors_leave_state_and_identity_strings() {
     let n = 3;
@@ -1310,21 +1319,21 @@ fn state_errors_leave_state_and_identity_strings() {
     assert_eq!((&s.bits, &s.signs), (&before.0, &before.1));
 }
 
-/// Given seeded random circuits and measurements, when run, then measure_z equals measure_pauli
-/// with Z on the qubit, reset_z leaves +Z on the qubit, rows stay symplectic and the canonical
-/// form is idempotent (D2.32, D2.33, D4.18, D4.20).
+// Given seeded random circuits and measurements, when run, then measure_z equals measure_pauli
+// with Z on the qubit, reset_z leaves +Z on the qubit, rows stay symplectic and the canonical
+// form is idempotent (D2.32, D2.33, D4.18, D4.20).
 #[test]
 fn seeded_state_properties() {
     let mut next = seeded(0x5eed_2026_1226);
     for n in [1usize, 2, 5, 70] {
         let mut text = String::new();
         for i in 0..(4 * n + 6) {
-            let a = next() as usize % n;
+            let a = pick(&mut next, n);
             let g = if n > 1 && i % 3 == 0 {
-                let b = (a + 1 + next() as usize % (n - 1)) % n;
+                let b = (a + 1 + pick(&mut next, n - 1)) % n;
                 format!("CX {a} {b}")
             } else {
-                ["H", "S", "SDG", "X"][next() as usize % 4].to_string() + &format!(" {a}")
+                ["H", "S", "SDG", "X"][pick(&mut next, 4)].to_string() + &format!(" {a}")
             };
             text.push_str(&g);
             text.push(';');
@@ -1364,8 +1373,8 @@ fn seeded_state_properties() {
     }
 }
 
-/// Given the C header, the wasm exports and the Python package, when the names are read, then the
-/// state operations of D5.23 appear on each surface that is checked here.
+// Given the C header, the wasm exports and the Python package, when the names are read, then the
+// state operations of D5.23 appear on each surface that is checked here.
 #[test]
 fn state_names_on_binding_surfaces() {
     let header = include_str!("../capi/include/ricemath_pauli.h");
@@ -1390,4 +1399,9 @@ fn state_names_on_binding_surfaces() {
             assert!(text.contains(name), "a surface lacks {name}");
         }
     }
+}
+
+// A seeded index below m.
+fn pick(next: &mut impl FnMut() -> u64, m: usize) -> usize {
+    usize::try_from(next() % u64::try_from(m).unwrap()).unwrap()
 }
