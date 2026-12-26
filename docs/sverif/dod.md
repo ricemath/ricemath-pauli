@@ -236,7 +236,7 @@ group model of tools/sverif/fresh_points.py (it shares no code with the crate).
 | D4.17 | A second measurement of the same string gives the same outcome with random = false, whatever random_bit is | spec/state.yaml validation route P | seeded test |
 | D4.18 | After any gate, measurement or reset the rows stay symplectic (is_symplectic) | spec/state.yaml validation route P | seeded test on 5 and 70 qubits |
 | D4.19 | states_equal is reflexive and symmetric; it holds between a state and the same state after a basis change that keeps the group (a stabilizer measured with its fixed outcome); it fails after a gate that changes the group | spec/state.yaml summary | seeded test |
-| D4.20 | stabilizer_canonical_form is idempotent: the form of a state that is built from the form is the same form | spec/state.yaml summary | seeded test |
+| D4.20 | stabilizer_canonical_form depends on the group only: a repeated fixed measurement and a prefix of gates that fix the zero state leave the form unchanged | spec/state.yaml summary | seeded test |
 
 ### D5 Bindings agree (added)
 

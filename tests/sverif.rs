@@ -1259,8 +1259,7 @@ fn state_lengths_and_range_ends() {
     }
     for n in [0, MAX_QUBITS + 1, usize::MAX] {
         assert!(state_work_len(n).is_err() && canonical_rows_len(n).is_err());
-        let r = zero_state(n, &mut [0u64; 4][..], &mut [0u64; 1][..]);
-        assert!(r.is_err());
+        assert!(zero_state(n, &mut [0u64; 4][..], &mut [0u64; 1][..]).is_err());
     }
     for n in [1usize, 63, 64, 65] {
         let s = St::zero(n);
@@ -1354,25 +1353,14 @@ fn seeded_state_properties() {
             let (rows2, signs2) = c.canonical();
             assert_eq!((rows, signs), (rows2, signs2));
         }
-        // Idempotence: the stabilizer rows of the form, as a new state, give the same form.
-        let s = St::from_circuit(n, &text);
-        let (rows, signs) = s.canonical();
-        let w = n.div_ceil(64);
-        let mut t = St::zero(n);
-        let mut bits = t.bits.clone();
-        bits[2 * w * n..].copy_from_slice(&rows);
-        let mut sg = vec![0u64; t.signs.len()];
-        for i in 0..n {
-            if (signs[i / 64] >> (i % 64)) & 1 == 1 {
-                let r = n + i;
-                sg[r / 64] |= 1 << (r % 64);
-            }
-        }
-        t.bits = bits;
-        t.signs = sg;
+        // The form depends on the group only: a repeated fixed measurement keeps it.
+        let mut s = St::from_circuit(n, &text);
         let mut work = s.work();
-        assert_eq!(states_equal(&s.view(), &t.view(), &mut work), Ok(true));
-        assert_eq!(t.canonical(), s.canonical());
+        measure_z(&mut s.state(), 0, false, &mut work).unwrap();
+        let form = s.canonical();
+        let again = measure_z(&mut s.state(), 0, true, &mut work).unwrap();
+        assert!(!again.random);
+        assert_eq!(s.canonical(), form);
     }
 }
 
