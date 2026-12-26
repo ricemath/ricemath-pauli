@@ -71,7 +71,7 @@ def state_apply_gate(state: Tableau, gate: tuple[int, int, int]) -> Tableau:
 
 
 def _measure(
-    name: str, state: Tableau, arg: object, random_bit: bool
+    name: str, state: Tableau, arg: object, *, random_bit: bool
 ) -> tuple[Tableau, Measurement]:
     s, get = _tableau(state)
     work = _words([0] * state_work_len(state.n))
@@ -82,28 +82,28 @@ def _measure(
 
 
 def measure_z(
-    state: Tableau, qubit: int, random_bit: bool = False
+    state: Tableau, qubit: int, random_bit: int = 0
 ) -> tuple[Tableau, Measurement]:
     """Measure `qubit` in the Z basis; `random_bit` is the outcome when it is random."""
-    return _measure("measure_z", state, qubit, random_bit)
+    return _measure("measure_z", state, qubit, random_bit=bool(random_bit))
 
 
 def reset_z(
-    state: Tableau, qubit: int, random_bit: bool = False
+    state: Tableau, qubit: int, random_bit: int = 0
 ) -> tuple[Tableau, Measurement]:
     """Measure `qubit`, then flip it to |0> when the outcome was -1."""
-    return _measure("reset_z", state, qubit, random_bit)
+    return _measure("reset_z", state, qubit, random_bit=bool(random_bit))
 
 
 def measure_pauli(
-    state: Tableau, pauli: PauliString, random_bit: bool = False
+    state: Tableau, pauli: PauliString, random_bit: int = 0
 ) -> tuple[Tableau, Measurement]:
     """Measure a Pauli string with phase 0 or 2."""
     s, get = _tableau(state)
     p, keep = _pauli(pauli)
     work = _words([0] * state_work_len(state.n))
     outcome, random = ctypes.c_int32(), ctypes.c_int32()
-    _call("measure_pauli", ctypes.byref(s), ctypes.byref(p), int(random_bit), work, len(work),
+    _call("measure_pauli", ctypes.byref(s), ctypes.byref(p), random_bit, work, len(work),
           ctypes.byref(outcome), ctypes.byref(random))
     del keep
     return get(), Measurement(bool(outcome.value), bool(random.value))
