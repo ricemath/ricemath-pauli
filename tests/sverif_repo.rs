@@ -3,6 +3,15 @@
 #![cfg(test)]
 mod common;
 
+use common::{OwnedPauli, OwnedTableau, pauli_text, tableau_text};
+use ricemath_pauli::compose::{compose, conjugate};
+use ricemath_pauli::inverse::inverse;
+use ricemath_pauli::pauli::{commutes, product, symplectic_inner_product, weight};
+use ricemath_pauli::{
+    Error, Gate, MAX_QUBITS, Pauli, Phase, Tableau, apply_circuit, apply_gate, parse_pauli,
+    parse_tableau, synthesis_bound, tableau_bits_len, tableau_signs_len,
+};
+
 // Collect attached function docs, including generic methods and const functions.
 fn public_function_docs(source: &str) -> Vec<(String, String)> {
     let mut result = Vec::new();

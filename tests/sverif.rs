@@ -802,3 +802,20 @@ fn seeded_state_properties() {
 fn pick(next: &mut impl FnMut() -> u64, m: usize) -> usize {
     usize::try_from(next() % u64::try_from(m).unwrap()).unwrap()
 }
+
+fn gate_of(text: &str) -> Gate {
+    let f: Vec<&str> = text.split_whitespace().collect();
+    let q = |i: usize| f[i].parse::<usize>().unwrap();
+    match f[0] {
+        "H" => Gate::H(q(1)),
+        "S" => Gate::S(q(1)),
+        "SDG" => Gate::SDag(q(1)),
+        "X" => Gate::X(q(1)),
+        "Y" => Gate::Y(q(1)),
+        "Z" => Gate::Z(q(1)),
+        "CX" => Gate::Cx(q(1), q(2)),
+        "CZ" => Gate::Cz(q(1), q(2)),
+        "SWAP" => Gate::Swap(q(1), q(2)),
+        other => panic!("unknown gate {other}"),
+    }
+}
