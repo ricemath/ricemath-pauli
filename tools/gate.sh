@@ -367,6 +367,8 @@ try:
         os.chmod(path, 0o755)
     env = dict(os.environ)
     env["PATH"] = bindir
+    # A build kept from an earlier unpack holds the path of a folder that is gone (CARGO_MANIFEST_DIR).
+    shutil.rmtree(os.path.join(repo, "target", "package-test"), ignore_errors=True)
     env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
     env.pop("RICEMATH_REPO_TESTS", None)
     test = subprocess.run(
