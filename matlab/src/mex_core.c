@@ -507,11 +507,14 @@ static mxArray *parse_form(const char *name, int nrhs, const mxArray *args[], rm
     uint64_t *x = mxCalloc(w, sizeof(*x));
     uint64_t *z = mxCalloc(w, sizeof(*z));
     rm_pauli_string p = {n, x, z, 0};
-    const int32_t code = sparse ?
-        rm_pauli_parse_pauli_sparse(text, len, n, &p, w, &detail) :
-        strcmp(name, "parse_pauli") == 0 ?
-        rm_pauli_parse_pauli(text, len, &p, w, &detail) :
-        rm_pauli_parse_pauli_reversed(text, len, &p, w, &detail);
+    int32_t code = 0;
+    if (sparse) {
+        code = rm_pauli_parse_pauli_sparse(text, len, n, &p, w, &detail);
+    } else if (strcmp(name, "parse_pauli") == 0) {
+        code = rm_pauli_parse_pauli(text, len, &p, w, &detail);
+    } else {
+        code = rm_pauli_parse_pauli_reversed(text, len, &p, w, &detail);
+    }
     mxArray *out = mxCreateDoubleMatrix(0, 0, mxREAL);
     if (code == 0) {
         mxDestroyArray(out);
@@ -569,6 +572,28 @@ static mxArray *pauli_pair_form(const char *name, int nrhs, const mxArray *args[
     if (b_data != NULL) { mxDestroyArray(b_data); }
     checked(code, &detail, fault); return out;
 }
+static mxArray *parse_tableau_form(int nrhs, const mxArray *args[], rm_pauli_error_detail *fault) {
+    rm_pauli_error_detail detail = {0};
+    /* parse_tableau: n is the number of letters of the first row. */
+    if (nrhs != 2) { invalid("wrong number of arguments"); }
+    size_t len = 0;
+    char *text = text_in(args[1], &len);
+    size_t n = 0;
+    for (size_t i = 0; i < len && text[i] != ','; ++i) {
+        if (text[i] != '+' && text[i] != '-') { ++n; }
+    }
+    if (n < 1) { n = 1; }
+    if (n > RM_PAULI_MAX_QUBITS) { n = RM_PAULI_MAX_QUBITS; }
+    mxArray *out = storage(NULL, n, 1);
+    rm_pauli_tableau t = tableau_view(out);
+    const size_t bits_len = mxGetNumberOfElements(mxGetField(out, 0, "bits"));
+    const size_t signs_len = mxGetNumberOfElements(mxGetField(out, 0, "signs"));
+    const int32_t code = rm_pauli_parse_tableau(text, len, &t, bits_len, signs_len, &detail);
+    mxFree(text);
+    if (code == 0 && t.n != n) { invalid("parsed tableau size differs from the first row"); }
+    checked(code, &detail, fault); return out;
+}
+
 static mxArray *tableau_text_form(const char *name, int nrhs, const mxArray *args[], rm_pauli_error_detail *fault) {
     rm_pauli_error_detail detail = {0};
     if (strcmp(name, "tableau_identity") == 0) {
@@ -611,24 +636,7 @@ static mxArray *tableau_text_form(const char *name, int nrhs, const mxArray *arg
         mxFree(buf); mxDestroyArray(src);
         checked(code, &detail, fault); return out;
     }
-    /* parse_tableau: n is the number of letters of the first row. */
-    if (nrhs != 2) { invalid("wrong number of arguments"); }
-    size_t len = 0;
-    char *text = text_in(args[1], &len);
-    size_t n = 0;
-    for (size_t i = 0; i < len && text[i] != ','; ++i) {
-        if (text[i] != '+' && text[i] != '-') { ++n; }
-    }
-    if (n < 1) { n = 1; }
-    if (n > RM_PAULI_MAX_QUBITS) { n = RM_PAULI_MAX_QUBITS; }
-    mxArray *out = storage(NULL, n, 1);
-    rm_pauli_tableau t = tableau_view(out);
-    const size_t bits_len = mxGetNumberOfElements(mxGetField(out, 0, "bits"));
-    const size_t signs_len = mxGetNumberOfElements(mxGetField(out, 0, "signs"));
-    const int32_t code = rm_pauli_parse_tableau(text, len, &t, bits_len, signs_len, &detail);
-    mxFree(text);
-    if (code == 0 && t.n != n) { invalid("parsed tableau size differs from the first row"); }
-    checked(code, &detail, fault); return out;
+    return parse_tableau_form(nrhs, args, fault);
 }
 static mxArray *extra_form(const char *name, int nrhs, const mxArray *args[], rm_pauli_error_detail *fault,
                            int *handled) {
