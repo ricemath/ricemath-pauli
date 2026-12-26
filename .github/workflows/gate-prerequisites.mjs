@@ -172,11 +172,10 @@ if (process.argv[2] === "--check-workflows") {
   test("Given push and pull request CI, when read, then the pinned gate job provisions and checks the project", () => {
     const source = readFileSync(".github/workflows/ci.yml", "utf8");
     assert.match(source, /^name: gate$/m);
-    assert.match(source, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\n/m);
+    assert.match(source, /^on: \[push, pull_request\]$/m);
     assert.match(source, /permissions:\n  contents: read/);
     assert.match(source, /runs-on: ubuntu-24\.04/);
-    const jobs = source.slice(source.indexOf("\njobs:"));
-    assert.equal((jobs.match(/^  \w+:$/gm) ?? []).length, 1);
+    assert.equal((source.match(/^  \w+:$/gm) ?? []).length, 1);
     assert.match(
       source,
       /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/,
