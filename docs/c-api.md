@@ -3185,6 +3185,8 @@ To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
 
 Each archive holds `include/ricemath_pauli.h`, the shared and static libraries in `lib/`, and the license files.
 
+The shared library does not name its build folder. On Linux its SONAME is `libricemath_pauli_capi.so`; on macOS its install name is `@rpath/libricemath_pauli_capi.dylib`. A program finds the library through the rpath it was linked with, or through a standard folder of the system.
+
 Each release has a file named `SHA256SUMS.txt`. Download it with the archives. Then verify the archives:
 
 ```sh
