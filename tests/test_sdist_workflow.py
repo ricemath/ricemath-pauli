@@ -208,7 +208,7 @@ class SdistWorkflowTests(unittest.TestCase):
         self.assertEqual(len(build_lines), 3)
         lines = text.splitlines()
         for index in build_lines:
-            preceding = "\n".join(lines[max(0, index - 10) : index])
+            preceding = "\n".join(lines[max(0, index - 3) : index])
             self.assertIn("bash tools/python/stage_licences.sh", preceding)
         jobs = text.split("\njobs:\n", 1)[1]
         for job in ("wheels:", "freethreaded:"):
