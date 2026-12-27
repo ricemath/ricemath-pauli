@@ -31,7 +31,7 @@ dotnet add package RiceMath.Pauli
 
 The package holds the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
 The platform win-arm64 is not built, because no workflow of this repository builds the C library for it; there you set `RICEMATH_PAULI_LIB` (see below).
-The package has no package dependency. The workflow `.github/workflows/nuget.yml` builds it and publishes it on a `v*` tag.
+The package has no package dependency.
 
 The assembly is `RiceMath.Pauli` (target `net10.0`). It needs no other package.
 Add a reference to the assembly, for example `dotnet add reference csharp/src/RiceMath.Pauli.csproj`, and put the C library next to your program or name it as shown below.
@@ -555,13 +555,6 @@ Questions and bug reports: https://github.com/ricemath/ricemath-pauli/issues
 
 Source: https://github.com/ricemath/ricemath-pauli/tree/main/csharp
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Stabilizer states and measurement
 
 All functions below work on a state kept as a `Tableau`. They fail with a `PauliException` of kind `InvalidInput`, `SizeMismatch` or `BufferTooSmall` when an input is wrong (for example a qubit number that is too large). The measurement functions use only exact integers, so there is no float version and no tolerance. Example (checked by the test run): the state `|00>` after `H` on qubit 0 and `CX` 0 to 1 is a Bell state. `ZeroState(2)` then `StateApplyCircuit` with those gates, then `Expectation(t, ParsePauli("XX"))` gives `1`, and `MeasureZ(t, 0, false)` gives `Outcome = false, Random = true`.
@@ -632,3 +625,13 @@ All functions below work on a state kept as a `Tableau`. They fail with a `Pauli
 
 **C#:** `PauliLibrary.StatesEqual(...)`
 
+## Technical notes
+
+The workflow `.github/workflows/nuget.yml` builds it and publishes it on a `v*` tag.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

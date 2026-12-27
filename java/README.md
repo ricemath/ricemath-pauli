@@ -554,27 +554,6 @@ Questions and bug reports: https://github.com/ricemath/ricemath-pauli/issues
 
 Source: https://github.com/ricemath/ricemath-pauli/tree/main/java
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-## Maven Central workflow
-
-`.github/workflows/maven.yml` builds the native libraries on their own runners,
-assembles one jar, and replays that jar on all five platforms. A manual run builds
-and tests only. Publishing requires a `v*` tag matching the package version and
-the `maven-central` environment. The owner supplies `MAVEN_CENTRAL_USERNAME` and
-`MAVEN_CENTRAL_PASSWORD` (Central user token credentials), `MAVEN_GPG_PRIVATE_KEY`
-(an ASCII armored signing key), and `MAVEN_GPG_PASSPHRASE`. A missing secret stops
-the job with its name; a version already in Central is skipped. No credentials
-are part of the repository.
-
-The offline project gate uses `javac`, `javadoc` and `jar`, without Maven downloads.
-It checks the POM against Cargo.toml and replays a jar containing the host library.
-
 ## Stabilizer states and measurement
 
 The functions work on a state kept as a `Tableau`. They throw a `PauliException` of kind `INVALID_INPUT`, `SIZE_MISMATCH` or `BUFFER_TOO_SMALL` when an input is wrong (for example a qubit number that is too large). They use exact integers: there is no float version and no tolerance. Example (checked by `StateTest`): `Pauli.stateApplyCircuit(Pauli.zeroState(2), ...)` with `H` on qubit 0 and `CX` 0 to 1 is a Bell state. `Pauli.expectation(bell, Pauli.parsePauli("XX"))` gives `1`. `Pauli.measureZ(bell, 0, false)` gives `outcome` false and `random` true.
@@ -645,3 +624,25 @@ The functions work on a state kept as a `Tableau`. They throw a `PauliException`
 
 **Java:** `Pauli.statesEqual(...)`
 
+## Technical notes
+
+### Maven Central workflow
+
+`.github/workflows/maven.yml` builds the native libraries on their own runners,
+assembles one jar, and replays that jar on all five platforms. A manual run builds
+and tests only. Publishing requires a `v*` tag matching the package version and
+the `maven-central` environment. The owner supplies `MAVEN_CENTRAL_USERNAME` and
+`MAVEN_CENTRAL_PASSWORD` (Central user token credentials), `MAVEN_GPG_PRIVATE_KEY`
+(an ASCII armored signing key), and `MAVEN_GPG_PASSPHRASE`. A missing secret stops
+the job with its name; a version already in Central is skipped. No credentials
+are part of the repository.
+
+The offline project gate uses `javac`, `javadoc` and `jar`, without Maven downloads.
+It checks the POM against Cargo.toml and replays a jar containing the host library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

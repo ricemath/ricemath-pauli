@@ -21,7 +21,7 @@ Choose the Office add-in if you use Excel for the web or for Mac. Choose the XLL
 
 Neither add-in is in a package registry or in AppSource. Build and load them from a checkout of the repository. Excel itself needs a version that supports custom functions with a shared runtime (Office add-in) or 64-bit Excel for Windows (XLL).
 
-**Office add-in** (the steps are for the owner of the checkout; the gate does not run them):
+**Office add-in:**
 
 1. Install Node 22, Rust and the wasm target. Install the target once with `rustup target add wasm32-unknown-unknown`.
 2. From the repository root, build the module and the add-in:
