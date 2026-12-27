@@ -144,12 +144,12 @@ class SdistWorkflowTests(unittest.TestCase):
             script.write_bytes((ROOT / "tools/python/stage_licences.sh").read_bytes())
             for name in LICENCES:
                 (root / name).write_bytes(f"{name}\r\n".encode())
-            result = subprocess.run(["bash", str(script)], cwd=root, capture_output=True, timeout=5)
+            result = subprocess.run(["bash", str(script)], cwd=root, capture_output=True, check=False, timeout=5)
             assert result.returncode == 0, result.stderr
             for name in LICENCES:
                 assert (root / "python" / name).read_bytes() == (root / name).read_bytes()
             (root / "NOTICE").unlink()
-            result = subprocess.run(["bash", str(script)], cwd=root, capture_output=True, timeout=5)
+            result = subprocess.run(["bash", str(script)], cwd=root, capture_output=True, check=False, timeout=5)
             assert result.returncode != 0
             assert b"missing root NOTICE" in result.stderr
 
@@ -170,7 +170,7 @@ class SdistWorkflowTests(unittest.TestCase):
                 for name in LICENCES:
                     archive.writestr(f"sample-1.dist-info/licenses/{name}", f"root {name}\r\n")
             result = subprocess.run(
-                ["python3", str(script), str(folder)], cwd=root, capture_output=True, timeout=5
+                ["python3", str(script), str(folder)], cwd=root, capture_output=True, check=False, timeout=5
             )
             assert result.returncode == 0, result.stderr
             broken = folder / "broken.whl"
@@ -180,7 +180,7 @@ class SdistWorkflowTests(unittest.TestCase):
                     archive.writestr(f"sample-1.dist-info/licenses/{name}", content)
             wheel.unlink()
             result = subprocess.run(
-                ["python3", str(script), str(folder)], cwd=root, capture_output=True, timeout=5
+                ["python3", str(script), str(folder)], cwd=root, capture_output=True, check=False, timeout=5
             )
             assert result.returncode != 0
             assert b"differs from root NOTICE" in result.stderr
@@ -216,6 +216,8 @@ class SdistWorkflowTests(unittest.TestCase):
                 rf"^  {re.escape(job)}\n((?:    .*\n|\n)*)", jobs, re.MULTILINE
             )
             self.assertIsNotNone(match)
+            if match is None:
+                continue
             block = match.group(1)
             self.assertEqual(
                 block.count("tools/python/check_wheel_licences.py wheelhouse"),
@@ -227,6 +229,8 @@ class SdistWorkflowTests(unittest.TestCase):
             )
         match = re.search(r"^  sdist:\n((?:    .*\n|\n)*)", jobs, re.MULTILINE)
         self.assertIsNotNone(match)
+        if match is None:
+            return
         sdist = match.group(1)
         self.assertNotIn("stage_licences.sh", sdist)
 
