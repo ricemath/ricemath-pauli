@@ -146,14 +146,6 @@ An invalid input gives `#NUM!`, as for the other functions. The C library has no
   maximum, a word that is not an exact integer, or an identity string for a function that needs a letter.
 - `#VALUE!`: every other C error (size mismatch, not symplectic, parse error, buffer too small).
 
-## The declarations
-
-`xll_abi.h` holds our own text for the facts of the public Excel C API reference: the value type, the type
-and error numbers, the callback and the registration call. No Microsoft SDK file is in the tree or fetched, and
-the `XLCALL.H` of the SDK is never copied. The reason is the licence of that file: the own text keeps the tree
-free of it. Static size checks pin the layout: the value has 32 bytes, the type field is at byte 24, and a
-pointer has 8 bytes.
-
 ## Example
 
 A range is written `{n,phase;x,z}`, with rows split by `;`.
@@ -171,6 +163,14 @@ PAULI.WORDS(-1) = #NUM!
 The build runs on Linux with mingw-w64 and tests the XLL under wine. Tests did not run in a real Excel.
 
 `xll_replay` cannot replay these nine functions from the fixture results, because that file has no row for them; the harness (`excel-xll/tests/states.c`) compares each one with the C library instead.
+
+### The declarations
+
+`xll_abi.h` holds our own text for the facts of the public Excel C API reference: the value type, the type
+and error numbers, the callback and the registration call. No Microsoft SDK file is in the tree or fetched, and
+the `XLCALL.H` of the SDK is never copied. The reason is the licence of that file: the own text keeps the tree
+free of it. Static size checks pin the layout: the value has 32 bytes, the type field is at byte 24, and a
+pointer has 8 bytes.
 
 ### Build
 

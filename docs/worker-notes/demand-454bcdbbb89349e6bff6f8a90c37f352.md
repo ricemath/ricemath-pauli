@@ -6,3 +6,4 @@ Found state sections after the C# and Java footers, repeated Fortran test prose,
 Added a failing Node regression check before edits. Relocated state documentation, build/test prose, and Java publishing details; page checker and wording regression now pass.
 The XLL footer initially copied the user-page marker and triggered unrelated full-page checks. Removed only that marker; check_pages now passes. Updated Excel's manual-step assertion with its new wording.
 All five Excel documentation tests pass, including the new five-page regression (under 1 second total). ESLint and strict TypeScript checks pass. Investigating the base comparison tool's unexpected fence count before final preservation verification.
+Prettier and user-text checks pass. The larger Excel page was already present on entry (110005 bytes in the supplied context); preservation now checks that every base item remains. Also moved XLL ABI implementation notes into technical notes.
