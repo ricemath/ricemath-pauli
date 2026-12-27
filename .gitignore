@@ -24,3 +24,7 @@ perl/pm_to_blib
 perl/MYMETA.*
 python/build/
 obj/
+# Copied into python/ by .github/workflows/wheels.yml for the sdist and wheel; never tracked.
+/python/NOTICE
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
