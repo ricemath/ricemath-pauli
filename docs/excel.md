@@ -1808,7 +1808,7 @@ output tree, preserving relative paths.
 
 ### Build and sideload
 
-Owner steps (not run by the gate):
+Do these steps by hand on your computer:
 
 1. Install Node 22 with type stripping support, Rust, the wasm target, and the
    host JavaScript tools listed below. Install the target once with
@@ -1835,13 +1835,13 @@ Owner steps (not run by the gate):
    `target/excel/dist/excel/manifest.xml`. Availability depends on the host and
    its sideload policy. Enter `=PAULI.WORDS(70)` to check loading.
 5. The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml`
-   command is an owner check, using the separately installed manifest validator.
+   command is a check that you can run, using the separately installed manifest validator.
    The gate performs only the repository offline manifest check. No gate step
    serves HTTPS, opens Excel, uploads an add-in, or publishes anything.
 
 ### Lint and tests
 
-The owner installs host tools outside the repository:
+Install host tools outside the repository:
 
 ```sh
 npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node

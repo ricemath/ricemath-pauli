@@ -114,7 +114,7 @@ await test(
       ])
         assert.ok(section.includes(`**${label}:**`), `${entry.id}: missing ${label}`);
     }
-    assert.match(document, /Owner steps/);
+    assert.match(document, /Do these steps by hand on your computer/);
     assert.doesNotMatch(document, /TODO/);
   },
 );

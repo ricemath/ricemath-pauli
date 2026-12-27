@@ -4,11 +4,22 @@ The XLL `ricemath_pauli.xll` gives the functions of the Pauli library to Excel a
 It is C code over the static library of `capi/` (see [c-api.md](c-api.md)). It has its own declarations of the
 Excel C API in `excel-xll/src/xll_abi.h`.
 
-## Status
+## Install
 
-- 64-bit Excel for Windows only. The 32-bit Excel and Excel for the web or for Mac cannot load an XLL.
-- The XLL is not signed. It is not published: no release, no download page.
-- The build runs on Linux with mingw-w64 and tests the XLL under wine. Tests did not run in a real Excel.
+It runs in 64-bit Excel for Windows only. The 32-bit Excel and Excel for the web or for Mac cannot load an XLL.
+The XLL is not signed. It is not published: no release, no download page.
+
+Do these steps by hand on your computer.
+
+1. Copy `ricemath_pauli.xll` to a trusted folder (a folder in File > Options > Trust Center > Trust Center
+   Settings > Trusted Locations).
+2. The XLL is never signed.
+   A file that came from a download has the mark of the web. Right-click the file, choose Properties, tick
+   **Unblock** at the bottom of the General tab, and choose OK.
+3. In Excel choose File > Options > Add-ins. Under Manage choose Excel Add-ins, choose Go, then Browse, and pick
+   the file.
+4. Windows SmartScreen or Excel may warn that the publisher is not known, because the add-in is unsigned. Read
+   the warning and continue only for a file that you built yourself or got from the maker of this library.
 
 ## Which route
 
@@ -127,7 +138,7 @@ These nine functions use the same range layout as the other functions: a Pauli s
 
 These functions are not in the add-in, each with its reason: `version`, `error_kind` and `error_kind_name` describe the library, not a state, and Excel shows the error kind as `#NUM!` or `#VALUE!`; `random_clifford`, `random_pauli` and `random_pauli_nonidentity` take a random source callback, and a worksheet function cannot pass one.
 
-An invalid input gives `#NUM!`, as for the other functions. The C library has no form with an uncertainty for these functions, so no `_U` form exists: all results are exact. `xll_replay` cannot replay these nine functions from the fixture results, because that file has no row for them; the harness (`excel-xll/tests/states.c`) compares each one with the C library instead.
+An invalid input gives `#NUM!`, as for the other functions. The C library has no form with an uncertainty for these functions, so no `_U` form exists: all results are exact.
 
 ## Errors
 
@@ -135,7 +146,33 @@ An invalid input gives `#NUM!`, as for the other functions. The C library has no
   maximum, a word that is not an exact integer, or an identity string for a function that needs a letter.
 - `#VALUE!`: every other C error (size mismatch, not symplectic, parse error, buffer too small).
 
-## Build
+## The declarations
+
+`xll_abi.h` holds our own text for the facts of the public Excel C API reference: the value type, the type
+and error numbers, the callback and the registration call. No Microsoft SDK file is in the tree or fetched, and
+the `XLCALL.H` of the SDK is never copied. The reason is the licence of that file: the own text keeps the tree
+free of it. Static size checks pin the layout: the value has 32 bytes, the type field is at byte 24, and a
+pointer has 8 bytes.
+
+## Example
+
+A range is written `{n,phase;x,z}`, with rows split by `;`.
+
+<!-- expected output of the XLL harness example -->
+```text
+PAULI.TABLEAU_BITS_LEN(2) = 8
+PAULI.WEIGHT({2,0;1,2}) = 2
+PAULI.APPLY_H({1,1,0,0,1,0},0) = 1,0,1,1,0,0
+PAULI.WORDS(-1) = #NUM!
+```
+
+## Technical notes
+
+The build runs on Linux with mingw-w64 and tests the XLL under wine. Tests did not run in a real Excel.
+
+`xll_replay` cannot replay these nine functions from the fixture results, because that file has no row for them; the harness (`excel-xll/tests/states.c`) compares each one with the C library instead.
+
+### Build
 
 The gate builds the XLL with `-Werror` and the gcc flags of `tools/gate.sh` (step "XLL: cross build"):
 
@@ -147,29 +184,7 @@ x86_64-w64-mingw32-gcc <flags> -shared excel-xll/src/xll.c <static library> -o t
 The output is `target/xll/ricemath_pauli.xll`. Run `tools/gate.sh` to build and test it. Needs mingw-w64 and the
 Rust target `x86_64-pc-windows-gnu`; without them the XLL steps print `SKIPPED`.
 
-## Install and unblock
-
-These are owner steps. The build does nothing for them.
-
-1. Copy `ricemath_pauli.xll` to a trusted folder (a folder in File > Options > Trust Center > Trust Center
-   Settings > Trusted Locations).
-2. The XLL is never signed (owner decision D55). The build has no signing step and no certificate placeholder.
-   A file that came from a download has the mark of the web. Right-click the file, choose Properties, tick
-   **Unblock** at the bottom of the General tab, and choose OK.
-3. In Excel choose File > Options > Add-ins. Under Manage choose Excel Add-ins, choose Go, then Browse, and pick
-   the file.
-4. Windows SmartScreen or Excel may warn that the publisher is not known, because the add-in is unsigned. Read
-   the warning and continue only for a file that you built yourself or got from the owner.
-
-## The declarations
-
-`xll_abi.h` holds our own text for the facts of the public Excel C API reference: the value type, the type
-and error numbers, the callback and the registration call. No Microsoft SDK file is in the tree or fetched, and
-the `XLCALL.H` of the SDK is never copied. The reason is the licence of that file: the own text keeps the tree
-free of it. Static size checks pin the layout: the value has 32 bytes, the type field is at byte 24, and a
-pointer has 8 bytes.
-
-## Lint and tests
+### Lint and tests
 
 - gcc flags: `-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
   -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference
@@ -185,15 +200,11 @@ pointer has 8 bytes.
 - The exception syntax: the C code does not use exceptions. The harness is a plain C program; Windows structured
   exception handling is not used.
 
-## Example
-
 The harness prints three UDF results of different modules and one `#NUM!` case, numbers with 12 significant
-digits. A range is written `{n,phase;x,z}`, with rows split by `;`.
+digits.
 
-<!-- expected output of the XLL harness example -->
-```text
-PAULI.TABLEAU_BITS_LEN(2) = 8
-PAULI.WEIGHT({2,0;1,2}) = 2
-PAULI.APPLY_H({1,1,0,0,1,0},0) = 1,0,1,1,0,0
-PAULI.WORDS(-1) = #NUM!
-```
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-pauli/blob/main/LICENSE-APACHE), at your option.
+
