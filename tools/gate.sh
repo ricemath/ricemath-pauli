@@ -556,7 +556,7 @@ step "Python: maturin wheel build (pyo3 module and ctypes layer), install and re
 MATURIN=$(command -v maturin || echo "$HOME/.local/bin/maturin")
 [ -x "$MATURIN" ] || { echo "wheel: maturin is not installed"; exit 1; }
 rm -rf target/wheels target/wheel-venv python/pyrmathpauli/_lib
-python3 tools/python/stage_licences.sh
+bash tools/python/stage_licences.sh
 mkdir -p python/pyrmathpauli/_lib
 cp target/release/libricemath_pauli_capi.so python/pyrmathpauli/_lib/
 (cd python && "$MATURIN" build --quiet --release --offline --locked --compatibility linux \

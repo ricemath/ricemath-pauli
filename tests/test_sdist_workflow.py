@@ -262,7 +262,7 @@ class SdistWorkflowTests(unittest.TestCase):
         build = gate.split('step "Python: maturin wheel build', 1)[1].split(
             "\nstep ", 1
         )[0]
-        assert "python3 tools/python/stage_licences.sh" in build
+        assert "bash tools/python/stage_licences.sh" in build
         assert "python3 tools/python/check_wheel_licences.py target/wheels" in build
 
 
