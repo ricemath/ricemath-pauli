@@ -146,3 +146,39 @@ await test(
     }
   },
 );
+
+await test(
+  "Given the language pages, when read, then build text stays in technical notes before the footer",
+  { timeout: 1000 },
+  (): void => {
+    for (const path of [
+      "csharp/README.md",
+      "docs/excel-xll.md",
+      "docs/excel.md",
+      "fortran/README.md",
+      "java/README.md",
+    ]) {
+      const document = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+      const prose = document.replace(/^([ \t]*)```[^\n]*\n[\s\S]*?^\1```[ \t]*$/gm, "");
+      const sections = [...prose.matchAll(/^## (.*)$/gm)].map((match) => match[1]);
+      assert.equal(sections.at(-1), "Technical notes", path);
+      assert.equal(sections.filter((heading) => heading === "Technical notes").length, 1, path);
+      assert.doesNotMatch(prose, /^## (?:Status|Lint and tests|Lint|Tests|Test)$/m, path);
+      assert.doesNotMatch(prose, /^#+ .*\(owner steps\)/im, path);
+      // Quantum gates remain part of the public API descriptions.
+      const user = prose.split("\n## Technical notes\n")[0] ?? "";
+      assert.doesNotMatch(
+        user,
+        /gate\.sh|GATE GREEN|owner step|owner check|the owner|owner decision|later task|later row|\(D5[45]\)|the gate (?:builds|checks|does|runs|prints|sets|performs)/i,
+        path,
+      );
+      const footer = prose.indexOf("\n---\n");
+      assert.ok(footer > prose.indexOf("\n## Technical notes\n"), path);
+      assert.match(
+        prose.slice(footer),
+        /^\n---\n\*\*\[justanyone\.com\][^\n]+\n\nCopyright[^\n]+\n(?:\s|<!--[\s\S]*?-->)*$/,
+        path,
+      );
+    }
+  },
+);
