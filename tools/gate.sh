@@ -595,6 +595,7 @@ cp "$PYO3_TARGET/release/lib_native_pyo3.so" "$PYO3_SITE/pyrmathpauli/_native_py
   env -u PYTHONPATH RICEMATH_PAULI_LIB="$OLDPWD/target/release/libricemath_pauli_capi.so" \
   bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/pyo3/tests")
 step "Python: keep list, source package contents, source package install with no built C library"
+python3 -I -m unittest -q tests/test_sdist_workflow.py
 python3 -I tools/gen_keep.py --check
 cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir "$PYO3_TARGET" --no-default-features --features free-threaded
 rm -rf target/sdist-out python/pyrmathpauli/_lib

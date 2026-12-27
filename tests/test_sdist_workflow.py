@@ -1,0 +1,85 @@
+"""Focused checks for source-package licence handling."""
+
+import os
+from pathlib import Path
+import subprocess
+import tarfile
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+LICENCES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
+
+
+class SdistWorkflowTests(unittest.TestCase):
+    def test_script_builds_once_and_restores_python_licences(self):
+        with tempfile.TemporaryDirectory() as temp:
+            temp_path = Path(temp)
+            fake_bin = temp_path / "bin"
+            fake_bin.mkdir()
+            record = temp_path / "calls"
+            fake = fake_bin / "maturin"
+            fake.write_text(
+                "#!/usr/bin/env python3\n"
+                "import os, sys, tarfile\n"
+                "from pathlib import Path\n"
+                "args = sys.argv[1:]\n"
+                "assert args[0] == 'sdist'\n"
+                "out = Path(args[args.index('--out') + 1])\n"
+                f"Path({str(record)!r}).write_text('called')\n"
+                "out.mkdir(parents=True, exist_ok=True)\n"
+                "archive = out / 'sample.tar.gz'\n"
+                "with tarfile.open(archive, 'w:gz') as tar:\n"
+                "    for name in ('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'):\n"
+                "        path = Path.cwd().parent / name\n"
+                "        tar.add(path, arcname='sample/' + name)\n",
+                encoding="utf-8",
+            )
+            fake.chmod(0o755)
+            python_copies = ROOT / "python"
+            originals = {}
+            for name in LICENCES:
+                path = python_copies / name
+                originals[name] = path.read_bytes() if path.exists() else None
+                path.write_text(f"temporary {name}\n", encoding="utf-8")
+            try:
+                env = dict(os.environ, PATH=f"{fake_bin}:{os.environ['PATH']}")
+                subprocess.run(
+                    ["bash", "tools/python/build_sdist.sh", str(temp_path / "out")],
+                    cwd=ROOT,
+                    env=env,
+                    check=True,
+                    timeout=20,
+                )
+                self.assertTrue(record.exists())
+                archives = list((temp_path / "out").glob("*.tar.gz"))
+                self.assertEqual(len(archives), 1)
+                with tarfile.open(archives[0]) as archive:
+                    members = archive.getnames()
+                for name in LICENCES:
+                    self.assertEqual(members.count(f"sample/{name}"), 1)
+                    self.assertEqual((python_copies / name).read_text(encoding="utf-8"), f"temporary {name}\n")
+            finally:
+                for name, content in originals.items():
+                    path = python_copies / name
+                    if content is None:
+                        path.unlink(missing_ok=True)
+                    else:
+                        path.write_bytes(content)
+
+    def test_workflows_do_not_invoke_maturin_sdist_directly(self):
+        workflows = [ROOT / ".github/workflows/wheels.yml", ROOT / ".github/workflows/platform-wheels.yml"]
+        for workflow in workflows:
+            if not workflow.exists():
+                continue
+            text = workflow.read_text(encoding="utf-8")
+            for line_number, line in enumerate(text.splitlines(), 1):
+                if "maturin sdist" in line:
+                    self.fail(f"{workflow.relative_to(ROOT)}:{line_number} invokes maturin sdist directly")
+            if workflow.name == "wheels.yml":
+                self.assertIn("bash tools/python/build_sdist.sh sdist-out", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
