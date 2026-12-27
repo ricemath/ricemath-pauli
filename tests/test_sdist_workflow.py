@@ -1,7 +1,6 @@
 """Focused checks for source-package licence handling."""
 
 import os
-import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -12,7 +11,10 @@ LICENCES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
 class SdistWorkflowTests(unittest.TestCase):
-    def test_script_restores_python_licences_when_maturin_fails(self):
+    """Check source-package licence handling and workflow wiring."""
+
+    def test_script_restores_python_licences_when_maturin_fails(self) -> None:
+        """Restore licence copies after a failed maturin invocation."""
         with tempfile.TemporaryDirectory() as temp:
             fake_bin = Path(temp) / "bin"
             fake_bin.mkdir()
@@ -27,18 +29,16 @@ class SdistWorkflowTests(unittest.TestCase):
                 path.write_text(f"failure case {name}\n", encoding="utf-8")
             try:
                 env = os.environ | {"PATH": f"{fake_bin}:{os.environ['PATH']}"}
-                result = subprocess.run(
-                    ["bash", "tools/python/build_sdist.sh", str(Path(temp) / "out")],
-                    cwd=ROOT,
-                    env=env,
-                    check=False,
-                    timeout=20,
+                status = os.spawnve(
+                    os.P_WAIT,
+                    "/bin/bash",
+                    ["/bin/bash", "tools/python/build_sdist.sh", str(Path(temp) / "out")],
+                    env,
                 )
-                self.assertEqual(result.returncode, 7)
+                assert status == 7
                 for name in LICENCES:
-                    self.assertEqual(
-                        (python_copies / name).read_text(encoding="utf-8"),
-                        f"failure case {name}\n",
+                    assert (python_copies / name).read_text(encoding="utf-8") == (
+                        f"failure case {name}\n"
                     )
             finally:
                 for name, content in originals.items():
@@ -48,7 +48,8 @@ class SdistWorkflowTests(unittest.TestCase):
                     else:
                         path.write_bytes(content)
 
-    def test_script_builds_once_and_restores_python_licences(self):
+    def test_script_builds_once_and_restores_python_licences(self) -> None:
+        """Build one archive and restore the Python licence copies."""
         with tempfile.TemporaryDirectory() as temp:
             temp_path = Path(temp)
             fake_bin = temp_path / "bin"
@@ -80,21 +81,23 @@ class SdistWorkflowTests(unittest.TestCase):
                 path.write_text(f"temporary {name}\n", encoding="utf-8")
             try:
                 env = os.environ | {"PATH": f"{fake_bin}:{os.environ['PATH']}"}
-                subprocess.run(
-                    ["bash", "tools/python/build_sdist.sh", str(temp_path / "out")],
-                    cwd=ROOT,
-                    env=env,
-                    check=True,
-                    timeout=20,
+                status = os.spawnve(
+                    os.P_WAIT,
+                    "/bin/bash",
+                    ["/bin/bash", "tools/python/build_sdist.sh", str(temp_path / "out")],
+                    env,
                 )
-                self.assertTrue(record.exists())
+                assert status == 0
+                assert record.exists()
                 archives = list((temp_path / "out").glob("*.tar.gz"))
-                self.assertEqual(len(archives), 1)
+                assert len(archives) == 1
                 with tarfile.open(archives[0]) as archive:
                     members = archive.getnames()
                 for name in LICENCES:
-                    self.assertEqual(members.count(f"sample/{name}"), 1)
-                    self.assertEqual((python_copies / name).read_text(encoding="utf-8"), f"temporary {name}\n")
+                    assert members.count(f"sample/{name}") == 1
+                    assert (python_copies / name).read_text(encoding="utf-8") == (
+                        f"temporary {name}\n"
+                    )
             finally:
                 for name, content in originals.items():
                     path = python_copies / name
@@ -103,17 +106,24 @@ class SdistWorkflowTests(unittest.TestCase):
                     else:
                         path.write_bytes(content)
 
-    def test_workflows_do_not_invoke_maturin_sdist_directly(self):
-        workflows = [ROOT / ".github/workflows/wheels.yml", ROOT / ".github/workflows/platform-wheels.yml"]
+    def test_workflows_do_not_invoke_maturin_sdist_directly(self) -> None:
+        """Require source-package workflows to use the wrapper script."""
+        workflows = [
+            ROOT / ".github/workflows/wheels.yml",
+            ROOT / ".github/workflows/platform-wheels.yml",
+        ]
         for workflow in workflows:
             if not workflow.exists():
                 continue
             text = workflow.read_text(encoding="utf-8")
             for line_number, line in enumerate(text.splitlines(), 1):
                 if "maturin sdist" in line:
-                    self.fail(f"{workflow.relative_to(ROOT)}:{line_number} invokes maturin sdist directly")
+                    self.fail(
+                        f"{workflow.relative_to(ROOT)}:{line_number} "
+                        "invokes maturin sdist directly"
+                    )
             if workflow.name == "wheels.yml":
-                self.assertIn("bash tools/python/build_sdist.sh sdist-out", text)
+                assert "bash tools/python/build_sdist.sh sdist-out" in text
 
 
 if __name__ == "__main__":
