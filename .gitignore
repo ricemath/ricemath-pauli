@@ -28,3 +28,7 @@ obj/
 /python/NOTICE
 /python/LICENSE-MIT
 /python/LICENSE-APACHE
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/

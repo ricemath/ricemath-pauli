@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Kotlin, PHP, Swift and Visual Basic each have a page. Each package is in preparation. A Kotlin program can call the Java classes now, a PHP or Swift program can call the C library now, and a Visual Basic program can call the C# assembly now.
 - C library: the shared library names itself by its file name (`libricemath_pauli_capi.so` on Linux, `@rpath/libricemath_pauli_capi.dylib` on macOS), so a program finds it where it is installed, not in the build folder of the release machine.
 - The gate and the platform runs test the unpacked crate package (`cargo test` there, with no python3, node or git); tests of the repository itself are left out of the package (`tests/sverif_repo.rs`, `tests/doc_links_repo.rs` and others) and still run in `tools/gate.sh`.
 - MATLAB and Octave have `conjugate`, `inverse` and `parse_pauli`, and replay the 500-row cross-surface matrix with tolerance 0 (`matlab/tests/test_surface_matrix.m`).
