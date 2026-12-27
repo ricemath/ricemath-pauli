@@ -8,27 +8,28 @@ use std::process::Command;
 
 const SHORT: &str = "libricemath_pauli_capi.so";
 
-fn shared_library() -> PathBuf {
-    let target = std::env::var("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| Path::new(env!("CARGO_MANIFEST_DIR")).join("../target"));
-    for profile in ["release", "debug"] {
-        let path = target.join(profile).join(SHORT);
-        if path.is_file() {
-            return path;
-        }
-    }
-    panic!("build the library first: cargo build -p ricemath-pauli-capi");
+fn shared_library() -> Result<PathBuf, String> {
+    let target = match std::env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) => PathBuf::from(dir),
+        None => Path::new(env!("CARGO_MANIFEST_DIR")).join("../target"),
+    };
+    ["release", "debug"]
+        .iter()
+        .map(|profile| target.join(profile).join(SHORT))
+        .find(|path| path.is_file())
+        .ok_or_else(|| "build the library first: cargo build -p ricemath-pauli-capi".to_owned())
 }
 
-fn readelf_dynamic(path: &Path) -> String {
+fn readelf_dynamic(path: &Path) -> Result<String, String> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(path)
         .output()
-        .unwrap_or_else(|e| panic!("readelf did not run: {e}"));
-    assert!(out.status.success(), "readelf failed on {}", path.display());
-    String::from_utf8_lossy(&out.stdout).into_owned()
+        .map_err(|e| format!("readelf did not run: {e}"))?;
+    if !out.status.success() {
+        return Err(format!("readelf failed on {}", path.display()));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 fn needed_names(dynamic: &str) -> Vec<String> {
@@ -42,30 +43,33 @@ fn needed_names(dynamic: &str) -> Vec<String> {
 }
 
 #[test]
-fn soname_is_short_name() {
-    let lib = shared_library();
-    let dynamic = readelf_dynamic(&lib);
+fn soname_is_short_name() -> Result<(), String> {
+    let lib = shared_library()?;
+    let dynamic = readelf_dynamic(&lib)?;
     let soname = dynamic
         .lines()
         .find(|l| l.contains("(SONAME)"))
         .and_then(|l| l.split("Library soname: [").nth(1))
         .and_then(|rest| rest.split(']').next())
         .unwrap_or_default();
-    assert_eq!(soname, SHORT, "SONAME of {}", lib.display());
+    if soname != SHORT {
+        return Err(format!("SONAME of {} is {soname:?}", lib.display()));
+    }
+    Ok(())
 }
 
 #[test]
-fn linked_program_needs_only_short_name() {
-    let lib = shared_library();
+fn linked_program_needs_only_short_name() -> Result<(), String> {
+    let lib = shared_library()?;
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-link");
-    fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("cannot create {}: {e}", dir.display()));
+    fs::create_dir_all(&dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
     let src = dir.join("main.c");
     // The program takes the address of one function, so the linker keeps the library as NEEDED.
     fs::write(
         &src,
         "#include \"ricemath_pauli.h\"\nint main(void) { void *p = (void *)rm_pauli_write_pauli; return p == 0; }\n",
     )
-    .unwrap_or_else(|e| panic!("cannot write source: {e}"));
+    .map_err(|e| format!("cannot write source: {e}"))?;
     let exe = dir.join("main");
     let include = Path::new(env!("CARGO_MANIFEST_DIR")).join("include");
     let status = Command::new("cc")
@@ -78,12 +82,16 @@ fn linked_program_needs_only_short_name() {
         .arg("-o")
         .arg(&exe)
         .status()
-        .unwrap_or_else(|e| panic!("cc did not run: {e}"));
-    assert!(status.success(), "linking with the full path failed");
-    let needed = needed_names(&readelf_dynamic(&exe));
-    assert!(needed.iter().any(|n| n == SHORT), "NEEDED is {needed:?}");
-    assert!(
-        needed.iter().all(|n| !n.contains('/')),
-        "NEEDED has a path: {needed:?}"
-    );
+        .map_err(|e| format!("cc did not run: {e}"))?;
+    if !status.success() {
+        return Err("linking with the full path failed".to_owned());
+    }
+    let needed = needed_names(&readelf_dynamic(&exe)?);
+    if !needed.iter().any(|n| n == SHORT) {
+        return Err(format!("NEEDED is {needed:?}"));
+    }
+    if needed.iter().any(|n| n.contains('/')) {
+        return Err(format!("NEEDED has a path: {needed:?}"));
+    }
+    Ok(())
 }
