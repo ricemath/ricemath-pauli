@@ -64,9 +64,11 @@ jobs:
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           cp target/release/lib*.so "python/$LIB_PYTHON_PACKAGE/_lib/"
+          bash tools/python/stage_licences.sh
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
+          python3 tools/python/check_wheel_licences.py wheelhouse
           "$py/python" -m pip install --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
           mkdir -p target
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/fixture_results.tsv
@@ -98,8 +100,11 @@ jobs:
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           find target/release -maxdepth 1 \( -name 'libricemath_pauli_capi.so' -o -name 'libricemath_pauli_capi.dylib' -o -name 'ricemath_pauli_capi.dll' \) -exec cp {} "python/$LIB_PYTHON_PACKAGE/_lib/" \;
+          bash tools/python/stage_licences.sh
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
+          cd ..
+          python tools/python/check_wheel_licences.py wheelhouse
       - name: Test the wheel with the fixture replay
         if: matrix.image == ''
         shell: bash
@@ -173,7 +178,11 @@ jobs:
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           find target/release -maxdepth 1 \( -name 'libricemath_pauli_capi.so' -o -name 'libricemath_pauli_capi.dylib' -o -name 'ricemath_pauli_capi.dll' \) -exec cp {} "python/$LIB_PYTHON_PACKAGE/_lib/" \;
-          (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
+          bash tools/python/stage_licences.sh
+          cd python
+          python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse
+          cd ..
+          python tools/python/check_wheel_licences.py wheelhouse
       - name: Test the wheel with the replay and 4 threads
         shell: bash
         env:
