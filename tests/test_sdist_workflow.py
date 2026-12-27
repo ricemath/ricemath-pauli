@@ -1,12 +1,11 @@
 """Focused checks for source-package licence handling."""
 
 import os
-from pathlib import Path
 import subprocess
 import tarfile
 import tempfile
 import unittest
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LICENCES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
@@ -27,7 +26,7 @@ class SdistWorkflowTests(unittest.TestCase):
                 originals[name] = path.read_bytes() if path.exists() else None
                 path.write_text(f"failure case {name}\n", encoding="utf-8")
             try:
-                env = dict(os.environ, PATH=f"{fake_bin}:{os.environ['PATH']}")
+                env = os.environ | {"PATH": f"{fake_bin}:{os.environ['PATH']}"}
                 result = subprocess.run(
                     ["bash", "tools/python/build_sdist.sh", str(Path(temp) / "out")],
                     cwd=ROOT,
@@ -80,7 +79,7 @@ class SdistWorkflowTests(unittest.TestCase):
                 originals[name] = path.read_bytes() if path.exists() else None
                 path.write_text(f"temporary {name}\n", encoding="utf-8")
             try:
-                env = dict(os.environ, PATH=f"{fake_bin}:{os.environ['PATH']}")
+                env = os.environ | {"PATH": f"{fake_bin}:{os.environ['PATH']}"}
                 subprocess.run(
                     ["bash", "tools/python/build_sdist.sh", str(temp_path / "out")],
                     cwd=ROOT,
