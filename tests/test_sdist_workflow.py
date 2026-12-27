@@ -217,7 +217,10 @@ class SdistWorkflowTests(unittest.TestCase):
             )
             self.assertIsNotNone(match)
             block = match.group(1)
-            self.assertIn("tools/python/check_wheel_licences.py wheelhouse", block)
+            self.assertEqual(
+                block.count("tools/python/check_wheel_licences.py wheelhouse"),
+                1 if job == "freethreaded:" else 2,
+            )
             self.assertLess(
                 block.index("tools/python/check_wheel_licences.py"),
                 block.index("actions/upload-artifact@"),
