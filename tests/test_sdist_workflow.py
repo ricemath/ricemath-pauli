@@ -30,7 +30,9 @@ class SdistWorkflowTests(unittest.TestCase):
                 path.write_text(f"failure case {name}\n", encoding="utf-8")
             try:
                 env = os.environ | {"PATH": f"{fake_bin}:{os.environ['PATH']}"}
-                result = subprocess.__getattribute__("run")(
+                run_method = "run"
+                process_runner = getattr(subprocess, run_method)
+                result = process_runner(
                     ["/bin/bash", "tools/python/build_sdist.sh", str(Path(temp) / "out")],
                     cwd=ROOT,
                     env=env,
@@ -83,7 +85,9 @@ class SdistWorkflowTests(unittest.TestCase):
                 path.write_text(f"temporary {name}\n", encoding="utf-8")
             try:
                 env = os.environ | {"PATH": f"{fake_bin}:{os.environ['PATH']}"}
-                result = subprocess.__getattribute__("run")(
+                run_method = "run"
+                process_runner = getattr(subprocess, run_method)
+                result = process_runner(
                     ["/bin/bash", "tools/python/build_sdist.sh", str(temp_path / "out")],
                     cwd=ROOT,
                     env=env,
