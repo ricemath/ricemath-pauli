@@ -21,7 +21,7 @@ Choose the Office add-in if you use Excel for the web or for Mac. Choose the XLL
 
 Neither add-in is in a package registry or in AppSource. Build and load them from a checkout of the repository. Excel itself needs a version that supports custom functions with a shared runtime (Office add-in) or 64-bit Excel for Windows (XLL).
 
-**Office add-in** (the steps are for the owner of the checkout; the gate does not run them):
+**Office add-in:**
 
 1. Install Node 22, Rust and the wasm target. Install the target once with `rustup target add wasm32-unknown-unknown`.
 2. From the repository root, build the module and the add-in:
@@ -1808,7 +1808,7 @@ output tree, preserving relative paths.
 
 ### Build and sideload
 
-Owner steps (not run by the gate):
+Do these steps by hand on your computer:
 
 1. Install Node 22 with type stripping support, Rust, the wasm target, and the
    host JavaScript tools listed below. Install the target once with
@@ -1835,13 +1835,13 @@ Owner steps (not run by the gate):
    `target/excel/dist/excel/manifest.xml`. Availability depends on the host and
    its sideload policy. Enter `=PAULI.WORDS(70)` to check loading.
 5. The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml`
-   command is an owner check, using the separately installed manifest validator.
+   command is a check that you can run, using the separately installed manifest validator.
    The gate performs only the repository offline manifest check. No gate step
    serves HTTPS, opens Excel, uploads an add-in, or publishes anything.
 
 ### Lint and tests
 
-The owner installs host tools outside the repository:
+Install host tools outside the repository:
 
 ```sh
 npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
