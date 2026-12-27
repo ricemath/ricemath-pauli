@@ -5,6 +5,7 @@ import subprocess
 import tarfile
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -131,6 +132,88 @@ class SdistWorkflowTests(unittest.TestCase):
                     )
             if workflow.name == "wheels.yml":
                 assert "bash tools/python/build_sdist.sh sdist-out" in text
+
+    def test_wheel_licence_staging_requires_and_copies_all_root_files(self) -> None:
+        """Stage all required files and fail when any root file is absent."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "tools/python").mkdir(parents=True)
+            (root / "python").mkdir()
+            script = root / "tools/python/stage_licences.sh"
+            script.write_bytes((ROOT / "tools/python/stage_licences.sh").read_bytes())
+            for name in LICENCES:
+                (root / name).write_bytes(f"{name}\r\n".encode())
+            result = subprocess.run(["bash", str(script)], cwd=root, capture_output=True, timeout=5)
+            assert result.returncode == 0, result.stderr
+            for name in LICENCES:
+                assert (root / "python" / name).read_bytes() == (root / name).read_bytes()
+            (root / "NOTICE").unlink()
+            result = subprocess.run(["bash", str(script)], cwd=root, capture_output=True, timeout=5)
+            assert result.returncode != 0
+            assert b"missing root NOTICE" in result.stderr
+
+    def test_wheel_licence_checker_accepts_equal_contents_and_rejects_changes(self) -> None:
+        """Check archive paths and normalized contents against root files."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            script_root = root / "tools/python"
+            script_root.mkdir(parents=True)
+            script = script_root / "check_wheel_licences.py"
+            script.write_bytes((ROOT / "tools/python/check_wheel_licences.py").read_bytes())
+            for name in LICENCES:
+                (root / name).write_bytes(f"root {name}\n".encode())
+            folder = root / "wheels"
+            folder.mkdir()
+            wheel = folder / "sample.whl"
+            with zipfile.ZipFile(wheel, "w") as archive:
+                for name in LICENCES:
+                    archive.writestr(f"sample-1.dist-info/licenses/{name}", f"root {name}\r\n")
+            result = subprocess.run(
+                ["python3", str(script), str(folder)], cwd=root, capture_output=True, timeout=5
+            )
+            assert result.returncode == 0, result.stderr
+            with zipfile.ZipFile(wheel, "a") as archive:
+                archive.writestr("sample-1.dist-info/licenses/NOTICE", "changed\n")
+            result = subprocess.run(
+                ["python3", str(script), str(folder)], cwd=root, capture_output=True, timeout=5
+            )
+            assert result.returncode != 0
+            assert b"differs from root NOTICE" in result.stderr
+
+    def test_wheel_workflows_require_staging_before_build_and_check_before_upload(self) -> None:
+        """Refuse missing staging or archive validation in wheel jobs."""
+        workflow = ROOT / ".github/workflows/wheels.yml"
+        text = workflow.read_text(encoding="utf-8")
+        self.assert_wheel_workflow(text)
+        changed = text.replace("bash tools/python/stage_licences.sh\n", "", 1)
+        self.assertNotEqual(changed, text)
+        with self.assertRaises(AssertionError):
+            self.assert_wheel_workflow(changed)
+        changed = text.replace("python tools/python/check_wheel_licences.py wheelhouse\n", "", 1)
+        self.assertNotEqual(changed, text)
+        with self.assertRaises(AssertionError):
+            self.assert_wheel_workflow(changed)
+
+    def assert_wheel_workflow(self, text: str) -> None:
+        build_lines = [
+            index
+            for index, line in enumerate(text.splitlines())
+            if "maturin build" in line
+        ]
+        self.assertEqual(len(build_lines), 3)
+        lines = text.splitlines()
+        for index in build_lines:
+            preceding = "\n".join(lines[max(0, index - 8) : index])
+            self.assertIn("bash tools/python/stage_licences.sh", preceding)
+        for job in ("wheels:", "freethreaded:"):
+            block = text.split(f"  {job}", 1)[1]
+            block = block.split("\n  ", 1)[0]
+            self.assertIn("tools/python/check_wheel_licences.py wheelhouse", block)
+            self.assertLess(
+                block.index("tools/python/check_wheel_licences.py"),
+                block.index("actions/upload-artifact@"),
+            )
+        self.assertNotIn("stage_licences.sh", text.split("  sdist:", 1)[1].split("  freethreaded:", 1)[0])
 
 
 if __name__ == "__main__":
