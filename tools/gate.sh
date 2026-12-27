@@ -74,6 +74,9 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows .github/workflows
 
+step "NOTICE carries the licence texts of the compiled-in crates"
+python3 -I tools/third_party_notices.py --check
+
 step "workflow files name no retired macOS runner"
 python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
