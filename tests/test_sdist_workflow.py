@@ -234,6 +234,15 @@ class SdistWorkflowTests(unittest.TestCase):
         sdist = match.group(1)
         self.assertNotIn("stage_licences.sh", sdist)
 
+    def test_gate_stages_and_checks_wheel_licences(self) -> None:
+        """Require the local gate wheel build to stage and verify licence files."""
+        gate = (ROOT / "tools/gate.sh").read_text(encoding="utf-8")
+        build = gate.split('step "Python: maturin wheel build', 1)[1].split(
+            '\nstep ', 1
+        )[0]
+        self.assertIn("python3 tools/python/stage_licences.sh", build)
+        self.assertIn("python3 tools/python/check_wheel_licences.py target/wheels", build)
+
 
 if __name__ == "__main__":
     unittest.main()
