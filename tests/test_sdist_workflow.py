@@ -177,7 +177,11 @@ class SdistWorkflowTests(unittest.TestCase):
                 for name in LICENCES:
                     archive.writestr(f"sample-1.dist-info/licenses/{name}", f"root {name}\r\n")
             result = run_process(
-                ["python3", str(script), str(folder)], cwd=root, capture_output=True, check=False, timeout=5
+                ["python3", str(script), str(folder)],
+                cwd=root,
+                capture_output=True,
+                check=False,
+                timeout=5,
             )
             assert result.returncode == 0, result.stderr
             broken = folder / "broken.whl"
@@ -187,7 +191,11 @@ class SdistWorkflowTests(unittest.TestCase):
                     archive.writestr(f"sample-1.dist-info/licenses/{name}", content)
             wheel.unlink()
             result = run_process(
-                ["python3", str(script), str(folder)], cwd=root, capture_output=True, check=False, timeout=5
+                ["python3", str(script), str(folder)],
+                cwd=root,
+                capture_output=True,
+                check=False,
+                timeout=5,
             )
             assert result.returncode != 0
             assert b"differs from root NOTICE" in result.stderr
@@ -204,7 +212,7 @@ class SdistWorkflowTests(unittest.TestCase):
         except AssertionError:
             pass
         else:
-            raise AssertionError("workflow without staging was accepted")
+            raise AssertionError
         changed = text.replace("python tools/python/check_wheel_licences.py wheelhouse\n", "", 1)
         assert changed != text
         try:
@@ -212,7 +220,7 @@ class SdistWorkflowTests(unittest.TestCase):
         except AssertionError:
             pass
         else:
-            raise AssertionError("workflow without wheel check was accepted")
+            raise AssertionError
 
     def assert_wheel_workflow(self, text: str) -> None:
         """Validate required licence staging and wheel checks in workflow text."""
@@ -251,7 +259,7 @@ class SdistWorkflowTests(unittest.TestCase):
     def test_gate_stages_and_checks_wheel_licences(self) -> None:
         """Require the local gate wheel build to stage and verify licence files."""
         gate = (ROOT / "tools/gate.sh").read_text(encoding="utf-8")
-        build = gate.split("step \"Python: maturin wheel build", 1)[1].split(
+        build = gate.split('step "Python: maturin wheel build', 1)[1].split(
             "\nstep ", 1
         )[0]
         assert "python3 tools/python/stage_licences.sh" in build
