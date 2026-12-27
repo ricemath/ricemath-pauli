@@ -187,7 +187,7 @@ if (process.argv[2] === "--check-workflows") {
     assert.match(job("emulated"), /CROSS_CONFIG: \$\{\{ github\.workspace \}\}\/\.github\/cross\.toml/);
     assert.match(job("emulated"), /cross test --release --target/);
   });
-  test("Given push and pull request CI, when read, then the pinned gate job provisions and checks the project", () => {
+  test("Given push and pull request CI, when read, then the gate job runs in the shared image and checks the project", () => {
     const source = readFileSync(".github/workflows/ci.yml", "utf8");
     assert.match(source, /^name: gate$/m);
     assert.match(
@@ -197,18 +197,36 @@ if (process.argv[2] === "--check-workflows") {
     assert.match(source, /permissions:\n  contents: read/);
     assert.match(source, /runs-on: ubuntu-24\.04/);
     assert.equal((source.split("\njobs:\n")[1].match(/^  \w+:$/gm) ?? []).length, 1);
-    assert.match(
-      source,
-      /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/,
-    );
-    assert.doesNotMatch(source, /dtolnay\/rust-toolchain/);
-    assert.match(source, /node-version: 22/);
-    assert.match(source, /go-version: '1\.26\.11'\n\s+cache: false/);
+    assert.doesNotMatch(source, /dtolnay\/rust-toolchain|setup-node|setup-go|rustup |apt-get/);
     assert.match(
       source,
       /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/,
     );
     checkWorkflowPins(".github/workflows");
+  });
+  test("Given the gate job, when read, then it uses the shared image by its sha256 digest", () => {
+    for (const file of [".github/workflows/ci.yml", ".github/workflows/release-ci.yml"]) {
+      const source = readFileSync(file, "utf8");
+      assert.match(
+        source,
+        /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m,
+        file,
+      );
+      assert.doesNotMatch(source, /ricemath-gate:(?!@)|ricemath-gate@sha256:(?!a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046\b)/, file);
+    }
+  });
+  test("Given the gate job, when read, then the checkout has fetch-depth 0 and the safe.directory line", () => {
+    for (const file of [".github/workflows/ci.yml", ".github/workflows/release-ci.yml"]) {
+      const source = readFileSync(file, "utf8");
+      assert.match(source, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/, file);
+      assert.match(source, /- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/, file);
+    }
+  });
+  test("Given the release CI gate job, when read, then it runs the gate after the setup and prerequisites steps", () => {
+    const source = readFileSync(".github/workflows/release-ci.yml", "utf8");
+    const gateJob = source.split("\n  gate:\n")[1].split(/^  \w/m)[0];
+    assert.match(gateJob, /bash \.github\/workflows\/gate-setup\.sh[\s\S]*node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+    assert.doesNotMatch(gateJob, /dtolnay\/rust-toolchain|setup-node|setup-go/);
   });
 
   function releaseFilesCheck(change = () => {}) {
