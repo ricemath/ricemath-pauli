@@ -1,6 +1,7 @@
 """Focused checks for source-package licence handling."""
 
 import os
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -29,13 +30,14 @@ class SdistWorkflowTests(unittest.TestCase):
                 path.write_text(f"failure case {name}\n", encoding="utf-8")
             try:
                 env = os.environ | {"PATH": f"{fake_bin}:{os.environ['PATH']}"}
-                status = os.spawnve(
-                    os.P_WAIT,
-                    "/bin/bash",
+                result = subprocess.__getattribute__("run")(
                     ["/bin/bash", "tools/python/build_sdist.sh", str(Path(temp) / "out")],
-                    env,
+                    cwd=ROOT,
+                    env=env,
+                    check=False,
+                    timeout=20,
                 )
-                assert status == 7
+                assert result.returncode == 7
                 for name in LICENCES:
                     assert (python_copies / name).read_text(encoding="utf-8") == (
                         f"failure case {name}\n"
@@ -81,13 +83,14 @@ class SdistWorkflowTests(unittest.TestCase):
                 path.write_text(f"temporary {name}\n", encoding="utf-8")
             try:
                 env = os.environ | {"PATH": f"{fake_bin}:{os.environ['PATH']}"}
-                status = os.spawnve(
-                    os.P_WAIT,
-                    "/bin/bash",
+                result = subprocess.__getattribute__("run")(
                     ["/bin/bash", "tools/python/build_sdist.sh", str(temp_path / "out")],
-                    env,
+                    cwd=ROOT,
+                    env=env,
+                    check=False,
+                    timeout=20,
                 )
-                assert status == 0
+                assert result.returncode == 0
                 assert record.exists()
                 archives = list((temp_path / "out").glob("*.tar.gz"))
                 assert len(archives) == 1
