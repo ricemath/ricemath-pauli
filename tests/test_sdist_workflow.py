@@ -1,6 +1,7 @@
 """Focused checks for source-package licence handling."""
 
 import os
+import re
 import subprocess
 import tarfile
 import tempfile
@@ -211,14 +212,19 @@ class SdistWorkflowTests(unittest.TestCase):
             self.assertIn("bash tools/python/stage_licences.sh", preceding)
         jobs = text.split("\njobs:\n", 1)[1]
         for job in ("wheels:", "freethreaded:"):
-            block = jobs.split(f"  {job}", 1)[1]
-            block = block.split("\n  ", 1)[0]
+            match = re.search(
+                rf"^  {re.escape(job)}\n((?:    .*\n|\n)*)", jobs, re.MULTILINE
+            )
+            self.assertIsNotNone(match)
+            block = match.group(1)
             self.assertIn("tools/python/check_wheel_licences.py wheelhouse", block)
             self.assertLess(
                 block.index("tools/python/check_wheel_licences.py"),
                 block.index("actions/upload-artifact@"),
             )
-        sdist = jobs.split("\n  sdist:", 1)[1].split("\n  freethreaded:", 1)[0]
+        match = re.search(r"^  sdist:\n((?:    .*\n|\n)*)", jobs, re.MULTILINE)
+        self.assertIsNotNone(match)
+        sdist = match.group(1)
         self.assertNotIn("stage_licences.sh", sdist)
 
 
