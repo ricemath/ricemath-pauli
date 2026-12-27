@@ -13,6 +13,42 @@ LICENCES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
 class SdistWorkflowTests(unittest.TestCase):
+    def test_script_restores_python_licences_when_maturin_fails(self):
+        with tempfile.TemporaryDirectory() as temp:
+            fake_bin = Path(temp) / "bin"
+            fake_bin.mkdir()
+            fake = fake_bin / "maturin"
+            fake.write_text("#!/usr/bin/env bash\nexit 7\n", encoding="utf-8")
+            fake.chmod(0o755)
+            python_copies = ROOT / "python"
+            originals = {}
+            for name in LICENCES:
+                path = python_copies / name
+                originals[name] = path.read_bytes() if path.exists() else None
+                path.write_text(f"failure case {name}\n", encoding="utf-8")
+            try:
+                env = dict(os.environ, PATH=f"{fake_bin}:{os.environ['PATH']}")
+                result = subprocess.run(
+                    ["bash", "tools/python/build_sdist.sh", str(Path(temp) / "out")],
+                    cwd=ROOT,
+                    env=env,
+                    check=False,
+                    timeout=20,
+                )
+                self.assertEqual(result.returncode, 7)
+                for name in LICENCES:
+                    self.assertEqual(
+                        (python_copies / name).read_text(encoding="utf-8"),
+                        f"failure case {name}\n",
+                    )
+            finally:
+                for name, content in originals.items():
+                    path = python_copies / name
+                    if content is None:
+                        path.unlink(missing_ok=True)
+                    else:
+                        path.write_bytes(content)
+
     def test_script_builds_once_and_restores_python_licences(self):
         with tempfile.TemporaryDirectory() as temp:
             temp_path = Path(temp)
