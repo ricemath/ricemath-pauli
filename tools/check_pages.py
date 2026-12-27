@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 MARK = "<!-- user-page -->"
+PREP = "<!-- package: in preparation -->"
 BASE = "https://github.com/ricemath/ricemath-pauli/blob/main/"
 UC = BASE + "docs/pages/under-construction.md#"
 LANGS = [
@@ -15,13 +16,16 @@ LANGS = [
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
     ("C", BASE + "docs/c-api.md"), ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"), ("Java", BASE + "java/README.md"),
-    ("Ada (under construction)", UC + "ada"), ("Kotlin (under construction)", UC + "kotlin"),
+    ("Ada (under construction)", UC + "ada"), ("Kotlin", BASE + "kotlin/README.md"),
     ("Fortran", BASE + "fortran/README.md"), ("COBOL", BASE + "cobol/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET", BASE + "csharp/README.md"), ("Excel", BASE + "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"), ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
+    ("PHP", BASE + "php/README.md"), ("Swift", BASE + "swift/README.md"),
+    ("Visual Basic", BASE + "vb/README.md"),
 ]
+REQUIRED = (
+    "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
+)
 LANGUAGES_LINE = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in LANGS)
 FOOTER = (
     "---\n**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
@@ -90,7 +94,8 @@ def check_page(name: str, text: str, master: dict, funcs: list) -> list:
         faults.append("## Release notes is missing")
     main_text = text.partition("\n## Technical notes")[0]
     faults += [f"banned text: {b}" for b in BANNED if b in main_text]
-    if base == "under-construction.md":
+    # A page still marked in preparation has no function text yet.
+    if base == "under-construction.md" or PREP in text.split("\n"):
         return faults
     secs = sections(text)
     for key, para in secs.items():
@@ -119,18 +124,27 @@ def run() -> int:
     paths = [
         "README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
         "fortran/README.md", "cobol/README.md", "r/README.md",
+        "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
     ]
     paths += sorted(str(p) for p in [*Path("docs").glob("*.md"), *Path("docs/pages").glob("*.md")])
+    checked = []
     for path in dict.fromkeys(paths):
         try:
             text = read(path)
         except FileNotFoundError:
             continue
         if MARK in text.split("\n"):
+            checked.append(path)
             need = funcs + STATE_FUNCS if path in STATE_PAGES else funcs
             faults += [(path, m) for m in check_page(path, text, master, need)]
+    for path in REQUIRED:
+        if path not in checked:
+            faults.append((path, "page was not checked"))
     for path, msg in faults:
         print(f"{path}: {msg}")
+    if not faults:
+        for path in REQUIRED:
+            print(f"checked {path}")
     return 1 if faults else 0
 
 
@@ -172,6 +186,15 @@ def self_test() -> int:
     assert check_page("x.md", spage, smaster, state)
     assert not check_page("x.md", spage + "Not in this language: `measure_z`.\n", smaster, state)
     assert check_page("x.md", spage + "Not in this language: `other`.\n", smaster, state)
+    # In preparation: no function text is allowed. Without that line it is a fault.
+    prep = f"{LANGUAGES_LINE}\n\n{PREP}\nThe Kotlin package is in preparation.\n\n"
+    prep += f"## Release notes\n\nNo release yet.\n\n{FOOTER}\n"
+    assert not check_page("kotlin/README.md", prep, master, funcs)
+    bare = prep.replace(PREP + "\n", "")
+    for name in REQUIRED:
+        faults = check_page(name, bare, master, funcs)
+        assert faults, name
+        assert all("function" in item for item in faults), faults
     print("check_pages self-test: ok")
     return 0
 
