@@ -189,7 +189,7 @@ def self_test() -> int:
     # In preparation: no function text is allowed. Without that line it is a fault.
     prep = f"{LANGUAGES_LINE}\n\n{PREP}\nThe Kotlin package is in preparation.\n\n"
     prep += f"## Release notes\n\nNo release yet.\n\n{FOOTER}\n"
-    assert check_page("kotlin/README.md", prep, master, funcs) == []
+    assert not check_page("kotlin/README.md", prep, master, funcs)
     bare = prep.replace(PREP + "\n", "")
     for name in REQUIRED:
         faults = check_page(name, bare, master, funcs)
