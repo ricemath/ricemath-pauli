@@ -172,8 +172,12 @@ class SdistWorkflowTests(unittest.TestCase):
                 ["python3", str(script), str(folder)], cwd=root, capture_output=True, timeout=5
             )
             assert result.returncode == 0, result.stderr
-            with zipfile.ZipFile(wheel, "a") as archive:
-                archive.writestr("sample-1.dist-info/licenses/NOTICE", "changed\n")
+            broken = folder / "broken.whl"
+            with zipfile.ZipFile(broken, "w") as archive:
+                for name in LICENCES:
+                    content = "changed\n" if name == "NOTICE" else f"root {name}\n"
+                    archive.writestr(f"sample-1.dist-info/licenses/{name}", content)
+            wheel.unlink()
             result = subprocess.run(
                 ["python3", str(script), str(folder)], cwd=root, capture_output=True, timeout=5
             )
@@ -203,17 +207,19 @@ class SdistWorkflowTests(unittest.TestCase):
         self.assertEqual(len(build_lines), 3)
         lines = text.splitlines()
         for index in build_lines:
-            preceding = "\n".join(lines[max(0, index - 8) : index])
+            preceding = "\n".join(lines[max(0, index - 10) : index])
             self.assertIn("bash tools/python/stage_licences.sh", preceding)
+        jobs = text.split("\njobs:\n", 1)[1]
         for job in ("wheels:", "freethreaded:"):
-            block = text.split(f"  {job}", 1)[1]
+            block = jobs.split(f"  {job}", 1)[1]
             block = block.split("\n  ", 1)[0]
             self.assertIn("tools/python/check_wheel_licences.py wheelhouse", block)
             self.assertLess(
                 block.index("tools/python/check_wheel_licences.py"),
                 block.index("actions/upload-artifact@"),
             )
-        self.assertNotIn("stage_licences.sh", text.split("  sdist:", 1)[1].split("  freethreaded:", 1)[0])
+        sdist = jobs.split("\n  sdist:", 1)[1].split("\n  freethreaded:", 1)[0]
+        self.assertNotIn("stage_licences.sh", sdist)
 
 
 if __name__ == "__main__":
