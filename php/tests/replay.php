@@ -121,9 +121,18 @@ foreach ($table as $r) {
     });
 }
 
-// Functions with no replay data in tests/fixtures: the output names each one with its reason.
-echo "no replay data: functions of the C library that call into the state, random, circuit-rewrite and\n";
-echo "text-variant parts have no fixture file; the coverage and errors tests call them instead.\n";
+// A function with no replay data is named here with the reason. It is not a failure.
+$replayed = [
+    'parse_pauli', 'parse_tableau', 'apply_gate', 'apply_circuit', 'product', 'commutes',
+    'symplectic_inner_product', 'support', 'weight', 'conjugate', 'compose', 'inverse', 'words',
+    'tableau_bits_len', 'tableau_signs_len', 'synthesis_bound',
+];
+$header = file_get_contents(repoRoot() . '/capi/include/ricemath_pauli.h');
+preg_match_all('/^(?!typedef)[^\n]*\brm_pauli_([a-z0-9_]+)\(/m', (string) $header, $m);
+check($m[1] !== [], 'no function name in the C headers');
+foreach (array_diff(array_unique($m[1]), $replayed) as $name) {
+    echo "no replay data: $name: tests/fixtures has no rows for it; coverage and errors tests call it\n";
+}
 
 if ($failed !== []) {
     foreach (array_slice($failed, 0, 20) as $line) {

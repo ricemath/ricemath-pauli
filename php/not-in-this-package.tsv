@@ -1,0 +1,2 @@
+# Functions of the C headers that this package does not wrap: function, tab, reason.
+# Every function is wrapped now, so there is no line.
