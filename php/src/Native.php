@@ -9,6 +9,9 @@ final class Native
 {
     private static ?\FFI $ffi = null;
 
+    /** @var list<Box> boxes that a call may still read; the next call frees them */
+    private static array $live = [];
+
     /** Return the FFI object of the C library; load it at the first call. */
     public static function ffi(): \FFI
     {
@@ -94,7 +97,7 @@ final class Native
         $s->x = self::ffi()->cast('uint64_t *', $x);
         $s->z = self::ffi()->cast('uint64_t *', $z);
         $s->phase = $p->phase;
-        return new Box($s, [$x, $z]);
+        return self::$live[] = new Box($s, [$x, $z]);
     }
 
     /** Make an empty C Pauli string for n qubits with storage for $cap words. */
@@ -123,7 +126,7 @@ final class Native
         $s->n = $t->n;
         $s->bits = self::ffi()->cast('uint64_t *', $bits);
         $s->signs = self::ffi()->cast('uint64_t *', $signs);
-        return new Box($s, [$bits, $signs]);
+        return self::$live[] = new Box($s, [$bits, $signs]);
     }
 
     /** Make an empty C tableau for n qubits. */
@@ -182,9 +185,19 @@ final class Native
     /** Call a C function that has a detail argument; throw a PauliException on an error code. */
     public static function call(string $fn, mixed ...$args): void
     {
+        try {
+            self::invoke($fn, ...$args);
+        } finally {
+            self::$live = [];
+        }
+    }
+
+    private static function invoke(string $fn, mixed ...$args): void
+    {
         $f = self::ffi();
         $d = $f->new('rm_pauli_error_detail');
-        $code = $f->$fn(...$args, \FFI::addr($d));
+        $args[] = \FFI::addr($d);
+        $code = $f->$fn(...$args);
         if ($code !== 0) {
             throw self::error($fn, $code, $d);
         }
@@ -194,7 +207,7 @@ final class Native
     public static function size(string $fn, int $n): int
     {
         $out = self::sizeT();
-        self::call($fn, $n, \FFI::addr($out));
+        self::invoke($fn, $n, \FFI::addr($out));
         return (int) $out->cdata;
     }
 
