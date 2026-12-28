@@ -89,7 +89,10 @@ check(Pauli::stateWorkLen(3) > 0 && Pauli::canonicalRowsLen(3) > 0 && Pauli::pau
 
 $seed = 12345;
 $source = static function () use (&$seed): int {
-    $seed = ($seed * 6364136223846793005 + 1442695040888963407) & PHP_INT_MAX;
+    // xorshift64: the shifts wrap in PHP, and the mask undoes the sign extension of >>.
+    $seed ^= $seed << 13;
+    $seed ^= ($seed >> 7) & 0x01FFFFFFFFFFFFFF;
+    $seed ^= $seed << 17;
     return $seed;
 };
 $rc = Pauli::randomClifford(3, $source);
