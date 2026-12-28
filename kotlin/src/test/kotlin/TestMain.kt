@@ -118,7 +118,11 @@ fun replay() {
         throw AssertionError("failed rows: ${failed.size} of $rows")
     }
     println("replay: $rows rows agree with the fixtures (exact text; the library has no double or float form, so there is no tolerance)")
-    println("no replay data for the functions of the state, random, circuit-rewrite and conversion groups here: the Java replay has none either; StateTest and ErrorTest of the Java package cover them")
+    val replayed = setOf("parse_pauli", "parse_tableau", "words", "tableau_bits_len", "tableau_signs_len", "synthesis_bound",
+        "product", "commutes", "symplectic_inner_product", "support", "weight", "conjugate", "compose", "inverse") +
+        gates.rows.map { "apply_gate" }
+    val without = headerNames().filter { it !in replayed }
+    println("no replay data, so not replayed (not a failure): ${without.joinToString(", ")}; the Java tests StateTest and ErrorTest cover the state and error cases")
 }
 
 fun errors() {
