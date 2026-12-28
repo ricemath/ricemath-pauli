@@ -1,0 +1,2 @@
+error_kind	The thrown PauliError holds the kind as the enum PauliErrorKind, so a status code never goes back to the caller as a number.
+error_kind_name	The name of the kind is the name of the enum case (String(describing:)).
