@@ -1,0 +1,5 @@
+module CRiceMathPauli [system] {
+    header "../../../capi/include/ricemath_pauli.h"
+    link "ricemath_pauli_capi"
+    export *
+}
