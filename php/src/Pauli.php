@@ -321,7 +321,8 @@ final class Pauli
     public static function applyGate(Tableau $t, Gate $gate): Tableau
     {
         $s = Native::tab($t);
-        Native::call('rm_pauli_apply_gate', $s->ptr(), \FFI::addr(Native::gates([$gate])[0]));
+        $g = Native::gates([$gate]);
+        Native::call('rm_pauli_apply_gate', $s->ptr(), \FFI::addr($g[0]));
         return Native::readTab($s);
     }
 
@@ -645,7 +646,8 @@ final class Pauli
     public static function stateApplyGate(Tableau $t, Gate $gate): Tableau
     {
         $s = Native::tab($t);
-        Native::call('rm_pauli_state_apply_gate', $s->ptr(), \FFI::addr(Native::gates([$gate])[0]));
+        $g = Native::gates([$gate]);
+        Native::call('rm_pauli_state_apply_gate', $s->ptr(), \FFI::addr($g[0]));
         return Native::readTab($s);
     }
 
