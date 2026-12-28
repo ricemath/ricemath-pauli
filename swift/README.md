@@ -98,12 +98,12 @@ The table has one line for each function. No function has a `Float` form, an unc
 | is_symplectic | `Pauli.isSymplectic` | `n`, the number of qubits (1 to 16384); `bits`, exactly `tableau_bits_len(n)` words, with no bit set at or above `n` | `true` if the rows obey the symplectic rule, else `false` |
 | weight | `Pauli.weight` | `p`, a Pauli string | a count from 0 to the number of qubits; the phase does not matter and a `Y` counts once |
 | support | `Pauli.support` | `p`, a Pauli string | the qubit numbers, from low to high, one at a time |
-| product | `Pauli.product` | `a` and `b`, Pauli strings with the same number of qubits; `out`, a Pauli string for the result with that same number | `out` holds `a` times `b`, with the correct phase |
+| product | `Pauli.product` | `_ a: PauliString, _ b: PauliString` | `PauliString` |
 | commutes | `Pauli.commutes` | `a` and `b`, Pauli strings with the same number of qubits | `true` if they commute, `false` if they anticommute |
 | symplectic_inner_product | `Pauli.symplecticInnerProduct` | `a` and `b`, Pauli strings with the same number of qubits | 0 or 1 |
-| parse_pauli | `Pauli.parsePauli` | `s`, the text: an optional sign (`+`, `-`, `+i`, `-i` or `i`) and then 1 to 16384 letters from `I`, `X`, `Y`, `Z` (upper case, no spaces); `x` and `z`, storage of `words(n)` words each, where `n` is the letter count | a Pauli string in your storage |
+| parse_pauli | `Pauli.parsePauli` | `_ s: String` | `PauliString` |
 | write_pauli | `Pauli.writePauli` | `p`, a Pauli string; `w`, a text writer that takes the output | the sign (`+`, `+i`, `-` or `-i`) and one letter for each qubit, sent to `w` |
-| parse_tableau | `Pauli.parseTableau` | `s`, the text: `2n` rows with commas between them, each a sign and `n` letters (at most 16384); `bits` and `signs`, storage of `tableau_bits_len(n)` and `tableau_signs_len(n)` words | a tableau that uses your storage |
+| parse_tableau | `Pauli.parseTableau` | `_ s: String` | `Tableau` |
 | write_tableau | `Pauli.writeTableau` | `t`, a tableau; `w`, a text writer | the rows as text, separated by commas, each with a sign and one letter for each qubit |
 | apply_h | `Pauli.applyH` | `t`, the tableau; `q`, the qubit number | the tableau is updated |
 | apply_s | `Pauli.applyS` | `t`, the tableau; `q`, the qubit number | the tableau is updated |
@@ -115,13 +115,13 @@ The table has one line for each function. No function has a `Float` form, an unc
 | apply_cz | `Pauli.applyCz` | `t`, the tableau; `a` and `b`, two different qubit numbers | the tableau is updated |
 | apply_swap | `Pauli.applySwap` | `t`, the tableau; `a` and `b`, two different qubit numbers | the tableau is updated |
 | apply_gate | `Pauli.applyGate` | `t`, the tableau; `gate`, one value of `Gate` (`H`, `S`, `SDag`, `X`, `Y`, `Z`, `Cx`, `Cz` or `Swap`) with qubit numbers from 0 to `n - 1` | the tableau is updated |
-| apply_circuit | `Pauli.applyCircuit` | `t`, the tableau; `gates`, a list of `Gate` values with qubit numbers from 0 to `n - 1` | the tableau is updated by all gates, in order |
-| conjugate | `Pauli.conjugate` | `t`, a tableau; `p`, a Pauli string with the same number of qubits; `out`, a Pauli string for the result with that same number | `out` holds the changed string, with its exact phase |
-| compose | `Pauli.compose` | `first` and `second`, tableaux with the same number of qubits; `out`, a tableau for the result with that same number | `out` holds the operation "first, then second" |
-| inverse | `Pauli.inverse` | `t`, a tableau; `out`, a tableau for the result with the same number of qubits | `out` holds the inverse operation |
+| apply_circuit | `Pauli.applyCircuit` | `_ t: Tableau, _ gates: [Gate]` | `Tableau` |
+| conjugate | `Pauli.conjugate` | `_ t: Tableau, _ p: PauliString` | `PauliString` |
+| compose | `Pauli.compose` | `_ first: Tableau, _ second: Tableau` | `Tableau` |
+| inverse | `Pauli.inverse` | `_ t: Tableau` | `Tableau` |
 | synthesis_bound | `Pauli.synthesisBound` | `n`, the number of qubits (1 to 16384) | the largest number of gates that `synthesize` can write, `(5 n^2 + 7 n) / 2` |
-| synthesize | `Pauli.synthesize` | `t`, the tableau to build; `work`, scratch storage for a tableau with the same number of qubits; `gates`, an output list of at least `synthesis_bound(n)` entries | the number `m` of gates written to `gates[..m]`; applied in order to the identity they give `t`; `work` ends as the identity |
-| random_clifford | `Pauli.randomClifford` | `out`, a tableau of 1 to 16384 qubits that takes the result; `rng`, a function that gives a random 64-bit word each time that you call it | `out` holds a random operation |
+| synthesize | `Pauli.synthesize` | `_ t: Tableau` | `[Gate]` |
+| random_clifford | `Pauli.randomClifford` | `_ n: Int, source: () -> UInt64` | `Tableau` |
 | pauli_to_z_bound | `Pauli.pauliToZBound` | `_ n: Int` | `Int` |
 | conjugate_inverse | `Pauli.conjugateInverse` | `_ t: Tableau, _ p: PauliString` | `PauliString` |
 | invert_circuit | `Pauli.invertCircuit` | `_ n: Int, _ gates: [Gate]` | `[Gate]` |
@@ -215,7 +215,7 @@ Not in this language: error_kind, error_kind_name
 ### product
 
 **In plain words:** Multiplies two Pauli strings and gives the exact phase of the result. Use it when you join two errors or two checks.
-**Inputs:** `a` and `b`, Pauli strings with the same number of qubits; `out`, a Pauli string for the result with that same number. **Result:** `out` holds `a` times `b`, with the correct phase. **It fails when:** `b` or `out` has a different number of qubits than `a` (size mismatch).
+**Inputs:** `_ a: PauliString, _ b: PauliString`. **Result:** `PauliString`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.product(_ a: PauliString, _ b: PauliString) throws -> PauliString`
 
@@ -236,7 +236,7 @@ Not in this language: error_kind, error_kind_name
 ### parse_pauli
 
 **In plain words:** Reads a Pauli string from text such as `-XZI`. Use it to take input from a file or a person.
-**Inputs:** `s`, the text: an optional sign (`+`, `-`, `+i`, `-i` or `i`) and then 1 to 16384 letters from `I`, `X`, `Y`, `Z` (upper case, no spaces); `x` and `z`, storage of `words(n)` words each, where `n` is the letter count. **Result:** a Pauli string in your storage. **It fails when:** the text has a bad byte or no letter (parse error with the position), it has more than 16384 letters (invalid input `n`), or the storage is too short (buffer too small); nothing is written.
+**Inputs:** `_ s: String`. **Result:** `PauliString`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.parsePauli(_ s: String) throws -> PauliString`
 
@@ -250,7 +250,7 @@ Not in this language: error_kind, error_kind_name
 ### parse_tableau
 
 **In plain words:** Reads a Clifford operation from text such as `+Z,+X`. Use it to load a saved operation.
-**Inputs:** `s`, the text: `2n` rows with commas between them, each a sign and `n` letters (at most 16384); `bits` and `signs`, storage of `tableau_bits_len(n)` and `tableau_signs_len(n)` words. **Result:** a tableau that uses your storage. **It fails when:** the text is bad (parse error with the position), `n` is above 16384 (invalid input), the storage is too short (buffer too small), or the rows are not symplectic.
+**Inputs:** `_ s: String`. **Result:** `Tableau`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.parseTableau(_ s: String) throws -> Tableau`
 
@@ -334,28 +334,28 @@ Not in this language: error_kind, error_kind_name
 ### apply_circuit
 
 **In plain words:** Adds a whole list of gates to a tableau. It checks all gates first, so a bad list changes nothing.
-**Inputs:** `t`, the tableau; `gates`, a list of `Gate` values with qubit numbers from 0 to `n - 1`. **Result:** the tableau is updated by all gates, in order. **It fails when:** any gate has a qubit number that is too large or two equal qubits (invalid input `gate`); the tableau does not change.
+**Inputs:** `_ t: Tableau, _ gates: [Gate]`. **Result:** `Tableau`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.applyCircuit(_ t: Tableau, _ gates: [Gate]) throws -> Tableau`
 
 ### conjugate
 
 **In plain words:** Tells you what a Clifford operation does to a Pauli string. Use it to follow an error through a circuit.
-**Inputs:** `t`, a tableau; `p`, a Pauli string with the same number of qubits; `out`, a Pauli string for the result with that same number. **Result:** `out` holds the changed string, with its exact phase. **It fails when:** `p` or `out` has a different number of qubits than `t` (size mismatch); `out` does not change.
+**Inputs:** `_ t: Tableau, _ p: PauliString`. **Result:** `PauliString`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.conjugate(_ t: Tableau, _ p: PauliString) throws -> PauliString`
 
 ### compose
 
 **In plain words:** Joins two Clifford operations into one. The first runs before the second. Use it to merge two circuits into one tableau.
-**Inputs:** `first` and `second`, tableaux with the same number of qubits; `out`, a tableau for the result with that same number. **Result:** `out` holds the operation "first, then second". **It fails when:** `second` or `out` has a different number of qubits than `first` (size mismatch); `out` does not change.
+**Inputs:** `_ first: Tableau, _ second: Tableau`. **Result:** `Tableau`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.compose(_ first: Tableau, _ second: Tableau) throws -> Tableau`
 
 ### inverse
 
 **In plain words:** Gives the operation that undoes a Clifford operation. Use it to run a circuit backward.
-**Inputs:** `t`, a tableau; `out`, a tableau for the result with the same number of qubits. **Result:** `out` holds the inverse operation. **It fails when:** `out` has a different number of qubits than `t` (size mismatch); `out` does not change.
+**Inputs:** `_ t: Tableau`. **Result:** `Tableau`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.inverse(_ t: Tableau) throws -> Tableau`
 
@@ -369,68 +369,77 @@ Not in this language: error_kind, error_kind_name
 ### synthesize
 
 **In plain words:** Builds a circuit of gates for a Clifford operation that you have as a tableau. Use it to turn a table into steps that a machine can run.
-**Inputs:** `t`, the tableau to build; `work`, scratch storage for a tableau with the same number of qubits; `gates`, an output list of at least `synthesis_bound(n)` entries. **Result:** the number `m` of gates written to `gates[..m]`; applied in order to the identity they give `t`; `work` ends as the identity. **It fails when:** `work` has a different number of qubits than `t` (size mismatch), or `gates` is too short (buffer too small); nothing is written.
+**Inputs:** `_ t: Tableau`. **Result:** `[Gate]`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.synthesize(_ t: Tableau) throws -> [Gate]`
 
 ### random_clifford
 
 **In plain words:** Makes a random Clifford operation, where each possible operation is equally likely. Use it to test a program with random circuits.
-**Inputs:** `out`, a tableau of 1 to 16384 qubits that takes the result; `rng`, a function that gives a random 64-bit word each time that you call it. **Result:** `out` holds a random operation. **It fails when:** a row is still not allowed after 1000 draws (invalid input `rng`); then `out` is the identity. A good random source almost never does this.
+**Inputs:** `_ n: Int, source: () -> UInt64`. **Result:** `Tableau`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.randomClifford(_ n: Int, source: () -> UInt64) throws -> Tableau`
 
 ### pauli_to_z_bound
 
 **In plain words:** Tells you the largest number of gates needed to turn a nonidentity Pauli string into one Z letter.
+**Inputs:** `_ n: Int`. **Result:** `Int`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.pauliToZBound(_ n: Int) throws -> Int`
 
 ### conjugate_inverse
 
 **In plain words:** Tells you how a Pauli string changes when you undo a Clifford operation.
+**Inputs:** `_ t: Tableau, _ p: PauliString`. **Result:** `PauliString`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.conjugateInverse(_ t: Tableau, _ p: PauliString) throws -> PauliString`
 
 ### invert_circuit
 
 **In plain words:** Gives you the circuit that undoes a list of gates.
+**Inputs:** `_ n: Int, _ gates: [Gate]`. **Result:** `[Gate]`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.invertCircuit(_ n: Int, _ gates: [Gate]) throws -> [Gate]`
 
 ### cancel_inverse_pairs
 
 **In plain words:** Removes adjacent gates that undo each other. It can find more pairs after a removal.
+**Inputs:** `_ n: Int, _ gates: [Gate]`. **Result:** `[Gate]`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.cancelInversePairs(_ n: Int, _ gates: [Gate]) throws -> [Gate]`
 
 ### propagate_pauli
 
 **In plain words:** Follows a Pauli string forward through a circuit.
+**Inputs:** `_ gates: [Gate], _ p: PauliString`. **Result:** `PauliString`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.propagatePauli(_ gates: [Gate], _ p: PauliString) throws -> PauliString`
 
 ### propagate_pauli_back
 
 **In plain words:** Follows a Pauli string backward through a circuit.
+**Inputs:** `_ gates: [Gate], _ p: PauliString`. **Result:** `PauliString`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.propagatePauliBack(_ gates: [Gate], _ p: PauliString) throws -> PauliString`
 
 ### pauli_to_z_circuit
 
 **In plain words:** Builds gates that turn a nonidentity Pauli string into one positive Z letter.
+**Inputs:** `_ p: PauliString`. **Result:** `ZCircuit`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.pauliToZCircuit(_ p: PauliString) throws -> ZCircuit`
 
 ### random_pauli
 
 **In plain words:** Makes a random Pauli string with a real sign. Each string, including the identity, is equally likely.
+**Inputs:** `_ n: Int, source: () -> UInt64`. **Result:** `PauliString`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.randomPauli(_ n: Int, source: () -> UInt64) throws -> PauliString`
 
 ### random_pauli_nonidentity
 
 **In plain words:** Makes a random Pauli string with a real sign and at least one letter other than I.
+**Inputs:** `_ n: Int, source: () -> UInt64`. **Result:** `PauliString`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.randomPauliNonidentity(_ n: Int, source: () -> UInt64) throws -> PauliString`
 
@@ -597,66 +606,77 @@ Not in this language: error_kind, error_kind_name
 ### state_work_len
 
 **In plain words:** Tells how many words of work memory the measurement functions need (`4 words(n)`).
+**Inputs:** `_ n: Int`. **Result:** `Int`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.stateWorkLen(_ n: Int) throws -> Int`
 
 ### canonical_rows_len
 
 **In plain words:** Gives the number of row words that `stabilizer_canonical_form` writes for `n` qubits.
+**Inputs:** `_ n: Int`. **Result:** `Int`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.canonicalRowsLen(_ n: Int) throws -> Int`
 
 ### zero_state
 
 **In plain words:** Makes the state of `n` qubits that are all `|0>`.
+**Inputs:** `_ n: Int`. **Result:** `Tableau`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.zeroState(_ n: Int) throws -> Tableau`
 
 ### state_apply_gate
 
 **In plain words:** Applies one gate to a state. Gives the new state.
+**Inputs:** `_ t: Tableau, _ gate: Gate`. **Result:** `Tableau`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.stateApplyGate(_ t: Tableau, _ gate: Gate) throws -> Tableau`
 
 ### state_apply_circuit
 
 **In plain words:** Applies gates to a state, in order. Gives the new state.
+**Inputs:** `_ t: Tableau, _ gates: [Gate]`. **Result:** `Tableau`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.stateApplyCircuit(_ t: Tableau, _ gates: [Gate]) throws -> Tableau`
 
 ### measure_z
 
 **In plain words:** Measures one qubit in the Z basis. If the result is not certain, it is the bit that you give, and the state collapses to match.
+**Inputs:** `_ t: Tableau, _ qubit: Int, randomBit: Bool`. **Result:** `Measurement`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.measureZ(_ t: Tableau, _ qubit: Int, randomBit: Bool) throws -> Measurement`
 
 ### measure_pauli
 
 **In plain words:** Measures any Hermitian Pauli string (phase +1 or -1).
+**Inputs:** `_ t: Tableau, _ p: PauliString, randomBit: Bool`. **Result:** `Measurement`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.measurePauli(_ t: Tableau, _ p: PauliString, randomBit: Bool) throws -> Measurement`
 
 ### expectation
 
 **In plain words:** Gives the mean value of a Hermitian Pauli string on the state: -1, 0 or 1. The state does not change.
+**Inputs:** `_ t: Tableau, _ p: PauliString`. **Result:** `Int32`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.expectation(_ t: Tableau, _ p: PauliString) throws -> Int32`
 
 ### reset_z
 
 **In plain words:** Sets a qubit to `|0>`: it measures Z and flips the qubit if the result was -1.
+**Inputs:** `_ t: Tableau, _ qubit: Int, randomBit: Bool`. **Result:** `Measurement`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.resetZ(_ t: Tableau, _ qubit: Int, randomBit: Bool) throws -> Measurement`
 
 ### stabilizer_canonical_form
 
 **In plain words:** Gives the unique canonical stabilizer rows and signs of a state, as two `long[]`.
+**Inputs:** `_ t: Tableau`. **Result:** `CanonicalForm`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.stabilizerCanonicalForm(_ t: Tableau) throws -> CanonicalForm`
 
 ### states_equal
 
 **In plain words:** Tells if two states of the same size are the same state.
+**Inputs:** `_ a: Tableau, _ b: Tableau`. **Result:** `Bool`. **It fails when:** the library rejects an input (`PauliError`).
 
 **Swift:** `Pauli.statesEqual(_ a: Tableau, _ b: Tableau) throws -> Bool`
 
