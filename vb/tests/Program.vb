@@ -34,10 +34,10 @@ Module Program
         Return d.FullName
     End Function
 
-    Private Function Rows(root As String, file As String) As List(Of String())
+    Private Function Rows(root As String, fileName As String) As List(Of String())
         Dim result As New List(Of String())()
         Dim first As Boolean = True
-        For Each line As String In File.ReadAllLines(Path.Combine(root, "tests", "fixtures", file))
+        For Each line As String In File.ReadAllLines(Path.Combine(root, "tests", "fixtures", fileName))
             If line.Length = 0 OrElse line.StartsWith("#", StringComparison.Ordinal) Then
                 Continue For
             End If
