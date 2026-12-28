@@ -627,7 +627,7 @@ All functions below work on a state kept as a `Tableau`. They fail with a `Pauli
 
 ## Technical notes
 
-The workflow `.github/workflows/nuget.yml` builds it and publishes it on a `v*` tag.
+The workflow `.github/workflows/nuget.yml` builds the package and tests it on each platform. It runs on a `v*` tag and on a push to `nuget/**`, and uploads the tested `.nupkg` as the artifact `nuget-package`. It publishes nothing: the upload is done by `ricemath/ricemath-publish`. The package is not on nuget.org yet.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
