@@ -1,0 +1,2 @@
+error_kind	the exception class PauliException holds the kind as the enum ErrorKind, so a status code is not given back as a number
+error_kind_name	the name of the kind is the name of the enum value (ErrorKind.name())
