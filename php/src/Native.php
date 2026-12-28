@@ -214,7 +214,7 @@ final class Native
         $reason = self::text($d->reason, 128);
         $field = self::text($d->field, 32);
         $position = intdiv($code, 256) - 1;
-        $message = $fn . ': ' . self::text(\FFI::cast('char *', $f->rm_pauli_error_kind_name($code)), 64)
+        $message = $fn . ': ' . (string) $f->rm_pauli_error_kind_name($code)
             . ($reason !== '' ? ': ' . $reason : '');
         return new PauliException(
             $message,
