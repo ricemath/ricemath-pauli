@@ -76,7 +76,7 @@ Output:
 
 ```text
 +XX
-+XX,+ZZ
++ZI,+IX,+XX,+ZZ
 ```
 
 The values are immutable. A function that changes a tableau gives a new tableau. The result classes `PauliString`, `Tableau`, `Gate`, `Measurement` and `ZCircuit` are `readonly`. Each call uses its own memory and keeps nothing after it returns.
