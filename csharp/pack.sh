@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pack the C# binding with the C library into target/nuget, then run the replay against that package
+# Pack the C# binding with the C library into target/csharp/pkg, then run the replay against that package
 # from the local folder only. No library variable is set. Run from the repository root.
 # Optional first argument: a folder that holds runtimes/<rid>/native/ (the assembled libraries of the workflow).
 # Without it the C library of this platform is taken from target/release.
@@ -25,14 +25,14 @@ if [ -z "$natives" ]; then
   cp "target/release/$file" "$natives/runtimes/$rid/native/"
 fi
 natives=$(cd "$natives" && pwd)
-rm -rf target/nuget target/csharp/replay-packages
-mkdir -p target/nuget
-dotnet pack csharp/src/RiceMath.Pauli.csproj -c Release -nologo -v q -o target/nuget "-p:PauliNatives=$natives"
-pkg="target/nuget/RiceMath.Pauli.$version.nupkg"
+rm -rf target/csharp/pkg target/csharp/replay-packages
+mkdir -p target/csharp/pkg
+dotnet pack csharp/src/RiceMath.Pauli.csproj -c Release -nologo -v q -o target/csharp/pkg "-p:PauliNatives=$natives"
+pkg="target/csharp/pkg/RiceMath.Pauli.$version.nupkg"
 [ -f "$pkg" ] || { echo "the package is not named for the version $version of Cargo.toml" >&2; exit 1; }
 python3 -I csharp/check-package.py "$pkg" "$version"
 unset RICEMATH_PAULI_LIB
-dotnet restore csharp/replay/RiceMath.Pauli.Replay.csproj --source "$PWD/target/nuget" \
+dotnet restore csharp/replay/RiceMath.Pauli.Replay.csproj --source "$PWD/target/csharp/pkg" \
   --packages "$PWD/target/csharp/replay-packages" "-p:PauliVersion=$version" >/dev/null
 dotnet build csharp/replay/RiceMath.Pauli.Replay.csproj --no-restore -c Release -nologo -v q "-p:PauliVersion=$version"
 RICEMATH_PAULI_REPO="$PWD" dotnet target/csharp/bin/RiceMath.Pauli.Replay/Release/net10.0/RiceMath.Pauli.Replay.dll
