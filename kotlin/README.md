@@ -425,12 +425,6 @@ The state functions `zero_state`, `state_apply_gate`, `state_apply_circuit`, `me
 
 **Kotlin:** `randomPauliNonidentity(...)`
 
-### error_kind
-
-**In plain words:** Gives the error category number from an encoded C status code.
-
-**Kotlin:** `errorKind(...)`
-
 ### identity
 
 **In plain words:** Gives the Pauli string with the letter `I` on every qubit.

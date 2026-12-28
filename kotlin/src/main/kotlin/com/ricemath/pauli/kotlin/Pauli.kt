@@ -1,15 +1,38 @@
 package com.ricemath.pauli.kotlin
 
-import com.ricemath.pauli.Gate
-import com.ricemath.pauli.Measurement
+import com.ricemath.pauli.ErrorKind as JavaErrorKind
+import com.ricemath.pauli.Gate as JavaGate
+import com.ricemath.pauli.Measurement as JavaMeasurement
 import com.ricemath.pauli.Pauli as JavaPauli
-import com.ricemath.pauli.PauliString
-import com.ricemath.pauli.Tableau
-import com.ricemath.pauli.ZCircuit
+import com.ricemath.pauli.PauliException as JavaPauliException
+import com.ricemath.pauli.PauliString as JavaPauliString
+import com.ricemath.pauli.Tableau as JavaTableau
+import com.ricemath.pauli.ZCircuit as JavaZCircuit
 import java.util.function.LongSupplier
 
 // This file is a thin layer over the Java class `com.ricemath.pauli.Pauli`.
 // It does no calculation and makes no native call of its own.
+
+/** A Pauli string: the fields `n`, `x`, `z` and `phase`. */
+typealias PauliString = JavaPauliString
+
+/** A Clifford tableau: the fields `n`, `bits` and `signs`. */
+typealias Tableau = JavaTableau
+
+/** One gate: the fields `kind`, `a` and `b`. */
+typealias Gate = JavaGate
+
+/** The result of a measurement: the fields `outcome`, `random` and `state`. */
+typealias Measurement = JavaMeasurement
+
+/** A circuit that makes a Pauli string from Z: the fields `gates` and `target`. */
+typealias ZCircuit = JavaZCircuit
+
+/** The exception that the library throws when it rejects an input. */
+typealias PauliException = JavaPauliException
+
+/** The kind of an error. */
+typealias ErrorKind = JavaErrorKind
 
 /** The constant `LETTER_I` of the library. */
 const val LETTER_I: Int = JavaPauli.LETTER_I

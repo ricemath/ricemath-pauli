@@ -1,4 +1,3 @@
-import com.ricemath.pauli.PauliException
 import com.ricemath.pauli.kotlin.*
 import java.nio.file.Files
 import java.nio.file.Path
