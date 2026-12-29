@@ -209,10 +209,10 @@ if (process.argv[2] === "--check-workflows") {
       const source = readFileSync(file, "utf8");
       assert.match(
         source,
-        /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9$/m,
+        /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:228e761ebd0252ddda32759ecacd9cf058e94b2e3def95fdd3ce17352bf61bed$/m,
         file,
       );
-      assert.doesNotMatch(source, /ricemath-gate:(?!@)|ricemath-gate@sha256:(?!ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9\b)/, file);
+      assert.doesNotMatch(source, /ricemath-gate:(?!@)|ricemath-gate@sha256:(?!228e761ebd0252ddda32759ecacd9cf058e94b2e3def95fdd3ce17352bf61bed\b)/, file);
     }
   });
   test("Given the gate job, when read, then the checkout has fetch-depth 0 and the safe.directory line", () => {

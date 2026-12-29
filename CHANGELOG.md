@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- GitHub CI gate runs with corrected tool versions in its shared image.
+
 - C#: the NuGet workflow `.github/workflows/nuget.yml` builds and tests the package `RiceMath.Pauli` and uploads it as the artifact `nuget-package`; it publishes nothing. The upload is done by `ricemath/ricemath-publish`. The package is not on nuget.org yet.
 - Kotlin, PHP, Swift and Visual Basic each have a page. Each package is in preparation. A Kotlin program can call the Java classes now, a PHP or Swift program can call the C library now, and a Visual Basic program can call the C# assembly now.
 - C library: the shared library names itself by its file name (`libricemath_pauli_capi.so` on Linux, `@rpath/libricemath_pauli_capi.dylib` on macOS), so a program finds it where it is installed, not in the build folder of the release machine.
