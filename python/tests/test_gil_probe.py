@@ -3,12 +3,12 @@
 
 from __future__ import annotations
 
-import json
-import os
-import subprocess
+import multiprocessing
 import sys
 import sysconfig
 from pathlib import Path
+
+import gil_probe
 
 HERE = Path(__file__).resolve().parent
 PACKAGE_ROOT = HERE.parent
@@ -17,21 +17,18 @@ PACKAGE_ROOT = HERE.parent
 def compare(state: dict[str, bool], *, free_threaded: bool) -> bool:
     """Return True when the pair is right: equal with a lock, both False when free-threaded."""
     if free_threaded:
-        return state["before"] is False and state["after"] is False
+        return not state["before"] and not state["after"]
     return state["before"] == state["after"]
 
 
 def probe() -> dict[str, bool]:
-    """Run the probe in a fresh process and return its two values."""
-    env = {**os.environ, "PYTHONPATH": str(PACKAGE_ROOT)}
-    done = subprocess.run(  # noqa: S603
-        [sys.executable, str(HERE / "gil_probe.py")],
-        capture_output=True,
-        text=True,
-        check=True,
-        env=env,
-    )
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    """Run the probe in a fresh spawned process and return its two values."""
+    sys.path.insert(0, str(PACKAGE_ROOT))
+    try:
+        with multiprocessing.get_context("spawn").Pool(1) as pool:
+            return pool.apply(gil_probe.measure)
+    finally:
+        sys.path.remove(str(PACKAGE_ROOT))
 
 
 def test_import_keeps_the_lock_state() -> None:
