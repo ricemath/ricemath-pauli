@@ -82,7 +82,7 @@ fn check(file: &str, text: &str) -> Vec<String> {
                 _ => errs.push(format!("{file}: job {job} calls cpanm without an earlier install with PERL5LIB")),
             }
         }
-        if let Some(c) = first(&body, |l| calls(l, "pytest") || l.contains("-m pytest")) {
+        if let Some(c) = first(&body, |l| !l.contains("pip install") && (calls(l, "pytest") || l.contains("-m pytest"))) {
             let ok = first(&body, |l| l.contains("pip install") && l.contains("pytest"));
             if !matches!(ok, Some(a) if a < c) {
                 errs.push(format!("{file}: job {job} calls pytest without an earlier install"));
