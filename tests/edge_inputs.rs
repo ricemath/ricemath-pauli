@@ -2,10 +2,10 @@
 //! function, and wrong lengths. The crate has no floating point, so there is no NaN case. The result is an
 //! error or a value, never a panic. The message names the function.
 //!
-//! Functions that take no number and have no failure path are in the `plain_api.rs` pins only; these are named
-//! here so that `api_names.rs` finds them: n x z bits signs view phase exponent is_real conj from_bits
-//! from_exponent identity inverse tableau row support weight commutes letter product version error_kind
-//! error_kind_name.
+// Functions that take no number and have no failure path are in the `plain_api.rs` pins only; these are named
+// here so that `api_names.rs` finds them: n x z bits signs view phase exponent is_real conj from_bits
+// from_exponent identity inverse tableau row support weight commutes letter product version error_kind
+// error_kind_name.
 
 // not here: error_kind: C library only; it maps an Error to a number, tested in capi/.
 // not here: error_kind_name: C library only; it gives a text, tested in capi/.
@@ -236,6 +236,14 @@ fn empty_lists_and_wrong_lengths() {
                 random_pauli_nonidentity(&mut out, &mut || 7)
             })
         });
+    }
+}
+
+#[test]
+fn short_lists_for_states_and_products() {
+    for len in [0usize, 1, 2, 3, 4, 5, 13, 100] {
+        let name = format!("lengths {len}");
+        let a = [len];
         run(&name, &a, || {
             on_state(3, |s, _| {
                 let p = Pauli::identity(3, [0u64], [0u64])?;
