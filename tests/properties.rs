@@ -294,6 +294,22 @@ fn gate_identities_hold() {
             base,
             "SWAP SWAP"
         );
+    });
+}
+
+#[test]
+fn square_root_and_two_qubit_identities_hold() {
+    law(22, |r| {
+        let (n, bits, signs) = clifford(r, 2, 6);
+        let start = tab(n, &bits, &signs);
+        let (a, b) = (r.below(0, n), r.below(0, n));
+        let b = if a == b { (a + 1) % n } else { b };
+        let run = |f: &dyn Fn(&mut Tableau<Vec<u64>>)| {
+            let mut t = start.clone();
+            f(&mut t);
+            (t.bits().to_vec(), t.signs().to_vec())
+        };
+        let base = (start.bits().to_vec(), start.signs().to_vec());
         assert_eq!(
             run(&|t| {
                 apply_sqrt_x(t, a).unwrap();
