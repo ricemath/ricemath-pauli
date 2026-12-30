@@ -1,11 +1,11 @@
-//! Runs the self-test of tools/gate_scope.py: the review gate must leave out only the steps of the
-//! languages that a change does not touch. The check passes with a message when python3 or the
-//! file is not there, because the crate package has no tools/ folder.
+//! Runs the self-test of `tools/gate_scope.py`: the review gate must leave out only the steps of the
+//! languages that a change does not touch. The check passes with a message when `python3` or the
+//! file is not there, because the crate package has no `tools/` folder.
 
 use std::path::Path;
 use std::process::Command;
 
-/// The gate_scope self-test exits 0 on this repository.
+/// The `gate_scope` self-test exits 0 on this repository.
 #[test]
 fn gate_scope_self_test_passes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
