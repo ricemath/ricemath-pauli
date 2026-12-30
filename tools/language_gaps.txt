@@ -1,0 +1,19 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+apply_h: matlab
+apply_s: matlab
+apply_s_dag: matlab
+apply_swap: matlab
+apply_x: matlab
+apply_y: matlab
+apply_z: matlab
+random_clifford: excel-xll
+random_pauli: excel-xll
+random_pauli_nonidentity: excel-xll
+set_letter: perl
+state_apply_circuit: go matlab perl r
+state_apply_gate: go perl r
+support: matlab
+tableau_identity: perl
+tableau_row: matlab perl
+version: excel-xll
+zero_state: r
