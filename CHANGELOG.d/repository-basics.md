@@ -1,0 +1,1 @@
+- Repository checks: `tools/check_basics.py` checks the needed files, one version in all package files, pinned actions, links, words and the crate file. The release workflows write a parts list (SBOM) and a build proof for the crate file and the C archives; the C archives have a pkg-config file. A test checks that the import of the Python package does not turn the GIL on.
