@@ -321,3 +321,37 @@ fn text_edges() {
         });
     }
 }
+
+/// A writer that fails after `left` characters: a failing writer gives an error, not a panic.
+struct Short(usize);
+
+impl core::fmt::Write for Short {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        self.0 = self.0.checked_sub(s.len()).ok_or(core::fmt::Error)?;
+        Ok(())
+    }
+}
+
+#[test]
+fn writers_phases_and_constant_sources() {
+    for left in [0usize, 1, 2, 3, 5, 100] {
+        run("write_pauli", &[left], || {
+            on_pauli(|p| {
+                p.set_phase(Phase::from_exponent(3));
+                text::write_pauli_sparse(p, &mut Short(left)).map_err(|_| Error::NotSymplectic)?;
+                text::write_pauli_reversed(p, &mut Short(left))
+                    .map_err(|_| Error::NotSymplectic)?;
+                write_pauli(p, &mut Short(left)).map_err(|_| Error::NotSymplectic)
+            })
+        });
+        run("write_tableau", &[left], || {
+            on3(|t| write_tableau(t, &mut Short(left)).map_err(|_| Error::NotSymplectic))
+        });
+    }
+    // A constant source can use up the draws; the answer is an error, not a loop or a panic.
+    for word in [0u64, 1, u64::MAX] {
+        run("random_clifford", &[], || {
+            on3(|t| random_clifford(t, &mut || word))
+        });
+    }
+}

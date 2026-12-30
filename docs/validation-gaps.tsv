@@ -1,0 +1,43 @@
+# function	reason (a function that docs/validation-report.json does not hold)
+apply_cy	compared with fixture rows in tests/two_more.rs
+apply_iswap	compared with fixture rows in tests/two_more.rs
+apply_iswap_dag	compared with fixture rows in tests/two_more.rs
+apply_sqrt_x	compared with fixture rows in tests/sqrt_gates.rs
+apply_sqrt_x_dag	compared with fixture rows in tests/sqrt_gates.rs
+apply_sqrt_y	compared with fixture rows in tests/sqrt_gates.rs
+apply_sqrt_y_dag	compared with fixture rows in tests/sqrt_gates.rs
+apply_sqrt_xx	compared with fixture rows in tests/sqrt_pp.rs
+apply_sqrt_xx_dag	compared with fixture rows in tests/sqrt_pp.rs
+apply_sqrt_yy	compared with fixture rows in tests/sqrt_pp.rs
+apply_sqrt_yy_dag	compared with fixture rows in tests/sqrt_pp.rs
+apply_sqrt_zz	compared with fixture rows in tests/sqrt_pp.rs
+apply_sqrt_zz_dag	compared with fixture rows in tests/sqrt_pp.rs
+parse_pauli_reversed	text form: compared with fixture rows in tests/reversed_text.rs
+write_pauli_reversed	gives a text: compared with fixture rows in tests/reversed_text.rs
+parse_pauli_sparse	text form: compared with fixture rows in tests/sparse_text.rs
+write_pauli_sparse	gives a text: compared with fixture rows in tests/sparse_text.rs
+zero_state	no reference rows of its own; checked by properties in tests/state.rs
+states_equal	checked only by properties in tests/state.rs
+stabilizer_canonical_form	checked by group membership and properties in tests/state.rs
+state_work_len	size helper; checked in tests/state.rs
+canonical_rows_len	size helper; checked in tests/state.rs
+set_phase	setter; no reference rows; used by tests/propagate.rs
+conj	exact whole number phase; no reference rows; used in tests/replay_guard.rs
+exponent	exact whole number phase; no reference rows; used in tests/text.rs
+from_exponent	exact whole number phase; no reference rows; used in tests/propagate.rs
+is_real	exact whole number phase; no reference rows; used in tests/state.rs
+set_letter	setter; no reference rows; the law of tests/properties.rs and the edge sweep of tests/edge_inputs.rs
+from_bits	exact bits to letter map; no reference rows; the law of tests/properties.rs
+letter	getter; no reference rows; used in tests/two.rs
+check	Gate::check checks indices only; no reference rows; used in tests/gate_scope.rs
+bits	getter; no reference rows
+new	constructor; no reference rows
+identity	constructor; no reference rows
+row	getter; no reference rows
+error_kind	C library only; no reference rows; checked by unit tests
+error_kind_name	C library only; gives a text; checked by unit tests
+version	C library only; gives a text, the crate version
+state_apply_gate	C name of state::apply_gate; no reference rows of its own
+state_apply_circuit	C name of state::apply_circuit; no reference rows of its own
+tableau_identity	C name of Tableau::identity; constructor; no reference rows
+tableau_row	C name of Tableau::row; getter; no reference rows
