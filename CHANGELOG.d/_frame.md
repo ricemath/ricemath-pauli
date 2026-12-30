@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+<!-- parts -->
 - GitHub CI gate runs with corrected tool versions in its shared image.
 
 - C#: the NuGet workflow `.github/workflows/nuget.yml` builds and tests the package `RiceMath.Pauli` and uploads it as the artifact `nuget-package`; it publishes nothing. The upload is done by `ricemath/ricemath-publish`. The package is not on nuget.org yet.

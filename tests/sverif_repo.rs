@@ -9,6 +9,17 @@ use ricemath_pauli::inverse::inverse;
 use ricemath_pauli::pauli::{commutes, product, symplectic_inner_product, weight};
 use ricemath_pauli::{Gate, apply_circuit, synthesis_bound};
 
+/// The text of a joined file, made at run time by `tools/parts.py` (the file is not in git).
+fn joined(name: &str) -> String {
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", name])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs");
+    assert!(out.status.success(), "parts.py --show {name} failed");
+    String::from_utf8(out.stdout).expect("joined file is text")
+}
+
 // Collect attached function docs, including generic methods and const functions.
 fn public_function_docs(source: &str) -> Vec<(String, String)> {
     let mut result = Vec::new();
@@ -185,7 +196,7 @@ fn python_scope_descriptions_agree() {
     for doc in [
         plan,
         include_str!("../README.md"),
-        include_str!("../CHANGELOG.md"),
+        joined("CHANGELOG.md").as_str(),
     ] {
         assert!(doc.contains("python/pyrmathpauli/"));
     }
@@ -197,7 +208,7 @@ fn python_scope_descriptions_agree() {
 fn upstream_classification_requires_read_evidence() {
     let report = include_str!("../docs/sverif/report.md");
     let listing = include_str!("../docs/sources/stim-pauli-tableau-api.md");
-    let provenance = include_str!("../PROVENANCE.md");
+    let provenance = joined("PROVENANCE.md");
     let listed: Vec<&str> = listing
         .lines()
         .filter(|l| l.starts_with("| `stim."))

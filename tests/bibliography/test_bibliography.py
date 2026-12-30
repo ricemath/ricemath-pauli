@@ -115,13 +115,26 @@ class Sample(unittest.TestCase):
         assert any("heading" in e and "alpha" in e for e in errs), errs
 
     def test_edited_generated_file_fails(self) -> None:
-        """Case: edited generated file fails."""
+        """Case: edited generated doc comment fails."""
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             build(root)
-            (root / "docs/pages/bibliography.md").write_text("changed\n")
+            rs = root / "src/m.rs"
+            rs.write_text(rs.read_text().replace("# References", "# Changed"))
             errs = B.check(root)
-            assert any("bibliography.md" in e and "--write" in e for e in errs), errs
+            assert any("src/m.rs" in e and "--write" in e for e in errs), errs
+
+    def test_check_writes_files_that_are_not_in_git(self) -> None:
+        """Case: check writes bibliography.md and works.bib and does not compare them."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            build(root)
+            page = root / "docs/pages/bibliography.md"
+            page.write_text("changed\n")
+            errs = B.check(root)
+            assert not any("bibliography.md" in e for e in errs), errs
+            assert page.read_text().startswith("# Bibliography")
+            assert (root / "docs/bibliography/works.bib").is_file()
 
     def test_spec_read_may_not_exceed_register(self) -> None:
         """Case: spec read may not exceed register."""

@@ -14,7 +14,13 @@ fn checker_exempts_capi_and_wasm_only() {
 
 #[test]
 fn baseline_has_no_wasm_exceptions() {
-    let text = fs::read_to_string("tools/lint/baseline.txt").expect("baseline is readable");
+    let out = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "tools/lint/baseline.txt"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .expect("python3 runs");
+    assert!(out.status.success(), "parts.py --show failed");
+    let text = String::from_utf8(out.stdout).expect("baseline is text");
     assert!(
         !text
             .lines()
