@@ -1,7 +1,11 @@
 //! Property tests with a fixed seed: laws, symmetry and round trips. A failure gives the seed case.
 //! The crate is exact (no floating point), so each law holds with no tolerance.
 
-use ricemath_pauli::circuit::{invert_circuit, propagate_pauli, propagate_pauli_back};
+use ricemath_pauli::circuit::{
+    cancel_inverse_pairs, invert_circuit, propagate_pauli, propagate_pauli_back,
+};
+use ricemath_pauli::inverse::conjugate_inverse;
+use ricemath_pauli::random::{random_pauli, random_pauli_nonidentity};
 use ricemath_pauli::single::{apply_sqrt_x, apply_sqrt_y, apply_sqrt_y_dag};
 use ricemath_pauli::state::{expectation, measure_z, state_work_len, zero_state};
 use ricemath_pauli::text::{parse_pauli_reversed, parse_pauli_sparse, write_pauli_reversed};
@@ -51,7 +55,12 @@ fn tab(n: usize, bits: &[u64], signs: &[u64]) -> Tableau<Vec<u64>> {
 }
 
 fn identity(n: usize) -> Tableau<Vec<u64>> {
-    Tableau::identity(n, vec![0; tableau_bits_len(n).unwrap()], vec![0; tableau_signs_len(n).unwrap()]).unwrap()
+    Tableau::identity(
+        n,
+        vec![0; tableau_bits_len(n).unwrap()],
+        vec![0; tableau_signs_len(n).unwrap()],
+    )
+    .unwrap()
 }
 
 /// A random Pauli of `n` qubits.
@@ -96,7 +105,11 @@ fn a_clifford_times_its_inverse_is_the_identity() {
         let mut out = identity(n);
         compose(&t, &inv, &mut out).unwrap();
         let id = identity(n);
-        assert_eq!((out.bits(), out.signs()), (id.bits(), id.signs()), "n = {n}");
+        assert_eq!(
+            (out.bits(), out.signs()),
+            (id.bits(), id.signs()),
+            "n = {n}"
+        );
     });
 }
 
@@ -111,7 +124,11 @@ fn synthesis_round_trips_and_the_inverse_circuit_undoes_it() {
         assert!(m <= g.len());
         let mut built = identity(n);
         apply_circuit(&mut built, &g[..m]).unwrap();
-        assert_eq!((built.bits(), built.signs()), (t.bits(), t.signs()), "n = {n}");
+        assert_eq!(
+            (built.bits(), built.signs()),
+            (t.bits(), t.signs()),
+            "n = {n}"
+        );
         let mut back = vec![Gate::H(0); m];
         invert_circuit(n, &g[..m], &mut back).unwrap();
         apply_circuit(&mut built, &back).unwrap();
@@ -184,12 +201,18 @@ fn text_forms_round_trip() {
         text::write_pauli_sparse(&p, &mut s).unwrap();
         let (mut x, mut z) = (vec![0; words(n)], vec![0; words(n)]);
         if weight(&p) > 0 {
-            assert!(same(&parse_pauli_sparse(&s, n, &mut x, &mut z).unwrap(), &p), "{s}");
+            assert!(
+                same(&parse_pauli_sparse(&s, n, &mut x, &mut z).unwrap(), &p),
+                "{s}"
+            );
         }
         let mut s = String::new();
         write_pauli_reversed(&p, &mut s).unwrap();
         let (mut x, mut z) = (vec![0; words(n)], vec![0; words(n)]);
-        assert!(same(&parse_pauli_reversed(&s, &mut x, &mut z).unwrap(), &p), "{s}");
+        assert!(
+            same(&parse_pauli_reversed(&s, &mut x, &mut z).unwrap(), &p),
+            "{s}"
+        );
     });
 }
 
@@ -200,7 +223,10 @@ fn tableau_text_round_trips() {
         let t = tab(n, &bits, &signs);
         let mut s = String::new();
         write_tableau(&t, &mut s).unwrap();
-        let (mut b, mut g) = (vec![0; tableau_bits_len(n).unwrap()], vec![0; tableau_signs_len(n).unwrap()]);
+        let (mut b, mut g) = (
+            vec![0; tableau_bits_len(n).unwrap()],
+            vec![0; tableau_signs_len(n).unwrap()],
+        );
         let back = parse_tableau(&s, &mut b, &mut g).unwrap();
         assert_eq!((back.bits(), back.signs()), (t.bits(), t.signs()), "{s}");
     });
@@ -219,21 +245,103 @@ fn gate_identities_hold() {
             (t.bits().to_vec(), t.signs().to_vec())
         };
         let base = (start.bits().to_vec(), start.signs().to_vec());
-        assert_eq!(run(&|t| { apply_h(t, a).unwrap(); apply_h(t, a).unwrap(); }), base, "H H");
-        assert_eq!(run(&|t| { for _ in 0..4 { apply_s(t, a).unwrap(); } }), base, "S^4");
-        assert_eq!(run(&|t| { apply_s(t, a).unwrap(); apply_s_dag(t, a).unwrap(); }), base, "S Sdag");
-        assert_eq!(run(&|t| { apply_cx(t, a, b).unwrap(); apply_cx(t, a, b).unwrap(); }), base, "CX CX");
-        assert_eq!(run(&|t| { apply_cz(t, a, b).unwrap(); apply_cz(t, b, a).unwrap(); }), base, "CZ symmetric");
-        assert_eq!(run(&|t| { apply_swap(t, a, b).unwrap(); apply_swap(t, b, a).unwrap(); }), base, "SWAP SWAP");
-        assert_eq!(run(&|t| { apply_sqrt_x(t, a).unwrap(); apply_sqrt_x(t, a).unwrap(); }), run(&|t| apply_x(t, a).unwrap()), "sqrt X squared");
-        assert_eq!(run(&|t| { apply_sqrt_y(t, a).unwrap(); apply_sqrt_y_dag(t, a).unwrap(); }), base, "sqrt Y");
-        assert_eq!(run(&|t| { apply_x(t, a).unwrap(); apply_z(t, a).unwrap(); }), run(&|t| { apply_z(t, a).unwrap(); apply_x(t, a).unwrap(); apply_y(t, a).unwrap(); apply_y(t, a).unwrap(); }), "XZ is ZX up to the sign of both");
+        assert_eq!(
+            run(&|t| {
+                apply_h(t, a).unwrap();
+                apply_h(t, a).unwrap();
+            }),
+            base,
+            "H H"
+        );
+        assert_eq!(
+            run(&|t| {
+                for _ in 0..4 {
+                    apply_s(t, a).unwrap();
+                }
+            }),
+            base,
+            "S^4"
+        );
+        assert_eq!(
+            run(&|t| {
+                apply_s(t, a).unwrap();
+                apply_s_dag(t, a).unwrap();
+            }),
+            base,
+            "S Sdag"
+        );
+        assert_eq!(
+            run(&|t| {
+                apply_cx(t, a, b).unwrap();
+                apply_cx(t, a, b).unwrap();
+            }),
+            base,
+            "CX CX"
+        );
+        assert_eq!(
+            run(&|t| {
+                apply_cz(t, a, b).unwrap();
+                apply_cz(t, b, a).unwrap();
+            }),
+            base,
+            "CZ symmetric"
+        );
+        assert_eq!(
+            run(&|t| {
+                apply_swap(t, a, b).unwrap();
+                apply_swap(t, b, a).unwrap();
+            }),
+            base,
+            "SWAP SWAP"
+        );
+        assert_eq!(
+            run(&|t| {
+                apply_sqrt_x(t, a).unwrap();
+                apply_sqrt_x(t, a).unwrap();
+            }),
+            run(&|t| apply_x(t, a).unwrap()),
+            "sqrt X squared"
+        );
+        assert_eq!(
+            run(&|t| {
+                apply_sqrt_y(t, a).unwrap();
+                apply_sqrt_y_dag(t, a).unwrap();
+            }),
+            base,
+            "sqrt Y"
+        );
+        assert_eq!(
+            run(&|t| {
+                apply_x(t, a).unwrap();
+                apply_z(t, a).unwrap();
+            }),
+            run(&|t| {
+                apply_z(t, a).unwrap();
+                apply_x(t, a).unwrap();
+                apply_y(t, a).unwrap();
+                apply_y(t, a).unwrap();
+            }),
+            "XZ is ZX up to the sign of both"
+        );
         assert_eq!(
             run(&|t| apply_swap(t, a, b).unwrap()),
-            run(&|t| { apply_cx(t, a, b).unwrap(); apply_cx(t, b, a).unwrap(); apply_cx(t, a, b).unwrap(); }),
+            run(&|t| {
+                apply_cx(t, a, b).unwrap();
+                apply_cx(t, b, a).unwrap();
+                apply_cx(t, a, b).unwrap();
+            }),
             "SWAP is three CX"
         );
-        assert_eq!(run(&|t| { apply_iswap(t, a, b).unwrap(); apply_iswap(t, a, b).unwrap(); apply_iswap(t, a, b).unwrap(); apply_iswap(t, a, b).unwrap(); }), base, "iSWAP^4");
+        assert_eq!(
+            run(&|t| {
+                apply_iswap(t, a, b).unwrap();
+                apply_iswap(t, a, b).unwrap();
+                apply_iswap(t, a, b).unwrap();
+                apply_iswap(t, a, b).unwrap();
+            }),
+            base,
+            "iSWAP^4"
+        );
     });
 }
 
@@ -257,9 +365,13 @@ fn a_circuit_and_its_back_propagation_agree() {
         let mut b = identity(n);
         apply_circuit(&mut a, &g).unwrap();
         let mut kept = g.clone();
-        let k = ricemath_pauli::circuit::cancel_inverse_pairs(n, &mut kept).unwrap();
+        let k = cancel_inverse_pairs(n, &mut kept).unwrap();
         apply_circuit(&mut b, &kept[..k]).unwrap();
-        assert_eq!((a.bits(), a.signs()), (b.bits(), b.signs()), "cancel keeps the action");
+        assert_eq!(
+            (a.bits(), a.signs()),
+            (b.bits(), b.signs()),
+            "cancel keeps the action"
+        );
     });
 }
 
@@ -267,7 +379,12 @@ fn a_circuit_and_its_back_propagation_agree() {
 fn measuring_twice_gives_the_same_outcome() {
     law(19, |r| {
         let n = r.below(1, 6);
-        let mut s = zero_state(n, vec![0; tableau_bits_len(n).unwrap()], vec![0; tableau_signs_len(n).unwrap()]).unwrap();
+        let mut s = zero_state(
+            n,
+            vec![0; tableau_bits_len(n).unwrap()],
+            vec![0; tableau_signs_len(n).unwrap()],
+        )
+        .unwrap();
         state::apply_circuit(&mut s, &gates(r, n, 10)).unwrap();
         let mut work = vec![0; state_work_len(n).unwrap()];
         let q = r.below(0, n);
