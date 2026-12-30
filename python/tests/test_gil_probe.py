@@ -24,7 +24,7 @@ def compare(state: dict[str, bool], *, free_threaded: bool) -> bool:
 def probe() -> dict[str, bool]:
     """Run the probe in a fresh process and return its two values."""
     env = {**os.environ, "PYTHONPATH": str(PACKAGE_ROOT)}
-    done = subprocess.run(
+    done = subprocess.run(  # noqa: S603
         [sys.executable, str(HERE / "gil_probe.py")],
         capture_output=True,
         text=True,
