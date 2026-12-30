@@ -50,14 +50,15 @@ fn changes(old: &str, new: &str) -> Vec<String> {
         .collect()
 }
 
-/// A fixed generator of 64 bit words.
+/// A fixed generator of 64 bit words (splitmix64).
 fn rng(seed: u64) -> impl FnMut() -> u64 {
     let mut s = seed;
     move || {
-        s ^= s << 13;
-        s ^= s >> 7;
-        s ^= s << 17;
-        s
+        s = s.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = s;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
     }
 }
 
