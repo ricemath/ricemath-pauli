@@ -46,8 +46,7 @@ fn calls(line: &str, word: &str) -> bool {
         .any(|w| w == word)
 }
 
-fn check(file: &str, text: &str) -> Vec<String> {
-    let mut errs = Vec::new();
+fn lib_errors(file: &str, text: &str) -> Vec<String> {
     let mut used: Vec<String> = Vec::new();
     let mut defined: Vec<String> = Vec::new();
     for line in text.lines().filter(|l| !is_comment(l)) {
@@ -56,7 +55,9 @@ fn check(file: &str, text: &str) -> Vec<String> {
         while let Some(p) = line[i..].find("LIB_") {
             let s = i + p;
             let mut e = s + 4;
-            while e < b.len() && (b[e].is_ascii_uppercase() || b[e].is_ascii_digit() || b[e] == b'_') {
+            while e < b.len()
+                && (b[e].is_ascii_uppercase() || b[e].is_ascii_digit() || b[e] == b'_')
+            {
                 e += 1;
             }
             let name = line[s..e].to_string();
@@ -68,33 +69,54 @@ fn check(file: &str, text: &str) -> Vec<String> {
             i = e;
         }
     }
-    for n in &used {
-        if !defined.contains(n) {
-            errs.push(format!("{file}: {n} is used but not defined"));
+    used.iter()
+        .filter(|n| !defined.contains(n))
+        .map(|n| format!("{file}: {n} is used but not defined"))
+        .collect()
+}
+
+fn job_errors(file: &str, job: &str, body: &str) -> Vec<String> {
+    let mut errs = Vec::new();
+    if let Some(c) = first(body, |l| calls(l, "cpanm")) {
+        let ok = first(body, |l| l.contains("install -y cpanminus"));
+        let env = first(body, |l| {
+            l.contains("PERL5LIB=") && l.contains("GITHUB_ENV")
+        });
+        if !matches!((ok, env), (Some(a), Some(b)) if a < c && b < c) {
+            errs.push(format!(
+                "{file}: job {job} calls cpanm without an earlier install with PERL5LIB"
+            ));
         }
     }
+    let py = first(body, |l| {
+        !l.contains("pip install") && (calls(l, "pytest") || l.contains("-m pytest"))
+    });
+    if let Some(c) = py {
+        let ok = first(body, |l| l.contains("pip install") && l.contains("pytest"));
+        if !matches!(ok, Some(a) if a < c) {
+            errs.push(format!(
+                "{file}: job {job} calls pytest without an earlier install"
+            ));
+        }
+    }
+    let java = first(body, |l| {
+        calls(l, "javac") || calls(l, "java") || calls(l, "mvn")
+    });
+    if let Some(c) = java {
+        let ok = first(body, |l| l.contains("actions/setup-java@"));
+        if !matches!(ok, Some(a) if a < c) {
+            errs.push(format!(
+                "{file}: job {job} uses Java without an earlier setup-java step"
+            ));
+        }
+    }
+    errs
+}
+
+fn check(file: &str, text: &str) -> Vec<String> {
+    let mut errs = lib_errors(file, text);
     for (job, body) in jobs(text) {
-        if let Some(c) = first(&body, |l| calls(l, "cpanm")) {
-            let ok = first(&body, |l| l.contains("install -y cpanminus"));
-            let env = first(&body, |l| l.contains("PERL5LIB=") && l.contains("GITHUB_ENV"));
-            match (ok, env) {
-                (Some(a), Some(b)) if a < c && b < c => {}
-                _ => errs.push(format!("{file}: job {job} calls cpanm without an earlier install with PERL5LIB")),
-            }
-        }
-        if let Some(c) = first(&body, |l| !l.contains("pip install") && (calls(l, "pytest") || l.contains("-m pytest"))) {
-            let ok = first(&body, |l| l.contains("pip install") && l.contains("pytest"));
-            if !matches!(ok, Some(a) if a < c) {
-                errs.push(format!("{file}: job {job} calls pytest without an earlier install"));
-            }
-        }
-        let uses_java = first(&body, |l| calls(l, "javac") || calls(l, "java") || calls(l, "mvn"));
-        if let Some(c) = uses_java {
-            let ok = first(&body, |l| l.contains("actions/setup-java@"));
-            if !matches!(ok, Some(a) if a < c) {
-                errs.push(format!("{file}: job {job} uses Java without an earlier setup-java step"));
-            }
-        }
+        errs.extend(job_errors(file, &job, &body));
     }
     errs
 }
