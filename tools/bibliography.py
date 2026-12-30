@@ -3,7 +3,8 @@
 `--check` fails, with the name and what to write, when the register and the code disagree.
 `--write` makes the generated files: docs/bibliography/works.bib, docs/pages/bibliography.md, the
 `# References` part of each rustdoc, the `**Sources:**` line of each function in
-docs/pages/functions.md and the `**Sources and methods:**` line of README.md.
+docs/pages/functions.md. The two files works.bib and bibliography.md are not in git: `--check`
+writes them and does not compare them.
 The form is explained in docs/bibliography/README.md. `--root DIR` selects another repository.
 """
 
@@ -24,6 +25,9 @@ WORDS = {
     "via": "taken from another source that was read",
     "none": "not read by the authors",
 }
+
+
+NOT_IN_GIT = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def slug(heading: str) -> str:
@@ -273,7 +277,10 @@ def check(root: Path) -> list:
             errs.append(f"spec/{fname}: read {read} for {work} is more than the register says")
     for rel, text in generate(root).items():
         p = root / rel
-        if not p.exists() or p.read_text() != text:
+        if rel in NOT_IN_GIT:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text)
+        elif not p.exists() or p.read_text() != text:
             errs.append(
                 f"{rel}: differs from what `python3 -I tools/bibliography.py --write` gives; run it"
             )
@@ -427,19 +434,6 @@ def generate(root: Path) -> dict:
     page = root / "docs/pages/functions.md"
     if page.exists():
         out["docs/pages/functions.md"] = rewrite_page(page.read_text(), keys, funcs, root)
-    readme = root / "README.md"
-    if readme.exists():
-        line = (
-            f"**Sources and methods:** {done} of {total} public functions have a complete "
-            "source entry and "
-            "method section; see [the bibliography](docs/pages/bibliography.md)."
-        )
-        text = readme.read_text()
-        if "**Sources and methods:**" in text:
-            text = re.sub(
-                r"^\*\*Sources and methods:\*\*.*$", lambda _: line, text, flags=re.MULTILINE
-            )
-        out["README.md"] = text
     return out
 
 
