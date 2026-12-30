@@ -3,23 +3,23 @@
 //! The gate runs this test on each processor it builds for. After a wanted change run it with `WRITE_PINS=1`.
 
 use core::fmt::Debug;
-use ricemath_pauli::single::{apply_sqrt_x, apply_sqrt_x_dag, apply_sqrt_y, apply_sqrt_y_dag};
-use ricemath_pauli::state::{
-    canonical_rows_len, expectation, measure_pauli, measure_z, reset_z, stabilizer_canonical_form,
-    state_work_len, states_equal, zero_state,
-};
-use ricemath_pauli::two::{
-    apply_cy, apply_iswap, apply_iswap_dag, apply_sqrt_xx, apply_sqrt_xx_dag, apply_sqrt_yy,
-    apply_sqrt_yy_dag, apply_sqrt_zz, apply_sqrt_zz_dag,
-};
 use ricemath_pauli::circuit::{
     cancel_inverse_pairs, invert_circuit, propagate_pauli, propagate_pauli_back,
 };
 use ricemath_pauli::inverse::conjugate_inverse;
 use ricemath_pauli::random::{random_pauli, random_pauli_nonidentity};
+use ricemath_pauli::single::{apply_sqrt_x, apply_sqrt_x_dag, apply_sqrt_y, apply_sqrt_y_dag};
+use ricemath_pauli::state::{
+    canonical_rows_len, expectation, measure_pauli, measure_z, reset_z, stabilizer_canonical_form,
+    state_work_len, states_equal, zero_state,
+};
 use ricemath_pauli::synthesis::{pauli_to_z_bound, pauli_to_z_circuit};
 use ricemath_pauli::text::{
     parse_pauli_reversed, parse_pauli_sparse, write_pauli_reversed, write_pauli_sparse,
+};
+use ricemath_pauli::two::{
+    apply_cy, apply_iswap, apply_iswap_dag, apply_sqrt_xx, apply_sqrt_xx_dag, apply_sqrt_yy,
+    apply_sqrt_yy_dag, apply_sqrt_zz, apply_sqrt_zz_dag,
 };
 use ricemath_pauli::*;
 use std::collections::BTreeMap;
@@ -257,7 +257,12 @@ fn tableau_calls(p: &Pauli<&mut [u64]>) -> Vec<Result<String, Error>> {
     let t = Tableau::identity(3, &mut bits[..], &mut signs[..]).unwrap();
     v.push(t.row(4).map(|r| format!("{:?} {:?}", r.x(), r.z())));
     v.push(t.row(6).map(|r| format!("{:?}", r.x())));
-    v.push(Ok(format!("{:?} {:?} {}", t.bits(), t.signs(), t.view().n())));
+    v.push(Ok(format!(
+        "{:?} {:?} {}",
+        t.bits(),
+        t.signs(),
+        t.view().n()
+    )));
     let (mut x, mut z) = ([0u64; 1], [0u64; 1]);
     let mut out = Pauli::identity(3, &mut x[..], &mut z[..]).unwrap();
     v.push(conjugate(&t, p, &mut out).map(|()| format!("{:?}", out.x())));
@@ -265,11 +270,23 @@ fn tableau_calls(p: &Pauli<&mut [u64]>) -> Vec<Result<String, Error>> {
 }
 
 fn circuit_calls() -> Vec<Result<String, Error>> {
-    let g = [Gate::H(0), Gate::Cx(0, 1), Gate::S(2), Gate::S(2), Gate::H(0)];
+    let g = [
+        Gate::H(0),
+        Gate::Cx(0, 1),
+        Gate::S(2),
+        Gate::S(2),
+        Gate::H(0),
+    ];
     let mut out = [Gate::H(0); 5];
     let mut v = vec![invert_circuit(3, &g, &mut out).map(|()| format!("{out:?}"))];
     v.push(invert_circuit(2, &g, &mut out).map(|()| String::new()));
-    let mut c = [Gate::H(0), Gate::H(0), Gate::S(1), Gate::SDag(1), Gate::X(2)];
+    let mut c = [
+        Gate::H(0),
+        Gate::H(0),
+        Gate::S(1),
+        Gate::SDag(1),
+        Gate::X(2),
+    ];
     v.push(cancel_inverse_pairs(3, &mut c).map(|k| format!("{k} {c:?}")));
     v
 }
@@ -281,23 +298,25 @@ fn state_calls(n: usize) -> Vec<Result<String, Error>> {
         v.push(state(n, seed, |s, w| measure_z(s, 0, true, w)).map(|m| format!("{m:?}")));
         v.push(state(n, seed, |s, w| measure_z(s, 1, false, w)).map(|m| format!("{m:?}")));
         v.push(state(n, seed, |s, w| reset_z(s, 1, true, w)).map(|m| format!("{m:?}")));
-        v.push(
-            state(n, seed, |s, w| {
-                with_p(n, &p, |q| measure_pauli(s, q, true, w).map(|m| format!("{m:?}")))?
-            }),
-        );
-        v.push(
-            state(n, seed, |s, w| {
-                with_p(n, &p, |q| expectation(s, q, w).map(|e| e.to_string()))?
-            }),
-        );
         v.push(state(n, seed, |s, w| {
-            let mut rows = vec![0; canonical_rows_len(n)?];
-            let mut signs = vec![0; tableau_signs_len(n)?];
-            stabilizer_canonical_form(s, &mut rows, &mut signs).map(|()| format!("{rows:?} {signs:?}"))
+            with_p(n, &p, |q| {
+                measure_pauli(s, q, true, w).map(|m| format!("{m:?}"))
+            })?
         }));
         v.push(state(n, seed, |s, w| {
-            let (mut bits, mut signs) = (vec![0; tableau_bits_len(n)?], vec![0; tableau_signs_len(n)?]);
+            with_p(n, &p, |q| expectation(s, q, w).map(|e| e.to_string()))?
+        }));
+        v.push(state(n, seed, |s, _w| {
+            let mut rows = vec![0; canonical_rows_len(n)?];
+            let mut signs = vec![0; tableau_signs_len(n)?];
+            stabilizer_canonical_form(s, &mut rows, &mut signs)
+                .map(|()| format!("{rows:?} {signs:?}"))
+        }));
+        v.push(state(n, seed, |s, w| {
+            let (mut bits, mut signs) = (
+                vec![0; tableau_bits_len(n)?],
+                vec![0; tableau_signs_len(n)?],
+            );
             let other = zero_state(n, &mut bits[..], &mut signs[..])?;
             states_equal(s, &other, w).map(|b| b.to_string())
         }));
@@ -379,10 +398,7 @@ fn the_plain_calls_and_their_bits_are_unchanged() {
 
 #[test]
 fn a_changed_or_absent_call_is_named() {
-    assert_eq!(
-        changes("f(1)\t2\n", "f(1)\t2\ng(1)\t3\n"),
-        [""; 0]
-    );
+    assert_eq!(changes("f(1)\t2\n", "f(1)\t2\ng(1)\t3\n"), [""; 0]);
     for new in ["f(1)\t3\n", ""] {
         assert!(changes("f(1)\t2\n", new)[0].starts_with("f(1): was 2"));
     }
