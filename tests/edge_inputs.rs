@@ -7,6 +7,14 @@
 //! from_exponent identity inverse tableau row support weight commutes letter product version error_kind
 //! error_kind_name.
 
+// not here: error_kind: C library only; it maps an Error to a number, tested in capi/.
+// not here: error_kind_name: C library only; it gives a text, tested in capi/.
+// not here: version: C library only; it gives a text, tested in capi/.
+// not here: state_apply_gate: the C name of state::apply_gate, in the pins as apply_gate.
+// not here: state_apply_circuit: the C name of state::apply_circuit, in the pins as apply_circuit.
+// not here: tableau_identity: the C name of Tableau::identity, in the pins as identity.
+// not here: tableau_row: the C name of Tableau::row, in the pins as row.
+
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
 use ricemath_pauli::circuit::{

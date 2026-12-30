@@ -2,6 +2,14 @@
 //! The text of a result is exact: the crate has no floating point, so the same input gives the same bits.
 //! The gate runs this test on each processor it builds for. After a wanted change run it with `WRITE_PINS=1`.
 
+// not here: error_kind: C library only; it maps an Error to a number, tested in capi/.
+// not here: error_kind_name: C library only; it gives a text, tested in capi/.
+// not here: version: C library only; it gives a text, tested in capi/.
+// not here: state_apply_gate: the C name of state::apply_gate, in the pins as apply_gate.
+// not here: state_apply_circuit: the C name of state::apply_circuit, in the pins as apply_circuit.
+// not here: tableau_identity: the C name of Tableau::identity, in the pins as identity.
+// not here: tableau_row: the C name of Tableau::row, in the pins as row.
+
 use core::fmt::Debug;
 use ricemath_pauli::circuit::{
     cancel_inverse_pairs, invert_circuit, propagate_pauli, propagate_pauli_back,
