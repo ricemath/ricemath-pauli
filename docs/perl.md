@@ -12,7 +12,11 @@ Example: you write a circuit of 3 qubits with 10 steps. You ask what the circuit
 
 ## Install
 
-Until then, build it from the source. From the repository root:
+```sh
+cpanm Math::RiceMath::Pauli
+```
+
+If the registry does not have this version, build it from the source. From the repository root:
 
 ```sh
 cargo build --release -p ricemath-pauli-capi
@@ -22,21 +26,9 @@ export RICEMATH_PAULI_LIB=$PWD/target/release/libricemath_pauli_capi.so
 
 The variable `RICEMATH_PAULI_LIB` names the C library. On macOS the file is `libricemath_pauli_capi.dylib`.
 
-When the package is on CPAN, this command installs it:
-
-```sh
-cpanm Math::RiceMath::Pauli
-```
-
 `cpanm` also installs the C library through the dist [Alien::RiceMath](https://metacpan.org/pod/Alien::RiceMath). The loader takes from it only the file for this module.
 
 Download the prebuilt C library from the [GitHub releases](https://github.com/ricemath/ricemath-pauli/releases). Set `RICEMATH_PAULI_LIB` to its full path. You can also install the C library on your system. The loader can then find the system library.
-
-```sh
-cpanm Math::RiceMath::Pauli
-```
-
-If the registry does not have this version, build it from the source using the steps below.
 
 - **Perl:** 5.20 or later.
 - **Perl module:** `FFI::Platypus` 2.00 or later. `Alien::RiceMath` installs the native C library. `Test2::V0` is needed only to run the tests.

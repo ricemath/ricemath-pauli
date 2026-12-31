@@ -32,6 +32,11 @@ WORK_NOTES: dict[str, str] = {
 }
 
 PLAN_ROW = re.compile(r"\bplan rows?\b", re.IGNORECASE)
+REGISTRY_ABSENCE = re.compile(
+    r"\b(?:not\s+(?:yet\s+)?(?:on|in)|when\s+(?:the\s+)?(?:package|crate|release)\s+is\s+on)\s+"
+    r"(?:NuGet|Maven Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
 TASK_NAME = re.compile(r"\bPAULI-(?:[A-Z0-9]+-){2,}[A-Z0-9]+\b")
 ROW_BEFORE_NAME = re.compile(r"\b(?:Row|task) PAULI-[A-Z0-9][A-Z0-9-]*")
 CITATION = re.compile(r"^\s*(?:-\s+)?(source|via|read|locator|note):\s*(.*)$")
@@ -40,7 +45,8 @@ FENCE = re.compile(r"^\s*(```|~~~)")
 
 def problems_in_line(text: str) -> list[tuple[str, str]]:
     """Return a list of (kind, matched text) for one line of checked text."""
-    found = [("plan row", m.group(0)) for m in PLAN_ROW.finditer(text)]
+    found = [("registry availability", m.group(0)) for m in REGISTRY_ABSENCE.finditer(text)]
+    found += [("plan row", m.group(0)) for m in PLAN_ROW.finditer(text)]
     found += [("task name", m.group(0)) for m in TASK_NAME.finditer(text)]
     found.extend(
         ("task name after Row or task", m.group(0))
@@ -146,6 +152,9 @@ def check_repository() -> list[tuple[str, int, str, str]]:
         else:
             lines = comment_lines(path)
         for number, text in lines:
+            # Platform availability tables are intentionally retained as package matrices.
+            if kind == "markdown" and text.lstrip().startswith("|"):
+                continue
             for kind_found, matched in problems_in_line(text):
                 failures.append((name, number, kind_found, matched))
     return failures
@@ -161,6 +170,10 @@ def self_test() -> None:
     assert not problems_in_line("COBOL name RM-ABC-DEF-OK is real"), "COBOL name must pass"
     assert not problems_in_line("the Stim reference and PAULI-TEXT"), "one word passes"
     assert not problems_in_line("(not read)"), "citation text passes"
+    bad = problems_in_line("The package is not on NuGet yet.")
+    assert bad == [("registry availability", "not on NuGet")], "registry absence must fail"
+    assert problems_in_line("When the package is on CPAN, install it with cpanm.")
+    assert not problems_in_line("This package is available on NuGet.")
 
     with tempfile.TemporaryDirectory() as tmp:
         spec_file = Path(tmp) / "spec" / "x.yaml"
@@ -174,6 +187,12 @@ def self_test() -> None:
         for text in (text for _, text in spec_lines(spec_file)):
             found.extend(problems_in_line(text))
         assert [kind for kind, _ in found] == ["plan row"], "row key kept, source checked"
+
+    with tempfile.TemporaryDirectory() as tmp:
+        page = Path(tmp) / "README.md"
+        page.write_text("The package is not on NuGet yet.\n", encoding="utf-8")
+        line = page.read_text(encoding="utf-8").splitlines()[0]
+        assert problems_in_line(line), "a bad user page must identify its registry wording"
 
 
 def main() -> int:
