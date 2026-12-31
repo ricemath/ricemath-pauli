@@ -207,6 +207,14 @@ fn record_failure(failures: &mut Vec<String>, file: &str, row: &Row) {
     line.truncate(line.len().min(300));
     failures.push(line);
 }
+/// Checks the row and error counts of each operation in the fixtures.
+#[rustfmt::skip]
+fn check_counts(counts: &std::collections::BTreeMap<(&str, &str), (usize, usize)>) {
+    for (f,n,e) in [("words",13,0),("tableau_bits_len",10,2),("tableau_signs_len",10,2),("synthesis_bound",10,2)] { assert_eq!(counts.get(&("sizes",f)),Some(&(n,e))); }
+    for (f,n,e) in [("product",666,3),("commutes",666,3),("symplectic_inner_product",666,3),("weight",733,0),("support",733,0)] { assert_eq!(counts.get(&("paulis",f)),Some(&(n,e))); }
+    for (f,n,e) in [("parse_pauli",51,18),("parse_tableau",58,13)] { assert_eq!(counts.get(&("text",f)),Some(&(n,e))); }
+    for (f,n,e) in [("conjugate",1300,1),("compose",1490,1),("inverse",839,0)] { assert_eq!(counts.get(&("ops",f)),Some(&(n,e))); }
+}
 #[test]
 #[rustfmt::skip]
 fn replay() -> TestResult {
@@ -228,10 +236,7 @@ fn replay() -> TestResult {
     writeln!(std::io::stdout(),"operation counts (rows, errors): {counts:?}")?;
     assert_eq!((valid_count,invalid_count,circuit_count),(12124,132,12112));
     writeln!(std::io::stdout(),"tableaux: {valid_count} valid, {invalid_count} invalid, {circuit_count} circuits")?;
-    for (f,n,e) in [("words",13,0),("tableau_bits_len",10,2),("tableau_signs_len",10,2),("synthesis_bound",10,2)] { assert_eq!(counts.get(&("sizes",f)),Some(&(n,e))); }
-    for (f,n,e) in [("product",666,3),("commutes",666,3),("symplectic_inner_product",666,3),("weight",733,0),("support",733,0)] { assert_eq!(counts.get(&("paulis",f)),Some(&(n,e))); }
-    for (f,n,e) in [("parse_pauli",51,18),("parse_tableau",58,13)] { assert_eq!(counts.get(&("text",f)),Some(&(n,e))); }
-    for (f,n,e) in [("conjugate",1300,1),("compose",1490,1),("inverse",839,0)] { assert_eq!(counts.get(&("ops",f)),Some(&(n,e))); }
+    check_counts(&counts);
     // A number larger than `usize::MAX` is not possible on this system: such a row is skipped and
     // counted apart. On 64-bit systems every row runs.
     let gate_rows: usize = counts.iter().filter(|((f,_),_)| *f == "gates").map(|(_,(n,_))| n).sum();
