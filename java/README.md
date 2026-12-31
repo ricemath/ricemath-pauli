@@ -15,20 +15,6 @@ There are no `float` or `double` forms, because no function of the library uses 
 You need Java 22 or later, because the package uses the Foreign Function and Memory API.
 The package is `com.ricemath.pauli`. It has no other package to install.
 
-Until then, build it from the source. You need Java 22 or later and a Rust toolchain. From the repository root:
-
-```
-cargo build --release -p ricemath-pauli-capi
-mkdir -p build/classes
-javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')
-jar --create --file build/ricemath-pauli.jar -C build/classes .
-java --enable-native-access=ALL-UNNAMED -Dricemath.pauli.lib=$PWD/target/release/libricemath_pauli_capi.so -cp build/ricemath-pauli.jar:. YourProgram
-```
-
-The property `ricemath.pauli.lib` names the C library. On macOS the file is `libricemath_pauli_capi.dylib`. On Windows it is `ricemath_pauli_capi.dll`.
-
-When the package is on Maven Central, this command installs it:
-
 Maven:
 
 ```xml
@@ -44,6 +30,18 @@ Gradle:
 ```kotlin
 implementation("com.ricemath:ricemath-pauli:0.1.2")
 ```
+
+If the registry does not have this version, build it from the source. You need Java 22 or later and a Rust toolchain. From the repository root:
+
+```
+cargo build --release -p ricemath-pauli-capi
+mkdir -p build/classes
+javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')
+jar --create --file build/ricemath-pauli.jar -C build/classes .
+java --enable-native-access=ALL-UNNAMED -Dricemath.pauli.lib=$PWD/target/release/libricemath_pauli_capi.so -cp build/ricemath-pauli.jar:. YourProgram
+```
+
+The property `ricemath.pauli.lib` names the C library. On macOS the file is `libricemath_pauli_capi.dylib`. On Windows it is `ricemath_pauli_capi.dll`.
 
 The jar includes Linux (x86_64 and aarch64, glibc), macOS (x86_64 and aarch64),
 and Windows (x86_64). No separate C library installation is needed on these
