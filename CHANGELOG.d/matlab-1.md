@@ -1,0 +1,1 @@
+- MATLAB and Octave: add basic gate, support and signed tableau-row wrappers with fixture replay; register the existing apply_circuit name for state_apply_circuit.

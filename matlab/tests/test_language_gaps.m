@@ -70,7 +70,7 @@ end
 %! fail('ricemath.pauli.apply_swap(t, 0, 0)', 'differ');
 %! [out, err] = ricemath.pauli.tableau_row(t, 4);
 %! assert(isempty(out)); assert(err.kind_name, 'invalid_input');
-%! fail('ricemath.pauli.tableau_row(t, 4)', 'row');
+%! fail('ricemath.pauli.tableau_row(t, 4)', 'invalid input r:');
 %! p = ricemath.pauli.parse_pauli('+X'); p.x = uint64(2);
 %! [out, err] = ricemath.pauli.support(p);
 %! assert(isempty(out)); assert(err.kind_name, 'invalid_input');

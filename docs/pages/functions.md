@@ -406,6 +406,12 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **Sources:** algorithm; method `docs/methods/random.md#random_clifford`; not complete yet.
 
+The MATLAB and Octave package exposes `ricemath.pauli.apply_h`, `apply_s`, `apply_s_dag`,
+`apply_x`, `apply_y`, `apply_z`, `apply_swap`, `support` and `tableau_row`.
+The C state function `state_apply_circuit` uses the MATLAB name
+`ricemath.pauli.apply_circuit(tableau, gates)`.
+See the [MATLAB and Octave page](../matlab.md) for calls and examples.
+
 ## Stabilizer states and measurement
 
 **Languages that have these functions now:** Rust, Go (`go/state.go`, a native port), JavaScript and WebAssembly (`wasm/`, camelCase members such as `measureZ`), the Excel Office add-in (`excel/`, ids such as `MEASURE_Z`), the C library (`rm_pauli_` names), Python (ctypes backend), C#, Java and Fortran. Ada has no folder in this repository, so it has no port. COBOL (`cobol/`, called from `cobol/tests/state.cob`) and the Excel XLL (`excel-xll/`, ids such as `PAULI.MEASURE_Z`) have them too. The XLL functions make their own work memory, so they take no work range. The pyo3 module, Perl, MATLAB and Octave, and R do not have them on this page yet; each page will name the reason when its task is done.

@@ -136,7 +136,7 @@ ricemath:pauli:invalid_input
 The state functions have no `state_work_len` and `canonical_rows_len`: the gateway sizes its own work memory. `state_apply_circuit` is `apply_circuit`, because a state is a tableau.
 
 Inputs are copied and stay unchanged. The gateway manages result storage.
-The table lists all 41 public functions in this binding.
+The table lists the public functions in this binding.
 
 | C export | MATLAB call | Arguments | Result / fields |
 |---|---|---|---|
@@ -201,9 +201,325 @@ The table lists all 41 public functions in this binding.
 | [`rm_pauli_error_kind_name`](#error_kind_name) | [`ricemath.pauli.error_kind_name(code)`](#error_kind_name) | Signed 32-bit C status codes | Character vector for a scalar; cell array of text otherwise, same shape |
 | [`rm_pauli_version`](#version) | [`ricemath.pauli.version()`](#version) | None | Character vector |
 
-Not in this language: apply_gate, support, apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z, write_pauli, apply_swap, identity, tableau_row.
+| [`rm_pauli_apply_h`](#apply_h) | [`ricemath.pauli.apply_h(tableau, q)`](#apply_h) | Tableau; one qubit | New tableau struct with fields n, bits, signs. The input stays unchanged. |
+| [`rm_pauli_apply_s`](#apply_s) | [`ricemath.pauli.apply_s(tableau, q)`](#apply_s) | Tableau; one qubit | New tableau struct with fields n, bits, signs. The input stays unchanged. |
+| [`rm_pauli_apply_s_dag`](#apply_s_dag) | [`ricemath.pauli.apply_s_dag(tableau, q)`](#apply_s_dag) | Tableau; one qubit | New tableau struct with fields n, bits, signs. The input stays unchanged. |
+| [`rm_pauli_apply_x`](#apply_x) | [`ricemath.pauli.apply_x(tableau, q)`](#apply_x) | Tableau; one qubit | New tableau struct with fields n, bits, signs. The input stays unchanged. |
+| [`rm_pauli_apply_y`](#apply_y) | [`ricemath.pauli.apply_y(tableau, q)`](#apply_y) | Tableau; one qubit | New tableau struct with fields n, bits, signs. The input stays unchanged. |
+| [`rm_pauli_apply_z`](#apply_z) | [`ricemath.pauli.apply_z(tableau, q)`](#apply_z) | Tableau; one qubit | New tableau struct with fields n, bits, signs. The input stays unchanged. |
+| [`rm_pauli_apply_swap`](#apply_swap) | [`ricemath.pauli.apply_swap(tableau, a, b)`](#apply_swap) | Tableau; two distinct qubits | New tableau struct with fields n, bits, signs. The input stays unchanged. |
+| [`rm_pauli_support`](#support) | [`ricemath.pauli.support(pauli)`](#support) | Pauli struct | Double column of zero-based indices in increasing order; an empty 0-by-1 column for the identity. |
+| [`rm_pauli_tableau_row`](#tableau_row) | [`ricemath.pauli.tableau_row(tableau, row)`](#tableau_row) | Tableau; zero-based row | Pauli struct with n, x, z, phase; x and z are uint64 columns and phase is 0 or 2, including the row sign. The input stays unchanged. |
 
-Reasons: `apply_h` and the other basic gates are gate triples for `apply_circuit` (kinds 0 to 8); `apply_swap` is the triple of kind 8. `apply_gate` is `state_apply_gate` for one gate triple. `identity` is a Pauli string of all `I`: build it with `struct('n', n, 'x', zeros(w, 1, 'uint64'), 'z', zeros(w, 1, 'uint64'), 'phase', 0)`. `support` is open: find the nonzero bits of `x` and `z`. `tableau_row` is open: the rows are in `bits`. `write_pauli` is open: use `write_pauli_reversed`, which gives the same Pauli string in another label order.
+The remaining convenience operations are `apply_gate` (use `state_apply_gate`), `identity`
+(build a Pauli struct with zero x, z and phase), and `write_pauli` (use
+`write_pauli_reversed` or `write_pauli_sparse` for their documented text conventions).
+
+
+### apply_h
+
+**In plain words:** Adds the Hadamard gate to a tableau. The Hadamard gate swaps the roles of `X` and `Z` on one qubit.
+
+**Call:** `result = ricemath.pauli.apply_h(tableau, q)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| tableau | scalar struct | none | Operation or state | n: 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; valid symplectic rows and zero padding |
+| q | double scalars | qubit index | Gate location | Qubit index from 0 to n-1 |
+
+**Result:** New tableau struct with fields n, bits, signs. The input stays unchanged.
+
+**Errors:** Invalid indices, padding, types or shapes raise `ricemath:pauli:invalid_input`;
+wrong storage lengths raise `ricemath:pauli:size_mismatch`; invalid tableaux raise
+`ricemath:pauli:not_symplectic`. With two outputs, `[result, err]`, C errors return an
+empty result and the detail struct instead of throwing. MATLAB input conversion errors throw.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.tableau_identity(2);
+t = ricemath.pauli.apply_h(t, 0);
+fprintf('%s\n', ricemath.pauli.write_tableau(t));
+```
+
+```text
++ZI,+IX,+XI,+IZ
+```
+
+**Method:** Calls `rm_pauli_apply_h` of the C library with copied input storage.
+
+### apply_s
+
+**In plain words:** Adds the phase gate S to a tableau. It turns `X` into `Y` on one qubit.
+
+**Call:** `result = ricemath.pauli.apply_s(tableau, q)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| tableau | scalar struct | none | Operation or state | n: 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; valid symplectic rows and zero padding |
+| q | double scalars | qubit index | Gate location | Qubit index from 0 to n-1 |
+
+**Result:** New tableau struct with fields n, bits, signs. The input stays unchanged.
+
+**Errors:** Invalid indices, padding, types or shapes raise `ricemath:pauli:invalid_input`;
+wrong storage lengths raise `ricemath:pauli:size_mismatch`; invalid tableaux raise
+`ricemath:pauli:not_symplectic`. With two outputs, `[result, err]`, C errors return an
+empty result and the detail struct instead of throwing. MATLAB input conversion errors throw.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.tableau_identity(2);
+t = ricemath.pauli.apply_s(t, 0);
+fprintf('%s\n', ricemath.pauli.write_tableau(t));
+```
+
+```text
++YI,+IX,+ZI,+IZ
+```
+
+**Method:** Calls `rm_pauli_apply_s` of the C library with copied input storage.
+
+### apply_s_dag
+
+**In plain words:** Adds the gate that undoes S. Use it to take back an S gate.
+
+**Call:** `result = ricemath.pauli.apply_s_dag(tableau, q)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| tableau | scalar struct | none | Operation or state | n: 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; valid symplectic rows and zero padding |
+| q | double scalars | qubit index | Gate location | Qubit index from 0 to n-1 |
+
+**Result:** New tableau struct with fields n, bits, signs. The input stays unchanged.
+
+**Errors:** Invalid indices, padding, types or shapes raise `ricemath:pauli:invalid_input`;
+wrong storage lengths raise `ricemath:pauli:size_mismatch`; invalid tableaux raise
+`ricemath:pauli:not_symplectic`. With two outputs, `[result, err]`, C errors return an
+empty result and the detail struct instead of throwing. MATLAB input conversion errors throw.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.tableau_identity(2);
+t = ricemath.pauli.apply_s_dag(t, 0);
+fprintf('%s\n', ricemath.pauli.write_tableau(t));
+```
+
+```text
+-YI,+IX,+ZI,+IZ
+```
+
+**Method:** Calls `rm_pauli_apply_s_dag` of the C library with copied input storage.
+
+### apply_x
+
+**In plain words:** Adds the Pauli `X` gate, the bit flip, to a tableau.
+
+**Call:** `result = ricemath.pauli.apply_x(tableau, q)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| tableau | scalar struct | none | Operation or state | n: 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; valid symplectic rows and zero padding |
+| q | double scalars | qubit index | Gate location | Qubit index from 0 to n-1 |
+
+**Result:** New tableau struct with fields n, bits, signs. The input stays unchanged.
+
+**Errors:** Invalid indices, padding, types or shapes raise `ricemath:pauli:invalid_input`;
+wrong storage lengths raise `ricemath:pauli:size_mismatch`; invalid tableaux raise
+`ricemath:pauli:not_symplectic`. With two outputs, `[result, err]`, C errors return an
+empty result and the detail struct instead of throwing. MATLAB input conversion errors throw.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.tableau_identity(2);
+t = ricemath.pauli.apply_x(t, 0);
+fprintf('%s\n', ricemath.pauli.write_tableau(t));
+```
+
+```text
++XI,+IX,-ZI,+IZ
+```
+
+**Method:** Calls `rm_pauli_apply_x` of the C library with copied input storage.
+
+### apply_y
+
+**In plain words:** Adds the Pauli `Y` gate to a tableau.
+
+**Call:** `result = ricemath.pauli.apply_y(tableau, q)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| tableau | scalar struct | none | Operation or state | n: 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; valid symplectic rows and zero padding |
+| q | double scalars | qubit index | Gate location | Qubit index from 0 to n-1 |
+
+**Result:** New tableau struct with fields n, bits, signs. The input stays unchanged.
+
+**Errors:** Invalid indices, padding, types or shapes raise `ricemath:pauli:invalid_input`;
+wrong storage lengths raise `ricemath:pauli:size_mismatch`; invalid tableaux raise
+`ricemath:pauli:not_symplectic`. With two outputs, `[result, err]`, C errors return an
+empty result and the detail struct instead of throwing. MATLAB input conversion errors throw.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.tableau_identity(2);
+t = ricemath.pauli.apply_y(t, 0);
+fprintf('%s\n', ricemath.pauli.write_tableau(t));
+```
+
+```text
+-XI,+IX,-ZI,+IZ
+```
+
+**Method:** Calls `rm_pauli_apply_y` of the C library with copied input storage.
+
+### apply_z
+
+**In plain words:** Adds the Pauli `Z` gate, the phase flip, to a tableau.
+
+**Call:** `result = ricemath.pauli.apply_z(tableau, q)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| tableau | scalar struct | none | Operation or state | n: 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; valid symplectic rows and zero padding |
+| q | double scalars | qubit index | Gate location | Qubit index from 0 to n-1 |
+
+**Result:** New tableau struct with fields n, bits, signs. The input stays unchanged.
+
+**Errors:** Invalid indices, padding, types or shapes raise `ricemath:pauli:invalid_input`;
+wrong storage lengths raise `ricemath:pauli:size_mismatch`; invalid tableaux raise
+`ricemath:pauli:not_symplectic`. With two outputs, `[result, err]`, C errors return an
+empty result and the detail struct instead of throwing. MATLAB input conversion errors throw.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.tableau_identity(2);
+t = ricemath.pauli.apply_z(t, 0);
+fprintf('%s\n', ricemath.pauli.write_tableau(t));
+```
+
+```text
+-XI,+IX,+ZI,+IZ
+```
+
+**Method:** Calls `rm_pauli_apply_z` of the C library with copied input storage.
+
+### apply_swap
+
+**In plain words:** Adds a swap of two qubits. Use it to move the contents of two qubits.
+
+**Call:** `result = ricemath.pauli.apply_swap(tableau, a, b)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| tableau | scalar struct | none | Operation or state | n: 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; valid symplectic rows and zero padding |
+| a, b | double scalars | qubit index | Gate location | Two distinct qubit indices, each from 0 to n-1 |
+
+**Result:** New tableau struct with fields n, bits, signs. The input stays unchanged.
+
+**Errors:** Invalid indices, padding, types or shapes raise `ricemath:pauli:invalid_input`;
+wrong storage lengths raise `ricemath:pauli:size_mismatch`; invalid tableaux raise
+`ricemath:pauli:not_symplectic`. With two outputs, `[result, err]`, C errors return an
+empty result and the detail struct instead of throwing. MATLAB input conversion errors throw.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.tableau_identity(2);
+t = ricemath.pauli.apply_swap(t, 0, 1);
+fprintf('%s\n', ricemath.pauli.write_tableau(t));
+```
+
+```text
++IX,+XI,+IZ,+ZI
+```
+
+**Method:** Calls `rm_pauli_apply_swap` of the C library with copied input storage.
+
+### support
+
+**In plain words:** Gives you the list of qubits that a Pauli string changes. Use it to find where an error sits.
+
+**Call:** `result = ricemath.pauli.support(pauli)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| pauli | scalar struct | none | Pauli string | n: 1 to 16384; x and z: uint64 vectors of ceil(n/64) words; phase: integer 0 to 3; zero padding |
+
+**Result:** Double column of zero-based indices in increasing order; an empty 0-by-1 column for the identity.
+
+**Errors:** Invalid indices, padding, types or shapes raise `ricemath:pauli:invalid_input`;
+wrong storage lengths raise `ricemath:pauli:size_mismatch`; invalid tableaux raise
+`ricemath:pauli:not_symplectic`. With two outputs, `[result, err]`, C errors return an
+empty result and the detail struct instead of throwing. MATLAB input conversion errors throw.
+
+**Example:**
+
+```matlab
+p = ricemath.pauli.parse_pauli('+XIZ');
+fprintf('%d\n', ricemath.pauli.support(p));
+```
+
+```text
+0
+2
+```
+
+**Method:** Calls `rm_pauli_support` of the C library with copied input storage.
+
+### tableau_row
+
+**In plain words:** Reads one signed Pauli row from a tableau. Rows are numbered from zero.
+
+**Call:** `result = ricemath.pauli.tableau_row(tableau, row)`
+
+**Inputs:**
+
+| Name | Type and size | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| tableau | scalar struct | none | Clifford tableau | n: 1 to 16384; bits: uint64 vector of 4*n*ceil(n/64) words; signs: uint64 vector of ceil(2*n/64) words; valid symplectic rows and zero padding |
+| row | double scalar | row index | Image to read | Integer from 0 to 2*n-1; first n rows are X images, next n rows are Z images |
+
+**Result:** Pauli struct with n, x, z, phase; x and z are uint64 columns and phase is 0 or 2, including the row sign. The input stays unchanged.
+
+**Errors:** Invalid indices, padding, types or shapes raise `ricemath:pauli:invalid_input`;
+wrong storage lengths raise `ricemath:pauli:size_mismatch`; invalid tableaux raise
+`ricemath:pauli:not_symplectic`. With two outputs, `[result, err]`, C errors return an
+empty result and the detail struct instead of throwing. MATLAB input conversion errors throw.
+
+**Example:**
+
+```matlab
+t = ricemath.pauli.apply_s(ricemath.pauli.tableau_identity(1), 0);
+p = ricemath.pauli.tableau_row(t, 0);
+fprintf('%s\n', ricemath.pauli.write_pauli_sparse(p));
+```
+
+```text
++Y0
+```
+
+**Method:** Calls `rm_pauli_tableau_row` of the C library with copied input storage.
 
 ### words
 
