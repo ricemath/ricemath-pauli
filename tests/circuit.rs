@@ -14,7 +14,14 @@ fn apply_gate_replays_every_gate_row() {
         apply_gate(&mut v, r.gate("gate"))?;
         Ok(tableau_text(&v))
     });
-    assert_eq!((r.rows, r.error_rows), (21476, 8));
+    // On a system where `usize` is 64 bits every row runs. On a 32-bit system the rows with a
+    // number larger than `usize::MAX` (the qubit 2^40) are not possible and are counted apart;
+    // the other rows still run.
+    assert_eq!(r.rows + r.not_possible, 21476);
+    assert!(r.rows > 0 && r.error_rows <= 8);
+    if usize::BITS == 64 {
+        assert_eq!((r.rows, r.error_rows, r.not_possible), (21476, 8, 0));
+    }
 }
 
 #[test]
@@ -75,7 +82,10 @@ fn bad_gate_and_empty_list_leave_tableau_unchanged() {
 fn apply_circuit_matches_apply_gate_in_order() {
     let table = common::Table::read("tableaux.tsv");
     let mut count = 0usize;
-    for r in table.each().filter(|r| r.get("id").starts_with('c')) {
+    for r in table
+        .each()
+        .filter(|r| r.get("id").starts_with('c') && r.fits())
+    {
         let n = r.usize("n");
         let gates = r.circuit("circuit");
         let mut by_list = OwnedTableau::identity(n);
@@ -94,5 +104,9 @@ fn apply_circuit_matches_apply_gate_in_order() {
         );
         count += 1;
     }
-    assert_eq!(count, 12112);
+    if usize::BITS == 64 {
+        assert_eq!(count, 12112);
+    } else {
+        assert!(count > 0);
+    }
 }
