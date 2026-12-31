@@ -1,0 +1,1 @@
+- tools/lint.sh: one lint script for the languages other than Rust and Python; the gate runs it with --all (tools/gate.d/70-lint.sh).
