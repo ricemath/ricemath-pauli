@@ -1,0 +1,1 @@
+- Worked examples page `docs/pages/examples.md`: three tasks in Rust and Python with their printed results; `tests/worked_examples.rs` runs the Rust blocks and checks the printed results, and skips the page check in the packaged crate.

@@ -3,8 +3,8 @@
 #[test]
 fn worked_examples_page_matches_rust_outputs_and_python_pairs() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !root.join("docs").is_dir() {
-        println!("docs folder not in the packaged crate; page check skipped");
+    if !root.join("docs/pages").is_dir() {
+        println!("pages folder not in the packaged crate; page check skipped");
         return;
     }
     let page = std::fs::read_to_string(root.join("docs/pages/examples.md"))
