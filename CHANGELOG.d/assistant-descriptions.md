@@ -1,0 +1,1 @@
+- docs/assistant/: a description of each Python function for assistants (functions.json, copied into the package as assistant.json), questions in plain words (questions.tsv) and tools/check_assistant.py; the gate runs the check (tools/gate.d/65-assistant.sh).
