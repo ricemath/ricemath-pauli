@@ -3,8 +3,14 @@
 #[test]
 fn worked_examples_page_matches_rust_outputs_and_python_pairs() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let page = std::fs::read_to_string(root.join("docs/pages/examples.md")).unwrap();
-    let source = include_str!("worked_examples.rs");
+    if !root.join("docs").is_dir() {
+        println!("docs folder not in the packaged crate; page check skipped");
+        return;
+    }
+    let page = std::fs::read_to_string(root.join("docs/pages/examples.md"))
+        .expect("docs/pages/examples.md is missing");
+    let source = std::fs::read_to_string(root.join("tests/worked_examples.rs"))
+        .expect("tests/worked_examples.rs is missing");
     let cases = [
         (
             "Multiply two three-qubit checks",
@@ -41,7 +47,7 @@ fn worked_examples_page_matches_rust_outputs_and_python_pairs() {
             indented.push('\n');
         }
         assert!(
-            source.contains(&indented),
+            source.contains(indented.trim_end()),
             "Rust example differs: {heading}"
         );
         let python = section.split_once("```python\n").unwrap().1;
