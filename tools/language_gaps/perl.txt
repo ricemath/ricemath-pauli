@@ -1,0 +1,6 @@
+# Functions of the C header that this language does not have yet. Write them; add no line.
+set_letter
+state_apply_circuit
+state_apply_gate
+tableau_identity
+tableau_row
