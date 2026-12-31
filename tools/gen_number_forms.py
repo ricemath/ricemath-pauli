@@ -27,7 +27,7 @@ COLUMNS = (
 )
 HEAD = "\t".join(COLUMNS) + "\n"
 FUNCTION = re.compile(
-    r"^pub (?:const )?fn (\w+)(<(?:[^ (]|\([^()]*\))*?>)?\(", re.MULTILINE
+    r"^pub (?:const )?fn (\w+)(<(?:[^(]|\([^()]*\))*?>)?\(", re.MULTILINE
 )
 FORM = re.compile(r"_(?:u|propagate|budget|f32|ratio)$")
 
