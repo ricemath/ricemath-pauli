@@ -5,7 +5,7 @@ The workspace member `wasm/` (`ricemath-pauli-wasm`) is a WebAssembly module wit
 ## Install from npm
 
 ```sh
-npm install @ricemath/pauli
+npm install @ricemath/pauli@0.1.2
 ```
 
 If the registry does not have this version, build it from the source:
