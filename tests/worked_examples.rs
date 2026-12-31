@@ -40,7 +40,10 @@ fn worked_examples_page_matches_rust_outputs_and_python_pairs() {
             indented.push_str(line);
             indented.push('\n');
         }
-        assert!(source.contains(&indented), "Rust example differs: {heading}");
+        assert!(
+            source.contains(&indented),
+            "Rust example differs: {heading}"
+        );
         let python = section.split_once("```python\n").unwrap().1;
         let python = python.split_once("```\n").unwrap().0;
         assert!(python.contains("import pyrmathpauli as rp"));
@@ -51,8 +54,14 @@ fn worked_examples_page_matches_rust_outputs_and_python_pairs() {
             .split_once("```\n")
             .unwrap()
             .0;
-        assert!(printed.contains(rust_output), "wrong Rust result: {heading}");
-        assert!(printed.contains(python_output), "wrong Python result: {heading}");
+        assert!(
+            printed.contains(rust_output),
+            "wrong Rust result: {heading}"
+        );
+        assert!(
+            printed.contains(python_output),
+            "wrong Python result: {heading}"
+        );
     }
 }
 

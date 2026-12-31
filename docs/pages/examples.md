@@ -12,6 +12,7 @@ let a = Pauli::new(3, Phase::ONE, [0b011u64], [0b110u64]).unwrap();
 let b = Pauli::new(3, Phase::ONE, [0u64], [0b011u64]).unwrap();
 let mut out = Pauli::identity(3, [0u64], [0u64]).unwrap();
 product(&a, &b, &mut out).unwrap();
+assert_eq!(out.to_string(), "+YXZ");
 println!("{a} times {b} is {out}");
 ```
 
@@ -40,6 +41,7 @@ use ricemath_pauli::{Gate, Tableau, apply_circuit, apply_gate};
 let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1]).unwrap();
 apply_gate(&mut t, Gate::H(0)).unwrap();
 apply_circuit(&mut t, &[Gate::Cx(0, 1)]).unwrap();
+assert_eq!(t.to_string(), "+ZI,+IX,+XX,+ZZ");
 println!("H(0), CNOT(0, 1): {t}");
 ```
 
@@ -66,6 +68,7 @@ A developer checks a four-qubit string before applying an operation to its nonid
 ```rust
 use ricemath_pauli::{Pauli, Phase, support};
 let p = Pauli::new(4, Phase::ONE, [0b0011u64], [0b0110u64]).unwrap();
+assert_eq!(support(&p).collect::<Vec<_>>(), vec![0, 1, 2]);
 for q in support(&p) {
     println!("qubit {q}");
 }
