@@ -107,9 +107,7 @@ def hints(function: Function) -> dict[str, typing.Any]:
         if p.annotation is not inspect.Parameter.empty
     }
     names = {"Sequence": Sequence, "Callable": Callable}  # names that the package reads for types
-    return typing.get_type_hints(
-        probe, globalns=vars(inspect.getmodule(function)), localns=names
-    )
+    return typing.get_type_hints(probe, globalns=vars(inspect.getmodule(function)), localns=names)
 
 
 def run(function: Function, entry: Entry) -> object:
