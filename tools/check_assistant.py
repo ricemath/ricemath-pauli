@@ -106,8 +106,10 @@ def hints(function: Function) -> dict[str, typing.Any]:
         for n, p in inspect.signature(function).parameters.items()
         if p.annotation is not inspect.Parameter.empty
     }
-    names = {"Sequence": Sequence, "Callable": Callable}  # the package reads them only to check types
-    return typing.get_type_hints(probe, globalns=vars(inspect.getmodule(function)), localns=names)
+    names = {"Sequence": Sequence, "Callable": Callable}  # names that the package reads for types
+    return typing.get_type_hints(
+        probe, globalns=vars(inspect.getmodule(function)), localns=names
+    )
 
 
 def run(function: Function, entry: Entry) -> object:
