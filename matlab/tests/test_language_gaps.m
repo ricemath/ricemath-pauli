@@ -74,5 +74,5 @@ end
 %! p = ricemath.pauli.parse_pauli('+X'); p.x = uint64(2);
 %! [out, err] = ricemath.pauli.support(p);
 %! assert(isempty(out)); assert(err.kind_name, 'invalid_input');
-%! fail('ricemath.pauli.support(p)', 'padding');
+%! fail('ricemath.pauli.support(p)', 'a bit at or above');
 %! assert(t, original);

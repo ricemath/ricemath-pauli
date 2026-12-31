@@ -412,6 +412,15 @@ The C state function `state_apply_circuit` uses the MATLAB name
 `ricemath.pauli.apply_circuit(tableau, gates)`.
 See the [MATLAB and Octave page](../matlab.md) for calls and examples.
 
+### tableau_row
+**In plain words:** Reads one signed Pauli row from a tableau. Rows are numbered from zero.
+
+The C function is `rm_pauli_tableau_row`. MATLAB and Octave call it as
+`ricemath.pauli.tableau_row(tableau, row)`. It returns a Pauli struct with fields
+`n`, `x`, `z` and `phase`, including the sign. Rows 0 to n-1 are X images;
+rows n to 2*n-1 are Z images. The input tableau stays unchanged.
+See the [MATLAB row reference](../matlab.md#tableau_row) for limits, errors and an example.
+
 ## Stabilizer states and measurement
 
 **Languages that have these functions now:** Rust, Go (`go/state.go`, a native port), JavaScript and WebAssembly (`wasm/`, camelCase members such as `measureZ`), the Excel Office add-in (`excel/`, ids such as `MEASURE_Z`), the C library (`rm_pauli_` names), Python (ctypes backend), C#, Java and Fortran. Ada has no folder in this repository, so it has no port. COBOL (`cobol/`, called from `cobol/tests/state.cob`) and the Excel XLL (`excel-xll/`, ids such as `PAULI.MEASURE_Z`) have them too. The XLL functions make their own work memory, so they take no work range. The pyo3 module, Perl, MATLAB and Octave, and R do not have them on this page yet; each page will name the reason when its task is done.

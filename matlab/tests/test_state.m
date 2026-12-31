@@ -34,7 +34,20 @@ end
 %! gates = [gates; codes.(word{1}); str2double(word{2}); b];
 %! end
 %! end
-%! t = ricemath.pauli.apply_circuit(ricemath.pauli.zero_state(n), gates);
+%! zero = ricemath.pauli.zero_state(n);
+%! t = zero;
+%! names = {'apply_h', 'apply_s', 'apply_s_dag', 'apply_x', 'apply_y', 'apply_z', ...
+%!          'apply_cx', 'apply_cz', 'apply_swap'};
+%! for k = 1:3:numel(gates)
+%! fn = str2func(['ricemath.pauli.', names{gates(k) + 1}]);
+%! if gates(k) < 6
+%! t = fn(t, gates(k + 1));
+%! else
+%! t = fn(t, gates(k + 1), gates(k + 2));
+%! end
+%! end
+%! % The documented state_apply_circuit name must produce exactly the same state.
+%! assert(t, ricemath.pauli.apply_circuit(zero, gates));
 %!endfunction
 %!test
 %! % Given the rows of tests/data/state_measure.tsv, when replayed, then outcome, randomness
