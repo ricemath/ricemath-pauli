@@ -15,7 +15,7 @@ import sys
 import typing
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, QUESTIONS = "docs/assistant/functions.json", "docs/assistant/questions.tsv"
@@ -99,8 +99,15 @@ def same(a: object, b: object) -> bool:
 
 def hints(function: Function) -> dict[str, typing.Any]:
     """Return the types of the parameters; a text type is read in the module of the function."""
+    notes = {
+        n: p.annotation
+        for n, p in inspect.signature(function).parameters.items()
+        if p.annotation is not inspect.Parameter.empty
+    }
     names = {"Sequence": Sequence, "Callable": Callable}  # names that the package reads for types
-    return typing.get_type_hints(function, globalns=vars(inspect.getmodule(function)), localns=names)
+    carrier = SimpleNamespace()
+    vars(carrier)["__annotations__"] = notes
+    return typing.get_type_hints(carrier, globalns=vars(inspect.getmodule(function)), localns=names)
 
 
 def layout(value: object, indent: int = 0) -> str:
@@ -112,7 +119,8 @@ def layout(value: object, indent: int = 0) -> str:
     if isinstance(value, dict):
         rows = [f"{json.dumps(k)}: {layout(v, indent + 1)}" for k, v in value.items()]
         return "{\n" + ",\n".join(pad + r for r in rows) + "\n" + " " * indent + "}"
-    return "[\n" + ",\n".join(pad + layout(v, indent + 1) for v in value) + "\n" + " " * indent + "]"
+    rows = [pad + layout(v, indent + 1) for v in value]
+    return "[\n" + ",\n".join(rows) + "\n" + " " * indent + "]"
 
 
 def run(function: Function, entry: Entry) -> object:

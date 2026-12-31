@@ -1,2233 +1,581 @@
 {
  "library": "pyrmathpauli",
  "groups": [
-  {
-   "id": "sizes",
-   "title": "Sizes and storage"
-  },
-  {
-   "id": "pauli-strings",
-   "title": "Pauli strings"
-  },
-  {
-   "id": "text",
-   "title": "Text"
-  },
-  {
-   "id": "gates",
-   "title": "Single gates"
-  },
-  {
-   "id": "circuits",
-   "title": "Circuits"
-  },
-  {
-   "id": "conjugation",
-   "title": "Conjugation and composition"
-  },
-  {
-   "id": "synthesis",
-   "title": "Synthesis"
-  },
-  {
-   "id": "random",
-   "title": "Random operations"
-  },
-  {
-   "id": "states",
-   "title": "Stabilizer states and measurement"
-  },
-  {
-   "id": "other",
-   "title": "Other"
-  }
+  {"id": "sizes", "title": "Sizes and storage"},
+  {"id": "pauli-strings", "title": "Pauli strings"},
+  {"id": "text", "title": "Text"},
+  {"id": "gates", "title": "Single gates"},
+  {"id": "circuits", "title": "Circuits"},
+  {"id": "conjugation", "title": "Conjugation and composition"},
+  {"id": "synthesis", "title": "Synthesis"},
+  {"id": "random", "title": "Random operations"},
+  {"id": "states", "title": "Stabilizer states and measurement"},
+  {"id": "other", "title": "Other"}
  ],
  "functions": [
   {
    "function": "apply_circuit",
    "summary": "Tableau after a whole list of gates is added, in time order",
-   "other_names": [
-    "run circuit",
-    "apply gate list",
-    "add gates",
-    "build Clifford from circuit"
-   ],
+   "other_names": ["run circuit", "apply gate list", "add gates", "build Clifford from circuit"],
    "group": "circuits",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
     {
      "name": "gates",
      "unit": "gates",
      "meaning": "list of gates, each (kind, qubit, qubit); kinds 0 H, 1 S, 2 S dagger, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP"
     }
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with all gates added"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with all gates added"}],
    "forms": [],
    "example": {
-    "arguments": {
-     "t": {
-      "n": 2,
-      "bits": [
-       1,
-       0,
-       2,
-       0,
-       0,
-       1,
-       0,
-       2
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "gates": [
-      [
-       0,
-       0,
-       0
-      ],
-      [
-       6,
-       0,
-       1
-      ]
-     ]
-    },
-    "result": {
-     "n": 2,
-     "bits": [
-      0,
-      1,
-      2,
-      0,
-      3,
-      0,
-      0,
-      3
-     ],
-     "signs": [
-      0
-     ]
-    }
+    "arguments": {"t": {"n": 2, "bits": [1, 0, 2, 0, 0, 1, 0, 2], "signs": [0]}, "gates": [[0, 0, 0], [6, 0, 1]]},
+    "result": {"n": 2, "bits": [0, 1, 2, 0, 3, 0, 0, 3], "signs": [0]}
    },
    "source": "definition"
   },
   {
    "function": "apply_cx",
    "summary": "Tableau after a controlled-NOT gate (flip target when control is set)",
-   "other_names": [
-    "CNOT",
-    "CX",
-    "controlled not",
-    "controlled X"
-   ],
+   "other_names": ["CNOT", "CX", "controlled not", "controlled X"],
    "group": "gates",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "control",
-     "unit": "qubit index",
-     "meaning": "control qubit number, counted from 0"
-    },
-    {
-     "name": "target",
-     "unit": "qubit index",
-     "meaning": "target qubit number, counted from 0"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "control", "unit": "qubit index", "meaning": "control qubit number, counted from 0"},
+    {"name": "target", "unit": "qubit index", "meaning": "target qubit number, counted from 0"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the gate added"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the gate added"}],
    "forms": [],
    "example": {
-    "arguments": {
-     "t": {
-      "n": 2,
-      "bits": [
-       1,
-       0,
-       2,
-       0,
-       0,
-       1,
-       0,
-       2
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "control": 0,
-     "target": 1
-    },
-    "result": {
-     "n": 2,
-     "bits": [
-      3,
-      0,
-      2,
-      0,
-      0,
-      1,
-      0,
-      3
-     ],
-     "signs": [
-      0
-     ]
-    }
+    "arguments": {"t": {"n": 2, "bits": [1, 0, 2, 0, 0, 1, 0, 2], "signs": [0]}, "control": 0, "target": 1},
+    "result": {"n": 2, "bits": [3, 0, 2, 0, 0, 1, 0, 3], "signs": [0]}
    },
    "source": "aaronson2004"
   },
   {
    "function": "apply_cz",
    "summary": "Tableau after a controlled-Z gate (phase flip when both qubits are set)",
-   "other_names": [
-    "CZ",
-    "controlled Z",
-    "controlled phase"
-   ],
+   "other_names": ["CZ", "controlled Z", "controlled phase"],
    "group": "gates",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "a",
-     "unit": "qubit index",
-     "meaning": "first qubit number, counted from 0"
-    },
-    {
-     "name": "b",
-     "unit": "qubit index",
-     "meaning": "second qubit number, counted from 0"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "a", "unit": "qubit index", "meaning": "first qubit number, counted from 0"},
+    {"name": "b", "unit": "qubit index", "meaning": "second qubit number, counted from 0"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the gate added"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the gate added"}],
    "forms": [],
    "example": {
-    "arguments": {
-     "t": {
-      "n": 2,
-      "bits": [
-       1,
-       0,
-       2,
-       0,
-       0,
-       1,
-       0,
-       2
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "a": 0,
-     "b": 1
-    },
-    "result": {
-     "n": 2,
-     "bits": [
-      1,
-      2,
-      2,
-      1,
-      0,
-      1,
-      0,
-      2
-     ],
-     "signs": [
-      0
-     ]
-    }
+    "arguments": {"t": {"n": 2, "bits": [1, 0, 2, 0, 0, 1, 0, 2], "signs": [0]}, "a": 0, "b": 1},
+    "result": {"n": 2, "bits": [1, 2, 2, 1, 0, 1, 0, 2], "signs": [0]}
    },
    "source": "aaronson2004"
   },
   {
    "function": "apply_gate",
    "summary": "Tableau after one gate of any kind, given as data",
-   "other_names": [
-    "single gate",
-    "add one gate",
-    "gate by number",
-    "append gate"
-   ],
+   "other_names": ["single gate", "add one gate", "gate by number", "append gate"],
    "group": "circuits",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "gate",
-     "unit": "gate",
-     "meaning": "one gate (kind, qubit, qubit)"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "gate", "unit": "gate", "meaning": "one gate (kind, qubit, qubit)"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the gate added"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the gate added"}],
    "forms": [],
    "example": {
-    "arguments": {
-     "t": {
-      "n": 2,
-      "bits": [
-       1,
-       0,
-       2,
-       0,
-       0,
-       1,
-       0,
-       2
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "gate": [
-      6,
-      0,
-      1
-     ]
-    },
-    "result": {
-     "n": 2,
-     "bits": [
-      3,
-      0,
-      2,
-      0,
-      0,
-      1,
-      0,
-      3
-     ],
-     "signs": [
-      0
-     ]
-    }
+    "arguments": {"t": {"n": 2, "bits": [1, 0, 2, 0, 0, 1, 0, 2], "signs": [0]}, "gate": [6, 0, 1]},
+    "result": {"n": 2, "bits": [3, 0, 2, 0, 0, 1, 0, 3], "signs": [0]}
    },
    "source": "definition"
   },
   {
    "function": "apply_h",
    "summary": "Tableau after a Hadamard gate on one qubit",
-   "other_names": [
-    "Hadamard",
-    "H gate",
-    "hadamard gate",
-    "swap X and Z"
-   ],
+   "other_names": ["Hadamard", "H gate", "hadamard gate", "swap X and Z"],
    "group": "gates",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "q",
-     "unit": "qubit index",
-     "meaning": "qubit number, counted from 0"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "q", "unit": "qubit index", "meaning": "qubit number, counted from 0"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the gate added after the earlier ones"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the gate added after the earlier ones"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "q": 0
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      0,
-      1,
-      1,
-      0
-     ],
-     "signs": [
-      0
-     ]
-    }
-   },
+   "example": {"arguments": {"t": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "q": 0}, "result": {"n": 1, "bits": [0, 1, 1, 0], "signs": [0]}},
    "source": "aaronson2004"
   },
   {
    "function": "apply_s",
    "summary": "Tableau after a phase gate S (square root of Z) on one qubit",
-   "other_names": [
-    "S gate",
-    "phase gate",
-    "sqrt Z",
-    "sqrt of Z gate"
-   ],
+   "other_names": ["S gate", "phase gate", "sqrt Z", "sqrt of Z gate"],
    "group": "gates",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "q",
-     "unit": "qubit index",
-     "meaning": "qubit number, counted from 0"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "q", "unit": "qubit index", "meaning": "qubit number, counted from 0"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the gate added after the earlier ones"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the gate added after the earlier ones"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "q": 0
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      1,
-      1,
-      0,
-      1
-     ],
-     "signs": [
-      0
-     ]
-    }
-   },
+   "example": {"arguments": {"t": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "q": 0}, "result": {"n": 1, "bits": [1, 1, 0, 1], "signs": [0]}},
    "source": "aaronson2004"
   },
   {
    "function": "apply_s_dag",
    "summary": "Tableau after the inverse phase gate (S dagger) on one qubit",
-   "other_names": [
-    "S dagger",
-    "Sdg",
-    "inverse S",
-    "S adjoint"
-   ],
+   "other_names": ["S dagger", "Sdg", "inverse S", "S adjoint"],
    "group": "gates",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "q",
-     "unit": "qubit index",
-     "meaning": "qubit number, counted from 0"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "q", "unit": "qubit index", "meaning": "qubit number, counted from 0"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the gate added after the earlier ones"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the gate added after the earlier ones"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "q": 0
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      1,
-      1,
-      0,
-      1
-     ],
-     "signs": [
-      1
-     ]
-    }
-   },
+   "example": {"arguments": {"t": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "q": 0}, "result": {"n": 1, "bits": [1, 1, 0, 1], "signs": [1]}},
    "source": "aaronson2004"
   },
   {
    "function": "apply_sqrt_x",
    "summary": "Tableau after a square root of X gate on one qubit",
-   "other_names": [
-    "sqrt X",
-    "SX gate",
-    "V gate",
-    "half X rotation"
-   ],
+   "other_names": ["sqrt X", "SX gate", "V gate", "half X rotation"],
    "group": "gates",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "q",
-     "unit": "qubit index",
-     "meaning": "qubit number, counted from 0"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "q", "unit": "qubit index", "meaning": "qubit number, counted from 0"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the gate added after the earlier ones"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the gate added after the earlier ones"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "q": 0
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      1,
-      0,
-      1,
-      1
-     ],
-     "signs": [
-      2
-     ]
-    }
-   },
+   "example": {"arguments": {"t": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "q": 0}, "result": {"n": 1, "bits": [1, 0, 1, 1], "signs": [2]}},
    "source": "aaronson2004"
   },
   {
    "function": "apply_sqrt_x_dag",
    "summary": "Tableau after the inverse square root of X gate on one qubit",
-   "other_names": [
-    "sqrt X dagger",
-    "SXdg",
-    "inverse SX",
-    "V dagger"
-   ],
+   "other_names": ["sqrt X dagger", "SXdg", "inverse SX", "V dagger"],
    "group": "gates",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "q",
-     "unit": "qubit index",
-     "meaning": "qubit number, counted from 0"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "q", "unit": "qubit index", "meaning": "qubit number, counted from 0"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the gate added after the earlier ones"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the gate added after the earlier ones"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "q": 0
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      1,
-      0,
-      1,
-      1
-     ],
-     "signs": [
-      0
-     ]
-    }
-   },
+   "example": {"arguments": {"t": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "q": 0}, "result": {"n": 1, "bits": [1, 0, 1, 1], "signs": [0]}},
    "source": "aaronson2004"
   },
   {
    "function": "apply_sqrt_y",
    "summary": "Tableau after a square root of Y gate on one qubit",
-   "other_names": [
-    "sqrt Y",
-    "SY gate",
-    "half Y rotation"
-   ],
+   "other_names": ["sqrt Y", "SY gate", "half Y rotation"],
    "group": "gates",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "q",
-     "unit": "qubit index",
-     "meaning": "qubit number, counted from 0"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "q", "unit": "qubit index", "meaning": "qubit number, counted from 0"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the gate added after the earlier ones"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the gate added after the earlier ones"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "q": 0
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      0,
-      1,
-      1,
-      0
-     ],
-     "signs": [
-      1
-     ]
-    }
-   },
+   "example": {"arguments": {"t": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "q": 0}, "result": {"n": 1, "bits": [0, 1, 1, 0], "signs": [1]}},
    "source": "aaronson2004"
   },
   {
    "function": "apply_sqrt_y_dag",
    "summary": "Tableau after the inverse square root of Y gate on one qubit",
-   "other_names": [
-    "sqrt Y dagger",
-    "SYdg",
-    "inverse SY"
-   ],
+   "other_names": ["sqrt Y dagger", "SYdg", "inverse SY"],
    "group": "gates",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "q",
-     "unit": "qubit index",
-     "meaning": "qubit number, counted from 0"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "q", "unit": "qubit index", "meaning": "qubit number, counted from 0"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the gate added after the earlier ones"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the gate added after the earlier ones"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "q": 0
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      0,
-      1,
-      1,
-      0
-     ],
-     "signs": [
-      2
-     ]
-    }
-   },
+   "example": {"arguments": {"t": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "q": 0}, "result": {"n": 1, "bits": [0, 1, 1, 0], "signs": [2]}},
    "source": "aaronson2004"
   },
   {
    "function": "apply_swap",
    "summary": "Tableau after swapping the contents of two qubits",
-   "other_names": [
-    "SWAP",
-    "swap qubits",
-    "exchange qubits"
-   ],
+   "other_names": ["SWAP", "swap qubits", "exchange qubits"],
    "group": "gates",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "a",
-     "unit": "qubit index",
-     "meaning": "first qubit number, counted from 0"
-    },
-    {
-     "name": "b",
-     "unit": "qubit index",
-     "meaning": "second qubit number, counted from 0"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "a", "unit": "qubit index", "meaning": "first qubit number, counted from 0"},
+    {"name": "b", "unit": "qubit index", "meaning": "second qubit number, counted from 0"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the swap added"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the swap added"}],
    "forms": [],
    "example": {
-    "arguments": {
-     "t": {
-      "n": 2,
-      "bits": [
-       1,
-       0,
-       2,
-       0,
-       0,
-       1,
-       0,
-       2
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "a": 0,
-     "b": 1
-    },
-    "result": {
-     "n": 2,
-     "bits": [
-      2,
-      0,
-      1,
-      0,
-      0,
-      2,
-      0,
-      1
-     ],
-     "signs": [
-      0
-     ]
-    }
+    "arguments": {"t": {"n": 2, "bits": [1, 0, 2, 0, 0, 1, 0, 2], "signs": [0]}, "a": 0, "b": 1},
+    "result": {"n": 2, "bits": [2, 0, 1, 0, 0, 2, 0, 1], "signs": [0]}
    },
    "source": "aaronson2004"
   },
   {
    "function": "apply_x",
    "summary": "Tableau after a bit flip (Pauli X, NOT) on one qubit",
-   "other_names": [
-    "X gate",
-    "NOT gate",
-    "bit flip",
-    "Pauli X"
-   ],
+   "other_names": ["X gate", "NOT gate", "bit flip", "Pauli X"],
    "group": "gates",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "q",
-     "unit": "qubit index",
-     "meaning": "qubit number, counted from 0"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "q", "unit": "qubit index", "meaning": "qubit number, counted from 0"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the gate added after the earlier ones"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the gate added after the earlier ones"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "q": 0
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      1,
-      0,
-      0,
-      1
-     ],
-     "signs": [
-      2
-     ]
-    }
-   },
+   "example": {"arguments": {"t": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "q": 0}, "result": {"n": 1, "bits": [1, 0, 0, 1], "signs": [2]}},
    "source": "aaronson2004"
   },
   {
    "function": "apply_y",
    "summary": "Tableau after a Pauli Y gate on one qubit",
-   "other_names": [
-    "Y gate",
-    "Pauli Y",
-    "bit and phase flip"
-   ],
+   "other_names": ["Y gate", "Pauli Y", "bit and phase flip"],
    "group": "gates",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "q",
-     "unit": "qubit index",
-     "meaning": "qubit number, counted from 0"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "q", "unit": "qubit index", "meaning": "qubit number, counted from 0"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the gate added after the earlier ones"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the gate added after the earlier ones"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "q": 0
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      1,
-      0,
-      0,
-      1
-     ],
-     "signs": [
-      3
-     ]
-    }
-   },
+   "example": {"arguments": {"t": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "q": 0}, "result": {"n": 1, "bits": [1, 0, 0, 1], "signs": [3]}},
    "source": "aaronson2004"
   },
   {
    "function": "apply_z",
    "summary": "Tableau after a phase flip (Pauli Z) on one qubit",
-   "other_names": [
-    "Z gate",
-    "phase flip",
-    "Pauli Z"
-   ],
+   "other_names": ["Z gate", "phase flip", "Pauli Z"],
    "group": "gates",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "q",
-     "unit": "qubit index",
-     "meaning": "qubit number, counted from 0"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "q", "unit": "qubit index", "meaning": "qubit number, counted from 0"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "tableau with the gate added after the earlier ones"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "tableau with the gate added after the earlier ones"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "q": 0
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      1,
-      0,
-      0,
-      1
-     ],
-     "signs": [
-      1
-     ]
-    }
-   },
+   "example": {"arguments": {"t": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "q": 0}, "result": {"n": 1, "bits": [1, 0, 0, 1], "signs": [1]}},
    "source": "aaronson2004"
   },
   {
    "function": "cancel_inverse_pairs",
    "summary": "Shorter gate list with neighbouring gates that undo each other removed",
-   "other_names": [
-    "simplify circuit",
-    "remove redundant gates",
-    "optimize circuit",
-    "gate cancellation"
-   ],
+   "other_names": ["simplify circuit", "remove redundant gates", "optimize circuit", "gate cancellation"],
    "group": "circuits",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "n",
-     "unit": "qubits",
-     "meaning": "number of qubits"
-    },
+    {"name": "n", "unit": "qubits", "meaning": "number of qubits"},
     {
      "name": "gates",
      "unit": "gates",
      "meaning": "list of gates, each (kind, qubit, qubit); kinds 0 H, 1 S, 2 S dagger, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP"
     }
    ],
-   "outputs": [
-    {
-     "name": "gates",
-     "unit": "gates",
-     "meaning": "gate list without the pairs"
-    }
-   ],
+   "outputs": [{"name": "gates", "unit": "gates", "meaning": "gate list without the pairs"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "n": 2,
-     "gates": [
-      [
-       0,
-       0,
-       0
-      ],
-      [
-       1,
-       1,
-       0
-      ],
-      [
-       2,
-       1,
-       0
-      ],
-      [
-       0,
-       0,
-       0
-      ],
-      [
-       6,
-       0,
-       1
-      ]
-     ]
-    },
-    "result": [
-     [
-      6,
-      0,
-      1
-     ]
-    ]
-   },
+   "example": {"arguments": {"n": 2, "gates": [[0, 0, 0], [1, 1, 0], [2, 1, 0], [0, 0, 0], [6, 0, 1]]}, "result": [[6, 0, 1]]},
    "source": "derivation"
   },
   {
    "function": "canonical_rows_len",
    "summary": "Number of words for the canonical rows of a stabilizer state",
-   "other_names": [
-    "canonical form size",
-    "rows storage size",
-    "canonical rows length"
-   ],
+   "other_names": ["canonical form size", "rows storage size", "canonical rows length"],
    "group": "sizes",
    "whole_task": false,
-   "inputs": [
-    {
-     "name": "n",
-     "unit": "qubits",
-     "meaning": "number of qubits"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "length",
-     "unit": "words",
-     "meaning": "number of row words"
-    }
-   ],
+   "inputs": [{"name": "n", "unit": "qubits", "meaning": "number of qubits"}],
+   "outputs": [{"name": "length", "unit": "words", "meaning": "number of row words"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "n": 2
-    },
-    "result": 4
-   },
+   "example": {"arguments": {"n": 2}, "result": 4},
    "source": "definition"
   },
   {
    "function": "commutes",
    "summary": "Whether two Pauli strings commute (swap places with no sign change)",
-   "other_names": [
-    "commutation check",
-    "anticommute",
-    "commutator",
-    "do operators commute"
-   ],
+   "other_names": ["commutation check", "anticommute", "commutator", "do operators commute"],
    "group": "pauli-strings",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "a",
-     "unit": "Pauli string",
-     "meaning": "first Pauli string"
-    },
-    {
-     "name": "b",
-     "unit": "Pauli string",
-     "meaning": "second Pauli string, same number of qubits"
-    }
+    {"name": "a", "unit": "Pauli string", "meaning": "first Pauli string"},
+    {"name": "b", "unit": "Pauli string", "meaning": "second Pauli string, same number of qubits"}
    ],
-   "outputs": [
-    {
-     "name": "commute",
-     "unit": "1",
-     "meaning": "true when they commute, false when they anticommute"
-    }
-   ],
+   "outputs": [{"name": "commute", "unit": "1", "meaning": "true when they commute, false when they anticommute"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "a": {
-      "n": 3,
-      "x": [
-       3
-      ],
-      "z": [
-       6
-      ],
-      "phase": 0
-     },
-     "b": {
-      "n": 3,
-      "x": [
-       0
-      ],
-      "z": [
-       3
-      ],
-      "phase": 0
-     }
-    },
-    "result": true
-   },
+   "example": {"arguments": {"a": {"n": 3, "x": [3], "z": [6], "phase": 0}, "b": {"n": 3, "x": [0], "z": [3], "phase": 0}}, "result": true},
    "source": "derivation"
   },
   {
    "function": "compose",
    "summary": "Clifford operation that is one operation followed by another",
-   "other_names": [
-    "combine circuits",
-    "multiply tableaux",
-    "concatenate Cliffords",
-    "product of Cliffords"
-   ],
+   "other_names": ["combine circuits", "multiply tableaux", "concatenate Cliffords", "product of Cliffords"],
    "group": "conjugation",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "first",
-     "unit": "tableau",
-     "meaning": "operation that runs first"
-    },
-    {
-     "name": "second",
-     "unit": "tableau",
-     "meaning": "operation that runs second"
-    },
-    {
-     "name": "out",
-     "unit": "qubits",
-     "meaning": "number of qubits of the result"
-    }
+    {"name": "first", "unit": "tableau", "meaning": "operation that runs first"},
+    {"name": "second", "unit": "tableau", "meaning": "operation that runs second"},
+    {"name": "out", "unit": "qubits", "meaning": "number of qubits of the result"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "operation first, then second"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "operation first, then second"}],
    "forms": [],
    "example": {
-    "arguments": {
-     "first": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "second": {
-      "n": 1,
-      "bits": [
-       0,
-       1,
-       1,
-       0
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "out": 1
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      0,
-      1,
-      1,
-      0
-     ],
-     "signs": [
-      0
-     ]
-    }
+    "arguments": {"first": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "second": {"n": 1, "bits": [0, 1, 1, 0], "signs": [0]}, "out": 1},
+    "result": {"n": 1, "bits": [0, 1, 1, 0], "signs": [0]}
    },
    "source": "aaronson2004"
   },
   {
    "function": "conjugate",
    "summary": "Pauli string after a Clifford operation acts on it",
-   "other_names": [
-    "propagate error",
-    "Heisenberg picture",
-    "C P C dagger",
-    "transform Pauli",
-    "conjugation",
-    "Clifford action on a Pauli string"
-   ],
+   "other_names": ["propagate error", "Heisenberg picture", "C P C dagger", "transform Pauli", "conjugation", "Clifford action on a Pauli string"],
    "group": "conjugation",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "p",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string"
-    },
-    {
-     "name": "out",
-     "unit": "qubits",
-     "meaning": "number of qubits of the result"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "p", "unit": "Pauli string", "meaning": "the Pauli string"},
+    {"name": "out", "unit": "qubits", "meaning": "number of qubits of the result"}
    ],
-   "outputs": [
-    {
-     "name": "pauli",
-     "unit": "Pauli string",
-     "meaning": "the changed string, with exact phase"
-    }
-   ],
+   "outputs": [{"name": "pauli", "unit": "Pauli string", "meaning": "the changed string, with exact phase"}],
    "forms": [],
    "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       0,
-       1,
-       1,
-       0
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "p": {
-      "n": 1,
-      "x": [
-       1
-      ],
-      "z": [
-       0
-      ],
-      "phase": 0
-     },
-     "out": 1
-    },
-    "result": {
-     "n": 1,
-     "x": [
-      0
-     ],
-     "z": [
-      1
-     ],
-     "phase": 0
-    }
+    "arguments": {"t": {"n": 1, "bits": [0, 1, 1, 0], "signs": [0]}, "p": {"n": 1, "x": [1], "z": [0], "phase": 0}, "out": 1},
+    "result": {"n": 1, "x": [0], "z": [1], "phase": 0}
    },
    "source": "aaronson2004"
   },
   {
    "function": "conjugate_inverse",
    "summary": "Pauli string after the undo of a Clifford operation acts on it",
-   "other_names": [
-    "backward conjugation",
-    "inverse conjugation",
-    "pull back Pauli",
-    "C dagger P C"
-   ],
+   "other_names": ["backward conjugation", "inverse conjugation", "pull back Pauli", "C dagger P C"],
    "group": "conjugation",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "p",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string"
-    },
-    {
-     "name": "out",
-     "unit": "qubits",
-     "meaning": "number of qubits of the result"
-    },
-    {
-     "name": "work",
-     "unit": "words",
-     "meaning": "scratch storage length, 2 times words(n)"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "p", "unit": "Pauli string", "meaning": "the Pauli string"},
+    {"name": "out", "unit": "qubits", "meaning": "number of qubits of the result"},
+    {"name": "work", "unit": "words", "meaning": "scratch storage length, 2 times words(n)"}
    ],
-   "outputs": [
-    {
-     "name": "pauli",
-     "unit": "Pauli string",
-     "meaning": "the changed string, with exact phase"
-    }
-   ],
+   "outputs": [{"name": "pauli", "unit": "Pauli string", "meaning": "the changed string, with exact phase"}],
    "forms": [],
    "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       0,
-       1,
-       1,
-       0
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "p": {
-      "n": 1,
-      "x": [
-       1
-      ],
-      "z": [
-       0
-      ],
-      "phase": 0
-     },
-     "out": 1,
-     "work": 2
-    },
-    "result": {
-     "n": 1,
-     "x": [
-      0
-     ],
-     "z": [
-      1
-     ],
-     "phase": 0
-    }
+    "arguments": {"t": {"n": 1, "bits": [0, 1, 1, 0], "signs": [0]}, "p": {"n": 1, "x": [1], "z": [0], "phase": 0}, "out": 1, "work": 2},
+    "result": {"n": 1, "x": [0], "z": [1], "phase": 0}
    },
    "source": "aaronson2004"
   },
   {
    "function": "expectation",
    "summary": "Mean value (-1, 0 or 1) of a Pauli string on a stabilizer state",
-   "other_names": [
-    "expectation value",
-    "observable average",
-    "stabilizer check value"
-   ],
+   "other_names": ["expectation value", "observable average", "stabilizer check value"],
    "group": "states",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "state",
-     "unit": "state",
-     "meaning": "stabilizer state stored as a tableau"
-    },
-    {
-     "name": "pauli",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string, with phase + or -"
-    }
+    {"name": "state", "unit": "state", "meaning": "stabilizer state stored as a tableau"},
+    {"name": "pauli", "unit": "Pauli string", "meaning": "the Pauli string, with phase + or -"}
    ],
-   "outputs": [
-    {
-     "name": "value",
-     "unit": "1",
-     "meaning": "-1, 0 (random outcome) or 1"
-    }
-   ],
+   "outputs": [{"name": "value", "unit": "1", "meaning": "-1, 0 (random outcome) or 1"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "state": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "pauli": {
-      "n": 1,
-      "x": [
-       0
-      ],
-      "z": [
-       1
-      ],
-      "phase": 0
-     }
-    },
-    "result": 1
-   },
+   "example": {"arguments": {"state": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "pauli": {"n": 1, "x": [0], "z": [1], "phase": 0}}, "result": 1},
    "source": "aaronson2004"
   },
   {
    "function": "inverse",
    "summary": "Clifford operation that undoes a given one",
-   "other_names": [
-    "inverse tableau",
-    "undo operation",
-    "adjoint",
-    "dagger"
-   ],
+   "other_names": ["inverse tableau", "undo operation", "adjoint", "dagger"],
    "group": "conjugation",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "out",
-     "unit": "qubits",
-     "meaning": "number of qubits of the result"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "out", "unit": "qubits", "meaning": "number of qubits of the result"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "the inverse operation"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "the inverse operation"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       0,
-       1,
-       1,
-       0
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "out": 1
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      0,
-      1,
-      1,
-      0
-     ],
-     "signs": [
-      0
-     ]
-    }
-   },
+   "example": {"arguments": {"t": {"n": 1, "bits": [0, 1, 1, 0], "signs": [0]}, "out": 1}, "result": {"n": 1, "bits": [0, 1, 1, 0], "signs": [0]}},
    "source": "aaronson2004"
   },
   {
    "function": "invert_circuit",
    "summary": "Gate list that undoes a given gate list",
-   "other_names": [
-    "reverse circuit",
-    "inverse circuit",
-    "adjoint circuit",
-    "uncompute"
-   ],
+   "other_names": ["reverse circuit", "inverse circuit", "adjoint circuit", "uncompute"],
    "group": "circuits",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "n",
-     "unit": "qubits",
-     "meaning": "number of qubits"
-    },
+    {"name": "n", "unit": "qubits", "meaning": "number of qubits"},
     {
      "name": "gates",
      "unit": "gates",
      "meaning": "list of gates, each (kind, qubit, qubit); kinds 0 H, 1 S, 2 S dagger, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP"
     },
-    {
-     "name": "out",
-     "unit": "gates",
-     "meaning": "room for the gates of the result"
-    }
+    {"name": "out", "unit": "gates", "meaning": "room for the gates of the result"}
    ],
-   "outputs": [
-    {
-     "name": "gates",
-     "unit": "gates",
-     "meaning": "inverse gate list: gates reversed, each one inverted"
-    }
-   ],
+   "outputs": [{"name": "gates", "unit": "gates", "meaning": "inverse gate list: gates reversed, each one inverted"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "n": 2,
-     "gates": [
-      [
-       0,
-       0,
-       0
-      ],
-      [
-       1,
-       1,
-       0
-      ]
-     ],
-     "out": 2
-    },
-    "result": [
-     [
-      2,
-      1,
-      0
-     ],
-     [
-      0,
-      0,
-      0
-     ]
-    ]
-   },
+   "example": {"arguments": {"n": 2, "gates": [[0, 0, 0], [1, 1, 0]], "out": 2}, "result": [[2, 1, 0], [0, 0, 0]]},
    "source": "aaronson2004"
   },
   {
    "function": "is_symplectic",
    "summary": "Whether tableau bits can come from a real Clifford operation",
-   "other_names": [
-    "validate tableau",
-    "symplectic check",
-    "valid Clifford",
-    "check tableau"
-   ],
+   "other_names": ["validate tableau", "symplectic check", "valid Clifford", "check tableau"],
    "group": "sizes",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "n",
-     "unit": "qubits",
-     "meaning": "number of qubits"
-    },
-    {
-     "name": "bits",
-     "unit": "words",
-     "meaning": "the tableau bits, tableau_bits_len(n) words"
-    }
+    {"name": "n", "unit": "qubits", "meaning": "number of qubits"},
+    {"name": "bits", "unit": "words", "meaning": "the tableau bits, tableau_bits_len(n) words"}
    ],
-   "outputs": [
-    {
-     "name": "valid",
-     "unit": "1",
-     "meaning": "true when the rows obey the symplectic rule"
-    }
-   ],
+   "outputs": [{"name": "valid", "unit": "1", "meaning": "true when the rows obey the symplectic rule"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "n": 1,
-     "bits": [
-      1,
-      0,
-      0,
-      1
-     ]
-    },
-    "result": true
-   },
+   "example": {"arguments": {"n": 1, "bits": [1, 0, 0, 1]}, "result": true},
    "source": "derivation"
   },
   {
    "function": "measure_pauli",
    "summary": "Outcome of measuring a Pauli string on a stabilizer state, and the new state",
-   "other_names": [
-    "Pauli measurement",
-    "parity check measurement",
-    "stabilizer measurement",
-    "measure observable"
-   ],
+   "other_names": ["Pauli measurement", "parity check measurement", "stabilizer measurement", "measure observable"],
    "group": "states",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "state",
-     "unit": "state",
-     "meaning": "stabilizer state stored as a tableau"
-    },
-    {
-     "name": "pauli",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string, with phase + or -"
-    },
-    {
-     "name": "random_bit",
-     "unit": "1",
-     "meaning": "outcome to use when the result is random, 0 or 1"
-    }
+    {"name": "state", "unit": "state", "meaning": "stabilizer state stored as a tableau"},
+    {"name": "pauli", "unit": "Pauli string", "meaning": "the Pauli string, with phase + or -"},
+    {"name": "random_bit", "unit": "1", "meaning": "outcome to use when the result is random, 0 or 1"}
    ],
    "outputs": [
-    {
-     "name": "state",
-     "unit": "state",
-     "meaning": "state after the step"
-    },
-    {
-     "name": "measurement",
-     "unit": "record",
-     "meaning": "outcome (true is -1) and random (true when the outcome was a free choice)"
-    }
+    {"name": "state", "unit": "state", "meaning": "state after the step"},
+    {"name": "measurement", "unit": "record", "meaning": "outcome (true is -1) and random (true when the outcome was a free choice)"}
    ],
    "forms": [],
    "example": {
-    "arguments": {
-     "state": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "pauli": {
-      "n": 1,
-      "x": [
-       0
-      ],
-      "z": [
-       1
-      ],
-      "phase": 0
-     },
-     "random_bit": 0
-    },
-    "result": [
-     {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     {
-      "outcome": false,
-      "random": false
-     }
-    ]
+    "arguments": {"state": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "pauli": {"n": 1, "x": [0], "z": [1], "phase": 0}, "random_bit": 0},
+    "result": [{"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, {"outcome": false, "random": false}]
    },
    "source": "aaronson2004"
   },
   {
    "function": "measure_z",
    "summary": "Outcome of measuring one qubit in the Z basis, and the new state",
-   "other_names": [
-    "computational basis measurement",
-    "measure qubit",
-    "readout",
-    "Z measurement"
-   ],
+   "other_names": ["computational basis measurement", "measure qubit", "readout", "Z measurement"],
    "group": "states",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "state",
-     "unit": "state",
-     "meaning": "stabilizer state stored as a tableau"
-    },
-    {
-     "name": "qubit",
-     "unit": "qubit index",
-     "meaning": "qubit number, counted from 0"
-    },
-    {
-     "name": "random_bit",
-     "unit": "1",
-     "meaning": "outcome to use when the result is random, 0 or 1"
-    }
+    {"name": "state", "unit": "state", "meaning": "stabilizer state stored as a tableau"},
+    {"name": "qubit", "unit": "qubit index", "meaning": "qubit number, counted from 0"},
+    {"name": "random_bit", "unit": "1", "meaning": "outcome to use when the result is random, 0 or 1"}
    ],
    "outputs": [
-    {
-     "name": "state",
-     "unit": "state",
-     "meaning": "state after the step"
-    },
-    {
-     "name": "measurement",
-     "unit": "record",
-     "meaning": "outcome (true is -1) and random (true when the outcome was a free choice)"
-    }
+    {"name": "state", "unit": "state", "meaning": "state after the step"},
+    {"name": "measurement", "unit": "record", "meaning": "outcome (true is -1) and random (true when the outcome was a free choice)"}
    ],
    "forms": [],
    "example": {
-    "arguments": {
-     "state": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "qubit": 0,
-     "random_bit": 0
-    },
-    "result": [
-     {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     {
-      "outcome": false,
-      "random": false
-     }
-    ]
+    "arguments": {"state": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "qubit": 0, "random_bit": 0},
+    "result": [{"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, {"outcome": false, "random": false}]
    },
    "source": "aaronson2004"
   },
   {
    "function": "parse_pauli",
    "summary": "Pauli string read from text such as -XZI",
-   "other_names": [
-    "read Pauli",
-    "string to Pauli",
-    "load Pauli"
-   ],
+   "other_names": ["read Pauli", "string to Pauli", "load Pauli"],
    "group": "text",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "s",
-     "unit": "text",
-     "meaning": "the text"
-    },
-    {
-     "name": "x",
-     "unit": "words",
-     "meaning": "room for the x bits, words(n)"
-    },
-    {
-     "name": "z",
-     "unit": "words",
-     "meaning": "room for the z bits, words(n)"
-    }
+    {"name": "s", "unit": "text", "meaning": "the text"},
+    {"name": "x", "unit": "words", "meaning": "room for the x bits, words(n)"},
+    {"name": "z", "unit": "words", "meaning": "room for the z bits, words(n)"}
    ],
-   "outputs": [
-    {
-     "name": "pauli",
-     "unit": "Pauli string",
-     "meaning": "the string"
-    }
-   ],
+   "outputs": [{"name": "pauli", "unit": "Pauli string", "meaning": "the string"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "s": "-XZI",
-     "x": 1,
-     "z": 1
-    },
-    "result": {
-     "n": 3,
-     "x": [
-      1
-     ],
-     "z": [
-      2
-     ],
-     "phase": 2
-    }
-   },
+   "example": {"arguments": {"s": "-XZI", "x": 1, "z": 1}, "result": {"n": 3, "x": [1], "z": [2], "phase": 2}},
    "source": "definition"
   },
   {
    "function": "parse_pauli_reversed",
    "summary": "Pauli string read from text with qubit 0 at the right",
-   "other_names": [
-    "read reversed Pauli",
-    "little endian Pauli text"
-   ],
+   "other_names": ["read reversed Pauli", "little endian Pauli text"],
    "group": "text",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "s",
-     "unit": "text",
-     "meaning": "the text"
-    },
-    {
-     "name": "x",
-     "unit": "words",
-     "meaning": "room for the x bits, words(n)"
-    },
-    {
-     "name": "z",
-     "unit": "words",
-     "meaning": "room for the z bits, words(n)"
-    }
+    {"name": "s", "unit": "text", "meaning": "the text"},
+    {"name": "x", "unit": "words", "meaning": "room for the x bits, words(n)"},
+    {"name": "z", "unit": "words", "meaning": "room for the z bits, words(n)"}
    ],
-   "outputs": [
-    {
-     "name": "pauli",
-     "unit": "Pauli string",
-     "meaning": "the string"
-    }
-   ],
+   "outputs": [{"name": "pauli", "unit": "Pauli string", "meaning": "the string"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "s": "-XZI",
-     "x": 1,
-     "z": 1
-    },
-    "result": {
-     "n": 3,
-     "x": [
-      4
-     ],
-     "z": [
-      2
-     ],
-     "phase": 2
-    }
-   },
+   "example": {"arguments": {"s": "-XZI", "x": 1, "z": 1}, "result": {"n": 3, "x": [4], "z": [2], "phase": 2}},
    "source": "definition"
   },
   {
    "function": "parse_pauli_sparse",
    "summary": "Pauli string read from sparse text such as X0*Z2",
-   "other_names": [
-    "read sparse Pauli",
-    "sparse Pauli text",
-    "indexed letters Pauli"
-   ],
+   "other_names": ["read sparse Pauli", "sparse Pauli text", "indexed letters Pauli"],
    "group": "text",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "s",
-     "unit": "text",
-     "meaning": "the text"
-    },
-    {
-     "name": "n",
-     "unit": "qubits",
-     "meaning": "number of qubits of the string"
-    },
-    {
-     "name": "x",
-     "unit": "words",
-     "meaning": "room for the x bits, words(n)"
-    },
-    {
-     "name": "z",
-     "unit": "words",
-     "meaning": "room for the z bits, words(n)"
-    }
+    {"name": "s", "unit": "text", "meaning": "the text"},
+    {"name": "n", "unit": "qubits", "meaning": "number of qubits of the string"},
+    {"name": "x", "unit": "words", "meaning": "room for the x bits, words(n)"},
+    {"name": "z", "unit": "words", "meaning": "room for the z bits, words(n)"}
    ],
-   "outputs": [
-    {
-     "name": "pauli",
-     "unit": "Pauli string",
-     "meaning": "the string"
-    }
-   ],
+   "outputs": [{"name": "pauli", "unit": "Pauli string", "meaning": "the string"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "s": "+X0*Z2",
-     "n": 3,
-     "x": 1,
-     "z": 1
-    },
-    "result": {
-     "n": 3,
-     "x": [
-      1
-     ],
-     "z": [
-      4
-     ],
-     "phase": 0
-    }
-   },
+   "example": {"arguments": {"s": "+X0*Z2", "n": 3, "x": 1, "z": 1}, "result": {"n": 3, "x": [1], "z": [4], "phase": 0}},
    "source": "definition"
   },
   {
    "function": "parse_tableau",
    "summary": "Clifford operation read from text such as +Z,+X",
-   "other_names": [
-    "read tableau",
-    "load Clifford",
-    "tableau from string"
-   ],
+   "other_names": ["read tableau", "load Clifford", "tableau from string"],
    "group": "text",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "s",
-     "unit": "text",
-     "meaning": "the text"
-    },
-    {
-     "name": "bits",
-     "unit": "words",
-     "meaning": "room for the bits, tableau_bits_len(n)"
-    },
-    {
-     "name": "signs",
-     "unit": "words",
-     "meaning": "room for the signs, tableau_signs_len(n)"
-    }
+    {"name": "s", "unit": "text", "meaning": "the text"},
+    {"name": "bits", "unit": "words", "meaning": "room for the bits, tableau_bits_len(n)"},
+    {"name": "signs", "unit": "words", "meaning": "room for the signs, tableau_signs_len(n)"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "the tableau"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "the tableau"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "s": "+Z,+X",
-     "bits": 4,
-     "signs": 1
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      0,
-      1,
-      1,
-      0
-     ],
-     "signs": [
-      0
-     ]
-    }
-   },
+   "example": {"arguments": {"s": "+Z,+X", "bits": 4, "signs": 1}, "result": {"n": 1, "bits": [0, 1, 1, 0], "signs": [0]}},
    "source": "definition"
   },
   {
    "function": "pauli_to_z_circuit",
    "summary": "Gate list that turns a Pauli string into a single Z",
-   "other_names": [
-    "diagonalize Pauli",
-    "Pauli to Z",
-    "rotate Pauli to Z basis",
-    "basis change circuit"
-   ],
+   "other_names": ["diagonalize Pauli", "Pauli to Z", "rotate Pauli to Z basis", "basis change circuit"],
    "group": "synthesis",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "p",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string"
-    },
-    {
-     "name": "gates",
-     "unit": "gates",
-     "meaning": "room for gates: at least 3 times the weight"
-    }
+    {"name": "p", "unit": "Pauli string", "meaning": "the Pauli string"},
+    {"name": "gates", "unit": "gates", "meaning": "room for gates: at least 3 times the weight"}
    ],
-   "outputs": [
-    {
-     "name": "gates",
-     "unit": "gates",
-     "meaning": "the gate list"
-    },
-    {
-     "name": "target",
-     "unit": "qubit index",
-     "meaning": "qubit that holds the Z"
-    }
-   ],
+   "outputs": [{"name": "gates", "unit": "gates", "meaning": "the gate list"}, {"name": "target", "unit": "qubit index", "meaning": "qubit that holds the Z"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "p": {
-      "n": 3,
-      "x": [
-       3
-      ],
-      "z": [
-       6
-      ],
-      "phase": 0
-     },
-     "gates": 20
-    },
-    "result": [
-     [
-      [
-       0,
-       0,
-       0
-      ],
-      [
-       2,
-       1,
-       0
-      ],
-      [
-       0,
-       1,
-       0
-      ],
-      [
-       6,
-       1,
-       0
-      ],
-      [
-       6,
-       2,
-       0
-      ]
-     ],
-     0
-    ]
-   },
+   "example": {"arguments": {"p": {"n": 3, "x": [3], "z": [6], "phase": 0}, "gates": 20}, "result": [[[0, 0, 0], [2, 1, 0], [0, 1, 0], [6, 1, 0], [6, 2, 0]], 0]},
    "source": "derivation"
   },
   {
    "function": "product",
    "summary": "Product of two Pauli strings with exact phase",
-   "other_names": [
-    "multiply Pauli",
-    "Pauli multiplication",
-    "multiply errors"
-   ],
+   "other_names": ["multiply Pauli", "Pauli multiplication", "multiply errors"],
    "group": "pauli-strings",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "a",
-     "unit": "Pauli string",
-     "meaning": "first Pauli string"
-    },
-    {
-     "name": "b",
-     "unit": "Pauli string",
-     "meaning": "second Pauli string, same number of qubits"
-    },
-    {
-     "name": "out",
-     "unit": "qubits",
-     "meaning": "number of qubits of the result"
-    }
+    {"name": "a", "unit": "Pauli string", "meaning": "first Pauli string"},
+    {"name": "b", "unit": "Pauli string", "meaning": "second Pauli string, same number of qubits"},
+    {"name": "out", "unit": "qubits", "meaning": "number of qubits of the result"}
    ],
-   "outputs": [
-    {
-     "name": "pauli",
-     "unit": "Pauli string",
-     "meaning": "a times b with the correct phase"
-    }
-   ],
+   "outputs": [{"name": "pauli", "unit": "Pauli string", "meaning": "a times b with the correct phase"}],
    "forms": [],
    "example": {
-    "arguments": {
-     "a": {
-      "n": 3,
-      "x": [
-       3
-      ],
-      "z": [
-       6
-      ],
-      "phase": 0
-     },
-     "b": {
-      "n": 3,
-      "x": [
-       0
-      ],
-      "z": [
-       3
-      ],
-      "phase": 0
-     },
-     "out": 3
-    },
-    "result": {
-     "n": 3,
-     "x": [
-      3
-     ],
-     "z": [
-      5
-     ],
-     "phase": 0
-    }
+    "arguments": {"a": {"n": 3, "x": [3], "z": [6], "phase": 0}, "b": {"n": 3, "x": [0], "z": [3], "phase": 0}, "out": 3},
+    "result": {"n": 3, "x": [3], "z": [5], "phase": 0}
    },
    "source": "derivation"
   },
   {
    "function": "propagate_pauli",
    "summary": "Pauli string after it runs forward through a gate list",
-   "other_names": [
-    "push error through circuit",
-    "forward propagation",
-    "error propagation",
-    "track Pauli"
-   ],
+   "other_names": ["push error through circuit", "forward propagation", "error propagation", "track Pauli"],
    "group": "conjugation",
    "whole_task": true,
    "inputs": [
@@ -2236,66 +584,17 @@
      "unit": "gates",
      "meaning": "list of gates, each (kind, qubit, qubit); kinds 0 H, 1 S, 2 S dagger, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP"
     },
-    {
-     "name": "p",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string"
-    }
+    {"name": "p", "unit": "Pauli string", "meaning": "the Pauli string"}
    ],
-   "outputs": [
-    {
-     "name": "pauli",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string after the circuit"
-    }
-   ],
+   "outputs": [{"name": "pauli", "unit": "Pauli string", "meaning": "the Pauli string after the circuit"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "gates": [
-      [
-       0,
-       0,
-       0
-      ],
-      [
-       6,
-       0,
-       1
-      ]
-     ],
-     "p": {
-      "n": 2,
-      "x": [
-       1
-      ],
-      "z": [
-       0
-      ],
-      "phase": 0
-     }
-    },
-    "result": {
-     "n": 2,
-     "x": [
-      0
-     ],
-     "z": [
-      1
-     ],
-     "phase": 0
-    }
-   },
+   "example": {"arguments": {"gates": [[0, 0, 0], [6, 0, 1]], "p": {"n": 2, "x": [1], "z": [0], "phase": 0}}, "result": {"n": 2, "x": [0], "z": [1], "phase": 0}},
    "source": "aaronson2004"
   },
   {
    "function": "propagate_pauli_back",
    "summary": "Pauli string pulled backward through a gate list",
-   "other_names": [
-    "backward propagation",
-    "pull back through circuit",
-    "reverse propagation"
-   ],
+   "other_names": ["backward propagation", "pull back through circuit", "reverse propagation"],
    "group": "conjugation",
    "whole_task": true,
    "inputs": [
@@ -2304,1208 +603,328 @@
      "unit": "gates",
      "meaning": "list of gates, each (kind, qubit, qubit); kinds 0 H, 1 S, 2 S dagger, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP"
     },
-    {
-     "name": "p",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string"
-    }
+    {"name": "p", "unit": "Pauli string", "meaning": "the Pauli string"}
    ],
-   "outputs": [
-    {
-     "name": "pauli",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string before the circuit"
-    }
-   ],
+   "outputs": [{"name": "pauli", "unit": "Pauli string", "meaning": "the Pauli string before the circuit"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "gates": [
-      [
-       0,
-       0,
-       0
-      ],
-      [
-       6,
-       0,
-       1
-      ]
-     ],
-     "p": {
-      "n": 2,
-      "x": [
-       0
-      ],
-      "z": [
-       1
-      ],
-      "phase": 0
-     }
-    },
-    "result": {
-     "n": 2,
-     "x": [
-      1
-     ],
-     "z": [
-      0
-     ],
-     "phase": 0
-    }
-   },
+   "example": {"arguments": {"gates": [[0, 0, 0], [6, 0, 1]], "p": {"n": 2, "x": [0], "z": [1], "phase": 0}}, "result": {"n": 2, "x": [1], "z": [0], "phase": 0}},
    "source": "aaronson2004"
   },
   {
    "function": "random_clifford",
    "summary": "Random Clifford operation, all equally likely",
-   "other_names": [
-    "random circuit",
-    "random Clifford tableau",
-    "uniform Clifford",
-    "random unitary"
-   ],
+   "other_names": ["random circuit", "random Clifford tableau", "uniform Clifford", "random unitary"],
    "group": "random",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "out",
-     "unit": "qubits",
-     "meaning": "number of qubits of the result"
-    },
-    {
-     "name": "rng",
-     "unit": "random words",
-     "meaning": "source of random 64-bit words"
-    }
+    {"name": "out", "unit": "qubits", "meaning": "number of qubits of the result"},
+    {"name": "rng", "unit": "random words", "meaning": "source of random 64-bit words"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "random operation"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "random operation"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "out": 1,
-     "rng": [
-      5,
-      9,
-      3,
-      1,
-      7,
-      2,
-      8,
-      4
-     ]
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      1,
-      1,
-      1,
-      0
-     ],
-     "signs": [
-      0
-     ]
-    }
-   },
+   "example": {"arguments": {"out": 1, "rng": [5, 9, 3, 1, 7, 2, 8, 4]}, "result": {"n": 1, "bits": [1, 1, 1, 0], "signs": [0]}},
    "source": "bravyi2021"
   },
   {
    "function": "random_pauli",
    "summary": "Random Pauli string with real sign, identity included",
-   "other_names": [
-    "random error",
-    "random Pauli operator",
-    "random noise"
-   ],
+   "other_names": ["random error", "random Pauli operator", "random noise"],
    "group": "random",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "out",
-     "unit": "qubits",
-     "meaning": "number of qubits of the result"
-    },
-    {
-     "name": "rng",
-     "unit": "random words",
-     "meaning": "source of random 64-bit words"
-    }
+    {"name": "out", "unit": "qubits", "meaning": "number of qubits of the result"},
+    {"name": "rng", "unit": "random words", "meaning": "source of random 64-bit words"}
    ],
-   "outputs": [
-    {
-     "name": "pauli",
-     "unit": "Pauli string",
-     "meaning": "random string"
-    }
-   ],
+   "outputs": [{"name": "pauli", "unit": "Pauli string", "meaning": "random string"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "out": 2,
-     "rng": [
-      5,
-      9,
-      3,
-      1,
-      7,
-      2,
-      8,
-      4
-     ]
-    },
-    "result": {
-     "n": 2,
-     "x": [
-      1
-     ],
-     "z": [
-      1
-     ],
-     "phase": 2
-    }
-   },
+   "example": {"arguments": {"out": 2, "rng": [5, 9, 3, 1, 7, 2, 8, 4]}, "result": {"n": 2, "x": [1], "z": [1], "phase": 2}},
    "source": "definition"
   },
   {
    "function": "random_pauli_nonidentity",
    "summary": "Random Pauli string that is not identity",
-   "other_names": [
-    "random nontrivial Pauli",
-    "random nonzero error",
-    "random non identity Pauli"
-   ],
+   "other_names": ["random nontrivial Pauli", "random nonzero error", "random non identity Pauli"],
    "group": "random",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "out",
-     "unit": "qubits",
-     "meaning": "number of qubits of the result"
-    },
-    {
-     "name": "rng",
-     "unit": "random words",
-     "meaning": "source of random 64-bit words"
-    }
+    {"name": "out", "unit": "qubits", "meaning": "number of qubits of the result"},
+    {"name": "rng", "unit": "random words", "meaning": "source of random 64-bit words"}
    ],
-   "outputs": [
-    {
-     "name": "pauli",
-     "unit": "Pauli string",
-     "meaning": "random string, at least one non-I letter"
-    }
-   ],
+   "outputs": [{"name": "pauli", "unit": "Pauli string", "meaning": "random string, at least one non-I letter"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "out": 2,
-     "rng": [
-      5,
-      9,
-      3,
-      1,
-      7,
-      2,
-      8,
-      4
-     ]
-    },
-    "result": {
-     "n": 2,
-     "x": [
-      1
-     ],
-     "z": [
-      1
-     ],
-     "phase": 2
-    }
-   },
+   "example": {"arguments": {"out": 2, "rng": [5, 9, 3, 1, 7, 2, 8, 4]}, "result": {"n": 2, "x": [1], "z": [1], "phase": 2}},
    "source": "derivation"
   },
   {
    "function": "reset_z",
    "summary": "State after a qubit is reset to zero, and the measured outcome",
-   "other_names": [
-    "reset qubit",
-    "initialize qubit",
-    "set qubit to 0",
-    "reinitialize"
-   ],
+   "other_names": ["reset qubit", "initialize qubit", "set qubit to 0", "reinitialize"],
    "group": "states",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "state",
-     "unit": "state",
-     "meaning": "stabilizer state stored as a tableau"
-    },
-    {
-     "name": "qubit",
-     "unit": "qubit index",
-     "meaning": "qubit number, counted from 0"
-    },
-    {
-     "name": "random_bit",
-     "unit": "1",
-     "meaning": "outcome to use when the result is random, 0 or 1"
-    }
+    {"name": "state", "unit": "state", "meaning": "stabilizer state stored as a tableau"},
+    {"name": "qubit", "unit": "qubit index", "meaning": "qubit number, counted from 0"},
+    {"name": "random_bit", "unit": "1", "meaning": "outcome to use when the result is random, 0 or 1"}
    ],
    "outputs": [
-    {
-     "name": "state",
-     "unit": "state",
-     "meaning": "state after the step"
-    },
-    {
-     "name": "measurement",
-     "unit": "record",
-     "meaning": "outcome (true is -1) and random (true when the outcome was a free choice)"
-    }
+    {"name": "state", "unit": "state", "meaning": "state after the step"},
+    {"name": "measurement", "unit": "record", "meaning": "outcome (true is -1) and random (true when the outcome was a free choice)"}
    ],
    "forms": [],
    "example": {
-    "arguments": {
-     "state": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "qubit": 0,
-     "random_bit": 0
-    },
-    "result": [
-     {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     {
-      "outcome": false,
-      "random": false
-     }
-    ]
+    "arguments": {"state": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "qubit": 0, "random_bit": 0},
+    "result": [{"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, {"outcome": false, "random": false}]
    },
    "source": "aaronson2004"
   },
   {
    "function": "stabilizer_canonical_form",
    "summary": "Fixed standard rows of a stabilizer state, equal for equal states",
-   "other_names": [
-    "canonical stabilizer",
-    "reduced row form of state",
-    "normal form of state"
-   ],
+   "other_names": ["canonical stabilizer", "reduced row form of state", "normal form of state"],
    "group": "states",
    "whole_task": true,
-   "inputs": [
-    {
-     "name": "state",
-     "unit": "state",
-     "meaning": "stabilizer state stored as a tableau"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "rows",
-     "unit": "words",
-     "meaning": "canonical row words"
-    },
-    {
-     "name": "signs",
-     "unit": "words",
-     "meaning": "sign words"
-    }
-   ],
+   "inputs": [{"name": "state", "unit": "state", "meaning": "stabilizer state stored as a tableau"}],
+   "outputs": [{"name": "rows", "unit": "words", "meaning": "canonical row words"}, {"name": "signs", "unit": "words", "meaning": "sign words"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "state": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     }
-    },
-    "result": [
-     [
-      0,
-      1
-     ],
-     [
-      0
-     ]
-    ]
-   },
+   "example": {"arguments": {"state": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}}, "result": [[0, 1], [0]]},
    "source": "aaronson2004"
   },
   {
    "function": "state_apply_circuit",
    "summary": "State after a list of gates runs on it",
-   "other_names": [
-    "run circuit on state",
-    "simulate circuit",
-    "evolve state",
-    "apply gates to state"
-   ],
+   "other_names": ["run circuit on state", "simulate circuit", "evolve state", "apply gates to state"],
    "group": "states",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "state",
-     "unit": "state",
-     "meaning": "stabilizer state stored as a tableau"
-    },
+    {"name": "state", "unit": "state", "meaning": "stabilizer state stored as a tableau"},
     {
      "name": "gates",
      "unit": "gates",
      "meaning": "list of gates, each (kind, qubit, qubit); kinds 0 H, 1 S, 2 S dagger, 3 X, 4 Y, 5 Z, 6 CX, 7 CZ, 8 SWAP"
     }
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "the new state"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "the new state"}],
    "forms": [],
    "example": {
-    "arguments": {
-     "state": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "gates": [
-      [
-       0,
-       0,
-       0
-      ],
-      [
-       1,
-       0,
-       0
-      ]
-     ]
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      0,
-      1,
-      1,
-      1
-     ],
-     "signs": [
-      0
-     ]
-    }
+    "arguments": {"state": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "gates": [[0, 0, 0], [1, 0, 0]]},
+    "result": {"n": 1, "bits": [0, 1, 1, 1], "signs": [0]}
    },
    "source": "definition"
   },
   {
    "function": "state_apply_gate",
    "summary": "State after one gate runs on it",
-   "other_names": [
-    "gate on state",
-    "evolve state one gate",
-    "apply gate to state"
-   ],
+   "other_names": ["gate on state", "evolve state one gate", "apply gate to state"],
    "group": "states",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "state",
-     "unit": "state",
-     "meaning": "stabilizer state stored as a tableau"
-    },
-    {
-     "name": "gate",
-     "unit": "gate",
-     "meaning": "one gate (kind, qubit, qubit)"
-    }
+    {"name": "state", "unit": "state", "meaning": "stabilizer state stored as a tableau"},
+    {"name": "gate", "unit": "gate", "meaning": "one gate (kind, qubit, qubit)"}
    ],
-   "outputs": [
-    {
-     "name": "tableau",
-     "unit": "tableau",
-     "meaning": "the new state"
-    }
-   ],
+   "outputs": [{"name": "tableau", "unit": "tableau", "meaning": "the new state"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "state": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "gate": [
-      0,
-      0,
-      0
-     ]
-    },
-    "result": {
-     "n": 1,
-     "bits": [
-      0,
-      1,
-      1,
-      0
-     ],
-     "signs": [
-      0
-     ]
-    }
-   },
+   "example": {"arguments": {"state": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "gate": [0, 0, 0]}, "result": {"n": 1, "bits": [0, 1, 1, 0], "signs": [0]}},
    "source": "definition"
   },
   {
    "function": "state_work_len",
    "summary": "Number of words of scratch memory a measurement needs",
-   "other_names": [
-    "measurement workspace",
-    "scratch size",
-    "work length"
-   ],
+   "other_names": ["measurement workspace", "scratch size", "work length"],
    "group": "sizes",
    "whole_task": false,
-   "inputs": [
-    {
-     "name": "n",
-     "unit": "qubits",
-     "meaning": "number of qubits"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "length",
-     "unit": "words",
-     "meaning": "4 times words(n)"
-    }
-   ],
+   "inputs": [{"name": "n", "unit": "qubits", "meaning": "number of qubits"}],
+   "outputs": [{"name": "length", "unit": "words", "meaning": "4 times words(n)"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "n": 2
-    },
-    "result": 4
-   },
+   "example": {"arguments": {"n": 2}, "result": 4},
    "source": "definition"
   },
   {
    "function": "states_equal",
    "summary": "Whether two stabilizer states are the same state",
-   "other_names": [
-    "compare states",
-    "state equality",
-    "same state"
-   ],
+   "other_names": ["compare states", "state equality", "same state"],
    "group": "states",
    "whole_task": true,
-   "inputs": [
-    {
-     "name": "a",
-     "unit": "state",
-     "meaning": "first state"
-    },
-    {
-     "name": "b",
-     "unit": "state",
-     "meaning": "second state"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "equal",
-     "unit": "1",
-     "meaning": "true when the states are the same"
-    }
-   ],
+   "inputs": [{"name": "a", "unit": "state", "meaning": "first state"}, {"name": "b", "unit": "state", "meaning": "second state"}],
+   "outputs": [{"name": "equal", "unit": "1", "meaning": "true when the states are the same"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "a": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "b": {
-      "n": 1,
-      "bits": [
-       1,
-       0,
-       0,
-       1
-      ],
-      "signs": [
-       0
-      ]
-     }
-    },
-    "result": true
-   },
+   "example": {"arguments": {"a": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}, "b": {"n": 1, "bits": [1, 0, 0, 1], "signs": [0]}}, "result": true},
    "source": "aaronson2004"
   },
   {
    "function": "support",
    "summary": "List of qubits where a Pauli string is not identity",
-   "other_names": [
-    "non-identity positions",
-    "affected qubits",
-    "error location",
-    "where is the error"
-   ],
+   "other_names": ["non-identity positions", "affected qubits", "error location", "where is the error"],
    "group": "pauli-strings",
    "whole_task": true,
-   "inputs": [
-    {
-     "name": "p",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "qubits",
-     "unit": "qubit index",
-     "meaning": "qubit numbers from low to high"
-    }
-   ],
+   "inputs": [{"name": "p", "unit": "Pauli string", "meaning": "the Pauli string"}],
+   "outputs": [{"name": "qubits", "unit": "qubit index", "meaning": "qubit numbers from low to high"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "p": {
-      "n": 3,
-      "x": [
-       3
-      ],
-      "z": [
-       6
-      ],
-      "phase": 0
-     }
-    },
-    "result": [
-     0,
-     1,
-     2
-    ]
-   },
+   "example": {"arguments": {"p": {"n": 3, "x": [3], "z": [6], "phase": 0}}, "result": [0, 1, 2]},
    "source": "definition"
   },
   {
    "function": "symplectic_inner_product",
    "summary": "Commutation bit of two Pauli strings: 0 commute, 1 anticommute",
-   "other_names": [
-    "symplectic form",
-    "binary symplectic product",
-    "commutation matrix entry",
-    "anticommutation bit"
-   ],
+   "other_names": ["symplectic form", "binary symplectic product", "commutation matrix entry", "anticommutation bit"],
    "group": "pauli-strings",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "a",
-     "unit": "Pauli string",
-     "meaning": "first Pauli string"
-    },
-    {
-     "name": "b",
-     "unit": "Pauli string",
-     "meaning": "second Pauli string, same number of qubits"
-    }
+    {"name": "a", "unit": "Pauli string", "meaning": "first Pauli string"},
+    {"name": "b", "unit": "Pauli string", "meaning": "second Pauli string, same number of qubits"}
    ],
-   "outputs": [
-    {
-     "name": "bit",
-     "unit": "1",
-     "meaning": "0 when they commute, 1 when they anticommute"
-    }
-   ],
+   "outputs": [{"name": "bit", "unit": "1", "meaning": "0 when they commute, 1 when they anticommute"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "a": {
-      "n": 3,
-      "x": [
-       3
-      ],
-      "z": [
-       6
-      ],
-      "phase": 0
-     },
-     "b": {
-      "n": 3,
-      "x": [
-       0
-      ],
-      "z": [
-       3
-      ],
-      "phase": 0
-     }
-    },
-    "result": 0
-   },
+   "example": {"arguments": {"a": {"n": 3, "x": [3], "z": [6], "phase": 0}, "b": {"n": 3, "x": [0], "z": [3], "phase": 0}}, "result": 0},
    "source": "derivation"
   },
   {
    "function": "synthesis_bound",
    "summary": "Largest number of gates that a synthesized circuit needs for n qubits",
-   "other_names": [
-    "circuit size limit",
-    "gate count bound",
-    "buffer size for synthesize",
-    "worst case gates"
-   ],
+   "other_names": ["circuit size limit", "gate count bound", "buffer size for synthesize", "worst case gates"],
    "group": "synthesis",
    "whole_task": false,
-   "inputs": [
-    {
-     "name": "n",
-     "unit": "qubits",
-     "meaning": "number of qubits"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "gates",
-     "unit": "gates",
-     "meaning": "(5 n^2 + 7 n) / 2"
-    }
-   ],
+   "inputs": [{"name": "n", "unit": "qubits", "meaning": "number of qubits"}],
+   "outputs": [{"name": "gates", "unit": "gates", "meaning": "(5 n^2 + 7 n) / 2"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "n": 2
-    },
-    "result": 17
-   },
+   "example": {"arguments": {"n": 2}, "result": 17},
    "source": "derivation"
   },
   {
    "function": "synthesize",
    "summary": "Gate list that builds a given Clifford tableau",
-   "other_names": [
-    "circuit from tableau",
-    "compile Clifford",
-    "decompose Clifford",
-    "Clifford synthesis",
-    "tableau to circuit"
-   ],
+   "other_names": ["circuit from tableau", "compile Clifford", "decompose Clifford", "Clifford synthesis", "tableau to circuit"],
    "group": "synthesis",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "gates",
-     "unit": "gates",
-     "meaning": "room for gates: at least synthesis_bound(n)"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "gates", "unit": "gates", "meaning": "room for gates: at least synthesis_bound(n)"}
    ],
-   "outputs": [
-    {
-     "name": "gates",
-     "unit": "gates",
-     "meaning": "gate list that gives the tableau when applied in order to the identity"
-    }
-   ],
+   "outputs": [{"name": "gates", "unit": "gates", "meaning": "gate list that gives the tableau when applied in order to the identity"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       0,
-       1,
-       1,
-       0
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "gates": 6
-    },
-    "result": [
-     [
-      0,
-      0,
-      0
-     ]
-    ]
-   },
+   "example": {"arguments": {"t": {"n": 1, "bits": [0, 1, 1, 0], "signs": [0]}, "gates": 6}, "result": [[0, 0, 0]]},
    "source": "derivation"
   },
   {
    "function": "tableau_bits_len",
    "summary": "Number of words for the bit storage of an n-qubit tableau",
-   "other_names": [
-    "tableau storage size",
-    "bits array length",
-    "tableau memory"
-   ],
+   "other_names": ["tableau storage size", "bits array length", "tableau memory"],
    "group": "sizes",
    "whole_task": false,
-   "inputs": [
-    {
-     "name": "n",
-     "unit": "qubits",
-     "meaning": "number of qubits"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "length",
-     "unit": "words",
-     "meaning": "4 times n times words(n)"
-    }
-   ],
+   "inputs": [{"name": "n", "unit": "qubits", "meaning": "number of qubits"}],
+   "outputs": [{"name": "length", "unit": "words", "meaning": "4 times n times words(n)"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "n": 3
-    },
-    "result": 12
-   },
+   "example": {"arguments": {"n": 3}, "result": 12},
    "source": "definition"
   },
   {
    "function": "tableau_signs_len",
    "summary": "Number of words for the sign storage of an n-qubit tableau",
-   "other_names": [
-    "sign array length",
-    "tableau signs size",
-    "sign memory"
-   ],
+   "other_names": ["sign array length", "tableau signs size", "sign memory"],
    "group": "sizes",
    "whole_task": false,
-   "inputs": [
-    {
-     "name": "n",
-     "unit": "qubits",
-     "meaning": "number of qubits"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "length",
-     "unit": "words",
-     "meaning": "words(2n)"
-    }
-   ],
+   "inputs": [{"name": "n", "unit": "qubits", "meaning": "number of qubits"}],
+   "outputs": [{"name": "length", "unit": "words", "meaning": "words(2n)"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "n": 3
-    },
-    "result": 1
-   },
+   "example": {"arguments": {"n": 3}, "result": 1},
    "source": "definition"
   },
   {
    "function": "version",
    "summary": "Version number of the library",
-   "other_names": [
-    "library version",
-    "release number",
-    "which version"
-   ],
+   "other_names": ["library version", "release number", "which version"],
    "group": "other",
    "whole_task": false,
    "inputs": [],
-   "outputs": [
-    {
-     "name": "version",
-     "unit": "text",
-     "meaning": "major.minor.patch"
-    }
-   ],
+   "outputs": [{"name": "version", "unit": "text", "meaning": "major.minor.patch"}],
    "forms": [],
-   "example": {
-    "arguments": {},
-    "result": "0.1.2"
-   },
+   "example": {"arguments": {}, "result": "0.1.2"},
    "source": "definition"
   },
   {
    "function": "weight",
    "summary": "Number of qubits where a Pauli string is not identity",
-   "other_names": [
-    "Hamming weight",
-    "error weight",
-    "pauli weight",
-    "non-identity count"
-   ],
+   "other_names": ["Hamming weight", "error weight", "pauli weight", "non-identity count"],
    "group": "pauli-strings",
    "whole_task": true,
-   "inputs": [
-    {
-     "name": "p",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "weight",
-     "unit": "qubits",
-     "meaning": "count from 0 to n"
-    }
-   ],
+   "inputs": [{"name": "p", "unit": "Pauli string", "meaning": "the Pauli string"}],
+   "outputs": [{"name": "weight", "unit": "qubits", "meaning": "count from 0 to n"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "p": {
-      "n": 3,
-      "x": [
-       3
-      ],
-      "z": [
-       6
-      ],
-      "phase": 0
-     }
-    },
-    "result": 3
-   },
+   "example": {"arguments": {"p": {"n": 3, "x": [3], "z": [6], "phase": 0}}, "result": 3},
    "source": "definition"
   },
   {
    "function": "words",
    "summary": "Number of 64-bit words needed to hold one bit for each of n qubits",
-   "other_names": [
-    "word count",
-    "ceil n over 64",
-    "bit storage size",
-    "words per row",
-    "storage length"
-   ],
+   "other_names": ["word count", "ceil n over 64", "bit storage size", "words per row", "storage length"],
    "group": "sizes",
    "whole_task": false,
-   "inputs": [
-    {
-     "name": "n",
-     "unit": "qubits",
-     "meaning": "number of qubits"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "length",
-     "unit": "words",
-     "meaning": "n divided by 64, rounded up"
-    }
-   ],
+   "inputs": [{"name": "n", "unit": "qubits", "meaning": "number of qubits"}],
+   "outputs": [{"name": "length", "unit": "words", "meaning": "n divided by 64, rounded up"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "n": 65
-    },
-    "result": 2
-   },
+   "example": {"arguments": {"n": 65}, "result": 2},
    "source": "definition"
   },
   {
    "function": "write_pauli",
    "summary": "Text of a Pauli string, such as +XYZ",
-   "other_names": [
-    "Pauli to string",
-    "print Pauli",
-    "format Pauli",
-    "serialize Pauli"
-   ],
+   "other_names": ["Pauli to string", "print Pauli", "format Pauli", "serialize Pauli"],
    "group": "text",
    "whole_task": true,
-   "inputs": [
-    {
-     "name": "p",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string"
-    },
-    {
-     "name": "w",
-     "unit": "characters",
-     "meaning": "room for the text"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "text",
-     "unit": "text",
-     "meaning": "sign and one letter for each qubit"
-    }
-   ],
+   "inputs": [{"name": "p", "unit": "Pauli string", "meaning": "the Pauli string"}, {"name": "w", "unit": "characters", "meaning": "room for the text"}],
+   "outputs": [{"name": "text", "unit": "text", "meaning": "sign and one letter for each qubit"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "p": {
-      "n": 3,
-      "x": [
-       3
-      ],
-      "z": [
-       6
-      ],
-      "phase": 0
-     },
-     "w": 16
-    },
-    "result": "+XYZ"
-   },
+   "example": {"arguments": {"p": {"n": 3, "x": [3], "z": [6], "phase": 0}, "w": 16}, "result": "+XYZ"},
    "source": "definition"
   },
   {
    "function": "write_pauli_reversed",
    "summary": "Text of a Pauli string with qubit 0 at the right",
-   "other_names": [
-    "print reversed Pauli",
-    "little endian Pauli string"
-   ],
+   "other_names": ["print reversed Pauli", "little endian Pauli string"],
    "group": "text",
    "whole_task": true,
-   "inputs": [
-    {
-     "name": "p",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string"
-    },
-    {
-     "name": "w",
-     "unit": "characters",
-     "meaning": "room for the text"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "text",
-     "unit": "text",
-     "meaning": "sign and letters, last qubit first"
-    }
-   ],
+   "inputs": [{"name": "p", "unit": "Pauli string", "meaning": "the Pauli string"}, {"name": "w", "unit": "characters", "meaning": "room for the text"}],
+   "outputs": [{"name": "text", "unit": "text", "meaning": "sign and letters, last qubit first"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "p": {
-      "n": 3,
-      "x": [
-       3
-      ],
-      "z": [
-       6
-      ],
-      "phase": 0
-     },
-     "w": 16
-    },
-    "result": "+ZYX"
-   },
+   "example": {"arguments": {"p": {"n": 3, "x": [3], "z": [6], "phase": 0}, "w": 16}, "result": "+ZYX"},
    "source": "definition"
   },
   {
    "function": "write_pauli_sparse",
    "summary": "Text of a Pauli string that lists only non-identity letters, such as X0*Z2",
-   "other_names": [
-    "print sparse Pauli",
-    "sparse Pauli string",
-    "indexed letters text"
-   ],
+   "other_names": ["print sparse Pauli", "sparse Pauli string", "indexed letters text"],
    "group": "text",
    "whole_task": true,
-   "inputs": [
-    {
-     "name": "p",
-     "unit": "Pauli string",
-     "meaning": "the Pauli string"
-    },
-    {
-     "name": "w",
-     "unit": "characters",
-     "meaning": "room for the text"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "text",
-     "unit": "text",
-     "meaning": "sign and letters with qubit numbers"
-    }
-   ],
+   "inputs": [{"name": "p", "unit": "Pauli string", "meaning": "the Pauli string"}, {"name": "w", "unit": "characters", "meaning": "room for the text"}],
+   "outputs": [{"name": "text", "unit": "text", "meaning": "sign and letters with qubit numbers"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "p": {
-      "n": 3,
-      "x": [
-       3
-      ],
-      "z": [
-       6
-      ],
-      "phase": 0
-     },
-     "w": 32
-    },
-    "result": "+X0*Y1*Z2"
-   },
+   "example": {"arguments": {"p": {"n": 3, "x": [3], "z": [6], "phase": 0}, "w": 32}, "result": "+X0*Y1*Z2"},
    "source": "definition"
   },
   {
    "function": "write_tableau",
    "summary": "Text of a Clifford operation, one row for each X and Z image",
-   "other_names": [
-    "print tableau",
-    "format Clifford",
-    "tableau to string",
-    "serialize tableau"
-   ],
+   "other_names": ["print tableau", "format Clifford", "tableau to string", "serialize tableau"],
    "group": "text",
    "whole_task": true,
    "inputs": [
-    {
-     "name": "t",
-     "unit": "tableau",
-     "meaning": "Clifford operation stored as a tableau"
-    },
-    {
-     "name": "w",
-     "unit": "characters",
-     "meaning": "room for the text"
-    }
+    {"name": "t", "unit": "tableau", "meaning": "Clifford operation stored as a tableau"},
+    {"name": "w", "unit": "characters", "meaning": "room for the text"}
    ],
-   "outputs": [
-    {
-     "name": "text",
-     "unit": "text",
-     "meaning": "rows separated by commas"
-    }
-   ],
+   "outputs": [{"name": "text", "unit": "text", "meaning": "rows separated by commas"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "t": {
-      "n": 1,
-      "bits": [
-       0,
-       1,
-       1,
-       0
-      ],
-      "signs": [
-       0
-      ]
-     },
-     "w": 32
-    },
-    "result": "+Z,+X"
-   },
+   "example": {"arguments": {"t": {"n": 1, "bits": [0, 1, 1, 0], "signs": [0]}, "w": 32}, "result": "+Z,+X"},
    "source": "definition"
   },
   {
    "function": "zero_state",
    "summary": "Stabilizer state of n qubits that are all zero",
-   "other_names": [
-    "initial state",
-    "all zeros state",
-    "ket zero",
-    "new state"
-   ],
+   "other_names": ["initial state", "all zeros state", "ket zero", "new state"],
    "group": "states",
    "whole_task": true,
-   "inputs": [
-    {
-     "name": "n",
-     "unit": "qubits",
-     "meaning": "number of qubits"
-    }
-   ],
-   "outputs": [
-    {
-     "name": "state",
-     "unit": "state",
-     "meaning": "the state |0...0>"
-    }
-   ],
+   "inputs": [{"name": "n", "unit": "qubits", "meaning": "number of qubits"}],
+   "outputs": [{"name": "state", "unit": "state", "meaning": "the state |0...0>"}],
    "forms": [],
-   "example": {
-    "arguments": {
-     "n": 2
-    },
-    "result": {
-     "n": 2,
-     "bits": [
-      1,
-      0,
-      2,
-      0,
-      0,
-      1,
-      0,
-      2
-     ],
-     "signs": [
-      0
-     ]
-    }
-   },
+   "example": {"arguments": {"n": 2}, "result": {"n": 2, "bits": [1, 0, 2, 0, 0, 1, 0, 2], "signs": [0]}},
    "source": "definition"
   }
  ]
