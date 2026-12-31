@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{OwnedTableau, Table, tableau_text};
+use common::{tableau_text, OwnedTableau, Table};
 use ricemath_pauli::single::{apply_h, apply_s, apply_s_dag, apply_x, apply_y, apply_z};
 use ricemath_pauli::{Error, Gate, Tableau};
 
