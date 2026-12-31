@@ -13,7 +13,7 @@ import math
 import re
 import sys
 import typing
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from types import ModuleType
 
@@ -70,8 +70,6 @@ def build(kind: object, value: object) -> object:
         return tuple(value)
     if isinstance(value, list) and typing.get_origin(kind) is not None and typing.get_args(kind):
         return [build(typing.get_args(kind)[0], x) for x in value]
-    if isinstance(value, list) and kind is not None and kind in (tuple[int, ...],):
-        return tuple(value)
     return value
 
 
@@ -108,7 +106,8 @@ def hints(function: Function) -> dict[str, typing.Any]:
         for n, p in inspect.signature(function).parameters.items()
         if p.annotation is not inspect.Parameter.empty
     }
-    return typing.get_type_hints(probe, globalns=vars(inspect.getmodule(function)))
+    names = {"Sequence": Sequence, "Callable": Callable}  # the package reads them only to check types
+    return typing.get_type_hints(probe, globalns=vars(inspect.getmodule(function)), localns=names)
 
 
 def run(function: Function, entry: Entry) -> object:
