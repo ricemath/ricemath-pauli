@@ -14,8 +14,12 @@ fn shared_library() -> Result<PathBuf, String> {
         None => Path::new(env!("CARGO_MANIFEST_DIR")).join("../target"),
     };
     let mut candidates = Vec::new();
+    let target_triple = std::env::var("TARGET").ok();
     for profile in ["release", "debug"] {
         candidates.push(target.join(profile).join(SHORT));
+        if let Some(triple) = &target_triple {
+            candidates.push(target.join(triple).join(profile).join(SHORT));
+        }
     }
     // Cargo places cross-target test executables under target/<triple>/<profile>/deps.
     // Resolve that profile directory from the running test instead of relying on TARGET,
@@ -40,7 +44,12 @@ fn require_shared_library() -> Result<Option<PathBuf>, String> {
     match shared_library() {
         Ok(path) => Ok(Some(path)),
         Err(error) if missing_library_is_expected() => {
-            eprintln!("soname test skipped: shared library is unavailable ({error})");
+            std::io::Write::write_all(
+                &mut std::io::stdout().lock(),
+                format!("soname test skipped: shared library is unavailable ({error})\n")
+                    .as_bytes(),
+            )
+            .map_err(|e| e.to_string())?;
             Ok(None)
         }
         Err(error) => Err(error),
