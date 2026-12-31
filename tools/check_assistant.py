@@ -42,6 +42,7 @@ COMMON = frozenset(
 )
 SUMMARY, FIRST, WORD_START, PHRASE = 100, 3, 4, 20.0
 OTHER_NAMES, QUESTION_COUNT = range(2, 9), range(20, 51)
+WIDTH = 150
 Entry = dict[str, typing.Any]
 Function = Callable[..., object]
 
@@ -75,8 +76,9 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    asdict = getattr(value, "_asdict", None)
+    if asdict is not None:
+        return {k: simple(v) for k, v in asdict().items()}
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
     if isinstance(value, list | tuple):
@@ -97,17 +99,20 @@ def same(a: object, b: object) -> bool:
 
 def hints(function: Function) -> dict[str, typing.Any]:
     """Return the types of the parameters; a text type is read in the module of the function."""
-
-    def probe() -> None:
-        """Carry the annotations of the parameters."""
-
-    probe.__annotations__ = {
-        n: p.annotation
-        for n, p in inspect.signature(function).parameters.items()
-        if p.annotation is not inspect.Parameter.empty
-    }
     names = {"Sequence": Sequence, "Callable": Callable}  # names that the package reads for types
-    return typing.get_type_hints(probe, globalns=vars(inspect.getmodule(function)), localns=names)
+    return typing.get_type_hints(function, globalns=vars(inspect.getmodule(function)), localns=names)
+
+
+def layout(value: object, indent: int = 0) -> str:
+    """Return JSON text; a part that fits in one line stays in one line."""
+    flat = json.dumps(value, ensure_ascii=False)
+    if len(flat) + indent <= WIDTH or not isinstance(value, dict | list):
+        return flat
+    pad = " " * (indent + 1)
+    if isinstance(value, dict):
+        rows = [f"{json.dumps(k)}: {layout(v, indent + 1)}" for k, v in value.items()]
+        return "{\n" + ",\n".join(pad + r for r in rows) + "\n" + " " * indent + "}"
+    return "[\n" + ",\n".join(pad + layout(v, indent + 1) for v in value) + "\n" + " " * indent + "]"
 
 
 def run(function: Function, entry: Entry) -> object:
@@ -214,7 +219,7 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        text = layout(data) + "\n"
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
