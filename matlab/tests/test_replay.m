@@ -69,9 +69,8 @@ function test_replay()
     over = unique(intersect(oversized, bound));
     base = {'cancel_inverse_pairs', 'propagate_pauli', 'propagate_pauli_back'};
     assert(all(ismember(base, over)));
-    others = setdiff(over, base);
     pattern = '^apply_(sqrt_|cy|iswap|cx|cz|swap|h$|s$|s_dag$|x$|y$|z$)';
-    assert(all(~cellfun('isempty', regexp(others, pattern, 'once'))));
+    assert(all(~cellfun('isempty', regexp(setdiff(over, base), pattern, 'once'))));
     assert(lines{end}, sprintf('END %d', rows));
     assert(sort(unique(seen)), sort(setdiff(intersect(names, bound), text_names)));
     fprintf(['MATLAB replay: %d lines, %d replayed, %d excluded ' ...
