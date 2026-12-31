@@ -1,0 +1,40 @@
+How many qubits does this error touch?	weight
+Which qubits does this Pauli error sit on?	support
+Multiply two Pauli errors and keep the exact phase	product
+Do these two checks commute?	commutes
+Give me the anticommutation bit of two Pauli operators	symplectic_inner_product
+Read a Pauli string from text like -XZI	parse_pauli
+Print a Pauli operator as a string	write_pauli
+Load a saved Clifford from a string	parse_tableau
+Print a Clifford tableau as text	write_tableau
+Apply a Hadamard to one qubit of my tableau	apply_h
+Add a CNOT gate to the tableau	apply_cx
+Add a controlled phase flip between two qubits	apply_cz
+Exchange the contents of two qubits	apply_swap
+Flip a qubit with a NOT gate	apply_x
+Add a phase gate that is the square root of Z	apply_s
+Run a whole list of gates on a tableau	apply_circuit
+Follow a Pauli error through a circuit going forward	propagate_pauli
+Pull a Pauli error backward through a circuit	propagate_pauli_back
+What does a Clifford do to a Pauli string?	conjugate
+Combine two Clifford operations, one after the other	compose
+Find the operation that undoes this Clifford	inverse
+Reverse a gate list so it undoes the circuit	invert_circuit
+Remove neighbouring gates that cancel each other	cancel_inverse_pairs
+Turn a Clifford tableau into a list of gates	synthesize
+How much room do I need for a compiled circuit of n qubits?	synthesis_bound
+Make a random Clifford operation, all equally likely	random_clifford
+Draw a random Pauli error that is not the identity	random_pauli_nonidentity
+Start a stabilizer simulation with all qubits at zero	zero_state
+Measure one qubit in the computational basis	measure_z
+Measure a parity check on the state	measure_pauli
+What is the mean value of a Pauli observable on the state?	expectation
+Set a qubit back to zero after use	reset_z
+Do these two stabilizer states match?	states_equal
+Can these tableau bits come from a real Clifford?	is_symplectic
+How many 64-bit blocks do I need to store one bit per qubit?	words
+How long must the bits array of a tableau be?	tableau_bits_len
+Which release of the library am I using?	version
+Turn a Pauli string into a single Z with gates	pauli_to_z_circuit
+Push a state through a circuit of gates	state_apply_circuit
+Normal form of a stabilizer state so equal states look equal	stabilizer_canonical_form
