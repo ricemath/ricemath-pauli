@@ -17,7 +17,10 @@ impl Tree {
         fs::create_dir_all(root.join("tools")).unwrap();
         fs::copy(tool, root.join("tools/check_language_functions.py")).unwrap();
         let tree = Self(root);
-        tree.write("capi/include/ricemath_pauli.h", "void rm_pauli_alpha(void);\nvoid rm_pauli_beta(void);\nvoid rm_pauli_gamma(void);\n");
+        tree.write(
+            "capi/include/ricemath_pauli.h",
+            "void rm_pauli_alpha(void);\nvoid rm_pauli_beta(void);\nvoid rm_pauli_gamma(void);\n",
+        );
         tree.write("go/api.go", "package pauli\n");
         tree.write("java/Api.java", "class Api {}\n");
         Some(tree)
@@ -40,13 +43,21 @@ impl Tree {
 
     fn good(&self, args: &[&str]) {
         let out = self.run(args);
-        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
     }
 
     fn bad(&self, args: &[&str], message: &str) {
         let out = self.run(args);
         assert!(!out.status.success());
-        assert!(String::from_utf8_lossy(&out.stderr).contains(message), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(
+            String::from_utf8_lossy(&out.stderr).contains(message),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
     }
 
     fn bytes(&self, name: &str) -> Vec<u8> {
@@ -57,13 +68,28 @@ impl Tree {
         let out = Command::new("git")
             .arg("-C")
             .arg(&self.0)
-            .args(["-c", "user.name=Kevin J. Rice", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"])
+            .args([
+                "-c",
+                "user.name=Kevin J. Rice",
+                "-c",
+                "user.email=test@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                "core.hooksPath=/dev/null",
+            ])
             .args(args)
             .env("GIT_CONFIG_NOSYSTEM", "1")
             .env("GIT_CONFIG_GLOBAL", "/dev/null")
             .output()
             .unwrap();
-        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(
+            out.status.success(),
+            "git {args:?}: status {:?}; stdout {}; stderr {}",
+            out.status,
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
         out
     }
 }
@@ -76,25 +102,51 @@ impl Drop for Tree {
 
 #[test]
 fn per_language_updates_preserve_other_bytes_and_never_add_gaps() {
-    let Some(tree) = Tree::new("updates") else { return };
+    let Some(tree) = Tree::new("updates") else {
+        return;
+    };
     tree.good(&["--write"]);
     let header = "# Functions of the C header that this language does not have yet. Write them; add no line.\n";
     let initial = format!("{header}alpha\nbeta\ngamma\n");
     assert_eq!(tree.bytes("tools/language_gaps/go.txt"), initial.as_bytes());
-    assert_eq!(tree.bytes("tools/language_gaps/java.txt"), initial.as_bytes());
-    tree.write("tools/language_gaps/java.txt", &format!("{initial}# preserve these bytes\n"));
+    assert_eq!(
+        tree.bytes("tools/language_gaps/java.txt"),
+        initial.as_bytes()
+    );
+    tree.write(
+        "tools/language_gaps/java.txt",
+        &format!("{initial}# preserve these bytes\n"),
+    );
     let other = tree.bytes("tools/language_gaps/java.txt");
-    let modified = fs::metadata(tree.0.join("tools/language_gaps/java.txt")).unwrap().modified().unwrap();
+    let modified = fs::metadata(tree.0.join("tools/language_gaps/java.txt"))
+        .unwrap()
+        .modified()
+        .unwrap();
     tree.write("go/api.go", "package pauli\nfunc Alpha() {}\n");
     tree.bad(&[], "go: alpha is there: run --write");
     tree.good(&["--write"]);
-    assert_eq!(tree.bytes("tools/language_gaps/go.txt"), format!("{header}beta\ngamma\n").as_bytes());
+    assert_eq!(
+        tree.bytes("tools/language_gaps/go.txt"),
+        format!("{header}beta\ngamma\n").as_bytes()
+    );
     assert_eq!(tree.bytes("tools/language_gaps/java.txt"), other);
-    assert_eq!(fs::metadata(tree.0.join("tools/language_gaps/java.txt")).unwrap().modified().unwrap(), modified);
+    assert_eq!(
+        fs::metadata(tree.0.join("tools/language_gaps/java.txt"))
+            .unwrap()
+            .modified()
+            .unwrap(),
+        modified
+    );
     tree.write("go/api.go", "package pauli\n");
     tree.bad(&["--write"], "go: alpha is absent");
-    assert_eq!(tree.bytes("tools/language_gaps/go.txt"), format!("{header}beta\ngamma\n").as_bytes());
-    tree.write("go/api.go", "package pauli\nfunc Alpha() {}\nfunc Beta() {}\nfunc Gamma() {}\n");
+    assert_eq!(
+        tree.bytes("tools/language_gaps/go.txt"),
+        format!("{header}beta\ngamma\n").as_bytes()
+    );
+    tree.write(
+        "go/api.go",
+        "package pauli\nfunc Alpha() {}\nfunc Beta() {}\nfunc Gamma() {}\n",
+    );
     tree.good(&["--write"]);
     assert!(!tree.0.join("tools/language_gaps/go.txt").exists());
     tree.write("go/api.go", "package pauli\n");
@@ -105,7 +157,9 @@ fn per_language_updates_preserve_other_bytes_and_never_add_gaps() {
 
 #[test]
 fn invalid_names_and_legacy_file_are_errors_in_check_and_write_modes() {
-    let Some(tree) = Tree::new("invalid") else { return };
+    let Some(tree) = Tree::new("invalid") else {
+        return;
+    };
     tree.good(&["--write"]);
     for name in ["unknown.txt", "go.csv"] {
         let path = format!("tools/language_gaps/{name}");
@@ -123,11 +177,16 @@ fn invalid_names_and_legacy_file_are_errors_in_check_and_write_modes() {
 
 #[test]
 fn exception_and_absence_checks_remain_strict() {
-    let Some(tree) = Tree::new("checks") else { return };
+    let Some(tree) = Tree::new("checks") else {
+        return;
+    };
     tree.good(&["--write"]);
     tree.write("docs/language-coverage.md", "| go | alpha | later |\n");
     tree.bad(&[], "go: alpha: this is no reason: later");
-    tree.write("docs/language-coverage.md", "| go | alpha | No matching representation |\n");
+    tree.write(
+        "docs/language-coverage.md",
+        "| go | alpha | No matching representation |\n",
+    );
     tree.bad(&[], "go: alpha is there: run --write");
     tree.good(&["--write"]);
     tree.write("go/api.go", "package pauli\nfunc Alpha() {}\n");
@@ -144,7 +203,9 @@ fn two_languages_removing_the_same_function_merge_without_conflict() {
     if Command::new("git").arg("--version").output().is_err() {
         return;
     }
-    let Some(tree) = Tree::new("merge") else { return };
+    let Some(tree) = Tree::new("merge") else {
+        return;
+    };
     tree.good(&["--write"]);
     tree.git(&["init", "-q"]);
     tree.git(&["add", "."]);
@@ -162,7 +223,8 @@ fn two_languages_removing_the_same_function_merge_without_conflict() {
     tree.git(&["merge", "--no-edit", "first"]);
     tree.good(&[]);
     for name in ["go", "java"] {
-        let text = String::from_utf8(tree.bytes(&format!("tools/language_gaps/{name}.txt"))).unwrap();
+        let text =
+            String::from_utf8(tree.bytes(&format!("tools/language_gaps/{name}.txt"))).unwrap();
         assert!(!text.lines().any(|line| line == "alpha"));
         assert!(text.lines().any(|line| line == "beta"));
     }
