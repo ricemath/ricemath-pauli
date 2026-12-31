@@ -129,6 +129,16 @@ impl<'a> Row<'a> {
         parse_circuit(self.get(column))
     }
 
+    /// `false` when a number of the row is larger than `usize::MAX` on this system: such a row
+    /// is not possible here and the replay counts it as not possible.
+    pub(crate) fn fits(&self) -> bool {
+        self.cells.iter().all(|cell| {
+            cell.split(|c: char| !c.is_ascii_digit())
+                .filter(|run| !run.is_empty())
+                .all(|run| run.parse::<usize>().is_ok())
+        })
+    }
+
     /// The whole row, for a failure message.
     pub(crate) fn line(&self) -> String {
         let mut s = self.cells.join(" | ");
@@ -366,6 +376,8 @@ pub(crate) fn all(_: &Row<'_>) -> bool {
 pub(crate) struct Report {
     pub rows: usize,
     pub error_rows: usize,
+    /// Rows with a number larger than `usize::MAX` on this system (not run, not counted in `rows`).
+    pub not_possible: usize,
 }
 
 /// Runs `f` on each row of `tests/fixtures/<file>` that `keep` selects and compares its result
@@ -380,9 +392,14 @@ where
     let mut report = Report {
         rows: 0,
         error_rows: 0,
+        not_possible: 0,
     };
     let mut failed = Vec::new();
     for row in t.each().filter(|r| keep(r)) {
+        if !row.fits() {
+            report.not_possible += 1;
+            continue;
+        }
         report.rows += 1;
         let want = row.get(expected);
         let got = f(&row);

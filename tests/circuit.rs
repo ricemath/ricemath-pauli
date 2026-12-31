@@ -14,7 +14,14 @@ fn apply_gate_replays_every_gate_row() {
         apply_gate(&mut v, r.gate("gate"))?;
         Ok(tableau_text(&v))
     });
-    assert_eq!((r.rows, r.error_rows), (21476, 8));
+    // On a system where `usize` is 64 bits every row runs. On a 32-bit system the rows with a
+    // number larger than `usize::MAX` (the qubit 2^40) are not possible and are counted apart;
+    // the other rows still run.
+    assert_eq!(r.rows + r.not_possible, 21476);
+    assert!(r.rows > 0 && r.error_rows <= 8);
+    if usize::BITS == 64 {
+        assert_eq!((r.rows, r.error_rows, r.not_possible), (21476, 8, 0));
+    }
 }
 
 #[test]
