@@ -295,9 +295,11 @@ class Formula:
             for _ in range(power - 1):
                 out = self.step(f"{out}.checked_mul({base})")
             return out
-        raise SystemExit(
-            f"gen_number_forms: a formula has only + - * / and whole powers: {ast.unparse(node)}"
+        message = (
+            "gen_number_forms: a formula has only + - * / and whole powers: "
+            f"{ast.unparse(node)}"
         )
+        raise SystemExit(message)
 
     def text(self, formula: str) -> list[str]:
         """Return the lines of the exact calculation."""
@@ -317,7 +319,10 @@ def signature(f: Function, form: str, params: list[str], result: str) -> str:
         else None
     )
     if len(params) > (int(found[1]) if found else 7):
-        head += '#[expect(clippy::too_many_arguments, reason = "the plain form has the same inputs")]\n'
+        head += (
+            "#[expect(clippy::too_many_arguments, "
+            'reason = "the plain form has the same inputs")]\n'
+        )
     line = f"pub fn {f.name}_{form}({', '.join(params)}) -> {result} {{"
     if len(line) <= WIDTH:
         return head + line
@@ -410,7 +415,10 @@ def f32_form(f: Function) -> str:
     ]
     lines.append("    Ok(())" if "<(), " in result else f"    {end}")
     docs = [
-        f"/// [`{f.name}`](super::{f.name}) with `f32` numbers. It calculates in `f64` and rounds the result one time."
+        (
+            f"/// [`{f.name}`](super::{f.name}) with `f32` numbers. "
+            "It calculates in `f64` and rounds the result one time."
+        )
     ]
     if "f32" not in result and re.search(r"\b(?!Result|Option|Error)[A-Z]\w+", result):
         docs.append("/// The numbers in the result stay `f64`.")
@@ -482,9 +490,8 @@ def literal(value: Fraction) -> str:
 def exact_literal(value: Fraction, *, pair: bool = False) -> str:
     """Return the Rust text of an exact number."""
     if max(abs(value.numerator), value.denominator) >= LIMIT:
-        raise SystemExit(
-            f"gen_number_forms: use an example with fewer digits than {value}"
-        )
+        message = f"gen_number_forms: use an example with fewer digits than {value}"
+        raise SystemExit(message)
     if value.denominator == 1 and not pair:
         return f"{value.numerator:_}_i64"
     return f"({value.numerator:_}, {value.denominator:_})"
@@ -580,9 +587,11 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
     """Return the test of the forms of one function."""
     args = example_of(f, row["example"])
     if args is None:
-        raise SystemExit(
-            f"gen_number_forms: {f.name}: the example does not fit the parameters: {row['example']}"
+        message = (
+            f"gen_number_forms: {f.name}: the example does not fit the parameters: "
+            f"{row['example']}"
         )
+        raise SystemExit(message)
     lines = []
     for p, arg in zip(f.params, args, strict=True):
         if p.kind == "out":
