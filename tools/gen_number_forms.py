@@ -36,7 +36,8 @@ def source_functions(module: str) -> list[str]:
     """Find public functions in one Rust module, excluding generated forms."""
     path = ROOT / "src" / f"{module}.rs"
     if not path.is_file():
-        raise SystemExit(f"gen_number_forms: missing module: src/{module}.rs")
+        message = f"gen_number_forms: missing module: src/{module}.rs"
+        raise SystemExit(message)
     text = path.read_text(encoding="utf-8").split("#[cfg(test)]", 1)[0]
     text = re.sub(r"//[^\n]*", "", text)
     return [
@@ -75,7 +76,7 @@ def expected_list(module: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def check(complete: bool) -> None:
+def check(*, complete: bool) -> None:
     """Verify existing lists and generated files; an absent list is allowed by default."""
     listed = (
         sorted(
@@ -121,7 +122,7 @@ def main() -> None:
     """Run the requested operation."""
     args = sys.argv[1:]
     if args[:1] == ["--check"] and set(args) <= {"--check", "--complete"}:
-        check("--complete" in args)
+        check(complete="--complete" in args)
     elif args == ["--join"]:
         LISTS.mkdir(parents=True, exist_ok=True)
         body = (
