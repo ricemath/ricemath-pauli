@@ -42,6 +42,14 @@ fn pauli(s: &str) -> Pauli<Vec<u64>> {
 #[test]
 fn generated_rows_match_and_errors_preserve_storage() {
     for line in include_str!("data/propagate.tsv").lines().skip(2) {
+        // A number larger than `usize::MAX` on this system: the row is not possible here.
+        if line
+            .split(|c: char| !c.is_ascii_digit())
+            .filter(|d| !d.is_empty())
+            .any(|d| d.parse::<usize>().is_err())
+        {
+            continue;
+        }
         let f: Vec<_> = line.split('\t').collect();
         let gates = circuit(f[2]);
         for shift in 0..4 {

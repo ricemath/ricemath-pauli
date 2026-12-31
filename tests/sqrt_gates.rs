@@ -28,11 +28,16 @@ fn func<S: AsRef<[u64]> + AsMut<[u64]>>(
 /// Route O, S and M rows of `tests/data/sqrt_gates.tsv`; ERROR rows give `InvalidInput`.
 #[test]
 fn sqrt_gate_rows_match() {
-    let (mut rows, mut errors) = (0, 0);
+    let (mut rows, mut errors, mut not_possible) = (0, 0, 0);
     for line in DATA.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<&str> = line.split('\t').collect();
         assert_eq!(f.len(), 6, "bad row {line:?}");
-        let q: usize = f[2].parse().unwrap();
+        // A number larger than `usize::MAX` on this system: the row is not possible here.
+        let Ok(q) = f[2].parse::<usize>() else {
+            assert!(f[2].bytes().all(|b| b.is_ascii_digit()), "{line}");
+            not_possible += 1;
+            continue;
+        };
         let mut t = OwnedTableau::parse(f[3]);
         assert_eq!(t.n.to_string(), f[1]);
         let mut v = t.view_mut().unwrap();
@@ -50,7 +55,10 @@ fn sqrt_gate_rows_match() {
         }
         rows += 1;
     }
-    assert_eq!((rows, errors), (60, 8));
+    assert_eq!(rows + not_possible, 60);
+    if usize::BITS == 64 {
+        assert_eq!((rows, errors, not_possible), (60, 8, 0));
+    }
 }
 
 fn run(start: &OwnedTableau, steps: &[(&str, usize)]) -> String {

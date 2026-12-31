@@ -26,6 +26,14 @@ fn parse_circuit(text: &str) -> Vec<Gate> {
 #[test]
 fn generated_rows_match_and_errors_preserve_storage() {
     for line in include_str!("data/circuit_ops.tsv").lines().skip(2) {
+        // A number larger than `usize::MAX` on this system: the row is not possible here.
+        if line
+            .split(|c: char| !c.is_ascii_digit())
+            .filter(|d| !d.is_empty())
+            .any(|d| d.parse::<usize>().is_err())
+        {
+            continue;
+        }
         let fields: Vec<_> = line.split('\t').collect();
         let [function, n, circuit, expected, _route] = fields.as_slice() else {
             panic!("bad reference row: {line}");
