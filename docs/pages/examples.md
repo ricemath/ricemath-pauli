@@ -46,7 +46,7 @@ println!("H(0), CNOT(0, 1): {t}");
 ```python
 import pyrmathpauli as rp
 
-t = rp.parse_tableau("+Z,+X,+ZZ,+XX", rp.tableau_bits_len(2), rp.tableau_signs_len(2))
+t = rp.parse_tableau("+XI,+IX,+ZI,+IZ", rp.tableau_bits_len(2), rp.tableau_signs_len(2))
 t = rp.apply_h(t, 0)
 t = rp.apply_cx(t, 0, 1)
 print(rp.write_tableau(t, 64))

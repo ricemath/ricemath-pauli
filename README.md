@@ -50,6 +50,8 @@ ricemath-pauli = "0.1"
 
 For `no_std`, set `default-features = false` on the dependency.
 
+See [worked examples](docs/pages/examples.md) for common tasks in Rust and Python.
+
 - **Latest release:** 0.1.2, on crates.io.
 - **Go package:** run `go get ricemath.com/pauli@latest`. The page is [pkg.go.dev/ricemath.com/pauli](https://pkg.go.dev/ricemath.com/pauli).
 - **Python package:** its source is in the folder `python/pyrmathpauli/` of the repository.

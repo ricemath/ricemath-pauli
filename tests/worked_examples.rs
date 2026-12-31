@@ -7,17 +7,17 @@ fn worked_examples_page_matches_rust_outputs_and_python_pairs() {
     let source = include_str!("worked_examples.rs");
     let cases = [
         (
-            "multiply two three-qubit checks",
+            "Multiply two three-qubit checks",
             "+XYZ times +ZZI is +YXZ\n",
-            " +YXZ\n",
+            "+YXZ\n",
         ),
         (
-            "check a two-qubit circuit",
+            "Check a two-qubit circuit",
             "H(0), CNOT(0, 1): +ZI,+IX,+XX,+ZZ\n",
             "+ZI,+IX,+XX,+ZZ\n",
         ),
         (
-            "find qubits touched by a string",
+            "Find qubits touched by a string",
             "qubit 0\nqubit 1\nqubit 2\n",
             "(0, 1, 2)\n",
         ),
@@ -63,6 +63,7 @@ fn multiply_two_three_qubit_checks_block_1() {
     let b = Pauli::new(3, Phase::ONE, [0u64], [0b011u64]).unwrap();
     let mut out = Pauli::identity(3, [0u64], [0u64]).unwrap();
     product(&a, &b, &mut out).unwrap();
+    assert_eq!(out.to_string(), "+YXZ");
     println!("{a} times {b} is {out}");
 }
 
@@ -72,6 +73,7 @@ fn check_two_qubit_circuit_block_1() {
     let mut t = Tableau::identity(2, vec![0u64; 8], vec![0u64; 1]).unwrap();
     apply_gate(&mut t, Gate::H(0)).unwrap();
     apply_circuit(&mut t, &[Gate::Cx(0, 1)]).unwrap();
+    assert_eq!(t.to_string(), "+ZI,+IX,+XX,+ZZ");
     println!("H(0), CNOT(0, 1): {t}");
 }
 
@@ -79,6 +81,7 @@ fn check_two_qubit_circuit_block_1() {
 fn find_qubits_touched_by_a_string_block_1() {
     use ricemath_pauli::{Pauli, Phase, support};
     let p = Pauli::new(4, Phase::ONE, [0b0011u64], [0b0110u64]).unwrap();
+    assert_eq!(support(&p).collect::<Vec<_>>(), vec![0, 1, 2]);
     for q in support(&p) {
         println!("qubit {q}");
     }
