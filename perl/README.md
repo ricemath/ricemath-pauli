@@ -8,7 +8,7 @@ This module calculates with Pauli strings and Clifford tableaux. It binds the C 
 cpanm Math::RiceMath::Pauli@0.1.2
 ```
 
-If the registry does not have this version, build it from the source using the steps in [docs/perl.md](https://github.com/ricemath/ricemath-pauli/blob/HEAD/docs/perl.md).
+If the registry does not have this version, build it from the source: use the steps in [docs/perl.md](https://github.com/ricemath/ricemath-pauli/blob/HEAD/docs/perl.md).
 
 ## Example
 
