@@ -2,7 +2,7 @@
 # Build, test and run the Swift package over the C library. Run from anywhere.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 
 lib_dir="$PWD/target/release"
 out="$PWD/target/swift"

@@ -2,7 +2,7 @@
 # Gate of the Kotlin package: build, run the tests and run the example of the page.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
+command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
 for tool in javac java python3; do
   command -v "$tool" >/dev/null 2>&1 || { echo "Kotlin: required tool $tool is not installed" >&2; exit 1; }
 done
