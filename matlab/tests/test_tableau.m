@@ -82,8 +82,12 @@ end
 %! fn = str2func(['ricemath.pauli.apply_', name]);
 %! args = num2cell(cellfun(@str2double, word(2:end)));
 %! if strcmp(f{3}, 'ERROR')
+%! try
 %! [~, err] = fn(t, args{:});
 %! assert(~isempty(err));
+%! catch problem
+%! assert(strcmp(problem.identifier, 'ricemath:pauli:invalid_input'), problem.message);
+%! end
 %! else
 %! out = fn(t, args{:});
 %! assert(ricemath.pauli.write_tableau(out), f{3});

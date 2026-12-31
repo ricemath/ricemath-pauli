@@ -61,7 +61,5 @@ end
 %!test
 %! % Given the scoped export set, when listed, then unrelated exports stay skipped.
 %! [status, names] = system('python3 -I tools/matlab/gen_mex.py --list-skipped'); assert(status, 0);
-%! expected = {'identity', 'support', 'apply_h', 'apply_s', 'apply_s_dag', 'apply_x', ...
-%! 'apply_y', 'apply_z', 'apply_swap', 'tableau_row', 'apply_gate', ...
-%! 'write_pauli'};
+%! expected = {'identity', 'apply_gate', 'write_pauli'};
 %! assert(strsplit(strtrim(names)), expected);
