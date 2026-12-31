@@ -1,5 +1,0 @@
-# Functions of the C header that this language does not have yet. Write them; add no line.
-random_clifford
-random_pauli
-random_pauli_nonidentity
-version

@@ -1,0 +1,1 @@
+- Close the last 14 Excel XLL, Go, Perl and R language gaps with existing names, documented representation and callback limits, and a tested PAULI.VERSION() XLL function.

@@ -36,7 +36,7 @@ static const char *const types[] = {
 #undef UDF
 };
 static const char *expected_type(const char *shape) {
-    static const char *const pairs[][2] = {{"size","QB$"},{"unary","QQ$"},{"ternary","QQQQ$"},{"pair","QQQ$"},{"single","QQB$"},{"two","QQBB$"},{"symplectic","QBQ$"},{"parse","QQQQ$"},{"sparse","QQBQQ$"},{"parse_table","QQQQ$"},{"write","QQB$"},{"inverse","QQQ$"},{"conjugate_inverse","QQQQQ$"},{"circuit","QQQ$"},{"invert","QBQQ$"},{"cancel","QBQ$"},{"synth","QQQQ$"},{"to_z","QQQ$"},{"ident","QB$"},{"pident","QB$"},{"lget","QQB$"},{"row","QQB$"},{"letter","QQBB$"},{"measure","QQBB$"},{"measure_p","QQQB$"},{"expect","QQQ$"},{"canon","QQ$"},{"equal","QQQ$"}};
+    static const char *const pairs[][2] = {{"metadata","Q$"},{"size","QB$"},{"unary","QQ$"},{"ternary","QQQQ$"},{"pair","QQQ$"},{"single","QQB$"},{"two","QQBB$"},{"symplectic","QBQ$"},{"parse","QQQQ$"},{"sparse","QQBQQ$"},{"parse_table","QQQQ$"},{"write","QQB$"},{"inverse","QQQ$"},{"conjugate_inverse","QQQQQ$"},{"circuit","QQQ$"},{"invert","QBQQ$"},{"cancel","QBQ$"},{"synth","QQQQ$"},{"to_z","QQQ$"},{"ident","QB$"},{"pident","QB$"},{"lget","QQB$"},{"row","QQB$"},{"letter","QQBB$"},{"measure","QQBB$"},{"measure_p","QQQB$"},{"expect","QQQ$"},{"canon","QQ$"},{"equal","QQQ$"}};
     for (size_t i = 0; i < sizeof(pairs)/sizeof(pairs[0]); ++i) { if (strcmp(shape,pairs[i][0]) == 0) { return pairs[i][1]; } } return "";
 }
 static void check(int ok) { if (!ok) { ++failures; } }
@@ -104,6 +104,7 @@ int main(int argc, char **argv) {
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *open_fn)(void);
+    typedef XLOPER12 * (WINAPI *version_fn)(void);
     typedef XLOPER12 * (WINAPI *words_fn)(double);
     open_fn open; FARPROC raw_open = GetProcAddress(dll, "xlAutoOpen");
     memcpy((void *)&open, (const void *)&raw_open, sizeof(open));
@@ -117,6 +118,15 @@ int main(int argc, char **argv) {
     memcpy((void *)&product, (const void *)&raw_product, sizeof(product));
     if (open == NULL || words == NULL || weight == NULL || support == NULL || product == NULL) { return 1; }
     check(open() == 1);
+    /* Given the loaded C library, when VERSION is called, then it returns its exact text. */
+    version_fn version; FARPROC raw_version = GetProcAddress(dll, "xll_version");
+    memcpy((void *)&version, (const void *)&raw_version, sizeof(version));
+    check(version != NULL);
+    if (version != NULL) {
+        check(same(version(), rm_pauli_version()));
+        (void)words(65);
+        check(same(version(), rm_pauli_version()));
+    }
     edges(weight, support, product);
     for (unsigned i = 0; i < udf_count; ++i) { check(seen[i] == 1); }
     size_t expected = 0; size_t indices[2] = {0}; size_t count = 0;
