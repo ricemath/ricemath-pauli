@@ -1,0 +1,13 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+apply_cx	-	-	-	-	-			no real number
+apply_cz	-	-	-	-	-			no real number
+apply_swap	-	-	-	-	-			no real number
+apply_cy	-	-	-	-	-			no real number
+apply_iswap	-	-	-	-	-			no real number
+apply_iswap_dag	-	-	-	-	-			no real number
+apply_sqrt_xx	-	-	-	-	-			no real number
+apply_sqrt_xx_dag	-	-	-	-	-			no real number
+apply_sqrt_yy	-	-	-	-	-			no real number
+apply_sqrt_yy_dag	-	-	-	-	-			no real number
+apply_sqrt_zz	-	-	-	-	-			no real number
+apply_sqrt_zz_dag	-	-	-	-	-			no real number

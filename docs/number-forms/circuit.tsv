@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+apply_gate	-	-	-	-	-			no real number
+apply_circuit	-	-	-	-	-			no real number
+invert_circuit	-	-	-	-	-			no real number
+cancel_inverse_pairs	-	-	-	-	-			no real number
+propagate_pauli	-	-	-	-	-			no real number
+propagate_pauli_back	-	-	-	-	-			no real number
