@@ -82,7 +82,10 @@ fn bad_gate_and_empty_list_leave_tableau_unchanged() {
 fn apply_circuit_matches_apply_gate_in_order() {
     let table = common::Table::read("tableaux.tsv");
     let mut count = 0usize;
-    for r in table.each().filter(|r| r.get("id").starts_with('c')) {
+    for r in table
+        .each()
+        .filter(|r| r.get("id").starts_with('c') && r.fits())
+    {
         let n = r.usize("n");
         let gates = r.circuit("circuit");
         let mut by_list = OwnedTableau::identity(n);
@@ -101,5 +104,9 @@ fn apply_circuit_matches_apply_gate_in_order() {
         );
         count += 1;
     }
-    assert_eq!(count, 12112);
+    if usize::BITS == 64 {
+        assert_eq!(count, 12112);
+    } else {
+        assert!(count > 0);
+    }
 }
