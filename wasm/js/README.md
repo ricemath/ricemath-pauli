@@ -11,7 +11,7 @@ Example: you write a circuit of 3 qubits with 10 steps. You ask what the circuit
 ## Install
 
 ```sh
-npm install @ricemath/pauli
+npm install @ricemath/pauli@0.1.2
 ```
 
 - Release: `@ricemath/pauli` 0.1.2 on npm.

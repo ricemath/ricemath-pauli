@@ -1,15 +1,21 @@
 # WebAssembly module and JavaScript wrapper
 
-The workspace member `wasm/` (`ricemath-pauli-wasm`, not published) is a WebAssembly module with a plain C ABI, no wasm-bindgen.
+The workspace member `wasm/` (`ricemath-pauli-wasm`) is a WebAssembly module with a plain C ABI, no wasm-bindgen.
 
 ## Install from npm
 
 ```sh
-npm install @ricemath/pauli
+npm install @ricemath/pauli@0.1.2
+```
+
+If the registry does not have this version, build it from the source:
+
+```sh
+bash wasm/build-npm.sh
+npm install ./wasm/js
 ```
 
 Use Node 22 or later. The package is an ES module only. The npm page is <https://www.npmjs.com/package/@ricemath/pauli>. The source repository is <https://github.com/ricemath/ricemath-pauli>.
-The sections below tell how to build the module from source.
 
 ## Status
 
