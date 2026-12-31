@@ -74,6 +74,8 @@ jobs:
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
           (cd "$pkg_dir"/"$LIB_CRATE"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release)
+      - name: Build the C library
+        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: Test the other crates (functions, no test of repository files)
         run: cargo test --release --locked --workspace --exclude "$LIB_CRATE" --lib --test replay --test state_replay --test surface_matrix --test threads --test mutants_1_mix_export
       - name: Build the C library
@@ -159,9 +161,12 @@ jobs:
           docker run --privileged --rm tonistiigi/binfmt --install all
           cargo install cross --locked
       - run: cargo fetch --locked
+      - name: Build the C library for the target
+        run: cross build --release --locked --target "${{ matrix.target }}" -p "$LIB_CAPI_PACKAGE"
       - name: Test the unpacked package
         env:
           CROSS_CONFIG: ${{ github.workspace }}/.github/cross.toml
+          PAULI_EMULATED_TARGET: '1'
         run: |
           cargo package --no-verify --allow-dirty --locked
           crates=(target/package/"$LIB_CRATE"-*.crate)

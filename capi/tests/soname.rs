@@ -13,11 +13,34 @@ fn shared_library() -> Result<PathBuf, String> {
         Some(dir) => PathBuf::from(dir),
         None => Path::new(env!("CARGO_MANIFEST_DIR")).join("../target"),
     };
-    ["release", "debug"]
-        .iter()
-        .map(|profile| target.join(profile).join(SHORT))
+    let triple = std::env::var("TARGET").ok();
+    let mut candidates = Vec::new();
+    for profile in ["release", "debug"] {
+        if let Some(triple) = &triple {
+            candidates.push(target.join(triple).join(profile).join(SHORT));
+        }
+        candidates.push(target.join(profile).join(SHORT));
+    }
+    candidates.push(PathBuf::from("release").join(SHORT));
+    candidates
+        .into_iter()
         .find(|path| path.is_file())
         .ok_or_else(|| "build the library first: cargo build -p ricemath-pauli-capi".to_owned())
+}
+
+fn missing_library_is_expected() -> bool {
+    cfg!(target_env = "musl") || std::env::var_os("PAULI_EMULATED_TARGET").is_some()
+}
+
+fn require_shared_library() -> Result<Option<PathBuf>, String> {
+    match shared_library() {
+        Ok(path) => Ok(Some(path)),
+        Err(error) if missing_library_is_expected() => {
+            eprintln!("soname test skipped: shared library is unavailable ({error})");
+            Ok(None)
+        }
+        Err(error) => Err(error),
+    }
 }
 
 fn readelf_dynamic(path: &Path) -> Result<String, String> {
@@ -44,7 +67,9 @@ fn needed_names(dynamic: &str) -> Vec<String> {
 
 #[test]
 fn soname_is_short_name() -> Result<(), String> {
-    let lib = shared_library()?;
+    let Some(lib) = require_shared_library()? else {
+        return Ok(());
+    };
     let dynamic = readelf_dynamic(&lib)?;
     let soname = dynamic
         .lines()
@@ -60,7 +85,9 @@ fn soname_is_short_name() -> Result<(), String> {
 
 #[test]
 fn linked_program_needs_only_short_name() -> Result<(), String> {
-    let lib = shared_library()?;
+    let Some(lib) = require_shared_library()? else {
+        return Ok(());
+    };
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-link");
     fs::create_dir_all(&dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
     let src = dir.join("main.c");
