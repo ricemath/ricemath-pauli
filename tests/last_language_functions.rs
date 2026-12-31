@@ -12,7 +12,9 @@ fn last_four_language_gap_lists_are_empty_and_reasons_are_checked() {
     // Given the four completed languages, when checked, then no gap file remains.
     for language in ["excel-xll", "go", "perl", "r"] {
         assert!(
-            !root.join(format!("tools/language_gaps/{language}.txt")).exists(),
+            !root
+                .join(format!("tools/language_gaps/{language}.txt"))
+                .exists(),
             "{language} still has gaps"
         );
     }

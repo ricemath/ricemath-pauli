@@ -180,6 +180,7 @@ fn a_folder_without_a_new_function_fails_and_names_it() {
         "states_equal",
         "tableau_identity",
         "tableau_row",
+        "version",
     ] {
         let cut: String = list
             .lines()

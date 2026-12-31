@@ -52,6 +52,7 @@ Argument rules:
 
 | Excel name | Arguments | C function |
 | --- | --- | --- |
+| `PAULI.VERSION` | none | `rm_pauli_version` |
 | `PAULI.WORDS` | n | `rm_pauli_words` |
 | `PAULI.WEIGHT` | p | `rm_pauli_weight` |
 | `PAULI.SUPPORT` | p | `rm_pauli_support` |
