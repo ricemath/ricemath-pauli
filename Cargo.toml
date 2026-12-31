@@ -33,6 +33,10 @@ std = []
 # No dependency: the crate has no floating point, so it needs no libm (owner decision
 # 2026-11-28: transcendental math goes through libm; there is none here). No dev-dependency.
 [dependencies]
+num_core = { package = "ricemath-core", version = "0.1.3" }
+
+[patch.crates-io]
+ricemath-core = { path = "vendor/generated/num-core" }
 
 [workspace]
 members = ["capi", "wasm"]
