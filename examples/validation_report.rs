@@ -515,6 +515,7 @@ mod data {
         let mut reports = [Report {
             rows: 0,
             error_rows: 0,
+            not_possible: 0,
         }; 2];
         for f in data_rows("circuit_ops.tsv", true) {
             let n: usize = f[1].parse().must("n");
@@ -550,6 +551,7 @@ mod data {
         let mut reports = [Report {
             rows: 0,
             error_rows: 0,
+            not_possible: 0,
         }; 2];
         for f in data_rows("propagate.tsv", true) {
             let gates = gates_of(&f[2]);
@@ -593,6 +595,7 @@ mod data {
         let mut report = Report {
             rows: 0,
             error_rows: 0,
+            not_possible: 0,
         };
         for f in data_rows("conjugate_inverse.tsv", true) {
             let n: usize = f[1].parse().must("n");
@@ -641,6 +644,7 @@ mod data {
         let mut reports = [Report {
             rows: 0,
             error_rows: 0,
+            not_possible: 0,
         }; 2];
         for f in data_rows("pauli_to_z.tsv", true) {
             let n: usize = f[1].parse().must("n");
@@ -684,6 +688,7 @@ mod data {
         let mut reports = [Report {
             rows: 0,
             error_rows: 0,
+            not_possible: 0,
         }; 2];
         for f in data_rows("random_pauli.tsv", true) {
             let n: usize = f[1].parse().must("n");
@@ -751,6 +756,7 @@ mod data {
         let mut reports = [Report {
             rows: 0,
             error_rows: 0,
+            not_possible: 0,
         }; 4];
         for f in data_rows("state_measure.tsv", false) {
             let n: usize = f[1].parse().must("n");
