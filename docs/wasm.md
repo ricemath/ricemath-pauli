@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The workspace member `wasm/` (`ricemath-pauli-wasm`, not published) is a WebAssembly module with a plain C ABI, no wasm-bindgen.
+The workspace member `wasm/` (`ricemath-pauli-wasm`) is a WebAssembly module with a plain C ABI, no wasm-bindgen.
 
 ## Install from npm
 

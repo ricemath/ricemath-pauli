@@ -32,7 +32,11 @@ cpanm Math::RiceMath::Pauli
 
 Download the prebuilt C library from the [GitHub releases](https://github.com/ricemath/ricemath-pauli/releases). Set `RICEMATH_PAULI_LIB` to its full path. You can also install the C library on your system. The loader can then find the system library.
 
-To build the library from source, use the steps below.
+```sh
+cpanm Math::RiceMath::Pauli
+```
+
+If the registry does not have this version, build it from the source using the steps below.
 
 - **Perl:** 5.20 or later.
 - **Perl module:** `FFI::Platypus` 2.00 or later. `Alien::RiceMath` installs the native C library. `Test2::V0` is needed only to run the tests.
@@ -2788,7 +2792,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 - The guides list the five error kinds of the core library. They also say which functions each language binding has.
 - The C library `capi/` has a static and a shared library with a generated header. The Perl module calls it. It is in this repository and in no package registry. Build it from a checkout.
-- Perl module `Math::RiceMath::Pauli` 0.1.2 is in the folder `perl/`. It is not on CPAN.
+- Perl module `Math::RiceMath::Pauli` 0.1.2 is in the folder `perl/`.
 
 ## Help
 

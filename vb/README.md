@@ -15,7 +15,11 @@ This page is for VB.NET with .NET 10 or newer. VBA in Office is not covered: for
 
 ## Install
 
-The package is not on NuGet. Build it from the source. You need the .NET SDK 10 or later and a Rust toolchain. From the repository root:
+```sh
+dotnet add package RiceMath.Pauli --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. You need the .NET SDK 10 or later and a Rust toolchain. From the repository root:
 
 ```
 cargo build --release -p ricemath-pauli-capi

@@ -12,7 +12,11 @@ There are no `float` or `double` forms, because no function of the library uses 
 
 ## Install
 
-Until then, build it from the source. You need the .NET SDK 10 or later and a Rust toolchain. From the repository root:
+```sh
+dotnet add package RiceMath.Pauli --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. You need the .NET SDK 10 or later and a Rust toolchain. From the repository root:
 
 ```
 cargo build --release -p ricemath-pauli-capi
@@ -22,12 +26,6 @@ export RICEMATH_PAULI_LIB=$PWD/target/release/libricemath_pauli_capi.so
 ```
 
 The last line names the C library. On macOS the file is `libricemath_pauli_capi.dylib`. On Windows it is `ricemath_pauli_capi.dll`.
-
-When the package is on NuGet, this command installs it:
-
-```
-dotnet add package RiceMath.Pauli
-```
 
 The package holds the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
 The platform win-arm64 is not built, because no workflow of this repository builds the C library for it; there you set `RICEMATH_PAULI_LIB` (see below).
@@ -627,7 +625,7 @@ All functions below work on a state kept as a `Tableau`. They fail with a `Pauli
 
 ## Technical notes
 
-The workflow `.github/workflows/nuget.yml` builds the package and tests it on each platform. It runs on a `v*` tag and on a push to `nuget/**`, and uploads the tested `.nupkg` as the artifact `nuget-package`. It publishes nothing: the upload is done by `ricemath/ricemath-publish`. The package is not on nuget.org yet.
+The workflow `.github/workflows/nuget.yml` builds the package and tests it on each platform. It runs on a `v*` tag and on a push to `nuget/**`, and uploads the tested `.nupkg` as the artifact `nuget-package`. It publishes nothing: the upload is done by `ricemath/ricemath-publish`. 
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
