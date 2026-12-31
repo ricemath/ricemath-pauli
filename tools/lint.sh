@@ -74,11 +74,9 @@ lint_java() {
     # JDK 24 and later warn on each restricted method unless native access is declared.
     if javac --help-lint 2>&1 | grep -q '^ *restricted '; then native_flag=-Xlint:all,-restricted; fi
     need javac || return 1
-    # shellcheck disable=SC2046
-    # shellcheck disable=SC2086
+    # shellcheck disable=SC2046,SC2086
     javac --release 22 -proc:none $native_flag -Werror -d "$OUT/java" $(files java 'src/main/*.java') || return 1
-    # shellcheck disable=SC2046
-    # shellcheck disable=SC2086
+    # shellcheck disable=SC2046,SC2086
     javac --release 22 -proc:none $native_flag -Werror -cp "$OUT/java" -d "$OUT/java-test" $(files java 'src/test/*.java')
 }
 
@@ -111,7 +109,7 @@ lint_cobol() {
 lint_perl() {
     need perlcritic podchecker || return 1
     perlcritic --quiet --profile perl/.perlcriticrc perl/lib perl/t perl/Makefile.PL || return 1
-    # shellcheck disable=SC2046
+    # shellcheck disable=SC2046,SC2086
     podchecker $(files perl 'lib/*.pm')
 }
 
