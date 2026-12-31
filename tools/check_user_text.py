@@ -14,7 +14,8 @@ docs/expansion/, docs/sources/ (COBOL names such as RM-...-OK are real there),
 and the work notes listed in WORK_NOTES below. The key "row:" of a spec file is kept.
 
 Fails, with file and line, on:
-  - user install pages that say a package is not on/in a registry, or that an install command applies only once it is on a registry;
+  - user install pages that say a package is not on/in a registry, or that an
+    install command applies only once it is on a registry;
   - "plan row" and "plan rows";
   - a task name: "PAULI-" followed by at least three more words in capitals joined by "-";
   - "Row " or "task " before a word in capitals that starts with "PAULI-".

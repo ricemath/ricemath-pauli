@@ -8,8 +8,14 @@ The workspace member `wasm/` (`ricemath-pauli-wasm`) is a WebAssembly module wit
 npm install @ricemath/pauli
 ```
 
+If the registry does not have this version, build it from the source:
+
+```sh
+bash wasm/build-npm.sh
+npm install ./wasm/js
+```
+
 Use Node 22 or later. The package is an ES module only. The npm page is <https://www.npmjs.com/package/@ricemath/pauli>. The source repository is <https://github.com/ricemath/ricemath-pauli>.
-If the registry does not have this version, build it from the source using the build steps below.
 
 ## Status
 
