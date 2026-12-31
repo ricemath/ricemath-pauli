@@ -100,7 +100,11 @@ fn named(t: &mut RmPauliTableau, g: RmPauliGate, d: *mut RmPauliErrorDetail) -> 
     6 => c!(rm_pauli_apply_cx(t,g.a,g.b,d)), 7 => c!(rm_pauli_apply_cz(t,g.a,g.b,d)), _ => c!(rm_pauli_apply_swap(t,g.a,g.b,d)) } }
 /// `false` when a number of the row is larger than `usize::MAX` on this system.
 fn fits(row: &Row) -> bool {
-    row.cells.iter().all(|c| c.split(|ch: char| !ch.is_ascii_digit()).filter(|d| !d.is_empty()).all(|d| d.parse::<usize>().is_ok()))
+    row.cells.iter().all(|c| {
+        c.split(|ch: char| !ch.is_ascii_digit())
+            .filter(|d| !d.is_empty())
+            .all(|d| d.parse::<usize>().is_ok())
+    })
 }
 #[rustfmt::skip]
 fn replay_row(file: &str, row: &Row) -> TestResult<bool> {
@@ -185,6 +189,24 @@ unsafe extern "C" fn rng(ctx: *mut c_void) -> u64 {
     // SAFETY: Every callback context is an exclusive live u64 for the duration of the call.
     splitmix(unsafe { &mut *ctx.cast::<u64>() })
 }
+/// Counts of a tableau row: `[valid, invalid, circuit]`.
+fn tableau_tally(row: &Row) -> [usize; 3] {
+    let valid = row.get("symplectic") == "true";
+    [
+        usize::from(valid),
+        usize::from(!valid),
+        usize::from(row.get("id").starts_with('c')),
+    ]
+}
+/// Keeps the first 20 failure lines, each cut to 300 bytes.
+fn record_failure(failures: &mut Vec<String>, file: &str, row: &Row) {
+    if failures.len() >= 20 {
+        return;
+    }
+    let mut line = format!("{file}.tsv {} {:?}", row.get("function"), row.cells);
+    line.truncate(line.len().min(300));
+    failures.push(line);
+}
 #[test]
 #[rustfmt::skip]
 fn replay() -> TestResult {
@@ -195,11 +217,13 @@ fn replay() -> TestResult {
     for (file,text,count) in files { let rows = rows(text); assert_eq!(rows.len(),count);
         // Write directly: the repository denies print macros, including in tests.
         writeln!(std::io::stdout(), "replay {file}.tsv: {} rows", rows.len())?;
-        for row in rows { if !fits(&row) { skipped += 1; continue; } if file == "tableaux" { let valid = row.get("symplectic") == "true";
-                valid_count += usize::from(valid); invalid_count += usize::from(!valid); circuit_count += usize::from(row.get("id").starts_with('c')); }
+        for row in rows {
+            if !fits(&row) { skipped += 1; continue; }
+            if file == "tableaux" { let t = tableau_tally(&row); valid_count += t[0]; invalid_count += t[1]; circuit_count += t[2]; }
             let key = (file,row.get("function")); let entry = counts.entry(key).or_insert((0,0)); entry.0 += 1;
             entry.1 += usize::from(row.get("o") == "ERROR");
-            if !replay_row(file,&row)? && failures.len() < 20 { let mut line = format!("{file}.tsv {} {:?}",row.get("function"),row.cells); line.truncate(line.len().min(300)); failures.push(line); } }
+            if !replay_row(file,&row)? { record_failure(&mut failures, file, &row); }
+        }
     }
     writeln!(std::io::stdout(),"operation counts (rows, errors): {counts:?}")?;
     assert_eq!((valid_count,invalid_count,circuit_count),(12124,132,12112));
