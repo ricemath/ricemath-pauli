@@ -47,4 +47,7 @@ manifest-path = "pyo3/Cargo.toml"
 module-name = "pyrmathpauli._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathpauli"]
-include = [{ path = "pyrmathpauli/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathpauli/_lib/*", format = "wheel" },
+    { path = "pyrmathpauli/assistant.json", format = "wheel" },
+]

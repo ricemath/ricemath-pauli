@@ -586,7 +586,8 @@ case "$(basename "$WHEEL")" in
 esac
 WHEEL_FILES=$(python3 -I -m zipfile -l "$WHEEL")
 for member in pyrmathpauli/_native_pyo3.abi3.so pyrmathpauli/_lib/libricemath_pauli_capi.so \
-  pyrmathpauli/__init__.py pyrmathpauli/_functions.py pyrmathpauli/_native.py pyrmathpauli/_errors.py pyrmathpauli/_pyo3.py; do
+  pyrmathpauli/__init__.py pyrmathpauli/_functions.py pyrmathpauli/_native.py pyrmathpauli/_errors.py pyrmathpauli/_pyo3.py \
+  pyrmathpauli/assistant.json; do
   grep -q "^$member " <<<"$WHEEL_FILES" || { echo "wheel: $WHEEL holds no $member"; exit 1; }
 done
 python3 -m venv --system-site-packages target/wheel-venv
