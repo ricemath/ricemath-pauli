@@ -114,7 +114,8 @@ def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
     kinds = hints(function)
     arguments = entry["example"]["arguments"]
-    return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
+    order = [k for k in inspect.signature(function).parameters if k in arguments]
+    return simple(function(*[build(kinds.get(k), arguments[k]) for k in order]))
 
 
 def search(entries: list[Entry], question: str) -> list[str]:

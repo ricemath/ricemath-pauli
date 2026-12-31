@@ -105,7 +105,22 @@
       ]
      ]
     },
-    "result": null
+    "result": {
+     "n": 2,
+     "bits": [
+      0,
+      1,
+      2,
+      0,
+      3,
+      0,
+      0,
+      3
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "definition"
   },
@@ -166,7 +181,22 @@
      "control": 0,
      "target": 1
     },
-    "result": null
+    "result": {
+     "n": 2,
+     "bits": [
+      3,
+      0,
+      2,
+      0,
+      0,
+      1,
+      0,
+      3
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -226,7 +256,22 @@
      "a": 0,
      "b": 1
     },
-    "result": null
+    "result": {
+     "n": 2,
+     "bits": [
+      1,
+      2,
+      2,
+      1,
+      0,
+      1,
+      0,
+      2
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -285,7 +330,22 @@
       1
      ]
     },
-    "result": null
+    "result": {
+     "n": 2,
+     "bits": [
+      3,
+      0,
+      2,
+      0,
+      0,
+      1,
+      0,
+      3
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "definition"
   },
@@ -336,7 +396,18 @@
      },
      "q": 0
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      0,
+      1,
+      1,
+      0
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -387,7 +458,18 @@
      },
      "q": 0
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      1,
+      1,
+      0,
+      1
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -438,7 +520,18 @@
      },
      "q": 0
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      1,
+      1,
+      0,
+      1
+     ],
+     "signs": [
+      1
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -489,7 +582,18 @@
      },
      "q": 0
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      1,
+      0,
+      1,
+      1
+     ],
+     "signs": [
+      2
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -540,7 +644,18 @@
      },
      "q": 0
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      1,
+      0,
+      1,
+      1
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -590,7 +705,18 @@
      },
      "q": 0
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      0,
+      1,
+      1,
+      0
+     ],
+     "signs": [
+      1
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -640,7 +766,18 @@
      },
      "q": 0
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      0,
+      1,
+      1,
+      0
+     ],
+     "signs": [
+      2
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -700,7 +837,22 @@
      "a": 0,
      "b": 1
     },
-    "result": null
+    "result": {
+     "n": 2,
+     "bits": [
+      2,
+      0,
+      1,
+      0,
+      0,
+      2,
+      0,
+      1
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -751,7 +903,18 @@
      },
      "q": 0
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      1,
+      0,
+      0,
+      1
+     ],
+     "signs": [
+      2
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -801,7 +964,18 @@
      },
      "q": 0
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      1,
+      0,
+      0,
+      1
+     ],
+     "signs": [
+      3
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -851,7 +1025,18 @@
      },
      "q": 0
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      1,
+      0,
+      0,
+      1
+     ],
+     "signs": [
+      1
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -917,7 +1102,13 @@
       ]
      ]
     },
-    "result": null
+    "result": [
+     [
+      6,
+      0,
+      1
+     ]
+    ]
    },
    "source": "derivation"
   },
@@ -950,7 +1141,7 @@
     "arguments": {
      "n": 2
     },
-    "result": null
+    "result": 4
    },
    "source": "definition"
   },
@@ -1008,7 +1199,7 @@
       "phase": 0
      }
     },
-    "result": null
+    "result": true
    },
    "source": "derivation"
   },
@@ -1076,7 +1267,18 @@
      },
      "out": 1
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      0,
+      1,
+      1,
+      0
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -1088,7 +1290,8 @@
     "Heisenberg picture",
     "C P C dagger",
     "transform Pauli",
-    "conjugation"
+    "conjugation",
+    "Clifford action on a Pauli string"
    ],
    "group": "conjugation",
    "whole_task": true,
@@ -1143,7 +1346,16 @@
      },
      "out": 1
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "x": [
+      0
+     ],
+     "z": [
+      1
+     ],
+     "phase": 0
+    }
    },
    "source": "aaronson2004"
   },
@@ -1215,7 +1427,16 @@
      "out": 1,
      "work": 2
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "x": [
+      0
+     ],
+     "z": [
+      1
+     ],
+     "phase": 0
+    }
    },
    "source": "aaronson2004"
   },
@@ -1274,7 +1495,7 @@
       "phase": 0
      }
     },
-    "result": null
+    "result": 1
    },
    "source": "aaronson2004"
   },
@@ -1325,7 +1546,18 @@
      },
      "out": 1
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      0,
+      1,
+      1,
+      0
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "aaronson2004"
   },
@@ -1382,7 +1614,18 @@
      ],
      "out": 2
     },
-    "result": null
+    "result": [
+     [
+      2,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ]
    },
    "source": "aaronson2004"
   },
@@ -1427,7 +1670,7 @@
       1
      ]
     },
-    "result": null
+    "result": true
    },
    "source": "derivation"
   },
@@ -1498,7 +1741,24 @@
      },
      "random_bit": 0
     },
-    "result": null
+    "result": [
+     {
+      "n": 1,
+      "bits": [
+       1,
+       0,
+       0,
+       1
+      ],
+      "signs": [
+       0
+      ]
+     },
+     {
+      "outcome": false,
+      "random": false
+     }
+    ]
    },
    "source": "aaronson2004"
   },
@@ -1560,7 +1820,24 @@
      "qubit": 0,
      "random_bit": 0
     },
-    "result": null
+    "result": [
+     {
+      "n": 1,
+      "bits": [
+       1,
+       0,
+       0,
+       1
+      ],
+      "signs": [
+       0
+      ]
+     },
+     {
+      "outcome": false,
+      "random": false
+     }
+    ]
    },
    "source": "aaronson2004"
   },
@@ -1605,7 +1882,16 @@
      "x": 1,
      "z": 1
     },
-    "result": null
+    "result": {
+     "n": 3,
+     "x": [
+      1
+     ],
+     "z": [
+      2
+     ],
+     "phase": 2
+    }
    },
    "source": "definition"
   },
@@ -1649,7 +1935,16 @@
      "x": 1,
      "z": 1
     },
-    "result": null
+    "result": {
+     "n": 3,
+     "x": [
+      4
+     ],
+     "z": [
+      2
+     ],
+     "phase": 2
+    }
    },
    "source": "definition"
   },
@@ -1700,7 +1995,16 @@
      "x": 1,
      "z": 1
     },
-    "result": null
+    "result": {
+     "n": 3,
+     "x": [
+      1
+     ],
+     "z": [
+      4
+     ],
+     "phase": 0
+    }
    },
    "source": "definition"
   },
@@ -1745,7 +2049,18 @@
      "bits": 4,
      "signs": 1
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      0,
+      1,
+      1,
+      0
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "definition"
   },
@@ -1799,7 +2114,36 @@
      },
      "gates": 20
     },
-    "result": null
+    "result": [
+     [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       6,
+       1,
+       0
+      ],
+      [
+       6,
+       2,
+       0
+      ]
+     ],
+     0
+    ]
    },
    "source": "derivation"
   },
@@ -1862,7 +2206,16 @@
      },
      "out": 3
     },
-    "result": null
+    "result": {
+     "n": 3,
+     "x": [
+      3
+     ],
+     "z": [
+      5
+     ],
+     "phase": 0
+    }
    },
    "source": "derivation"
   },
@@ -1922,7 +2275,16 @@
       "phase": 0
      }
     },
-    "result": null
+    "result": {
+     "n": 2,
+     "x": [
+      0
+     ],
+     "z": [
+      1
+     ],
+     "phase": 0
+    }
    },
    "source": "aaronson2004"
   },
@@ -1981,7 +2343,16 @@
       "phase": 0
      }
     },
-    "result": null
+    "result": {
+     "n": 2,
+     "x": [
+      1
+     ],
+     "z": [
+      0
+     ],
+     "phase": 0
+    }
    },
    "source": "aaronson2004"
   },
@@ -2030,7 +2401,18 @@
       4
      ]
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      1,
+      1,
+      1,
+      0
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "bravyi2021"
   },
@@ -2078,7 +2460,16 @@
       4
      ]
     },
-    "result": null
+    "result": {
+     "n": 2,
+     "x": [
+      1
+     ],
+     "z": [
+      1
+     ],
+     "phase": 2
+    }
    },
    "source": "definition"
   },
@@ -2126,7 +2517,16 @@
       4
      ]
     },
-    "result": null
+    "result": {
+     "n": 2,
+     "x": [
+      1
+     ],
+     "z": [
+      1
+     ],
+     "phase": 2
+    }
    },
    "source": "derivation"
   },
@@ -2188,7 +2588,24 @@
      "qubit": 0,
      "random_bit": 0
     },
-    "result": null
+    "result": [
+     {
+      "n": 1,
+      "bits": [
+       1,
+       0,
+       0,
+       1
+      ],
+      "signs": [
+       0
+      ]
+     },
+     {
+      "outcome": false,
+      "random": false
+     }
+    ]
    },
    "source": "aaronson2004"
   },
@@ -2237,7 +2654,15 @@
       ]
      }
     },
-    "result": null
+    "result": [
+     [
+      0,
+      1
+     ],
+     [
+      0
+     ]
+    ]
    },
    "source": "aaronson2004"
   },
@@ -2299,7 +2724,18 @@
       ]
      ]
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      0,
+      1,
+      1,
+      1
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "definition"
   },
@@ -2353,7 +2789,18 @@
       0
      ]
     },
-    "result": null
+    "result": {
+     "n": 1,
+     "bits": [
+      0,
+      1,
+      1,
+      0
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "definition"
   },
@@ -2386,7 +2833,7 @@
     "arguments": {
      "n": 2
     },
-    "result": null
+    "result": 4
    },
    "source": "definition"
   },
@@ -2447,7 +2894,7 @@
       ]
      }
     },
-    "result": null
+    "result": true
    },
    "source": "aaronson2004"
   },
@@ -2490,7 +2937,11 @@
       "phase": 0
      }
     },
-    "result": null
+    "result": [
+     0,
+     1,
+     2
+    ]
    },
    "source": "definition"
   },
@@ -2548,7 +2999,7 @@
       "phase": 0
      }
     },
-    "result": null
+    "result": 0
    },
    "source": "derivation"
   },
@@ -2582,7 +3033,7 @@
     "arguments": {
      "n": 2
     },
-    "result": null
+    "result": 17
    },
    "source": "derivation"
   },
@@ -2634,7 +3085,13 @@
      },
      "gates": 6
     },
-    "result": null
+    "result": [
+     [
+      0,
+      0,
+      0
+     ]
+    ]
    },
    "source": "derivation"
   },
@@ -2667,7 +3124,7 @@
     "arguments": {
      "n": 3
     },
-    "result": null
+    "result": 12
    },
    "source": "definition"
   },
@@ -2700,7 +3157,7 @@
     "arguments": {
      "n": 3
     },
-    "result": null
+    "result": 1
    },
    "source": "definition"
   },
@@ -2725,7 +3182,7 @@
    "forms": [],
    "example": {
     "arguments": {},
-    "result": null
+    "result": "0.1.2"
    },
    "source": "definition"
   },
@@ -2768,7 +3225,7 @@
       "phase": 0
      }
     },
-    "result": null
+    "result": 3
    },
    "source": "definition"
   },
@@ -2803,7 +3260,7 @@
     "arguments": {
      "n": 65
     },
-    "result": null
+    "result": 2
    },
    "source": "definition"
   },
@@ -2852,7 +3309,7 @@
      },
      "w": 16
     },
-    "result": null
+    "result": "+XYZ"
    },
    "source": "definition"
   },
@@ -2899,7 +3356,7 @@
      },
      "w": 16
     },
-    "result": null
+    "result": "+ZYX"
    },
    "source": "definition"
   },
@@ -2947,7 +3404,7 @@
      },
      "w": 32
     },
-    "result": null
+    "result": "+X0*Y1*Z2"
    },
    "source": "definition"
   },
@@ -2998,7 +3455,7 @@
      },
      "w": 32
     },
-    "result": null
+    "result": "+Z,+X"
    },
    "source": "definition"
   },
@@ -3032,7 +3489,22 @@
     "arguments": {
      "n": 2
     },
-    "result": null
+    "result": {
+     "n": 2,
+     "bits": [
+      1,
+      0,
+      2,
+      0,
+      0,
+      1,
+      0,
+      2
+     ],
+     "signs": [
+      0
+     ]
+    }
    },
    "source": "definition"
   }
