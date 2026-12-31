@@ -52,7 +52,7 @@ end
 %! assert(ricemath.pauli.weight(a), str2double(f{5}));
 %! elseif strcmp(f{1}, 'support')
 %! expected = sscanf(strrep(f{5}, ',', ' '), '%d');
-%! assert(ricemath.pauli.support(a), expected);
+%! assert(ricemath.pauli.support(a), expected(:));
 %! else
 %! b = pauli_of(f{4}, n);
 %! switch f{1}

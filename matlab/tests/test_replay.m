@@ -147,7 +147,7 @@ function [out, err] = invoke(name, args, stream)
             inputs = {args(2:cut), p};
         case 'pauli_to_z_circuit'
             inputs = {storage(args, false)};
-        case 'weight'
+        case {'weight', 'support'}
             inputs = {storage(args, false)};
         case {'product', 'symplectic_inner_product', 'commutes'}
             [first, rest] = storage(args, false);
@@ -243,8 +243,8 @@ function names = function_names()
 end
 
 function names = text_functions()
-    % Text and letter functions are replayed from their own tables by test_state.m.
+    % Text and letters use test_state.m; signed rows use test_language_gaps.m.
     names = {'letter', 'set_letter', 'parse_pauli_sparse', 'parse_pauli_reversed', ...
              'parse_pauli', 'write_pauli_sparse', 'write_pauli_reversed', ...
-             'parse_tableau', 'write_tableau', 'tableau_identity'};
+             'parse_tableau', 'write_tableau', 'tableau_identity', 'tableau_row'};
 end
