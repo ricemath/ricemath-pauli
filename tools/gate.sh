@@ -357,7 +357,10 @@ def die(message):
 
 
 run = subprocess.run(
-    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    [
+        "cargo", "package", "--no-verify", "--allow-dirty", "--offline",
+        "--config", f"patch.crates-io.ricemath-core.path='{repo}/vendor/generated/num-core'",
+    ],
     capture_output=True, text=True, check=False, cwd=repo,
 )
 if run.returncode != 0:
@@ -396,7 +399,10 @@ try:
     env["CARGO_TARGET_DIR"] = os.path.join(repo, "target", "package-test")
     env.pop("RICEMATH_REPO_TESTS", None)
     test = subprocess.run(
-        ["cargo", "test", "--offline"],
+        [
+            "cargo", "test", "--offline",
+            "--config", f"patch.crates-io.ricemath-core.path='{repo}/vendor/generated/num-core'",
+        ],
         capture_output=True, text=True, check=False, cwd=roots[0], env=env,
     )
     output = test.stdout + test.stderr
