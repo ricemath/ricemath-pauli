@@ -98,6 +98,10 @@ fn named(t: &mut RmPauliTableau, g: RmPauliGate, d: *mut RmPauliErrorDetail) -> 
     0 => c!(rm_pauli_apply_h(t,g.a,d)), 1 => c!(rm_pauli_apply_s(t,g.a,d)), 2 => c!(rm_pauli_apply_s_dag(t,g.a,d)),
     3 => c!(rm_pauli_apply_x(t,g.a,d)), 4 => c!(rm_pauli_apply_y(t,g.a,d)), 5 => c!(rm_pauli_apply_z(t,g.a,d)),
     6 => c!(rm_pauli_apply_cx(t,g.a,g.b,d)), 7 => c!(rm_pauli_apply_cz(t,g.a,g.b,d)), _ => c!(rm_pauli_apply_swap(t,g.a,g.b,d)) } }
+/// `false` when a number of the row is larger than `usize::MAX` on this system.
+fn fits(row: &Row) -> bool {
+    row.cells.iter().all(|c| c.split(|ch: char| !ch.is_ascii_digit()).filter(|d| !d.is_empty()).all(|d| d.parse::<usize>().is_ok()))
+}
 #[rustfmt::skip]
 fn replay_row(file: &str, row: &Row) -> TestResult<bool> {
     let f = row.get("function"); let a = row.get("a"); let b = row.get("b");
@@ -187,11 +191,11 @@ fn replay() -> TestResult {
     let files = [("sizes",include_str!("../../tests/fixtures/sizes.tsv"),43), ("paulis",include_str!("../../tests/fixtures/paulis.tsv"),3464),
         ("text",include_str!("../../tests/fixtures/text.tsv"),109), ("gates",include_str!("../../tests/fixtures/gates.tsv"),21476),
         ("ops",include_str!("../../tests/fixtures/ops.tsv"),3629), ("tableaux",include_str!("../../tests/fixtures/tableaux.tsv"),12256)];
-    let mut failures = Vec::new(); let mut valid_count = 0; let mut invalid_count = 0; let mut circuit_count = 0; let mut counts = std::collections::BTreeMap::new();
+    let mut skipped = 0; let mut failures = Vec::new(); let mut valid_count = 0; let mut invalid_count = 0; let mut circuit_count = 0; let mut counts = std::collections::BTreeMap::new();
     for (file,text,count) in files { let rows = rows(text); assert_eq!(rows.len(),count);
         // Write directly: the repository denies print macros, including in tests.
         writeln!(std::io::stdout(), "replay {file}.tsv: {} rows", rows.len())?;
-        for row in rows { if file == "tableaux" { let valid = row.get("symplectic") == "true";
+        for row in rows { if !fits(&row) { skipped += 1; continue; } if file == "tableaux" { let valid = row.get("symplectic") == "true";
                 valid_count += usize::from(valid); invalid_count += usize::from(!valid); circuit_count += usize::from(row.get("id").starts_with('c')); }
             let key = (file,row.get("function")); let entry = counts.entry(key).or_insert((0,0)); entry.0 += 1;
             entry.1 += usize::from(row.get("o") == "ERROR");
@@ -204,7 +208,12 @@ fn replay() -> TestResult {
     for (f,n,e) in [("product",666,3),("commutes",666,3),("symplectic_inner_product",666,3),("weight",733,0),("support",733,0)] { assert_eq!(counts.get(&("paulis",f)),Some(&(n,e))); }
     for (f,n,e) in [("parse_pauli",51,18),("parse_tableau",58,13)] { assert_eq!(counts.get(&("text",f)),Some(&(n,e))); }
     for (f,n,e) in [("conjugate",1300,1),("compose",1490,1),("inverse",839,0)] { assert_eq!(counts.get(&("ops",f)),Some(&(n,e))); }
-    assert_eq!(counts.get(&("gates","")),Some(&(21476,8)));
+    // A number larger than `usize::MAX` is not possible on this system: such a row is skipped and
+    // counted apart. On 64-bit systems every row runs.
+    let gate_rows: usize = counts.iter().filter(|((f,_),_)| *f == "gates").map(|(_,(n,_))| n).sum();
+    let gate_errors: usize = counts.iter().filter(|((f,_),_)| *f == "gates").map(|(_,(_,e))| e).sum();
+    assert_eq!(gate_rows + skipped, 21476); assert!(gate_errors <= 8);
+    if usize::BITS == 64 { assert_eq!((gate_rows, gate_errors, skipped), (21476, 8, 0)); }
     random_replay()?;
     assert!(failures.is_empty(),"{}",failures.join("\n")); Ok(())
 }
