@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+apply_h	-	-	-	-	-			no real number
+apply_s	-	-	-	-	-			no real number
+apply_s_dag	-	-	-	-	-			no real number
+apply_x	-	-	-	-	-			no real number
+apply_y	-	-	-	-	-			no real number
+apply_z	-	-	-	-	-			no real number
+apply_sqrt_x	-	-	-	-	-			no real number
+apply_sqrt_x_dag	-	-	-	-	-			no real number
+apply_sqrt_y	-	-	-	-	-			no real number
+apply_sqrt_y_dag	-	-	-	-	-			no real number

@@ -1,0 +1,1 @@
+- Record number-form applicability for the circuit, composition, inverse, Pauli, random, gate, state, synthesis, tableau and text APIs. These functions use discrete values and have no real-number forms.

@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+synthesis_bound	-	-	-	-	-			no real number
+synthesize	-	-	-	-	-			no real number
+pauli_to_z_bound	-	-	-	-	-			no real number
+pauli_to_z_circuit	-	-	-	-	-			no real number

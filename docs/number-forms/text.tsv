@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+parse_pauli	-	-	-	-	-			no real number
+write_pauli	-	-	-	-	-			no real number
+parse_pauli_sparse	-	-	-	-	-			no real number
+write_pauli_sparse	-	-	-	-	-			no real number
+parse_pauli_reversed	-	-	-	-	-			no real number
+write_pauli_reversed	-	-	-	-	-			no real number
