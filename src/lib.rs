@@ -55,8 +55,8 @@ pub mod text;
 pub mod two;
 
 pub use error::Error;
-pub use number::{ExactNumber, Fraction};
 pub use gate::Gate;
+pub use number::{ExactNumber, Fraction};
 pub use pauli::{Letter, MAX_QUBITS, Pauli, Support};
 pub use phase::Phase;
 
