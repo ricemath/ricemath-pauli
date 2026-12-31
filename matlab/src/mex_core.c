@@ -309,10 +309,14 @@ typedef int32_t (*gate2_fn)(rm_pauli_tableau *, size_t, size_t, rm_pauli_error_d
 typedef struct { const char *name; gate1_fn call; } gate1_entry;
 typedef struct { const char *name; gate2_fn call; } gate2_entry;
 static const gate1_entry gate1_table[] = {
+    {"apply_h", rm_pauli_apply_h}, {"apply_s", rm_pauli_apply_s},
+    {"apply_s_dag", rm_pauli_apply_s_dag}, {"apply_x", rm_pauli_apply_x},
+    {"apply_y", rm_pauli_apply_y}, {"apply_z", rm_pauli_apply_z},
     {"apply_sqrt_x", rm_pauli_apply_sqrt_x}, {"apply_sqrt_x_dag", rm_pauli_apply_sqrt_x_dag},
     {"apply_sqrt_y", rm_pauli_apply_sqrt_y}, {"apply_sqrt_y_dag", rm_pauli_apply_sqrt_y_dag},
 };
 static const gate2_entry gate2_table[] = {
+    {"apply_swap", rm_pauli_apply_swap},
     {"apply_cx", rm_pauli_apply_cx}, {"apply_cz", rm_pauli_apply_cz},
     {"apply_cy", rm_pauli_apply_cy}, {"apply_iswap", rm_pauli_apply_iswap},
     {"apply_iswap_dag", rm_pauli_apply_iswap_dag}, {"apply_sqrt_xx", rm_pauli_apply_sqrt_xx},
@@ -638,9 +642,37 @@ static mxArray *tableau_text_form(const char *name, int nrhs, const mxArray *arg
     }
     return parse_tableau_form(nrhs, args, fault);
 }
+static mxArray *support_form(int nrhs, const mxArray *args[], rm_pauli_error_detail *fault) {
+    if (nrhs != 2) { invalid("wrong number of arguments"); }
+    mxArray *src = storage(args[1], qubits(field(args[1], "n")), 0);
+    rm_pauli_string p = pauli_view(src);
+    size_t *indices = mxCalloc(p.n, sizeof(*indices));
+    size_t count = 0;
+    rm_pauli_error_detail detail = {0};
+    const int32_t code = rm_pauli_support(&p, indices, p.n, &count, &detail);
+    mxArray *out = mxCreateDoubleMatrix((mwSize)count, 1, mxREAL);
+    for (size_t i = 0; i < count; ++i) { mxGetPr(out)[i] = (double)indices[i]; }
+    mxFree(indices); mxDestroyArray(src);
+    checked(code, &detail, fault); return out;
+}
+static mxArray *tableau_row_form(int nrhs, const mxArray *args[], rm_pauli_error_detail *fault) {
+    if (nrhs != 3) { invalid("wrong number of arguments"); }
+    mxArray *src = tableau_copy(args[1]);
+    rm_pauli_tableau t = tableau_view(src);
+    const size_t row = (size_t)integer(args[2], 4294967295.0);
+    mxArray *out = storage(NULL, t.n, 0);
+    rm_pauli_string p = pauli_view(out);
+    rm_pauli_error_detail detail = {0};
+    const int32_t code = rm_pauli_tableau_row(&t, row, &p, &detail);
+    *mxGetPr(mxGetField(out, 0, "phase")) = (double)p.phase;
+    mxDestroyArray(src);
+    checked(code, &detail, fault); return out;
+}
 static mxArray *extra_form(const char *name, int nrhs, const mxArray *args[], rm_pauli_error_detail *fault,
                            int *handled) {
     *handled = 1;
+    if (strcmp(name, "support") == 0) { return support_form(nrhs, args, fault); }
+    if (strcmp(name, "tableau_row") == 0) { return tableau_row_form(nrhs, args, fault); }
     if (strcmp(name, "weight") == 0 || strcmp(name, "product") == 0 || strcmp(name, "commutes") == 0 ||
         strcmp(name, "symplectic_inner_product") == 0) { return pauli_pair_form(name, nrhs, args, fault); }
     if (strcmp(name, "tableau_identity") == 0 || strcmp(name, "compose") == 0 ||

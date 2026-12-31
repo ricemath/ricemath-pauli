@@ -15,3 +15,4 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| matlab | state_apply_circuit | the name is ricemath.pauli.apply_circuit |
