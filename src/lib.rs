@@ -12,6 +12,8 @@
 //! inverse, synthesis and uniform random Clifford generation. Their public functions are also
 //! available at the crate root.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing and has no
 //! dependency.
 //!
@@ -35,6 +37,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
+mod number;
 mod phase;
 
 pub mod circuit;
@@ -52,6 +55,7 @@ pub mod text;
 pub mod two;
 
 pub use error::Error;
+pub use number::{ExactNumber, Fraction};
 pub use gate::Gate;
 pub use pauli::{Letter, MAX_QUBITS, Pauli, Support};
 pub use phase::Phase;

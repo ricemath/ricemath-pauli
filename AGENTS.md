@@ -12,7 +12,7 @@
    method in the stub module doc. The plan names Stim (Apache-2.0) as a reference: no Stim code was read or
    copied for the seed, and a row does not write Stim code (or code of another stabilizer package) from
    memory. numpy and sympy are reference value sources only.
-4. No dependency (design point D1). No dependency, no dev-dependency and no other ricemath crate without the
+4. No dependency (design point D1). The library may also depend on the shared number crate (alias `num_core`), the checked copy in vendor/generated/num-core/. No other dependency, no dev-dependency and no other ricemath crate without the
    owner's approval.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of cited
    sources, and no development branch.
