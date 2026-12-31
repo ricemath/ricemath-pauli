@@ -13,13 +13,17 @@ fn shared_library() -> Result<PathBuf, String> {
         Some(dir) => PathBuf::from(dir),
         None => Path::new(env!("CARGO_MANIFEST_DIR")).join("../target"),
     };
-    let triple = std::env::var("TARGET").ok();
     let mut candidates = Vec::new();
     for profile in ["release", "debug"] {
-        if let Some(triple) = &triple {
-            candidates.push(target.join(triple).join(profile).join(SHORT));
-        }
         candidates.push(target.join(profile).join(SHORT));
+    }
+    // Cargo places cross-target test executables under target/<triple>/<profile>/deps.
+    // Resolve that profile directory from the running test instead of relying on TARGET,
+    // which Cargo does not guarantee in the test process environment.
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(profile_dir) = exe.parent().and_then(Path::parent) {
+            candidates.push(profile_dir.join(SHORT));
+        }
     }
     candidates.push(PathBuf::from("release").join(SHORT));
     candidates
