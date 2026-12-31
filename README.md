@@ -53,7 +53,7 @@ For `no_std`, set `default-features = false` on the dependency.
 - **Latest release:** 0.1.2, on crates.io.
 - **Go package:** run `go get ricemath.com/pauli@latest`. The page is [pkg.go.dev/ricemath.com/pauli](https://pkg.go.dev/ricemath.com/pauli).
 - **Python package:** its source is in the folder `python/pyrmathpauli/` of the repository.
-- **Perl package:** install with `cpanm Math::RiceMath::Pauli`. If the registry does not have this version, build it from the source using the steps in [the Perl install guide](docs/perl.md).
+- **Perl package:** install with `cpanm Math::RiceMath::Pauli@0.1.2`. If the registry does not have this version, build it from the source using the steps in [the Perl install guide](docs/perl.md).
 - **Rust version:** 1.85 or later. The crate uses edition 2024.
 - **Platforms:** the crate has no platform code. The release check builds and tests it on Linux (x86-64 and aarch64), macOS (arm64) and Windows (x86-64, MSVC). It also runs the tests under emulation on big-endian s390x and on riscv64. See [platform limits](https://github.com/ricemath/ricemath-pauli/blob/main/docs/platforms.md).
 

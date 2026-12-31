@@ -9,7 +9,7 @@ npm install @ricemath/pauli
 ```
 
 Use Node 22 or later. The package is an ES module only. The npm page is <https://www.npmjs.com/package/@ricemath/pauli>. The source repository is <https://github.com/ricemath/ricemath-pauli>.
-The sections below tell how to build the module from source.
+If the registry does not have this version, build it from the source using the build steps below.
 
 ## Status
 

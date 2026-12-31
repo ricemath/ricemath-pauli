@@ -156,6 +156,9 @@ def check_repository() -> list[tuple[str, int, str, str]]:
             if kind == "markdown" and text.lstrip().startswith("|"):
                 continue
             for kind_found, matched in problems_in_line(text):
+                # CHANGELOG is a historical record, not an install page for users.
+                if name == "CHANGELOG.md" and kind_found == "registry availability":
+                    continue
                 failures.append((name, number, kind_found, matched))
     return failures
 

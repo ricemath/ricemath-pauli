@@ -13,7 +13,7 @@ Example: you write a circuit of 3 qubits with 10 steps. You ask what the circuit
 ## Install
 
 ```sh
-cpanm Math::RiceMath::Pauli
+cpanm Math::RiceMath::Pauli@0.1.2
 ```
 
 If the registry does not have this version, build it from the source. From the repository root:
