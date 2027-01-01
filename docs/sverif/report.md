@@ -243,8 +243,9 @@ TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -
 
 Results: Python exits 0 (500 rows); Go cgo passes (500 rows, 0.04 seconds test time);
 Octave exits 0 (500 rows, tolerance 0; test_pkg 2/2). The package install emits a
-help-cache warning, but both assertions pass. Rust core and C results are checked
-by the named matrix tests. The full gate is reserved for the factory and is not
+help-cache warning, but both assertions pass. Rust verification passes 23 tests in sverif.rs (3.57 seconds) and 17 in
+sverif_repo.rs (0.30 seconds), with no failures or ignores. The C API matrix test
+passes 1/1 (0.51 seconds). The full gate is reserved for the factory and is not
 claimed as run here. No source correction or new numeric fixture was needed.
 
 Optional regeneration was attempted with tools/sverif/fresh_points.py --check and
