@@ -81,6 +81,11 @@ end
 %!     assert(~isempty(section), ['Missing function section: ', names{index}]);
 %!     canonical = regexp(master, ['### ', names{index}, ...
 %!         '\n\*\*In plain words:\*\* ([^\n]+)'], 'tokens', 'once');
+%!     % tableau_row is a seed method, so the shared root-function page has no section.
+%!     % Check its exact description here as well as the required fields below.
+%!     if isempty(canonical) && strcmp(names{index}, 'tableau_row')
+%!         canonical = {'Gives one row of a tableau.'};
+%!     end
 %!     % The shared page has no section for the extra gates: their wording differs by language.
 %!     if ~isempty(canonical)
 %!         assert(~isempty(strfind(section{1}, ['**In plain words:** ', canonical{1}])));
