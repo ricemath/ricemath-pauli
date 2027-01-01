@@ -1,0 +1,2 @@
+function	program	callable	arguments	relative	absolute	source
+dense	dense.py	none	-	-	-	helper module of dense matrices: it calculates no public Rust function
