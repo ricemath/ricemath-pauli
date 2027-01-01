@@ -307,7 +307,7 @@ fn fixture_coverage_matches_report() {
     assert_eq!(coverage.contains("| yes |"), all.is_subset(&inputs));
 }
 
-/// Given the recheck report, when read, then closed findings and follow-ups agree with its grade.
+/// Given the recheck report, when read, then findings and follow-ups agree with its verdicts.
 #[test]
 fn recheck_report_and_followups_are_consistent() {
     let report = include_str!("../docs/sverif/report.md");
@@ -317,7 +317,7 @@ fn recheck_report_and_followups_are_consistent() {
     assert!(report.contains("### F3 (grade C): open"));
     assert!(report.contains("### F4 (grade B): closed"));
     for closed in ["| D7.7 | yes |", "| D5.21 | yes |", "| D7.12 | no |"] {
-        assert!(report.contains(closed), "recheck 3 verdict {closed}");
+        assert!(report.contains(closed), "current verdict {closed}");
     }
     let fields: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
     assert_eq!(fields.len(), 4);
@@ -342,7 +342,10 @@ fn every_open_finding_has_a_repair_or_reason() {
     let followups = include_str!("../docs/sverif/followups.md");
     for id in ["F1", "F2", "F3", "F4", "D3.24", "D4.15", "D5.21", "D7.12"] {
         let prefix = format!("| {id} | repaired | ");
-        let rows: Vec<_> = followups.lines().filter(|l| l.starts_with(&prefix)).collect();
+        let rows: Vec<_> = followups
+            .lines()
+            .filter(|l| l.starts_with(&prefix))
+            .collect();
         assert_eq!(rows.len(), 1, "one repair entry required for {id}");
         assert!(rows[0].contains("tests/") || rows[0].contains("limit:"));
     }
