@@ -136,7 +136,7 @@ def check_number_forms(header: str) -> None:
         raise ValueError(msg)
     for row in rows:
         name = row["function"]
-        for column, suffix in [("f32", "f32"), ("ratio", "ratio"), ("integer", "i64")]:
+        for column, suffix in (("f32", "f32"), ("ratio", "ratio"), ("integer", "i64")):
             declaration = f"rm_pauli_{name}_{suffix}("
             present = declaration in header
             if row[column] == "-":
