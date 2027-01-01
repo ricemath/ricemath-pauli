@@ -3130,6 +3130,26 @@ A null array inside a struct gives the position of the struct and the name of th
 
 ## Number types
 
+Every function in [the number-form index](number-forms.tsv)
+(`docs/number-forms.tsv`) has the reason `no real number`. All form columns
+are `-`. The C library therefore has no `_f32`, `_ratio` or `_i64` forms,
+and no `rm_ratio` type. This applies to every indexed function, including
+functions that take lists, structures or arrays. Those inputs already use
+caller storage and exact bits or whole numbers.
+
+There is no rounded ratio function to receive `2^53 + 1`, no denominator
+parameter to set to zero, and no floating-point input or result to exceed the
+range of `float`. These cases do not apply to this API. For a bit word,
+`UINT64_C(9007199254740993)` keeps both set bits exactly. For example,
+`rm_pauli_words(65, &out, NULL)` returns status 0 and sets `out` to 2.
+
+C can silently convert an `int64_t` to `double` and lose bits above `2^53`.
+The existing C calls take integer counts and bit words directly, so they need
+no such conversion. If a future indexed function takes real numbers, its
+`_i64` form must preserve the integer or return an error; `int32_t` inputs
+fit in `int64_t` without loss. The header generator checks the index and
+rejects a missing form instead of silently leaving it out.
+
 | C type | Use |
 |---|---|
 | `size_t` | Qubit counts and indexes, lengths, word counts. |

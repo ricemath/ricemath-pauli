@@ -1,0 +1,1 @@
+- Check C number forms against the shared index and document why the exact Pauli API has no real-number forms.
