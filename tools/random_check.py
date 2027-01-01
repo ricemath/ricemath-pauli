@@ -16,11 +16,14 @@ import os
 import random
 import re
 import secrets
+import runpy
 import struct
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+Value = int | float | ctypes.Structure
 
 ROOT = Path(__file__).resolve().parent.parent
 PREFIX = "rm_pauli_"
@@ -223,7 +226,7 @@ def draw(param: Argument, source: dict, rng: random.Random) -> int | float:
     raise ValueError(message)
 
 
-def numeric(kind: str, value: Any, types: Types) -> int | float:
+def numeric(kind: str, value: Value, types: Types) -> int | float:
     """Project a numeric structure onto its plain numeric value."""
     if types.shapes.get(kind) == "r":
         return value.numerator / value.denominator
@@ -232,7 +235,7 @@ def numeric(kind: str, value: Any, types: Types) -> int | float:
     return value
 
 
-def cell(kind: str, value: Any, types: Types) -> str:
+def cell(kind: str, value: Value, types: Types) -> str:
     """Encode a scalar or number structure without decimal round trips."""
     shape = types.shapes.get(kind)
     if shape == "r":
@@ -247,7 +250,7 @@ def cell(kind: str, value: Any, types: Types) -> str:
     return f"i:{value}"
 
 
-def invoke(library: Any, function: Function, inputs: list, types: Types) -> tuple[int, Any]:
+def invoke(library: object, function: Function, inputs: list, types: Types) -> tuple[int, Any]:
     """Call one ABI function, honoring status and output-pointer conventions."""
     target = getattr(library, function.name)
     target.argtypes = [ctypes.POINTER(types.abi[a.kind]) if a.pointer else types.abi[a.kind]
@@ -293,7 +296,7 @@ def form_inputs(function: Function, base: list, rng: random.Random, types: Types
     return plain_inputs(function, values, types)
 
 
-def comparison(form: Function, actual: Any, expected: Any, mode: str, types: Types) -> tuple[bool, float, str]:
+def comparison(form: Function, actual: Value, expected: Value, mode: str, types: Types) -> tuple[bool, float, str]:
     """Check the documented form rule, with named and fixed numeric limits."""
     value = numeric(form.result, actual, types)
     difference = abs(value - expected)
@@ -311,7 +314,7 @@ def comparison(form: Function, actual: Any, expected: Any, mode: str, types: Typ
     return cell("double", value, types) == cell("double", expected, types), difference, "double precision bits"
 
 
-def describe(kind: str, value: Any, types: Types) -> str:
+def describe(kind: str, value: Value, types: Types) -> str:
     """Show a diagnostic decimal value and its exact table encoding."""
     return f"{numeric(kind, value, types):.17g} ({cell(kind, value, types)})"
 
@@ -329,7 +332,7 @@ class Runner:
     functions: int = 0
 
     def failure(self, function: Function, inputs: list, actual: str, expected: str,
-                difference: Any, limit: str) -> None:
+                difference: float | str, limit: str) -> None:
         """Print one complete, replayable failed-case diagnostic."""
         self.failures += 1
         details = ", ".join(f"{arg.name}={describe(arg.kind, value, self.types)}"
@@ -337,7 +340,7 @@ class Runner:
         print(f"seed {self.seed}; function {function.name}; inputs [{details}]; "
               f"actual {actual}; expected {expected}; difference {difference}; limit {limit}")
 
-    def record(self, function: Function, inputs: list, result: Any) -> None:
+    def record(self, function: Function, inputs: list, result: Value) -> None:
         """Append one accepted C call to the table."""
         cells = [cell(a.kind, value, self.types)
                  for a, value in zip(function.inputs, inputs, strict=True)]
@@ -405,7 +408,7 @@ def check_coverage(root: Path, excluded: dict[str, str]) -> None:
 def execute(runner: Runner, functions: list[Function], count: int, root: Path) -> int:
     """Sample base APIs and compare their forms, in header declaration order."""
     ranges, forms, findings = metadata(root)
-    rng = random.Random(runner.seed)
+    rng = random.Random(runner.seed)  # noqa: S311 -- replayable test inputs, no cryptography
     by_name = {f.name: f for f in functions}
     variants = {f.name for f in functions if f.name.endswith(("_f32", "_u", "_ratio", "_i64"))}
     no_inputs = []
@@ -476,9 +479,8 @@ def main() -> int:
 def self_test() -> int:
     """Exercise the real sampling and comparison paths with stand-in C calls."""
     # The stand-in suite is kept separate so production execution never imports it.
-    namespace = {"__name__": "random_check_self_test", "checker": sys.modules[__name__]}
     path = ROOT / "tools/random_check_self_test.py"
-    exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"), namespace)  # noqa: S102 -- local test source only
+    namespace = runpy.run_path(str(path), init_globals={"checker": sys.modules[__name__]})
     return namespace["run"]()
 
 
