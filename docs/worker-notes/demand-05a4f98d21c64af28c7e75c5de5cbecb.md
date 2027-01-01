@@ -7,3 +7,6 @@ The first mw-test invocation rejected cargo-style arguments; reran the focused R
 Both focused C coverage tests passed (0.24 s); corrected formatting and Python exception-message lints, and added an exact C bit-word edge test.
 C fixture replay, state replay, surface matrix, index and API-name tests passed. Clippy found unnecessary raw-string hashes in the new test; removed them.
 Clippy is clean; all 3 new C tests and 4 COBOL/XLL coverage tests pass. Shared coverage reports 73 C functions across 12 languages; compiling focused Kotlin/Java/Swift coverage tests.
+PHP, Java, Kotlin and Swift coverage checks all pass; release C smoke passes 139 checks; ruff reports no findings across tools/ and tests/.
+Final verification: fixture manifest unchanged; generator checks, fmt, clippy -D warnings, ruff, lint policy/self-test, C fixture replay and smoke, and language coverage passed. Full gate deliberately left to the factory.
+Finished: added C index coverage and absent-form documentation; no C exports or fixtures changed.
