@@ -598,7 +598,7 @@ def program_callables(root: Path, table: list[dict[str, str]]) -> dict[str, Any]
     modules: dict[str, Any] = {}
     for row in table:
         name = row["program"]
-        if name in modules:
+        if name in modules or row["callable"] == "none":
             continue
         path = root / "tools/oracle" / name
         spec = importlib.util.spec_from_file_location(path.stem, path)
