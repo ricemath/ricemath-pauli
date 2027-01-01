@@ -132,7 +132,8 @@ def check_number_forms(header: str) -> None:
     with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8", newline="") as source:
         rows = list(csv.DictReader(source, delimiter="\t"))
     if not rows:
-        raise ValueError("docs/number-forms.tsv: no functions")
+        msg = "docs/number-forms.tsv: no functions"
+        raise ValueError(msg)
     for row in rows:
         name = row["function"]
         for column, suffix in [("f32", "f32"), ("ratio", "ratio"), ("integer", "i64")]:
@@ -140,11 +141,14 @@ def check_number_forms(header: str) -> None:
             present = declaration in header
             if row[column] == "-":
                 if present:
-                    raise ValueError(f"{declaration}: form is absent from the index")
+                    msg = f"{declaration}: form is absent from the index"
+                    raise ValueError(msg)
                 if not row["reason"].strip():
-                    raise ValueError(f"{name}: absent form needs a reason")
+                    msg = f"{name}: absent form needs a reason"
+                    raise ValueError(msg)
             elif not present:
-                raise ValueError(f"{declaration}: missing indexed C form")
+                msg = f"{declaration}: missing indexed C form"
+                raise ValueError(msg)
 
 
 def generate() -> str:

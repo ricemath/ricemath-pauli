@@ -83,3 +83,44 @@ for suffix in ('f32', 'ratio', 'i64'):
         String::from_utf8_lossy(&result.stderr)
     );
 }
+
+#[test]
+fn a_c_bit_word_above_two_to_the_53_stays_exact() {
+    use ricemath_pauli_capi::{RmPauliString, rm_pauli_product, rm_pauli_weight};
+
+    let mut x = [(1_u64 << 53) + 1];
+    let mut z = [0_u64];
+    let input = RmPauliString {
+        n: 64,
+        x: x.as_mut_ptr(),
+        z: z.as_mut_ptr(),
+        phase: 0,
+    };
+    let mut out_x = [0_u64];
+    let mut out_z = [0_u64];
+    let mut output = RmPauliString {
+        n: 64,
+        x: out_x.as_mut_ptr(),
+        z: out_z.as_mut_ptr(),
+        phase: 0,
+    };
+    let mut weight = 0;
+    // SAFETY: The input owns live words; weight is exclusive and detail is null.
+    let code = unsafe { rm_pauli_weight(&raw const input, &raw mut weight, core::ptr::null_mut()) };
+    assert_eq!(code, 0);
+    assert_eq!(weight, 2);
+    // SAFETY: Both input descriptors are read only; output storage is live and disjoint.
+    let code = unsafe {
+        rm_pauli_product(
+            &raw const input,
+            &raw const input,
+            &raw mut output,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(x, [(1_u64 << 53) + 1]);
+    assert_eq!(out_x, [0]);
+    assert_eq!(out_z, [0]);
+    assert_eq!(output.phase, 0);
+}
