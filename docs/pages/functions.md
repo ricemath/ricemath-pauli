@@ -406,13 +406,14 @@ Each gate function changes a tableau. After the call, the tableau describes the 
 
 **How it fits:** Make the output with `Tableau::identity` first. Then use [synthesize](#synthesize) to turn the random tableau into gates, or [conjugate](#conjugate) to test it on strings. [random_pauli](#random_pauli) makes a random string.
 
-**Sources:** algorithm; method `docs/methods/random.md#random_clifford`; not complete yet.
 
 The MATLAB and Octave package exposes `ricemath.pauli.apply_h`, `apply_s`, `apply_s_dag`,
 `apply_x`, `apply_y`, `apply_z`, `apply_swap`, `support` and `tableau_row`.
 The C state function `state_apply_circuit` uses the MATLAB name
 `ricemath.pauli.apply_circuit(tableau, gates)`.
 See the [MATLAB and Octave page](../matlab.md) for calls and examples.
+
+**Sources:** algorithm; method `docs/methods/random.md#random_clifford`; not complete yet.
 
 ## Stabilizer states and measurement
 
