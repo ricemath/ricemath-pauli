@@ -1,0 +1,1 @@
+- MATLAB and Octave: check the tableau-row description directly when validating documentation for methods outside the shared root-function list.

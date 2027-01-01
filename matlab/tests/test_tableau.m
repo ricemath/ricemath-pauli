@@ -46,10 +46,13 @@ end
 %! count = 0;
 %! for row = fixture_rows('paulis', '')
 %! f = row{1}; n = str2double(f{2});
-%! if strcmp(f{5}, 'ERROR') || any(strcmp(f{1}, {'support', 'identity'})), continue; end
+%! if strcmp(f{5}, 'ERROR') || any(strcmp(f{1}, {'identity'})), continue; end
 %! a = pauli_of(f{3}, n);
 %! if strcmp(f{1}, 'weight')
 %! assert(ricemath.pauli.weight(a), str2double(f{5}));
+%! elseif strcmp(f{1}, 'support')
+%! expected = sscanf(strrep(f{5}, ',', ' '), '%d');
+%! assert(ricemath.pauli.support(a), expected(:));
 %! else
 %! b = pauli_of(f{4}, n);
 %! switch f{1}
@@ -65,19 +68,28 @@ end
 %! assert(count > 100);
 
 %!test
-%! % Given the rows of gates.tsv for CX and CZ, when apply_cx and apply_cz run, then the
+%! % Given gates.tsv, when every basic gate wrapper runs, then the
 %! % text matches.
 %! count = 0;
 %! for row = fixture_rows('gates', '')
 %! f = row{1}; word = strsplit(f{1}, ' ');
-%! if ~any(strcmp(word{1}, {'CX', 'CZ'})), continue; end
+%! if ~any(strcmp(word{1}, {'H', 'S', 'SDG', 'X', 'Y', 'Z', 'CX', 'CZ', 'SWAP'}))
+%! continue;
+%! end
 %! t = ricemath.pauli.parse_tableau(f{2});
-%! fn = str2func(['ricemath.pauli.apply_', lower(word{1})]);
+%! name = lower(word{1});
+%! if strcmp(name, 'sdg'), name = 's_dag'; end
+%! fn = str2func(['ricemath.pauli.apply_', name]);
+%! args = num2cell(cellfun(@str2double, word(2:end)));
 %! if strcmp(f{3}, 'ERROR')
-%! [~, err] = fn(t, str2double(word{2}), str2double(word{3}));
+%! try
+%! [~, err] = fn(t, args{:});
 %! assert(~isempty(err));
+%! catch problem
+%! assert(strcmp(problem.identifier, 'ricemath:pauli:invalid_input'), problem.message);
+%! end
 %! else
-%! out = fn(t, str2double(word{2}), str2double(word{3}));
+%! out = fn(t, args{:});
 %! assert(ricemath.pauli.write_tableau(out), f{3});
 %! end
 %! count++;
@@ -154,11 +166,8 @@ end
 %! names = unique([names{:}]);
 %! % Each exception has a reason: another name, a gate triple, or a helper that MATLAB
 %! % does not need.
-%! exceptions = {'identity', 'support', 'apply_h', 'apply_s', 'apply_s_dag', 'apply_x', ...
-%!               'apply_y', ...
-%!               'apply_z', 'apply_swap', 'tableau_row', 'apply_gate', 'conjugate', 'inverse', ...
-%!               'parse_pauli', 'write_pauli', 'state_work_len', 'canonical_rows_len', ...
-%!               'state_apply_circuit'};
+%! exceptions = {'identity', 'apply_gate', 'write_pauli', 'state_work_len', ...
+%!               'canonical_rows_len', 'state_apply_circuit'};
 %! missing = {};
 %! for k = 1:numel(names)
 %! file = fullfile(root, 'matlab', 'generated', '+ricemath', '+pauli', [names{k}, '.m']);

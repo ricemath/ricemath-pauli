@@ -15,6 +15,7 @@ lines of finished functions.
 
 | language | function | reason |
 | --- | --- | --- |
+| matlab | state_apply_circuit | the name is ricemath.pauli.apply_circuit |
 | excel-xll | random_clifford | takes a random source callback; a worksheet function cannot pass one |
 | excel-xll | random_pauli | takes a random source callback; a worksheet function cannot pass one |
 | excel-xll | random_pauli_nonidentity | takes a random source callback; a worksheet function cannot pass one |

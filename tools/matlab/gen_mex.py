@@ -37,12 +37,17 @@ TEXT_FORMS = {
     "write_pauli_sparse": "pauli", "write_pauli_reversed": "pauli",
 }
 PAULI_FORMS = {
+    "support": "pauli", "tableau_row": "tableau, row",
     "weight": "pauli", "product": "a, b", "commutes": "a, b",
     "symplectic_inner_product": "a, b", "apply_cx": "tableau, control, target",
     "apply_cz": "tableau, a, b", "tableau_identity": "n", "compose": "first, second",
     "parse_tableau": "text", "write_tableau": "tableau", "conjugate": "tableau, pauli",
     "inverse": "tableau", "parse_pauli": "text",
 }
+PAULI_FORMS.update(dict.fromkeys(
+    ("apply_h", "apply_s", "apply_s_dag", "apply_x", "apply_y", "apply_z"), "tableau, q",
+))
+PAULI_FORMS["apply_swap"] = "tableau, a, b"
 FORMS.update(PAULI_FORMS)
 FORMS.update(STATE_FORMS)
 FORMS.update(TEXT_FORMS)

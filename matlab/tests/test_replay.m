@@ -69,8 +69,8 @@ function test_replay()
     over = unique(intersect(oversized, bound));
     base = {'cancel_inverse_pairs', 'propagate_pauli', 'propagate_pauli_back'};
     assert(all(ismember(base, over)));
-    others = setdiff(over, base);
-    assert(all(~cellfun('isempty', regexp(others, '^apply_(sqrt_|cy|iswap|cx|cz)', 'once'))));
+    pattern = '^apply_(sqrt_|cy|iswap|cx|cz|swap|h$|s$|s_dag$|x$|y$|z$)';
+    assert(all(~cellfun('isempty', regexp(setdiff(over, base), pattern, 'once'))));
     assert(lines{end}, sprintf('END %d', rows));
     assert(sort(unique(seen)), sort(setdiff(intersect(names, bound), text_names)));
     fprintf(['MATLAB replay: %d lines, %d replayed, %d excluded ' ...
@@ -124,7 +124,7 @@ function inputs = tableau_inputs(name, args)
         inputs{2} = storage(rest, true);
     elseif strcmp(name, 'apply_circuit')
         inputs{2} = rest(2:end);
-    elseif ~isempty(regexp(name, '^apply_(sqrt_|cy|iswap|cx|cz)', 'once'))
+    elseif strncmp(name, 'apply_', 6)
         inputs = [inputs, num2cell(rest)];
     end
 end
@@ -147,7 +147,7 @@ function [out, err] = invoke(name, args, stream)
             inputs = {args(2:cut), p};
         case 'pauli_to_z_circuit'
             inputs = {storage(args, false)};
-        case 'weight'
+        case {'weight', 'support'}
             inputs = {storage(args, false)};
         case {'product', 'symplectic_inner_product', 'commutes'}
             [first, rest] = storage(args, false);
@@ -243,8 +243,8 @@ function names = function_names()
 end
 
 function names = text_functions()
-    % Text and letter functions are replayed from their own tables by test_state.m.
+    % Text and letters use test_state.m; signed rows use test_language_gaps.m.
     names = {'letter', 'set_letter', 'parse_pauli_sparse', 'parse_pauli_reversed', ...
              'parse_pauli', 'write_pauli_sparse', 'write_pauli_reversed', ...
-             'parse_tableau', 'write_tableau', 'tableau_identity'};
+             'parse_tableau', 'write_tableau', 'tableau_identity', 'tableau_row'};
 end
