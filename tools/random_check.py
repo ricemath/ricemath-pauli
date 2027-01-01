@@ -23,8 +23,11 @@ import struct
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from types import ModuleType
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
 
 try:
     import mpmath
@@ -656,7 +659,11 @@ class ReferenceJob:
 
 
 def compare_reference(
-    job: ReferenceJob, function: Function, row: dict[str, str], call: Any, rng: random.Random
+    job: ReferenceJob,
+    function: Function,
+    row: dict[str, str],
+    call: Callable[..., float],
+    rng: random.Random,
 ) -> tuple[int, int]:
     """Compare one function on new inputs; return the cases compared and the failures."""
     source = sources(function, *metadata(job.root)[:2], job.root)
@@ -699,7 +706,9 @@ def reference_run(job: ReferenceJob) -> int:
     modules = program_callables(job.root, list(table.values())) if job.override is None else {}
     rng = ReplayRandom(job.seed)
     failures = compared = no_line = done = 0
-    none = sum(1 for r in table.values() if r["callable"] == "none" and r["function"] != "dense")
+    none = sum(
+        1 for r in table.values() if r["callable"] == "none" and r["function"] != "dense"
+    )
     for function in job.functions:
         name = function.name.removeprefix(PREFIX)
         row = table.get(name)
@@ -715,7 +724,10 @@ def reference_run(job: ReferenceJob) -> int:
             cases, bad = compare_reference(job, function, row, call, rng)
             compared += cases
             failures += bad
-    print(f"reference: {done} functions, none: {none}, no line: {no_line}, open findings: {len(findings)}")
+    print(
+        f"reference: {done} functions, none: {none}, no line: {no_line}, "
+        f"open findings: {len(findings)}"
+    )
     if compared == 0:
         failures += 1
         print("random check: no reference case was compared")
@@ -742,7 +754,8 @@ def reference_self_test() -> int:
     codes = []
     for call in (lambda n: (n + 63) // 64, lambda n: (n + 63) // 64 + 1):
         with contextlib.redirect_stdout(buffer):
-            codes.append(reference_run(ReferenceJob(7, ROOT, functions, types, library, 3, {"words": call})))
+            job = ReferenceJob(7, ROOT, functions, types, library, 3, {"words": call})
+            codes.append(reference_run(job))
     text = buffer.getvalue()
     want = ("seed 7; function rm_pauli_words; inputs [n=", "rust ", "reference ", "difference ")
     good = codes == [0, 1] and all(x in text for x in want)
