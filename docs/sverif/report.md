@@ -426,4 +426,13 @@ state module (D1.16 to D7.14) passes in full. Follow-up row SVERIF-FIX-R5-1 is i
 
 2026-12-26 F3 update (SVERIF-FIX-R4-1): D5.21 closed for MATLAB/Octave by matlab/tests/test_surface_matrix.m (500 rows, tolerance 0). D7.12: matlab/tests/test_pkg.m now compares real paths when it picks its output folder; with run-local TMPDIR and XDG_CACHE_HOME all Octave files pass (`octave ... run_tests()` exit 0, test_replay 0 differences). The full gate form `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` was NOT run in this row (too long for the session); its last line is still open and the factory gate gives it. Grade line unchanged.
 
-SVERIF: C 2026-12-26 34788df7fd79951768ebece1bc7549bd8e178b66
+
+## Recheck 5
+
+Focused checks run on the base (offline, no whole gate): `cargo test --offline --test sverif` 7 passed, 0 failed; `--test sverif_repo` 23 passed, 0 failed; `--test random` 17 passed, 0 failed. No test is ignored.
+Closed findings F1, F2 and F4 stay closed: their tests above pass again. D5.21 stays yes (tests/sverif.rs cross-surface core matrix passes; the other four surfaces were not rerun here).
+D3.24 and D4.15 stay SKIPPED, a limit: `rustup target list --installed` lists no i686 target (aarch64, riscv64gc, s390x, thumbv7em, wasm32, x86_64 only), so no 32-bit run can be made.
+D7.12 stays no: the gate form needs the factory full run (median 25 minutes, more than this session); a focused check does not prove GATE GREEN. F3 stays open with grade C.
+Grade: lowest open grade C (F3). Follow-up row SVERIF-FIX-R5-1 in docs/sverif/followups.md is still open.
+
+SVERIF: C 2026-12-31 82b4ecd179a3938bead57d0c182e4e763a5d50ec
