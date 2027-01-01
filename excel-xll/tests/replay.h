@@ -90,6 +90,8 @@ static XLOPER12 *replay_letter(HMODULE dll) { typedef XLOPER12 *(WINAPI *fn)(XLO
 #define REPLAY_NONE(name) static XLOPER12 *replay_##name(HMODULE dll) { (void)dll; return NULL; }
 REPLAY_NONE(zero_state) REPLAY_NONE(state_work_len) REPLAY_NONE(canonical_rows_len) REPLAY_NONE(state_apply_gate) REPLAY_NONE(state_apply_circuit)
 REPLAY_NONE(expectation) REPLAY_NONE(measure_pauli) REPLAY_NONE(measure_z) REPLAY_NONE(reset_z) REPLAY_NONE(stabilizer_canonical_form) REPLAY_NONE(states_equal)
+/* Version metadata has no fixture row; the harness compares its text with the C library. */
+REPLAY_NONE(version)
 static XLOPER12 *invoke(HMODULE dll, unsigned index) { static XLOPER12 *(*const calls[])(HMODULE) = {
 #define UDF(name, id, shape, help) replay_##name,
 #include "udf_list.h"

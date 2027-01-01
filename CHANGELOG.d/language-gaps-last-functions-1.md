@@ -1,0 +1,2 @@
+- Close the last 14 Excel XLL, Go, Perl and R language gaps with existing names, documented representation and callback limits, and a tested PAULI.VERSION() XLL function.
+- Keep the shared version description consistent across language pages and put the Windows XLL call in the detailed version documentation.

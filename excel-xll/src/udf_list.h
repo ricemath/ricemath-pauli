@@ -67,3 +67,4 @@ UDF(state_work_len, STATE_WORK_LEN, size, "Count the work words that state funct
 UDF(canonical_rows_len, CANONICAL_ROWS_LEN, size, "Count the row words of a canonical form of n qubits; result in words.")
 UDF(state_apply_gate, STATE_APPLY_GATE, circuit, "Apply one gate to a stabilizer state; gate is kind, a, b; result is the new state.")
 UDF(state_apply_circuit, STATE_APPLY_CIRCUIT, circuit, "Apply a list of gates to a stabilizer state in time order; result is the new state.")
+UDF(version, VERSION, metadata, "Read the version of the C library loaded by the XLL; result is text.")

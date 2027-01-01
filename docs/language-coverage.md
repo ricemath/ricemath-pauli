@@ -16,3 +16,16 @@ lines of finished functions.
 | language | function | reason |
 | --- | --- | --- |
 | matlab | state_apply_circuit | the name is ricemath.pauli.apply_circuit |
+| excel-xll | random_clifford | takes a random source callback; a worksheet function cannot pass one |
+| excel-xll | random_pauli | takes a random source callback; a worksheet function cannot pass one |
+| excel-xll | random_pauli_nonidentity | takes a random source callback; a worksheet function cannot pass one |
+| go | state_apply_circuit | the name is ApplyStateCircuit |
+| go | state_apply_gate | the name is ApplyStateGate |
+| perl | set_letter | a Pauli string is a mutable hash; set the letter bits in x and z directly |
+| perl | state_apply_circuit | the name is apply_circuit; a state is a tableau hash |
+| perl | state_apply_gate | the name is apply_gate; a state is a tableau hash |
+| perl | tableau_identity | the name is zero_state; it writes the same identity tableau |
+| perl | tableau_row | a tableau is a hash; write_tableau gives its rows as comma-separated text |
+| r | state_apply_circuit | the name is apply_circuit; a state is a tableau text |
+| r | state_apply_gate | the name is apply_gate; a state is a tableau text |
+| r | zero_state | the name is tableau_identity; a state is a tableau text |
