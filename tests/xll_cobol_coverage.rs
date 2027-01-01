@@ -74,11 +74,7 @@ fn missing(
 }
 
 /// Functions the XLL does not offer, each with its reason.
-const XLL_EXCEPTIONS: [(&str, &str); 6] = [
-    (
-        "version",
-        "describes the library; Excel has no use for a version string call",
-    ),
+const XLL_EXCEPTIONS: [(&str, &str); 5] = [
     (
         "error_kind",
         "Excel shows the error kind as #NUM! or #VALUE!",
@@ -184,6 +180,7 @@ fn a_folder_without_a_new_function_fails_and_names_it() {
         "states_equal",
         "tableau_identity",
         "tableau_row",
+        "version",
     ] {
         let cut: String = list
             .lines()

@@ -242,7 +242,18 @@ static XLOPER12 *canon_call(XLOPER12 *input) { rm_pauli_tableau t = {0}; size_t 
 static XLOPER12 *equal_call(XLOPER12 *a, XLOPER12 *b) { rm_pauli_tableau ta = {0}; rm_pauli_tableau tb = {0}; int32_t out = 0;
     int32_t code = table(a, 0, &ta); if (code == 0) { code = table(b, 1, &tb); } if (code == 0) { code = work_for(ta.n); }
     if (code == 0) { code = rm_pauli_states_equal(&ta, &tb, slots[3], lengths[3], &out, NULL); } return code != 0 ? error(code) : signed_number(out); }
+static XLOPER12 *version_call(void) {
+    const char *value = rm_pauli_version();
+    const size_t len = strlen(value);
+    static _Thread_local XCHAR output[32768];
+    if (len > 32767) { return error(RM_PAULI_INVALID_INPUT); }
+    output[0] = (XCHAR)len;
+    for (size_t i = 0; i < len; ++i) { output[i + 1] = (unsigned char)value[i]; }
+    result = (XLOPER12){.val.str = output, .xltype = xltypeStr};
+    return &result;
+}
 #define EXPORT(name, signature, call) __declspec(dllexport) XLOPER12 *WINAPI xll_##name signature; XLOPER12 *WINAPI xll_##name signature { return call; }
+#define metadata(name) EXPORT(name, (void), version_call())
 #define size(name) EXPORT(name, (double n), size_call(n, rm_pauli_##name))
 #define unary(name) EXPORT(name, (XLOPER12 *p), unary_call(p, strcmp(#name, "support") == 0))
 #define ternary(name) EXPORT(name, (XLOPER12 *a, XLOPER12 *b, XLOPER12 *out), strcmp(#name, "product") == 0 ? ternary_call(a,b,out) : transform(a,b,out,NULL,strcmp(#name,"compose") == 0 ? 1 : 0))
@@ -284,7 +295,7 @@ static int register_one(XLOPER12 *module, const char *const *strings) { XCHAR bu
     for (size_t i = 0; i < 8; ++i) { values[i] = text(strings[i], buffers[i]); }
     XLOPER12 *args[] = {module, &values[0], &values[1], &values[2], &values[3], &macro, &values[4], &values[5], &values[6], &values[7]};
     return excel(xlfRegister, &registered, 10, args) == xlretSuccess && registered.xltype != xltypeErr; }
-static int register_shape(XLOPER12 *module, const char *name, const char *id, const char *shape, const char *help) { static const char *const shapes[][3] = {{"size","QB$","n"},{"unary","QQ$","p"},{"ternary","QQQQ$","a,b,out"},{"pair","QQQ$","a,b"},{"single","QQB$","t,q"},{"two","QQBB$","t,a,b"},{"symplectic","QBQ$","n,bits"},{"parse","QQQQ$","s,x,z"},{"sparse","QQBQQ$","s,n,x,z"},{"parse_table","QQQQ$","s,bits,signs"},{"write","QQB$","p,bytes"},{"inverse","QQQ$","t,out"},{"conjugate_inverse","QQQQQ$","t,p,out,work"},{"circuit","QQQ$","a,b"},{"invert","QBQQ$","n,gates,out"},{"cancel","QBQ$","n,gates"},{"synth","QQQQ$","t,work,gates"},{"to_z","QQQ$","p,gates"},{"ident","QB$","n"},{"pident","QB$","n"},{"lget","QQB$","p,q"},{"row","QQB$","t,r"},{"letter","QQBB$","p,q,letter"},{"measure","QQBB$","t,q,bit"},{"measure_p","QQQB$","t,p,bit"},{"expect","QQQ$","t,p"},{"canon","QQ$","t"},{"equal","QQQ$","a,b"}};
+static int register_shape(XLOPER12 *module, const char *name, const char *id, const char *shape, const char *help) { static const char *const shapes[][3] = {{"metadata","Q$",""},{"size","QB$","n"},{"unary","QQ$","p"},{"ternary","QQQQ$","a,b,out"},{"pair","QQQ$","a,b"},{"single","QQB$","t,q"},{"two","QQBB$","t,a,b"},{"symplectic","QBQ$","n,bits"},{"parse","QQQQ$","s,x,z"},{"sparse","QQBQQ$","s,n,x,z"},{"parse_table","QQQQ$","s,bits,signs"},{"write","QQB$","p,bytes"},{"inverse","QQQ$","t,out"},{"conjugate_inverse","QQQQQ$","t,p,out,work"},{"circuit","QQQ$","a,b"},{"invert","QBQQ$","n,gates,out"},{"cancel","QBQ$","n,gates"},{"synth","QQQQ$","t,work,gates"},{"to_z","QQQ$","p,gates"},{"ident","QB$","n"},{"pident","QB$","n"},{"lget","QQB$","p,q"},{"row","QQB$","t,r"},{"letter","QQBB$","p,q,letter"},{"measure","QQBB$","t,q,bit"},{"measure_p","QQQB$","t,p,bit"},{"expect","QQQ$","t,p"},{"canon","QQ$","t"},{"equal","QQQ$","a,b"}};
     for (size_t i = 0; i < sizeof(shapes)/sizeof(shapes[0]); ++i) { if (strcmp(shape,shapes[i][0]) == 0) { const char *strings[] = {name,shapes[i][1],id,shapes[i][2],"ricemath pauli","","",help}; return register_one(module,strings); } } return 0; }
 int WINAPI xlAutoOpen(void) {
     FARPROC callback = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");

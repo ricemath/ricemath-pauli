@@ -32,7 +32,7 @@ Load only one of them. With both loaded, the names collide.
 
 ## Functions
 
-The XLL registers 53 UDFs. Each Excel name is `PAULI.<ID>`. The C function is the `rm_pauli_` function of
+The XLL registers 70 UDFs. Each Excel name is `PAULI.<ID>`. The C function is the `rm_pauli_` function of
 the table, in `capi/include/ricemath_pauli.h`.
 
 Argument rules:
@@ -52,6 +52,7 @@ Argument rules:
 
 | Excel name | Arguments | C function |
 | --- | --- | --- |
+| `PAULI.VERSION` | none | `rm_pauli_version` |
 | `PAULI.WORDS` | n | `rm_pauli_words` |
 | `PAULI.WEIGHT` | p | `rm_pauli_weight` |
 | `PAULI.SUPPORT` | p | `rm_pauli_support` |
@@ -136,7 +137,9 @@ These nine functions use the same range layout as the other functions: a Pauli s
 
 `PAULI.IDENTITY(n)` gives the identity Pauli string, `PAULI.LETTER(p, q)` gives the letter at qubit `q` (0 to 3), `PAULI.ZERO_STATE(n)` gives the all-0 state, `PAULI.STATE_WORK_LEN(n)` and `PAULI.CANONICAL_ROWS_LEN(n)` give word counts, and `PAULI.STATE_APPLY_GATE(a, b)` and `PAULI.STATE_APPLY_CIRCUIT(a, b)` apply gates to a state (a gate is `kind, a, b`).
 
-These functions are not in the add-in, each with its reason: `version`, `error_kind` and `error_kind_name` describe the library, not a state, and Excel shows the error kind as `#NUM!` or `#VALUE!`; `random_clifford`, `random_pauli` and `random_pauli_nonidentity` take a random source callback, and a worksheet function cannot pass one.
+`PAULI.VERSION()` returns the version of the C library loaded by the XLL as text. It takes no arguments.
+
+These functions are not in the add-in, each with its reason: `error_kind` and `error_kind_name` are represented by Excel errors `#NUM!` or `#VALUE!`; `random_clifford`, `random_pauli` and `random_pauli_nonidentity` take a random source callback, and a worksheet function cannot pass one.
 
 An invalid input gives `#NUM!`, as for the other functions. The C library has no form with an uncertainty for these functions, so no `_U` form exists: all results are exact.
 
