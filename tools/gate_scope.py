@@ -89,15 +89,12 @@ def owner(name: str) -> str | None:
         words = set(re.split(r"[-_./]+", name.rsplit("/", 1)[-1].lower()))
         found = {lang for lang, (_, _, stems) in LANGUAGES.items() if words & set(stems)}
         return found.pop() if len(found) == 1 else None
-    if name.startswith("tests/"):
-        return CORE_OWNER
-    if name in PAGES or re.fullmatch(r"docs/.+\.md", name):
-        return "@page"
-    return None
+    is_page = name in PAGES or re.fullmatch(r"docs/.+\.md", name)
+    return CORE_OWNER if name.startswith("tests/") else "@page" if is_page else None
 
 
 def kept(changed: list[str]) -> tuple[set[str], bool] | None:
-    """Return the languages whose steps run and whether the Rust steps run; None is the whole gate."""
+    """Return the languages that run and whether the Rust steps run; None is the whole gate."""
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
@@ -176,7 +173,7 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
-def shorten(text: str, langs: set[str], core: bool = False) -> tuple[str, list[str]]:
+def shorten(text: str, langs: set[str], *, core: bool = False) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
     parts = sections(text)
     out = {
@@ -259,14 +256,16 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
-    short, left_out = shorten(text, set(), True)
+    short, left_out = shorten(text, set(), core=True)
     if not valid(short) or any(CORE.match(title) for title in left_out):
         errors.append("tests only: a Rust step is left out")
     if not any(language(title) for title in left_out):
         errors.append("tests only: no language step is left out")
-    for title in left_out:
-        if language(title) is None and not TOGETHER.search(title):
-            errors.append(f"tests only: the step {title!r} of no language is left out")
+    errors.extend(
+        f"tests only: the step {title!r} of no language is left out"
+        for title in left_out
+        if language(title) is None and not TOGETHER.search(title)
+    )
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
@@ -286,7 +285,7 @@ def main() -> int:
     scope = kept(changed_files(os.environ.get("SKYBUILD_REVIEW_BASE", "")))
     if scope is None or len(sys.argv) != 2:
         return WHOLE
-    short, left_out = shorten(GATE.read_text(), *scope)
+    short, left_out = shorten(GATE.read_text(), scope[0], core=scope[1])
     if not left_out or not valid(short):
         return WHOLE
     Path(sys.argv[1]).write_text(short)
