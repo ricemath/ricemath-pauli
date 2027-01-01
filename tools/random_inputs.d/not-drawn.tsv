@@ -1,0 +1,68 @@
+function	reason
+identity	array, text, callback, or non-number structure: out (rm_pauli_string)
+letter	array, text, callback, or non-number structure: p (rm_pauli_string)
+set_letter	array, storage, or multiple output parameters
+weight	array, text, callback, or non-number structure: p (rm_pauli_string)
+support	array, text, callback, or non-number structure: p (rm_pauli_string)
+product	array, text, callback, or non-number structure: a (rm_pauli_string)
+symplectic_inner_product	array, text, callback, or non-number structure: a (rm_pauli_string)
+commutes	array, text, callback, or non-number structure: a (rm_pauli_string)
+apply_h	array, storage, or multiple output parameters
+apply_s	array, storage, or multiple output parameters
+apply_s_dag	array, storage, or multiple output parameters
+apply_x	array, storage, or multiple output parameters
+apply_y	array, storage, or multiple output parameters
+apply_z	array, storage, or multiple output parameters
+apply_cx	array, storage, or multiple output parameters
+apply_cz	array, storage, or multiple output parameters
+apply_swap	array, storage, or multiple output parameters
+tableau_identity	array, text, callback, or non-number structure: out (rm_pauli_tableau)
+is_symplectic	array or pointer input: bits
+tableau_row	array, text, callback, or non-number structure: t (rm_pauli_tableau)
+apply_gate	array, storage, or multiple output parameters
+apply_circuit	array, storage, or multiple output parameters
+conjugate	array, text, callback, or non-number structure: t (rm_pauli_tableau)
+compose	array, text, callback, or non-number structure: first (rm_pauli_tableau)
+inverse	array, text, callback, or non-number structure: t (rm_pauli_tableau)
+random_clifford	array, text, callback, or non-number structure: out (rm_pauli_tableau)
+synthesize	array, text, callback, or non-number structure: t (rm_pauli_tableau)
+parse_pauli	array, text, callback, or non-number structure: s (char)
+write_pauli	array, text, callback, or non-number structure: p (rm_pauli_string)
+parse_tableau	array, text, callback, or non-number structure: s (char)
+write_tableau	array, text, callback, or non-number structure: t (rm_pauli_tableau)
+error_kind_name	non-number return: const char *
+version	non-number return: const char *
+apply_sqrt_x	array, storage, or multiple output parameters
+apply_sqrt_x_dag	array, storage, or multiple output parameters
+apply_sqrt_y	array, storage, or multiple output parameters
+apply_sqrt_y_dag	array, storage, or multiple output parameters
+conjugate_inverse	array, text, callback, or non-number structure: t (rm_pauli_tableau)
+random_pauli	array, text, callback, or non-number structure: out (rm_pauli_string)
+random_pauli_nonidentity	array, text, callback, or non-number structure: out (rm_pauli_string)
+apply_cy	array, storage, or multiple output parameters
+apply_iswap	array, storage, or multiple output parameters
+apply_iswap_dag	array, storage, or multiple output parameters
+apply_sqrt_xx	array, storage, or multiple output parameters
+apply_sqrt_xx_dag	array, storage, or multiple output parameters
+apply_sqrt_yy	array, storage, or multiple output parameters
+apply_sqrt_yy_dag	array, storage, or multiple output parameters
+apply_sqrt_zz	array, storage, or multiple output parameters
+apply_sqrt_zz_dag	array, storage, or multiple output parameters
+parse_pauli_sparse	array, text, callback, or non-number structure: s (char)
+parse_pauli_reversed	array, text, callback, or non-number structure: s (char)
+write_pauli_sparse	array, text, callback, or non-number structure: p (rm_pauli_string)
+write_pauli_reversed	array, text, callback, or non-number structure: p (rm_pauli_string)
+invert_circuit	array, text, callback, or non-number structure: gates (rm_pauli_gate)
+cancel_inverse_pairs	array, text, callback, or non-number structure: gates (rm_pauli_gate)
+propagate_pauli	array, storage, or multiple output parameters
+propagate_pauli_back	array, storage, or multiple output parameters
+pauli_to_z_circuit	array, text, callback, or non-number structure: p (rm_pauli_string)
+zero_state	array, text, callback, or non-number structure: out (rm_pauli_tableau)
+state_apply_gate	array, storage, or multiple output parameters
+state_apply_circuit	array, storage, or multiple output parameters
+measure_z	array, text, callback, or non-number structure: t (rm_pauli_tableau)
+measure_pauli	array, text, callback, or non-number structure: t (rm_pauli_tableau)
+expectation	array, text, callback, or non-number structure: t (rm_pauli_tableau)
+reset_z	array, text, callback, or non-number structure: t (rm_pauli_tableau)
+stabilizer_canonical_form	array, text, callback, or non-number structure: t (rm_pauli_tableau)
+states_equal	array, text, callback, or non-number structure: a (rm_pauli_tableau)

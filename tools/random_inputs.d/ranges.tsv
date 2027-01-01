@@ -1,0 +1,9 @@
+function	input	low	high	kind	reason
+words	n	1	16384	integer	valid qubit count, including storage boundaries
+tableau_bits_len	n	1	16384	integer	valid qubit count
+tableau_signs_len	n	1	16384	integer	valid qubit count
+synthesis_bound	n	1	16384	integer	valid qubit count
+pauli_to_z_bound	n	1	16384	integer	valid qubit count
+state_work_len	n	1	16384	integer	valid qubit count
+canonical_rows_len	n	1	16384	integer	valid qubit count
+error_kind	code	0	2048	integer	error kinds and argument positions
