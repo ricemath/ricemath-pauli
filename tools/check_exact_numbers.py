@@ -5,9 +5,12 @@ from __future__ import annotations
 
 import re
 import sys
-from collections.abc import Iterator
 from fractions import Fraction
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 NUMBER = re.compile(
     r"0(?:x[0-9a-fA-F_]+|o[0-7_]+|b[01_]+)(?:[A-Za-z][A-Za-z0-9_]*)?"
@@ -71,7 +74,8 @@ def next_token(text: str, position: int, previous: str) -> tuple[str, int]:
         assert match is not None
         return "number", match.end()
     match = OTHER.match(text, position)
-    assert match is not None and match.lastgroup is not None
+    assert match is not None
+    assert match.lastgroup is not None
     return match.lastgroup, match.end()
 
 
@@ -99,6 +103,8 @@ def tokens(text: str) -> Iterator[Token]:
 def is_exact(literal: str) -> bool:
     """Test the decimal value as a rational, without binary float conversion."""
     if literal.startswith(("0x", "0o", "0b")):
+        return True
+    if re.fullmatch(r"[0-9][0-9_]*(?:[iu](?:8|16|32|64|128|size))?", literal):
         return True
     value = FLOAT_SUFFIX.sub("", literal)
     if value == literal and not any(character in literal for character in ".eE"):
@@ -163,6 +169,7 @@ def passing_cases() -> tuple[str, ...]:
         "1e-18; // exact-ok: stop limit",
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
         "7; 0xFF; 0b1; 0o7; 1_000",
+        "3usize; 2isize; 0xFE_u64; 0o7u32; 0b1_u8; 4_u128",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
         '"0.1"; // 0.1\n/* 0.1 /* 0.2 */ 0.1 */ r#"0.3"#',
         "3f64 + 2_f32 + 1_000.5",
@@ -173,7 +180,7 @@ def passing_cases() -> tuple[str, ...]:
         "pair . 0 + pair.1 /* comment */ .0; 1..=2; 1.; 1e+3; 2_f64",
         "// exact-ok-begin: formula pi\n0.3\n0.1\n// exact-ok-end",
         "/* #[cfg(test)] */ 0.5\n  #[cfg(test)]\n0.1",
-        'r#"text\"\n// cited:\n0.1"#; 0.5',
+        'r#"text"\n// cited:\n0.1"#; 0.5',
     )
 
 

@@ -1,0 +1,17 @@
+src/circuit.rs
+src/compose.rs
+src/error.rs
+src/gate.rs
+src/inverse.rs
+src/lib.rs
+src/number.rs
+src/pauli.rs
+src/phase.rs
+src/random.rs
+src/single.rs
+src/state.rs
+src/synthesis.rs
+src/tableau.rs
+src/tableau_text.rs
+src/text.rs
+src/two.rs
