@@ -10,3 +10,5 @@ Clippy is clean; all 3 new C tests and 4 COBOL/XLL coverage tests pass. Shared c
 PHP, Java, Kotlin and Swift coverage checks all pass; release C smoke passes 139 checks; ruff reports no findings across tools/ and tests/.
 Final verification: fixture manifest unchanged; generator checks, fmt, clippy -D warnings, ruff, lint policy/self-test, C fixture replay and smoke, and language coverage passed. Full gate deliberately left to the factory.
 Finished: added C index coverage and absent-form documentation; no C exports or fixtures changed.
+An extra host C-ABI --no-default-features test could not link: no panic_handler and unwind support without std. This is outside the gate test configuration; rerunning the supported std C tests.
+Supported C tests passed again (3/3); the extra host no_std C build limitation is documented above. No scope changes or C ABI changes were needed. Work is complete; full gate remains for factory verification.
