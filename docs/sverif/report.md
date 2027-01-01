@@ -429,7 +429,7 @@ state module (D1.16 to D7.14) passes in full. Follow-up row SVERIF-FIX-R5-1 is i
 
 ## Recheck 5
 
-Focused checks run on the base (offline, no whole gate): `cargo test --offline --test sverif` 7 passed, 0 failed; `--test sverif_repo` 23 passed, 0 failed; `--test random` 17 passed, 0 failed. No test is ignored.
+Focused checks run on the base (offline, no whole gate): `cargo test --offline --test sverif` 23 passed, 0 failed; `--test sverif_repo` 17 passed, 0 failed; `--test random` 7 passed, 0 failed. No test is ignored.
 Closed findings F1, F2 and F4 stay closed: their tests above pass again. D5.21 stays yes (tests/sverif.rs cross-surface core matrix passes; the other four surfaces were not rerun here).
 D3.24 and D4.15 stay SKIPPED, a limit: `rustup target list --installed` lists no i686 target (aarch64, riscv64gc, s390x, thumbv7em, wasm32, x86_64 only), so no 32-bit run can be made.
 D7.12 stays no: the gate form needs the factory full run (median 25 minutes, more than this session); a focused check does not prove GATE GREEN. F3 stays open with grade C.
