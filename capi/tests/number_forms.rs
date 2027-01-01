@@ -40,7 +40,7 @@ fn header_generator_rejects_a_new_missing_form() {
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     // Call the validator with an in-memory index so no repository file is changed.
-    let code = r#"
+    let code = r"
 import io
 import pathlib
 import runpy
@@ -54,15 +54,16 @@ index = (root / 'docs/number-forms.tsv').read_text()
 header = (root / 'capi/include/ricemath_pauli.h').read_text()
 with patch.object(pathlib.Path, 'open', return_value=io.StringIO(index)):
     check(header)
-changed = index.replace('\t-\t-\t-\t-\t-\t', '\t-\tapply_gate_f32\t-\t-\t-\t', 1)
-assert changed != index
-with patch.object(pathlib.Path, 'open', return_value=io.StringIO(changed)):
-    try:
-        check(header)
-    except ValueError as error:
-        assert 'missing indexed C form' in str(error), error
-    else:
-        raise AssertionError('missing C form was accepted')
+for form in ('-\tfuture_f32\t-\t-\t-', '-\t-\t-\tfuture_ratio\t-', '-\t-\t-\t-\tfuture_ratio'):
+    changed = index.replace('\t-\t-\t-\t-\t-\t', '\t' + form + '\t', 1)
+    assert changed != index
+    with patch.object(pathlib.Path, 'open', return_value=io.StringIO(changed)):
+        try:
+            check(header)
+        except ValueError as error:
+            assert 'missing indexed C form' in str(error), error
+        else:
+            raise AssertionError('missing C form was accepted')
 for suffix in ('f32', 'ratio', 'i64'):
     with patch.object(pathlib.Path, 'open', return_value=io.StringIO(index)):
         try:
@@ -71,7 +72,7 @@ for suffix in ('f32', 'ratio', 'i64'):
             assert 'form is absent from the index' in str(error), error
         else:
             raise AssertionError('unlisted C form was accepted')
-"#;
+";
     let result = Command::new("python3")
         .args(["-I", "-c", code])
         .arg(root)

@@ -5,3 +5,4 @@ The index contains 67 functions and every numeric form is absent (no real number
 Added a failing C coverage test first; implementing index validation in the existing header generator and documenting absent forms.
 The first mw-test invocation rejected cargo-style arguments; reran the focused Rust test directly and tried mw-test with its file-only syntax.
 Both focused C coverage tests passed (0.24 s); corrected formatting and Python exception-message lints, and added an exact C bit-word edge test.
+C fixture replay, state replay, surface matrix, index and API-name tests passed. Clippy found unnecessary raw-string hashes in the new test; removed them.
