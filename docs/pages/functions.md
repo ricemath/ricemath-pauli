@@ -75,6 +75,8 @@ In every function, a qubit count `n` is from 1 to 16384 unless a line says more.
 
 The usual order of calls: make storage, then a tableau, then gates, then use the tableau or turn it back into gates, then write the result.
 
+When a function has real-number inputs, `name` takes `f64`, `name_f32` takes `f32` and rounds one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. A ratio result is exact when the calculation uses whole-number operations and every intermediate value fits; a 64-bit integer that `f64` cannot hold exactly is an error. For example, `7_u32` is the measured integer 7 and `(1, 3)` is the exact ratio 1/3. The current crate functions do not take real-number inputs. The complete list is in `docs/number-forms.tsv`.
+
 ## Sizes and storage
 ### words
 **In plain words:** Tells you how many 64-bit blocks you need to hold one bit for each of `n` qubits. Use it before you make storage for a Pauli string.

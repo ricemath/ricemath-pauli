@@ -1711,17 +1711,9 @@ Each function section lists the errors of that function.
 
 ## Number types
 
-The crate has no floating-point number types: no `f32` and no `f64` in any signature, so there is no rounding error.
-The functions use these types:
+When a function has real-number inputs, `name` takes `f64`, `name_f32` takes `f32` and rounds one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. For example, `2.0_f64` stays `2.0`, `2.0_f32` stays `2.0`, `7_u32` is the measured integer 7, and `(1, 3)` is the exact ratio 1/3. A ratio result is exact when the calculation uses only whole-number addition, subtraction, multiplication, division and whole powers and every intermediate value fits; otherwise it is an error or the plain form's `f64` result. A 64-bit integer that `f64` cannot hold exactly is an error. The complete list is in `docs/number-forms.tsv`.
 
-- `usize` for qubit counts, qubit indexes, lengths and weights.
-- `u64` for bit storage, in words of 64 bits. Qubit 0 is the lowest bit.
-- `u8` for the symplectic inner product (0 or 1) and `bool` for yes or no results.
-- `Phase` for the phase `i^k`, with k modulo 4.
-- `Letter` for one letter (`I`, `X`, `Y` or `Z`) and `Gate` for one gate.
-
-You supply storage and formatting sinks.
-For random sampling, you also supply independent uniform `u64` words.
+The current crate functions do not take real-number inputs, so they have no `_f32`, `_u` or `_ratio` variants. They use `usize` for qubit counts, indexes, lengths and weights; `u64` for bit storage; `u8` and `bool` for small results; and `Phase`, `Letter` and `Gate` for their domain values. You supply storage, formatting sinks and, for random sampling, independent uniform `u64` words.
 
 ## Accuracy
 

@@ -20,7 +20,7 @@ include = [
     "!/tests/sverif_repo.rs", "!/tests/doc_links_repo.rs", "!/tests/fn_docs.rs",
     "!/tests/lint_unsafe_members.rs", "!/tests/perl_page_examples.rs",
     "!/tests/validation_report_coverage.rs", "!/tests/xll_cobol_coverage.rs",
-    "!/tests/tool_present/**", "!/tests/bibliography/**",
+    "!/tests/bibliography/**",
 ]
 
 [lib]
