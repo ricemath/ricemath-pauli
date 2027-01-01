@@ -262,8 +262,8 @@ def self_test() -> int:
     short, left_out = shorten(text, set(), True)
     if not valid(short) or any(CORE.match(title) for title in left_out):
         errors.append("tests only: a Rust step is left out")
-    if any(language(title) is None or False for title in ()):
-        errors.append("unreachable")
+    if not any(language(title) for title in left_out):
+        errors.append("tests only: no language step is left out")
     for title in left_out:
         if language(title) is None and not TOGETHER.search(title):
             errors.append(f"tests only: the step {title!r} of no language is left out")
