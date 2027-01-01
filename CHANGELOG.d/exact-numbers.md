@@ -1,0 +1,2 @@
+- Add a standard-library exact-number checker with in-memory Rust token and mark self-tests, and run both the self-test and scope check in the gate.
+- Cover all 17 hand-written Rust source files without changing library numbers; document the arithmetic rule and require new source files with new functions to join the scope.
