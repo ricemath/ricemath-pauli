@@ -51,9 +51,12 @@ class Library:
         self.rm_pauli_square_f32 = Call(
             lambda x: ctypes.c_float(x * x + int(wrong)).value,
         )
-        self.rm_pauli_square_u = Call(lambda x: types.abi["uncertain"](
-            x.value * x.value, 2 * abs(x.value) * x.standard_uncertainty,
-        ))
+        self.rm_pauli_square_u = Call(
+            lambda x: types.abi["uncertain"](
+                x.value * x.value,
+                2 * abs(x.value) * x.standard_uncertainty,
+            )
+        )
         self.rm_pauli_square_ratio = Call(lambda x: (x.numerator / x.denominator) ** 2)
         self.rm_pauli_square_i64 = Call(lambda x: float(x * x))
         self.rm_pauli_retry = Call(lambda *_args: 1)
@@ -67,7 +70,9 @@ def sample(root: Path, seed: int, *, wrong: bool = False) -> tuple[int, str, str
     with contextlib.redirect_stdout(stdout):
         print(f"random check: seed {seed}")
         table.write(f"# seed {seed}\n")
-        status = checker.execute(runner, [f for f in functions if not f.output], 8, root)
+        status = checker.execute(
+            runner, [f for f in functions if not f.output], 8, root
+        )
     return status, stdout.getvalue(), table.getvalue()
 
 
@@ -76,8 +81,8 @@ def make_inputs(root: Path) -> None:
     folder = root / "tools/random_inputs.d"
     folder.mkdir(parents=True)
     (folder / "ranges.tsv").write_text(
-        "function\tinput\tlow\thigh\tkind\n"
-        "square\tx\t-10\t10\treal\n", encoding="utf-8",
+        "function\tinput\tlow\thigh\tkind\nsquare\tx\t-10\t10\treal\n",
+        encoding="utf-8",
     )
 
 
@@ -103,8 +108,17 @@ def test_failure(root: Path) -> None:
     """An intentionally wrong result reports every replay detail and exit code 1."""
     status, output, _ = sample(root, 42, wrong=True)
     assert status == 1
-    for text in ("seed 42", "rm_pauli_square_f32", "inputs [x=", "(f:", "actual ",
-                 "expected ", "difference ", "limit ", "repeat with RICEMATH_RANDOM_SEED=42"):
+    for text in (
+        "seed 42",
+        "rm_pauli_square_f32",
+        "inputs [x=",
+        "(f:",
+        "actual ",
+        "expected ",
+        "difference ",
+        "limit ",
+        "repeat with RICEMATH_RANDOM_SEED=42",
+    ):
         assert text in output, output
     assert output.splitlines()[-1].startswith("random check: 8 failures;")
     print("self-test: wrong result: PASS")
@@ -121,7 +135,9 @@ def test_retries() -> None:
         assert runner.sample(retry, source, 1, checker.random.Random(9)) == []
     assert library.rm_pauli_retry.calls == checker.RETRIES + 1
     assert runner.failures == 1
-    library.rm_pauli_retry = Call(lambda _x, out, _detail: setattr(out._obj, "value", 4) or 0)
+    library.rm_pauli_retry = Call(
+        lambda _x, out, _detail: setattr(out._obj, "value", 4) or 0
+    )
     runner.failures = 0
     assert len(runner.sample(retry, source, 1, checker.random.Random(9))) == 1
     assert runner.failures == 0
@@ -153,8 +169,13 @@ def test_forms(root: Path) -> None:
     status, output, table = sample(root, 123456)
     assert status == 0, output
     assert "40 cases, 5 functions, 0 failures" in output
-    for name, tag in (("square", "d:"), ("square_f32", "f:"), ("square_u", "u:d:"),
-                      ("square_ratio", "r:"), ("square_i64", "i:")):
+    for name, tag in (
+        ("square", "d:"),
+        ("square_f32", "f:"),
+        ("square_u", "u:d:"),
+        ("square_ratio", "r:"),
+        ("square_i64", "i:"),
+    ):
         assert f"{name}\t{tag}" in table
     types, functions, _ = checker.read_header(HEADER)
     by_name = {f.name: f for f in functions}
@@ -164,8 +185,12 @@ def test_forms(root: Path) -> None:
     ratio = by_name["rm_pauli_square_ratio"]
     assert checker.comparison(ratio, 1 + 1e-10, 1, "exact", types)[0]
     assert not checker.comparison(ratio, 1 + 1e-7, 1, "exact", types)[0]
-    assert not checker.comparison(uncertain, types.abi["uncertain"](1, -1), 1, "", types)[0]
-    assert not checker.comparison(uncertain, types.abi["uncertain"](1, float("nan")), 1, "", types)[0]
+    assert not checker.comparison(
+        uncertain, types.abi["uncertain"](1, -1), 1, "", types
+    )[0]
+    assert not checker.comparison(
+        uncertain, types.abi["uncertain"](1, float("nan")), 1, "", types
+    )[0]
     print("self-test: number forms: PASS")
 
 

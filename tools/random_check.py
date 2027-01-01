@@ -34,12 +34,19 @@ EXACT_ABSOLUTE_LIMIT = 1e-12
 UNCERTAINTY_LOW = 1e-6
 UNCERTAINTY_HIGH = 1e-2
 SCALARS = {
-    "double": ctypes.c_double, "float": ctypes.c_float,
-    "int": ctypes.c_int, "unsigned int": ctypes.c_uint,
-    "size_t": ctypes.c_size_t, "int8_t": ctypes.c_int8, "uint8_t": ctypes.c_uint8,
-    "int16_t": ctypes.c_int16, "uint16_t": ctypes.c_uint16,
-    "int32_t": ctypes.c_int32, "uint32_t": ctypes.c_uint32,
-    "int64_t": ctypes.c_int64, "uint64_t": ctypes.c_uint64,
+    "double": ctypes.c_double,
+    "float": ctypes.c_float,
+    "int": ctypes.c_int,
+    "unsigned int": ctypes.c_uint,
+    "size_t": ctypes.c_size_t,
+    "int8_t": ctypes.c_int8,
+    "uint8_t": ctypes.c_uint8,
+    "int16_t": ctypes.c_int16,
+    "uint16_t": ctypes.c_uint16,
+    "int32_t": ctypes.c_int32,
+    "uint32_t": ctypes.c_uint32,
+    "int64_t": ctypes.c_int64,
+    "uint64_t": ctypes.c_uint64,
 }
 
 
@@ -85,7 +92,9 @@ def argument(text: str) -> Argument:
 def header_types(text: str) -> Types:
     """Recognize ratio and uncertain structures by their two scalar fields."""
     types = Types(dict(SCALARS), {})
-    for body, name in re.findall(r"typedef\s+struct\s+\w+\s*\{([^}]+)\}\s*(\w+)\s*;", text):
+    for body, name in re.findall(
+        r"typedef\s+struct\s+\w+\s*\{([^}]+)\}\s*(\w+)\s*;", text
+    ):
         fields = [argument(field) for field in body.split(";") if field.strip()]
         names = [field.name for field in fields]
         if names == ["numerator", "denominator"]:
@@ -96,14 +105,20 @@ def header_types(text: str) -> Types:
             continue
         if any(f.pointer or f.kind not in SCALARS for f in fields):
             continue
-        types.abi[name] = type(name, (ctypes.Structure,), {
-            "_fields_": [(f.name, SCALARS[f.kind]) for f in fields],
-        })
+        types.abi[name] = type(
+            name,
+            (ctypes.Structure,),
+            {
+                "_fields_": [(f.name, SCALARS[f.kind]) for f in fields],
+            },
+        )
         types.shapes[name] = shape
     return types
 
 
-def classify(name: str, result: str, args: list[Argument], types: Types) -> Function | str:
+def classify(
+    name: str, result: str, args: list[Argument], types: Types
+) -> Function | str:
     """Return a scalar signature or an explicit reason for exclusion."""
     detail = bool(args and args[-1].kind == "rm_pauli_error_detail")
     params = args[:-1] if detail else args
@@ -135,7 +150,9 @@ def read_header(text: str) -> tuple[Types, list[Function], dict[str, str]]:
     functions, excluded = [], {}
     pattern = r"(?m)^\s*((?:const\s+)?\w+\s*\*?)\s*\b(rm_pauli_\w+)\s*\(([^;{}]*)\)\s*;"
     for result, name, raw in re.findall(pattern, text):
-        params = [] if raw.strip() in ("", "void") else [argument(a) for a in raw.split(",")]
+        params = (
+            [] if raw.strip() in ("", "void") else [argument(a) for a in raw.split(",")]
+        )
         found = classify(name, " ".join(result.split()), params, types)
         if isinstance(found, str):
             excluded[name] = found
@@ -157,7 +174,11 @@ def rows(path: Path) -> list[dict[str, str]]:
     if not path.exists():
         return []
     with path.open(encoding="utf-8") as source:
-        return list(csv.DictReader((line for line in source if not line.startswith("#")), delimiter="\t"))
+        return list(
+            csv.DictReader(
+                (line for line in source if not line.startswith("#")), delimiter="\t"
+            )
+        )
 
 
 def metadata(root: Path) -> tuple[dict, dict, set[str]]:
@@ -166,9 +187,14 @@ def metadata(root: Path) -> tuple[dict, dict, set[str]]:
     for row in rows(root / "tools/random_inputs.d/ranges.tsv"):
         ranges.setdefault(row["function"], {})[row["input"]] = row
     forms = {}
-    for path in [root / "docs/number-forms.tsv", *sorted((root / "docs/number-forms").glob("*.tsv"))]:
+    for path in [
+        root / "docs/number-forms.tsv",
+        *sorted((root / "docs/number-forms").glob("*.tsv")),
+    ]:
         forms.update({row["function"]: row for row in rows(path)})
-    findings = {row["function"] for row in rows(root / "tools/random_inputs.d/findings.tsv")}
+    findings = {
+        row["function"] for row in rows(root / "tools/random_inputs.d/findings.tsv")
+    }
     return ranges, forms, findings
 
 
@@ -208,9 +234,15 @@ def draw(param: Argument, source: dict, rng: random.Random) -> int | float:
     """Draw an input using a range, or a logarithmic factor on its example."""
     if "example" in source:
         value = source["example"]
-        return value * math.exp(rng.uniform(math.log(1 / 4), math.log(4))) if param.kind in {
-            "double", "float",
-        } else int(value)
+        return (
+            value * math.exp(rng.uniform(math.log(1 / 4), math.log(4)))
+            if param.kind
+            in {
+                "double",
+                "float",
+            }
+            else int(value)
+        )
     low, high = float(source["low"]), float(source["high"])
     kind = source["kind"]
     if low > high:
@@ -250,13 +282,19 @@ def cell(kind: str, value: Value, types: Types) -> str:
     return f"i:{value}"
 
 
-def invoke(library: object, function: Function, inputs: list, types: Types) -> tuple[int, Any]:
+def invoke(
+    library: object, function: Function, inputs: list, types: Types
+) -> tuple[int, Any]:
     """Call one ABI function, honoring status and output-pointer conventions."""
     target = getattr(library, function.name)
-    target.argtypes = [ctypes.POINTER(types.abi[a.kind]) if a.pointer else types.abi[a.kind]
-                       for a in function.inputs]
-    args = [ctypes.byref(value) if arg.pointer else value
-            for arg, value in zip(function.inputs, inputs, strict=True)]
+    target.argtypes = [
+        ctypes.POINTER(types.abi[a.kind]) if a.pointer else types.abi[a.kind]
+        for a in function.inputs
+    ]
+    args = [
+        ctypes.byref(value) if arg.pointer else value
+        for arg, value in zip(function.inputs, inputs, strict=True)
+    ]
     output = types.abi[function.result]()
     if function.output:
         target.argtypes.append(ctypes.POINTER(types.abi[function.result]))
@@ -273,21 +311,30 @@ def invoke(library: object, function: Function, inputs: list, types: Types) -> t
 
 def plain_inputs(function: Function, values: list, types: Types) -> list:
     """Apply the ABI conversion before reference calls or table serialization."""
-    return [types.abi[arg.kind](value).value if arg.kind not in types.shapes else value
-            for arg, value in zip(function.inputs, values, strict=True)]
+    return [
+        types.abi[arg.kind](value).value if arg.kind not in types.shapes else value
+        for arg, value in zip(function.inputs, values, strict=True)
+    ]
 
 
-def form_inputs(function: Function, base: list, rng: random.Random, types: Types) -> list:
+def form_inputs(
+    function: Function, base: list, rng: random.Random, types: Types
+) -> list:
     """Construct rounded floats, uncertainties and small exact ratio inputs."""
     values = []
     for arg, value in zip(function.inputs, base, strict=True):
         shape = types.shapes.get(arg.kind)
         if shape == "r":
-            values.append(types.abi[arg.kind](rng.randint(-1000, 1000), rng.randint(1, 1000)))
+            values.append(
+                types.abi[arg.kind](rng.randint(-1000, 1000), rng.randint(1, 1000))
+            )
         elif shape == "u":
-            uncertainty = abs(value) * math.exp(rng.uniform(
-                math.log(UNCERTAINTY_LOW), math.log(UNCERTAINTY_HIGH),
-            ))
+            uncertainty = abs(value) * math.exp(
+                rng.uniform(
+                    math.log(UNCERTAINTY_LOW),
+                    math.log(UNCERTAINTY_HIGH),
+                )
+            )
             values.append(types.abi[arg.kind](value, uncertainty))
         elif function.name.endswith(("_ratio", "_i64")):
             values.append(rng.randint(-1000, 1000))
@@ -296,22 +343,36 @@ def form_inputs(function: Function, base: list, rng: random.Random, types: Types
     return plain_inputs(function, values, types)
 
 
-def comparison(form: Function, actual: Value, expected: Value, mode: str, types: Types) -> tuple[bool, float, str]:
+def comparison(
+    form: Function, actual: Value, expected: Value, mode: str, types: Types
+) -> tuple[bool, float, str]:
     """Check the documented form rule, with named and fixed numeric limits."""
     value = numeric(form.result, actual, types)
     difference = abs(value - expected)
     if form.name.endswith("_u"):
         uncertainty = getattr(actual, types.abi[form.result]._fields_[1][0])
         good = math.isfinite(uncertainty) and uncertainty >= 0
-        return good and cell("double", value, types) == cell("double", expected, types), difference, "bits; finite nonnegative uncertainty"
+        return (
+            good and cell("double", value, types) == cell("double", expected, types),
+            difference,
+            "bits; finite nonnegative uncertainty",
+        )
     if form.name.endswith("_f32") and mode != "native":
-        return cell("float", value, types) == cell("float", expected, types), difference, "single precision bits"
+        return (
+            cell("float", value, types) == cell("float", expected, types),
+            difference,
+            "single precision bits",
+        )
     if mode == "exact" or (form.name.endswith("_f32") and mode == "native"):
         relative = F32_RELATIVE_LIMIT if mode == "native" else EXACT_RELATIVE_LIMIT
         absolute = 0 if mode == "native" else EXACT_ABSOLUTE_LIMIT
         limit = max(absolute, relative * abs(expected))
         return math.isfinite(value) and difference <= limit, difference, f"{limit:.17g}"
-    return cell("double", value, types) == cell("double", expected, types), difference, "double precision bits"
+    return (
+        cell("double", value, types) == cell("double", expected, types),
+        difference,
+        "double precision bits",
+    )
 
 
 def describe(kind: str, value: Value, types: Types) -> str:
@@ -331,24 +392,47 @@ class Runner:
     cases: int = 0
     functions: int = 0
 
-    def failure(self, function: Function, inputs: list, actual: str, expected: str,
-                difference: float | str, limit: str) -> None:
+    def failure(
+        self,
+        function: Function,
+        inputs: list,
+        actual: str,
+        expected: str,
+        difference: float | str,
+        limit: str,
+    ) -> None:
         """Print one complete, replayable failed-case diagnostic."""
         self.failures += 1
-        details = ", ".join(f"{arg.name}={describe(arg.kind, value, self.types)}"
-                            for arg, value in zip(function.inputs, inputs, strict=True))
-        print(f"seed {self.seed}; function {function.name}; inputs [{details}]; "
-              f"actual {actual}; expected {expected}; difference {difference}; limit {limit}")
+        details = ", ".join(
+            f"{arg.name}={describe(arg.kind, value, self.types)}"
+            for arg, value in zip(function.inputs, inputs, strict=True)
+        )
+        print(
+            f"seed {self.seed}; function {function.name}; inputs [{details}]; "
+            f"actual {actual}; expected {expected}; difference {difference}; limit {limit}"
+        )
 
     def record(self, function: Function, inputs: list, result: Value) -> None:
         """Append one accepted C call to the table."""
-        cells = [cell(a.kind, value, self.types)
-                 for a, value in zip(function.inputs, inputs, strict=True)]
-        self.table.write("\t".join([function.name.removeprefix(PREFIX), *cells,
-                                    cell(function.result, result, self.types)]) + "\n")
+        cells = [
+            cell(a.kind, value, self.types)
+            for a, value in zip(function.inputs, inputs, strict=True)
+        ]
+        self.table.write(
+            "\t".join(
+                [
+                    function.name.removeprefix(PREFIX),
+                    *cells,
+                    cell(function.result, result, self.types),
+                ]
+            )
+            + "\n"
+        )
         self.cases += 1
 
-    def sample(self, function: Function, source: dict, count: int, rng: random.Random) -> list:
+    def sample(
+        self, function: Function, source: dict, count: int, rng: random.Random
+    ) -> list:
         """Draw valid cases, with at most twenty retries after the initial call."""
         accepted = []
         for _ in range(count):
@@ -361,44 +445,78 @@ class Runner:
                     accepted.append(values)
                     break
             else:
-                self.failure(function, values, f"status {status}", "valid case", "n/a", "20 retries")
+                self.failure(
+                    function,
+                    values,
+                    f"status {status}",
+                    "valid case",
+                    "n/a",
+                    "20 retries",
+                )
         if accepted:
             self.functions += 1
         return accepted
 
-    def check_form(self, form: Function, base: Function, cases: list, mode: str,
-                   rng: random.Random) -> None:
+    def check_form(
+        self, form: Function, base: Function, cases: list, mode: str, rng: random.Random
+    ) -> None:
         """Compare each number form against the plain call at its actual inputs."""
         valid = 0
         for inputs in cases:
             for _attempt in range(RETRIES + 1):
                 values = form_inputs(form, inputs, rng, self.types)
-                reference = [numeric(a.kind, v, self.types)
-                             for a, v in zip(form.inputs, values, strict=True)]
+                reference = [
+                    numeric(a.kind, v, self.types)
+                    for a, v in zip(form.inputs, values, strict=True)
+                ]
                 status, expected = invoke(self.library, base, reference, self.types)
                 if status:
                     continue
                 status, actual = invoke(self.library, form, values, self.types)
                 if status:
-                    self.failure(form, values, f"status {status}", describe(base.result, expected, self.types), "n/a", "success for valid plain inputs")
+                    self.failure(
+                        form,
+                        values,
+                        f"status {status}",
+                        describe(base.result, expected, self.types),
+                        "n/a",
+                        "success for valid plain inputs",
+                    )
                     break
                 self.record(form, values, actual)
                 valid += 1
-                good, difference, limit = comparison(form, actual, expected, mode, self.types)
+                good, difference, limit = comparison(
+                    form, actual, expected, mode, self.types
+                )
                 if not good:
-                    self.failure(form, values, describe(form.result, actual, self.types),
-                                 describe(base.result, expected, self.types), difference, limit)
+                    self.failure(
+                        form,
+                        values,
+                        describe(form.result, actual, self.types),
+                        describe(base.result, expected, self.types),
+                        difference,
+                        limit,
+                    )
                 break
             else:
-                self.failure(form, values, "no valid plain case", "valid case", "n/a", "20 retries")
+                self.failure(
+                    form,
+                    values,
+                    "no valid plain case",
+                    "valid case",
+                    "n/a",
+                    "20 retries",
+                )
         if valid:
             self.functions += 1
 
 
 def check_coverage(root: Path, excluded: dict[str, str]) -> None:
     """Require a current, complete exclusion list rather than silently skip APIs."""
-    recorded = {row["function"]: row["reason"]
-                for row in rows(root / "tools/random_inputs.d/not-drawn.tsv")}
+    recorded = {
+        row["function"]: row["reason"]
+        for row in rows(root / "tools/random_inputs.d/not-drawn.tsv")
+    }
     wanted = {name.removeprefix(PREFIX): reason for name, reason in excluded.items()}
     if recorded != wanted:
         message = "not-drawn.tsv is stale; run tools/random_check.py --write-not-drawn"
@@ -410,7 +528,9 @@ def execute(runner: Runner, functions: list[Function], count: int, root: Path) -
     ranges, forms, findings = metadata(root)
     rng = random.Random(runner.seed)  # noqa: S311 -- replayable test inputs, no cryptography
     by_name = {f.name: f for f in functions}
-    variants = {f.name for f in functions if f.name.endswith(("_f32", "_u", "_ratio", "_i64"))}
+    variants = {
+        f.name for f in functions if f.name.endswith(("_f32", "_u", "_ratio", "_i64"))
+    }
     no_inputs = []
     print(f"open findings: {len(findings)}")
     for function in functions:
@@ -422,24 +542,46 @@ def execute(runner: Runner, functions: list[Function], count: int, root: Path) -
             no_inputs.append(name)
             continue
         accepted = runner.sample(function, source, count, rng)
-        for suffix, column in (("_f32", "f32"), ("_u", "uncertain"), ("_ratio", "ratio"), ("_i64", "integer")):
+        for suffix, column in (
+            ("_f32", "f32"),
+            ("_u", "uncertain"),
+            ("_ratio", "ratio"),
+            ("_i64", "integer"),
+        ):
             form = by_name.get(function.name + suffix)
             if form and name + suffix not in findings:
-                runner.check_form(form, function, accepted, forms.get(name, {}).get(column, "rounded"), rng)
-    print(f"no inputs: {len(no_inputs)}" + ("; " + ", ".join(no_inputs) if no_inputs else ""))
+                runner.check_form(
+                    form,
+                    function,
+                    accepted,
+                    forms.get(name, {}).get(column, "rounded"),
+                    rng,
+                )
+    print(
+        f"no inputs: {len(no_inputs)}"
+        + ("; " + ", ".join(no_inputs) if no_inputs else "")
+    )
     if runner.cases == 0:
         runner.failures += 1
         print("random check: table has no case")
     if runner.failures:
-        print(f"random check: {runner.failures} failures; repeat with RICEMATH_RANDOM_SEED={runner.seed}")
+        print(
+            f"random check: {runner.failures} failures; repeat with RICEMATH_RANDOM_SEED={runner.seed}"
+        )
         return 1
-    print(f"random check: {runner.cases} cases, {runner.functions} functions, 0 failures")
+    print(
+        f"random check: {runner.cases} cases, {runner.functions} functions, 0 failures"
+    )
     return 0
 
 
 def seed_value() -> int:
     """Use an explicit replay seed, or fresh system entropy on every run."""
-    return int(os.environ["RICEMATH_RANDOM_SEED"]) if "RICEMATH_RANDOM_SEED" in os.environ else secrets.randbits(63)
+    return (
+        int(os.environ["RICEMATH_RANDOM_SEED"])
+        if "RICEMATH_RANDOM_SEED" in os.environ
+        else secrets.randbits(63)
+    )
 
 
 def main() -> int:
@@ -459,18 +601,41 @@ def main() -> int:
         if args.count <= 0:
             message = "--count must be positive"
             raise ValueError(message)
-        types, functions, excluded = read_header((ROOT / "capi/include/ricemath_pauli.h").read_text(encoding="utf-8"))
+        types, functions, excluded = read_header(
+            (ROOT / "capi/include/ricemath_pauli.h").read_text(encoding="utf-8")
+        )
         if args.write_not_drawn:
-            text = "function\treason\n" + "".join(f"{name.removeprefix(PREFIX)}\t{reason}\n" for name, reason in excluded.items())
-            (ROOT / "tools/random_inputs.d/not-drawn.tsv").write_text(text, encoding="utf-8")
+            text = "function\treason\n" + "".join(
+                f"{name.removeprefix(PREFIX)}\t{reason}\n"
+                for name, reason in excluded.items()
+            )
+            (ROOT / "tools/random_inputs.d/not-drawn.tsv").write_text(
+                text, encoding="utf-8"
+            )
             return 0
         check_coverage(ROOT, excluded)
-        library = args.library or Path(os.environ.get("RICEMATH_PAULI_LIB", ROOT / "target/release/libricemath_pauli_capi.so"))
+        library = args.library or Path(
+            os.environ.get(
+                "RICEMATH_PAULI_LIB", ROOT / "target/release/libricemath_pauli_capi.so"
+            )
+        )
         loaded = ctypes.CDLL(str(library.resolve()))
-        with args.table.open("w", encoding="utf-8", newline="\n") if args.table else contextlib.nullcontext(io.StringIO()) as table:
+        with (
+            args.table.open("w", encoding="utf-8", newline="\n")
+            if args.table
+            else contextlib.nullcontext(io.StringIO()) as table
+        ):
             table.write(f"# seed {seed}\n")
-            return execute(Runner(seed, types, loaded, table), functions, args.count, ROOT)
-    except (OSError, ValueError, AttributeError, OverflowError, ZeroDivisionError) as error:
+            return execute(
+                Runner(seed, types, loaded, table), functions, args.count, ROOT
+            )
+    except (
+        OSError,
+        ValueError,
+        AttributeError,
+        OverflowError,
+        ZeroDivisionError,
+    ) as error:
         print(f"random check: {error}")
         print(f"random check: 1 failures; repeat with RICEMATH_RANDOM_SEED={seed}")
         return 1
@@ -480,7 +645,9 @@ def self_test() -> int:
     """Exercise the real sampling and comparison paths with stand-in C calls."""
     # The stand-in suite is kept separate so production execution never imports it.
     path = ROOT / "tools/random_check_self_test.py"
-    namespace = runpy.run_path(str(path), init_globals={"checker": sys.modules[__name__]})
+    namespace = runpy.run_path(
+        str(path), init_globals={"checker": sys.modules[__name__]}
+    )
     return namespace["run"]()
 
 
