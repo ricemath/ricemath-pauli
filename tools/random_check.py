@@ -587,7 +587,7 @@ REFERENCE_DIGITS = 50
 def load_mpmath() -> Any:
     """Return mpmath at the fixed version, or None (the caller fails, never skips)."""
     try:
-        import mpmath  # noqa: PLC0415
+        import mpmath
     except ImportError:
         return None
     return mpmath if mpmath.__version__ == MPMATH_VERSION else None
@@ -658,8 +658,9 @@ def reference_run(
     table = {row["function"]: row for row in reference_table(root)}
     modules = program_callables(root, list(table.values())) if override is None else {}
     rng = ReplayRandom(seed)
-    failures = compared = none = no_line = 0
+    failures = compared = no_line = 0
     done: set[str] = set()
+    none = sum(1 for r in table.values() if r["callable"] == "none" and r["function"] != "dense")
     for function in functions:
         name = function.name.removeprefix(PREFIX)
         row = table.get(name)
@@ -669,7 +670,6 @@ def reference_run(
             no_line += 1
             continue
         if row["callable"] == "none":
-            none += 1
             continue
         source = sources(function, ranges, forms, root)
         names = row["arguments"].split(",")
@@ -727,7 +727,7 @@ def reference_self_test() -> int:
     types, functions, _ = read_header(header)
 
     def fake(n: int, out: Any, _detail: Any) -> int:
-        out._obj.value = (n + 63) // 64  # noqa: SLF001
+        out._obj.value = (n + 63) // 64
         return 0
 
     fake.argtypes = None  # type: ignore[attr-defined]
