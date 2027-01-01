@@ -13,6 +13,7 @@ import ctypes
 import importlib.util
 import io
 import math
+import operator
 import os
 import random
 import re
@@ -22,7 +23,13 @@ import struct
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from types import ModuleType
 from typing import Any
+
+try:
+    import mpmath
+except ImportError:
+    mpmath = None  # type: ignore[assignment]
 
 Value = int | float | ctypes.Structure
 
@@ -584,13 +591,9 @@ MPMATH_VERSION = "1.3.0"
 REFERENCE_DIGITS = 50
 
 
-def load_mpmath() -> Any:
+def load_mpmath() -> ModuleType | None:
     """Return mpmath at the fixed version, or None (the caller fails, never skips)."""
-    try:
-        import mpmath
-    except ImportError:
-        return None
-    return mpmath if mpmath.__version__ == MPMATH_VERSION else None
+    return mpmath if mpmath is not None and mpmath.__version__ == MPMATH_VERSION else None
 
 
 def program_callables(root: Path, table: list[dict[str, str]]) -> dict[str, Any]:
@@ -639,85 +642,87 @@ def reference_failure(
     )
 
 
-def reference_run(
-    seed: int,
-    root: Path,
-    functions: list[Function],
-    types: Types,
-    library: Any,
-    count: int,
-    override: dict[str, Any] | None = None,
-) -> int:
+@dataclass
+class ReferenceJob:
+    """The inputs of one reference run."""
+
+    seed: int
+    root: Path
+    functions: list[Function]
+    types: Types
+    library: object
+    count: int
+    override: dict[str, Any] | None = None
+
+
+def compare_reference(
+    job: ReferenceJob, function: Function, row: dict[str, str], call: Any, rng: random.Random
+) -> tuple[int, int]:
+    """Compare one function on new inputs; return the cases compared and the failures."""
+    source = sources(function, *metadata(job.root)[:2], job.root)
+    names = row["arguments"].split(",")
+    if not source or names != [a.name for a in function.inputs]:
+        print(f"random check: reference {row['function']}: no inputs or wrong argument order")
+        return 0, 1
+    compared = failures = 0
+    for _ in range(job.count):
+        values = form_inputs(
+            function, [draw(a, source[a.name], rng) for a in function.inputs], rng, job.types
+        )
+        status, actual = invoke(job.library, function, values, job.types)
+        if status:
+            continue  # an invalid draw: the table mode reports such cases
+        compared += 1
+        mine = mpmath.mpf(numeric(function.result, actual, job.types))
+        theirs = mpmath.mpf(call(*values))
+        limit = max(mpmath.mpf(row["absolute"]), mpmath.mpf(row["relative"]) * abs(theirs))
+        if abs(mine - theirs) > limit:
+            failures += 1
+            results = (
+                mpmath.nstr(mine, 20),
+                mpmath.nstr(theirs, 20),
+                mpmath.nstr(abs(mine - theirs), 5),
+                str(limit),
+            )
+            reference_failure(job.seed, function, values, results, job.types)
+    return compared, failures
+
+
+def reference_run(job: ReferenceJob) -> int:
     """Compare the Rust result with a 50 digit mpmath result on new random inputs."""
-    mpmath = load_mpmath()
-    if mpmath is None:
+    if load_mpmath() is None:
         print(f"MISSING TOOL: mpmath (version {MPMATH_VERSION})")
         return 1
     mpmath.mp.dps = REFERENCE_DIGITS
-    ranges, forms, findings = metadata(root)
-    table = {row["function"]: row for row in reference_table(root)}
-    modules = program_callables(root, list(table.values())) if override is None else {}
-    rng = ReplayRandom(seed)
-    failures = compared = no_line = 0
-    done: set[str] = set()
+    findings = metadata(job.root)[2]
+    table = {row["function"]: row for row in reference_table(job.root)}
+    modules = program_callables(job.root, list(table.values())) if job.override is None else {}
+    rng = ReplayRandom(job.seed)
+    failures = compared = no_line = done = 0
     none = sum(1 for r in table.values() if r["callable"] == "none" and r["function"] != "dense")
-    for function in functions:
+    for function in job.functions:
         name = function.name.removeprefix(PREFIX)
         row = table.get(name)
         if name in findings:
             continue
         if row is None:
             no_line += 1
-            continue
-        if row["callable"] == "none":
-            continue
-        source = sources(function, ranges, forms, root)
-        names = row["arguments"].split(",")
-        if not source or names != [a.name for a in function.inputs]:
-            print(f"random check: reference {name}: no inputs or wrong argument order")
-            failures += 1
-            continue
-        call = (override or {}).get(name) or getattr(modules[row["program"]], row["callable"])
-        done.add(name)
-        for _ in range(count):
-            values = form_inputs(
-                function,
-                [draw(a, source[a.name], rng) for a in function.inputs],
-                rng,
-                types,
+        elif row["callable"] != "none":
+            call = (job.override or {}).get(name) or getattr(
+                modules[row["program"]], row["callable"]
             )
-            status, actual = invoke(library, function, values, types)
-            if status:
-                continue  # an invalid draw: the table mode reports such cases
-            compared += 1
-            want = call(*values)
-            mine, theirs = mpmath.mpf(numeric(function.result, actual, types)), mpmath.mpf(want)
-            limit = max(mpmath.mpf(row["absolute"]), mpmath.mpf(row["relative"]) * abs(theirs))
-            if abs(mine - theirs) > limit:
-                failures += 1
-                reference_failure(
-                    seed,
-                    function,
-                    values,
-                    (
-                        str(mpmath.nstr(mine, 20)),
-                        str(mpmath.nstr(theirs, 20)),
-                        str(mpmath.nstr(abs(mine - theirs), 5)),
-                        str(limit),
-                    ),
-                    types,
-                )
-    print(
-        f"reference: {len(done)} functions, none: {none}, no line: {no_line}, "
-        f"open findings: {len(findings)}"
-    )
+            done += 1
+            cases, bad = compare_reference(job, function, row, call, rng)
+            compared += cases
+            failures += bad
+    print(f"reference: {done} functions, none: {none}, no line: {no_line}, open findings: {len(findings)}")
     if compared == 0:
         failures += 1
         print("random check: no reference case was compared")
     if failures:
-        print(f"random check: {failures} failures; repeat with RICEMATH_RANDOM_SEED={seed}")
+        print(f"random check: {failures} failures; repeat with RICEMATH_RANDOM_SEED={job.seed}")
         return 1
-    print(f"random check: {compared} reference cases, {len(done)} functions, 0 failures")
+    print(f"random check: {compared} reference cases, {done} functions, 0 failures")
     return 0
 
 
@@ -726,8 +731,9 @@ def reference_self_test() -> int:
     header = "int32_t rm_pauli_words(size_t n, size_t *out, rm_pauli_error_detail *detail);"
     types, functions, _ = read_header(header)
 
-    def fake(n: int, out: Any, _detail: Any) -> int:
-        out._obj.value = (n + 63) // 64
+    def fake(n: int, out: object, _detail: object) -> int:
+        # The pointer argument is a byref object; its target is the output variable.
+        operator.attrgetter("_obj")(out).value = (n + 63) // 64
         return 0
 
     fake.argtypes = None  # type: ignore[attr-defined]
@@ -736,7 +742,7 @@ def reference_self_test() -> int:
     codes = []
     for call in (lambda n: (n + 63) // 64, lambda n: (n + 63) // 64 + 1):
         with contextlib.redirect_stdout(buffer):
-            codes.append(reference_run(7, ROOT, functions, types, library, 3, {"words": call}))
+            codes.append(reference_run(ReferenceJob(7, ROOT, functions, types, library, 3, {"words": call})))
     text = buffer.getvalue()
     want = ("seed 7; function rm_pauli_words; inputs [n=", "rust ", "reference ", "difference ")
     good = codes == [0, 1] and all(x in text for x in want)
@@ -790,7 +796,7 @@ def main() -> int:
         )
         loaded = ctypes.CDLL(str(library.resolve()))
         if args.reference:
-            return reference_run(seed, ROOT, functions, types, loaded, args.count)
+            return reference_run(ReferenceJob(seed, ROOT, functions, types, loaded, args.count))
         with (
             args.table.open("w", encoding="utf-8", newline="\n")
             if args.table
