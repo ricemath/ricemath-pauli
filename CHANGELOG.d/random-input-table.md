@@ -1,0 +1,1 @@
+- Add seeded random scalar C checks, replay tables, number-form stand-in tests, and a required gate step.
