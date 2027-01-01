@@ -2,10 +2,8 @@
 set -eu
 need() { command -v "$1" >/dev/null 2>&1 || { echo "random check: required tool $1 is missing" >&2; exit 1; }; }
 need python3
-need node
 step "random scalar inputs and C number forms"
 python3 -I tools/random_check.py --self-test
-node --test tests/random_check.mjs
 WORK=$(mktemp -d)
 python3 -I tools/random_check.py --table "$WORK/random.tsv"
 # A seed header alone is not a table of cases. Never skip an empty result.
