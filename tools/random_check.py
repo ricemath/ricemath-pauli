@@ -10,6 +10,7 @@ import ast
 import contextlib
 import csv
 import ctypes
+import importlib.util
 import io
 import math
 import os
@@ -192,8 +193,9 @@ def rows(path: Path) -> list[dict[str, str]]:
 def metadata(root: Path) -> tuple[dict, dict, set[str]]:
     """Read ranges, example/form lists and open findings in a stable order."""
     ranges: dict[str, dict] = {}
-    for row in rows(root / "tools/random_inputs.d/ranges.tsv"):
-        ranges.setdefault(row["function"], {})[row["input"]] = row
+    for path in sorted((root / "tools/random_inputs.d").glob("ranges*.tsv")):
+        for row in rows(path):
+            ranges.setdefault(row["function"], {})[row["input"]] = row
     forms = {}
     for path in (
         root / "docs/number-forms.tsv",
@@ -578,6 +580,173 @@ def execute(runner: Runner, functions: list[Function], count: int, root: Path) -
     return 0
 
 
+MPMATH_VERSION = "1.3.0"
+REFERENCE_DIGITS = 50
+
+
+def load_mpmath() -> Any:
+    """Return mpmath at the fixed version, or None (the caller fails, never skips)."""
+    try:
+        import mpmath  # noqa: PLC0415
+    except ImportError:
+        return None
+    return mpmath if mpmath.__version__ == MPMATH_VERSION else None
+
+
+def program_callables(root: Path, table: list[dict[str, str]]) -> dict[str, Any]:
+    """Import each oracle program named in the list as a module (it writes no file)."""
+    modules: dict[str, Any] = {}
+    for row in table:
+        name = row["program"]
+        if name in modules:
+            continue
+        path = root / "tools/oracle" / name
+        spec = importlib.util.spec_from_file_location(path.stem, path)
+        if spec is None or spec.loader is None:
+            message = f"cannot import {path}"
+            raise ValueError(message)
+        module = importlib.util.module_from_spec(spec)
+        sys.dont_write_bytecode = True
+        try:
+            spec.loader.exec_module(module)
+        except ImportError as error:
+            message = f"cannot import {name}: {error}"
+            raise ValueError(message) from error
+        modules[name] = module
+    return modules
+
+
+def reference_table(root: Path) -> list[dict[str, str]]:
+    """Read every PROGRAM.tsv of the list of references."""
+    table: list[dict[str, str]] = []
+    for path in sorted((root / "tools/random_reference.d").glob("*.tsv")):
+        table.extend(rows(path))
+    return table
+
+
+def reference_failure(
+    seed: int, function: Function, inputs: list, result: tuple[str, str, str, str], types: Types
+) -> None:
+    """Print one failed reference case with everything needed to replay it."""
+    details = ", ".join(
+        f"{arg.name}={describe(arg.kind, value, types)}"
+        for arg, value in zip(function.inputs, inputs, strict=True)
+    )
+    actual, expected, difference, limit = result
+    print(
+        f"seed {seed}; function {function.name}; inputs [{details}]; rust {actual}; "
+        f"reference {expected}; difference {difference}; limit {limit}"
+    )
+
+
+def reference_run(
+    seed: int,
+    root: Path,
+    functions: list[Function],
+    types: Types,
+    library: Any,
+    count: int,
+    override: dict[str, Any] | None = None,
+) -> int:
+    """Compare the Rust result with a 50 digit mpmath result on new random inputs."""
+    mpmath = load_mpmath()
+    if mpmath is None:
+        print(f"MISSING TOOL: mpmath (version {MPMATH_VERSION})")
+        return 1
+    mpmath.mp.dps = REFERENCE_DIGITS
+    ranges, forms, findings = metadata(root)
+    table = {row["function"]: row for row in reference_table(root)}
+    modules = program_callables(root, list(table.values())) if override is None else {}
+    rng = ReplayRandom(seed)
+    failures = compared = none = no_line = 0
+    done: set[str] = set()
+    for function in functions:
+        name = function.name.removeprefix(PREFIX)
+        row = table.get(name)
+        if name in findings:
+            continue
+        if row is None:
+            no_line += 1
+            continue
+        if row["callable"] == "none":
+            none += 1
+            continue
+        source = sources(function, ranges, forms, root)
+        names = row["arguments"].split(",")
+        if not source or names != [a.name for a in function.inputs]:
+            print(f"random check: reference {name}: no inputs or wrong argument order")
+            failures += 1
+            continue
+        call = (override or {}).get(name) or getattr(modules[row["program"]], row["callable"])
+        done.add(name)
+        for _ in range(count):
+            values = form_inputs(
+                function,
+                [draw(a, source[a.name], rng) for a in function.inputs],
+                rng,
+                types,
+            )
+            status, actual = invoke(library, function, values, types)
+            if status:
+                continue  # an invalid draw: the table mode reports such cases
+            compared += 1
+            want = call(*values)
+            mine, theirs = mpmath.mpf(numeric(function.result, actual, types)), mpmath.mpf(want)
+            limit = max(mpmath.mpf(row["absolute"]), mpmath.mpf(row["relative"]) * abs(theirs))
+            if abs(mine - theirs) > limit:
+                failures += 1
+                reference_failure(
+                    seed,
+                    function,
+                    values,
+                    (
+                        str(mpmath.nstr(mine, 20)),
+                        str(mpmath.nstr(theirs, 20)),
+                        str(mpmath.nstr(abs(mine - theirs), 5)),
+                        str(limit),
+                    ),
+                    types,
+                )
+    print(
+        f"reference: {len(done)} functions, none: {none}, no line: {no_line}, "
+        f"open findings: {len(findings)}"
+    )
+    if compared == 0:
+        failures += 1
+        print("random check: no reference case was compared")
+    if failures:
+        print(f"random check: {failures} failures; repeat with RICEMATH_RANDOM_SEED={seed}")
+        return 1
+    print(f"random check: {compared} reference cases, {len(done)} functions, 0 failures")
+    return 0
+
+
+def reference_self_test() -> int:
+    """Prove that a wrong reference gives the exit code 1 and a full diagnostic."""
+    header = "int32_t rm_pauli_words(size_t n, size_t *out, rm_pauli_error_detail *detail);"
+    types, functions, _ = read_header(header)
+
+    def fake(n: int, out: Any, _detail: Any) -> int:
+        out._obj.value = (n + 63) // 64  # noqa: SLF001
+        return 0
+
+    fake.argtypes = None  # type: ignore[attr-defined]
+    library = type("Library", (), {"rm_pauli_words": staticmethod(fake)})()
+    buffer = io.StringIO()
+    codes = []
+    for call in (lambda n: (n + 63) // 64, lambda n: (n + 63) // 64 + 1):
+        with contextlib.redirect_stdout(buffer):
+            codes.append(reference_run(7, ROOT, functions, types, library, 3, {"words": call}))
+    text = buffer.getvalue()
+    want = ("seed 7; function rm_pauli_words; inputs [n=", "rust ", "reference ", "difference ")
+    good = codes == [0, 1] and all(x in text for x in want)
+    good = good and "repeat with RICEMATH_RANDOM_SEED=7" in text
+    if not good:
+        print(f"random check: reference self-test failed: {codes}\n{text}")
+        return 1
+    return 0
+
+
 def seed_value() -> int:
     """Use an explicit replay seed, or fresh system entropy on every run."""
     return (
@@ -594,6 +763,7 @@ def main() -> int:
     parser.add_argument("--table", type=Path)
     parser.add_argument("--library", type=Path)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--reference", action="store_true")
     parser.add_argument("--write-not-drawn", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -619,6 +789,8 @@ def main() -> int:
             os.environ.get("RICEMATH_PAULI_LIB", ROOT / "target/release/libricemath_pauli_capi.so")
         )
         loaded = ctypes.CDLL(str(library.resolve()))
+        if args.reference:
+            return reference_run(seed, ROOT, functions, types, loaded, args.count)
         with (
             args.table.open("w", encoding="utf-8", newline="\n")
             if args.table
@@ -643,7 +815,7 @@ def self_test() -> int:
     # The stand-in suite is kept separate so production execution never imports it.
     path = ROOT / "tools/random_check_self_test.py"
     namespace = runpy.run_path(str(path), init_globals={"checker": sys.modules[__name__]})
-    return namespace["run"]()
+    return namespace["run"]() or reference_self_test()
 
 
 if __name__ == "__main__":

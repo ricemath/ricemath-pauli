@@ -1,0 +1,1 @@
+- Random reference check (part 1): `tools/random_check.py --reference` compares the size functions with mpmath results from the oracle programs, on new random inputs on each gate run (`tools/gate.d/41-random-reference.sh`).

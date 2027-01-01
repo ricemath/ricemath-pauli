@@ -92,3 +92,7 @@ Tables use UTF-8 and LF line endings. Failed calls are reported but are not case
 rows. Successful runs end with `random check: N cases, M functions, 0 failures`.
 The self-test checks fresh seeds, byte-for-byte replay, intentional wrong results,
 retry exhaustion and recovery, prototype coverage, and every number-form rule.
+
+## Reference mode
+
+`--reference` calls the callable named in `tools/random_reference.d/PROGRAM.tsv` (columns: function, program, callable, arguments, relative, absolute, source) for the same new inputs and compares it at 50 digits with mpmath 1.3.0. A function with the callable `none` has the reason in the last column.

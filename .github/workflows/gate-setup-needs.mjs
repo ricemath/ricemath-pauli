@@ -37,3 +37,6 @@ for (const { name, example } of installers)
   test(`Given ${name} added to the setup, when the prerequisites test runs, then it fails and names ${name}`, () => {
     assert.deepEqual(installersIn(setup + `\n${example}\n`), [name]);
   });
+test("Given the setup script, when read, then it names the image module mpmath 1.3.0", () => {
+  assert.match(setup, /mpmath 1\.3\.0/);
+});
