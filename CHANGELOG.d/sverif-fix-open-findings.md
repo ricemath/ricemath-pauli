@@ -1,0 +1,1 @@
+- Reconcile the verification repair record with focused five-surface matrix results: D5.21 changes from no to yes after exact replay of 500 generated rows on Rust, C, Python, Go cgo and MATLAB/Octave. Add a regression audit for every open or skipped statement, and retain explicit limits for i686 execution and the factory full gate. No numerical result changes.

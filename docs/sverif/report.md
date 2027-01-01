@@ -112,7 +112,7 @@ Recheck 4 date: 2026-12-26 (base commit 34788df7fd79951768ebece1bc7549bd8e178b66
 | D5.18 | yes | F1 closed: python_surface_has_every_root_function passes without ignore; _functions.py and __init__.pyi now include all nine previously missing names. The static surface regression now passes. This closes the reported root-function gap, not a new exhaustive C-helper claim. |
 | D5.19 | yes | python/ricemath_pauli/_errors.py KINDS maps codes 1..8 to exception classes; PauliError copies flagged fields. python/tests/test_part1.py test_error_has_status_name_and_position and test_part2.py test_error_detail cover real failures; synthetic panic triggering is not a public API promise. |
 | D5.20 | yes | python/tests/test_replay.py test_fixture_rows_replay and test_part1.py test_version_is_the_cargo_version are run by the gate with the C library and native expected results. |
-| D5.21 | no | F3 open (recheck 3): the 500-row generated matrix tools/sverif/generated/surface_matrix.tsv passes with tolerance 0 through the Rust core, the C API, Python (python/tests/test_surface_matrix.py test_surface_matrix_python_matches_exactly, run by the gate step "Python: binding tests under pytest") and Go cgo. MATLAB/Octave now passes (2026-12-26): matlab/tests/test_surface_matrix.m replays all 500 rows with tolerance 0; the row keeps its earlier mark until a new check sets it. |
+| D5.21 | yes | Focused repair verification: all five surfaces replay the same 500 generated rows with exact equality. Rust core and C API tests pass; Python script exits 0; Go cgo TestSurfaceMatrixGoCgoMatchesExactly passes; Octave test_surface_matrix passes. Commands and results are recorded below. This establishes D5.21 independently of the pending full gate. |
 | D5.22 | yes | Root exports retain the original 30 functions. Module extras cover sqrt gates, CY/iSWAP/sqrt-PP, circuit inverse/cancel/propagation, conjugate_inverse, random Pauli, Pauli-to-Z and sparse/reversed text. C, wasm, pure Go and Go cgo cover these; Python has all root functions, with module extras still a subset. |
 | D6.1 | yes | python3 -I tools/lint/check_fn_docs.py: public function sections complete in 15 Rust files (docs only, not each item read) |
 | D6.2 | yes | Read sample: product, commutes, weight, support, apply_h, apply_cx, conjugate, inverse, random_clifford, synthesize. Their Usage/Errors describe accepted stored n, indices or storage and failure types; tools/lint/check_fn_docs.py enforces section presence, not semantic completeness. |
@@ -137,7 +137,7 @@ Recheck 4 date: 2026-12-26 (base commit 34788df7fd79951768ebece1bc7549bd8e178b66
 | D7.9 | yes | Every tests/data TSV has a corresponding tools/oracle/gen_*.py, including random_pauli, sparse_text, reversed_text and sqrt_pp; generator names are present in their headers. |
 | D7.10 | yes | Recheck 2: docs/mutants/core-phase.md reports src/phase.rs at 100% (20 of 20 viable caught, 0 missed) against a bar of 80%; core_mutation_report_has_required_fields passes. The scope is one module; no whole-core score is claimed. docs/mutants/capi-1-mix-export.md records 20 supplied C API survivors killed, equivalent 0; no complete core mutation-score report or global bar evidence is present. Its limited survivor scope is explicit. |
 | D7.11 | yes | Seeded property tests use integer streams (tests/random.rs splitmix, tests/sverif.rs seeded); no wall-clock seed in tests. Properties are executable tests, not just report prose. |
-| D7.12 | no | Recheck 2: `bash tools/gate.sh` with the default temporary folder exits 0 and its last line is GATE GREEN. The required form with run-local TMPDIR and XDG_CACHE_HOME was not run in this row, so the MATLAB test_pkg.m case below is not rechecked. First recheck: the required local TMPDIR/cache gate run exits 1 in MATLAB test_pkg.m (1/2 tests pass): out_dir must be outside the repository. All other Octave files pass, with 12587 fixture rows replayed and zero differences. Excel/XLL are not reached; GATE GREEN is not observed. |
+| D7.12 | no | Focused repair verification: the run-local TMPDIR/cache MATLAB matrix passes and test_pkg passes 2/2, so the known directory failure is repaired. The session forbids a whole-gate run; the factory must execute that command and observe exit 0 with GATE GREEN before this literal statement can be closed. Focused checks do not prove it. |
 | D7.13 | yes | Gate regenerates target/validation-report.json with examples/validation_report.rs and cmp compares docs/validation-report.json byte-for-byte; committed report contains route counts. |
 | D1.16 | yes | src/state.rs pub items: zero_state, state_work_len, canonical_rows_len, measure_z, measure_pauli, expectation, reset_z, stabilizer_canonical_form, states_equal, apply_gate, apply_circuit, State::from_tableau, State::tableau; tests/sverif.rs fresh_state_expectation_and_measurement, fresh_state_equal_and_canonical_form, state_lengths_and_range_ends and seeded_state_properties call each of them. |
 | D1.17 | yes | src/state.rs Measurement { outcome, random }; fresh_state_expectation_and_measurement reads both fields (false is +1, random false when fixed). |
@@ -213,6 +213,45 @@ sympy 1.14.0` and `240 rows unchanged`. The regeneration now matches the committ
 below is the history of the first recheck.
 
 `python3 -I tools/sverif/fresh_points.py --check` checks the committed 240 rows against route M and matrix products against O (n<=3) and S (n<=2), without writing generated data. New random circuits also agree with O (24 tableaux) and S (16 tableaux). The final regeneration comparison fails: both tables contain 240 rows, but the first committed product input is `+Y`, `-Y` whereas the generator now draws different inputs. An in-memory run of the generator read from the base commit also prints 240 rows and fails the same input comparison, confirming that this predates the checking-mode changes. The expected values are not shown wrong; the stored generator/input provenance is not reproducible. Generated data remains untouched; a follow-up must reconcile it through the generator.
+
+## Focused repair verification
+
+The repair audit separates the current statement table from historical rechecks below.
+D5.21 is now yes; F3 remains open only for D7.12. D3.24 and D4.15 remain SKIPPED
+for the missing i686 target/runtime. docs/sverif/followups.md records each finding's
+proof or limit, including the historical upstream-source skip. No grade is assigned.
+
+The new repair-record regression was run before the documentation repair: 15 tests
+passed and 2 failed in tests/sverif_repo.rs. every_open_finding_has_a_repair_or_reason
+failed because the repair entries were absent; recheck_report_and_followups_are_consistent
+failed because D5.21 still said no despite the implemented matrix tests. Restoring the
+old documents reproduces those failures. The replacement audit is in sverif_repo.rs;
+its earlier location in tests/sverif.rs in the historical follow-up is superseded.
+
+Reproduce from the repository root (all build commands use offline locked Cargo, two jobs):
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-pauli-capi
+nice -n 10 mw-test --full tests/sverif.rs tests/sverif_repo.rs
+nice -n 10 mw-test --full -p ricemath-pauli-capi capi/tests/surface_matrix.rs
+RICEMATH_PAULI_LIB="$PWD/target/release/libricemath_pauli_capi.so" PYTHONPATH="$PWD/python" nice -n 10 python3 python/tests/test_surface_matrix.py
+(cd go && CGO_ENABLED=1 GOMAXPROCS=2 nice -n 10 go test -p 2 -tags ricemath_capi -run '^TestSurfaceMatrixGoCgoMatchesExactly$' -count=1 -v ./cgo)
+mkdir -p target/matlab target/sverif-tmp target/sverif-cache
+CFLAGS="-std=c99 -Wall -Wextra -Werror" nice -n 10 mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_pauli_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_pauli_mex.mex
+TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" nice -n 10 octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); test_surface_matrix(); [passed,total] = test('matlab/tests/test_pkg.m', 'quiet'); assert(passed == total); printf('MATLAB surface matrix: 500 rows PASS; test_pkg: %d/%d PASS\n',passed,total);"
+```
+
+Results: Python exits 0 (500 rows); Go cgo passes (500 rows, 0.04 seconds test time);
+Octave exits 0 (500 rows, tolerance 0; test_pkg 2/2). The package install emits a
+help-cache warning, but both assertions pass. Rust core and C results are checked
+by the named matrix tests. The full gate is reserved for the factory and is not
+claimed as run here. No source correction or new numeric fixture was needed.
+
+Optional regeneration was attempted with tools/sverif/fresh_points.py --check and
+surface_matrix.py --check: both stop at import because SymPy is absent. This is
+not a new successful O/S run and does not replace the earlier recorded regeneration
+proof. No generated file was edited. Installed targets were checked again; no i686
+target is installed. No cross-target equivalence is claimed.
 
 ## Recheck 4
 
