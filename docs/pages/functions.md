@@ -623,9 +623,9 @@ assert_eq!(states_equal(&a, &b, &mut [0u64; 4]), Ok(true));
 **How it fits:** It names the number that [error_kind](#error_kind) gives. Use it in messages and logs.
 
 ### version
-**In plain words:** Gives the version of the C library that the gateway uses. In the Windows XLL, call `PAULI.VERSION()` with no arguments to get this text.
+**In plain words:** Gives the version of the C library that the gateway uses.
 
-**More detail:** The text is the version number of the library, in the form `major.minor.patch`. It is static, ends with a 0 byte and must not be freed. Use it to check which build you have loaded.
+**More detail:** The text is the version number of the library, in the form `major.minor.patch`. It is static, ends with a 0 byte and must not be freed. Use it to check which build you have loaded. In the Windows XLL, call `PAULI.VERSION()` with no arguments to get this text.
 
 **How it fits:** It needs no other function. The C names of the other functions in this page start with `rm_pauli_`.
 
