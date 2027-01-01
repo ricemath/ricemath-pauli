@@ -97,7 +97,7 @@ def argument(text: str) -> Argument:
 
 def header_types(text: str) -> Types:
     """Recognize ratio and uncertain structures by their two scalar fields."""
-    types = Types(dict(SCALARS), {})
+    types = Types(SCALARS.copy(), {})
     for body, name in re.findall(r"typedef\s+struct\s*(?:\w+\s*)?\{([^}]+)\}\s*(\w+)\s*;", text):
         fields = [argument(field) for field in body.split(";") if field.strip()]
         names = [field.name for field in fields]
@@ -267,9 +267,12 @@ def draw(param: Argument, source: dict, rng: random.Random) -> int | float:
 def numeric(kind: str, value: Value, types: Types) -> int | float:
     """Project a numeric structure onto its plain numeric value."""
     if types.shapes.get(kind) == "r":
-        return value.numerator / value.denominator
+        return getattr(value, "numerator") / getattr(value, "denominator")
     if types.shapes.get(kind) == "u":
-        return value.value
+        return getattr(value, "value")
+    if not isinstance(value, (int, float)):
+        message = f"expected scalar value for {kind}"
+        raise TypeError(message)
     return value
 
 
@@ -277,7 +280,7 @@ def cell(kind: str, value: Value, types: Types) -> str:
     """Encode a scalar or number structure without decimal round trips."""
     shape = types.shapes.get(kind)
     if shape == "r":
-        return f"r:{value.numerator}/{value.denominator}"
+        return f"r:{getattr(value, 'numerator')}/{getattr(value, 'denominator')}"
     if shape == "u":
         fields = [getattr(value, name) for name, _ in types.abi[kind]._fields_]
         return "u:" + ",".join(cell("double", field, types) for field in fields)
@@ -344,7 +347,7 @@ def form_inputs(function: Function, base: list, rng: random.Random, types: Types
 
 
 def comparison(
-    form: Function, actual: Value, expected: Value, mode: str, types: Types
+    form: Function, actual: Value, expected: int | float, mode: str, types: Types
 ) -> tuple[bool, float, str]:
     """Check the documented form rule, with named and fixed numeric limits."""
     value = numeric(form.result, actual, types)
@@ -432,6 +435,8 @@ class Runner:
         """Draw valid cases, with at most twenty retries after the initial call."""
         accepted = []
         for _ in range(count):
+            values = []
+            status = 1
             for _attempt in range(RETRIES + 1):
                 values = [draw(arg, source[arg.name], rng) for arg in function.inputs]
                 values = form_inputs(function, values, rng, self.types)
@@ -456,6 +461,7 @@ class Runner:
         """Compare each number form against the plain call at its actual inputs."""
         valid = 0
         for inputs in cases:
+            values = []
             for _attempt in range(RETRIES + 1):
                 values = form_inputs(form, inputs, rng, self.types)
                 reference = [

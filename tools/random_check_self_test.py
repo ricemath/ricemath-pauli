@@ -7,8 +7,13 @@ import ctypes
 import io
 import os
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
+
+if TYPE_CHECKING:
+    from random_check import Types
 
 # Supplied by runpy.run_path; no import search path change is needed with python -I.
 checker = globals()["checker"]
@@ -29,14 +34,14 @@ int32_t rm_pauli_array(const double *values, size_t len, double *out);
 class Call:
     """A callable with the same assignable ABI attributes as ctypes exports."""
 
-    def __init__(self, operation: object) -> None:
+    def __init__(self, operation: Callable[..., Any]) -> None:
         """Keep a stand-in mathematical operation."""
         self.operation = operation
         self.argtypes = []
         self.restype = None
         self.calls = 0
 
-    def __call__(self, *values: object) -> object:
+    def __call__(self, *values: Any) -> Any:
         """Count calls, then apply the chosen operation."""
         self.calls += 1
         return self.operation(*values)
@@ -45,20 +50,20 @@ class Call:
 class Library:
     """A deterministic collection of scalar number-form stand-ins."""
 
-    def __init__(self, types: object, *, wrong: bool = False) -> None:
+    def __init__(self, types: Types, *, wrong: bool = False) -> None:
         """Provide correct forms, with an optional intentional f32 fault."""
-        self.rm_pauli_square = Call(lambda x: x * x)
-        self.rm_pauli_square_f32 = Call(
-            lambda x: ctypes.c_float(x * x + int(wrong)).value,
-        )
-        self.rm_pauli_square_u = Call(
-            lambda x: types.abi["uncertain"](
+        operations: dict[str, Callable[..., Any]] = {
+            "square": lambda x: x * x,
+            "square_f32": lambda x: ctypes.c_float(x * x + int(wrong)).value,
+            "square_u": lambda x: types.abi["uncertain"](
                 x.value * x.value,
                 2 * abs(x.value) * x.standard_uncertainty,
-            )
-        )
-        self.rm_pauli_square_ratio = Call(lambda x: (x.numerator / x.denominator) ** 2)
-        self.rm_pauli_square_i64 = Call(lambda x: float(x * x))
+            ),
+            "square_ratio": lambda x: (x.numerator / x.denominator) ** 2,
+            "square_i64": lambda x: float(x * x),
+        }
+        for name, operation in operations.items():
+            setattr(self, checker.PREFIX + name, Call(operation))
         self.rm_pauli_retry = Call(lambda *_args: 1)
 
 
