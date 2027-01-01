@@ -7,12 +7,13 @@ import ctypes
 import io
 import os
 import tempfile
-from collections.abc import Callable
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from random_check import Types
 
 # Supplied by runpy.run_path; no import search path change is needed with python -I.
@@ -34,14 +35,14 @@ int32_t rm_pauli_array(const double *values, size_t len, double *out);
 class Call:
     """A callable with the same assignable ABI attributes as ctypes exports."""
 
-    def __init__(self, operation: Callable[..., Any]) -> None:
+    def __init__(self, operation: Callable[..., object]) -> None:
         """Keep a stand-in mathematical operation."""
         self.operation = operation
         self.argtypes = []
         self.restype = None
         self.calls = 0
 
-    def __call__(self, *values: Any) -> Any:
+    def __call__(self, *values: object) -> object:
         """Count calls, then apply the chosen operation."""
         self.calls += 1
         return self.operation(*values)
@@ -52,7 +53,7 @@ class Library:
 
     def __init__(self, types: Types, *, wrong: bool = False) -> None:
         """Provide correct forms, with an optional intentional f32 fault."""
-        operations: dict[str, Callable[..., Any]] = {
+        operations: dict[str, Callable[..., object]] = {
             "square": lambda x: x * x,
             "square_f32": lambda x: ctypes.c_float(x * x + int(wrong)).value,
             "square_u": lambda x: types.abi["uncertain"](

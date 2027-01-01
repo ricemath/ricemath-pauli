@@ -195,10 +195,10 @@ def metadata(root: Path) -> tuple[dict, dict, set[str]]:
     for row in rows(root / "tools/random_inputs.d/ranges.tsv"):
         ranges.setdefault(row["function"], {})[row["input"]] = row
     forms = {}
-    for path in [
+    for path in (
         root / "docs/number-forms.tsv",
         *sorted((root / "docs/number-forms").glob("*.tsv")),
-    ]:
+    ):
         forms.update({row["function"]: row for row in rows(path)})
     findings = {row["function"] for row in rows(root / "tools/random_inputs.d/findings.tsv")}
     return ranges, forms, findings
@@ -267,9 +267,11 @@ def draw(param: Argument, source: dict, rng: random.Random) -> int | float:
 def numeric(kind: str, value: Value, types: Types) -> int | float:
     """Project a numeric structure onto its plain numeric value."""
     if types.shapes.get(kind) == "r":
-        return getattr(value, "numerator") / getattr(value, "denominator")
+        assert isinstance(value, ctypes.Structure)
+        return value.numerator / value.denominator
     if types.shapes.get(kind) == "u":
-        return getattr(value, "value")
+        assert isinstance(value, ctypes.Structure)
+        return value.value
     if not isinstance(value, (int, float)):
         message = f"expected scalar value for {kind}"
         raise TypeError(message)
@@ -280,7 +282,8 @@ def cell(kind: str, value: Value, types: Types) -> str:
     """Encode a scalar or number structure without decimal round trips."""
     shape = types.shapes.get(kind)
     if shape == "r":
-        return f"r:{getattr(value, 'numerator')}/{getattr(value, 'denominator')}"
+        assert isinstance(value, ctypes.Structure)
+        return f"r:{value.numerator}/{value.denominator}"
     if shape == "u":
         fields = [getattr(value, name) for name, _ in types.abi[kind]._fields_]
         return "u:" + ",".join(cell("double", field, types) for field in fields)
@@ -347,7 +350,7 @@ def form_inputs(function: Function, base: list, rng: random.Random, types: Types
 
 
 def comparison(
-    form: Function, actual: Value, expected: int | float, mode: str, types: Types
+    form: Function, actual: Value, expected: float, mode: str, types: Types
 ) -> tuple[bool, float, str]:
     """Check the documented form rule, with named and fixed numeric limits."""
     value = numeric(form.result, actual, types)
