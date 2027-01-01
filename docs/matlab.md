@@ -211,6 +211,8 @@ The table lists the public functions in this binding.
 | [`rm_pauli_support`](#support) | [`ricemath.pauli.support(pauli)`](#support) | Pauli struct | Double column of zero-based indices in increasing order; an empty 0-by-1 column for the identity. |
 | [`rm_pauli_tableau_row`](#tableau_row) | [`ricemath.pauli.tableau_row(tableau, row)`](#tableau_row) | Tableau; zero-based row | Pauli struct with n, x, z, phase; x and z are uint64 columns and phase is 0 or 2, including the row sign. The input stays unchanged. |
 
+Not in this language: apply_gate, identity, write_pauli
+
 The remaining convenience operations are `apply_gate` (use `state_apply_gate`), `identity`
 (build a Pauli struct with zero x, z and phase), and `write_pauli` (use
 `write_pauli_reversed` or `write_pauli_sparse` for their documented text conventions).
@@ -489,7 +491,7 @@ fprintf('%d\n', ricemath.pauli.support(p));
 
 ### tableau_row
 
-**In plain words:** Reads one signed Pauli row from a tableau. Rows are numbered from zero.
+**In plain words:** Gives one row of a tableau.
 
 **Call:** `result = ricemath.pauli.tableau_row(tableau, row)`
 
