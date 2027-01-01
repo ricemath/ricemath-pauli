@@ -161,6 +161,14 @@ def test_header(root: Path) -> None:
     else:
         message = "missing exclusion list was accepted"
         raise AssertionError(message)
+    _, extra, rejected = checker.read_header(
+        "int32_t rm_pauli_fill(double x, double *out, size_t out_len);\n"
+        "int32_t rm_pauli_batch(double x, double *out);\n"
+        "int32_t rm_pauli_first(double *out, double x, rm_pauli_error_detail *detail);\n"
+    )
+    assert len(extra) == 1
+    assert extra[0].output_index == 0
+    assert set(rejected) == {"rm_pauli_fill", "rm_pauli_batch"}
     print("self-test: header coverage: PASS")
 
 
@@ -189,6 +197,19 @@ def test_forms(root: Path) -> None:
     assert not checker.comparison(uncertain, types.abi["uncertain"](1, float("nan")), 1, "", types)[
         0
     ]
+    assert checker.comparison(ratio, 5e-13, 0, "exact", types)[0]
+    assert not checker.comparison(ratio, 2e-12, 0, "exact", types)[0]
+    metadata = checker.metadata(root)
+    with patch.object(checker, "metadata", return_value=(*metadata[:2], {"square_f32"})):
+        status, output, table = sample(root, 3)
+    assert status == 0
+    assert "open findings: 1" in output
+    assert "square_f32\t" not in table
+    with patch.object(checker, "sources", return_value={}):
+        status, output, _ = sample(root, 3)
+    assert status == 1
+    assert "no inputs: 5" in output
+    assert "repeat with RICEMATH_RANDOM_SEED=3" in output
     print("self-test: number forms: PASS")
 
 

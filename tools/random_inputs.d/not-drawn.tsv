@@ -52,7 +52,7 @@ parse_pauli_sparse	array, text, callback, or non-number structure: s (char)
 parse_pauli_reversed	array, text, callback, or non-number structure: s (char)
 write_pauli_sparse	array, text, callback, or non-number structure: p (rm_pauli_string)
 write_pauli_reversed	array, text, callback, or non-number structure: p (rm_pauli_string)
-invert_circuit	array, text, callback, or non-number structure: gates (rm_pauli_gate)
+invert_circuit	array, storage, or multiple output parameters
 cancel_inverse_pairs	array, text, callback, or non-number structure: gates (rm_pauli_gate)
 propagate_pauli	array, storage, or multiple output parameters
 propagate_pauli_back	array, storage, or multiple output parameters

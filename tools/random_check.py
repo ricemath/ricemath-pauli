@@ -74,6 +74,7 @@ class Function:
     result: str
     output: Argument | None = None
     detail: bool = False
+    output_index: int = 0
 
 
 @dataclass
@@ -131,7 +132,9 @@ def classify(name: str, result: str, args: list[Argument], types: Types) -> Func
     outputs = [a for a in params if a.pointer and not a.const]
     output = outputs[0] if len(outputs) == 1 else None
     inputs = [a for a in params if a != output]
-    if output and output.name != "out":
+    if "_batch" in name or (
+        output and (output.name != "out" or any(a.name in {"out_len", "out_count"} for a in params))
+    ):
         return "array, storage, or multiple output parameters"
     for param in params:
         if param.kind not in types.abi:
@@ -142,7 +145,14 @@ def classify(name: str, result: str, args: list[Argument], types: Types) -> Func
         return "array, storage, or multiple output parameters"
     if (output and result != "int32_t") or (not output and (result not in types.abi or detail)):
         return f"unsupported scalar result convention: {result}"
-    return Function(name, inputs, output.kind if output else result, output, detail)
+    return Function(
+        name,
+        inputs,
+        output.kind if output else result,
+        output,
+        detail,
+        params.index(output) if output else 0,
+    )
 
 
 def read_header(text: str) -> tuple[Types, list[Function], dict[str, str]]:
@@ -271,9 +281,9 @@ def cell(kind: str, value: Value, types: Types) -> str:
     if shape == "u":
         fields = [getattr(value, name) for name, _ in types.abi[kind]._fields_]
         return "u:" + ",".join(cell("double", field, types) for field in fields)
-    if kind == "double":
+    if types.abi[kind] is ctypes.c_double:
         return "d:" + struct.pack(">d", value).hex()
-    if kind == "float":
+    if types.abi[kind] is ctypes.c_float:
         return "f:" + struct.pack(">f", value).hex()
     return f"i:{value}"
 
@@ -291,8 +301,8 @@ def invoke(library: object, function: Function, inputs: list, types: Types) -> t
     ]
     output = types.abi[function.result]()
     if function.output:
-        target.argtypes.append(ctypes.POINTER(types.abi[function.result]))
-        args.append(ctypes.byref(output))
+        target.argtypes.insert(function.output_index, ctypes.POINTER(types.abi[function.result]))
+        args.insert(function.output_index, ctypes.byref(output))
     if function.detail:
         target.argtypes.append(ctypes.c_void_p)
         args.append(None)
@@ -508,7 +518,11 @@ def execute(runner: Runner, functions: list[Function], count: int, root: Path) -
     ranges, forms, findings = metadata(root)
     rng = ReplayRandom(runner.seed)
     by_name = {f.name: f for f in functions}
-    variants = {f.name for f in functions if f.name.endswith(("_f32", "_u", "_ratio", "_i64"))}
+    variants = {
+        f.name
+        for f in functions
+        if f.name.endswith(("_f32", "_u", "_ratio", "_i64")) and f.name.rsplit("_", 1)[0] in by_name
+    }
     no_inputs = []
     print(f"open findings: {len(findings)}")
     for function in functions:
