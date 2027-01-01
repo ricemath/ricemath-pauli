@@ -30,8 +30,8 @@ parse_pauli	array, text, callback, or non-number structure: s (char)
 write_pauli	array, text, callback, or non-number structure: p (rm_pauli_string)
 parse_tableau	array, text, callback, or non-number structure: s (char)
 write_tableau	array, text, callback, or non-number structure: t (rm_pauli_tableau)
-error_kind_name	non-number return: const char *
-version	non-number return: const char *
+error_kind_name	unsupported scalar result convention: const char *
+version	unsupported scalar result convention: const char *
 apply_sqrt_x	array, storage, or multiple output parameters
 apply_sqrt_x_dag	array, storage, or multiple output parameters
 apply_sqrt_y	array, storage, or multiple output parameters

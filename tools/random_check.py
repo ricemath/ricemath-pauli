@@ -15,8 +15,8 @@ import math
 import os
 import random
 import re
-import secrets
 import runpy
+import secrets
 import struct
 import sys
 from dataclasses import dataclass
@@ -24,6 +24,11 @@ from pathlib import Path
 from typing import Any
 
 Value = int | float | ctypes.Structure
+
+
+class ReplayRandom(random.Random):
+    """Deterministic test sampling, never used for cryptographic purposes."""
+
 
 ROOT = Path(__file__).resolve().parent.parent
 PREFIX = "rm_pauli_"
@@ -92,9 +97,7 @@ def argument(text: str) -> Argument:
 def header_types(text: str) -> Types:
     """Recognize ratio and uncertain structures by their two scalar fields."""
     types = Types(dict(SCALARS), {})
-    for body, name in re.findall(
-        r"typedef\s+struct\s+\w+\s*\{([^}]+)\}\s*(\w+)\s*;", text
-    ):
+    for body, name in re.findall(r"typedef\s+struct\s+\w+\s*\{([^}]+)\}\s*(\w+)\s*;", text):
         fields = [argument(field) for field in body.split(";") if field.strip()]
         names = [field.name for field in fields]
         if names == ["numerator", "denominator"]:
@@ -116,9 +119,7 @@ def header_types(text: str) -> Types:
     return types
 
 
-def classify(
-    name: str, result: str, args: list[Argument], types: Types
-) -> Function | str:
+def classify(name: str, result: str, args: list[Argument], types: Types) -> Function | str:
     """Return a scalar signature or an explicit reason for exclusion."""
     detail = bool(args and args[-1].kind == "rm_pauli_error_detail")
     params = args[:-1] if detail else args
@@ -134,12 +135,8 @@ def classify(
             return f"array or pointer input: {param.name}"
     if len(outputs) > 1:
         return "array, storage, or multiple output parameters"
-    if output and result != "int32_t":
-        return "unsupported status return type"
-    if not output and result not in types.abi:
-        return f"non-number return: {result}"
-    if not output and detail:
-        return "status function without a scalar output"
+    if (output and result != "int32_t") or (not output and (result not in types.abi or detail)):
+        return f"unsupported scalar result convention: {result}"
     return Function(name, inputs, output.kind if output else result, output, detail)
 
 
@@ -150,9 +147,7 @@ def read_header(text: str) -> tuple[Types, list[Function], dict[str, str]]:
     functions, excluded = [], {}
     pattern = r"(?m)^\s*((?:const\s+)?\w+\s*\*?)\s*\b(rm_pauli_\w+)\s*\(([^;{}]*)\)\s*;"
     for result, name, raw in re.findall(pattern, text):
-        params = (
-            [] if raw.strip() in ("", "void") else [argument(a) for a in raw.split(",")]
-        )
+        params = [] if raw.strip() in ("", "void") else [argument(a) for a in raw.split(",")]
         found = classify(name, " ".join(result.split()), params, types)
         if isinstance(found, str):
             excluded[name] = found
@@ -175,9 +170,7 @@ def rows(path: Path) -> list[dict[str, str]]:
         return []
     with path.open(encoding="utf-8") as source:
         return list(
-            csv.DictReader(
-                (line for line in source if not line.startswith("#")), delimiter="\t"
-            )
+            csv.DictReader((line for line in source if not line.startswith("#")), delimiter="\t")
         )
 
 
@@ -192,9 +185,7 @@ def metadata(root: Path) -> tuple[dict, dict, set[str]]:
         *sorted((root / "docs/number-forms").glob("*.tsv")),
     ]:
         forms.update({row["function"]: row for row in rows(path)})
-    findings = {
-        row["function"] for row in rows(root / "tools/random_inputs.d/findings.tsv")
-    }
+    findings = {row["function"] for row in rows(root / "tools/random_inputs.d/findings.tsv")}
     return ranges, forms, findings
 
 
@@ -282,9 +273,7 @@ def cell(kind: str, value: Value, types: Types) -> str:
     return f"i:{value}"
 
 
-def invoke(
-    library: object, function: Function, inputs: list, types: Types
-) -> tuple[int, Any]:
+def invoke(library: object, function: Function, inputs: list, types: Types) -> tuple[int, Any]:
     """Call one ABI function, honoring status and output-pointer conventions."""
     target = getattr(library, function.name)
     target.argtypes = [
@@ -317,17 +306,13 @@ def plain_inputs(function: Function, values: list, types: Types) -> list:
     ]
 
 
-def form_inputs(
-    function: Function, base: list, rng: random.Random, types: Types
-) -> list:
+def form_inputs(function: Function, base: list, rng: random.Random, types: Types) -> list:
     """Construct rounded floats, uncertainties and small exact ratio inputs."""
     values = []
     for arg, value in zip(function.inputs, base, strict=True):
         shape = types.shapes.get(arg.kind)
         if shape == "r":
-            values.append(
-                types.abi[arg.kind](rng.randint(-1000, 1000), rng.randint(1, 1000))
-            )
+            values.append(types.abi[arg.kind](rng.randint(-1000, 1000), rng.randint(1, 1000)))
         elif shape == "u":
             uncertainty = abs(value) * math.exp(
                 rng.uniform(
@@ -396,13 +381,11 @@ class Runner:
         self,
         function: Function,
         inputs: list,
-        actual: str,
-        expected: str,
-        difference: float | str,
-        limit: str,
+        results: tuple[str, str, float | str, str],
     ) -> None:
         """Print one complete, replayable failed-case diagnostic."""
         self.failures += 1
+        actual, expected, difference, limit = results
         details = ", ".join(
             f"{arg.name}={describe(arg.kind, value, self.types)}"
             for arg, value in zip(function.inputs, inputs, strict=True)
@@ -430,9 +413,7 @@ class Runner:
         )
         self.cases += 1
 
-    def sample(
-        self, function: Function, source: dict, count: int, rng: random.Random
-    ) -> list:
+    def sample(self, function: Function, source: dict, count: int, rng: random.Random) -> list:
         """Draw valid cases, with at most twenty retries after the initial call."""
         accepted = []
         for _ in range(count):
@@ -448,10 +429,7 @@ class Runner:
                 self.failure(
                     function,
                     values,
-                    f"status {status}",
-                    "valid case",
-                    "n/a",
-                    "20 retries",
+                    (f"status {status}", "valid case", "n/a", "20 retries"),
                 )
         if accepted:
             self.functions += 1
@@ -466,8 +444,7 @@ class Runner:
             for _attempt in range(RETRIES + 1):
                 values = form_inputs(form, inputs, rng, self.types)
                 reference = [
-                    numeric(a.kind, v, self.types)
-                    for a, v in zip(form.inputs, values, strict=True)
+                    numeric(a.kind, v, self.types) for a, v in zip(form.inputs, values, strict=True)
                 ]
                 status, expected = invoke(self.library, base, reference, self.types)
                 if status:
@@ -477,35 +454,34 @@ class Runner:
                     self.failure(
                         form,
                         values,
-                        f"status {status}",
-                        describe(base.result, expected, self.types),
-                        "n/a",
-                        "success for valid plain inputs",
+                        (
+                            f"status {status}",
+                            describe(base.result, expected, self.types),
+                            "n/a",
+                            "success for valid plain inputs",
+                        ),
                     )
                     break
                 self.record(form, values, actual)
                 valid += 1
-                good, difference, limit = comparison(
-                    form, actual, expected, mode, self.types
-                )
+                good, difference, limit = comparison(form, actual, expected, mode, self.types)
                 if not good:
                     self.failure(
                         form,
                         values,
-                        describe(form.result, actual, self.types),
-                        describe(base.result, expected, self.types),
-                        difference,
-                        limit,
+                        (
+                            describe(form.result, actual, self.types),
+                            describe(base.result, expected, self.types),
+                            difference,
+                            limit,
+                        ),
                     )
                 break
             else:
                 self.failure(
                     form,
                     values,
-                    "no valid plain case",
-                    "valid case",
-                    "n/a",
-                    "20 retries",
+                    ("no valid plain case", "valid case", "n/a", "20 retries"),
                 )
         if valid:
             self.functions += 1
@@ -514,8 +490,7 @@ class Runner:
 def check_coverage(root: Path, excluded: dict[str, str]) -> None:
     """Require a current, complete exclusion list rather than silently skip APIs."""
     recorded = {
-        row["function"]: row["reason"]
-        for row in rows(root / "tools/random_inputs.d/not-drawn.tsv")
+        row["function"]: row["reason"] for row in rows(root / "tools/random_inputs.d/not-drawn.tsv")
     }
     wanted = {name.removeprefix(PREFIX): reason for name, reason in excluded.items()}
     if recorded != wanted:
@@ -526,11 +501,9 @@ def check_coverage(root: Path, excluded: dict[str, str]) -> None:
 def execute(runner: Runner, functions: list[Function], count: int, root: Path) -> int:
     """Sample base APIs and compare their forms, in header declaration order."""
     ranges, forms, findings = metadata(root)
-    rng = random.Random(runner.seed)  # noqa: S311 -- replayable test inputs, no cryptography
+    rng = ReplayRandom(runner.seed)
     by_name = {f.name: f for f in functions}
-    variants = {
-        f.name for f in functions if f.name.endswith(("_f32", "_u", "_ratio", "_i64"))
-    }
+    variants = {f.name for f in functions if f.name.endswith(("_f32", "_u", "_ratio", "_i64"))}
     no_inputs = []
     print(f"open findings: {len(findings)}")
     for function in functions:
@@ -557,21 +530,17 @@ def execute(runner: Runner, functions: list[Function], count: int, root: Path) -
                     forms.get(name, {}).get(column, "rounded"),
                     rng,
                 )
-    print(
-        f"no inputs: {len(no_inputs)}"
-        + ("; " + ", ".join(no_inputs) if no_inputs else "")
-    )
+    print(f"no inputs: {len(no_inputs)}" + ("; " + ", ".join(no_inputs) if no_inputs else ""))
     if runner.cases == 0:
         runner.failures += 1
         print("random check: table has no case")
     if runner.failures:
         print(
-            f"random check: {runner.failures} failures; repeat with RICEMATH_RANDOM_SEED={runner.seed}"
+            f"random check: {runner.failures} failures; "
+            f"repeat with RICEMATH_RANDOM_SEED={runner.seed}"
         )
         return 1
-    print(
-        f"random check: {runner.cases} cases, {runner.functions} functions, 0 failures"
-    )
+    print(f"random check: {runner.cases} cases, {runner.functions} functions, 0 failures")
     return 0
 
 
@@ -597,27 +566,23 @@ def main() -> int:
         return self_test()
     seed = seed_value()
     print(f"random check: seed {seed}", flush=True)
+    if args.count <= 0:
+        print("random check: --count must be positive")
+        print(f"random check: 1 failures; repeat with RICEMATH_RANDOM_SEED={seed}")
+        return 1
     try:
-        if args.count <= 0:
-            message = "--count must be positive"
-            raise ValueError(message)
         types, functions, excluded = read_header(
             (ROOT / "capi/include/ricemath_pauli.h").read_text(encoding="utf-8")
         )
         if args.write_not_drawn:
             text = "function\treason\n" + "".join(
-                f"{name.removeprefix(PREFIX)}\t{reason}\n"
-                for name, reason in excluded.items()
+                f"{name.removeprefix(PREFIX)}\t{reason}\n" for name, reason in excluded.items()
             )
-            (ROOT / "tools/random_inputs.d/not-drawn.tsv").write_text(
-                text, encoding="utf-8"
-            )
+            (ROOT / "tools/random_inputs.d/not-drawn.tsv").write_text(text, encoding="utf-8")
             return 0
         check_coverage(ROOT, excluded)
         library = args.library or Path(
-            os.environ.get(
-                "RICEMATH_PAULI_LIB", ROOT / "target/release/libricemath_pauli_capi.so"
-            )
+            os.environ.get("RICEMATH_PAULI_LIB", ROOT / "target/release/libricemath_pauli_capi.so")
         )
         loaded = ctypes.CDLL(str(library.resolve()))
         with (
@@ -626,9 +591,7 @@ def main() -> int:
             else contextlib.nullcontext(io.StringIO()) as table
         ):
             table.write(f"# seed {seed}\n")
-            return execute(
-                Runner(seed, types, loaded, table), functions, args.count, ROOT
-            )
+            return execute(Runner(seed, types, loaded, table), functions, args.count, ROOT)
     except (
         OSError,
         ValueError,
@@ -645,9 +608,7 @@ def self_test() -> int:
     """Exercise the real sampling and comparison paths with stand-in C calls."""
     # The stand-in suite is kept separate so production execution never imports it.
     path = ROOT / "tools/random_check_self_test.py"
-    namespace = runpy.run_path(
-        str(path), init_globals={"checker": sys.modules[__name__]}
-    )
+    namespace = runpy.run_path(str(path), init_globals={"checker": sys.modules[__name__]})
     return namespace["run"]()
 
 

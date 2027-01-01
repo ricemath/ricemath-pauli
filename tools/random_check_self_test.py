@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 # Supplied by runpy.run_path; no import search path change is needed with python -I.
-checker: object
+checker = globals()["checker"]
 HEADER = """
 typedef struct ratio { int64_t numerator; int64_t denominator; } ratio;
 typedef struct uncertain { double value; double standard_uncertainty; } uncertain;
@@ -70,9 +70,7 @@ def sample(root: Path, seed: int, *, wrong: bool = False) -> tuple[int, str, str
     with contextlib.redirect_stdout(stdout):
         print(f"random check: seed {seed}")
         table.write(f"# seed {seed}\n")
-        status = checker.execute(
-            runner, [f for f in functions if not f.output], 8, root
-        )
+        status = checker.execute(runner, [f for f in functions if not f.output], 8, root)
     return status, stdout.getvalue(), table.getvalue()
 
 
@@ -132,14 +130,16 @@ def test_retries() -> None:
     retry = next(f for f in functions if f.name == "rm_pauli_retry")
     source = {"x": {"low": "1", "high": "2", "kind": "real"}}
     with contextlib.redirect_stdout(io.StringIO()):
-        assert runner.sample(retry, source, 1, checker.random.Random(9)) == []
+        assert runner.sample(retry, source, 1, checker.ReplayRandom(9)) == []
     assert library.rm_pauli_retry.calls == checker.RETRIES + 1
     assert runner.failures == 1
     library.rm_pauli_retry = Call(
-        lambda _x, out, _detail: setattr(out._obj, "value", 4) or 0
+        lambda _x, out, _detail: (
+            setattr(ctypes.cast(out, ctypes.POINTER(ctypes.c_double)).contents, "value", 4) or 0
+        )
     )
     runner.failures = 0
-    assert len(runner.sample(retry, source, 1, checker.random.Random(9))) == 1
+    assert len(runner.sample(retry, source, 1, checker.ReplayRandom(9))) == 1
     assert runner.failures == 0
     print("self-test: retry limit: PASS")
 
@@ -185,12 +185,10 @@ def test_forms(root: Path) -> None:
     ratio = by_name["rm_pauli_square_ratio"]
     assert checker.comparison(ratio, 1 + 1e-10, 1, "exact", types)[0]
     assert not checker.comparison(ratio, 1 + 1e-7, 1, "exact", types)[0]
-    assert not checker.comparison(
-        uncertain, types.abi["uncertain"](1, -1), 1, "", types
-    )[0]
-    assert not checker.comparison(
-        uncertain, types.abi["uncertain"](1, float("nan")), 1, "", types
-    )[0]
+    assert not checker.comparison(uncertain, types.abi["uncertain"](1, -1), 1, "", types)[0]
+    assert not checker.comparison(uncertain, types.abi["uncertain"](1, float("nan")), 1, "", types)[
+        0
+    ]
     print("self-test: number forms: PASS")
 
 
