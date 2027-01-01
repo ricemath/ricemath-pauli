@@ -307,7 +307,7 @@ fn fixture_coverage_matches_report() {
     assert_eq!(coverage.contains("| yes |"), all.is_subset(&inputs));
 }
 
-/// Given the recheck report, when read, then closed findings and follow-ups agree with its grade.
+/// Given the recheck report, when read, then findings and follow-ups agree with its verdicts.
 #[test]
 fn recheck_report_and_followups_are_consistent() {
     let report = include_str!("../docs/sverif/report.md");
@@ -316,8 +316,8 @@ fn recheck_report_and_followups_are_consistent() {
     assert!(report.contains("### F2 (grade B): closed"));
     assert!(report.contains("### F3 (grade C): open"));
     assert!(report.contains("### F4 (grade B): closed"));
-    for closed in ["| D7.7 | yes |", "| D5.21 | no |", "| D7.12 | no |"] {
-        assert!(report.contains(closed), "recheck 3 verdict {closed}");
+    for closed in ["| D7.7 | yes |", "| D5.21 | yes |", "| D7.12 | no |"] {
+        assert!(report.contains(closed), "current verdict {closed}");
     }
     let fields: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
     assert_eq!(fields.len(), 4);
@@ -325,7 +325,7 @@ fn recheck_report_and_followups_are_consistent() {
     assert_eq!(fields[1], "C");
     assert_eq!(fields[2].len(), 10);
     assert!(fields[3].len() >= 7 && fields[3].bytes().all(|b| b.is_ascii_hexdigit()));
-    let blocks: Vec<_> = followups
+    let blocks: Vec<_> = followups[followups.find("KEY_TAIL:").unwrap()..]
         .split("\n\n")
         .filter(|b| !b.trim().is_empty())
         .collect();
@@ -333,6 +333,31 @@ fn recheck_report_and_followups_are_consistent() {
     for (index, block) in blocks.iter().enumerate() {
         check_followup_block(index + 1, block);
     }
+}
+
+/// Given open or skipped statements, when followups are read, then each has proof or a limit.
+#[test]
+fn every_open_finding_has_a_repair_or_reason() {
+    let report = include_str!("../docs/sverif/report.md");
+    let followups = include_str!("../docs/sverif/followups.md");
+    for id in ["F1", "F2", "F3", "F4", "D3.24", "D4.15", "D5.21", "D7.12"] {
+        let prefix = format!("| {id} | repaired | ");
+        let rows: Vec<_> = followups
+            .lines()
+            .filter(|l| l.starts_with(&prefix))
+            .collect();
+        assert_eq!(rows.len(), 1, "one repair entry required for {id}");
+        assert!(rows[0].contains("tests/") || rows[0].contains("limit:"));
+    }
+    for row in report.lines().filter(|l| l.starts_with("| D")) {
+        let fields: Vec<_> = row.split('|').map(str::trim).collect();
+        if matches!(fields[2], "no" | "SKIPPED") {
+            let prefix = format!("| {} | repaired | limit:", fields[1]);
+            assert!(followups.lines().any(|l| l.starts_with(&prefix)), "{row}");
+        }
+    }
+    assert!(followups.contains("No ignored tests remain"));
+    assert!(followups.contains("upstream sources"));
 }
 
 /// Checks one R5 follow-up block: key, fields, Pass when line and Given/When/Then criteria.
