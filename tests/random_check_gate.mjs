@@ -40,3 +40,10 @@ exec '${python}' "$@"
   assert.notEqual(result.status, 0, result.stdout + result.stderr);
   assert.match(result.stderr, /table has no case/);
 });
+
+test('gate part records a nonempty real C table and completes successfully', () => {
+  const result = gate({ RICEMATH_RANDOM_SEED: '42' });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /random check: seed 42/);
+  assert.match(result.stdout, /random check: 1600 cases, 8 functions, 0 failures/);
+});

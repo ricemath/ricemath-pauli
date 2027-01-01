@@ -97,7 +97,7 @@ def argument(text: str) -> Argument:
 def header_types(text: str) -> Types:
     """Recognize ratio and uncertain structures by their two scalar fields."""
     types = Types(dict(SCALARS), {})
-    for body, name in re.findall(r"typedef\s+struct\s+\w+\s*\{([^}]+)\}\s*(\w+)\s*;", text):
+    for body, name in re.findall(r"typedef\s+struct\s*(?:\w+\s*)?\{([^}]+)\}\s*(\w+)\s*;", text):
         fields = [argument(field) for field in body.split(";") if field.strip()]
         names = [field.name for field in fields]
         if names == ["numerator", "denominator"]:
@@ -116,6 +116,11 @@ def header_types(text: str) -> Types:
             },
         )
         types.shapes[name] = shape
+    for original, alias in re.findall(r"typedef\s+(\w+)\s+(\w+)\s*;", text):
+        if original in types.abi:
+            types.abi[alias] = types.abi[original]
+            if original in types.shapes:
+                types.shapes[alias] = types.shapes[original]
     return types
 
 
@@ -419,7 +424,7 @@ class Runner:
         for _ in range(count):
             for _attempt in range(RETRIES + 1):
                 values = [draw(arg, source[arg.name], rng) for arg in function.inputs]
-                values = plain_inputs(function, values, self.types)
+                values = form_inputs(function, values, rng, self.types)
                 status, result = invoke(self.library, function, values, self.types)
                 if status == 0:
                     self.record(function, values, result)
@@ -513,6 +518,12 @@ def execute(runner: Runner, functions: list[Function], count: int, root: Path) -
         source = sources(function, ranges, forms, root)
         if not source and function.inputs:
             no_inputs.append(name)
+            no_inputs.extend(
+                form.removeprefix(PREFIX)
+                for form in sorted(variants)
+                if form.rsplit("_", 1)[0] == function.name
+                and form.removeprefix(PREFIX) not in findings
+            )
             continue
         accepted = runner.sample(function, source, count, rng)
         for suffix, column in (
