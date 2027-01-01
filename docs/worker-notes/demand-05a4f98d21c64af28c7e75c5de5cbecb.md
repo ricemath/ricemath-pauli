@@ -6,3 +6,4 @@ Added a failing C coverage test first; implementing index validation in the exis
 The first mw-test invocation rejected cargo-style arguments; reran the focused Rust test directly and tried mw-test with its file-only syntax.
 Both focused C coverage tests passed (0.24 s); corrected formatting and Python exception-message lints, and added an exact C bit-word edge test.
 C fixture replay, state replay, surface matrix, index and API-name tests passed. Clippy found unnecessary raw-string hashes in the new test; removed them.
+Clippy is clean; all 3 new C tests and 4 COBOL/XLL coverage tests pass. Shared coverage reports 73 C functions across 12 languages; compiling focused Kotlin/Java/Swift coverage tests.
