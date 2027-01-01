@@ -1,6 +1,7 @@
 """Generate the C99 interface from the Rust C ABI, or check it with --check."""
 
 import argparse
+import csv
 import pathlib
 import re
 import sys
@@ -126,6 +127,26 @@ def render(item: str) -> str:
     return function(*signature.groups())
 
 
+def check_number_forms(header: str) -> None:
+    """Check C forms against the shared index; a dash must not create an export."""
+    with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8", newline="") as source:
+        rows = list(csv.DictReader(source, delimiter="\t"))
+    if not rows:
+        raise ValueError("docs/number-forms.tsv: no functions")
+    for row in rows:
+        name = row["function"]
+        for column, suffix in [("f32", "f32"), ("ratio", "ratio"), ("integer", "i64")]:
+            declaration = f"rm_pauli_{name}_{suffix}("
+            present = declaration in header
+            if row[column] == "-":
+                if present:
+                    raise ValueError(f"{declaration}: form is absent from the index")
+                if not row["reason"].strip():
+                    raise ValueError(f"{name}: absent form needs a reason")
+            elif not present:
+                raise ValueError(f"{declaration}: missing indexed C form")
+
+
 def generate() -> str:
     """Generate the complete header, reporting the source line for invalid ABI items."""
     source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")
@@ -139,7 +160,9 @@ def generate() -> str:
             line = source.count("\n", 0, match.start()) + 1
             msg = f"capi/src/lib.rs:{line}: {match[0]}: {error}"
             raise ValueError(msg) from error
-    return "\n".join([*lines, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
+    header = "\n".join([*lines, "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
+    check_number_forms(header)
+    return header
 
 
 def main() -> int:
