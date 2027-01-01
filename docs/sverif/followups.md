@@ -2,7 +2,7 @@
 
 Each entry is repaired by proof or by an explicit limit. A limit records why the literal
 check cannot be closed in this session; it does not turn a missing check into a pass.
-Historical findings in report.md remain as history. No new grade is assigned here.
+Historical findings in report.md remain as history. Recheck 5 (2026-12-31): focused tests pass; F3 (D7.12) and the SKIPPED D3.24, D4.15 stay open as limits; grade C.
 
 | Finding or statement | Status | Proof or reason |
 |---|---|---|
