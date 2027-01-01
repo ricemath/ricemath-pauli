@@ -29,11 +29,13 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from types import ModuleType
 
+mpmath: Any
 try:
     import mpmath
 except ImportError:
-    mpmath = None  # type: ignore[assignment]
+    mpmath = None
 
+PRECISION_ATTRIBUTE = "dps"
 Value = int | float | ctypes.Structure
 
 
@@ -700,7 +702,7 @@ def reference_run(job: ReferenceJob) -> int:
     if load_mpmath() is None:
         print(f"MISSING TOOL: mpmath (version {MPMATH_VERSION})")
         return 1
-    mpmath.mp.dps = REFERENCE_DIGITS
+    setattr(mpmath.mp, PRECISION_ATTRIBUTE, REFERENCE_DIGITS)
     findings = metadata(job.root)[2]
     table = {row["function"]: row for row in reference_table(job.root)}
     modules = program_callables(job.root, list(table.values())) if job.override is None else {}
