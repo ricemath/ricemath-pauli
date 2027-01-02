@@ -14,6 +14,7 @@ The values are exact (bits, signs, phases): there is no tolerance.
 
 import argparse
 import hashlib
+import importlib
 import pathlib
 import platform
 import random
@@ -29,8 +30,8 @@ except ImportError:  # only the table writer needs it; the random check does not
     sympy = None
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import dense
-import model
+dense = importlib.import_module("dense")
+model = importlib.import_module("model")
 
 VERSION = "1.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent

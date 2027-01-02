@@ -11,11 +11,13 @@ basis index.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from itertools import product
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 sympy: Any
 try:
@@ -121,8 +123,9 @@ def tableau_of_unitary(n: int, u: np.ndarray) -> str | None:
 if sympy is not None:
     S_ONE = {"I": sympy.eye(2), "X": sympy.Matrix([[0, 1], [1, 0]]),
              "Y": sympy.Matrix([[0, -sympy.I], [sympy.I, 0]]), "Z": sympy.Matrix([[1, 0], [0, -1]]),
-             "S": sympy.Matrix([[1, 0], [0, sympy.I]]), "SDG": sympy.Matrix([[1, 0], [0, -sympy.I]])}
-    S_H2 = sympy.Matrix([[1, 1], [1, -1]])  # sqrt(2) H: conjugation by it is conjugation by H, over 2
+             "S": sympy.Matrix([[1, 0], [0, sympy.I]]),
+             "SDG": sympy.Matrix([[1, 0], [0, -sympy.I]])}
+    S_H2 = sympy.Matrix([[1, 1], [1, -1]])  # sqrt(2) H: same conjugation as H, over 2
     S_PHASE = {0: sympy.Integer(1), 1: sympy.I, 2: sympy.Integer(-1), 3: -sympy.I}
 
 
