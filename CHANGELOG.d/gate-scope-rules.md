@@ -1,0 +1,1 @@
+- Review gate: a change only in tests/ runs the Rust steps and no language step; a gate part, language_gaps file or lint file of one language counts for that language; AGENTS.md, README.md and pages under docs/ no longer force the whole gate. A change in src/ or capi/ or an unknown file still runs the whole gate.
