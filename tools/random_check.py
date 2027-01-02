@@ -710,7 +710,9 @@ def reference_run(job: ReferenceJob) -> int:
     rng = ReplayRandom(job.seed)
     failures = compared = no_line = done = 0
     none = sum(
-        1 for r in table.values() if r["callable"] == "none" and r["function"] not in ("dense", "model")
+        1
+        for r in table.values()
+        if r["callable"] == "none" and r["function"] not in ("dense", "model")
     )
     for function in job.functions:
         name = function.name.removeprefix(PREFIX)
