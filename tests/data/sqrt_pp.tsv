@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_sqrt_pp.py 1.0; python 3.14.4; numpy 2.5.5; date 2026-12-01
+# generator: tools/oracle/gen_sqrt_pp.py 1.0; python 3.14.4; numpy 2.3.5; date 2026-12-01
 # exact text; O numpy, S exact Gaussian integers; seed 20261201; 66 rows
 function	n	a	b	tableau	o	route
 apply_sqrt_xx	2	0	1	+XI,+IX,+ZI,+IZ	+XI,+IX,-YX,-XY	OS

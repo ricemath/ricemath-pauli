@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_two_more.py 1.0; python 3.12.3; numpy 1.26.4; date 2026-12-01
+# generator: tools/oracle/gen_two_more.py 1.0; python 3.14.4; numpy 2.3.5; date 2026-12-01
 # file: CY, ISWAP, ISWAP_DAG on a tableau; 54 rows; seed 20261201
 # values are exact: compare the text form; ERROR: the function must return an Err
 # route: O numpy table, S exact Gaussian integers, M model.py compose
