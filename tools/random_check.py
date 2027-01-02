@@ -658,6 +658,7 @@ class ReferenceJob:
     library: object
     count: int
     override: dict[str, Any] | None = None
+    complete: bool = False
 
 
 def compare_reference(
@@ -709,7 +710,7 @@ def reference_run(job: ReferenceJob) -> int:
     rng = ReplayRandom(job.seed)
     failures = compared = no_line = done = 0
     none = sum(
-        1 for r in table.values() if r["callable"] == "none" and r["function"] != "dense"
+        1 for r in table.values() if r["callable"] == "none" and r["function"] not in ("dense", "model")
     )
     for function in job.functions:
         name = function.name.removeprefix(PREFIX)
@@ -730,6 +731,9 @@ def reference_run(job: ReferenceJob) -> int:
         f"reference: {done} functions, none: {none}, no line: {no_line}, "
         f"open findings: {len(findings)}"
     )
+    if job.complete and no_line:
+        failures += 1
+        print(f"random check: {no_line} drawn functions have no line in tools/random_reference.d/")
     if compared == 0:
         failures += 1
         print("random check: no reference case was compared")
@@ -785,6 +789,7 @@ def main() -> int:
     parser.add_argument("--library", type=Path)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--reference", action="store_true")
+    parser.add_argument("--complete", action="store_true")
     parser.add_argument("--write-not-drawn", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -811,7 +816,10 @@ def main() -> int:
         )
         loaded = ctypes.CDLL(str(library.resolve()))
         if args.reference:
-            return reference_run(ReferenceJob(seed, ROOT, functions, types, loaded, args.count))
+            job = ReferenceJob(
+                seed, ROOT, functions, types, loaded, args.count, complete=args.complete
+            )
+            return reference_run(job)
         with (
             args.table.open("w", encoding="utf-8", newline="\n")
             if args.table

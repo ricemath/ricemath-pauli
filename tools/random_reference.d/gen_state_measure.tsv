@@ -1,0 +1,10 @@
+function	program	callable	arguments	relative	absolute	source
+zero_state	gen_state_measure.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a state vector of numpy with stabilizer states, no closed form
+state_apply_gate	gen_state_measure.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a state vector of numpy with stabilizer states, no closed form
+state_apply_circuit	gen_state_measure.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a state vector of numpy with stabilizer states, no closed form
+measure_z	gen_state_measure.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a state vector of numpy with stabilizer states, no closed form
+measure_pauli	gen_state_measure.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a state vector of numpy with stabilizer states, no closed form
+expectation	gen_state_measure.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a state vector of numpy with stabilizer states, no closed form
+reset_z	gen_state_measure.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a state vector of numpy with stabilizer states, no closed form
+stabilizer_canonical_form	gen_state_measure.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a state vector of numpy with stabilizer states, no closed form
+states_equal	gen_state_measure.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a state vector of numpy with stabilizer states, no closed form
