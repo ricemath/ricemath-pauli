@@ -48,6 +48,11 @@ def circuit(text: str) -> tuple[list[tuple], int]:
         gates.append(("X", target))
     assert len(gates) <= 3 * len(support)
     return gates, target
+def bound_of(n: int) -> int:
+    """Return the gate bound of the Pauli-to-Z circuit: three gates for each qubit."""
+    return 3 * n
+
+
 def generate(date: str) -> None:
     """Write only generated exact reference values after independent checks."""
     model, dense = ORACLES["model"], ORACLES["dense"]
@@ -71,7 +76,7 @@ def generate(date: str) -> None:
                 route += "O"
         rows.append(f"pauli_to_z_circuit\t{n}\t{text}\t{output}\t{route}")
     for n in (0, 1, 2, 64, 65, 16384, 16385):
-        output = str(3 * n) if 1 <= n <= 16384 else "ERROR"
+        output = str(bound_of(n)) if 1 <= n <= 16384 else "ERROR"
         rows.append(f"pauli_to_z_bound\t{n}\t-\t{output}\tS")
     (ROOT / "tests" / "data" / "pauli_to_z.tsv").write_text("\n".join(rows) + "\n")
 

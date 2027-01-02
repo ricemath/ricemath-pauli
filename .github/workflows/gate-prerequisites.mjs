@@ -18,6 +18,8 @@ const tools =
   "c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint dotnet java javac javadoc mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc".split(
     " ",
   );
+// Python modules of the gate image, checked by the tools of tools/gate.d/.
+export const pythonModules = ["mpmath 1.3.0"];
 const targets = [
   "thumbv7em-none-eabihf",
   "wasm32-unknown-unknown",

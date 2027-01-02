@@ -1,0 +1,2 @@
+function	program	callable	arguments	relative	absolute	source
+conjugate_inverse	gen_conjugate_inverse.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form

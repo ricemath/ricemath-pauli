@@ -1,0 +1,3 @@
+function	program	callable	arguments	relative	absolute	source
+parse_pauli_sparse	gen_sparse_text.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+write_pauli_sparse	gen_sparse_text.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form

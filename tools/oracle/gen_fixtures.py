@@ -14,6 +14,7 @@ The values are exact (bits, signs, phases): there is no tolerance.
 
 import argparse
 import hashlib
+import importlib
 import pathlib
 import platform
 import random
@@ -21,11 +22,16 @@ import sys
 from typing import Any
 
 import numpy as np
-import sympy
+
+sympy: Any
+try:
+    import sympy
+except ImportError:  # only the table writer needs it; the random check does not
+    sympy = None
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import dense
-import model
+dense = importlib.import_module("dense")
+model = importlib.import_module("model")
 
 VERSION = "1.0"
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
@@ -229,18 +235,37 @@ def pauli_rows(rng: random.Random) -> list[tuple[Any, ...]]:
     return rows
 
 
+def words_of(n: int) -> int:
+    """Return the number of 64-bit words for n qubits (ceiling of n / 64)."""
+    return (n + 63) // 64
+
+
+def bits_len_of(n: int) -> int:
+    """Return the length of the tableau bit storage: 4 rows of n times the words."""
+    return 4 * n * words_of(n)
+
+
+def signs_len_of(n: int) -> int:
+    """Return the number of words of the 2n sign bits."""
+    return (2 * n + 63) // 64
+
+
+def synthesis_bound_of(n: int) -> int:
+    """Return the gate-count bound of the synthesis, from the GF(2) model."""
+    return model.synthesis_bound(n)
+
+
 def size_rows() -> list[tuple[Any, ...]]:
     """Return the rows of the sizes fixture."""
     rows: list[tuple[Any, ...]] = [
-        ("words", n, (n + 63) // 64)
+        ("words", n, words_of(n))
         for n in (0, 1, 2, 63, 64, 65, 127, 128, 129, 1000, 16383, 16384, 16385)
     ]
     for n in (1, 2, 3, 63, 64, 65, 1000, 16384, 0, 16385):
         ok = 1 <= n <= 16384
-        w = (n + 63) // 64
-        rows.append(("tableau_bits_len", n, 4 * n * w if ok else ERROR))
-        rows.append(("tableau_signs_len", n, (2 * n + 63) // 64 if ok else ERROR))
-        rows.append(("synthesis_bound", n, model.synthesis_bound(n) if ok else ERROR))
+        rows.append(("tableau_bits_len", n, bits_len_of(n) if ok else ERROR))
+        rows.append(("tableau_signs_len", n, signs_len_of(n) if ok else ERROR))
+        rows.append(("synthesis_bound", n, synthesis_bound_of(n) if ok else ERROR))
     return rows
 
 

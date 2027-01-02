@@ -149,3 +149,5 @@ In the files of tools/exact_scope.txt an exact number is a fraction of two integ
 A task that adds a source file with new functions adds its path to tools/exact_scope.txt.
 
 `tools/random_check.py` draws fresh scalar C inputs in the gate; replay a finding with `RICEMATH_RANDOM_SEED` (see `docs/random-input-check.md`).
+
+`python3 -I tools/random_check.py --reference` compares the Rust result on new random inputs with a 50 digit mpmath result (mpmath 1.3.0; without it the line `MISSING TOOL: mpmath (version 1.3.0)` and exit 1). The list is `tools/random_reference.d/PROGRAM.tsv`; a function with no independent calculation has a line `none` and a reason. An open fault goes to `tools/random_inputs.d/findings.tsv` only after the reference is proved right; never a larger limit.

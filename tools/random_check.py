@@ -10,8 +10,10 @@ import ast
 import contextlib
 import csv
 import ctypes
+import importlib.util
 import io
 import math
+import operator
 import os
 import random
 import re
@@ -21,8 +23,19 @@ import struct
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
+
+mpmath: Any
+try:
+    import mpmath
+except ImportError:
+    mpmath = None
+
+PRECISION_ATTRIBUTE = "dps"
 Value = int | float | ctypes.Structure
 
 
@@ -192,8 +205,9 @@ def rows(path: Path) -> list[dict[str, str]]:
 def metadata(root: Path) -> tuple[dict, dict, set[str]]:
     """Read ranges, example/form lists and open findings in a stable order."""
     ranges: dict[str, dict] = {}
-    for row in rows(root / "tools/random_inputs.d/ranges.tsv"):
-        ranges.setdefault(row["function"], {})[row["input"]] = row
+    for path in sorted((root / "tools/random_inputs.d").glob("ranges*.tsv")):
+        for row in rows(path):
+            ranges.setdefault(row["function"], {})[row["input"]] = row
     forms = {}
     for path in (
         root / "docs/number-forms.tsv",
@@ -578,6 +592,182 @@ def execute(runner: Runner, functions: list[Function], count: int, root: Path) -
     return 0
 
 
+MPMATH_VERSION = "1.3.0"
+REFERENCE_DIGITS = 50
+
+
+def load_mpmath() -> ModuleType | None:
+    """Return mpmath at the fixed version, or None (the caller fails, never skips)."""
+    return mpmath if mpmath is not None and mpmath.__version__ == MPMATH_VERSION else None
+
+
+def program_callables(root: Path, table: list[dict[str, str]]) -> dict[str, Any]:
+    """Import each oracle program named in the list as a module (it writes no file)."""
+    modules: dict[str, Any] = {}
+    for row in table:
+        name = row["program"]
+        if name in modules or row["callable"] == "none":
+            continue
+        path = root / "tools/oracle" / name
+        spec = importlib.util.spec_from_file_location(path.stem, path)
+        if spec is None or spec.loader is None:
+            message = f"cannot import {path}"
+            raise ValueError(message)
+        module = importlib.util.module_from_spec(spec)
+        sys.dont_write_bytecode = True
+        try:
+            spec.loader.exec_module(module)
+        except ImportError as error:
+            message = f"cannot import {name}: {error}"
+            raise ValueError(message) from error
+        modules[name] = module
+    return modules
+
+
+def reference_table(root: Path) -> list[dict[str, str]]:
+    """Read every PROGRAM.tsv of the list of references."""
+    table: list[dict[str, str]] = []
+    for path in sorted((root / "tools/random_reference.d").glob("*.tsv")):
+        table.extend(rows(path))
+    return table
+
+
+def reference_failure(
+    seed: int, function: Function, inputs: list, result: tuple[str, str, str, str], types: Types
+) -> None:
+    """Print one failed reference case with everything needed to replay it."""
+    details = ", ".join(
+        f"{arg.name}={describe(arg.kind, value, types)}"
+        for arg, value in zip(function.inputs, inputs, strict=True)
+    )
+    actual, expected, difference, limit = result
+    print(
+        f"seed {seed}; function {function.name}; inputs [{details}]; rust {actual}; "
+        f"reference {expected}; difference {difference}; limit {limit}"
+    )
+
+
+@dataclass
+class ReferenceJob:
+    """The inputs of one reference run."""
+
+    seed: int
+    root: Path
+    functions: list[Function]
+    types: Types
+    library: object
+    count: int
+    override: dict[str, Any] | None = None
+
+
+def compare_reference(
+    job: ReferenceJob,
+    function: Function,
+    row: dict[str, str],
+    call: Callable[..., float],
+    rng: random.Random,
+) -> tuple[int, int]:
+    """Compare one function on new inputs; return the cases compared and the failures."""
+    source = sources(function, *metadata(job.root)[:2], job.root)
+    names = row["arguments"].split(",")
+    if not source or names != [a.name for a in function.inputs]:
+        print(f"random check: reference {row['function']}: no inputs or wrong argument order")
+        return 0, 1
+    compared = failures = 0
+    for _ in range(job.count):
+        values = form_inputs(
+            function, [draw(a, source[a.name], rng) for a in function.inputs], rng, job.types
+        )
+        status, actual = invoke(job.library, function, values, job.types)
+        if status:
+            continue  # an invalid draw: the table mode reports such cases
+        compared += 1
+        mine = mpmath.mpf(numeric(function.result, actual, job.types))
+        theirs = mpmath.mpf(call(*values))
+        limit = max(mpmath.mpf(row["absolute"]), mpmath.mpf(row["relative"]) * abs(theirs))
+        if abs(mine - theirs) > limit:
+            failures += 1
+            results = (
+                mpmath.nstr(mine, 20),
+                mpmath.nstr(theirs, 20),
+                mpmath.nstr(abs(mine - theirs), 5),
+                str(limit),
+            )
+            reference_failure(job.seed, function, values, results, job.types)
+    return compared, failures
+
+
+def reference_run(job: ReferenceJob) -> int:
+    """Compare the Rust result with a 50 digit mpmath result on new random inputs."""
+    if load_mpmath() is None:
+        print(f"MISSING TOOL: mpmath (version {MPMATH_VERSION})")
+        return 1
+    setattr(mpmath.mp, PRECISION_ATTRIBUTE, REFERENCE_DIGITS)
+    findings = metadata(job.root)[2]
+    table = {row["function"]: row for row in reference_table(job.root)}
+    modules = program_callables(job.root, list(table.values())) if job.override is None else {}
+    rng = ReplayRandom(job.seed)
+    failures = compared = no_line = done = 0
+    none = sum(
+        1 for r in table.values() if r["callable"] == "none" and r["function"] != "dense"
+    )
+    for function in job.functions:
+        name = function.name.removeprefix(PREFIX)
+        row = table.get(name)
+        if name in findings:
+            continue
+        if row is None:
+            no_line += 1
+        elif row["callable"] != "none":
+            call = (job.override or {}).get(name) or getattr(
+                modules[row["program"]], row["callable"]
+            )
+            done += 1
+            cases, bad = compare_reference(job, function, row, call, rng)
+            compared += cases
+            failures += bad
+    print(
+        f"reference: {done} functions, none: {none}, no line: {no_line}, "
+        f"open findings: {len(findings)}"
+    )
+    if compared == 0:
+        failures += 1
+        print("random check: no reference case was compared")
+    if failures:
+        print(f"random check: {failures} failures; repeat with RICEMATH_RANDOM_SEED={job.seed}")
+        return 1
+    print(f"random check: {compared} reference cases, {done} functions, 0 failures")
+    return 0
+
+
+def reference_self_test() -> int:
+    """Prove that a wrong reference gives the exit code 1 and a full diagnostic."""
+    header = "int32_t rm_pauli_words(size_t n, size_t *out, rm_pauli_error_detail *detail);"
+    types, functions, _ = read_header(header)
+
+    def fake(n: int, out: object, _detail: object) -> int:
+        # The pointer argument is a byref object; its target is the output variable.
+        operator.attrgetter("_obj")(out).value = (n + 63) // 64
+        return 0
+
+    fake.argtypes = None  # type: ignore[attr-defined]
+    library = type("Library", (), {"rm_pauli_words": staticmethod(fake)})()
+    buffer = io.StringIO()
+    codes = []
+    for call in (lambda n: (n + 63) // 64, lambda n: (n + 63) // 64 + 1):
+        with contextlib.redirect_stdout(buffer):
+            job = ReferenceJob(7, ROOT, functions, types, library, 3, {"words": call})
+            codes.append(reference_run(job))
+    text = buffer.getvalue()
+    want = ("seed 7; function rm_pauli_words; inputs [n=", "rust ", "reference ", "difference ")
+    good = codes == [0, 1] and all(x in text for x in want)
+    good = good and "repeat with RICEMATH_RANDOM_SEED=7" in text
+    if not good:
+        print(f"random check: reference self-test failed: {codes}\n{text}")
+        return 1
+    return 0
+
+
 def seed_value() -> int:
     """Use an explicit replay seed, or fresh system entropy on every run."""
     return (
@@ -594,6 +784,7 @@ def main() -> int:
     parser.add_argument("--table", type=Path)
     parser.add_argument("--library", type=Path)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--reference", action="store_true")
     parser.add_argument("--write-not-drawn", action="store_true")
     args = parser.parse_args()
     if args.self_test:
@@ -619,6 +810,8 @@ def main() -> int:
             os.environ.get("RICEMATH_PAULI_LIB", ROOT / "target/release/libricemath_pauli_capi.so")
         )
         loaded = ctypes.CDLL(str(library.resolve()))
+        if args.reference:
+            return reference_run(ReferenceJob(seed, ROOT, functions, types, loaded, args.count))
         with (
             args.table.open("w", encoding="utf-8", newline="\n")
             if args.table
@@ -643,7 +836,7 @@ def self_test() -> int:
     # The stand-in suite is kept separate so production execution never imports it.
     path = ROOT / "tools/random_check_self_test.py"
     namespace = runpy.run_path(str(path), init_globals={"checker": sys.modules[__name__]})
-    return namespace["run"]()
+    return namespace["run"]() or reference_self_test()
 
 
 if __name__ == "__main__":

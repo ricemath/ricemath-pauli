@@ -1,0 +1,36 @@
+function	program	callable	arguments	relative	absolute	source
+words	gen_fixtures.py	words_of	n	0	0	docs/methods/pauli.md (words); tests/pauli.rs sizes replay is exact
+tableau_bits_len	gen_fixtures.py	bits_len_of	n	0	0	docs/methods/pauli.md; sizes replay in tests/pauli.rs is exact
+tableau_signs_len	gen_fixtures.py	signs_len_of	n	0	0	docs/methods/pauli.md; sizes replay in tests/pauli.rs is exact
+synthesis_bound	gen_fixtures.py	synthesis_bound_of	n	0	0	docs/methods/synthesis.md (synthesis_bound); tests/synthesis.rs is exact
+identity	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+letter	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+set_letter	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+weight	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+support	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+product	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+symplectic_inner_product	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+commutes	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_h	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_s	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_s_dag	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_x	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_y	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_z	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_cx	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_cz	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_swap	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+tableau_identity	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+is_symplectic	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+tableau_row	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_gate	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_circuit	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+conjugate	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+compose	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+inverse	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+random_clifford	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+synthesize	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+parse_pauli	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+write_pauli	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+parse_tableau	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+write_tableau	gen_fixtures.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
