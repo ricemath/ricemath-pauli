@@ -1,0 +1,1 @@
+The review-gate rules of `tools/gate_scope.py` (tests-only change, per-language gate parts, pages that no language step reads) follow `tools/gate_scope.py` of the public repository ricemath/ricemath-psychro, branch dev-001, merge 0f24005d3 (same owner, same licence). The language list and step titles are those of this library.
