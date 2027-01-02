@@ -21,7 +21,11 @@ import sys
 from typing import Any
 
 import numpy as np
-import sympy
+
+try:
+    import sympy
+except ImportError:  # only the table writer needs it; the random check does not
+    sympy = None
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import dense
