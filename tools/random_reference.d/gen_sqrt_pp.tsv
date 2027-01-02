@@ -1,0 +1,7 @@
+function	program	callable	arguments	relative	absolute	source
+apply_sqrt_xx	gen_sqrt_pp.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_sqrt_xx_dag	gen_sqrt_pp.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_sqrt_yy	gen_sqrt_pp.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_sqrt_yy_dag	gen_sqrt_pp.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_sqrt_zz	gen_sqrt_pp.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form
+apply_sqrt_zz_dag	gen_sqrt_pp.py	none	-	-	-	array, text or table input and output: no scalar result to draw; the program compares a GF(2) model with dense matrices, no closed form

@@ -96,3 +96,5 @@ retry exhaustion and recovery, prototype coverage, and every number-form rule.
 ## Reference mode
 
 `--reference` calls the callable named in `tools/random_reference.d/PROGRAM.tsv` (columns: function, program, callable, arguments, relative, absolute, source) for the same new inputs and compares it at 50 digits with mpmath 1.3.0. A function with the callable `none` has the reason in the last column.
+
+The gate runs `--reference --complete`: a drawn function with no line in `tools/random_reference.d/` fails. Programs that a tool imports write no file; only `python3 -I tools/oracle/PROGRAM.py --date D` writes its table. Counts of the last run: 5 functions with a reference, 70 lines `none` (each with its reason), 0 open findings. The lines of `none` for programs that compare a GF(2) model with dense matrices or state vectors have no scalar result and no closed form; `state_work_len`, `canonical_rows_len`, `error_kind`, `error_kind_name` and `version` have no program. The regenerated `state_measure.tsv` differs from the stored file only in the Python version of its header line (the data rows are the same).

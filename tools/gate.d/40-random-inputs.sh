@@ -15,3 +15,5 @@ lines = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
 if len(lines) < 2 or not lines[0].startswith("# seed ") or not all("\t" in x for x in lines[1:]):
     sys.exit("random check: table has no case or has an invalid row")
 PY_RANDOM_TABLE
+# Each drawn function has a line in tools/random_reference.d/; a missing line fails.
+python3 -I tools/random_check.py --reference --complete

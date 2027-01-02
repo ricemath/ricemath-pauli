@@ -1,0 +1,1 @@
+- Random input check: reference lines for every drawn function and a `--reference --complete` gate step.
