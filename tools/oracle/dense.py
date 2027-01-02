@@ -13,14 +13,17 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from itertools import product
-from typing import cast
+from typing import Any, cast
 
 import numpy as np
 
+sympy: Any
 try:
     import sympy
 except ImportError:  # route S is not used then; the random check needs numpy only
     sympy = None
+
+SymMatrix = Any  # a sympy Matrix; sympy may be absent, so the name is not used as a type
 
 I2 = np.eye(2, dtype=complex)
 PX = np.array([[0, 1], [1, 0]], dtype=complex)
@@ -123,7 +126,7 @@ if sympy is not None:
     S_PHASE = {0: sympy.Integer(1), 1: sympy.I, 2: sympy.Integer(-1), 3: -sympy.I}
 
 
-def s_kron(ms: Sequence[sympy.Matrix]) -> sympy.Matrix:
+def s_kron(ms: Sequence[SymMatrix]) -> SymMatrix:
     """Return the exact Kronecker product of the matrices."""
     out = sympy.eye(1)
     for m in ms:
@@ -131,7 +134,7 @@ def s_kron(ms: Sequence[sympy.Matrix]) -> sympy.Matrix:
     return out
 
 
-def s_pauli(text: str) -> sympy.Matrix:
+def s_pauli(text: str) -> SymMatrix:
     """Return the exact matrix of a Pauli string text."""
     k = 0
     for sign, v in (("+i", 1), ("-i", 3), ("+", 0), ("-", 2)):
@@ -141,7 +144,7 @@ def s_pauli(text: str) -> sympy.Matrix:
     return S_PHASE[k] * s_kron([S_ONE[c] for c in text])
 
 
-def s_decompose(m: sympy.Matrix, n: int) -> str | None:
+def s_decompose(m: SymMatrix, n: int) -> str | None:
     """Return the Pauli string text of an exact matrix, else None."""
     d = 1 << n
     for letters in product("IXYZ", repeat=n):
@@ -153,7 +156,7 @@ def s_decompose(m: sympy.Matrix, n: int) -> str | None:
     return None
 
 
-def s_gate(n: int, g: Sequence[int | str]) -> tuple[sympy.Matrix, int]:
+def s_gate(n: int, g: Sequence[int | str]) -> tuple[SymMatrix, int]:
     """Return the exact matrix of a gate times its scale (H: sqrt(2) H), and the scale squared."""
     name = g[0]
     if name == "H":

@@ -22,6 +22,7 @@ from typing import Any
 
 import numpy as np
 
+sympy: Any
 try:
     import sympy
 except ImportError:  # only the table writer needs it; the random check does not
